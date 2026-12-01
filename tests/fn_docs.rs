@@ -19,11 +19,17 @@ fn check(source: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     child.wait_with_output().unwrap()
 }
 
-const SECTIONS: &str = "/// # Usage\n/// Use it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
+const SECTIONS: &str =
+    "/// # Usage\n/// Use it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
 
 #[test]
 fn given_missing_sections_when_checked_then_each_missing_heading_is_reported() {
@@ -77,7 +83,11 @@ fn given_fenced_or_unattached_headings_when_checked_then_docs_still_fail() {
     ] {
         let output = check(&format!("{docs}pub fn missing() {{}}"));
         assert_eq!(output.status.code(), Some(1));
-        assert!(String::from_utf8(output.stdout).unwrap().contains("# Usage"));
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains("# Usage")
+        );
     }
 }
 
