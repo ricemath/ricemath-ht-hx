@@ -89,25 +89,40 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 /// `p` is finite, at least 0 and at most 1. `r` is finite and at least 0. `shell_passes` is
 /// at least 1.
 ///
+/// # Usage
+///
+/// Use for `Q = UA F LMTD_counterflow` in shells in counterflow series, each with
+/// one shell pass and an even number of tube passes; use [`crate::shell_tube_max_p`]
+/// to find the admissible `P` limit first. All inputs and the result are dimensionless.
+/// `p` is the chosen stream's temperature change divided by the inlet temperature
+/// separation: finite in `[0, 1]`. `r` is its capacity rate divided by the other
+/// stream's capacity rate: finite and nonnegative; `shell_passes >= 1`.
+/// Do not confuse `r` with `Cmin / Cmax`: it may exceed 1. Keep `p` below its limit.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"`, `"r"` or `"shell_passes"` for an input outside its domain.
 /// [`Error::NoValue`] when `P >= 1` with `R > 0`, when `P R >= 1`, or when `P` is at or above
 /// the largest `P` of this `R` and shell count (the 1-2 limit: no finite `F`).
 ///
-/// # Example
+/// [`Error::NoValue`] also covers a nonfinite computed result.
+///
+/// # Examples
 ///
 /// ```
-/// // P = 0, and R = 0: F is exactly 1.
-/// assert_eq!(
-///     ricemath_ht_hx::correction::shell_tube_correction_factor(0.0_f64, 2.0, 4).unwrap(),
-///     1.0
-/// );
-/// assert_eq!(
-///     ricemath_ht_hx::correction::shell_tube_correction_factor(0.4_f64, 0.0, 1).unwrap(),
-///     1.0
-/// );
+/// use ricemath_ht_hx::shell_tube_correction_factor;
+///
+/// let f = shell_tube_correction_factor(0.5_f64, 1.0, 1).unwrap();
+/// let s = 2.0_f64.sqrt();
+/// let expected = s / ((2.0 + s) / (2.0 - s)).ln();
+/// assert!((f - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::shell_tube_max_p`]: limiting temperature effectiveness.
+/// - [`crate::counterflow_lmtd`]: reference LMTD before correction.
+/// - [`crate::shell_tube_effectiveness`]: effectiveness from NTU.
 pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> Result<T, Error> {
     check_p(p)?;
     check_non_negative("r", r)?;
@@ -146,23 +161,35 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
 ///
 /// `r` is finite and at least 0. `shell_passes` is at least 1.
 ///
+/// # Usage
+///
+/// Use to bound the dimensionless temperature effectiveness `P` before calling
+/// [`crate::shell_tube_correction_factor`] for shells in counterflow series, each
+/// with one shell pass and an even number of tube passes. `r` is the chosen stream's
+/// capacity rate divided by the other stream's capacity rate: finite and nonnegative;
+/// `shell_passes >= 1`. The result is dimensionless and is a limiting value:
+/// For positive `r`, evaluate `F` below it. `r` may exceed 1; do not invert it alone
+/// without also changing which stream defines `P`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r"` or `"shell_passes"` for an input outside its domain.
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_ht_hx::correction::shell_tube_max_p(0.0_f64, 2).unwrap(),
-///     1.0
-/// );
-/// // One shell and R = 1: 2 / (2 + sqrt(2)).
-/// let p = ricemath_ht_hx::correction::shell_tube_max_p(1.0_f64, 1).unwrap();
-/// let expect = 2.0 / (2.0 + 2.0_f64.sqrt());
-/// assert!((p - expect).abs() <= 4.0 * f64::EPSILON);
+/// use ricemath_ht_hx::shell_tube_max_p;
+///
+/// let p = shell_tube_max_p(1.0_f64, 1).unwrap();
+/// let expected = 2.0 / (2.0 + 2.0_f64.sqrt());
+/// assert!((p - expected).abs() <= 4.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::shell_tube_correction_factor`]: correction below this limit.
+/// - [`crate::shell_tube_effectiveness`]: effectiveness at finite NTU.
 pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
     check_non_negative("r", r)?;
     check_shell_passes(shell_passes)?;

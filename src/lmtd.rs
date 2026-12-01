@@ -69,17 +69,33 @@ fn log_mean<T: Float>(a: T, b: T) -> T {
 /// Near equal ends use `ln_1p` to avoid cancellation. Both arguments must be
 /// finite and greater than zero, checked in argument order.
 ///
+/// # Usage
+///
+/// Use when the two end temperature differences are known; use
+/// [`crate::counterflow_lmtd`] or [`crate::parallel_flow_lmtd`] for four temperatures.
+/// `dt_a` and `dt_b` must be finite and strictly positive, in the same temperature
+/// interval unit (for example K); the result has that interval unit.
+/// Supply differences, not absolute temperatures. Equal differences are valid;
+/// a zero or negative difference is outside this function's domain.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first invalid argument, or
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::lmtd::log_mean_temperature_difference;
-/// assert_eq!(log_mean_temperature_difference(7.0_f64, 7.0), Ok(7.0));
+/// use ricemath_ht_hx::log_mean_temperature_difference;
+///
+/// // End differences in kelvins.
+/// assert_eq!(log_mean_temperature_difference(60.0_f64, 60.0).unwrap(), 60.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::counterflow_lmtd`]: opposite-direction end pairing.
+/// - [`crate::parallel_flow_lmtd`]: same-direction end pairing.
 pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, Error> {
     check_positive("dt_a", dt_a)?;
     check_positive("dt_b", dt_b)?;
@@ -93,19 +109,36 @@ pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, 
 /// All temperatures must be finite and in the same unit, checked in argument
 /// order. Both end differences must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Use for streams flowing in opposite directions; use
+/// [`crate::parallel_flow_lmtd`] for streams flowing in the same direction.
+/// `t_hot_in`, `t_hot_out`, `t_cold_in`, and `t_cold_out` must all be finite
+/// and use one temperature scale (for example degrees Celsius).
+/// `t_hot_in - t_cold_out` and `t_hot_out - t_cold_in` must be finite and positive;
+/// the result is a temperature interval in that scale (K for Celsius inputs).
+/// Do not pair the two inlet temperatures as an end difference for counterflow.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first nonfinite temperature.
 /// Returns [`Error::NoValue`] for a nonpositive or nonfinite end difference
 /// (a temperature cross or difference overflow), or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::lmtd::counterflow_lmtd;
-/// // Both end differences are exactly 60.
-/// assert_eq!(counterflow_lmtd(100.0_f64, 80.0, 20.0, 40.0), Ok(60.0));
+/// use ricemath_ht_hx::counterflow_lmtd;
+///
+/// // Temperatures in degrees Celsius; LMTD in kelvins.
+/// assert_eq!(counterflow_lmtd(100.0_f64, 80.0, 20.0, 40.0).unwrap(), 60.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::parallel_flow_lmtd`]: same-direction flow.
+/// - [`crate::log_mean_temperature_difference`]: two differences directly.
+/// - [`crate::shell_tube_correction_factor`]: shell-and-tube correction.
 pub fn counterflow_lmtd<T: Float>(
     t_hot_in: T,
     t_hot_out: T,
@@ -133,19 +166,37 @@ pub fn counterflow_lmtd<T: Float>(
 /// All temperatures must be finite and in the same unit, checked in argument
 /// order. Both end differences must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Use for streams flowing in the same direction; use
+/// [`crate::counterflow_lmtd`] for streams flowing in opposite directions.
+/// `t_hot_in`, `t_hot_out`, `t_cold_in`, and `t_cold_out` must all be finite
+/// and use one temperature scale (for example degrees Celsius).
+/// `t_hot_in - t_cold_in` and `t_hot_out - t_cold_out` must be finite and positive;
+/// the result is a temperature interval in that scale (K for Celsius inputs).
+/// Do not accept a zero outlet difference or a temperature cross.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first nonfinite temperature.
 /// Returns [`Error::NoValue`] for a nonpositive or nonfinite end difference
 /// (a temperature cross or difference overflow), or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::lmtd::parallel_flow_lmtd;
-/// // Both end differences are exactly 80.
-/// assert_eq!(parallel_flow_lmtd(100.0_f64, 100.0, 20.0, 20.0), Ok(80.0));
+/// use ricemath_ht_hx::parallel_flow_lmtd;
+///
+/// // Temperatures in degrees Celsius; LMTD in kelvins.
+/// let lmtd = parallel_flow_lmtd(100.0_f64, 80.0, 20.0, 40.0).unwrap();
+/// let expected = (80.0 - 40.0) / 2.0_f64.ln();
+/// assert!((lmtd - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::counterflow_lmtd`]: opposite-direction flow.
+/// - [`crate::log_mean_temperature_difference`]: two differences directly.
 pub fn parallel_flow_lmtd<T: Float>(
     t_hot_in: T,
     t_hot_out: T,
