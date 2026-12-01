@@ -15,7 +15,7 @@ The owner does the first publish. This row publishes nothing. `publish = false` 
 
 This is the output of `cargo package --offline --locked --list --allow-dirty`, run in this tree:
 
-- `.cargo_vcs_info.json` (written into the archive by `cargo package`; not a file in the tree)
+- `.cargo_vcs_info.json`
 - `.gitignore`
 - `AGENTS.md`
 - `CHANGELOG.md`
@@ -23,7 +23,7 @@ This is the output of `cargo package --offline --locked --list --allow-dirty`, r
 - `CLAUDE.md`
 - `Cargo.lock`
 - `Cargo.toml`
-- `Cargo.toml.orig` (written into the archive by `cargo package`; not a file in the tree)
+- `Cargo.toml.orig`
 - `LICENSE-APACHE`
 - `LICENSE-MIT`
 - `NOTICE`
@@ -81,6 +81,8 @@ This is the output of `cargo package --offline --locked --list --allow-dirty`, r
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+`.cargo_vcs_info.json` and `Cargo.toml.orig` are written into the archive by `cargo package`. They are not files in the tree.
 
 `tests/fixtures/` is in the package. The list has `tests/fixtures/MANIFEST`, `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv`.
 
