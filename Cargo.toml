@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-hx"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Heat exchanger relations for f32 and f64: effectiveness-NTU for counterflow, parallel flow, shell-and-tube and crossflow, LMTD with the F correction factor, and rating; no_std, no allocation, bit-identical on every platform through libm."
