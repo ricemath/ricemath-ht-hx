@@ -4,6 +4,10 @@ Run from the repository root (about 1 to 3 minutes):
 
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 
+After lint-only source edits, preserve verified fixture bytes and refresh source hashes:
+
+    python3 -I tools/oracle/gen_fixtures.py --refresh-source-hashes
+
 Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv and tests/fixtures/MANIFEST.
 Stops (exit 1) when routes O and S differ, when the float mirror of a stated method gives no
 finite value where the oracle has one, or when a row cannot be computed.
@@ -15,15 +19,38 @@ import pathlib
 import platform
 import sys
 
+
+def refresh_source_hashes():
+    """Refresh source digests after lint-only edits; require unchanged fixture bytes."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    manifest = root / "tests/fixtures/MANIFEST"
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    updated = []
+    for line in lines:
+        if not line.strip() or line.startswith("#"):
+            updated.append(line)
+            continue
+        expected, rows, name = line.split()
+        digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        if name.startswith("tests/fixtures/") and digest != expected:
+            raise SystemExit(f"Refusing source refresh: fixture changed: {name}")
+        updated.append(f"{digest}  {rows}  {name}")
+    manifest.write_text("\n".join(updated) + "\n", encoding="utf-8")
+
+
+# This source-only maintenance route needs no numerical packages.
+if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
+    refresh_source_hashes()
+    raise SystemExit(0)
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-
-import formulas as F  # noqa: E402
-from mirror import mirror  # noqa: E402
+import formulas as F
+import mpmath as mp
+import numpy as np
+import scipy
+from mirror import mirror
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent

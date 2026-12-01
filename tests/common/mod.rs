@@ -1,3 +1,12 @@
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::print_stderr,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 //! The fixture reader and the replay helper, shared by every test file (`mod common;`).
 //!
 //! [`replay`] runs one function over all its rows of `tests/fixtures/values.tsv` (f64) or
@@ -16,7 +25,7 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
-#![allow(dead_code)]
+#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
 use std::collections::HashMap;
 use std::fs;
@@ -25,7 +34,7 @@ use std::path::PathBuf;
 use ricemath_ht_hx::{Arrangement, Error, Float, Rating};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
-pub struct Table {
+pub(crate) struct Table {
     pub name: String,
     pub columns: Vec<String>,
     pub rows: Vec<Vec<String>>,
@@ -33,7 +42,7 @@ pub struct Table {
 
 impl Table {
     /// Reads `tests/fixtures/values.tsv` (f64) or `values_f32.tsv` (f32).
-    pub fn read<T: Float>() -> Self {
+    pub(crate) fn read<T: Float>() -> Self {
         if T::MANTISSA_DIGITS == 53 {
             Self::read_file("values.tsv")
         } else {
@@ -42,7 +51,7 @@ impl Table {
     }
 
     /// Reads `tests/fixtures/<name>`.
-    pub fn read_file(name: &str) -> Self {
+    pub(crate) fn read_file(name: &str) -> Self {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
@@ -69,7 +78,7 @@ impl Table {
     }
 
     /// The index of a column.
-    pub fn col(&self, column: &str) -> usize {
+    pub(crate) fn col(&self, column: &str) -> usize {
         self.columns
             .iter()
             .position(|c| c == column)
@@ -78,29 +87,29 @@ impl Table {
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
-pub fn num(field: &str) -> f64 {
+pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// An optional number field (`-` is none).
-pub fn opt(field: &str) -> Option<f64> {
+pub(crate) fn opt(field: &str) -> Option<f64> {
     (field != "-").then(|| num(field))
 }
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helper.
-pub fn within(err: f64, bound: f64) -> bool {
+pub(crate) fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
 /// The machine epsilon of `T` as `f64`.
-pub fn eps<T: Float>() -> f64 {
+pub(crate) fn eps<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
 
 /// Panics with the list of failures, if there is one.
-pub fn finish(file: &str, failures: &[String]) {
+pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -110,7 +119,7 @@ pub fn finish(file: &str, failures: &[String]) {
 }
 
 /// The shell pass count of the column `variant` (`1`, `2`, `4`; `0` in an error row).
-pub fn passes(variant: &str) -> u32 {
+pub(crate) fn passes(variant: &str) -> u32 {
     variant
         .parse()
         .unwrap_or_else(|e| panic!("not a shell pass count: {variant}: {e}"))
@@ -119,7 +128,7 @@ pub fn passes(variant: &str) -> u32 {
 /// The arrangement of the column `variant` (`counterflow`, `parallel_flow`, `shell_tube_<N>`,
 /// `crossflow_unmixed`, `crossflow_cmax_mixed`, `crossflow_cmin_mixed`,
 /// `crossflow_both_mixed`; a text after `/` is the field of [`Rating`] and is ignored here).
-pub fn arrangement(variant: &str) -> Arrangement {
+pub(crate) fn arrangement(variant: &str) -> Arrangement {
     let tag = variant.split('/').next().unwrap_or(variant);
     if let Some(n) = tag.strip_prefix("shell_tube_") {
         return Arrangement::ShellTube {
@@ -139,7 +148,7 @@ pub fn arrangement(variant: &str) -> Arrangement {
 
 /// The field of a [`Rating`] that the column `variant` names after `/` (`duty`,
 /// `t_hot_out`, `t_cold_out`).
-pub fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
+pub(crate) fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
     match variant.split('/').nth(1) {
         Some("duty") => rating.duty,
         Some("t_hot_out") => rating.t_hot_out,
@@ -150,7 +159,7 @@ pub fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
 
 /// The numeric arguments of a row, in the order of the signature: `a1` .. `a5` (each one
 /// only when its field is not `-`), rounded to `T` (exact: the f32 file holds f32 values).
-pub fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
+pub(crate) fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
     ["a1", "a2", "a3", "a4", "a5"]
         .iter()
         .filter_map(|c| opt(&r[t.col(c)]).map(T::from_f64))
@@ -159,7 +168,7 @@ pub fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Report {
+pub(crate) struct Report {
     /// The rows of the function.
     pub rows: usize,
     /// The rows that must give an error (`NoValue` or `InvalidInput`).
@@ -182,7 +191,10 @@ pub struct Report {
 /// - Route P, column `mono` (`up`): over the rows of one variant and one capacity ratio
 ///   (`a2`) in the order of the file (rising NTU), no step down larger than
 ///   `2 * k * eps * scale` (the larger bound of the two rows).
-pub fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let t = Table::read::<T>();
     let (cf, cv, ca2) = (t.col("function"), t.col("variant"), t.col("a2"));
     let (ce, co, cs, ck, cx, cm) = (
@@ -261,7 +273,7 @@ pub fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(function: &str, f
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
-pub fn close<T: Float>(a: T, b: T, k: f64) -> bool {
+pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
         k * eps::<T>() * b.to_f64().abs(),

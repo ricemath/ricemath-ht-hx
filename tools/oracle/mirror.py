@@ -64,7 +64,8 @@ def shell_tube(D, n, c, N):
 
 def _window(D, z):
     """The Poisson weights r_m = p_m / p_{m0} around the mode m0 = floor(z): returns (lo, hi,
-    r_hi, total) with r_m <= EPSILON^2 at both ends (or lo = 0)."""
+    r_hi, total) with r_m <= EPSILON^2 at both ends (or lo = 0).
+    """
     eps2 = np.finfo(D).eps * np.finfo(D).eps
     m0 = int(np.floor(z))
     r = D(1)
@@ -228,8 +229,8 @@ def effectiveness(D, tag, n, c):
 
 
 def rate(D, tag, thi, tci, ch, cc, ua):
-    cmin = ch if ch <= cc else cc
-    cmax = cc if ch <= cc else ch
+    cmin = min(ch, cc)
+    cmax = max(cc, ch)
     c = cmin / cmax
     n = ua / cmin
     e = effectiveness(D, tag, n, c)

@@ -1,0 +1,9 @@
+# Only shrinks; a new exception adds its line in the same change.
+examples/validation_report.rs 2
+src/crossflow_unmixed.rs 3
+src/error.rs 1
+src/float.rs 4
+src/solve.rs 2
+tests/common/mod.rs 4
+tests/fixtures.rs 1
+tests/replay_guard.rs 2
