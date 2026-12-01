@@ -43,6 +43,8 @@ def correction(tag, p, r):
     v, cr = split(p, r)
     if v >= 1:
         raise fm.NoValue("P R at or above 1")
+    if tag == "counterflow":
+        return mp.mpf(1)
     return fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr)
 
 
