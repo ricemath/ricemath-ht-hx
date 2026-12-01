@@ -18,3 +18,5 @@ python3 -I tools/check_fixtures.py
 
 A change of `formulas.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate
 fails until the generator is run again. Function rows do not run it and do not edit this directory.
+
+The option `--density K` (integer, default 1) writes fixtures with K times the grid points and sampled rows (today's points stay in the set) and states the density in each file header. For K above 1 the option `--out DIR` is required, the files go to DIR (no `MANIFEST`) and `tests/fixtures/` is never touched; with K = 1 the output is the same as without the option.
