@@ -1,5 +1,7 @@
+name: correction_any
 module: correction
 status: implemented
+row: CROSSFLOW-CORRECTION-FACTOR
 functions: [correction_factor]
 signatures: |
   pub fn correction_factor<T: Float>(arrangement: Arrangement, p: T, r: T) -> Result<T, Error>
