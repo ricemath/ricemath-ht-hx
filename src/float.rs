@@ -1,7 +1,13 @@
+#![cfg_attr(
+    test,
+    expect(
+        clippy::float_cmp_const,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 #![expect(
     clippy::cast_lossless,
     clippy::cast_possible_truncation,
-    clippy::float_cmp_const,
     clippy::return_self_not_must_use,
     trivial_numeric_casts,
     reason = "lint standard v1 baseline: refactory clears it"

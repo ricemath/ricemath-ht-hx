@@ -1,7 +1,3 @@
-#![expect(
-    clippy::cognitive_complexity,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! The error type of every function, and the shared input and result checks.
 //!
 //! Design point C3 (`PLAN.md`). The checks are crate-internal. A function checks its inputs
@@ -190,6 +186,10 @@ mod tests {
 
     #[cfg(feature = "std")]
     #[test]
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn errors_display() {
         use std;
         use std::string::ToString;
