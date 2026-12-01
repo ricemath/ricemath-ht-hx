@@ -1,6 +1,31 @@
 //! Runnable README and guide examples and checks for the README function index.
 
 #[test]
+fn guide_rust_blocks_match_runnable_test_bodies() {
+    // Given each guide, when its Rust block changes, then its runnable test must match.
+    let tests = include_str!("doc_examples.rs");
+    for (page, guide) in [
+        ("effectiveness_from_ntu", include_str!("../docs/guide/effectiveness-from-ntu.md")),
+        ("ntu_from_effectiveness", include_str!("../docs/guide/ntu-from-effectiveness.md")),
+        ("shell_and_tube_effectiveness", include_str!("../docs/guide/shell-and-tube-effectiveness.md")),
+        ("crossflow_effectiveness", include_str!("../docs/guide/crossflow-effectiveness.md")),
+        ("log_mean_temperature_difference", include_str!("../docs/guide/log-mean-temperature-difference.md")),
+    ] {
+        for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
+            let example = block.split("\n```").next().unwrap();
+            let body = example.split_once(" {\n").unwrap().1.strip_suffix("\n}").unwrap();
+            let name = format!("fn {page}_block_{}()", index + 1);
+            let test = tests.split_once(&name).unwrap().1;
+            let test_body = test.split_once(" {\n").unwrap().1.split("\n}").next().unwrap();
+            let unindented = test_body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+            let expected = body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+            assert_eq!(unindented, expected, "{page} block {} differs", index + 1);
+            assert!(example.starts_with("fn main()"), "{page}: put imports inside main so they are tested too");
+        }
+    }
+}
+
+#[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_ht_hx::Error> {
     use ricemath_ht_hx::{Arrangement, counterflow_effectiveness, rate};
     let ntu = 1.0_f64; // UA / Cmin, dimensionless.
