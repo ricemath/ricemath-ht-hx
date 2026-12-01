@@ -1,0 +1,102 @@
+//! Given/When/Then regression checks for the public-function documentation gate.
+
+use std::io::Write;
+use std::process::{Command, Output, Stdio};
+
+fn check(source: &str) -> Output {
+    let mut child = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); \
+             errors = m['check_source'](sys.stdin.read()); \
+             print('\\n'.join(f'input.rs:{line}: {message}' for line, message in errors)); \
+             sys.exit(bool(errors))",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
+    child.wait_with_output().unwrap()
+}
+
+const SECTIONS: &str =
+    "/// # Usage\n/// Use it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
+
+#[test]
+fn given_missing_sections_when_checked_then_each_missing_heading_is_reported() {
+    for section in ["Usage", "Examples", "See also", "Errors"] {
+        let docs = format!("{SECTIONS}/// # Errors\n/// Invalid input.\n")
+            .replace(&format!("/// # {section}\n"), "");
+        let source = format!("{docs}pub fn sample() -> Result<(), Error> {{ Ok(()) }}");
+        let output = check(&source);
+        assert_eq!(output.status.code(), Some(1));
+        let diagnostic = String::from_utf8(output.stdout).unwrap();
+        assert!(diagnostic.contains(&format!("input.rs:{}:", source.lines().count())));
+        assert!(diagnostic.contains(&format!("# {section}")), "{diagnostic}");
+    }
+}
+
+#[test]
+fn given_complete_docs_when_checked_then_plain_and_result_functions_pass() {
+    let source = format!(
+        "{SECTIONS}#[inline]\npub const fn plain(value: Result<(), Error>) -> bool {{ true }}\n\
+         {SECTIONS}/// # Errors\n/// Invalid input.\n\
+         #[cfg_attr(feature = \"std\", inline)]\npub\nasync fn result<T>(\n value: T,\n)\n\
+         -> core::result::Result<T, Error>\nwhere T: Copy {{ Ok(value) }}"
+    );
+    let output = check(&source);
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn given_nonitems_and_restricted_functions_when_checked_then_they_are_ignored() {
+    let output = check(
+        r####"
+// pub fn commented() {}
+/* outer /* nested */ pub fn commented() {} */
+const TEXT: &str = r###"pub fn raw_string() {}"###;
+const TEXT2: &str = "pub fn string() {}";
+fn private() {}
+pub(crate) fn internal() {}
+pub(super) fn parent() {}
+pub(in crate::module) fn restricted() {}
+"####,
+    );
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn given_fenced_or_unattached_headings_when_checked_then_docs_still_fail() {
+    for docs in [
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n",
+        "/// # Usage\n/// # Examples\n/// # See also\nfn private() {}\n",
+        "//! # Usage\n//! # Examples\n//! # See also\n",
+    ] {
+        let output = check(&format!("{docs}pub fn missing() {{}}"));
+        assert_eq!(output.status.code(), Some(1));
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains("# Usage")
+        );
+    }
+}
+
+#[test]
+fn given_crate_sources_when_cli_runs_then_all_public_functions_pass() {
+    let output = Command::new("python3")
+        .args(["-I", "tools/lint/check_fn_docs.py"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
