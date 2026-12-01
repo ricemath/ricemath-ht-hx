@@ -1,0 +1,7 @@
+HX-DOCS-HOW-TO-GUIDES-PART-1: five how-to guide pages with tested examples
+
+Pages under docs/guide/ for effectiveness from NTU, NTU from effectiveness,
+shell-and-tube effectiveness, crossflow effectiveness and LMTD. Each Rust
+block has a matching test in tests/doc_examples.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
