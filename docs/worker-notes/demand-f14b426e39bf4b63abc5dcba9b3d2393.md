@@ -3,3 +3,5 @@ Keep summaries, signatures, behavior, tests, and fixtures unchanged.
 Add concise usage, errors, runnable examples, and related-function links.
 Validate doctests, documentation links, and the declared project gate.
 - 2026-12-01T16:37:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f14b426e39bf4b63abc5dcba9b3d2393.md.
+Read the plan, specs, shared errors, and exports; added all four doc sections with root imports and explicit input/error rules. Next run focused doctests and the gate.
+Preserved existing formula explanations before Usage so each Usage section stays within eight lines; focused doctests are running.
