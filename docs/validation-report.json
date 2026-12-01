@@ -1,5 +1,5 @@
 [
-{"name": "shell_tube_correction_factor", "type": "f64", "rows": 248, "error_rows": 32, "x_rows": 212, "worst": 1.528e0},
+{"name": "shell_tube_correction_factor", "type": "f64", "rows": 248, "error_rows": 32, "x_rows": 212, "worst": 1.527e0},
 {"name": "shell_tube_correction_factor", "type": "f32", "rows": 248, "error_rows": 32, "x_rows": 212, "worst": 1.447e0},
 {"name": "shell_tube_max_p", "type": "f64", "rows": 34, "error_rows": 4, "x_rows": 30, "worst": 7.852e-1},
 {"name": "shell_tube_max_p", "type": "f32", "rows": 34, "error_rows": 4, "x_rows": 30, "worst": 7.310e-1},
