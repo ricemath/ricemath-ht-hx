@@ -73,7 +73,7 @@ def inverse_rows(cr_float: float, epsilon: float, rounded: type,
                 n / 4, n / 2, n * mp.mpf("0.9"), n * mp.mpf("0.99")]:
         v = float(rounded(float(effectiveness(ntu, cr))))
         if v >= top:
-            continue
+            v = float(np.nextafter(rounded(float(top)), rounded(0.0)))
         vm = mp.mpf(v)
         if cr == 0:
             oracle = -mp.log1p(-vm)
