@@ -8,5 +8,6 @@ README table: 22 public functions from spec summary and range_note, plus largest
 
 Next: read README, CHANGELOG, Cargo.toml, CITATION.cff, validation-report.json, and spec summaries.
 Read specs and the validation report: 22 functions, worst is the route O error. Fixtures on disk are 812 KiB (task text said about 0.3 MB); the checklist will give the measured size. Writing the seven files next, then cargo package --list, then tools/gate.sh.
+Wrote version 0.1.0 (publish stays false), README table, CHANGELOG, PLAN status, and docs/release-checklist-0.1.md. First package list included tests/fixtures and tools. Next: re-run cargo package --list and compare it to the checklist, then tools/gate.sh.
 - 2026-12-01T07:36:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-aae05e5f7a694771be2a58e5a9da309c.md.
 - 2026-12-01T07:37:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-aae05e5f7a694771be2a58e5a9da309c.md.
