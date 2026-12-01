@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: crossflow_unmixed
 module: crossflow_unmixed
-status: planned
+status: implemented
 row: CROSSFLOW-UNMIXED-SERIES
 functions: [crossflow_unmixed_effectiveness]
 signatures: |
