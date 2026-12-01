@@ -78,7 +78,6 @@ fn log_mean<T: Float>(a: T, b: T) -> T {
 /// Supply differences, not absolute temperatures. Equal differences are valid;
 /// a zero or negative difference is outside this function's domain.
 ///
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first invalid argument, or
@@ -119,7 +118,6 @@ pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, 
 /// `t_hot_in - t_cold_out` and `t_hot_out - t_cold_in` must be finite and positive;
 /// the result is a temperature interval in that scale (K for Celsius inputs).
 /// Do not pair the two inlet temperatures as an end difference for counterflow.
-///
 ///
 /// # Errors
 ///
@@ -178,7 +176,6 @@ pub fn counterflow_lmtd<T: Float>(
 /// the result is a temperature interval in that scale (K for Celsius inputs).
 /// Do not accept a zero outlet difference or a temperature cross.
 ///
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first nonfinite temperature.
@@ -190,9 +187,10 @@ pub fn counterflow_lmtd<T: Float>(
 /// ```
 /// use ricemath_ht_hx::parallel_flow_lmtd;
 ///
-/// // Temperatures in degrees Celsius; outlet approach is positive.
+/// // Temperatures in degrees Celsius; LMTD in kelvins.
 /// let lmtd = parallel_flow_lmtd(100.0_f64, 80.0, 20.0, 40.0).unwrap();
-/// assert!(lmtd > 40.0 && lmtd < 80.0);
+/// let expected = (80.0 - 40.0) / 2.0_f64.ln();
+/// assert!((lmtd - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also

@@ -72,7 +72,6 @@ use crate::solve::{Grow, solve_monotone};
 /// Use consistent units for `UA` and capacity rates; identify the mixed stream
 /// by capacity rate, not by which stream is hot.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
@@ -84,7 +83,8 @@ use crate::solve::{Grow, solve_monotone};
 /// use ricemath_ht_hx::crossflow_cmax_mixed_effectiveness;
 ///
 /// let e = crossflow_cmax_mixed_effectiveness(2.0_f64, 0.5).unwrap();
-/// assert!(e > 0.0 && e < 1.0);
+/// let expected = (1.0 - (-0.5 * (1.0 - (-2.0_f64).exp())).exp()) / 0.5;
+/// assert!((e - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -115,7 +115,6 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// Use consistent units for `UA` and capacity rates; identify the mixed stream
 /// by capacity rate, not by which stream is hot.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
@@ -127,7 +126,8 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// use ricemath_ht_hx::crossflow_cmin_mixed_effectiveness;
 ///
 /// let e = crossflow_cmin_mixed_effectiveness(2.0_f64, 0.5).unwrap();
-/// assert!(e > 0.0 && e < 1.0);
+/// let expected = 1.0 - (-(1.0 - (-1.0_f64).exp()) / 0.5).exp();
+/// assert!((e - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -162,7 +162,6 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// by capacity rate, not by which stream is hot.
 /// For positive `cr`, effectiveness has a maximum and does not always rise with NTU.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
@@ -174,7 +173,9 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// use ricemath_ht_hx::crossflow_both_mixed_effectiveness;
 ///
 /// let e = crossflow_both_mixed_effectiveness(2.0_f64, 0.5).unwrap();
-/// assert!(e > 0.0 && e < 1.0);
+/// let expected = 1.0 / (1.0 / (1.0 - (-2.0_f64).exp())
+///     + 0.5 / (1.0 - (-1.0_f64).exp()) - 0.5);
+/// assert!((e - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -225,7 +226,6 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// at `cr = 0` it must be below 1. Do not swap the mixed stream or assume every
 /// effectiveness below 1 is attainable.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `effectiveness` or `cr`, checked in that order.
@@ -237,7 +237,8 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// use ricemath_ht_hx::crossflow_cmax_mixed_ntu;
 ///
 /// let ntu = crossflow_cmax_mixed_ntu(0.5_f64, 0.5).unwrap();
-/// assert!(ntu > 0.0 && ntu.is_finite());
+/// let expected = -(1.0 + 0.75_f64.ln() / 0.5).ln();
+/// assert!((ntu - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -277,7 +278,6 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 /// at `cr = 0` it must be below 1. Do not swap the mixed stream or assume every
 /// effectiveness below 1 is attainable.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs or inputs outside `[0, 1]`,
@@ -290,7 +290,8 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 /// use ricemath_ht_hx::crossflow_cmin_mixed_ntu;
 ///
 /// let ntu = crossflow_cmin_mixed_ntu(0.5_f64, 0.5).unwrap();
-/// assert!(ntu > 0.0 && ntu.is_finite());
+/// let expected = -(1.0 + 0.5 * 0.5_f64.ln()).ln() / 0.5;
+/// assert!((ntu - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also

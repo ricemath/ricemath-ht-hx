@@ -116,7 +116,6 @@ fn window<T: Float>(z: T) -> (u64, u64, T, T) {
 /// Use consistent units for `UA` and capacity rates. Do not exceed the NTU cap
 /// even at `cr = 0`; use [`crate::phase_change_effectiveness`] for that case.
 ///
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an input outside these ranges, and
@@ -127,8 +126,10 @@ fn window<T: Float>(z: T) -> (u64, u64, T, T) {
 /// ```
 /// use ricemath_ht_hx::crossflow_unmixed_effectiveness;
 ///
-/// let e = crossflow_unmixed_effectiveness(2.0_f64, 0.5).unwrap();
-/// assert!(e > 0.0 && e < 1.0);
+/// // Cr = 0: a constant-temperature stream, as in a condenser.
+/// let e = crossflow_unmixed_effectiveness(2.0_f64, 0.0).unwrap();
+/// let expected = 1.0 - (-2.0_f64).exp();
+/// assert!((e - expected).abs() <= 128.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also

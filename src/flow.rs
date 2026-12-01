@@ -38,7 +38,6 @@ use crate::float::Float;
 /// Use the same units for `UA` and capacity rates; do not supply `Cmax / Cmin`.
 /// Equal capacity rates (`cr = 1`) and `ntu = 0` are valid.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ntu"` or `"cr"` for an input outside its domain.
@@ -85,7 +84,6 @@ pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
 /// Use consistent units for `UA` and capacity rates; the effectiveness limit is
 /// `1 / (1 + cr)`, so do not assume it approaches 1 for positive `cr`.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ntu"` or `"cr"` for an input outside its domain.
@@ -98,7 +96,8 @@ pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
 /// use ricemath_ht_hx::parallel_flow_effectiveness;
 ///
 /// let e = parallel_flow_effectiveness(2.0_f64, 0.5).unwrap();
-/// assert!(e > 0.0 && e < 1.0);
+/// let expected = (1.0 - (-3.0_f64).exp()) / 1.5;
+/// assert!((e - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -126,7 +125,6 @@ pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> 
 /// for `UA` and `Cmin`. Zero NTU gives zero effectiveness; do not use this
 /// relation for a nonzero capacity rate ratio.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ntu"` for an input outside its domain.
@@ -139,7 +137,8 @@ pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> 
 /// use ricemath_ht_hx::phase_change_effectiveness;
 ///
 /// let e = phase_change_effectiveness(2.0_f64).unwrap();
-/// assert!(e > 0.0 && e < 1.0);
+/// let expected = 1.0 - (-2.0_f64).exp();
+/// assert!((e - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
