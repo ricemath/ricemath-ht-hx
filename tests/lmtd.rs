@@ -2,9 +2,7 @@
 
 mod common;
 
-use ricemath_ht_hx::lmtd::{
-    counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd,
-};
+use ricemath_ht_hx::lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
 use ricemath_ht_hx::{Error, Float};
 
 fn replay_all<T: Float>(expected: [(usize, usize); 3]) {
@@ -82,7 +80,10 @@ fn temperature_cross_and_invalid_input() {
     ));
     assert!(matches!(
         counterflow_lmtd(f64::NAN, 1.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "t_hot_in", .. })
+        Err(Error::InvalidInput {
+            name: "t_hot_in",
+            ..
+        })
     ));
 }
 
