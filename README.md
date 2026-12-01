@@ -33,8 +33,7 @@ let rated = rate(
     2.0,
 )
 .unwrap();
-// duty about 78.38; outlets about 60.81 and 59.19
-let _ = (rated.duty, rated.t_hot_out, rated.t_cold_out);
+// rated.duty is about 78.38; rated.t_hot_out about 60.81; rated.t_cold_out about 59.19
 ```
 
 The crate is unit-neutral: give all temperatures in one unit, and capacity rates, `UA` and duty in one
