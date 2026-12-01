@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: shell_tube
 module: shell_tube
-status: planned
+status: implemented
 row: SHELL-AND-TUBE-EFFECTIVENESS
 functions: [shell_tube_effectiveness, shell_tube_ntu]
 signatures: |
