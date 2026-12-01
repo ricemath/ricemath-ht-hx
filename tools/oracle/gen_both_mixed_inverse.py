@@ -3,22 +3,18 @@
 import argparse
 import pathlib
 import platform
+import sys
 
-import mpmath as mp
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
-import scipy
-from scipy.optimize import brentq, minimize_scalar
+import scipy  # pyright: ignore[reportMissingImports]
+from formulas import both_mixed_eff as effectiveness
+from mirror import both_mixed
+from scipy.optimize import brentq, minimize_scalar  # pyright: ignore[reportMissingImports]
 
 PREFIX = "crossflow_both_mixed_"
-
-
-def effectiveness(n: mp.mpf, cr: mp.mpf) -> mp.mpf:
-    """Evaluate the textbook reciprocal relation at high precision."""
-    if n == 0:
-        return mp.mpf(0)
-    if cr == 0:
-        return -mp.expm1(-n)
-    return 1 / (1 / (-mp.expm1(-n)) + cr / (-mp.expm1(-cr * n)) - 1 / n)
 
 
 def peak(cr: mp.mpf) -> mp.mpf:
@@ -41,11 +37,7 @@ def peak(cr: mp.mpf) -> mp.mpf:
 
 def mirror(n: float, cr: float) -> float:
     """Evaluate the float64 relation for the independent SciPy route."""
-    if n == 0:
-        return 0.0
-    if cr == 0:
-        return float(-np.expm1(-n))
-    return float(1 / (1 / (-np.expm1(-n)) + cr / (-np.expm1(-cr * n)) - 1 / n))
+    return float(both_mixed(np.float64, n, cr))
 
 
 def row(function: str, variant: str, args: list[float], error: str = "-",
@@ -69,8 +61,8 @@ def inverse_rows(cr_float: float, epsilon: float, rounded: type,
     cr = mp.mpf(cr_float)
     top = effectiveness(n, cr)
     rows = []
-    for ntu in [mp.mpf("1e-8"), mp.mpf("1e-4"), mp.mpf("0.01"), mp.mpf("0.1"),
-                n / 4, n / 2, n * mp.mpf("0.9"), n * mp.mpf("0.99")]:
+    for ntu in (mp.mpf("1e-8"), mp.mpf("1e-4"), mp.mpf("0.01"), mp.mpf("0.1"),
+                n / 4, n / 2, n * mp.mpf("0.9"), n * mp.mpf("0.99")):
         v = float(rounded(float(effectiveness(ntu, cr))))
         if v >= top:
             v = float(np.nextafter(rounded(float(top)), rounded(0.0)))
@@ -104,7 +96,7 @@ def generate(date: str, rounded: type) -> str:
     """Build both peak fields, inverse roots, and input error rows."""
     epsilon = float(np.finfo(rounded).eps)
     rows = []
-    for c in [0.0, 1e-6, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0]:
+    for c in (0.0, 1e-6, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0):
         cf = float(rounded(c))
         cr = mp.mpf(cf)
         n = peak(cr) if cr else mp.mpf(10)
@@ -121,7 +113,7 @@ def generate(date: str, rounded: type) -> str:
         else:
             rows.append(row("peak", "ntu", [cf], "NoValue"))
         rows += inverse_rows(cf, epsilon, rounded, n)
-    for bad in [-1.0, 2.0, float("nan"), float("inf"), -float("inf")]:
+    for bad in (-1.0, 2.0, float("nan"), float("inf"), -float("inf")):
         rows += [row("peak", "ntu", [bad], "InvalidInput:cr"),
                  row("ntu", "invalid", [bad, 0.5], "InvalidInput:effectiveness"),
                  row("ntu", "invalid", [0.5, bad], "InvalidInput:cr")]
@@ -142,13 +134,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 70
     out = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
     out.mkdir(exist_ok=True)
-    for suffix, rounded in [("", np.float64), ("_f32", np.float32)]:
+    for suffix, rounded in (("", np.float64), ("_f32", np.float32)):
         (out / f"both_mixed_inverse{suffix}.tsv").write_text(
             generate(args.date, rounded), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(70):
+        main()
