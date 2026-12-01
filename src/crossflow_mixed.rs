@@ -270,3 +270,77 @@ fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
     }
     Err(above_largest())
 }
+
+/// NTU and effectiveness at the maximum of both-mixed crossflow, in that order.
+///
+/// `cr` must be finite in `[0, 1]`. The peak solves the zero of the derivative
+/// of the reciprocal effectiveness, using the Bernoulli derivative near zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `cr`; [`Error::NoValue`] at `cr = 0`
+/// (the maximum is approached only at infinite NTU) or a nonfinite result.
+/// [`Error::NoConvergence`] if the bracket solver reaches its iteration limit.
+pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
+    use crate::solve::{Grow, solve_monotone};
+    check_capacity_ratio(cr)?;
+    if cr == T::ZERO {
+        return Err(above_largest());
+    }
+    // g(N) = cr² h'(cr N) - exp(-N) / (1 - exp(-N))².
+    // Equating the positive square roots avoids overflow of exp(N), and
+    // underflow of cr² even for the smallest positive capacity ratio.
+    let derivative = |n: T| {
+        let t = cr * n;
+        let h1 = if t < T::ONE / T::from_f64(8.0) {
+            let t2 = t * t;
+            (((T::from_f64(9.0) / T::from_f64(47_900_160.0) * t2
+                - T::from_f64(7.0) / T::from_f64(1_209_600.0))
+                * t2
+                + T::from_f64(5.0) / T::from_f64(30_240.0))
+                * t2
+                - T::from_f64(3.0) / T::from_f64(720.0))
+                * t2
+                + T::ONE / T::from_f64(12.0)
+        } else {
+            let a = -(-t).exp_m1();
+            (T::ONE / t) * (T::ONE / t) - (-t).exp() / (a * a)
+        };
+        value(cr * h1.sqrt() - (-n * T::HALF).exp() / (-(-n).exp_m1()))
+    };
+    let n = solve_monotone(derivative, T::ONE, T::TWO, Grow::Up, T::ZERO)?;
+    Ok([value(n)?, value(crossflow_both_mixed_effectiveness(n, cr)?)?])
+}
+
+/// NTU on the rising branch of both-mixed crossflow from effectiveness.
+///
+/// Both inputs must be finite in `[0, 1]`. For positive `cr`, effectiveness
+/// must be strictly below the peak. At `cr = 0`, the result is `-ln(1 - e)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid effectiveness or `cr`, in that order.
+/// [`Error::NoValue`] at or above the peak (or at effectiveness 1 for `cr = 0`).
+/// [`Error::NoConvergence`] if the bracket solver reaches its iteration limit.
+pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
+    use crate::solve::{Grow, solve_monotone};
+    check_effectiveness(effectiveness)?;
+    check_capacity_ratio(cr)?;
+    if effectiveness == T::ZERO {
+        return value(T::ZERO);
+    }
+    if cr == T::ZERO {
+        return value(-(-effectiveness).ln_1p());
+    }
+    let [n, e] = crossflow_both_mixed_peak(cr)?;
+    if effectiveness >= e {
+        return Err(above_largest());
+    }
+    value(solve_monotone(
+        |n| crossflow_both_mixed_effectiveness(n, cr),
+        T::ZERO,
+        n,
+        Grow::No,
+        effectiveness,
+    )?)
+}
