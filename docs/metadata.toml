@@ -1,0 +1,22 @@
+description = "Rust heat exchanger calculations for engineers and scientists: effectiveness-NTU and inverse NTU, counterflow, parallel flow, shell-and-tube, crossflow, log mean temperature difference (LMTD), shell-and-tube correction factor, heat duty and outlet temperatures. Supports f32, f64 and no_std."
+topics = [
+  "heat-exchanger", "heat-transfer", "thermal-engineering", "effectiveness-ntu",
+  "ntu", "lmtd", "counterflow", "parallel-flow", "shell-and-tube", "crossflow",
+  "correction-factor", "heat-duty", "outlet-temperature", "rust", "no-std",
+]
+search_phrases = [
+  "heat exchanger calculations Rust",
+  "heat exchanger effectiveness from NTU",
+  "NTU from heat exchanger effectiveness",
+  "counterflow heat exchanger effectiveness",
+  "parallel flow heat exchanger effectiveness",
+  "shell and tube heat exchanger effectiveness",
+  "crossflow both fluids unmixed exact series",
+  "crossflow Cmax mixed effectiveness",
+  "crossflow Cmin mixed effectiveness",
+  "condenser evaporator effectiveness NTU",
+  "log mean temperature difference LMTD",
+  "shell and tube LMTD correction factor",
+  "heat exchanger heat duty and outlet temperature",
+  "heat exchanger no_std Rust f32 f64",
+]
