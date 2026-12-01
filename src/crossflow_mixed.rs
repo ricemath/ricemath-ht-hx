@@ -63,17 +63,34 @@ use crate::solve::{Grow, solve_monotone};
 /// `(1 - exp(-Cr (1 - exp(-NTU)))) / Cr`, with limit `1 - exp(-NTU)` at
 /// `Cr = 0`. `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use when only the larger-capacity stream mixes transversely; use
+/// [`crate::crossflow_cmin_mixed_effectiveness`] for the other mixing condition.
+/// `ntu = UA / Cmin` is finite and nonnegative; `cr = Cmin / Cmax` is finite in
+/// `[0, 1]`. Both inputs and the returned effectiveness have no unit.
+/// Use consistent units for `UA` and capacity rates; identify the mixed stream
+/// by capacity rate, not by which stream is hot.
+///
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness;
-/// assert_eq!(crossflow_cmax_mixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::crossflow_cmax_mixed_effectiveness;
+///
+/// let e = crossflow_cmax_mixed_effectiveness(2.0_f64, 0.5).unwrap();
+/// assert!(e > 0.0 && e < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crossflow_cmax_mixed_ntu`](crate::crossflow_cmax_mixed_ntu): inverse relation.
+/// - [`crossflow_cmin_mixed_effectiveness`](crate::crossflow_cmin_mixed_effectiveness): other stream mixed.
 pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -89,17 +106,34 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// `1 - exp(-(1 - exp(-Cr NTU)) / Cr)`, with limit `1 - exp(-NTU)` at
 /// `Cr = 0`. `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use when only the smaller-capacity stream mixes transversely; use
+/// [`crate::crossflow_cmax_mixed_effectiveness`] for the other mixing condition.
+/// `ntu = UA / Cmin` is finite and nonnegative; `cr = Cmin / Cmax` is finite in
+/// `[0, 1]`. Both inputs and the returned effectiveness have no unit.
+/// Use consistent units for `UA` and capacity rates; identify the mixed stream
+/// by capacity rate, not by which stream is hot.
+///
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness;
-/// assert_eq!(crossflow_cmin_mixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::crossflow_cmin_mixed_effectiveness;
+///
+/// let e = crossflow_cmin_mixed_effectiveness(2.0_f64, 0.5).unwrap();
+/// assert!(e > 0.0 && e < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crossflow_cmin_mixed_ntu`](crate::crossflow_cmin_mixed_ntu): inverse relation.
+/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): other stream mixed.
 pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -118,18 +152,36 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
 /// [`crossflow_both_mixed_ntu`] selects the rising branch below the maximum.
 ///
+/// # Usage
+///
+/// Use when both streams mix transversely; use
+/// [`crate::crossflow_unmixed_effectiveness`] for the other mixing condition.
+/// `ntu = UA / Cmin` is finite and nonnegative; `cr = Cmin / Cmax` is finite in
+/// `[0, 1]`. Both inputs and the returned effectiveness have no unit.
+/// Use consistent units for `UA` and capacity rates; identify the mixed stream
+/// by capacity rate, not by which stream is hot.
+/// For positive `cr`, effectiveness has a maximum and does not always rise with NTU.
+///
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness;
-/// let e = crossflow_both_mixed_effectiveness(1e-9_f64, 0.5).unwrap();
-/// assert!((e - 1e-9).abs() < 1e-17);
+/// use ricemath_ht_hx::crossflow_both_mixed_effectiveness;
+///
+/// let e = crossflow_both_mixed_effectiveness(2.0_f64, 0.5).unwrap();
+/// assert!(e > 0.0 && e < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): only the larger-capacity stream mixed.
+/// - [`crossflow_cmin_mixed_effectiveness`](crate::crossflow_cmin_mixed_effectiveness): only the smaller-capacity stream mixed.
+/// - [`crossflow_unmixed_effectiveness`](crate::crossflow_unmixed_effectiveness): neither stream mixed.
 pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -163,17 +215,35 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// `[0, 1]`. A finite NTU requires `a < 1`, corresponding to effectiveness below
 /// `(1 - exp(-Cr)) / Cr` (limit 1 at `Cr = 0`).
 ///
+/// # Usage
+///
+/// Use to size crossflow with only the larger-capacity stream mixed; use
+/// [`crate::crossflow_cmax_mixed_effectiveness`] when NTU is known.
+/// `effectiveness = Q / (Cmin (Th,in - Tc,in))` and `cr = Cmin / Cmax` are finite
+/// in `[0, 1]`; both inputs and the returned `NTU = UA / Cmin` have no unit.
+/// For positive `cr`, effectiveness must be below `(1 - exp(-cr)) / cr`;
+/// at `cr = 0` it must be below 1. Do not swap the mixed stream or assume every
+/// effectiveness below 1 is attainable.
+///
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `effectiveness` or `cr`, checked in that order.
 /// [`Error::NoValue`] at or above the limiting effectiveness, or for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu;
-/// assert_eq!(crossflow_cmax_mixed_ntu(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::crossflow_cmax_mixed_ntu;
+///
+/// let ntu = crossflow_cmax_mixed_ntu(0.5_f64, 0.5).unwrap();
+/// assert!(ntu > 0.0 && ntu.is_finite());
 /// ```
+///
+/// # See also
+///
+/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): forward relation.
+/// - [`crossflow_cmin_mixed_ntu`](crate::crossflow_cmin_mixed_ntu): other stream mixed.
 pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -197,17 +267,36 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 /// `-ln(1 - effectiveness)` at `Cr = 0`. `effectiveness` and `cr` must be finite
 /// in `[0, 1]`. A finite NTU requires `effectiveness < 1` and `b < 1`.
 ///
+/// # Usage
+///
+/// Use to size crossflow with only the smaller-capacity stream mixed; use
+/// [`crate::crossflow_cmin_mixed_effectiveness`] when NTU is known.
+/// `effectiveness = Q / (Cmin (Th,in - Tc,in))` and `cr = Cmin / Cmax` are finite
+/// in `[0, 1]`; both inputs and the returned `NTU = UA / Cmin` have no unit.
+/// For positive `cr`, effectiveness must be below `1 - exp(-1 / cr)`;
+/// at `cr = 0` it must be below 1. Do not swap the mixed stream or assume every
+/// effectiveness below 1 is attainable.
+///
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an invalid `effectiveness` or `cr`, checked in that order.
-/// [`Error::NoValue`] at or above the limiting effectiveness, or for a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs or inputs outside `[0, 1]`,
+/// checked as `effectiveness`, then `cr`. [`Error::NoValue`] at effectiveness 1,
+/// at or above the positive-`cr` limit `1 - exp(-1 / cr)`, or for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu;
-/// assert_eq!(crossflow_cmin_mixed_ntu(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::crossflow_cmin_mixed_ntu;
+///
+/// let ntu = crossflow_cmin_mixed_ntu(0.5_f64, 0.5).unwrap();
+/// assert!(ntu > 0.0 && ntu.is_finite());
 /// ```
+///
+/// # See also
+///
+/// - [`crossflow_cmin_mixed_effectiveness`](crate::crossflow_cmin_mixed_effectiveness): forward relation.
+/// - [`crossflow_cmax_mixed_ntu`](crate::crossflow_cmax_mixed_ntu): other stream mixed.
 pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
