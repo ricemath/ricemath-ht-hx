@@ -68,7 +68,7 @@ pub(crate) fn check_capacity_ratio<T: Float>(cr: T) -> Result<(), Error> {
 }
 
 /// Checks an effectiveness: finite, at least 0 and at most 1 (name `"effectiveness"`).
-#[allow(dead_code)] // The inverse rows of PLAN.md call it.
+#[expect(dead_code)] // The inverse rows of PLAN.md call it.
 pub(crate) fn check_effectiveness<T: Float>(effectiveness: T) -> Result<(), Error> {
     if effectiveness.is_finite() && effectiveness >= T::ZERO && effectiveness <= T::ONE {
         Ok(())
@@ -81,7 +81,7 @@ pub(crate) fn check_effectiveness<T: Float>(effectiveness: T) -> Result<(), Erro
 }
 
 /// Checks a count of shell passes: at least 1 (name `"shell_passes"`).
-#[allow(dead_code)] // The shell-and-tube rows of PLAN.md call it.
+#[expect(dead_code)] // The shell-and-tube rows of PLAN.md call it.
 pub(crate) fn check_shell_passes(shell_passes: u32) -> Result<(), Error> {
     if shell_passes >= 1 {
         Ok(())
@@ -91,7 +91,7 @@ pub(crate) fn check_shell_passes(shell_passes: u32) -> Result<(), Error> {
 }
 
 /// Checks that `v` is finite (a temperature).
-#[allow(dead_code)] // The LMTD and rating rows of PLAN.md call it.
+#[expect(dead_code)] // The LMTD and rating rows of PLAN.md call it.
 pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() {
         Ok(())
@@ -110,7 +110,7 @@ pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(
 }
 
 /// Checks that `v` is finite and greater than 0.
-#[allow(dead_code)] // The LMTD and rating rows of PLAN.md call it.
+#[expect(dead_code)] // The LMTD and rating rows of PLAN.md call it.
 pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v > T::ZERO {
         Ok(())
@@ -133,7 +133,7 @@ pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
 
 /// The error of an effectiveness that no NTU of the arrangement gives (at or above the
 /// largest effectiveness of the arrangement and capacity ratio).
-#[allow(dead_code)] // The inverse rows of PLAN.md call it.
+#[expect(dead_code)] // The inverse rows of PLAN.md call it.
 pub(crate) fn above_largest() -> Error {
     Error::NoValue {
         reason: "the effectiveness is at or above the largest value of the arrangement",
@@ -192,7 +192,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
+        use std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "ntu",

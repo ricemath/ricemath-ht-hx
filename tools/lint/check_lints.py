@@ -2,20 +2,20 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import tomllib
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIGS = {'.cargo/config.toml': '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', 'tools/lint/clippy.toml': 'cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n', 'tools/lint/ruff.toml': 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', 'tools/lint/clang-tidy.yaml': "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'capi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n", 'tools/lint/tsconfig.lint.json': '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,"noImplicitReturns":true,"noFallthroughCasesInSwitch":true,"exactOptionalPropertyTypes":true,"noImplicitOverride":true,"target":"es2022","lib":["es2022","dom"],"module":"nodenext","moduleResolution":"nodenext","types":[]},\n"include":["../../wasm/js/*.js","../../wasm/js/*.d.ts"]}\n'}
-RUST = ['missing_docs', 'missing_debug_implementations', 'unreachable_pub', 'trivial_casts', 'trivial_numeric_casts', 'unused_qualifications', 'unsafe_op_in_unsafe_fn']
-CLIPPY = ['allow_attributes', 'allow_attributes_without_reason', 'cognitive_complexity', 'dbg_macro', 'expect_used', 'float_cmp_const', 'indexing_slicing', 'lossy_float_literal', 'multiple_unsafe_ops_per_block', 'panic', 'print_stderr', 'print_stdout', 'std_instead_of_core', 'todo', 'undocumented_unsafe_blocks', 'unimplemented', 'unreachable', 'unwrap_used']
+CONFIGS = {".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n", "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', "tools/lint/clang-tidy.yaml": "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'capi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n", "tools/lint/tsconfig.lint.json": '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,"noImplicitReturns":true,"noFallthroughCasesInSwitch":true,"exactOptionalPropertyTypes":true,"noImplicitOverride":true,"target":"es2022","lib":["es2022","dom"],"module":"nodenext","moduleResolution":"nodenext","types":[]},\n"include":["../../wasm/js/*.js","../../wasm/js/*.d.ts"]}\n'}
+RUST = ["missing_docs", "missing_debug_implementations", "unreachable_pub", "trivial_casts", "trivial_numeric_casts", "unused_qualifications", "unsafe_op_in_unsafe_fn"]
+CLIPPY = ["allow_attributes", "allow_attributes_without_reason", "cognitive_complexity", "dbg_macro", "expect_used", "float_cmp_const", "indexing_slicing", "lossy_float_literal", "multiple_unsafe_ops_per_block", "panic", "print_stderr", "print_stdout", "std_instead_of_core", "todo", "undocumented_unsafe_blocks", "unimplemented", "unreachable", "unwrap_used"]
 
 SKIP = {"target", ".git", "node_modules"}
 
@@ -91,11 +91,11 @@ def check(root: Path) -> list[str]:
                 continue
             source = path.read_text(encoding="utf-8")
             if path.suffix == ".rs":
-                attributes = re.findall(r"#\s*!?\s*\[(.*?)(?:\]\s*)", source, re.S)
+                attributes = re.findall(r"#\s*!?\s*\[(.*?)(?:\]\s*)", source, re.DOTALL)
                 for attribute in attributes:
                     if re.search(r"\ballow\s*\(", attribute):
                         fault(relative, "allow attribute is forbidden")
-                    for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.S):
+                    for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
                         body = match.group(1)
                         if not re.search(r'\breason\s*=\s*"', body):
                             fault(relative, "expect requires a reason string")
