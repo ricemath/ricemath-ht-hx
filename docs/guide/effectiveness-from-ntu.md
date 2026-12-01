@@ -18,6 +18,14 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
 }
 ```
 
+It prints:
+
+```text
+counterflow   0.6908
+parallel flow 0.5964
+phase change  0.7769
+```
+
 ## Inputs
 
 | Name | Unit | Valid range | Outside the range |

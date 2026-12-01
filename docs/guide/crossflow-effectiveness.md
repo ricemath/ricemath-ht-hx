@@ -22,6 +22,16 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
 }
 ```
 
+It prints:
+
+```text
+both unmixed 0.6597
+Cmax mixed   0.6438
+Cmin mixed   0.6519
+both mixed   0.6377
+unmixed NTU  1.5000
+```
+
 ## Inputs
 
 | Name | Unit | Valid range | Outside the range |

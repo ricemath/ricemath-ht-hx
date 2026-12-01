@@ -20,6 +20,14 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
 }
 ```
 
+It prints:
+
+```text
+1 shell(s): effectiveness 0.6385, NTU 1.5000
+2 shell(s): effectiveness 0.6768, NTU 1.5000
+4 shell(s): effectiveness 0.6872, NTU 1.5000
+```
+
 ## Inputs
 
 | Name | Unit | Valid range | Outside the range |

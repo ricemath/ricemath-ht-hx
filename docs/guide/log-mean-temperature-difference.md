@@ -20,6 +20,14 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
 }
 ```
 
+It prints:
+
+```text
+end differences 43.2809 K
+counterflow     44.8142 K
+parallel flow   33.6629 K
+```
+
 ## Inputs
 
 | Name | Unit | Valid range | Outside the range |
