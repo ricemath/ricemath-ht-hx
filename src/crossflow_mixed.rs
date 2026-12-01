@@ -39,7 +39,8 @@
 //! `h(t) = 1 / (1 - exp(-t)) - 1 / t` takes the cancellation out of the textbook form
 //! `1 / (1 / (1 - exp(-NTU)) + Cr / (1 - exp(-Cr NTU)) - 1 / NTU)`; its series is the
 //! Bernoulli series of `t / (1 - exp(-t))`. The both-mixed effectiveness is not monotonic in
-//! NTU (it has a maximum): release 0.1 has no inverse for it (PLAN.md).
+//! NTU (it has a maximum). [`crossflow_both_mixed_peak`] locates the maximum;
+//! [`crossflow_both_mixed_ntu`] inverts only the rising branch below it.
 //!
 //! The inverse functions, `v = effectiveness` (closed forms, no solver):
 //!
@@ -115,7 +116,8 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// evaluated with the Bernoulli series described in the module doc for `NTU < 1/8`.
 /// The result is zero at `NTU = 0` and has limit `1 - exp(-NTU)` at `Cr = 0`.
 /// `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
-/// For positive `Cr`, effectiveness has a maximum as NTU varies; no inverse is provided.
+/// For positive `Cr`, effectiveness has a maximum; [`crossflow_both_mixed_ntu`]
+/// selects the rising branch below that peak.
 ///
 /// # Errors
 ///
