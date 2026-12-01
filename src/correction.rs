@@ -120,9 +120,9 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 ///
 /// # See also
 ///
-/// - [`shell_tube_max_p`](crate::shell_tube_max_p): limiting temperature effectiveness.
-/// - [`counterflow_lmtd`](crate::counterflow_lmtd): reference LMTD before correction.
-/// - [`shell_tube_effectiveness`](crate::shell_tube_effectiveness): effectiveness from NTU.
+/// - [`crate::shell_tube_max_p`]: limiting temperature effectiveness.
+/// - [`crate::counterflow_lmtd`]: reference LMTD before correction.
+/// - [`crate::shell_tube_effectiveness`]: effectiveness from NTU.
 pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> Result<T, Error> {
     check_p(p)?;
     check_non_negative("r", r)?;
@@ -188,8 +188,8 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
 ///
 /// # See also
 ///
-/// - [`shell_tube_correction_factor`](crate::shell_tube_correction_factor): correction below this limit.
-/// - [`shell_tube_effectiveness`](crate::shell_tube_effectiveness): effectiveness at finite NTU.
+/// - [`crate::shell_tube_correction_factor`]: correction below this limit.
+/// - [`crate::shell_tube_effectiveness`]: effectiveness at finite NTU.
 pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
     check_non_negative("r", r)?;
     check_shell_passes(shell_passes)?;

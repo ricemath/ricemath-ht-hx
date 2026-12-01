@@ -67,9 +67,9 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`counterflow_effectiveness`](crate::counterflow_effectiveness): forward relation.
-/// - [`parallel_flow_ntu`](crate::parallel_flow_ntu): same-direction flow.
-/// - [`phase_change_ntu`](crate::phase_change_ntu): zero capacity ratio.
+/// - [`crate::counterflow_effectiveness`]: forward relation.
+/// - [`crate::parallel_flow_ntu`]: same-direction flow.
+/// - [`crate::phase_change_ntu`]: zero capacity ratio.
 pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -117,8 +117,8 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`parallel_flow_effectiveness`](crate::parallel_flow_effectiveness): forward relation.
-/// - [`counterflow_ntu`](crate::counterflow_ntu): opposite-direction flow.
+/// - [`crate::parallel_flow_effectiveness`]: forward relation.
+/// - [`crate::counterflow_ntu`]: opposite-direction flow.
 pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -161,8 +161,8 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 ///
 /// # See also
 ///
-/// - [`phase_change_effectiveness`](crate::phase_change_effectiveness): forward relation.
-/// - [`counterflow_ntu`](crate::counterflow_ntu): nonzero capacity ratio in counterflow.
+/// - [`crate::phase_change_effectiveness`]: forward relation.
+/// - [`crate::counterflow_ntu`]: nonzero capacity ratio in counterflow.
 pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     if effectiveness == T::ONE {

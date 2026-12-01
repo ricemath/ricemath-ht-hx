@@ -89,8 +89,8 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
-/// - [`crossflow_cmax_mixed_ntu`](crate::crossflow_cmax_mixed_ntu): inverse relation.
-/// - [`crossflow_cmin_mixed_effectiveness`](crate::crossflow_cmin_mixed_effectiveness): other stream mixed.
+/// - [`crate::crossflow_cmax_mixed_ntu`]: inverse relation.
+/// - [`crate::crossflow_cmin_mixed_effectiveness`]: other stream mixed.
 pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -132,8 +132,8 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
-/// - [`crossflow_cmin_mixed_ntu`](crate::crossflow_cmin_mixed_ntu): inverse relation.
-/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): other stream mixed.
+/// - [`crate::crossflow_cmin_mixed_ntu`]: inverse relation.
+/// - [`crate::crossflow_cmax_mixed_effectiveness`]: other stream mixed.
 pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -180,9 +180,9 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
-/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): only the larger-capacity stream mixed.
-/// - [`crossflow_cmin_mixed_effectiveness`](crate::crossflow_cmin_mixed_effectiveness): only the smaller-capacity stream mixed.
-/// - [`crossflow_unmixed_effectiveness`](crate::crossflow_unmixed_effectiveness): neither stream mixed.
+/// - [`crate::crossflow_cmax_mixed_effectiveness`]: only the larger-capacity stream mixed.
+/// - [`crate::crossflow_cmin_mixed_effectiveness`]: only the smaller-capacity stream mixed.
+/// - [`crate::crossflow_unmixed_effectiveness`]: neither stream mixed.
 pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -243,8 +243,8 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
-/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): forward relation.
-/// - [`crossflow_cmin_mixed_ntu`](crate::crossflow_cmin_mixed_ntu): other stream mixed.
+/// - [`crate::crossflow_cmax_mixed_effectiveness`]: forward relation.
+/// - [`crate::crossflow_cmin_mixed_ntu`]: other stream mixed.
 pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -296,8 +296,8 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
-/// - [`crossflow_cmin_mixed_effectiveness`](crate::crossflow_cmin_mixed_effectiveness): forward relation.
-/// - [`crossflow_cmax_mixed_ntu`](crate::crossflow_cmax_mixed_ntu): other stream mixed.
+/// - [`crate::crossflow_cmin_mixed_effectiveness`]: forward relation.
+/// - [`crate::crossflow_cmax_mixed_ntu`]: other stream mixed.
 pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
