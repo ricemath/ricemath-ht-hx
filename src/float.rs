@@ -8,7 +8,6 @@
 #![expect(
     clippy::cast_lossless,
     clippy::cast_possible_truncation,
-    clippy::return_self_not_must_use,
     trivial_numeric_casts,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
@@ -64,24 +63,33 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// `exp(self) - 1`, exact also for small `self` (libm).
+    #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm).
+    #[must_use]
     fn ln_1p(self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
