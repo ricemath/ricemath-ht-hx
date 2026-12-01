@@ -77,7 +77,6 @@ def generate(date: str, rounded: type) -> str:
             emit("ntu", "above", [1.0, cf], "NoValue")
     emit("ntu", "order", [-1.0, -1.0], "InvalidInput:effectiveness")
     return "\n".join([*rows, ""])
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
