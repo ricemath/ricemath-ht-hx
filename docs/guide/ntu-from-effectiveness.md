@@ -4,29 +4,25 @@ To size a heat exchanger, compute the number of transfer units `NTU` from the re
 
 ## Size a counterflow, parallel-flow or condensing exchanger
 
-Effectiveness is `Q / (Cmin (Th,in - Tc,in))`. The body runs in `tests/doc_examples.rs::ntu_from_effectiveness_block_1`.
+Effectiveness is `Q / (Cmin (Th,in - Tc,in))`.
 
 ```rust
-use ricemath_ht_hx::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
-fn main() -> Result<(), ricemath_ht_hx::Error> {
+use ricemath_ht_hx::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu, Error};
+fn main() -> Result<(), Error> {
     let (eps, cr, c_min) = (0.6_f64, 0.5, 1000.0); // c_min in W/K
     let ntu = counterflow_ntu(eps, cr)?;
-    println!("counterflow   NTU {ntu:.4}, UA {:.1} W/K", ntu * c_min);
-    println!("parallel flow NTU {:.4}", parallel_flow_ntu(eps, cr)?);
-    println!("phase change  NTU {:.4}", phase_change_ntu(eps)?);
+    println!("counterflow   NTU {ntu:.4}, UA {:.1} W/K", ntu * c_min); // 1.1192, 1119.2
+    println!("parallel flow NTU {:.4}", parallel_flow_ntu(eps, cr)?); // 1.5351
+    println!("phase change  NTU {:.4}", phase_change_ntu(eps)?); // 0.9163
+    // Unattainable: the parallel-flow limit at cr = 0.5 is 1 / 1.5.
+    if let Err(Error::NoValue { reason }) = parallel_flow_ntu(0.8, cr) {
+        println!("no NTU: {reason}");
+    }
     Ok(())
 }
 ```
 
-It prints:
-
-```text
-counterflow   NTU 1.1192, UA 1119.2 W/K
-parallel flow NTU 1.5351
-phase change  NTU 0.9163
-```
-
-## Inputs
+## Inputs and errors
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -35,17 +31,7 @@ phase change  NTU 0.9163
 | `effectiveness`, parallel flow | none | below `1 / (1 + cr)` | at or above gives `NoValue` |
 | `cr` (not for phase change) | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 
-## Handle an unattainable effectiveness
-
-`NoValue` means that no finite NTU gives the target: choose another arrangement or a lower target. Body: `ntu_from_effectiveness_block_2`.
-
-```rust
-use ricemath_ht_hx::{parallel_flow_ntu, Error};
-// The parallel-flow limit at cr = 0.5 is 1 / 1.5.
-if let Err(Error::NoValue { reason }) = parallel_flow_ntu(0.8_f64, 0.5) {
-    println!("no NTU: {reason}");
-}
-```
+`NoValue` means that no finite NTU gives the target: choose another arrangement or a lower target.
 
 ## Accuracy
 

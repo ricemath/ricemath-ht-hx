@@ -4,46 +4,31 @@ Heat exchanger effectiveness (epsilon, ε-NTU method) comes from the number of t
 
 ## Compute counterflow, parallel-flow and condenser effectiveness
 
-The body runs in `tests/doc_examples.rs::effectiveness_from_ntu_block_1`.
-
 ```rust
-use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness, phase_change_effectiveness};
-fn main() -> Result<(), ricemath_ht_hx::Error> {
+use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};
+use ricemath_ht_hx::{phase_change_effectiveness, Error};
+fn main() -> Result<(), Error> {
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max); // 1.5 and 0.5
-    println!("counterflow   {:.4}", counterflow_effectiveness(ntu, cr)?);
-    println!("parallel flow {:.4}", parallel_flow_effectiveness(ntu, cr)?);
-    println!("phase change  {:.4}", phase_change_effectiveness(ntu)?);
+    println!("counterflow   {:.4}", counterflow_effectiveness(ntu, cr)?); // 0.6908
+    println!("parallel flow {:.4}", parallel_flow_effectiveness(ntu, cr)?); // 0.5964
+    println!("phase change  {:.4}", phase_change_effectiveness(ntu)?); // 0.7769
+    // Invalid input: Cmax / Cmin = 2 supplied by mistake.
+    if let Err(Error::InvalidInput { name, reason }) = counterflow_effectiveness(ntu, 2.0) {
+        println!("bad {name}: {reason}");
+    }
     Ok(())
 }
 ```
 
-It prints:
-
-```text
-counterflow   0.6908
-parallel flow 0.5964
-phase change  0.7769
-```
-
-## Inputs
+## Inputs and errors
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
 | `ntu` | none (`UA` and `Cmin` in one unit, e.g. W/K) | finite, `>= 0` | `InvalidInput` `"ntu"` |
 | `cr` (not for phase change) | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 
-## Handle invalid input
-
-Inputs are checked in argument order. A result that is not finite gives `NoValue`. `Error` is non-exhaustive: a `match` on it needs a wildcard arm. Body: `effectiveness_from_ntu_block_2`.
-
-```rust
-use ricemath_ht_hx::{counterflow_effectiveness, Error};
-// Cmax / Cmin = 2 supplied by mistake.
-if let Err(Error::InvalidInput { name, reason }) = counterflow_effectiveness(1.5_f64, 2.0) {
-    println!("bad {name}: {reason}");
-}
-```
+Inputs are checked in argument order. A result that is not finite gives `NoValue`. `Error` is non-exhaustive: a `match` on it needs a wildcard arm.
 
 ## Accuracy
 
