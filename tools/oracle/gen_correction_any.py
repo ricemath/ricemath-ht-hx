@@ -50,8 +50,8 @@ def route_x(fn, p, r, dtype):
     v, cr = split(dtype(p), dtype(r))
     if cr == 0:
         return dtype(1)
-    ntu_c = brentq(lambda n: mr.counterflow(dtype, n, cr) - v, 0, 200, xtol=1e-30, rtol=1e-14)
-    ntu_a = brentq(lambda n: fn(dtype, n, cr) - v, 0, 200, xtol=1e-30, rtol=1e-14)
+    ntu_c = brentq(lambda n: mr.counterflow(dtype, n, cr) - v, 0, 1e12, xtol=1e-30, rtol=1e-14)
+    ntu_a = brentq(lambda n: fn(dtype, n, cr) - v, 0, 1e12, xtol=1e-30, rtol=1e-14)
     return ntu_c / ntu_a
 
 
