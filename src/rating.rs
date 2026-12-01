@@ -187,3 +187,85 @@ pub fn rate<T: Float>(
         t_cold_out,
     })
 }
+
+/// Returns the number of transfer units of an arrangement from its effectiveness.
+///
+/// Dispatches to the inverse of the arrangement and returns its result unchanged. Both
+/// fluids mixed has no inverse here (`crossflow_both_mixed_ntu` is not dispatched).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"arrangement"` for both fluids mixed, or the error of
+/// the arrangement's inverse for an invalid `effectiveness` or `cr`. [`Error::NoValue`] at
+/// or above the largest effectiveness of the arrangement.
+pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Result<T, Error> {
+    match arrangement {
+        Arrangement::Counterflow => crate::flow_inverse::counterflow_ntu(effectiveness, cr),
+        Arrangement::ParallelFlow => crate::flow_inverse::parallel_flow_ntu(effectiveness, cr),
+        Arrangement::ShellTube { shell_passes } => {
+            crate::shell_tube::shell_tube_ntu(effectiveness, cr, shell_passes)
+        }
+        Arrangement::CrossflowUnmixed => {
+            crate::crossflow_inverse::crossflow_unmixed_ntu(effectiveness, cr)
+        }
+        Arrangement::CrossflowCmaxMixed => {
+            crate::crossflow_mixed::crossflow_cmax_mixed_ntu(effectiveness, cr)
+        }
+        Arrangement::CrossflowCminMixed => {
+            crate::crossflow_mixed::crossflow_cmin_mixed_ntu(effectiveness, cr)
+        }
+        Arrangement::CrossflowBothMixed => Err(Error::InvalidInput {
+            name: "arrangement",
+            reason: "no inverse for crossflow with both fluids mixed",
+        }),
+    }
+}
+
+/// Returns the UA of an exchanger that transfers `duty` for the given arrangement and inlets.
+///
+/// With `Cmin = min(c_hot, c_cold)`, `Cr = Cmin / Cmax`, the effectiveness is
+/// `eps = duty / (Cmin * (t_hot_in - t_cold_in))` and the result is `UA = ntu(eps, Cr) * Cmin`.
+/// Inputs are checked in argument order, as in [`rate`]; `duty` must be finite and at least 0.
+/// Equal inlet temperatures give `0` for a zero duty and [`Error::NoValue`] otherwise.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid input (name as in [`rate`], or `"duty"`), or the
+/// error of [`ntu`] for the derived effectiveness. [`Error::NoValue`] as described above.
+pub fn size_ua<T: Float>(
+    arrangement: Arrangement,
+    t_hot_in: T,
+    t_cold_in: T,
+    c_hot: T,
+    c_cold: T,
+    duty: T,
+) -> Result<T, Error> {
+    check_finite("t_hot_in", t_hot_in)?;
+    check_finite("t_cold_in", t_cold_in)?;
+    if t_cold_in > t_hot_in {
+        return Err(Error::InvalidInput {
+            name: "t_cold_in",
+            reason: "must be at most t_hot_in",
+        });
+    }
+    check_positive("c_hot", c_hot)?;
+    check_positive("c_cold", c_cold)?;
+    check_non_negative("duty", duty)?;
+    let (cmin, cmax) = if c_hot <= c_cold {
+        (c_hot, c_cold)
+    } else {
+        (c_cold, c_hot)
+    };
+    let dt = t_hot_in - t_cold_in;
+    if dt == T::ZERO {
+        if duty == T::ZERO {
+            return value(T::ZERO);
+        }
+        return Err(Error::NoValue {
+            reason: "equal inlet temperatures need a zero duty",
+        });
+    }
+    let eps = value(duty / (cmin * dt))?;
+    let units = ntu(arrangement, eps, cmin / cmax)?;
+    value(units * cmin)
+}
