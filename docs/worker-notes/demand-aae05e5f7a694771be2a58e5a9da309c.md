@@ -8,3 +8,4 @@ README table: 22 public functions from spec summary and range_note, plus largest
 
 Next: read README, CHANGELOG, Cargo.toml, CITATION.cff, validation-report.json, and spec summaries.
 - 2026-12-01T07:36:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-aae05e5f7a694771be2a58e5a9da309c.md.
+- 2026-12-01T07:37:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-aae05e5f7a694771be2a58e5a9da309c.md.
