@@ -1,0 +1,54 @@
+//! Both-mixed oracle replay and rising-branch properties.
+use ricemath_ht_hx::crossflow_mixed::{
+    crossflow_both_mixed_effectiveness as forward, crossflow_both_mixed_ntu as inverse,
+    crossflow_both_mixed_peak as peak,
+};
+use ricemath_ht_hx::{Error, Float};
+fn check<T: Float>(text: &str) {
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let r: Vec<_> = line.split('\t').collect();
+        let a = T::from_f64(r[2].parse().unwrap());
+        let result = if r[0].ends_with("peak") {
+            peak(a).map(|p| p[0])
+        } else {
+            inverse(a, T::from_f64(r[3].parse().unwrap()))
+        };
+        let error = result.as_ref().err().map(|e| match e {
+            Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+            Error::NoValue { .. } => "NoValue".into(),
+            _ => panic!("{line}: {e:?}"),
+        });
+        assert_eq!(error.as_deref().unwrap_or("-"), r[7]);
+        if let Ok(y) = result {
+            let [o, scale, k, x] = [8, 10, 11, 12].map(|i| r[i].parse::<f64>().unwrap());
+            let bound = k * T::EPSILON.to_f64() * scale;
+            assert!((y.to_f64() - o).abs() <= bound, "{line}: {y:?}");
+            assert!((y.to_f64() - x).abs() <= bound + (x - o).abs(), "{line}");
+        }
+    }
+    for cr in [0.1, 0.25, 0.5, 0.75, 0.9, 1.0].map(T::from_f64) {
+        let [n, e] = peak(cr).unwrap();
+        for factor in [0.9, 1.1].map(T::from_f64) {
+            assert!(e >= forward(n * factor, cr).unwrap());
+        }
+        let target = n * T::HALF;
+        let got = inverse(forward(target, cr).unwrap(), cr).unwrap();
+        assert!((got - target).abs() <= T::from_f64(256.0) * T::EPSILON * target);
+        assert!(matches!(inverse(e, cr), Err(Error::NoValue { .. })));
+        assert_eq!(inverse(T::ZERO, cr), Ok(T::ZERO));
+    }
+    assert!(matches!(peak(T::ZERO), Err(Error::NoValue { .. })));
+    for bad in [-1.0, 2.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64) {
+        assert!(peak(bad).is_err());
+        assert!(inverse(bad, T::HALF).is_err() && inverse(T::HALF, bad).is_err());
+    }
+}
+#[test]
+fn replay_and_properties() {
+    check::<f64>(include_str!("data/both_mixed_inverse.tsv"));
+    check::<f32>(include_str!("data/both_mixed_inverse_f32.tsv"));
+    for cr in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-100] {
+        let [n, e] = peak(cr).unwrap();
+        assert!(n.is_finite() && n > 2.0 && e <= 1.0);
+    }
+}
