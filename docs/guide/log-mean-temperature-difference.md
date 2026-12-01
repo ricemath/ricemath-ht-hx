@@ -4,9 +4,8 @@ The log mean temperature difference (LMTD, logarithmic mean ΔT, in K) of a heat
 
 ## Compute LMTD from end differences or four temperatures
 
-Temperatures here are in degrees C, so each result is in K.
-
 ```rust
+// Temperatures here are in degrees C, so each result is in K.
 use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
 use ricemath_ht_hx::{parallel_flow_lmtd, Error};
 fn main() -> Result<(), Error> {

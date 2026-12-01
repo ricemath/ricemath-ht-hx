@@ -38,44 +38,33 @@ fn readme_indexes_every_root_function_with_units() {
 
 #[test]
 fn effectiveness_from_ntu_block_1() -> Result<(), ricemath_ht_hx::Error> {
-    use ricemath_ht_hx::{
-        counterflow_effectiveness, parallel_flow_effectiveness, phase_change_effectiveness,
-    };
+    use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};
+    use ricemath_ht_hx::{Error, phase_change_effectiveness};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max); // 1.5 and 0.5
-    println!("counterflow   {:.4}", counterflow_effectiveness(ntu, cr)?);
-    println!("parallel flow {:.4}", parallel_flow_effectiveness(ntu, cr)?);
-    println!("phase change  {:.4}", phase_change_effectiveness(ntu)?);
-    Ok(())
-}
-
-#[test]
-fn effectiveness_from_ntu_block_2() {
-    use ricemath_ht_hx::{Error, counterflow_effectiveness};
-    // Cmax / Cmin = 2 supplied by mistake.
-    if let Err(Error::InvalidInput { name, reason }) = counterflow_effectiveness(1.5_f64, 2.0) {
+    println!("counterflow   {:.4}", counterflow_effectiveness(ntu, cr)?); // 0.6908
+    println!("parallel flow {:.4}", parallel_flow_effectiveness(ntu, cr)?); // 0.5964
+    println!("phase change  {:.4}", phase_change_effectiveness(ntu)?); // 0.7769
+    // Invalid input: Cmax / Cmin = 2 supplied by mistake.
+    if let Err(Error::InvalidInput { name, reason }) = counterflow_effectiveness(ntu, 2.0) {
         println!("bad {name}: {reason}");
     }
+    Ok(())
 }
 
 #[test]
 fn ntu_from_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
-    use ricemath_ht_hx::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
+    use ricemath_ht_hx::{Error, counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
     let (eps, cr, c_min) = (0.6_f64, 0.5, 1000.0); // c_min in W/K
     let ntu = counterflow_ntu(eps, cr)?;
-    println!("counterflow   NTU {ntu:.4}, UA {:.1} W/K", ntu * c_min);
-    println!("parallel flow NTU {:.4}", parallel_flow_ntu(eps, cr)?);
-    println!("phase change  NTU {:.4}", phase_change_ntu(eps)?);
-    Ok(())
-}
-
-#[test]
-fn ntu_from_effectiveness_block_2() {
-    use ricemath_ht_hx::{Error, parallel_flow_ntu};
-    // The parallel-flow limit at cr = 0.5 is 1 / 1.5.
-    if let Err(Error::NoValue { reason }) = parallel_flow_ntu(0.8_f64, 0.5) {
+    println!("counterflow   NTU {ntu:.4}, UA {:.1} W/K", ntu * c_min); // 1.1192, 1119.2
+    println!("parallel flow NTU {:.4}", parallel_flow_ntu(eps, cr)?); // 1.5351
+    println!("phase change  NTU {:.4}", phase_change_ntu(eps)?); // 0.9163
+    // Unattainable: the parallel-flow limit at cr = 0.5 is 1 / 1.5.
+    if let Err(Error::NoValue { reason }) = parallel_flow_ntu(0.8, cr) {
         println!("no NTU: {reason}");
     }
+    Ok(())
 }
 
 #[test]
@@ -83,77 +72,58 @@ fn shell_and_tube_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
     use ricemath_ht_hx::{shell_tube_effectiveness, shell_tube_ntu};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
+    // Effectiveness for 1, 2, 4 shells: 0.6385, 0.6768, 0.6872; NTU back: 1.5000.
     for shells in [1_u32, 2, 4] {
         let eps = shell_tube_effectiveness(ntu, cr, shells)?;
         let back = shell_tube_ntu(eps, cr, shells)?;
         println!("{shells} shell(s): effectiveness {eps:.4}, NTU {back:.4}");
     }
-    Ok(())
-}
-
-#[test]
-fn shell_and_tube_effectiveness_block_2() {
-    use ricemath_ht_hx::shell_tube_ntu;
+    // A target that the shells may not reach.
     for shells in [1_u32, 2] {
-        match shell_tube_ntu(0.8_f64, 0.5, shells) {
+        match shell_tube_ntu(0.8, cr, shells) {
             Ok(ntu) => println!("{shells} shell(s): NTU {ntu:.4}"),
             Err(error) => println!("{shells} shell(s): {error}"),
         }
     }
+    Ok(())
 }
 
 #[test]
 fn crossflow_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
-    use ricemath_ht_hx::{
-        crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness,
-        crossflow_cmin_mixed_effectiveness, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu,
-    };
+    use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
+    use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
+    use ricemath_ht_hx::{Error, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
     let unmixed = crossflow_unmixed_effectiveness(ntu, cr)?;
-    println!("both unmixed {unmixed:.4}");
-    println!(
-        "Cmax mixed   {:.4}",
-        crossflow_cmax_mixed_effectiveness(ntu, cr)?
-    );
-    println!(
-        "Cmin mixed   {:.4}",
-        crossflow_cmin_mixed_effectiveness(ntu, cr)?
-    );
-    println!(
-        "both mixed   {:.4}",
-        crossflow_both_mixed_effectiveness(ntu, cr)?
-    );
-    println!("unmixed NTU  {:.4}", crossflow_unmixed_ntu(unmixed, cr)?);
-    Ok(())
-}
-
-#[test]
-fn crossflow_effectiveness_block_2() {
-    use ricemath_ht_hx::{Error, crossflow_cmax_mixed_ntu};
-    if let Err(Error::NoValue { reason }) = crossflow_cmax_mixed_ntu(0.9_f64, 0.5) {
+    println!("both unmixed {unmixed:.4}"); // 0.6597
+    let cmax = crossflow_cmax_mixed_effectiveness(ntu, cr)?;
+    println!("Cmax mixed   {cmax:.4}"); // 0.6438
+    let cmin = crossflow_cmin_mixed_effectiveness(ntu, cr)?;
+    println!("Cmin mixed   {cmin:.4}"); // 0.6519
+    let both = crossflow_both_mixed_effectiveness(ntu, cr)?;
+    println!("both mixed   {both:.4}"); // 0.6377
+    println!("unmixed NTU  {:.4}", crossflow_unmixed_ntu(unmixed, cr)?); // 1.5000
+    if let Err(Error::NoValue { reason }) = crossflow_cmax_mixed_ntu(0.9, cr) {
         println!("no NTU: {reason}"); // 0.9 is above the limit at cr = 0.5
     }
+    Ok(())
 }
 
 #[test]
 fn log_mean_temperature_difference_block_1() -> Result<(), ricemath_ht_hx::Error> {
-    use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
+    use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
+    use ricemath_ht_hx::{Error, parallel_flow_lmtd};
     let direct = log_mean_temperature_difference(60.0_f64, 30.0)?; // K, K
     // Order: hot in, hot out, cold in, cold out (degrees C).
     let counter = counterflow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
     let parallel = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
-    println!("end differences {direct:.4} K");
-    println!("counterflow     {counter:.4} K");
-    println!("parallel flow   {parallel:.4} K");
-    Ok(())
-}
-
-#[test]
-fn log_mean_temperature_difference_block_2() {
-    use ricemath_ht_hx::{Error, parallel_flow_lmtd};
-    // The cold outlet is hotter than the hot outlet.
+    println!("end differences {direct:.4} K"); // 43.2809
+    println!("counterflow     {counter:.4} K"); // 44.8142
+    println!("parallel flow   {parallel:.4} K"); // 33.6629
+    // Temperature cross: the cold outlet is hotter than the hot outlet.
     if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
         println!("no LMTD: {reason}");
     }
+    Ok(())
 }

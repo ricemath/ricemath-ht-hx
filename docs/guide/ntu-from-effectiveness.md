@@ -2,9 +2,7 @@
 
 To size a heat exchanger, compute the number of transfer units `NTU` from the required effectiveness (epsilon, inverse ε-NTU method) and `Cr = Cmin / Cmax`, then take `UA = NTU * Cmin`. This page covers counterflow, parallel flow and phase change (condenser or evaporator, `Cr = 0`).
 
-## Size a counterflow, parallel-flow or condensing exchanger
-
-Effectiveness is `Q / (Cmin (Th,in - Tc,in))`.
+## Size a counterflow, parallel-flow or condensing exchanger (effectiveness = `Q / (Cmin (Th,in - Tc,in))`)
 
 ```rust
 use ricemath_ht_hx::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu, Error};
