@@ -1,0 +1,62 @@
+# Compute log mean temperature difference (LMTD)
+
+The log mean temperature difference (LMTD, logarithmic mean ΔT, in K) of a heat exchanger is `(ΔTa - ΔTb) / ln(ΔTa / ΔTb)`, from the temperature differences at its two ends, or from the four end temperatures in counterflow or parallel flow.
+
+## Compute LMTD from end differences or four temperatures
+
+```rust
+fn main() -> Result<(), ricemath_ht_hx::Error> {
+    // Temperatures here are in degrees C, so each result is in K.
+    use ricemath_ht_hx::{Error, parallel_flow_lmtd};
+    use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
+    let direct = log_mean_temperature_difference(60.0_f64, 30.0)?; // K, K
+    // Order: hot in, hot out, cold in, cold out (degrees C).
+    let counter = counterflow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
+    let parallel = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
+    println!("end differences {direct:.4} K"); // 43.2809
+    println!("counterflow     {counter:.4} K"); // 44.8142
+    println!("parallel flow   {parallel:.4} K"); // 33.6629
+    // Temperature cross: the cold outlet is hotter than the hot outlet.
+    if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
+        println!("no LMTD: {reason}");
+    }
+    Ok(())
+}
+```
+
+## Inputs and errors
+
+| Name | Unit | Valid range | Outside the range |
+|---|---|---|---|
+| `dt_a`, `dt_b` | K (temperature differences) | finite, `> 0` | `InvalidInput` with the name |
+| `t_hot_in`, `t_hot_out`, `t_cold_in`, `t_cold_out` | degrees C or K, one scale | finite | `InvalidInput` with the name |
+| counterflow ends: `t_hot_in - t_cold_out`, `t_hot_out - t_cold_in` | K | finite, `> 0` | `NoValue` |
+| parallel ends: `t_hot_in - t_cold_in`, `t_hot_out - t_cold_out` | K | finite, `> 0` | `NoValue` |
+
+An end difference that is zero or negative gives `NoValue` from the four-temperature functions, and `InvalidInput` from `log_mean_temperature_difference`.
+Check units and end pairing before retrying. Do not replace a zero or negative difference with its absolute value.
+
+## Accuracy
+
+From the [validation report](../validation-report.json): largest `error / (machine epsilon * row scale)` against 70-digit mpmath values. For the four-temperature functions the scale includes the rounding of the inputs. These are fixture checks, not a bound for every input.
+
+| Function | worst f64 (rows) | worst f32 (rows) |
+|---|---|---|
+| `log_mean_temperature_difference` | 0.989 (81) | 0.859 (81) |
+| `counterflow_lmtd` | 0.203 (22) | 0.009 (22) |
+| `parallel_flow_lmtd` | 0.054 (20) | 0.023 (20) |
+
+## Pitfalls
+
+- Pass differences, not absolute temperatures, to `log_mean_temperature_difference`.
+- Use one scale for all four temperatures; do not mix degrees C, K or degrees F.
+- Equal end differences are valid and give that difference.
+- When end temperatures are close, subtraction loses digits of the inputs, especially in `f32`.
+- Shell-and-tube exchangers need a correction factor F on the counterflow LMTD: `Q = UA F LMTD`.
+
+## Related
+
+- `shell_tube_correction_factor` (the factor F): [source](../../src/correction.rs)
+- [Compute shell-and-tube effectiveness](shell-and-tube-effectiveness.md)
+- [Compute effectiveness from NTU](effectiveness-from-ntu.md)
+- Formulas and citations: [spec/lmtd.yaml](../../spec/lmtd.yaml)
