@@ -91,7 +91,7 @@ def inverse_rows(cr_float: float, epsilon: float, rounded: type,
         rows.append(row("ntu", "rising", [v, cr_float],
                         values=(oracle, scale, other)))
     # The peak rounded upward is the first representable input at/above the peak.
-    ceiling = rounded(float(top))
+    ceiling = rounded(float(top)) if cr else rounded(1.0)
     if mp.mpf(float(ceiling)) < top:
         ceiling = np.nextafter(ceiling, rounded(np.inf))
     rows += [row("ntu", "peak", [float(ceiling), cr_float], "NoValue"),
