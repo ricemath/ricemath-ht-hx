@@ -82,9 +82,13 @@ def generate(date: str, dtype: Any) -> str:
                             fm.inverse("counterflow", q, capacity_ratio)
                             / fm.inverse(arrangement, q, capacity_ratio), v
                     ))
-                    x = (np.float64(1) if cr == 0 else
-                         float(fm.np_inverse("counterflow", float(v), float(cr))) /
-                         float(fm.np_inverse(tag, float(v), float(cr))))
+                    if cr == 0:
+                        x = np.float64(1)
+                    else:
+                        xc = fm.np_inverse("counterflow", float(v), float(cr))
+                        xa = fm.np_inverse(tag, float(v), float(cr))
+                        assert xc is not None and xa is not None
+                        x = float(xc) / float(xa)
                     emit((arr, pf, rr, "-", o, scale, float(x)))
         for arr, p, r, error in [
             ("ParallelFlow", -1.0, 0.5, "InvalidInput:p"),
