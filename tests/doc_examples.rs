@@ -20,12 +20,17 @@ fn readme_indexes_every_root_function_with_units() {
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
     assert!(readme.contains("| Function | Returns (units) | Main inputs (units) | Note |"));
-    let exports = root.split("// Every public function, at the crate root.")
+    let exports = root
+        .split("// Every public function, at the crate root.")
         .nth(1)
         .unwrap();
     for statement in exports.split(';').filter(|s| s.contains("pub use")) {
         let names = statement.split("::").nth(1).unwrap();
-        for name in names.split([',', '{', '}']).map(str::trim).filter(|s| !s.is_empty()) {
+        for name in names
+            .split([',', '{', '}'])
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
             assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
         }
     }

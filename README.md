@@ -1,74 +1,124 @@
 # ricemath-ht-hx
 
-Heat exchanger relations in Rust for `f32` and `f64`: the effectiveness-NTU relations of counterflow,
-parallel-flow, shell-and-tube (`N` shells, 2, 4, ... tube passes) and crossflow exchangers (both fluids
-unmixed, one fluid mixed, both mixed) and of `Cr = 0`, with the NTU from the effectiveness; the log mean
-temperature difference and the correction factor `F` of shell-and-tube exchangers; and the rating of an
-exchanger (duty and outlet temperatures). `no_std`, no allocation, no unsafe code, results bit-identical on
-every platform (all transcendental math through `libm`).
+Rust heat exchanger calculations for engineers and scientists: effectiveness-NTU, log mean temperature difference (LMTD), shell-and-tube correction factors, heat duty and outlet temperatures.
 
-## Status: release 0.1 is ready for the owner
+## What you can compute
 
-Release 0.1 is ready for the owner. Nothing is on crates.io yet. The crate has `publish = false`; the
-owner does the first publish (`docs/release-checklist-0.1.md`).
+- [Compute effectiveness from NTU](docs/guide/effectiveness-from-ntu.md) for counterflow, parallel flow and phase change.
+- [Find NTU from effectiveness](docs/guide/ntu-from-effectiveness.md) to size an exchanger.
+- [Compute shell-and-tube effectiveness](docs/guide/shell-and-tube-effectiveness.md) for N shells in counterflow series.
+- [Compute crossflow effectiveness](docs/guide/crossflow-effectiveness.md) for unmixed, one-mixed and both-mixed streams.
+- [Compute log mean temperature difference](docs/guide/log-mean-temperature-difference.md) from end differences or four end temperatures.
+- [Compute the shell-and-tube LMTD correction factor](docs/guide/shell-and-tube-lmtd-correction-factor.md) from P and R.
+- [Compute heat duty and outlet temperatures](docs/guide/heat-exchanger-duty-and-outlet-temperatures.md) from inlet conditions and UA.
 
-Every function is checked against an mpmath oracle at 70 digits (two independent calculations that must
-agree), against numpy or scipy in float64, and by properties (bounds, the rise with NTU, the limits at
-`Cr = 0` and `Cr = 1`, round trips of the inverse functions). Each tolerance is measured for the stated
-method and is tight enough that the textbook forms fail where they cancel (a small NTU, `Cr` near 1, `R`
-near 1). There is no comparison with another heat-exchanger package or with printed tables yet.
+These guide destinations are planned pages. This README and the [API source](src/lib.rs) describe the current functions.
 
-```rust
-use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness, rate, Arrangement};
+## Install and compute a counterflow exchanger
 
-let cf = counterflow_effectiveness(2.0_f64, 0.5).unwrap(); // 0.7746...
-let pf = parallel_flow_effectiveness(2.0_f64, 0.5).unwrap(); // 0.6335...
+Version 0.1.0 is not published on crates.io yet; `publish = false` remains set.
+For now, add a local checkout to your Cargo dependencies (replace the path):
 
-let rated = rate(
-    Arrangement::ShellTube { shell_passes: 2 },
-    100.0_f64,
-    20.0,
-    2.0,
-    2.0,
-    2.0,
-)
-.unwrap();
-// rated.duty is about 78.38; rated.t_hot_out about 60.81; rated.t_cold_out about 59.19
+```toml
+[dependencies]
+ricemath-ht-hx = { path = "path/to/ricemath-ht-hx-rust" }
 ```
 
-The crate is unit-neutral: give all temperatures in one unit, and capacity rates, `UA` and duty in one
-consistent set of units (for example W/K, W/K and W). NTU is `UA / Cmin`, `Cr` is `Cmin / Cmax`; NTU,
-`Cr`, the effectiveness, `P`, `R` and `F` have no unit.
+This example computes effectiveness, heat duty and outlet temperatures for balanced counterflow.
+Its body runs in `tests/doc_examples.rs::readme_quick_start_block_1`.
+Use it inside a function returning `Result<(), ricemath_ht_hx::Error>`.
 
-## Functions
+```rust
+use ricemath_ht_hx::{Arrangement, counterflow_effectiveness, rate};
+let ntu = 1.0_f64; // UA / Cmin, dimensionless.
+let cr = 1.0_f64; // Cmin / Cmax, dimensionless.
+let eps = counterflow_effectiveness(ntu, cr)?;
+assert_eq!(eps, 0.5);
+// Inlets in degrees C; capacity rates and UA in W/K.
+let rated = rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+assert_eq!(rated.duty, 80.0); // W.
+assert_eq!((rated.t_hot_out, rated.t_cold_out), (60.0, 60.0)); // degrees C.
+Ok(())
+```
 
-One row for each of the 22 public functions. "What it gives" is the spec field `summary` (the clause for that function). "Stated range" is the spec field `range_note`, in short form. The route O columns are the `worst` field of `docs/validation-report.json`: the largest `|y - o| / (eps * scale)` on the route O rows.
+## Find a function by quantity and arrangement
 
-| Function | What it gives | Stated range | Route O f64 | Route O f32 |
-|---|---|---|---|---|
-| `shell_tube_correction_factor` | the LMTD correction factor `F` of a shell-and-tube exchanger with `N` shells from `P` and `R` | `p` in `[0, 1]`; `r` >= 0; `shell_passes` >= 1; `NoValue` when `P R` >= 1 or `P` is at or above the largest `P` | 1.527e0 | 1.447e0 |
-| `shell_tube_max_p` | the largest `P` that has an `F` | `r` >= 0; `shell_passes` >= 1 | 7.852e-1 | 7.310e-1 |
-| `crossflow_unmixed_ntu` | the NTU of a crossflow exchanger with both fluids unmixed, from the effectiveness | effectiveness in `[0, 1]`; `cr` in `[0, 1]`; `NoValue` at or above the effectiveness at NTU = 1e6 | 6.544e0 | 7.814e0 |
-| `crossflow_cmax_mixed_effectiveness` | the effectiveness of a crossflow exchanger with the `Cmax` stream mixed | `ntu` >= 0; `cr` in `[0, 1]`; `NoValue` at or above `(1 - exp(-Cr)) / Cr` | 1.570e0 | 7.095e-1 |
-| `crossflow_cmin_mixed_effectiveness` | the effectiveness of a crossflow exchanger with the `Cmin` stream mixed | `ntu` >= 0; `cr` in `[0, 1]`; `NoValue` at or above 1 | 8.515e-1 | 8.984e-1 |
-| `crossflow_both_mixed_effectiveness` | the effectiveness of a crossflow exchanger with both streams mixed | `ntu` >= 0; `cr` in `[0, 1]`; a maximum in NTU; no inverse in 0.1 | 1.157e0 | 1.089e0 |
-| `crossflow_cmax_mixed_ntu` | the NTU of the one-mixed case with the `Cmax` stream mixed | effectiveness in `[0, 1]`; `cr` in `[0, 1]`; `NoValue` at or above `(1 - exp(-Cr)) / Cr` | 6.971e-1 | 6.292e-1 |
-| `crossflow_cmin_mixed_ntu` | the NTU of the one-mixed case with the `Cmin` stream mixed | effectiveness in `[0, 1]`; `cr` in `[0, 1]`; `NoValue` at or above 1 | 1.790e0 | 4.128e-1 |
-| `crossflow_unmixed_effectiveness` | the effectiveness of a crossflow exchanger with both fluids unmixed, by its exact series | `ntu` finite, >= 0 and <= 1e6; `cr` in `[0, 1]` | 1.650e1 | 1.000e1 |
-| `counterflow_effectiveness` | the effectiveness of a counterflow exchanger from NTU and `Cr` | `ntu` >= 0; `cr` in `[0, 1]` | 9.754e-1 | 1.252e0 |
-| `parallel_flow_effectiveness` | the effectiveness of a parallel-flow exchanger from NTU and `Cr` | `ntu` >= 0; `cr` in `[0, 1]` | 1.000e0 | 6.978e-1 |
-| `phase_change_effectiveness` | the effectiveness of any exchanger at `Cr = 0` | `ntu` >= 0 | 0.000e0 | 3.311e-1 |
-| `counterflow_ntu` | the NTU of a counterflow exchanger from the effectiveness | effectiveness in `[0, 1]`; `cr` in `[0, 1]`; `NoValue` at or above 1 | 4.353e-1 | 4.437e-1 |
-| `parallel_flow_ntu` | the NTU of a parallel-flow exchanger from the effectiveness | effectiveness in `[0, 1]`; `cr` in `[0, 1]`; `NoValue` at or above `1 / (1 + Cr)` | 4.930e-1 | 3.829e-1 |
-| `phase_change_ntu` | the NTU at `Cr = 0` from the effectiveness | effectiveness in `[0, 1]`; `NoValue` at or above 1 | 0.000e0 | 1.620e-1 |
-| `log_mean_temperature_difference` | the log mean temperature difference of two end differences | `dt_a`, `dt_b` finite and > 0 | 9.891e-1 | 8.588e-1 |
-| `counterflow_lmtd` | the log mean temperature difference of a counterflow exchanger from its end temperatures | temperatures finite; `NoValue` when an end difference is not > 0 | 2.029e-1 | 9.455e-3 |
-| `parallel_flow_lmtd` | the log mean temperature difference of a parallel-flow exchanger from its end temperatures | temperatures finite; `NoValue` when an end difference is not > 0 | 5.365e-2 | 2.307e-2 |
-| `effectiveness` | the effectiveness of any arrangement | `ntu` and `cr` as the arrangement function; `shell_passes` >= 1 for shell-and-tube | 6.077e0 | 3.294e0 |
-| `rate` | the duty and the outlet temperatures from the inlet temperatures, the capacity rates and `UA` | `t_hot_in` finite; `t_cold_in` <= `t_hot_in`; `c_hot`, `c_cold` > 0; `ua` >= 0 | 1.120e1 | 8.000e0 |
-| `shell_tube_effectiveness` | the effectiveness of a shell-and-tube exchanger with `N` shells (1 shell pass, 2, 4, ... tube passes each) from NTU and `Cr` | `ntu` >= 0; `cr` in `[0, 1]`; `shell_passes` >= 1 | 2.235e0 | 1.813e0 |
-| `shell_tube_ntu` | the NTU of that shell-and-tube exchanger from the effectiveness | effectiveness in `[0, 1]`; `cr` in `[0, 1]`; `shell_passes` >= 1; `NoValue` at or above the limit of the arrangement | 9.155e-1 | 7.658e-1 |
+All 22 functions below are available at the crate root and return `Result<_, Error>`.
+The crate is unit-neutral. The table uses W, W/K and degrees C or K as a consistent example.
+Keep all temperatures in one unit and all heat rates and conductances in a consistent unit system.
+Temperature differences in K have the same numeric value as differences in degrees C.
 
-## Licence
+`Cmin` and `Cmax` are the smaller and larger heat capacity rates (`m cp`).
+`NTU = UA / Cmin`, `Cr = Cmin / Cmax`, and `eps = Q / (Cmin (Th,in - Tc,in))`.
+For correction factors, P is one stream's temperature change divided by the inlet temperature difference.
+R is that stream's capacity rate divided by the other stream's capacity rate; R may exceed 1.
+NTU, Cr, eps, P, R and F are dimensionless.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `shell_tube_correction_factor` | Correction factor F (dimensionless) | P, R (dimensionless); shell_passes (count) | N shells in counterflow series; Q = UA F LMTD_counterflow. |
+| `shell_tube_max_p` | Limiting P (dimensionless) | R (dimensionless); shell_passes (count) | Upper P boundary for the correction factor. |
+| `crossflow_unmixed_ntu` | NTU (dimensionless) | eps, Cr (dimensionless) | Both streams unmixed; bounded numerical inverse. |
+| `crossflow_both_mixed_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless) | Both streams mixed; has a maximum in NTU, so no inverse is provided. |
+| `crossflow_cmax_mixed_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless) | Stream with larger capacity rate is mixed. |
+| `crossflow_cmax_mixed_ntu` | NTU (dimensionless) | eps, Cr (dimensionless) | Inverse for the Cmax-mixed arrangement. |
+| `crossflow_cmin_mixed_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless) | Stream with smaller capacity rate is mixed. |
+| `crossflow_cmin_mixed_ntu` | NTU (dimensionless) | eps, Cr (dimensionless) | Inverse for the Cmin-mixed arrangement. |
+| `crossflow_unmixed_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless) | Exact series; NTU must not exceed 1e6. |
+| `counterflow_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless) | Opposing flow directions; handles Cr = 1. |
+| `parallel_flow_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless) | Same flow direction; limiting eps = 1 / (1 + Cr). |
+| `phase_change_effectiveness` | eps (dimensionless) | NTU (dimensionless) | Cr = 0: condenser or evaporator. |
+| `counterflow_ntu` | NTU (dimensionless) | eps, Cr (dimensionless) | Counterflow inverse; eps must be below 1. |
+| `parallel_flow_ntu` | NTU (dimensionless) | eps, Cr (dimensionless) | Parallel-flow inverse; eps must be below 1 / (1 + Cr). |
+| `phase_change_ntu` | NTU (dimensionless) | eps (dimensionless) | Cr = 0 inverse; eps must be below 1. |
+| `counterflow_lmtd` | LMTD (K) | t_hot_in, t_hot_out, t_cold_in, t_cold_out (degrees C or K) | Uses opposing end temperature differences. |
+| `log_mean_temperature_difference` | LMTD (K) | dt_a, dt_b (K) | Log mean of two positive end differences; equal differences are supported. |
+| `parallel_flow_lmtd` | LMTD (K) | t_hot_in, t_hot_out, t_cold_in, t_cold_out (degrees C or K) | Uses inlet and outlet temperature differences. |
+| `effectiveness` | eps (dimensionless) | Arrangement; NTU, Cr (dimensionless) | Dispatches to the selected arrangement. |
+| `rate` | Rating: duty (W), t_hot_out and t_cold_out (degrees C or K) | Arrangement; inlet temperatures (degrees C or K); c_hot, c_cold, ua (W/K) | Energy balance from inlet conditions and UA. |
+| `shell_tube_effectiveness` | eps (dimensionless) | NTU, Cr (dimensionless); shell_passes (count) | N shells in counterflow series; each has 1 shell pass and 2, 4, ... tube passes. |
+| `shell_tube_ntu` | NTU (dimensionless) | eps, Cr (dimensionless); shell_passes (count) | Inverse of the N-shell relation; target must be below its limit. |
+
+## Handle errors and choose a float type
+
+Every function returns the non-exhaustive `Error` enum. Inputs are checked in argument order.
+
+- `InvalidInput { name, reason }`: NaN, infinity or an input outside its domain. NTU must be nonnegative; Cr and eps must be in [0, 1]. Both-unmixed crossflow also requires NTU <= 1e6. Shell pass counts must be at least 1.
+- `NoValue { reason }`: valid inputs have no finite result. Inverses reject unattainable effectiveness or an infinite-NTU boundary. LMTD from four temperatures rejects nonpositive end differences. Correction factors reject P at or above their limit. Overflowing results also return this error.
+- `NoConvergence { reason }`: an iterative inverse fails its stopping rule within its iteration limit.
+
+For the direct log mean, both end differences must be finite and positive; otherwise `InvalidInput` is returned.
+For correction factors, P must be in [0, 1] and R must be finite and nonnegative.
+For rating, inlet temperatures must be finite with hot >= cold, capacity rates must be finite and positive, and UA must be finite and nonnegative. Arrangement errors pass through.
+See [the specifications](spec/) for each function's domain and [the error type](src/error.rs) for error details.
+
+The sealed `Float` trait supports `f32` and `f64`. Choose the type with an input suffix such as `1.0_f32` or `1.0_f64`.
+All transcendental math uses `libm`. The library allocates nothing and forbids unsafe code.
+To use `no_std`, disable the default `std` feature on the dependency:
+
+```toml
+ricemath-ht-hx = { path = "path/to/ricemath-ht-hx-rust", default-features = false }
+```
+
+## Understand accuracy and validation
+
+The [validation report](docs/validation-report.json) has 44 entries: 22 functions for each of f64 and f32.
+It records 3,107 f64 rows (318 error rows, 2,734 X rows) and 3,017 f32 rows (328 error rows, 2,638 X rows).
+Route O uses mpmath at 70 digits; independent route S calculations check the oracle where available, with coverage limits in [PLAN.md](PLAN.md).
+Route X compares numpy/scipy float64 values; route P tests bounds, limits, inverse round trips and energy balance separately.
+`worst` is the largest route O error divided by machine epsilon times the row's scale; the maximum reported is 16.5, not a relative-error percentage. Each fixture row sets its own tolerance factor.
+These are fixture checks, not a universal accuracy bound; printed tables and an independent heat-exchanger package have not been compared.
+
+## Citations and licence
+
+The [specifications](spec/) record these citations and read states:
+
+- The effectiveness-NTU and LMTD relations of two-stream heat exchangers: `read: none`, locator `missing`.
+- R. K. Shah and D. P. Sekulic, *Fundamentals of Heat Exchanger Design*: `read: none`, locator `missing`. No book text or tables were read for these formulas.
+- numpy 2.3.5 and scipy 1.16.3 (BSD-3-Clause): `read: none`, reference values only; source code was not read.
+
+mpmath 1.3.0 (BSD-3-Clause) supplies oracle values. [Provenance](PROVENANCE.md) records permitted sources and their use; [NOTICE](NOTICE) records third-party material, including the `libm` dependency.
+The plan also names `ht` (MIT); it was not read, copied or used as a validation route.
+
+Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE).
