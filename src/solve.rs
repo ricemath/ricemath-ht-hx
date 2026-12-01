@@ -32,14 +32,14 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Grow {
     /// The bracket does not grow: a target outside it gives `Error::NoValue`.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
-    )]
     No,
     /// `lo = hi`, `hi = 2 * hi` until the target is inside (a branch that ends at infinity).
     Up,
     /// `hi = lo`, `lo = lo / 2` until the target is inside (a branch that ends at 0).
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
+    )]
     Down,
 }
 

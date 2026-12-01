@@ -143,6 +143,10 @@ mod tests {
     };
 
     #[test]
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn checks() {
         assert_eq!(check_ntu(0.0_f64), Ok(()));
         assert_eq!(check_ntu(-0.0_f32), Ok(()));
@@ -186,10 +190,6 @@ mod tests {
 
     #[cfg(feature = "std")]
     #[test]
-    #[expect(
-        clippy::cognitive_complexity,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn errors_display() {
         use std;
         use std::string::ToString;
