@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lmtd
 module: lmtd
-status: planned
+status: implemented
 row: LMTD
 functions: [log_mean_temperature_difference, counterflow_lmtd, parallel_flow_lmtd]
 signatures: |
