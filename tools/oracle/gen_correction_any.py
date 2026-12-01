@@ -84,9 +84,9 @@ def generate(date, dtype):
         for arr, tag, fn in ARRANGEMENTS:
             for r in RATIOS:
                 rr = float(dtype(r))
-                v_top = float(fm.max_eff(tag, mp.mpf(rr))) if rr <= 1 else float(
-                    fm.max_eff(tag, mp.mpf(1) / rr)
-                ) / rr
+                cr_top = mp.mpf(rr) if rr <= 1 else mp.mpf(1) / rr
+                sup = float(fm.arrangement_eff(tag, mp.mpf(3000), cr_top))
+                v_top = sup if rr <= 1 else sup / rr
                 for i in range(8):
                     pf = float(dtype(np.geomspace(1e-6, (1 - 2**-16) * v_top, 8)[i]))
                     if pf <= 0 or pf >= 1:
