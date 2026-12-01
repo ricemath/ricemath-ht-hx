@@ -280,8 +280,7 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
     if cr == T::ZERO {
         return Err(above_largest());
     }
-    // g(N) = cr² h'(cr N) - exp(-N) / (1 - exp(-N))².
-    // Logarithms of positive square roots avoid exp(N) overflow and cr² underflow.
+    // Solve g(N)=cr²h'(cr N)-exp(-N)/(1-exp(-N))² in logs to avoid overflow/underflow.
     let derivative = |n: T| {
         let t = cr * n;
         let h1 = if t < T::ONE / T::from_f64(8.0) {

@@ -1,4 +1,3 @@
-//! Independent fixture replay and rising-branch properties for both float types.
 use ricemath_ht_hx::crossflow_mixed::{
     crossflow_both_mixed_effectiveness as forward, crossflow_both_mixed_ntu as inverse,
     crossflow_both_mixed_peak as peak,
