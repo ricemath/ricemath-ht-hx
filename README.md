@@ -106,7 +106,7 @@ The [validation report](docs/validation-report.json) has 44 entries: 22 function
 It records 3,107 f64 rows (318 error rows, 2,734 X rows) and 3,017 f32 rows (328 error rows, 2,638 X rows).
 Route O uses mpmath at 70 digits; independent route S calculations check the oracle where available, with coverage limits in [PLAN.md](PLAN.md).
 Route X compares numpy/scipy float64 values; route P tests bounds, limits, inverse round trips and energy balance separately.
-`worst` is the largest route O error divided by machine epsilon times the row's scale; the maximum reported is 16.5, not a relative-error percentage. Each fixture row sets its own tolerance factor.
+`worst` is the largest route O value of `error / (machine epsilon * row scale)`; the maximum reported is 16.5, not a relative-error percentage. Each fixture row sets its own tolerance factor.
 These are fixture checks, not a universal accuracy bound; printed tables and an independent heat-exchanger package have not been compared.
 
 ## Citations and licence
