@@ -10,8 +10,8 @@ import re
 import shutil
 import subprocess
 import tempfile
-import tomllib
 import tokenize
+import tomllib
 from collections import Counter
 from pathlib import Path
 
