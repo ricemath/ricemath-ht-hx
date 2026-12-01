@@ -228,6 +228,27 @@ pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"p"`, `"r"` or `"shell_passes"` for an input outside its domain;
 /// `"arrangement"` for [`Arrangement::CrossflowBothMixed`] (no inverse in this release).
 /// [`Error::NoValue`] when `v` is at or above 1, or when the inverse has no value.
+///
+/// # Usage
+///
+/// Use to convert temperature effectiveness `P` and capacity-rate ratio `R` to the LMTD
+/// correction factor for parallel flow or crossflow. Inputs and result are dimensionless.
+/// `R` may exceed 1; the function converts to the equivalent `Cmin / Cmax` convention.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::correction::Arrangement;
+/// use ricemath_ht_hx::correction::correction_factor;
+///
+/// let f = correction_factor(Arrangement::ParallelFlow, 0.25_f64, 0.5).unwrap();
+/// assert!(f > 0.0 && f <= 1.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shell_tube_correction_factor`]: correction for shell-and-tube exchangers.
+/// - [`crate::counterflow_lmtd`]: counterflow reference LMTD.
 pub fn correction_factor<T: Float>(arrangement: Arrangement, p: T, r: T) -> Result<T, Error> {
     check_p(p)?;
     check_non_negative("r", r)?;
