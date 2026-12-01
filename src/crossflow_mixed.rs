@@ -286,17 +286,11 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
         let t = cr * n;
         let h1 = if t < T::ONE / T::from_f64(8.0) {
             let t2 = t * t;
-            let mut h = T::ZERO;
-            for c in [
-                9.0 / 47_900_160.0,
-                -7.0 / 1_209_600.0,
-                5.0 / 30_240.0,
-                -3.0 / 720.0,
-                1.0 / 12.0,
-            ] {
-                h = h * t2 + T::from_f64(c);
-            }
-            h
+            let f = T::from_f64;
+            ((((f(9.0 / 47_900_160.0) * t2 - f(7.0 / 1_209_600.0)) * t2 + f(5.0 / 30_240.0)) * t2
+                - f(3.0 / 720.0))
+                * t2)
+                + f(1.0 / 12.0)
         } else {
             let a = -(-t).exp_m1();
             (T::ONE / t) * (T::ONE / t) - (-t).exp() / (a * a)
@@ -313,10 +307,7 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
 pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
-    if effectiveness == T::ZERO {
-        return value(T::ZERO);
-    }
-    if cr == T::ZERO {
+    if cr == T::ZERO || effectiveness == T::ZERO {
         return value(-(-effectiveness).ln_1p());
     }
     let [n, e] = crossflow_both_mixed_peak(cr)?;
