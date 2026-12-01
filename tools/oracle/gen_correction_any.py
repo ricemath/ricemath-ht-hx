@@ -56,7 +56,7 @@ def generate(date: str, dtype: Any) -> str:
         rows.append("\t".join(fields))
 
     with mp.workdps(70):
-        for arr, tag, fn in ARRANGEMENTS:
+        for arr, tag, _ in ARRANGEMENTS:
             for r in RATIOS:
                 rr = float(dtype(r))
                 cr_top = mp.mpf(rr) if rr <= 1 else mp.mpf(1) / rr
@@ -66,12 +66,8 @@ def generate(date: str, dtype: Any) -> str:
                     pf = float(dtype(np.geomspace(1e-6, (1 - 2**-16) * v_top, 8)[i]))
                     if pf <= 0 or pf >= 1:
                         continue
-                    if rr * pf >= 1:
-                        continue
                     v, cr = (mp.mpf(pf), mp.mpf(rr)) if rr <= 1 else (mp.mpf(pf * rr), 1 / mp.mpf(rr))
                     try:
-                        if v >= 1:
-                            raise fm.NoValue("P R at or above 1")
                         o = (mp.mpf(1) if tag == "counterflow" else
                              fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr))
                     except fm.NoValue:
@@ -93,7 +89,8 @@ def generate(date: str, dtype: Any) -> str:
                     else:
                         xc = fm.np_inverse("counterflow", float(v), float(cr))
                         xa = fm.np_inverse(tag, float(v), float(cr))
-                        assert xc is not None and xa is not None
+                        assert xc is not None
+                        assert xa is not None
                         x = float(xc) / float(xa)
                     emit((arr, pf, rr, "-", o, scale, float(x)))
         for arr, p, r, error in [
@@ -113,6 +110,6 @@ if __name__ == "__main__":
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-    for suffix, dtype in (("", np.float64), ("_f32", np.float32)):
+    for suffix, dtype in (("", np.dtype(np.float64)), ("_f32", np.dtype(np.float32))):
         text = generate(args.date, dtype)
         (root / f"correction_any{suffix}.tsv").write_text(text, encoding="utf-8")
