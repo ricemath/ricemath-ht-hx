@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: crossflow_mixed
 module: crossflow_mixed
-status: planned
+status: implemented
 row: CROSSFLOW-MIXED
 functions: [crossflow_cmax_mixed_effectiveness, crossflow_cmin_mixed_effectiveness, crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu]
 signatures: |
