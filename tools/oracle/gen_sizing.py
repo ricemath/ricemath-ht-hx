@@ -88,7 +88,8 @@ def generate(date: str, rounded: type) -> str:
         code = "cf"
         e = mp.mpf(duty) / (mp.mpf(cmin) * mp.mpf(dt))
         o_ntu = mp_ntu(TAGS[code], e, mp.mpf(cr))
-        slope = mp.diff(lambda t, tag=TAGS[code], cr=mp.mpf(cr): arrangement_eff(tag, t, cr), o_ntu)
+        cr_mp = mp.mpf(cr)
+        slope = mp.diff(lambda t, tag=TAGS[code], cr=cr_mp: arrangement_eff(tag, t, cr), o_ntu)
         scale = abs(o_ntu * cmin) + abs(cmin * e / slope)
         x = x_ntu(TAGS[code], duty / (cmin * dt), cr) * cmin
         emit("size_ua", code, [th, tc, ch, cc, duty], values=(o_ntu * mp.mpf(cmin), scale, x))
