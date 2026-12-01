@@ -49,12 +49,8 @@ Inverses: `crossflow_unmixed_ntu`, `crossflow_cmax_mixed_ntu` (limit `(1 - exp(-
 
 ```rust
 use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, Error};
-fn main() {
-    match crossflow_cmax_mixed_ntu(0.9_f64, 0.5) {
-        Ok(ntu) => println!("NTU {ntu}"),
-        Err(Error::NoValue { reason }) => println!("no NTU: {reason}"),
-        Err(other) => println!("{other}"),
-    }
+if let Err(Error::NoValue { reason }) = crossflow_cmax_mixed_ntu(0.9_f64, 0.5) {
+    println!("no NTU: {reason}"); // 0.9 is above the limit at cr = 0.5
 }
 ```
 

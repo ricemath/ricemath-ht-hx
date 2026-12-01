@@ -57,10 +57,8 @@ fn effectiveness_from_ntu_block_1() -> Result<(), ricemath_ht_hx::Error> {
 fn effectiveness_from_ntu_block_2() {
     use ricemath_ht_hx::{Error, counterflow_effectiveness};
     // Cmax / Cmin = 2 supplied by mistake.
-    match counterflow_effectiveness(1.5_f64, 2.0) {
-        Ok(eps) => println!("effectiveness {eps}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-        Err(other) => println!("{other}"),
+    if let Err(Error::InvalidInput { name, reason }) = counterflow_effectiveness(1.5_f64, 2.0) {
+        println!("bad {name}: {reason}");
     }
 }
 
@@ -79,10 +77,8 @@ fn ntu_from_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 fn ntu_from_effectiveness_block_2() {
     use ricemath_ht_hx::{Error, parallel_flow_ntu};
     // The parallel-flow limit at cr = 0.5 is 1 / 1.5.
-    match parallel_flow_ntu(0.8_f64, 0.5) {
-        Ok(ntu) => println!("NTU {ntu}"),
-        Err(Error::NoValue { reason }) => println!("no NTU: {reason}"),
-        Err(other) => println!("{other}"),
+    if let Err(Error::NoValue { reason }) = parallel_flow_ntu(0.8_f64, 0.5) {
+        println!("no NTU: {reason}");
     }
 }
 
@@ -101,12 +97,11 @@ fn shell_and_tube_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 
 #[test]
 fn shell_and_tube_effectiveness_block_2() {
-    use ricemath_ht_hx::{Error, shell_tube_ntu};
+    use ricemath_ht_hx::shell_tube_ntu;
     for shells in [1_u32, 2] {
         match shell_tube_ntu(0.8_f64, 0.5, shells) {
             Ok(ntu) => println!("{shells} shell(s): NTU {ntu:.4}"),
-            Err(Error::NoValue { reason }) => println!("{shells} shell(s): {reason}"),
-            Err(other) => println!("{other}"),
+            Err(error) => println!("{shells} shell(s): {error}"),
         }
     }
 }
@@ -140,10 +135,8 @@ fn crossflow_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 #[test]
 fn crossflow_effectiveness_block_2() {
     use ricemath_ht_hx::{Error, crossflow_cmax_mixed_ntu};
-    match crossflow_cmax_mixed_ntu(0.9_f64, 0.5) {
-        Ok(ntu) => println!("NTU {ntu}"),
-        Err(Error::NoValue { reason }) => println!("no NTU: {reason}"),
-        Err(other) => println!("{other}"),
+    if let Err(Error::NoValue { reason }) = crossflow_cmax_mixed_ntu(0.9_f64, 0.5) {
+        println!("no NTU: {reason}"); // 0.9 is above the limit at cr = 0.5
     }
 }
 
@@ -164,9 +157,7 @@ fn log_mean_temperature_difference_block_1() -> Result<(), ricemath_ht_hx::Error
 fn log_mean_temperature_difference_block_2() {
     use ricemath_ht_hx::{Error, parallel_flow_lmtd};
     // The cold outlet is hotter than the hot outlet.
-    match parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
-        Ok(lmtd) => println!("{lmtd} K"),
-        Err(Error::NoValue { reason }) => println!("no LMTD: {reason}"),
-        Err(other) => println!("{other}"),
+    if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
+        println!("no LMTD: {reason}");
     }
 }

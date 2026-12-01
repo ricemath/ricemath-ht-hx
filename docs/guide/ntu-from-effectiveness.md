@@ -41,13 +41,9 @@ phase change  NTU 0.9163
 
 ```rust
 use ricemath_ht_hx::{parallel_flow_ntu, Error};
-fn main() {
-    // The parallel-flow limit at cr = 0.5 is 1 / 1.5.
-    match parallel_flow_ntu(0.8_f64, 0.5) {
-        Ok(ntu) => println!("NTU {ntu}"),
-        Err(Error::NoValue { reason }) => println!("no NTU: {reason}"),
-        Err(other) => println!("{other}"),
-    }
+// The parallel-flow limit at cr = 0.5 is 1 / 1.5.
+if let Err(Error::NoValue { reason }) = parallel_flow_ntu(0.8_f64, 0.5) {
+    println!("no NTU: {reason}");
 }
 ```
 
