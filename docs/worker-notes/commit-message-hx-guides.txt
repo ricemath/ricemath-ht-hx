@@ -1,5 +1,0 @@
-HX-DOCS-HOW-TO-GUIDES-PART-1: cut the guide pages to the line budget
-
-One Rust block and one test per page; printed results are now comments.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
