@@ -1,8 +1,7 @@
 //! The effectiveness of any arrangement, and the rating of an exchanger: the duty and the
 //! outlet temperatures from the inlet temperatures, the capacity rates and `UA`.
 //!
-//! Status: planned. Row `RATING` writes this module and its test file `tests/rating.rs`, and
-//! sets `status: implemented` in `spec/rating.yaml`. Nothing else is in this file yet.
+//! Row `RATING`; the validation routes are in `tests/rating.rs` and `spec/rating.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -41,3 +40,118 @@
 //! ```
 //!
 //! Each of the three results goes through `crate::error::value`.
+
+use crate::error::{check_finite, check_non_negative, check_positive, value};
+use crate::{Arrangement, Error, Float, Rating};
+
+/// Returns the effectiveness `eps = Q / (Cmin * (Th,in - Tc,in))` of an arrangement.
+///
+/// `ntu = UA / Cmin` must be finite and nonnegative; `cr = Cmin / Cmax` must be
+/// finite and in `[0, 1]`. Shell-and-tube requires at least one shell pass, and
+/// both-unmixed crossflow requires `ntu <= 1e6`.
+///
+/// For the P-R relation with `R <= 1`, P is the effectiveness. For `R > 1`,
+/// `P = eps / R` at `NTU_this = NTU R` (evaluate this function at `NTU_this`).
+///
+/// # Errors
+///
+/// Returns the arrangement function's error unchanged: [`Error::InvalidInput`]
+/// for an invalid `ntu`, `cr` or `shell_passes`, or [`Error::NoValue`] if the
+/// calculation has no finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::Arrangement;
+/// let eps = ricemath_ht_hx::rating::effectiveness(Arrangement::Counterflow, 1.0, 1.0)?;
+/// assert_eq!(eps, 0.5);
+/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// ```
+pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Result<T, Error> {
+    match arrangement {
+        Arrangement::Counterflow => crate::flow::counterflow_effectiveness(ntu, cr),
+        Arrangement::ParallelFlow => crate::flow::parallel_flow_effectiveness(ntu, cr),
+        Arrangement::ShellTube { shell_passes } => {
+            crate::shell_tube::shell_tube_effectiveness(ntu, cr, shell_passes)
+        }
+        Arrangement::CrossflowUnmixed => {
+            crate::crossflow_unmixed::crossflow_unmixed_effectiveness(ntu, cr)
+        }
+        Arrangement::CrossflowCmaxMixed => {
+            crate::crossflow_mixed::crossflow_cmax_mixed_effectiveness(ntu, cr)
+        }
+        Arrangement::CrossflowCminMixed => {
+            crate::crossflow_mixed::crossflow_cmin_mixed_effectiveness(ntu, cr)
+        }
+        Arrangement::CrossflowBothMixed => {
+            crate::crossflow_mixed::crossflow_both_mixed_effectiveness(ntu, cr)
+        }
+    }
+}
+
+/// Returns the heat duty and both outlet temperatures for the given arrangement.
+///
+/// With `Cmin = min(c_hot, c_cold)`, `Cr = Cmin / Cmax`, `NTU = ua / Cmin` and
+/// `eps = effectiveness(arrangement, NTU, Cr)`, the duty is
+/// `Q = eps * Cmin * (t_hot_in - t_cold_in)`. The outlets are
+/// `t_hot_in - Q / c_hot` and `t_cold_in + Q / c_cold`, evaluated using the
+/// normalized capacity ratios as described in the module documentation.
+///
+/// Inlets must be finite, with `t_cold_in <= t_hot_in`; capacity rates must be
+/// finite and positive; `ua` must be finite and nonnegative. Use consistent
+/// units for temperatures, capacity rates and UA. Inputs are checked in argument
+/// order before evaluating the arrangement's effectiveness.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid inputs, or propagates the error
+/// from [`effectiveness`] for the derived NTU and capacity ratio. Returns
+/// [`Error::NoValue`] if any of the three results is nonfinite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::Arrangement;
+/// let r = ricemath_ht_hx::rating::rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+/// assert_eq!(r.duty, 80.0);
+/// assert_eq!(r.t_hot_out, 60.0);
+/// assert_eq!(r.t_cold_out, 60.0);
+/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// ```
+pub fn rate<T: Float>(
+    arrangement: Arrangement,
+    t_hot_in: T,
+    t_cold_in: T,
+    c_hot: T,
+    c_cold: T,
+    ua: T,
+) -> Result<Rating<T>, Error> {
+    check_finite("t_hot_in", t_hot_in)?;
+    check_finite("t_cold_in", t_cold_in)?;
+    if t_cold_in > t_hot_in {
+        return Err(Error::InvalidInput {
+            name: "t_cold_in",
+            reason: "must be at most t_hot_in",
+        });
+    }
+    check_positive("c_hot", c_hot)?;
+    check_positive("c_cold", c_cold)?;
+    check_non_negative("ua", ua)?;
+    let (cmin, cmax) = if c_hot <= c_cold {
+        (c_hot, c_cold)
+    } else {
+        (c_cold, c_hot)
+    };
+    let cr = cmin / cmax;
+    let ntu = ua / cmin;
+    let e = effectiveness(arrangement, ntu, cr)?;
+    let dt = t_hot_in - t_cold_in;
+    let duty = value((e * cmin) * dt)?;
+    let t_hot_out = value(t_hot_in - (e * (cmin / c_hot)) * dt)?;
+    let t_cold_out = value(t_cold_in + (e * (cmin / c_cold)) * dt)?;
+    Ok(Rating {
+        duty,
+        t_hot_out,
+        t_cold_out,
+    })
+}
