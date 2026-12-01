@@ -79,7 +79,7 @@ def mp_solve(f, lo, hi):
 
 
 def invert_rising(f, v, hi=mp.mpf(1)):
-    """x >= 0 with f(x) = v for f rising from f(0) = 0; the bracket [0, hi] doubles."""
+    """X >= 0 with f(x) = v for f rising from f(0) = 0; the bracket [0, hi] doubles."""
     if v == 0:
         return mp.mpf(0)
     lo = mp.mpf(0)
@@ -153,7 +153,8 @@ def shell_eff(n, c, N):
 
 def poisson_tails(z, top):
     """[P(n + 1, z) for n = 0 .. top]: the Poisson upper tails Pr[X > n], X ~ Poisson(z),
-    summed from the far end (no cancellation)."""
+    summed from the far end (no cancellation).
+    """
     m_end = int(max(top, float(z)) + 40 * math.sqrt(float(z) + 1) + 200)
     p = [mp.exp(-z)]
     for m in range(1, m_end + 1):
@@ -227,7 +228,8 @@ def _quad(f, b):
 
 def cf_eff_s(n, c):
     """Hot stream = Cmin, unit inlet difference. The difference theta(xi) = theta0
-    exp(-(1 - Cr) xi) along the exchanger; epsilon = theta0 I, theta0 = 1 - Cr epsilon."""
+    exp(-(1 - Cr) xi) along the exchanger; epsilon = theta0 I, theta0 = 1 - Cr epsilon.
+    """
     if n == 0:
         return mp.mpf(0)
     i = _quad(lambda t: mp.exp(-(1 - c) * t), n)
@@ -249,7 +251,8 @@ def pc_eff_s(n):
 def shell1_eff_s(n1, c):
     """1-2 shell: shell stream Cmin (capacity 1), tube stream capacity 1 / Cr, UA = n1 split
     equally over the two tube passes. y = (T_shell, t_pass1, t_pass2) along x in [0, 1];
-    the shell and pass 1 flow to +x, pass 2 to -x; t_pass2(1) = t_pass1(1)."""
+    the shell and pass 1 flow to +x, pass 2 to -x; t_pass2(1) = t_pass1(1).
+    """
     if n1 == 0:
         return mp.mpf(0)
     h = n1 / 2
@@ -266,7 +269,8 @@ def shell1_eff_s(n1, c):
 
 def shell_eff_s(n, c, N):
     """N shells in counterflow series, each the route S one-shell result: the outlet
-    temperatures of the N shells are solved as one linear system."""
+    temperatures of the N shells are solved as one linear system.
+    """
     if c == 0:
         return pc_eff_s(n)
     e1 = shell1_eff_s(n / N, c)
@@ -320,16 +324,18 @@ def cu_eff_s(n, c):
 
 def cu_eff_quad(n, c):
     """The double integral of the crossflow kernel exp(-a - b) I0(2 sqrt(a b)) (slow: a few
-    points only, at 40 digits)."""
+    points only, at 40 digits).
+    """
     with mp.workdps(40):
         x, y = mp.mpf(n), mp.mpf(c) * n
-        f = lambda a, b: mp.exp(-a - b) * mp.besseli(0, 2 * mp.sqrt(a * b))  # noqa: E731
+        f = lambda a, b: mp.exp(-a - b) * mp.besseli(0, 2 * mp.sqrt(a * b))
         return mp.quad(f, [0, x], [0, y]) / y
 
 
 def cmax_mixed_eff_s(n, c):
     """Cmin unmixed (strips of NTU each), Cmax mixed: the mixed stream's difference theta(eta)
-    obeys theta' = -Cr a theta, a = 1 - exp(-NTU); epsilon = integral of a theta."""
+    obeys theta' = -Cr a theta, a = 1 - exp(-NTU); epsilon = integral of a theta.
+    """
     a = -mp.expm1(-n)
     return mp.quad(lambda t: a * mp.exp(-c * a * t), [0, 1])
 
@@ -360,7 +366,8 @@ EFF_S = {"counterflow": cf_eff_s, "parallel_flow": pf_eff_s, "crossflow_unmixed"
 
 def arrangement_eff_s(tag, n, c):
     """None when route S is skipped (shell NTU above 20 per shell, crossflow unmixed above
-    NTU 100: the S route is too slow or loses digits there)."""
+    NTU 100: the S route is too slow or loses digits there).
+    """
     if tag.startswith("shell_tube_"):
         N = int(tag.rsplit("_", 1)[1])
         if c != 0 and n / N > 20:
@@ -631,7 +638,7 @@ def np_inverse(tag, v, c):
             E = (2 / e1 - (1 + c)) / s
             return N * np.log((E + 1) / (E - 1)) / s
         if tag == "crossflow_unmixed":
-            f = lambda n: (np_eff(tag, n, c) if n > 0 else 0.0) - v  # noqa: E731
+            f = lambda n: (np_eff(tag, n, c) if n > 0 else 0.0) - v
             hi = 1.0
             while f(hi) < 0 and hi < 1e6:
                 hi *= 2

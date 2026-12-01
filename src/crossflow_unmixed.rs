@@ -1,3 +1,9 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! The effectiveness of a crossflow exchanger with both fluids unmixed, by its exact series.
 //!
 //! Row `CROSSFLOW-UNMIXED-SERIES`; validated by `tests/crossflow_unmixed.rs`

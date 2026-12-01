@@ -1,3 +1,11 @@
+#![expect(
+    clippy::cast_lossless,
+    clippy::cast_possible_truncation,
+    clippy::float_cmp_const,
+    clippy::return_self_not_must_use,
+    trivial_numeric_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! The float trait of the crate: the operations that the relations need, for `f32` and `f64`.
 //!
 //! Design point C1 (`PLAN.md`): the trait is sealed, so only `f32` and `f64` implement it.

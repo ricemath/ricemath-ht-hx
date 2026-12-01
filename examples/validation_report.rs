@@ -1,3 +1,8 @@
+#![expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! Writes the validation report: one JSON object per public function and float type.
 //!
 //! Usage: `validation_report <output.json>`. The order is the module order in `src/lib.rs`,
