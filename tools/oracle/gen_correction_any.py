@@ -1,10 +1,12 @@
-"""Generate LMTD correction factor data: tests/data/correction_any*.tsv.
+"""Generate LMTD correction factor data for any arrangement.
+
+Writes tests/data/correction_any*.tsv.
 
 Route O: mpmath at 70 digits, F = NTU_counterflow(v, cr) / NTU_arrangement(v, cr) with the
 inverses of formulas.py. Route X: numpy float64 effectiveness of mirror.py and scipy brentq.
 Scale: |o| + |p do/dp| + |R do/dR|. k = 256 (the inverse convention, not measured).
 
-Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_correction_any.py --date YYYY-MM-DD
+Run with the oracle Python and --date YYYY-MM-DD.
 """
 
 import argparse
@@ -12,7 +14,6 @@ import pathlib
 import platform
 import sys
 from collections.abc import Callable
-from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as fm
@@ -33,12 +34,12 @@ RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
 K = 256
 
 
-def split(p: Any, r: Any) -> tuple[Any, Any]:
+def split(p: object, r: object) -> tuple[object, object]:
     """(v, cr) of the crate method: R <= 1 keeps P; R > 1 uses P R and 1 / R."""
     return (p, r) if r <= 1 else (p * r, 1 / r)
 
 
-def correction(tag: str, p: Any, r: Any) -> Any:
+def correction(tag: str, p: object, r: object) -> object:
     """Route O value at mp inputs; NoValue as formulas.NoValue."""
     v, cr = split(p, r)
     if v >= 1:
@@ -50,8 +51,11 @@ def correction(tag: str, p: Any, r: Any) -> Any:
 
 
 def route_x(
-    arrangement: tuple[str, str, Callable[..., Any]], p: Any, r: Any, dtype: Any
-) -> Any:
+    arrangement: tuple[str, str, Callable[..., object]],
+    p: object,
+    r: object,
+    dtype: object,
+) -> object:
     """Route X: float64 (or float32) brentq of the mirror effectiveness."""
     tag, fn = arrangement[1], arrangement[2]
     v, cr = split(dtype(p), dtype(r))
@@ -67,14 +71,14 @@ def route_x(
     return ntu_c / ntu_a
 
 
-def scale_of(tag: str, p: Any, r: Any, o: Any) -> Any:
+def scale_of(tag: str, p: object, r: object, o: object) -> object:
     """Return scale from the value and its P and R sensitivities."""
     dp = mp.diff(lambda x: correction(tag, x, r), p)
     dr = mp.diff(lambda x: correction(tag, p, x), r)
     return abs(o) + abs(p * dp) + abs(r * dr)
 
 
-def generate(date: str, dtype: Any) -> str:
+def generate(date: str, dtype: object) -> str:
     """Generate fixture text for one floating-point type."""
     eps = float(np.finfo(dtype).eps)
     rows = [
@@ -86,7 +90,8 @@ def generate(date: str, dtype: Any) -> str:
         "function\tarrangement\ta1\ta2\terror\to\to_dec\tscale\tk\tx",
     ]
 
-    def emit(arr, p, r, error="-", o=None, scale=None, x=None) -> None:
+    def emit(row: tuple[object, ...]) -> None:
+        arr, p, r, error, o, scale, x = row
         fields = ["correction_factor", arr, repr(p), repr(r), error]
         if o is None:
             fields += ["-", "-", "-", str(K), "-"]
@@ -115,7 +120,7 @@ def generate(date: str, dtype: Any) -> str:
                         continue
                     scale = scale_of(tag, mp.mpf(pf), mp.mpf(rr), o)
                     x = route_x((arr, tag, fn), pf, rr, dtype)
-                    emit(arr, pf, rr, o=o, scale=scale, x=float(x))
+                    emit((arr, pf, rr, "-", o, scale, float(x)))
         for arr, p, r, error in [
             ("ParallelFlow", -1.0, 0.5, "InvalidInput:p"),
             ("ParallelFlow", 1.5, 0.5, "InvalidInput:p"),
@@ -124,7 +129,7 @@ def generate(date: str, dtype: Any) -> str:
             ("ParallelFlow", 1.0, 1.0, "NoValue"),
             ("CrossflowUnmixed", 1.0, 2.0, "NoValue"),
         ]:
-            emit(arr, p, r, error=error)
+            emit((arr, p, r, error, None, None, None))
     return "\n".join([*rows, ""])
 
 
