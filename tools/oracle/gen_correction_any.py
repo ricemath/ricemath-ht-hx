@@ -13,7 +13,6 @@ import argparse
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
 from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -22,7 +21,6 @@ import mirror as mr
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
 import scipy  # pyright: ignore[reportMissingImports]
-from scipy.optimize import brentq  # pyright: ignore[reportMissingImports]
 
 ARRANGEMENTS = [
     ("Counterflow", "counterflow", mr.counterflow),
@@ -47,7 +45,7 @@ def generate(date: str, dtype: Any) -> str:
         "function\tarrangement\ta1\ta2\terror\to\to_dec\tscale\tk\tx",
     ]
 
-    def emit(row: tuple[object, ...]) -> None:
+    def emit(row: tuple[Any, ...]) -> None:
         arr, p, r, error, o, scale, x = row
         fields = ["correction_factor", arr, repr(p), repr(r), error]
         if o is None:
@@ -79,12 +77,14 @@ def generate(date: str, dtype: Any) -> str:
                              fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr))
                     except fm.NoValue:
                         continue
-                    scale = abs(o) + abs(mp.mpf(pf) * mp.diff(
-                        lambda q: fm.inverse("counterflow", q, cr) / fm.inverse(tag, q, cr), v
+                    scale = abs(o) + abs(v * mp.diff(
+                        lambda q, arrangement=tag, capacity_ratio=cr:
+                            fm.inverse("counterflow", q, capacity_ratio)
+                            / fm.inverse(arrangement, q, capacity_ratio), v
                     ))
                     x = (np.float64(1) if cr == 0 else
-                         fm.np_inverse("counterflow", float(v), float(cr)) /
-                         fm.np_inverse(tag, float(v), float(cr)))
+                         float(fm.np_inverse("counterflow", float(v), float(cr))) /
+                         float(fm.np_inverse(tag, float(v), float(cr))))
                     emit((arr, pf, rr, "-", o, scale, float(x)))
         for arr, p, r, error in [
             ("ParallelFlow", -1.0, 0.5, "InvalidInput:p"),
