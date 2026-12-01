@@ -35,50 +35,6 @@ RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
 K = 256
 
 
-def split(p: Any, r: Any) -> tuple[Any, Any]:
-    """(v, cr) of the crate method: R <= 1 keeps P; R > 1 uses P R and 1 / R."""
-    return (p, r) if r <= 1 else (p * r, 1 / r)
-
-
-def correction(tag: str, p: Any, r: Any) -> Any:
-    """Route O value at mp inputs; NoValue as formulas.NoValue."""
-    v, cr = split(p, r)
-    if v >= 1:
-        msg = "P R at or above 1"
-        raise fm.NoValue(msg)
-    if tag == "counterflow":
-        return mp.mpf(1)
-    return fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr)
-
-
-def route_x(
-    arrangement: tuple[str, str, Callable[..., object]],
-    p: Any,
-    r: Any,
-    dtype: Any,
-) -> Any:
-    """Route X: float64 (or float32) brentq of the mirror effectiveness."""
-    tag, fn = arrangement[1], arrangement[2]
-    v, cr = split(dtype(p), dtype(r))
-    if cr == 0:
-        return dtype(1)
-    # Route O supplies only a finite bracket scale. Roots still come from independent
-    # float64 effectiveness functions and scipy, avoiding a 1e12 interval per row.
-    vm, crm = mp.mpf(float(v)), mp.mpf(float(cr))
-    hi_c = max(1.0, 2.0 * float(fm.inverse("counterflow", vm, crm)))
-    hi_a = max(1.0, 2.0 * float(fm.inverse(tag, vm, crm)))
-    ntu_c = brentq(lambda n: mr.counterflow(dtype, n, cr) - v, 0, hi_c, xtol=1e-12, rtol=1e-14)
-    ntu_a = brentq(lambda n: fn(dtype, n, cr) - v, 0, hi_a, xtol=1e-12, rtol=1e-14)
-    return ntu_c / ntu_a
-
-
-def scale_of(tag: str, p: Any, r: Any, o: Any) -> Any:
-    """Return scale from the value and its P and R sensitivities."""
-    dp = mp.diff(lambda x: correction(tag, x, r), p)
-    dr = mp.diff(lambda x: correction(tag, p, x), r)
-    return abs(o) + abs(p * dp) + abs(r * dr)
-
-
 def generate(date: str, dtype: Any) -> str:
     """Generate fixture text for one floating-point type."""
     eps = float(np.finfo(dtype).eps)
@@ -115,12 +71,20 @@ def generate(date: str, dtype: Any) -> str:
                         continue
                     if rr * pf >= 1:
                         continue
+                    v, cr = (mp.mpf(pf), mp.mpf(rr)) if rr <= 1 else (mp.mpf(pf * rr), 1 / mp.mpf(rr))
                     try:
-                        o = correction(tag, mp.mpf(pf), mp.mpf(rr))
+                        if v >= 1:
+                            raise fm.NoValue("P R at or above 1")
+                        o = (mp.mpf(1) if tag == "counterflow" else
+                             fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr))
                     except fm.NoValue:
                         continue
-                    scale = scale_of(tag, mp.mpf(pf), mp.mpf(rr), o)
-                    x = route_x((arr, tag, fn), pf, rr, dtype)
+                    scale = abs(o) + abs(mp.mpf(pf) * mp.diff(
+                        lambda q: fm.inverse("counterflow", q, cr) / fm.inverse(tag, q, cr), v
+                    ))
+                    x = (np.float64(1) if cr == 0 else
+                         fm.np_inverse("counterflow", float(v), float(cr)) /
+                         fm.np_inverse(tag, float(v), float(cr)))
                     emit((arr, pf, rr, "-", o, scale, float(x)))
         for arr, p, r, error in [
             ("ParallelFlow", -1.0, 0.5, "InvalidInput:p"),
