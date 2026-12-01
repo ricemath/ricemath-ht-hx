@@ -48,8 +48,12 @@
 //!
 //! Each result goes through `crate::error::value`.
 
+pub use crate::arrangement::Arrangement;
+use crate::crossflow_inverse::crossflow_unmixed_ntu;
+use crate::crossflow_mixed::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu};
 use crate::error::{Error, check_non_negative, check_shell_passes, value};
 use crate::float::Float;
+use crate::flow_inverse::{counterflow_ntu, parallel_flow_ntu};
 
 /// `p` finite and in `[0, 1]` (name `"p"`). Written here: the shared checks have no `"p"`.
 fn check_p<T: Float>(p: T) -> Result<(), Error> {
@@ -209,4 +213,77 @@ pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
     }
     let g = (n * (w * d).ln_1p()).exp_m1();
     value(T::ONE / (T::ONE + d / g))
+}
+
+/// The LMTD correction factor `F` of any arrangement from `P` and `R`.
+///
+/// `R <= 1`: `v = P`, `cr = R`. `R > 1`: `v = P R`, `cr = 1 / R` (stream 1 is then `Cmax`).
+/// Then `F = NTU_counterflow(v, cr) / NTU_arrangement(v, cr)`. Counterflow gives 1, `P = 0`
+/// gives 1, and [`Arrangement::ShellTube`] is [`shell_tube_correction_factor`].
+///
+/// `p` is finite and in `[0, 1]`. `r` is finite and at least 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"p"`, `"r"` or `"shell_passes"` for an input outside its domain;
+/// `"arrangement"` for [`Arrangement::CrossflowBothMixed`] (no inverse in this release).
+/// [`Error::NoValue`] when `v` is at or above 1, or when the inverse has no value.
+///
+/// # Usage
+///
+/// Use to convert temperature effectiveness `P` and capacity-rate ratio `R` to the LMTD
+/// correction factor for parallel flow or crossflow. Inputs and result are dimensionless.
+/// `R` may exceed 1; the function converts to the equivalent `Cmin / Cmax` convention.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::correction::Arrangement;
+/// use ricemath_ht_hx::correction::correction_factor;
+///
+/// let f = correction_factor(Arrangement::ParallelFlow, 0.25_f64, 0.5).unwrap();
+/// assert!(f > 0.0 && f <= 1.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shell_tube_correction_factor`]: correction for shell-and-tube exchangers.
+/// - [`crate::counterflow_lmtd`]: counterflow reference LMTD.
+pub fn correction_factor<T: Float>(arrangement: Arrangement, p: T, r: T) -> Result<T, Error> {
+    check_p(p)?;
+    check_non_negative("r", r)?;
+    match arrangement {
+        Arrangement::ShellTube { shell_passes } => {
+            return shell_tube_correction_factor(p, r, shell_passes);
+        }
+        Arrangement::CrossflowBothMixed => {
+            return Err(Error::InvalidInput {
+                name: "arrangement",
+                reason: "no correction factor for crossflow with both fluids mixed",
+            });
+        }
+        Arrangement::Counterflow => return value(T::ONE),
+        _ => {}
+    }
+    if p == T::ZERO {
+        return value(T::ONE);
+    }
+    let (v, cr) = if r <= T::ONE {
+        (p, r)
+    } else {
+        (p * r, T::ONE / r)
+    };
+    if v >= T::ONE {
+        return Err(Error::NoValue {
+            reason: "P times R is at or above 1",
+        });
+    }
+    let ntu_c = counterflow_ntu(v, cr)?;
+    let ntu_a = match arrangement {
+        Arrangement::ParallelFlow => parallel_flow_ntu(v, cr)?,
+        Arrangement::CrossflowUnmixed => crossflow_unmixed_ntu(v, cr)?,
+        Arrangement::CrossflowCmaxMixed => crossflow_cmax_mixed_ntu(v, cr)?,
+        _ => crossflow_cmin_mixed_ntu(v, cr)?,
+    };
+    value(ntu_c / ntu_a)
 }
