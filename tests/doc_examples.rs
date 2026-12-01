@@ -240,3 +240,51 @@ fn log_mean_temperature_difference_block_1() -> Result<(), ricemath_ht_hx::Error
     }
     Ok(())
 }
+
+#[test]
+fn readme_and_guide_links_resolve_inside_repository() {
+    // Given README and guides, when following each link, then its local target exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    pages.extend(
+        std::fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "md")),
+    );
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let target = target.split('#').next().unwrap();
+            let resolved = page.parent().unwrap().join(target).canonicalize();
+            assert!(resolved.is_ok(), "{}: broken link {target}", page.display());
+            assert!(resolved.unwrap().starts_with(root), "link outside repository");
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_search_questions() {
+    // Given README task groups, when reading the index, then each has a question and page.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let readme = include_str!("../README.md");
+    let tasks = readme.split("## What you can compute").nth(1).unwrap();
+    let tasks = tasks.split("## Install").next().unwrap();
+    let questions = index.split("## Which function do I need?").nth(1).unwrap();
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap();
+        if page != "index.md" {
+            assert!(index.contains(&format!("]({page})")), "unindexed {page}");
+            assert!(questions.contains(&format!("]({page})")), "no question for {page}");
+        }
+    }
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_name().unwrap().to_str().unwrap();
+            assert!(name == "index.md" || index.contains(&format!("]({name})")));
+        }
+    }
+}
