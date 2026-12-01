@@ -27,6 +27,7 @@ ARRANGEMENTS = [
     ("CrossflowUnmixed", "crossflow_unmixed", mr.crossflow_unmixed),
     ("CrossflowCmaxMixed", "crossflow_cmax_mixed", mr.cmax_mixed),
     ("CrossflowCminMixed", "crossflow_cmin_mixed", mr.cmin_mixed),
+    ("CrossflowBothMixed", "crossflow_both_mixed", mr.both_mixed),
 ]
 RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
 K = 256
