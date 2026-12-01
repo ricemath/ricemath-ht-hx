@@ -54,8 +54,9 @@ def route_x(fn, p, r, dtype, tag):
         return dtype(1)
     # Route O supplies only a finite bracket scale. Roots still come from independent
     # float64 effectiveness functions and scipy, avoiding a 1e12 interval per row.
-    hi_c = max(1.0, 2.0 * float(fm.inverse("counterflow", mp.mpf(v), mp.mpf(cr))))
-    hi_a = max(1.0, 2.0 * float(fm.inverse(tag, mp.mpf(v), mp.mpf(cr))))
+    vm, crm = mp.mpf(float(v)), mp.mpf(float(cr))
+    hi_c = max(1.0, 2.0 * float(fm.inverse("counterflow", vm, crm)))
+    hi_a = max(1.0, 2.0 * float(fm.inverse(tag, vm, crm)))
     ntu_c = brentq(lambda n: mr.counterflow(dtype, n, cr) - v, 0, hi_c, xtol=1e-12, rtol=1e-14)
     ntu_a = brentq(lambda n: fn(dtype, n, cr) - v, 0, hi_a, xtol=1e-12, rtol=1e-14)
     return ntu_c / ntu_a
