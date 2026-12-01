@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: crossflow_inverse
 module: crossflow_inverse
-status: planned
+status: implemented
 row: CROSSFLOW-UNMIXED-INVERSE
 functions: [crossflow_unmixed_ntu]
 signatures: |
