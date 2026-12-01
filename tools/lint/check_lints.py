@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
@@ -10,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+import tokenize
 from collections import Counter
 from pathlib import Path
 
@@ -137,7 +139,20 @@ def check(root: Path) -> list[str]:
         counts = Counter()
         for path in files(root):
             relative = path.relative_to(root).as_posix()
-            if path.suffix not in {".rs", ".py", ".c", ".h", ".cpp", ".hpp", ".js", ".mjs", ".ts"}:
+            if path.suffix not in {
+                ".rs",
+                ".py",
+                ".c",
+                ".h",
+                ".cpp",
+                ".hpp",
+                ".js",
+                ".mjs",
+                ".ts",
+                ".go",
+                ".cc",
+                ".cxx",
+            }:
                 continue
             source = path.read_text(encoding="utf-8")
             if path.suffix == ".rs":
@@ -153,13 +168,19 @@ def check(root: Path) -> list[str]:
                         counts[relative] += len([n for n in lint_names.split(",") if n.strip()])
             if path.suffix == ".py" and re.search(r"#\s*noqa\b", source):
                 fault(relative, "noqa is forbidden")
-            if path.suffix != ".py":
-                counts[relative] += len(
-                    re.findall(
-                        r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:",
-                        source,
-                    )
+            marker_source = source
+            if path.suffix == ".py":
+                marker_source = "\n".join(
+                    token.string
+                    for token in tokenize.generate_tokens(io.StringIO(source).readline)
+                    if token.type == tokenize.COMMENT
                 )
+            counts[relative] += len(
+                re.findall(
+                    r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:",
+                    marker_source,
+                )
+            )
         counts = +counts
         baseline = {}
         for line in read("tools/lint/baseline.txt").splitlines():
@@ -182,7 +203,14 @@ def check(root: Path) -> list[str]:
         expected_pairs = {(path, code) for path, codes in ignores.items() for code in codes}
         if shutil.which("ruff") and ruff_pairs(root) != expected_pairs:
             fault("tools/lint/ruff-baseline.toml", "Ruff file/code pairs differ")
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        tokenize.TokenError,
+        IndentationError,
+    ) as error:
         fault("policy", str(error))
     return faults
 
