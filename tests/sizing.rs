@@ -35,6 +35,7 @@ fn direct<T: Float>(a: Arrangement, e: T, cr: T) -> Result<T, Error> {
             name: "arrangement",
             reason: "no inverse for crossflow with both fluids mixed",
         }),
+        _ => panic!("arrangement without a test inverse"),
     }
 }
 
