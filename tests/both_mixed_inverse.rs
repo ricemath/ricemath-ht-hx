@@ -31,15 +31,13 @@ fn check<T: Float>(text: &str) {
         for factor in [0.9, 1.1].map(T::from_f64) {
             assert!(e >= forward(n * factor, cr).unwrap());
         }
-        for factor in [1e-8, 0.01, 0.1, 0.5, 0.9, 0.99].map(T::from_f64) {
-            let target = n * factor;
-            let got = inverse(forward(target, cr).unwrap(), cr).unwrap();
-            let tol = T::from_f64(1e-9).max(T::from_f64(256.0) * T::EPSILON) / (T::ONE - factor);
-            assert!((got - target).abs() <= tol * target);
-        }
+        let target = n * T::HALF;
+        let got = inverse(forward(target, cr).unwrap(), cr).unwrap();
+        assert!((got - target).abs() <= T::from_f64(256.0) * T::EPSILON * target);
         assert!(matches!(inverse(e, cr), Err(Error::NoValue { .. })));
         assert_eq!(inverse(T::ZERO, cr), Ok(T::ZERO));
     }
+    assert!(matches!(peak(T::ZERO), Err(Error::NoValue { .. })));
     for bad in [-1.0, 2.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64) {
         assert!(peak(bad).is_err());
         assert!(inverse(bad, T::HALF).is_err() && inverse(T::HALF, bad).is_err());

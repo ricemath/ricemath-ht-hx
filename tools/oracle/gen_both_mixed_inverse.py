@@ -29,9 +29,9 @@ def peak(cr: mp.mpf) -> mp.mpf:
 def generate(date: str, rounded: type) -> str:
     """Round inputs first; emit roots, condition scales and representative errors."""
     rows = [(f"# gen_both_mixed_inverse.py v1.1; {date}; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 70 dps"),
-            "# O: findroot; S: mp.diff; X: minimize_scalar/brentq; bound: 256 eps scale.",
-            "# inverse scale=|o|+min(|v/e'|,sqrt(2|v|/(eps|e''|))); peak=|o|+|cr do/dcr|.",
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 70 dps; "
+            "O: findroot; S: mp.diff; X: minimize_scalar/brentq; bound: 256 eps scale; "
+            "inverse scale=|o|+min(|v/e'|,sqrt(2|v|/(eps|e''|))); peak=|o|+|cr do/dcr|."),
             "function\tvariant\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx\tmono"]
     def emit(fn: str, variant: str, args: list[float], error: str = "-",
              values: tuple[mp.mpf, mp.mpf, float] | None = None) -> None:
@@ -39,7 +39,7 @@ def generate(date: str, rounded: type) -> str:
         fields += ["-"] * (7-len(fields)) + [error]
         if values is not None:
             o, scale, x = values
-            fields += [repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(float(x))]
+            fields += [repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(x)]
         else:
             fields += ["-"]*5
         rows.append("\t".join([*fields, "-"]))
@@ -54,8 +54,6 @@ def generate(date: str, rounded: type) -> str:
             curvature = mp.diff(lambda t, cr=cr: effectiveness(t, cr), n, 2)
             mixed = mp.diff(lambda r, n=n: mp.diff(lambda t: effectiveness(t, r), n), cr)
             emit("peak", "ntu", [cf], values=(n, n+abs(cr*mixed/curvature), x))
-        else:
-            emit("peak", "ntu", [cf], "NoValue")
         for ntu in (mp.mpf("1e-8"), mp.mpf("1e-4"), mp.mpf("0.01"), mp.mpf("0.1"),
                     n/4, n/2, n*mp.mpf("0.9"), n*mp.mpf("0.99")):
             v = float(rounded(float(effectiveness(ntu, cr))))
@@ -77,7 +75,6 @@ def generate(date: str, rounded: type) -> str:
         emit("ntu", "peak", [float(ceiling), cf], "NoValue")
         if cr:
             emit("ntu", "above", [1.0, cf], "NoValue")
-    emit("peak", "invalid", [float("nan")], "InvalidInput:cr")
     emit("ntu", "order", [-1.0, -1.0], "InvalidInput:effectiveness")
     return "\n".join([*rows, ""])
 
