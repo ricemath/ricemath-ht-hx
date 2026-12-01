@@ -39,7 +39,7 @@ def generate(date: str, rounded: type) -> str:
         fields += ["-"] * (7-len(fields)) + [error]
         if values is not None:
             o, scale, x = values
-            fields += [repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(x)]
+            fields += [repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", str(x)]
         else:
             fields += ["-"]*5
         rows.append("\t".join([*fields, "-"]))
