@@ -1,8 +1,7 @@
 //! The effectiveness of a crossflow exchanger with both fluids unmixed, by its exact series.
 //!
-//! Status: planned. Row `CROSSFLOW-UNMIXED-SERIES` writes this module and its test file
-//! `tests/crossflow_unmixed.rs`, and sets `status: implemented` in
-//! `spec/crossflow_unmixed.yaml`. Nothing else is in this file yet.
+//! Row `CROSSFLOW-UNMIXED-SERIES`; validated by `tests/crossflow_unmixed.rs`
+//! against the relations in `spec/crossflow_unmixed.yaml`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -57,3 +56,119 @@
 //!
 //! The loop runs at most about `24 sqrt(NTU) + 100` times beside the windows. The result goes
 //! through `crate::error::value`.
+
+use crate::error::{Error, check_capacity_ratio, check_ntu, value};
+use crate::float::Float;
+
+/// Relative Poisson weights around the mode, with both ends below epsilon squared.
+fn window<T: Float>(z: T) -> (u64, u64, T, T) {
+    let eps2 = T::EPSILON * T::EPSILON;
+    let mode = z.to_f64() as u64;
+    let mut m = mode;
+    let mut r = T::ONE;
+    let mut total = T::ONE;
+    loop {
+        r = r * z / T::from_f64((m + 1) as f64);
+        m += 1;
+        total = total + r;
+        if r <= eps2 {
+            break;
+        }
+    }
+    let hi = m;
+    let r_hi = r;
+    m = mode;
+    r = T::ONE;
+    while m > 0 {
+        r = r * T::from_f64(m as f64) / z;
+        m -= 1;
+        total = total + r;
+        if r <= eps2 {
+            break;
+        }
+    }
+    (m, hi, r_hi, total)
+}
+
+/// The effectiveness of a crossflow exchanger with both fluids unmixed.
+///
+/// For `x = ntu`, `y = cr * ntu`, and Poisson tails `P(n + 1, z) = Pr[X > n]`,
+/// the exact series is `eps = sum(P(n + 1, x) * P(n + 1, y)) / y` over `n >= 0`.
+/// Relative weights about each Poisson mode avoid exponential underflow at large NTU.
+/// At `ntu = 0` the result is zero; at `cr = 0` it is `1 - exp(-ntu)`.
+///
+/// `ntu` must be finite and in `[0, 1e6]`. The capacity rate ratio `cr = Cmin / Cmax`
+/// must be finite and in `[0, 1]`. Inputs are checked in argument order.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an input outside these ranges, and
+/// [`Error::NoValue`] if the result is not finite in the float type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness;
+/// assert_eq!(crossflow_unmixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+/// ```
+pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
+    check_ntu(ntu)?;
+    if ntu > T::from_f64(1e6) {
+        return Err(Error::InvalidInput {
+            name: "ntu",
+            reason: "must be at most 1e6",
+        });
+    }
+    check_capacity_ratio(cr)?;
+    if ntu == T::ZERO {
+        return value(T::ZERO);
+    }
+    if cr == T::ZERO {
+        return value(-(-ntu).exp_m1());
+    }
+    let x = ntu;
+    let y = cr * ntu;
+    let (lo_x, hi_x, mut rx, tot_x) = window(x);
+    let (lo_y, hi_y, mut ry, tot_y) = window(y);
+    let top = hi_x.max(hi_y);
+    let floor_n = lo_x.min(lo_y);
+    let mut tx = T::ZERO;
+    let mut ty = T::ZERO;
+    let mut s = T::ZERO;
+    let mut m = top;
+    while m > floor_n {
+        if lo_x <= m && m <= hi_x {
+            tx = tx + rx;
+            rx = rx * T::from_f64(m as f64) / x;
+        }
+        if lo_y <= m && m <= hi_y {
+            ty = ty + ry;
+            ry = ry * T::from_f64(m as f64) / y;
+        }
+        s = s + (tx / tot_x) * (ty / tot_y);
+        m -= 1;
+    }
+    s = s + T::from_f64(floor_n as f64);
+    value(s / y)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::window;
+
+    #[test]
+    fn small_window_reaches_zero() {
+        let (lo, hi, r_hi, total) = window(0.5_f64);
+        assert_eq!(lo, 0);
+        assert!(hi > 0);
+        assert!(r_hi > 0.0 && total > 1.0);
+    }
+
+    #[test]
+    fn large_window_straddles_mode_and_stays_narrow() {
+        let (lo, hi, r_hi, total) = window(100.0_f64);
+        assert!(lo < 100 && hi > 100);
+        assert!(hi - lo < 300);
+        assert!(r_hi > 0.0 && total > 1.0);
+    }
+}
