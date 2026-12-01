@@ -31,9 +31,10 @@ def peak(cr: mp.mpf) -> mp.mpf:
     hi = mp.mpf(2)
     while derivative(hi) < 0:
         hi *= 2
-    n = mp.findroot(derivative, (hi / 2, hi), solver="anderson")
+    n = mp.findroot(derivative, (hi / 2, hi), solver="bisect", maxsteps=260)
     independent = mp.findroot(lambda t: mp.diff(lambda u: effectiveness(u, cr), t),
-                              (n * mp.mpf("0.9"), n * mp.mpf("1.1")))
+                              (n * mp.mpf("0.9"), n * mp.mpf("1.1")),
+                              solver="bisect", maxsteps=260)
     assert abs(n - independent) < mp.mpf("1e-45") * n
     return n
 
@@ -111,7 +112,9 @@ def generate(date: str, rounded: type) -> str:
             other = minimize_scalar(lambda t, cf=cf: -mirror(t, cf), bounds=(1, float(n * 2)),
                                     method="bounded").x
             e = effectiveness(n, cr)
-            ns = abs(n) + abs(cr * mp.diff(peak, cr))
+            curvature = mp.diff(lambda t, cr=cr: effectiveness(t, cr), n, 2)
+            mixed = mp.diff(lambda r, n=n: mp.diff(lambda t: effectiveness(t, r), n), cr)
+            ns = abs(n) + abs(cr * mixed / curvature)
             es = e + abs(cr * mp.diff(lambda r, n=n: effectiveness(n, r), cr))
             rows += [row("peak", "ntu", [cf], values=(n, ns, float(other))),
                      row("peak", "effectiveness", [cf], values=(e, es, mirror(other, cf)))]
