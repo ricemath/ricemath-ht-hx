@@ -1,0 +1,22 @@
+name: sizing
+module: rating
+status: implemented
+row: HX-NTU-DISPATCH-AND-UA-SIZING
+functions: [ntu, size_ua]
+signatures: "pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Result<T, Error>; pub fn size_ua<T: Float>(arrangement: Arrangement, t_hot_in: T, t_cold_in: T, c_hot: T, c_cold: T, duty: T) -> Result<T, Error>"
+summary: "NTU dispatcher over the arrangements and UA from a duty"
+fixture: ../data/sizing.tsv size_ua
+formula: "ntu dispatches to the arrangement inverse; UA = ntu(duty / (Cmin dT), Cmin / Cmax) * Cmin"
+range_note: "Inputs checked in argument order; both mixed crossflow has no ntu (InvalidInput arrangement); equal inlets: duty 0 gives 0, else NoValue"
+citations:
+  - source: "Effectiveness-NTU relation; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/sizing.rs
+  - route: X
+    test: tests/sizing.rs
+  - route: P
+    test: tests/sizing.rs
+types: [f32, f64]
