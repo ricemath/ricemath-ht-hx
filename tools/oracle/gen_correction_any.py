@@ -32,7 +32,7 @@ RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
 K = 256
 
 
-def generate(date: str, dtype: Any) -> str:
+def generate(date: str, dtype: type[np.floating[Any]]) -> str:
     """Generate fixture text for one floating-point type."""
     eps = float(np.finfo(dtype).eps)
     rows = [
@@ -66,7 +66,11 @@ def generate(date: str, dtype: Any) -> str:
                     pf = float(dtype(np.geomspace(1e-6, (1 - 2**-16) * v_top, 8)[i]))
                     if pf <= 0 or pf >= 1:
                         continue
-                    v, cr = (mp.mpf(pf), mp.mpf(rr)) if rr <= 1 else (mp.mpf(pf * rr), 1 / mp.mpf(rr))
+                    v, cr = (
+                        (mp.mpf(pf), mp.mpf(rr))
+                        if rr <= 1
+                        else (mp.mpf(pf * rr), 1 / mp.mpf(rr))
+                    )
                     try:
                         o = (mp.mpf(1) if tag == "counterflow" else
                              fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr))
@@ -110,6 +114,6 @@ if __name__ == "__main__":
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-    for suffix, dtype in (("", np.dtype(np.float64)), ("_f32", np.dtype(np.float32))):
+    for suffix, dtype in (("", np.float64), ("_f32", np.float32)):
         text = generate(args.date, dtype)
         (root / f"correction_any{suffix}.tsv").write_text(text, encoding="utf-8")
