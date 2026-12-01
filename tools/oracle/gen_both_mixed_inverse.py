@@ -27,10 +27,6 @@ def peak(cr: mp.mpf) -> mp.mpf:
     assert abs(n-s) < mp.mpf("1e-45")*n
     return n
 
-def mirror(n: float, cr: float) -> float:
-    """Use the existing float64 forward route with SciPy solvers."""
-    return float(both_mixed(np.float64, n, cr))
-
 def generate(date: str, rounded: type) -> str:
     """Round inputs first; emit roots, condition scales and representative errors."""
     rows = [(f"# gen_both_mixed_inverse.py v1.1; {date}; Python {platform.python_version()}; "
@@ -38,12 +34,15 @@ def generate(date: str, rounded: type) -> str:
             "# O: findroot; S: mp.diff; X: minimize_scalar/brentq; bound: 256 eps scale.",
             "# inverse scale=|o|+min(|v/e'|,sqrt(2|v|/(eps|e''|))); peak=|o|+|cr do/dcr|.",
             "function\tvariant\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx\tmono"]
-    def emit(fn: str, variant: str, args: list[float], error: str = "-", *,
-             o: mp.mpf = 0, scale: mp.mpf = 0, x: float = 0) -> None:
+    def emit(fn: str, variant: str, args: list[float], error: str = "-",
+             values: tuple[mp.mpf, mp.mpf, float] | None = None) -> None:
         fields = ["crossflow_both_mixed_"+fn, variant, *map(repr, args)]
         fields += ["-"] * (7-len(fields)) + [error]
-        fields += ([repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(float(x))]
-                   if error == "-" else ["-"]*5)
+        if values is not None:
+            o, scale, x = values
+            fields += [repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(float(x))]
+        else:
+            fields += ["-"]*5
         rows.append("\t".join([*fields, "-"]))
     for c in (0.0, 1e-6, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0):
         cf = float(rounded(c))
@@ -51,11 +50,11 @@ def generate(date: str, rounded: type) -> str:
         n = peak(cr) if cr else mp.mpf(10)
         top = effectiveness(n, cr) if cr else mp.mpf(1)
         if cr:
-            x = minimize_scalar(lambda t, cf=cf: -mirror(t, cf), bounds=(1, float(n*2)),
+            x = minimize_scalar(lambda t, cf=cf: -both_mixed(np.float64, t, cf), bounds=(1, float(n*2)),
                                 method="bounded").x
             curvature = mp.diff(lambda t, cr=cr: effectiveness(t, cr), n, 2)
             mixed = mp.diff(lambda r, n=n: mp.diff(lambda t: effectiveness(t, r), n), cr)
-            emit("peak", "ntu", [cf], o=n, scale=n+abs(cr*mixed/curvature), x=x)
+            emit("peak", "ntu", [cf], values=(n, n+abs(cr*mixed/curvature), x))
         else:
             emit("peak", "ntu", [cf], "NoValue")
         for ntu in (mp.mpf("1e-8"), mp.mpf("1e-4"), mp.mpf("0.01"), mp.mpf("0.1"),
@@ -65,12 +64,13 @@ def generate(date: str, rounded: type) -> str:
                 v = float(np.nextafter(rounded(float(top)), rounded(0)))
             vm = mp.mpf(v)
             o = (-mp.log1p(-vm) if not cr else mp.findroot(
-                lambda t, vm=vm, cr=cr: effectiveness(t, cr)-vm, (0, n), solver="bisect", maxsteps=260))
+                lambda t, vm=vm, cr=cr: effectiveness(t, cr)-vm,
+                (0, n), solver="bisect", maxsteps=260))
             d1 = mp.diff(lambda t, cr=cr: effectiveness(t, cr), o)
             d2 = mp.diff(lambda t, cr=cr: effectiveness(t, cr), o, 2)
             scale = abs(o)+min(abs(vm/d1), mp.sqrt(2*abs(vm)/(np.finfo(rounded).eps*abs(d2))))
-            x = brentq(lambda t, v=v, cf=cf: mirror(t, cf)-v, 0, float(n), xtol=1e-30, rtol=1e-14)
-            emit("ntu", "rising", [v, cf], o=o, scale=scale, x=x)
+            x = brentq(lambda t, v=v, cf=cf: both_mixed(np.float64, t, cf)-v, 0, float(n), xtol=1e-30, rtol=1e-14)
+            emit("ntu", "rising", [v, cf], values=(o, scale, x))
         ceiling = rounded(float(top))
         if mp.mpf(float(ceiling)) < top:
             ceiling = np.nextafter(ceiling, rounded(np.inf))
