@@ -60,10 +60,11 @@ pub fn crossflow_unmixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Err
     if effectiveness == T::ZERO {
         return value(T::ZERO);
     }
+    // The forward series can round above 1 at the input limit.
+    if effectiveness == T::ONE {
+        return Err(above_largest());
+    }
     if cr == T::ZERO {
-        if effectiveness == T::ONE {
-            return Err(above_largest());
-        }
         return value(-(-effectiveness).ln_1p());
     }
     let limit = T::from_f64(1e6);
