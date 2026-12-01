@@ -51,7 +51,7 @@ CLIPPY = [
     "unwrap_used",
 ]
 
-SKIP = {"target", ".git", "node_modules"}
+SKIP = {"target", ".git", "node_modules", ".codegraph", ".ruff_cache", "__pycache__"}
 
 
 def files(root: Path):
@@ -233,6 +233,26 @@ def self_test() -> bool:
                 ),
             ),
         ]
+        mutations.extend(
+            [
+                (
+                    "src/lib.rs",
+                    lambda text: (
+                        text + "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n"
+                    ),
+                ),
+                ("src/lib.rs", lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
+                (
+                    "tools/lint/clippy.toml",
+                    lambda text: text.replace("threshold = 20", "threshold = 21"),
+                ),
+                ("tools/lint/baseline.txt", lambda text: text + "src/missing.rs 1\n"),
+                (
+                    "tools/lint/tsconfig.lint.json",
+                    lambda text: text.replace('"strict":true', '"strict":false'),
+                ),
+            ]
+        )
         for name, mutate in mutations:
             path = root / name
             original = path.read_text(encoding="utf-8")
