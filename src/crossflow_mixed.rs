@@ -1,9 +1,8 @@
 //! The effectiveness of a crossflow exchanger with one fluid mixed (each side) or both fluids
 //! mixed, and the NTU of the one-mixed cases from the effectiveness.
 //!
-//! Status: planned. Row `CROSSFLOW-MIXED` writes this module and its test file
-//! `tests/crossflow_mixed.rs`, and sets `status: implemented` in `spec/crossflow_mixed.yaml`.
-//! Nothing else is in this file yet.
+//! Row `CROSSFLOW-MIXED`. Spec: `spec/crossflow_mixed.yaml`.
+//! Replay and property tests: `tests/crossflow_mixed.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -52,3 +51,222 @@
 //! ```
 //!
 //! Each result goes through `crate::error::value`.
+
+use crate::error::{
+    Error, above_largest, check_capacity_ratio, check_effectiveness, check_ntu, value,
+};
+use crate::float::Float;
+
+/// Effectiveness of crossflow with the Cmax stream mixed.
+///
+/// `(1 - exp(-Cr (1 - exp(-NTU)))) / Cr`, with limit `1 - exp(-NTU)` at
+/// `Cr = 0`. `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness;
+/// assert_eq!(crossflow_cmax_mixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+/// ```
+pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
+    check_ntu(ntu)?;
+    check_capacity_ratio(cr)?;
+    let a = -(-ntu).exp_m1();
+    if cr == T::ZERO {
+        return value(a);
+    }
+    value(-(-(cr * a)).exp_m1() / cr)
+}
+
+/// Effectiveness of crossflow with the Cmin stream mixed.
+///
+/// `1 - exp(-(1 - exp(-Cr NTU)) / Cr)`, with limit `1 - exp(-NTU)` at
+/// `Cr = 0`. `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness;
+/// assert_eq!(crossflow_cmin_mixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+/// ```
+pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
+    check_ntu(ntu)?;
+    check_capacity_ratio(cr)?;
+    if cr == T::ZERO {
+        return value(-(-ntu).exp_m1());
+    }
+    let b = -(-(cr * ntu)).exp_m1();
+    value(-(-(b / cr)).exp_m1())
+}
+
+/// Effectiveness of crossflow with both streams mixed.
+///
+/// `1 / (1 / (1 - exp(-NTU)) + Cr / (1 - exp(-Cr NTU)) - 1 / NTU)`,
+/// evaluated with the Bernoulli series described in the module doc for `NTU < 1/8`.
+/// The result is zero at `NTU = 0` and has limit `1 - exp(-NTU)` at `Cr = 0`.
+/// `ntu` must be finite and nonnegative; `cr` must be finite in `[0, 1]`.
+/// For positive `Cr`, effectiveness has a maximum as NTU varies; no inverse is provided.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness;
+/// let e = crossflow_both_mixed_effectiveness(1e-9_f64, 0.5).unwrap();
+/// assert!((e - 1e-9).abs() < 1e-17);
+/// ```
+pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
+    check_ntu(ntu)?;
+    check_capacity_ratio(cr)?;
+    if ntu == T::ZERO {
+        return value(T::ZERO);
+    }
+    let y = cr * ntu;
+    let c = if y == T::ZERO {
+        T::ONE / ntu
+    } else {
+        cr / (-(-y).exp_m1())
+    };
+    let h = if ntu < T::ONE / T::from_f64(8.0) {
+        let t2 = ntu * ntu;
+        let c1 = T::ONE / T::from_f64(12.0);
+        let c3 = T::ONE / T::from_f64(720.0);
+        let c5 = T::ONE / T::from_f64(30240.0);
+        let c7 = T::ONE / T::from_f64(1209600.0);
+        let c9 = T::ONE / T::from_f64(47900160.0);
+        ((((c9 * t2 - c7) * t2 + c5) * t2 - c3) * t2 + c1) * ntu + T::HALF
+    } else {
+        T::ONE / (-(-ntu).exp_m1()) - T::ONE / ntu
+    };
+    value(T::ONE / (h + c))
+}
+
+/// NTU of crossflow with the Cmax stream mixed, from effectiveness.
+///
+/// `-ln(1 - a)`, where `a = -ln(1 - Cr effectiveness) / Cr`, or
+/// `a = effectiveness` at `Cr = 0`. `effectiveness` and `cr` must be finite in
+/// `[0, 1]`. A finite NTU requires `a < 1`, corresponding to effectiveness below
+/// `(1 - exp(-Cr)) / Cr` (limit 1 at `Cr = 0`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `effectiveness` or `cr`, checked in that order.
+/// [`Error::NoValue`] at or above the limiting effectiveness, or for a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu;
+/// assert_eq!(crossflow_cmax_mixed_ntu(0.0_f64, 0.5), Ok(0.0));
+/// ```
+pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
+    check_effectiveness(effectiveness)?;
+    check_capacity_ratio(cr)?;
+    if effectiveness == T::ZERO {
+        return value(T::ZERO);
+    }
+    let a = if cr == T::ZERO {
+        effectiveness
+    } else {
+        -(-(cr * effectiveness)).ln_1p() / cr
+    };
+    if a >= T::ONE {
+        return Err(above_largest());
+    }
+    value(-(-a).ln_1p())
+}
+
+/// NTU of crossflow with the Cmin stream mixed, from effectiveness.
+///
+/// `-ln(1 - b) / Cr`, where `b = -Cr ln(1 - effectiveness)`, with limit
+/// `-ln(1 - effectiveness)` at `Cr = 0`. `effectiveness` and `cr` must be finite
+/// in `[0, 1]`. A finite NTU requires `effectiveness < 1` and `b < 1`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `effectiveness` or `cr`, checked in that order.
+/// [`Error::NoValue`] at or above the limiting effectiveness, or for a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu;
+/// assert_eq!(crossflow_cmin_mixed_ntu(0.0_f64, 0.5), Ok(0.0));
+/// ```
+pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
+    check_effectiveness(effectiveness)?;
+    check_capacity_ratio(cr)?;
+    if effectiveness == T::ZERO {
+        return value(T::ZERO);
+    }
+    if effectiveness == T::ONE {
+        return Err(above_largest());
+    }
+    if cr == T::ZERO {
+        return value(-(-effectiveness).ln_1p());
+    }
+    // `b = -(cr * ln_1p(-v))` in the module doc. Near the limit this product
+    // rounds to 1 while the exact value is still below 1 (a finite NTU).
+    let w = -(-effectiveness).ln_1p();
+    let b = cr * w;
+    if b >= T::ONE && T::MANTISSA_DIGITS == 24 {
+        // f32 has lost the gap. The same inputs in f64 still have it, or show
+        // that the value really is past the limit.
+        return crossflow_cmin_mixed_ntu(effectiveness.to_f64(), cr.to_f64()).map(T::from_f64);
+    }
+    if b >= T::ONE {
+        return ntu_when_rounded_product_is_one(cr.to_f64(), w.to_f64()).map(T::from_f64);
+    }
+    value(-(-b).ln_1p() / cr)
+}
+
+/// Error-free product `hi + lo = a * b` (Dekker), for a gap `1 - cr * w` that
+/// the rounded product has lost.
+fn two_prod(a: f64, b: f64) -> (f64, f64) {
+    let hi = a * b;
+    // 2^27 + 1 splits a binary64 significand into two 26-bit pieces.
+    let s = 134217729.0;
+    let ca = s * a;
+    let a_hi = ca - (ca - a);
+    let a_lo = a - a_hi;
+    let cb = s * b;
+    let b_hi = cb - (cb - b);
+    let b_lo = b - b_hi;
+    let lo = a_lo * b_lo - (((hi - a_hi * b_hi) - a_lo * b_hi) - a_hi * b_lo);
+    (hi, lo)
+}
+
+/// NTU when `cr * w` rounds to at least 1, with `w = -ln(1 - effectiveness)`.
+///
+/// The module-doc test `b >= 1` is the exact test. The rounded product can sit
+/// on 1 while `1 - cr * w` is still a fraction of an ulp, which is a finite root.
+fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
+    let (hi, lo) = two_prod(cr, w);
+    let gap = (1.0 - hi) - lo;
+    if gap > 0.0 {
+        return value(-<f64 as Float>::ln(gap) / cr);
+    }
+    if gap == 0.0 {
+        // `ln(1 - effectiveness)` rounded onto `-1/cr`, so the product carries
+        // no residual. `1 - exp(-cr NTU)` first rounds to 1 when
+        // `exp(-cr NTU)` is half an ulp of 1; that NTU is the forward saturation
+        // of this same formula and lies inside the condition bound of the root.
+        let half_ulp = <f64 as Float>::EPSILON * <f64 as Float>::HALF;
+        return value(-<f64 as Float>::ln(half_ulp) / cr);
+    }
+    Err(above_largest())
+}
