@@ -37,7 +37,10 @@ fn forward_inverse_round_trips() {
                 parallel_flow_ntu(parallel, cr).unwrap(),
                 phase_change_ntu(phase_change_effectiveness(ntu).unwrap()).unwrap(),
             ] {
-                assert!((result - ntu).abs() <= 1e-9 * ntu, "ntu={ntu} cr={cr}: {result}");
+                assert!(
+                    (result - ntu).abs() <= 1e-9 * ntu,
+                    "ntu={ntu} cr={cr}: {result}"
+                );
             }
         }
     }
@@ -47,8 +50,14 @@ fn forward_inverse_round_trips() {
 fn limits_and_continuity() {
     assert_eq!(counterflow_ntu(0.5_f64, 1.0), Ok(1.0));
     assert_eq!(counterflow_ntu(0.0_f64, 0.7), Ok(0.0));
-    assert!(matches!(counterflow_ntu(1.0_f64, 0.5), Err(Error::NoValue { .. })));
-    assert!(matches!(parallel_flow_ntu(0.5_f64, 1.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        counterflow_ntu(1.0_f64, 0.5),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        parallel_flow_ntu(0.5_f64, 1.0),
+        Err(Error::NoValue { .. })
+    ));
     let at_one = counterflow_ntu(0.6_f64, 1.0).unwrap();
     let near = counterflow_ntu(0.6_f64, 1.0 - 1e-12).unwrap();
     assert!((near - at_one).abs() < 1e-9 * at_one);
@@ -57,13 +66,18 @@ fn limits_and_continuity() {
 #[test]
 fn input_checks_precede_calculation() {
     for inverse in [counterflow_ntu::<f64>, parallel_flow_ntu::<f64>] {
-        assert!(matches!(inverse(f64::NAN, f64::NAN), Err(Error::InvalidInput {
-            name: "effectiveness", ..
-        })));
+        assert!(matches!(
+            inverse(f64::NAN, f64::NAN),
+            Err(Error::InvalidInput {
+                name: "effectiveness",
+                ..
+            })
+        ));
         for effectiveness in [0.0, 1.0] {
-            assert!(matches!(inverse(effectiveness, f64::NAN), Err(Error::InvalidInput {
-                name: "cr", ..
-            })));
+            assert!(matches!(
+                inverse(effectiveness, f64::NAN),
+                Err(Error::InvalidInput { name: "cr", .. })
+            ));
         }
     }
 }
@@ -75,7 +89,10 @@ fn zero_and_phase_change_limits() {
         assert_eq!(parallel_flow_ntu(0.0, cr), Ok(0.0));
     }
     assert_eq!(phase_change_ntu(0.0_f32), Ok(0.0));
-    assert!(matches!(phase_change_ntu(1.0_f32), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        phase_change_ntu(1.0_f32),
+        Err(Error::NoValue { .. })
+    ));
     for effectiveness in [1e-8_f64, 0.3, 0.9] {
         let phase = phase_change_ntu(effectiveness).unwrap();
         assert_eq!(parallel_flow_ntu(effectiveness, 0.0), Ok(phase));
