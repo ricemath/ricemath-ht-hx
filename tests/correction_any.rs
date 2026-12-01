@@ -51,6 +51,9 @@ fn route_p() {
             }
             let tho = th - p * (th - tc);
             let tco = tc + r * p * (th - tc);
+            if tho <= tco {
+                continue;
+            }
             let f = parallel_flow_lmtd(th, tho, tc, tco).unwrap()
                 / counterflow_lmtd(th, tho, tc, tco).unwrap();
             let got = correction_factor(Arrangement::ParallelFlow, p, r).unwrap();

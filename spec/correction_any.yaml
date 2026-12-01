@@ -1,4 +1,4 @@
-name: correction
+name: correction_any
 module: correction
 status: implemented
 row: CROSSFLOW-CORRECTION-FACTOR
