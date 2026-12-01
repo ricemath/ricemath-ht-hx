@@ -70,20 +70,37 @@ use crate::float::Float;
 /// `(rho^N - 1) / (rho^N - cr)`, where `rho = (1 - e1 cr) / (1 - e1)`;
 /// at `cr = 1` it is `N e1 / (1 + (N - 1) e1)`. The stable evaluation is in the module doc.
 ///
-/// `ntu = UA / Cmin` is for the whole exchanger: finite and at least zero.
-/// `cr = Cmin / Cmax` must be finite and in `[0, 1]`; `shell_passes` must be at least one.
+/// # Usage
+///
+/// Use for equal shells, each with one shell pass and an even number of tube passes;
+/// use [`shell_tube_ntu`] to recover NTU, or [`crate::rate`] for duty and outlets.
+/// Dimensionless `ntu = UA / Cmin` must be finite and nonnegative and applies to
+/// the whole exchanger, not one shell. Use consistent units for `UA` and `Cmin`.
+/// Dimensionless `cr = Cmin / Cmax` must be finite and in `[0, 1]`.
+/// `shell_passes` must be at least one: it counts shells in series, not tube passes.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an invalid `ntu`, `cr`, or `shell_passes`, checked in
-/// that order. [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or negative `ntu`, nonfinite `cr` or `cr`
+/// outside `[0, 1]`, or `shell_passes = 0`, checked in that order.
+/// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::shell_tube::shell_tube_effectiveness;
-/// assert_eq!(shell_tube_effectiveness(0.0_f64, 0.5, 2).unwrap(), 0.0);
+/// use ricemath_ht_hx::shell_tube_effectiveness;
+/// # fn main() -> Result<(), ricemath_ht_hx::Error> {
+/// let eps = shell_tube_effectiveness(2.0_f64, 0.5, 2)?;
+/// assert!(eps > 0.0 && eps < 1.0);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`shell_tube_ntu`]: invert the combined effectiveness to total NTU.
+/// - [`crate::effectiveness`]: select an arrangement at runtime.
+/// - [`crate::shell_tube_correction_factor`]: find the LMTD correction from P and R.
 pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -120,21 +137,40 @@ pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> R
 /// the total NTU is `N ln_1p(2 / (q - 1)) / sqrt(1 + cr^2)`.
 /// At `cr = 0`, it is `-ln_1p(-v)`.
 ///
-/// `effectiveness` and `cr` must be finite and in `[0, 1]`;
-/// `shell_passes` must be at least one. Effectiveness must be below the arrangement limit.
+/// # Usage
+///
+/// Use to size equal shells in counterflow series, each with one shell pass and
+/// an even number of tube passes; use [`shell_tube_effectiveness`] when NTU is known.
+/// Dimensionless `effectiveness` and `cr = Cmin / Cmax` must be finite in `[0, 1]`;
+/// effectiveness must also be below the arrangement limit, not merely below one.
+/// `shell_passes >= 1` counts shells in series, not tube passes. The dimensionless
+/// result is total `UA / Cmin`, not NTU per shell; use consistent units for UA and Cmin.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an invalid `effectiveness`, `cr`, or `shell_passes`,
-/// checked in that order. [`Error::NoValue`] at or above the largest effectiveness
-/// of the arrangement, or if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite `effectiveness` or `cr`, either outside
+/// `[0, 1]`, or `shell_passes = 0`, checked in argument order.
+/// [`Error::NoValue`] at or above the arrangement's largest effectiveness,
+/// including effectiveness one, or if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::shell_tube::shell_tube_ntu;
-/// assert_eq!(shell_tube_ntu(0.0_f64, 0.5, 2).unwrap(), 0.0);
+/// use ricemath_ht_hx::{shell_tube_ntu, shell_tube_effectiveness};
+/// # fn main() -> Result<(), ricemath_ht_hx::Error> {
+/// let ntu = shell_tube_ntu(0.5_f64, 0.5, 2)?;
+/// assert!(ntu > 0.0);
+/// let eps = shell_tube_effectiveness(ntu, 0.5, 2)?;
+/// assert!((eps - 0.5).abs() <= 16.0 * f64::EPSILON * 0.5);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`shell_tube_effectiveness`]: compute combined effectiveness from total NTU.
+/// - [`crate::counterflow_ntu`]: invert the ideal counterflow relation instead.
+/// - [`crate::rate`]: compute duty and outlets from UA and capacity rates.
 pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;

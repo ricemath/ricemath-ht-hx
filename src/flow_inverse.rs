@@ -43,17 +43,33 @@ use crate::float::Float;
 /// `ln_1p(w * d) / d`, or `w` at `cr = 1`. Both inputs must be finite and in `[0, 1]`;
 /// effectiveness must be less than 1 for a finite NTU. Inputs are checked in argument order.
 ///
+/// # Usage
+///
+/// Use to size a counterflow exchanger from effectiveness; use
+/// [`crate::counterflow_effectiveness`] to calculate effectiveness from known NTU.
+/// `effectiveness = Q / (Cmin (Th,in - Tc,in))` and `cr = Cmin / Cmax` are finite
+/// in `[0, 1]`; both inputs and the returned `NTU = UA / Cmin` have no unit.
+/// Effectiveness must be below 1 for finite NTU; `cr = 1` is valid.
+/// Do not use the parallel-flow inverse for counterflow.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
 /// domain. [`Error::NoValue`] means effectiveness is 1 or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::flow_inverse::counterflow_ntu;
-/// assert_eq!(counterflow_ntu(0.5_f64, 1.0), Ok(1.0));
+/// use ricemath_ht_hx::counterflow_ntu;
+///
+/// assert_eq!(counterflow_ntu(0.75_f64, 1.0).unwrap(), 3.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::counterflow_effectiveness`]: forward relation.
+/// - [`crate::parallel_flow_ntu`]: same-direction flow.
+/// - [`crate::phase_change_ntu`]: zero capacity ratio.
 pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -74,18 +90,35 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 /// be finite and in `[0, 1]`; effectiveness must be less than `1 / s` for a finite NTU.
 /// Inputs are checked in argument order.
 ///
+/// # Usage
+///
+/// Use to size a parallel-flow exchanger from effectiveness; use
+/// [`crate::parallel_flow_effectiveness`] when NTU is already known.
+/// `effectiveness = Q / (Cmin (Th,in - Tc,in))` and `cr = Cmin / Cmax` are finite
+/// in `[0, 1]`; both inputs and the returned `NTU = UA / Cmin` have no unit.
+/// Keep effectiveness below `1 / (1 + cr)` for finite NTU, even though the input
+/// check accepts values up to 1. Use consistent units in the defining ratios.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
 /// domain. [`Error::NoValue`] means effectiveness is at or above `1 / (1 + cr)`, or the
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::flow_inverse::parallel_flow_ntu;
-/// assert_eq!(parallel_flow_ntu(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::parallel_flow_ntu;
+///
+/// let ntu = parallel_flow_ntu(0.5_f64, 0.5).unwrap();
+/// let expected = 4.0_f64.ln() / 1.5;
+/// assert!((ntu - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::parallel_flow_effectiveness`]: forward relation.
+/// - [`crate::counterflow_ntu`]: opposite-direction flow.
 pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -102,17 +135,34 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 /// The result is `-ln_1p(-effectiveness)`. Effectiveness must be finite and in `[0, 1]`,
 /// and must be less than 1 for a finite NTU.
 ///
+/// # Usage
+///
+/// Use to size a condenser or evaporator at `Cr = 0`; use
+/// [`crate::phase_change_effectiveness`] when NTU is known, or
+/// [`crate::counterflow_ntu`] for counterflow with a nonzero capacity rate ratio.
+/// `effectiveness = Q / (Cmin (Th,in - Tc,in))` is dimensionless and finite in
+/// `[0, 1]`; the returned `NTU = UA / Cmin` has no unit. Keep effectiveness
+/// below 1 for finite NTU; zero effectiveness gives zero NTU.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` for an input outside its domain.
 /// [`Error::NoValue`] means effectiveness is 1 or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::flow_inverse::phase_change_ntu;
-/// assert_eq!(phase_change_ntu(0.0_f64), Ok(0.0));
+/// use ricemath_ht_hx::phase_change_ntu;
+///
+/// let ntu = phase_change_ntu(0.5_f64).unwrap();
+/// let expected = 2.0_f64.ln();
+/// assert!((ntu - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::phase_change_effectiveness`]: forward relation.
+/// - [`crate::counterflow_ntu`]: nonzero capacity ratio in counterflow.
 pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     if effectiveness == T::ONE {

@@ -46,27 +46,42 @@ use crate::{Arrangement, Error, Float, Rating};
 
 /// Returns the effectiveness `eps = Q / (Cmin * (Th,in - Tc,in))` of an arrangement.
 ///
-/// `ntu = UA / Cmin` must be finite and nonnegative; `cr = Cmin / Cmax` must be
-/// finite and in `[0, 1]`. Shell-and-tube requires at least one shell pass, and
-/// both-unmixed crossflow requires `ntu <= 1e6`.
-///
 /// For the P-R relation with `R <= 1`, P is the effectiveness. For `R > 1`,
 /// `P = eps / R` at `NTU_this = NTU R` (evaluate this function at `NTU_this`).
+///
+/// # Usage
+///
+/// Use this dispatcher when the arrangement is selected at runtime; use
+/// [`crate::counterflow_effectiveness`] for a fixed counterflow arrangement, or
+/// [`rate`] when duty and outlet temperatures are needed.
+/// Dimensionless `ntu = UA / Cmin` must be finite and nonnegative; dimensionless
+/// `cr = Cmin / Cmax` must be finite and in `[0, 1]`. Do not invert this ratio.
+/// Shell-and-tube requires `shell_passes >= 1`; both-unmixed crossflow requires
+/// `ntu <= 1e6`. Use consistent units for `UA` and `Cmin` before forming NTU.
 ///
 /// # Errors
 ///
 /// Returns the arrangement function's error unchanged: [`Error::InvalidInput`]
-/// for an invalid `ntu`, `cr` or `shell_passes`, or [`Error::NoValue`] if the
-/// calculation has no finite result.
+/// for nonfinite or negative `ntu`, nonfinite `cr` or `cr` outside `[0, 1]`,
+/// `shell_passes = 0`, or `ntu > 1e6` for both-unmixed crossflow;
+/// [`Error::NoValue`] if the calculation has no finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::Arrangement;
-/// let eps = ricemath_ht_hx::rating::effectiveness(Arrangement::Counterflow, 1.0, 1.0)?;
+/// use ricemath_ht_hx::{effectiveness, Arrangement};
+/// # fn main() -> Result<(), ricemath_ht_hx::Error> {
+/// let eps = effectiveness(Arrangement::Counterflow, 1.0_f64, 1.0)?;
 /// assert_eq!(eps, 0.5);
-/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`rate`]: compute duty and outlet temperatures from dimensional inputs.
+/// - [`crate::counterflow_effectiveness`]: evaluate counterflow directly.
+/// - [`crate::shell_tube_effectiveness`]: evaluate shells in series directly.
 pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Result<T, Error> {
     match arrangement {
         Arrangement::Counterflow => crate::flow::counterflow_effectiveness(ntu, cr),
@@ -97,27 +112,44 @@ pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Resul
 /// `t_hot_in - Q / c_hot` and `t_cold_in + Q / c_cold`, evaluated using the
 /// normalized capacity ratios as described in the module documentation.
 ///
-/// Inlets must be finite, with `t_cold_in <= t_hot_in`; capacity rates must be
-/// finite and positive; `ua` must be finite and nonnegative. Use consistent
-/// units for temperatures, capacity rates and UA. Inputs are checked in argument
-/// order before evaluating the arrangement's effectiveness.
+/// # Usage
+///
+/// Use this for duty and outlet temperatures; use [`effectiveness`] for only the
+/// dimensionless effectiveness. Inlets must be finite, with `t_cold_in <= t_hot_in`.
+/// Use one temperature unit (for example degrees Celsius) for both inlets.
+/// `c_hot` and `c_cold` are heat capacity rates, finite and positive (e.g. W/K);
+/// `ua` is thermal conductance, finite and nonnegative in the same units (W/K).
+/// Duty then has units W and outlets use the inlet temperature unit; do not mix W/K
+/// with kW/K. Shell-and-tube needs `shell_passes >= 1`; both-unmixed crossflow
+/// needs `ua / min(c_hot, c_cold) <= 1e6`. Zero `ua` gives zero duty.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs, or propagates the error
-/// from [`effectiveness`] for the derived NTU and capacity ratio. Returns
-/// [`Error::NoValue`] if any of the three results is nonfinite.
+/// Returns [`Error::InvalidInput`] for nonfinite inlets, `t_cold_in > t_hot_in`,
+/// nonfinite or nonpositive capacity rates, or nonfinite or negative `ua`, checked
+/// in argument order. Propagates errors from [`effectiveness`], including a
+/// nonfinite derived NTU, the both-unmixed NTU limit, or zero shell passes.
+/// Returns [`Error::NoValue`] if effectiveness or any rating result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::Arrangement;
-/// let r = ricemath_ht_hx::rating::rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+/// use ricemath_ht_hx::{rate, Arrangement};
+/// # fn main() -> Result<(), ricemath_ht_hx::Error> {
+/// // Inlets in degrees Celsius; capacity rates and UA in W/K; duty in W.
+/// let r = rate(Arrangement::Counterflow, 100.0_f64, 20.0, 2.0, 2.0, 2.0)?;
 /// assert_eq!(r.duty, 80.0);
 /// assert_eq!(r.t_hot_out, 60.0);
 /// assert_eq!(r.t_cold_out, 60.0);
-/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`effectiveness`]: compute only the dimensionless effectiveness.
+/// - [`crate::counterflow_lmtd`]: compute LMTD from known end temperatures.
+/// - [`crate::shell_tube_ntu`]: find total shell-and-tube NTU from effectiveness.
 pub fn rate<T: Float>(
     arrangement: Arrangement,
     t_hot_in: T,
@@ -154,4 +186,86 @@ pub fn rate<T: Float>(
         t_hot_out,
         t_cold_out,
     })
+}
+
+/// Returns the number of transfer units of an arrangement from its effectiveness.
+///
+/// Dispatches to the inverse of the arrangement and returns its result unchanged. Both
+/// fluids mixed has no inverse here (`crossflow_both_mixed_ntu` is not dispatched).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"arrangement"` for both fluids mixed, or the error of
+/// the arrangement's inverse for an invalid `effectiveness` or `cr`. [`Error::NoValue`] at
+/// or above the largest effectiveness of the arrangement.
+pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Result<T, Error> {
+    match arrangement {
+        Arrangement::Counterflow => crate::flow_inverse::counterflow_ntu(effectiveness, cr),
+        Arrangement::ParallelFlow => crate::flow_inverse::parallel_flow_ntu(effectiveness, cr),
+        Arrangement::ShellTube { shell_passes } => {
+            crate::shell_tube::shell_tube_ntu(effectiveness, cr, shell_passes)
+        }
+        Arrangement::CrossflowUnmixed => {
+            crate::crossflow_inverse::crossflow_unmixed_ntu(effectiveness, cr)
+        }
+        Arrangement::CrossflowCmaxMixed => {
+            crate::crossflow_mixed::crossflow_cmax_mixed_ntu(effectiveness, cr)
+        }
+        Arrangement::CrossflowCminMixed => {
+            crate::crossflow_mixed::crossflow_cmin_mixed_ntu(effectiveness, cr)
+        }
+        Arrangement::CrossflowBothMixed => Err(Error::InvalidInput {
+            name: "arrangement",
+            reason: "no inverse for crossflow with both fluids mixed",
+        }),
+    }
+}
+
+/// Returns the UA of an exchanger that transfers `duty` for the given arrangement and inlets.
+///
+/// With `Cmin = min(c_hot, c_cold)`, `Cr = Cmin / Cmax`, the effectiveness is
+/// `eps = duty / (Cmin * (t_hot_in - t_cold_in))` and the result is `UA = ntu(eps, Cr) * Cmin`.
+/// Inputs are checked in argument order, as in [`rate`]; `duty` must be finite and at least 0.
+/// Equal inlet temperatures give `0` for a zero duty and [`Error::NoValue`] otherwise.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid input (name as in [`rate`], or `"duty"`), or the
+/// error of [`ntu`] for the derived effectiveness. [`Error::NoValue`] as described above.
+pub fn size_ua<T: Float>(
+    arrangement: Arrangement,
+    t_hot_in: T,
+    t_cold_in: T,
+    c_hot: T,
+    c_cold: T,
+    duty: T,
+) -> Result<T, Error> {
+    check_finite("t_hot_in", t_hot_in)?;
+    check_finite("t_cold_in", t_cold_in)?;
+    if t_cold_in > t_hot_in {
+        return Err(Error::InvalidInput {
+            name: "t_cold_in",
+            reason: "must be at most t_hot_in",
+        });
+    }
+    check_positive("c_hot", c_hot)?;
+    check_positive("c_cold", c_cold)?;
+    check_non_negative("duty", duty)?;
+    let (cmin, cmax) = if c_hot <= c_cold {
+        (c_hot, c_cold)
+    } else {
+        (c_cold, c_hot)
+    };
+    let dt = t_hot_in - t_cold_in;
+    if dt == T::ZERO {
+        if duty == T::ZERO {
+            return value(T::ZERO);
+        }
+        return Err(Error::NoValue {
+            reason: "equal inlet temperatures need a zero duty",
+        });
+    }
+    let eps = value(duty / (cmin * dt))?;
+    let units = ntu(arrangement, eps, cmin / cmax)?;
+    value(units * cmin)
 }
