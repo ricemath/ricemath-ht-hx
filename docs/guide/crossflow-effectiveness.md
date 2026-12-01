@@ -4,35 +4,32 @@ Crossflow effectiveness (ε-NTU method) comes from `NTU = UA / Cmin` and `Cr = C
 
 ## Compute unmixed, one-mixed and both-mixed effectiveness
 
-Name the mixed stream by its capacity rate, not by hot or cold. The body runs in `tests/doc_examples.rs::crossflow_effectiveness_block_1`.
+Name the mixed stream by its capacity rate, not by hot or cold.
 
 ```rust
-use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness,
-    crossflow_cmin_mixed_effectiveness, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu};
-fn main() -> Result<(), ricemath_ht_hx::Error> {
+use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
+use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
+use ricemath_ht_hx::{crossflow_unmixed_effectiveness, crossflow_unmixed_ntu, Error};
+fn main() -> Result<(), Error> {
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
     let unmixed = crossflow_unmixed_effectiveness(ntu, cr)?;
-    println!("both unmixed {unmixed:.4}");
-    println!("Cmax mixed   {:.4}", crossflow_cmax_mixed_effectiveness(ntu, cr)?);
-    println!("Cmin mixed   {:.4}", crossflow_cmin_mixed_effectiveness(ntu, cr)?);
-    println!("both mixed   {:.4}", crossflow_both_mixed_effectiveness(ntu, cr)?);
-    println!("unmixed NTU  {:.4}", crossflow_unmixed_ntu(unmixed, cr)?);
+    println!("both unmixed {unmixed:.4}"); // 0.6597
+    let cmax = crossflow_cmax_mixed_effectiveness(ntu, cr)?;
+    println!("Cmax mixed   {cmax:.4}"); // 0.6438
+    let cmin = crossflow_cmin_mixed_effectiveness(ntu, cr)?;
+    println!("Cmin mixed   {cmin:.4}"); // 0.6519
+    let both = crossflow_both_mixed_effectiveness(ntu, cr)?;
+    println!("both mixed   {both:.4}"); // 0.6377
+    println!("unmixed NTU  {:.4}", crossflow_unmixed_ntu(unmixed, cr)?); // 1.5000
+    if let Err(Error::NoValue { reason }) = crossflow_cmax_mixed_ntu(0.9, cr) {
+        println!("no NTU: {reason}"); // 0.9 is above the limit at cr = 0.5
+    }
     Ok(())
 }
 ```
 
-It prints:
-
-```text
-both unmixed 0.6597
-Cmax mixed   0.6438
-Cmin mixed   0.6519
-both mixed   0.6377
-unmixed NTU  1.5000
-```
-
-## Inputs
+## Inputs and errors
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -41,18 +38,7 @@ unmixed NTU  1.5000
 | `cr` | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 | `effectiveness` (inverses) | none | finite in `[0, 1]`, below the arrangement limit | `InvalidInput`, or `NoValue` at the limit |
 
-Inverses: `crossflow_unmixed_ntu`, `crossflow_cmax_mixed_ntu` (limit `(1 - exp(-Cr)) / Cr`) and `crossflow_cmin_mixed_ntu` (limit `1 - exp(-1 / Cr)`); both limits are 1 at `Cr = 0`.
-
-## Handle errors
-
-`crossflow_unmixed_ntu` solves numerically and can also return `NoConvergence`. Body: `crossflow_effectiveness_block_2`.
-
-```rust
-use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, Error};
-if let Err(Error::NoValue { reason }) = crossflow_cmax_mixed_ntu(0.9_f64, 0.5) {
-    println!("no NTU: {reason}"); // 0.9 is above the limit at cr = 0.5
-}
-```
+Inverses: `crossflow_unmixed_ntu`, `crossflow_cmax_mixed_ntu` (limit `(1 - exp(-Cr)) / Cr`) and `crossflow_cmin_mixed_ntu` (limit `1 - exp(-1 / Cr)`); both limits are 1 at `Cr = 0`. `crossflow_unmixed_ntu` solves numerically and can also return `NoConvergence`.
 
 ## Accuracy
 
