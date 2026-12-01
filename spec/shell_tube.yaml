@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: shell_tube
+module: shell_tube
+status: planned
+row: SHELL-AND-TUBE-EFFECTIVENESS
+functions: [shell_tube_effectiveness, shell_tube_ntu]
+signatures: |
+  pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> Result<T, Error>
+  pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> Result<T, Error>
+summary: "the effectiveness of a shell-and-tube exchanger with N shells (1 shell pass, 2, 4, ... tube passes each) from NTU and Cr, and the NTU from the effectiveness"
+fixture: values.tsv shell_tube_effectiveness
+formula: "one shell: eps1 = 2 / (1 + Cr + S coth(NTU1 S / 2)), S = sqrt(1 + Cr^2), NTU1 = NTU / N; N shells: eps = (rho^N - 1) / (rho^N - Cr), rho = (1 - eps1 Cr) / (1 - eps1); Cr = 1: N eps1 / (1 + (N - 1) eps1); inverse: the one-shell eps1 from eps, then NTU1 = ln_1p(2 / (E - 1)) / S, E = (2 / eps1 - (1 + Cr)) / S (stable forms in the stub doc)"
+range_note: "ntu or effectiveness, then cr as in spec/flow.yaml; shell_passes >= 1 (else InvalidInput shell_passes); NoValue for an effectiveness at or above the limit of the arrangement; fixtures: N = 1, 2, 4"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name); inverse rows: the scale holds the condition of the root"
+    test: tests/shell_tube.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/shell_tube.rs
+  - route: P
+    what: "eps in [0, 1], rises with NTU (mono column); Cr = 0 gives 1 - exp(-NTU) for every N; one shell is below counterflow and above parallel flow; more shells approach counterflow; round trip of the inverse"
+    test: tests/shell_tube.rs
+types: [f32, f64]

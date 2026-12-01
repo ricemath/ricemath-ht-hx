@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: crossflow_inverse
+module: crossflow_inverse
+status: planned
+row: CROSSFLOW-UNMIXED-INVERSE
+functions: [crossflow_unmixed_ntu]
+signatures: |
+  pub fn crossflow_unmixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+summary: "the NTU of a crossflow exchanger with both fluids unmixed from the effectiveness"
+fixture: values.tsv crossflow_unmixed_ntu
+formula: "the private bracketing solver on crossflow_unmixed_effectiveness (bracket 0 .. 1, growing up; the forward input limit 1e6); Cr = 0: -ln_1p(-e)"
+range_note: "effectiveness finite in [0, 1]; cr finite in [0, 1]; NoValue at or above the effectiveness at NTU = 1e6"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.16.3: scipy.special.gammainc and scipy.optimize.brentq"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name); the scale holds the condition of the root"
+    test: tests/crossflow_inverse.rs
+  - route: X
+    what: "scipy.optimize.brentq on the scipy.special.gammainc series in float64, the x column; check as in the fixture header"
+    test: tests/crossflow_inverse.rs
+  - route: P
+    what: "round trip: the forward function at the result gives the effectiveness; the result rises with the effectiveness"
+    test: tests/crossflow_inverse.rs
+types: [f32, f64]

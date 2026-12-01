@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: flow_inverse
+module: flow_inverse
+status: planned
+row: FLOW-NTU-INVERSE
+functions: [counterflow_ntu, parallel_flow_ntu, phase_change_ntu]
+signatures: |
+  pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error>
+summary: "the NTU of counterflow and parallel-flow exchangers, and at Cr = 0, from the effectiveness"
+fixture: values.tsv counterflow_ntu
+formula: "counterflow: w = e / (1 - e), d = 1 - Cr, NTU = ln_1p(w d) / d (Cr = 1: w); parallel: NTU = -ln_1p(-e (1 + Cr)) / (1 + Cr); Cr = 0: NTU = -ln_1p(-e)"
+range_note: "effectiveness finite in [0, 1] (else InvalidInput effectiveness); cr finite in [0, 1] (else InvalidInput cr); NoValue at or above the largest effectiveness (1, or 1 / (1 + Cr) for parallel flow)"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name); the scale holds the condition of the root"
+    test: tests/flow_inverse.rs
+  - route: X
+    what: "numpy float64 of the textbook closed form (or scipy.optimize.brentq on the forward form), the x column; check as in the fixture header"
+    test: tests/flow_inverse.rs
+  - route: P
+    what: "round trip: the forward function of the seed at the result gives the effectiveness; the result rises with the effectiveness; 0 gives 0"
+    test: tests/flow_inverse.rs
+types: [f32, f64]

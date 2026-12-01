@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: flow
+module: flow
+status: implemented
+row: seed
+functions: [counterflow_effectiveness, parallel_flow_effectiveness, phase_change_effectiveness]
+signatures: |
+  pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn phase_change_effectiveness<T: Float>(ntu: T) -> Result<T, Error>
+summary: "the effectiveness of counterflow and parallel-flow exchangers from NTU and Cr, and of any exchanger at Cr = 0"
+fixture: values.tsv counterflow_effectiveness
+formula: "d = 1 - Cr; counterflow: e = exp_m1(-(NTU d)), eps = -e / (d - Cr e), Cr = 1: NTU / (1 + NTU); parallel: eps = -exp_m1(-(NTU (1 + Cr))) / (1 + Cr); Cr = 0: eps = -exp_m1(-NTU)"
+range_note: "ntu finite and >= 0 (else InvalidInput ntu); cr finite in [0, 1] (else InvalidInput cr); fixtures: NTU 0 to 1e4, Cr 0 to 1 with 1 - 2^-12 and 1 - 2^-20"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/flow.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/flow.rs
+  - route: P
+    what: "eps in [0, 1]; rises with NTU (the mono column); parallel flow <= counterflow <= 1 and parallel flow <= 1 / (1 + Cr); Cr = 0 gives the same value for both; continuity at Cr = 1; eps -> NTU for a small NTU; f32 agrees with f64"
+    test: tests/flow.rs
+types: [f32, f64]

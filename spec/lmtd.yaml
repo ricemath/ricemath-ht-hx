@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lmtd
+module: lmtd
+status: planned
+row: LMTD
+functions: [log_mean_temperature_difference, counterflow_lmtd, parallel_flow_lmtd]
+signatures: |
+  pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, Error>
+  pub fn counterflow_lmtd<T: Float>(t_hot_in: T, t_hot_out: T, t_cold_in: T, t_cold_out: T) -> Result<T, Error>
+  pub fn parallel_flow_lmtd<T: Float>(t_hot_in: T, t_hot_out: T, t_cold_in: T, t_cold_out: T) -> Result<T, Error>
+summary: "the log mean temperature difference of two end differences, and of counterflow and parallel-flow exchangers from their end temperatures"
+fixture: values.tsv log_mean_temperature_difference
+formula: "LMTD = (a - b) / ln(a / b), a = b: a; counterflow a = Th,in - Tc,out, b = Th,out - Tc,in; parallel a = Th,in - Tc,in, b = Th,out - Tc,out; the ln_1p form when a / b <= 2"
+range_note: "dt_a, dt_b finite and > 0 (else InvalidInput); temperatures finite (else InvalidInput with the name); NoValue when an end difference is not > 0 (a temperature cross) or not finite"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name); the scale of the two exchanger functions holds the rounding of the inputs"
+    test: tests/lmtd.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/lmtd.rs
+  - route: P
+    what: "symmetric in a and b; between the geometric and the arithmetic mean of a and b; equal ends give that value; scale: s a, s b gives s LMTD"
+    test: tests/lmtd.rs
+types: [f32, f64]

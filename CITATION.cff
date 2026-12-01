@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-ht-hx"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Heat exchanger relations for f32 and f64: effectiveness-NTU for counterflow, parallel flow, shell-and-tube and crossflow, LMTD with the F correction factor, and rating."

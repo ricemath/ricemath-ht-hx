@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: crossflow_mixed
+module: crossflow_mixed
+status: planned
+row: CROSSFLOW-MIXED
+functions: [crossflow_cmax_mixed_effectiveness, crossflow_cmin_mixed_effectiveness, crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu]
+signatures: |
+  pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+summary: "the effectiveness of crossflow exchangers with the Cmax stream, the Cmin stream or both streams mixed, and the NTU of the one-mixed cases"
+fixture: values.tsv crossflow_cmax_mixed_effectiveness
+formula: "Cmax mixed: eps = (1 - exp(-Cr (1 - exp(-NTU)))) / Cr; Cmin mixed: eps = 1 - exp(-(1 - exp(-Cr NTU)) / Cr); both mixed: eps = 1 / (1 / (1 - exp(-NTU)) + Cr / (1 - exp(-Cr NTU)) - 1 / NTU); the inverses of the one-mixed forms in closed form (stable forms in the stub doc)"
+range_note: "ntu or effectiveness, then cr as in spec/flow.yaml; NoValue at or above the largest effectiveness ((1 - exp(-Cr)) / Cr for Cmax mixed, 1 for Cmin mixed); both mixed has a maximum in NTU and no inverse in 0.1"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name); inverse rows: the scale holds the condition of the root"
+    test: tests/crossflow_mixed.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/crossflow_mixed.rs
+  - route: P
+    what: "eps in [0, 1]; the one-mixed cases rise with NTU (mono column); Cr = 0 gives 1 - exp(-NTU); the two one-mixed cases agree at Cr = 1; round trip of the inverses"
+    test: tests/crossflow_mixed.rs
+types: [f32, f64]
