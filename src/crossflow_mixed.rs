@@ -219,9 +219,54 @@ pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
     if cr == T::ZERO {
         return value(-(-effectiveness).ln_1p());
     }
-    let b = -(cr * (-effectiveness).ln_1p());
+    // `b = -(cr * ln_1p(-v))` in the module doc. Near the limit this product
+    // rounds to 1 while the exact value is still below 1 (a finite NTU).
+    let w = -(-effectiveness).ln_1p();
+    let b = cr * w;
+    if b >= T::ONE && T::MANTISSA_DIGITS == 24 {
+        // f32 has lost the gap. The same inputs in f64 still have it, or show
+        // that the value really is past the limit.
+        return crossflow_cmin_mixed_ntu(effectiveness.to_f64(), cr.to_f64()).map(T::from_f64);
+    }
     if b >= T::ONE {
-        return Err(above_largest());
+        return ntu_when_rounded_product_is_one(cr.to_f64(), w.to_f64()).map(T::from_f64);
     }
     value(-(-b).ln_1p() / cr)
+}
+
+/// Error-free product `hi + lo = a * b` (Dekker), for a gap `1 - cr * w` that
+/// the rounded product has lost.
+fn two_prod(a: f64, b: f64) -> (f64, f64) {
+    let hi = a * b;
+    // 2^27 + 1 splits a binary64 significand into two 26-bit pieces.
+    let s = 134217729.0;
+    let ca = s * a;
+    let a_hi = ca - (ca - a);
+    let a_lo = a - a_hi;
+    let cb = s * b;
+    let b_hi = cb - (cb - b);
+    let b_lo = b - b_hi;
+    let lo = a_lo * b_lo - (((hi - a_hi * b_hi) - a_lo * b_hi) - a_hi * b_lo);
+    (hi, lo)
+}
+
+/// NTU when `cr * w` rounds to at least 1, with `w = -ln(1 - effectiveness)`.
+///
+/// The module-doc test `b >= 1` is the exact test. The rounded product can sit
+/// on 1 while `1 - cr * w` is still a fraction of an ulp, which is a finite root.
+fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
+    let (hi, lo) = two_prod(cr, w);
+    let gap = (1.0 - hi) - lo;
+    if gap > 0.0 {
+        return value(-<f64 as Float>::ln(gap) / cr);
+    }
+    if gap == 0.0 {
+        // `ln(1 - effectiveness)` rounded onto `-1/cr`, so the product carries
+        // no residual. `1 - exp(-cr NTU)` first rounds to 1 when
+        // `exp(-cr NTU)` is half an ulp of 1; that NTU is the forward saturation
+        // of this same formula and lies inside the condition bound of the root.
+        let half_ulp = <f64 as Float>::EPSILON * <f64 as Float>::HALF;
+        return value(-<f64 as Float>::ln(half_ulp) / cr);
+    }
+    Err(above_largest())
 }
