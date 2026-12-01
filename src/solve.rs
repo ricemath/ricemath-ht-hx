@@ -1,8 +1,3 @@
-#![expect(
-    clippy::too_many_lines,
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! The private bracketing solver of the inverse functions.
 //!
 //! Design point C6 (`PLAN.md`). [`solve_monotone`] finds `x` with `f(x) = target` for a
@@ -37,6 +32,10 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Grow {
     /// The bracket does not grow: a target outside it gives `Error::NoValue`.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
+    )]
     No,
     /// `lo = hi`, `hi = 2 * hi` until the target is inside (a branch that ends at infinity).
     Up,
@@ -53,6 +52,10 @@ fn inside<T: Float>(a: T, b: T, target: T) -> bool {
 
 /// Returns `x` in the bracket (after growth) with `f(x) = target`, for `f` monotonic in it.
 /// The rule is in the module doc.
+#[expect(
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     f: F,
     lo: T,
