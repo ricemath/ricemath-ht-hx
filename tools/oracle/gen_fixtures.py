@@ -364,8 +364,8 @@ class Gen:
                         s_eff = None
                     else:
                         s_eff = (lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc))
-                    x_fn = (lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
-                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_eff, x_fn,
+                    x_eff = (lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
+                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_eff, x_eff,
                                  group=(fname, typ.r(c)))
             extra = [("ntu", 2e6)] if fname == "crossflow_unmixed_effectiveness" else []
             self.bad_rows(fname, None, ["ntu", "cr"], extra)
@@ -577,8 +577,10 @@ def main():
         return
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
     m = [
-        "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
-        "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        (
+            "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
+            "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        )
     ]
     for name, n in files:
         m.append(f"{hashlib.sha256((FIX / name).read_bytes()).hexdigest()}  {n}  tests/fixtures/{name}")
