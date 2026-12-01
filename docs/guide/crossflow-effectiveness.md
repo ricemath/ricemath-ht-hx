@@ -14,10 +14,10 @@ fn main() -> Result<(), Error> {
     let (ntu, cr) = (ua / c_min, c_min / c_max);
     let unmixed = crossflow_unmixed_effectiveness(ntu, cr)?;
     println!("both unmixed {unmixed:.4}"); // 0.6597
-    let cmax = crossflow_cmax_mixed_effectiveness(ntu, cr)?;
-    println!("Cmax mixed   {cmax:.4}"); // 0.6438
-    let cmin = crossflow_cmin_mixed_effectiveness(ntu, cr)?;
-    println!("Cmin mixed   {cmin:.4}"); // 0.6519
+    let larger_mixed = crossflow_cmax_mixed_effectiveness(ntu, cr)?;
+    println!("Cmax mixed   {larger_mixed:.4}"); // 0.6438
+    let smaller_mixed = crossflow_cmin_mixed_effectiveness(ntu, cr)?;
+    println!("Cmin mixed   {smaller_mixed:.4}"); // 0.6519
     let both = crossflow_both_mixed_effectiveness(ntu, cr)?;
     println!("both mixed   {both:.4}"); // 0.6377
     println!("unmixed NTU  {:.4}", crossflow_unmixed_ntu(unmixed, cr)?); // 1.5000

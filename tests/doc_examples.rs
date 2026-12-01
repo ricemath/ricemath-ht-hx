@@ -38,8 +38,8 @@ fn readme_indexes_every_root_function_with_units() {
 
 #[test]
 fn effectiveness_from_ntu_block_1() -> Result<(), ricemath_ht_hx::Error> {
-    use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};
     use ricemath_ht_hx::{Error, phase_change_effectiveness};
+    use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max); // 1.5 and 0.5
     println!("counterflow   {:.4}", counterflow_effectiveness(ntu, cr)?); // 0.6908
@@ -90,17 +90,17 @@ fn shell_and_tube_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 
 #[test]
 fn crossflow_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
+    use ricemath_ht_hx::{Error, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu};
     use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
     use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
-    use ricemath_ht_hx::{Error, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
     let unmixed = crossflow_unmixed_effectiveness(ntu, cr)?;
     println!("both unmixed {unmixed:.4}"); // 0.6597
-    let cmax = crossflow_cmax_mixed_effectiveness(ntu, cr)?;
-    println!("Cmax mixed   {cmax:.4}"); // 0.6438
-    let cmin = crossflow_cmin_mixed_effectiveness(ntu, cr)?;
-    println!("Cmin mixed   {cmin:.4}"); // 0.6519
+    let larger_mixed = crossflow_cmax_mixed_effectiveness(ntu, cr)?;
+    println!("Cmax mixed   {larger_mixed:.4}"); // 0.6438
+    let smaller_mixed = crossflow_cmin_mixed_effectiveness(ntu, cr)?;
+    println!("Cmin mixed   {smaller_mixed:.4}"); // 0.6519
     let both = crossflow_both_mixed_effectiveness(ntu, cr)?;
     println!("both mixed   {both:.4}"); // 0.6377
     println!("unmixed NTU  {:.4}", crossflow_unmixed_ntu(unmixed, cr)?); // 1.5000
@@ -112,8 +112,8 @@ fn crossflow_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 
 #[test]
 fn log_mean_temperature_difference_block_1() -> Result<(), ricemath_ht_hx::Error> {
-    use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
     use ricemath_ht_hx::{Error, parallel_flow_lmtd};
+    use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
     let direct = log_mean_temperature_difference(60.0_f64, 30.0)?; // K, K
     // Order: hot in, hot out, cold in, cold out (degrees C).
     let counter = counterflow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
