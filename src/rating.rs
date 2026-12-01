@@ -193,6 +193,23 @@ pub fn rate<T: Float>(
 /// Dispatches to the inverse of the arrangement and returns its result unchanged. Both
 /// fluids mixed has no inverse here (`crossflow_both_mixed_ntu` is not dispatched).
 ///
+/// # Usage
+///
+/// Supply an arrangement, dimensionless effectiveness and `cr = Cmin / Cmax`.
+/// Use the returned dimensionless NTU to obtain `UA = NTU * Cmin`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::{Arrangement, rating::ntu};
+/// assert_eq!(ntu(Arrangement::Counterflow, 0.5_f64, 1.0)?, 1.0);
+/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`effectiveness`] evaluates the forward relation; [`size_ua`] sizes from duty.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"arrangement"` for both fluids mixed, or the error of
@@ -227,6 +244,25 @@ pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Resul
 /// `eps = duty / (Cmin * (t_hot_in - t_cold_in))` and the result is `UA = ntu(eps, Cr) * Cmin`.
 /// Inputs are checked in argument order, as in [`rate`]; `duty` must be finite and at least 0.
 /// Equal inlet temperatures give `0` for a zero duty and [`Error::NoValue`] otherwise.
+///
+/// # Usage
+///
+/// Give inlet temperatures in one unit, with the hot inlet at least as warm as the cold.
+/// Supply positive capacity rates and nonnegative duty in consistent units, such as
+/// W/K and W; the resulting UA is then in W/K.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::{Arrangement, rating::size_ua};
+/// let ua = size_ua(Arrangement::Counterflow, 80.0_f64, 20.0, 100.0, 100.0, 3000.0)?;
+/// assert_eq!(ua, 100.0);
+/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`rate`] computes duty from UA; [`ntu`] supplies the dimensionless inverse.
 ///
 /// # Errors
 ///

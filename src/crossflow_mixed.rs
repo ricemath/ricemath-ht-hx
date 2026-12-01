@@ -363,8 +363,31 @@ fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
 }
 
 /// Both-mixed maximum [NTU, effectiveness], for finite `cr` in `[0, 1]`.
+///
+/// # Usage
+///
+/// Supply the dimensionless capacity ratio `cr = Cmin / Cmax` in `(0, 1]`.
+/// The returned pair locates the maximum before effectiveness decreases with NTU.
+///
 /// # Errors
 /// Invalid `cr`: [`Error::InvalidInput`]; zero `cr`: [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::{
+///     crossflow_both_mixed_effectiveness, crossflow_both_mixed_peak,
+/// };
+/// let [ntu, peak] = crossflow_both_mixed_peak(0.5_f64)?;
+/// assert!(ntu > 0.0);
+/// assert_eq!(crossflow_both_mixed_effectiveness(ntu, 0.5)?, peak);
+/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`crossflow_both_mixed_effectiveness`] evaluates the forward relation;
+/// [`crossflow_both_mixed_ntu`] selects the rising branch below this peak.
 pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
     check_capacity_ratio(cr)?;
     if cr == T::ZERO {
@@ -390,8 +413,28 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
 }
 
 /// Rising-branch NTU for finite inputs in `[0, 1]`; at `cr = 0`, `-ln(1-e)`.
+///
+/// # Usage
+///
+/// Supply dimensionless effectiveness and `cr = Cmin / Cmax`. For positive `cr`,
+/// effectiveness must be below the peak; the result selects the lower NTU solution.
+///
 /// # Errors
 /// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] at/above the peak.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu;
+/// assert_eq!(crossflow_both_mixed_ntu(0.0_f64, 0.5)?, 0.0);
+/// assert!(crossflow_both_mixed_ntu(0.2_f64, 0.5)? > 0.0);
+/// # Ok::<(), ricemath_ht_hx::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`crossflow_both_mixed_peak`] gives the upper effectiveness bound;
+/// [`crossflow_both_mixed_effectiveness`] evaluates either NTU branch.
 pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
