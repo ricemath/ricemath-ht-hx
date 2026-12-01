@@ -1,3 +1,7 @@
+#![expect(
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! Checks of the fixture files themselves: both files hold every function of the plan, the
 //! tolerance factors have their floor, and the hard cases of `PLAN.md` have rows.
 

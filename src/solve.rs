@@ -30,13 +30,16 @@ use crate::float::Float;
 
 /// How the bracket of [`solve_monotone`] may grow when the target is not inside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(dead_code)] // The inverse rows of PLAN.md use it.
 pub(crate) enum Grow {
     /// The bracket does not grow: a target outside it gives `Error::NoValue`.
     No,
     /// `lo = hi`, `hi = 2 * hi` until the target is inside (a branch that ends at infinity).
     Up,
     /// `hi = lo`, `lo = lo / 2` until the target is inside (a branch that ends at 0).
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
+    )]
     Down,
 }
 
@@ -49,7 +52,10 @@ fn inside<T: Float>(a: T, b: T, target: T) -> bool {
 
 /// Returns `x` in the bracket (after growth) with `f(x) = target`, for `f` monotonic in it.
 /// The rule is in the module doc.
-#[allow(dead_code)] // The inverse rows of PLAN.md call it.
+#[expect(
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     f: F,
     lo: T,

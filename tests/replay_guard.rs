@@ -1,3 +1,8 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! The replay helper accepts the oracle and rejects wrong results: each `should_panic` test
 //! gives the helper a broken result and expects the panic with the list of failed rows. The
 //! accept tests feed the helper the fixture values themselves (no function of the crate), so

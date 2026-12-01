@@ -53,7 +53,7 @@ fn log_mean_is_between_geometric_and_arithmetic_means() {
     for (a, b) in [(1.0_f64, 4.0), (10.0, 10.5), (1e-3, 1e3)] {
         let mean = log_mean_temperature_difference(a, b).unwrap();
         assert!(mean >= (a * b).sqrt(), "a={a}, b={b}, mean={mean}");
-        assert!(mean <= (a + b) / 2.0, "a={a}, b={b}, mean={mean}");
+        assert!(mean <= f64::midpoint(a, b), "a={a}, b={b}, mean={mean}");
     }
 }
 

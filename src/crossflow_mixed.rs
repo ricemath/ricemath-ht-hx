@@ -32,7 +32,7 @@
 //!              h = if ntu < 1/8 { ((((c9 t2 - c7) t2 + c5) t2 - c3) t2 + c1) t + 1/2 }  (t = ntu, t2 = t * t)
 //!                  else { 1 / (-exp_m1(-ntu)) - 1 / ntu }
 //!              eps = 1 / (h + c)
-//!              c1 = 1 / 12, c3 = 1 / 720, c5 = 1 / 30240, c7 = 1 / 1209600, c9 = 1 / 47900160,
+//!              c1 = 1 / 12, c3 = 1 / 720, c5 = 1 / 30_240, c7 = 1 / 1_209_600, c9 = 1 / 47_900_160,
 //!              each computed as T::ONE / T::from_f64(<denominator>)
 //! ```
 //!
@@ -145,9 +145,9 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
         let t2 = ntu * ntu;
         let c1 = T::ONE / T::from_f64(12.0);
         let c3 = T::ONE / T::from_f64(720.0);
-        let c5 = T::ONE / T::from_f64(30240.0);
-        let c7 = T::ONE / T::from_f64(1209600.0);
-        let c9 = T::ONE / T::from_f64(47900160.0);
+        let c5 = T::ONE / T::from_f64(30_240.0);
+        let c7 = T::ONE / T::from_f64(1_209_600.0);
+        let c9 = T::ONE / T::from_f64(47_900_160.0);
         ((((c9 * t2 - c7) * t2 + c5) * t2 - c3) * t2 + c1) * ntu + T::HALF
     } else {
         T::ONE / (-(-ntu).exp_m1()) - T::ONE / ntu
@@ -239,7 +239,7 @@ pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 fn two_prod(a: f64, b: f64) -> (f64, f64) {
     let hi = a * b;
     // 2^27 + 1 splits a binary64 significand into two 26-bit pieces.
-    let s = 134217729.0;
+    let s = 134_217_729.0;
     let ca = s * a;
     let a_hi = ca - (ca - a);
     let a_lo = a - a_hi;
