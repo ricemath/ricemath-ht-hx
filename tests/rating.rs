@@ -11,8 +11,7 @@ fn replay_all<T: Float>() {
     });
     assert_eq!((r.rows, r.error_rows), (105, 9));
     let r = common::replay::<T, _>("rate", |v, a| {
-        rate(common::arrangement(v), a[0], a[1], a[2], a[3], a[4])
-            .map(|r| common::field(v, r))
+        rate(common::arrangement(v), a[0], a[1], a[2], a[3], a[4]).map(|r| common::field(v, r))
     });
     assert_eq!((r.rows, r.error_rows), (236, 20));
 }
@@ -48,26 +47,58 @@ fn relative(actual: f64, expected: f64, tolerance: f64) {
 fn rating_properties<T: Float>(tolerance: f64) {
     for variant in VARIANTS {
         let arrangement = common::arrangement(variant);
-        for (hot, cold, ch, cc, ua) in [(100.0, 20.0, 2.0, 1.0, 1.5), (100.0, 20.0, 1.0, 3.0, 4.0)] {
+        for (hot, cold, ch, cc, ua) in [(100.0, 20.0, 2.0, 1.0, 1.5), (100.0, 20.0, 1.0, 3.0, 4.0)]
+        {
             let [hot, cold, ch, cc, ua] = [hot, cold, ch, cc, ua].map(T::from_f64);
             let r: Rating<T> = rate(arrangement, hot, cold, ch, cc, ua).unwrap();
-            relative((ch * (hot - r.t_hot_out)).to_f64(), r.duty.to_f64(), tolerance);
-            relative((cc * (r.t_cold_out - cold)).to_f64(), r.duty.to_f64(), tolerance);
+            relative(
+                (ch * (hot - r.t_hot_out)).to_f64(),
+                r.duty.to_f64(),
+                tolerance,
+            );
+            relative(
+                (cc * (r.t_cold_out - cold)).to_f64(),
+                r.duty.to_f64(),
+                tolerance,
+            );
             assert!(r.t_hot_out >= cold && r.t_hot_out <= hot);
             assert!(r.t_cold_out >= cold && r.t_cold_out <= hot);
             let zero = rate(arrangement, hot, cold, ch, cc, T::ZERO).unwrap();
-            assert_eq!(zero, Rating { duty: T::ZERO, t_hot_out: hot, t_cold_out: cold });
+            assert_eq!(
+                zero,
+                Rating {
+                    duty: T::ZERO,
+                    t_hot_out: hot,
+                    t_cold_out: cold
+                }
+            );
             let equal = rate(arrangement, hot, hot, ch, cc, ua).unwrap();
-            assert_eq!(equal, Rating { duty: T::ZERO, t_hot_out: hot, t_cold_out: hot });
+            assert_eq!(
+                equal,
+                Rating {
+                    duty: T::ZERO,
+                    t_hot_out: hot,
+                    t_cold_out: hot
+                }
+            );
 
             let swapped = rate(arrangement, hot, cold, cc, ch, ua).unwrap();
             relative(swapped.duty.to_f64(), r.duty.to_f64(), tolerance);
-            relative((hot - swapped.t_hot_out).to_f64(), (r.t_cold_out - cold).to_f64(), tolerance);
-            relative((swapped.t_cold_out - cold).to_f64(), (hot - r.t_hot_out).to_f64(), tolerance);
+            relative(
+                (hot - swapped.t_hot_out).to_f64(),
+                (r.t_cold_out - cold).to_f64(),
+                tolerance,
+            );
+            relative(
+                (swapped.t_cold_out - cold).to_f64(),
+                (hot - r.t_hot_out).to_f64(),
+                tolerance,
+            );
             if arrangement == Arrangement::Counterflow {
                 let cmin = ch.min(cc);
                 let cr = cmin / ch.max(cc);
-                let expected = counterflow_effectiveness(ua / cmin, cr).unwrap() * cmin * (hot - cold);
+                let expected =
+                    counterflow_effectiveness(ua / cmin, cr).unwrap() * cmin * (hot - cold);
                 relative(r.duty.to_f64(), expected.to_f64(), tolerance);
             }
         }
@@ -106,7 +137,14 @@ fn input_checks_follow_argument_order() {
 #[test]
 fn derived_ntu_and_result_overflow_are_reported() {
     assert!(matches!(
-        rate(Arrangement::Counterflow, 100.0, 20.0, f64::MIN_POSITIVE, 1.0, f64::MAX),
+        rate(
+            Arrangement::Counterflow,
+            100.0,
+            20.0,
+            f64::MIN_POSITIVE,
+            1.0,
+            f64::MAX
+        ),
         Err(Error::InvalidInput { name: "ntu", .. })
     ));
     assert!(matches!(
@@ -118,7 +156,14 @@ fn derived_ntu_and_result_overflow_are_reported() {
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        rate(Arrangement::CrossflowUnmixed, 100.0, 20.0, 1.0, 1.0, 1e6 + 1.0),
+        rate(
+            Arrangement::CrossflowUnmixed,
+            100.0,
+            20.0,
+            1.0,
+            1.0,
+            1e6 + 1.0
+        ),
         Err(Error::InvalidInput { name: "ntu", .. })
     ));
 }
