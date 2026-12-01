@@ -4,31 +4,31 @@ Shell-and-tube effectiveness (ε-NTU method, 1-2, 2-4 and other multi-pass excha
 
 ## Compute effectiveness for N shells, and NTU from effectiveness
 
-`ntu` is for the whole exchanger, not one shell. The body runs in `tests/doc_examples.rs::shell_and_tube_effectiveness_block_1`.
+`ntu` is for the whole exchanger, not one shell.
 
 ```rust
 use ricemath_ht_hx::{shell_tube_effectiveness, shell_tube_ntu};
 fn main() -> Result<(), ricemath_ht_hx::Error> {
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
+    // Effectiveness for 1, 2, 4 shells: 0.6385, 0.6768, 0.6872; NTU back: 1.5000.
     for shells in [1_u32, 2, 4] {
         let eps = shell_tube_effectiveness(ntu, cr, shells)?;
         let back = shell_tube_ntu(eps, cr, shells)?;
         println!("{shells} shell(s): effectiveness {eps:.4}, NTU {back:.4}");
     }
+    // A target that the shells may not reach.
+    for shells in [1_u32, 2] {
+        match shell_tube_ntu(0.8, cr, shells) {
+            Ok(ntu) => println!("{shells} shell(s): NTU {ntu:.4}"),
+            Err(error) => println!("{shells} shell(s): {error}"),
+        }
+    }
     Ok(())
 }
 ```
 
-It prints:
-
-```text
-1 shell(s): effectiveness 0.6385, NTU 1.5000
-2 shell(s): effectiveness 0.6768, NTU 1.5000
-4 shell(s): effectiveness 0.6872, NTU 1.5000
-```
-
-## Inputs
+## Inputs and errors
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -38,19 +38,7 @@ It prints:
 | `cr` | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 | `shell_passes` | count of shells | `>= 1` | `InvalidInput` `"shell_passes"` |
 
-## Handle a target that the shells cannot reach
-
-For one shell the limit is `2 / (1 + Cr + sqrt(1 + Cr^2))`. Try more shells. Body: `shell_and_tube_effectiveness_block_2`.
-
-```rust
-use ricemath_ht_hx::shell_tube_ntu;
-for shells in [1_u32, 2] {
-    match shell_tube_ntu(0.8_f64, 0.5, shells) {
-        Ok(ntu) => println!("{shells} shell(s): NTU {ntu:.4}"),
-        Err(error) => println!("{shells} shell(s): {error}"),
-    }
-}
-```
+For one shell the limit is `2 / (1 + Cr + sqrt(1 + Cr^2))`. Handle `NoValue` by trying more shells.
 
 ## Accuracy
 

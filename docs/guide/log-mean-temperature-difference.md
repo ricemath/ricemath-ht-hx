@@ -4,31 +4,28 @@ The log mean temperature difference (LMTD, logarithmic mean ΔT, in K) of a heat
 
 ## Compute LMTD from end differences or four temperatures
 
-Temperatures here are in degrees C, so each result is in K. The body runs in `tests/doc_examples.rs::log_mean_temperature_difference_block_1`.
+Temperatures here are in degrees C, so each result is in K.
 
 ```rust
-use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
-fn main() -> Result<(), ricemath_ht_hx::Error> {
+use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
+use ricemath_ht_hx::{parallel_flow_lmtd, Error};
+fn main() -> Result<(), Error> {
     let direct = log_mean_temperature_difference(60.0_f64, 30.0)?; // K, K
     // Order: hot in, hot out, cold in, cold out (degrees C).
     let counter = counterflow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
     let parallel = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
-    println!("end differences {direct:.4} K");
-    println!("counterflow     {counter:.4} K");
-    println!("parallel flow   {parallel:.4} K");
+    println!("end differences {direct:.4} K"); // 43.2809
+    println!("counterflow     {counter:.4} K"); // 44.8142
+    println!("parallel flow   {parallel:.4} K"); // 33.6629
+    // Temperature cross: the cold outlet is hotter than the hot outlet.
+    if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
+        println!("no LMTD: {reason}");
+    }
     Ok(())
 }
 ```
 
-It prints:
-
-```text
-end differences 43.2809 K
-counterflow     44.8142 K
-parallel flow   33.6629 K
-```
-
-## Inputs
+## Inputs and errors
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -37,17 +34,7 @@ parallel flow   33.6629 K
 | counterflow ends: `t_hot_in - t_cold_out`, `t_hot_out - t_cold_in` | K | finite, `> 0` | `NoValue` |
 | parallel ends: `t_hot_in - t_cold_in`, `t_hot_out - t_cold_out` | K | finite, `> 0` | `NoValue` |
 
-## Handle a temperature cross
-
-An end difference that is zero or negative gives `NoValue` from the four-temperature functions, and `InvalidInput` from `log_mean_temperature_difference`. Body: `log_mean_temperature_difference_block_2`.
-
-```rust
-use ricemath_ht_hx::{parallel_flow_lmtd, Error};
-// The cold outlet is hotter than the hot outlet.
-if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
-    println!("no LMTD: {reason}");
-}
-```
+An end difference that is zero or negative gives `NoValue` from the four-temperature functions, and `InvalidInput` from `log_mean_temperature_difference`.
 
 ## Accuracy
 
