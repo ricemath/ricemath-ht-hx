@@ -134,9 +134,9 @@ fn window<T: Float>(z: T) -> (u64, u64, T, T) {
 ///
 /// # See also
 ///
-/// - [`crossflow_unmixed_ntu`](crate::crossflow_unmixed_ntu): inverse relation.
-/// - [`crossflow_cmax_mixed_effectiveness`](crate::crossflow_cmax_mixed_effectiveness): larger-capacity stream mixed.
-/// - [`effectiveness`](crate::effectiveness): arrangement dispatcher.
+/// - [`crate::crossflow_unmixed_ntu`]: inverse relation.
+/// - [`crate::crossflow_cmax_mixed_effectiveness`]: larger-capacity stream mixed.
+/// - [`crate::effectiveness`]: arrangement dispatcher.
 pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     if ntu > T::from_f64(1e6) {

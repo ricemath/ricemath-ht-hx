@@ -94,8 +94,8 @@ fn log_mean<T: Float>(a: T, b: T) -> T {
 ///
 /// # See also
 ///
-/// - [`counterflow_lmtd`](crate::counterflow_lmtd): opposite-direction end pairing.
-/// - [`parallel_flow_lmtd`](crate::parallel_flow_lmtd): same-direction end pairing.
+/// - [`crate::counterflow_lmtd`]: opposite-direction end pairing.
+/// - [`crate::parallel_flow_lmtd`]: same-direction end pairing.
 pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, Error> {
     check_positive("dt_a", dt_a)?;
     check_positive("dt_b", dt_b)?;
@@ -136,9 +136,9 @@ pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, 
 ///
 /// # See also
 ///
-/// - [`parallel_flow_lmtd`](crate::parallel_flow_lmtd): same-direction flow.
-/// - [`log_mean_temperature_difference`](crate::log_mean_temperature_difference): two differences directly.
-/// - [`shell_tube_correction_factor`](crate::shell_tube_correction_factor): shell-and-tube correction.
+/// - [`crate::parallel_flow_lmtd`]: same-direction flow.
+/// - [`crate::log_mean_temperature_difference`]: two differences directly.
+/// - [`crate::shell_tube_correction_factor`]: shell-and-tube correction.
 pub fn counterflow_lmtd<T: Float>(
     t_hot_in: T,
     t_hot_out: T,
@@ -195,8 +195,8 @@ pub fn counterflow_lmtd<T: Float>(
 ///
 /// # See also
 ///
-/// - [`counterflow_lmtd`](crate::counterflow_lmtd): opposite-direction flow.
-/// - [`log_mean_temperature_difference`](crate::log_mean_temperature_difference): two differences directly.
+/// - [`crate::counterflow_lmtd`]: opposite-direction flow.
+/// - [`crate::log_mean_temperature_difference`]: two differences directly.
 pub fn parallel_flow_lmtd<T: Float>(
     t_hot_in: T,
     t_hot_out: T,
