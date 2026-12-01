@@ -2,8 +2,8 @@
 
 mod common;
 
-use ricemath_ht_hx::correction::{shell_tube_correction_factor, shell_tube_max_p};
 use ricemath_ht_hx::Error;
+use ricemath_ht_hx::correction::{shell_tube_correction_factor, shell_tube_max_p};
 
 fn replay_f64_counts() -> [(usize, usize); 2] {
     let r = common::replay::<f64, _>("shell_tube_correction_factor", |v, a| {
