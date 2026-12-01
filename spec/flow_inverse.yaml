@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: flow_inverse
 module: flow_inverse
-status: planned
+status: implemented
 row: FLOW-NTU-INVERSE
 functions: [counterflow_ntu, parallel_flow_ntu, phase_change_ntu]
 signatures: |

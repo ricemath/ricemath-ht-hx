@@ -1,11 +1,9 @@
 //! The NTU of a counterflow or parallel-flow exchanger, and at `Cr = 0`, from the
 //! effectiveness.
 //!
-//! Status: planned. Row `FLOW-NTU-INVERSE` writes this module and its test file
-//! `tests/flow_inverse.rs`, and sets `status: implemented` in `spec/flow_inverse.yaml`.
-//! Nothing else is in this file yet.
+//! Row `FLOW-NTU-INVERSE`. Spec: `spec/flow_inverse.yaml`. Tests: `tests/flow_inverse.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Public functions (the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -35,3 +33,90 @@
 //! `ln_1p` of `(1 - e Cr) / (1 - e) - 1 = w d`: it has no 0/0 at `Cr` near 1 (the textbook
 //! form fails the fixture rows of `cr = 1 - 2^-20`). Each result goes through
 //! `crate::error::value`.
+
+use crate::error::{Error, above_largest, check_capacity_ratio, check_effectiveness, value};
+use crate::float::Float;
+
+/// The number of transfer units of a counterflow exchanger.
+///
+/// With `w = effectiveness / (1 - effectiveness)` and `d = 1 - cr`, the result is
+/// `ln_1p(w * d) / d`, or `w` at `cr = 1`. Both inputs must be finite and in `[0, 1]`;
+/// effectiveness must be less than 1 for a finite NTU. Inputs are checked in argument order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
+/// domain. [`Error::NoValue`] means effectiveness is 1 or the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::flow_inverse::counterflow_ntu;
+/// assert_eq!(counterflow_ntu(0.5_f64, 1.0), Ok(1.0));
+/// ```
+pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
+    check_effectiveness(effectiveness)?;
+    check_capacity_ratio(cr)?;
+    if effectiveness == T::ONE {
+        return Err(above_largest());
+    }
+    let w = effectiveness / (T::ONE - effectiveness);
+    let d = T::ONE - cr;
+    if d == T::ZERO {
+        return value(w);
+    }
+    value((w * d).ln_1p() / d)
+}
+
+/// The number of transfer units of a parallel-flow exchanger.
+///
+/// With `s = 1 + cr`, the result is `-ln_1p(-effectiveness * s) / s`. Both inputs must
+/// be finite and in `[0, 1]`; effectiveness must be less than `1 / s` for a finite NTU.
+/// Inputs are checked in argument order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
+/// domain. [`Error::NoValue`] means effectiveness is at or above `1 / (1 + cr)`, or the
+/// result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::flow_inverse::parallel_flow_ntu;
+/// assert_eq!(parallel_flow_ntu(0.0_f64, 0.5), Ok(0.0));
+/// ```
+pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
+    check_effectiveness(effectiveness)?;
+    check_capacity_ratio(cr)?;
+    let s = T::ONE + cr;
+    let u = effectiveness * s;
+    if u >= T::ONE {
+        return Err(above_largest());
+    }
+    value(-(-u).ln_1p() / s)
+}
+
+/// The number of transfer units at `Cr = 0`, as in a condenser or evaporator.
+///
+/// The result is `-ln_1p(-effectiveness)`. Effectiveness must be finite and in `[0, 1]`,
+/// and must be less than 1 for a finite NTU.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"effectiveness"` for an input outside its domain.
+/// [`Error::NoValue`] means effectiveness is 1 or the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::flow_inverse::phase_change_ntu;
+/// assert_eq!(phase_change_ntu(0.0_f64), Ok(0.0));
+/// ```
+pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error> {
+    check_effectiveness(effectiveness)?;
+    if effectiveness == T::ONE {
+        return Err(above_largest());
+    }
+    value(-(-effectiveness).ln_1p())
+}
