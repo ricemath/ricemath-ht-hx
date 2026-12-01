@@ -80,6 +80,7 @@ def generate(date, dtype):
         if o is None:
             fields += ["-", "-", "-", str(K), "-"]
         else:
+            assert scale is not None and x is not None
             fields += [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), str(K), repr(x)]
         rows.append("\t".join(fields))
 
