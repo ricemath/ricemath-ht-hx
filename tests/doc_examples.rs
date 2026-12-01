@@ -26,6 +26,10 @@ fn guide_rust_blocks_match_runnable_test_bodies() {
             include_str!("../docs/guide/log-mean-temperature-difference.md"),
         ),
     ] {
+        assert!(
+            guide.contains("```rust\n"),
+            "{page} needs a runnable example"
+        );
         for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
             let example = block.split("\n```").next().unwrap();
             let body = example
@@ -60,6 +64,50 @@ fn guide_rust_blocks_match_runnable_test_bodies() {
             );
         }
     }
+}
+
+#[test]
+fn guide_edge_inputs_and_errors() {
+    // Given guide domains, when using boundary inputs, then results and errors agree.
+    use ricemath_ht_hx::{
+        Error, counterflow_effectiveness, crossflow_unmixed_effectiveness,
+        log_mean_temperature_difference, parallel_flow_lmtd, parallel_flow_ntu, phase_change_ntu,
+        shell_tube_effectiveness,
+    };
+    assert_eq!(counterflow_effectiveness(1.0_f32, 1.0), Ok(0.5));
+    assert_eq!(counterflow_effectiveness(0.0_f64, 0.5), Ok(0.0));
+    assert_eq!(log_mean_temperature_difference(30.0_f32, 30.0), Ok(30.0));
+    assert!(matches!(
+        counterflow_effectiveness(1.0_f64, 2.0),
+        Err(Error::InvalidInput { name: "cr", .. })
+    ));
+    assert!(matches!(
+        parallel_flow_ntu(0.5_f32, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        phase_change_ntu(1.0_f64),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        shell_tube_effectiveness(1.0_f64, 0.5, 0),
+        Err(Error::InvalidInput {
+            name: "shell_passes",
+            ..
+        })
+    ));
+    assert!(matches!(
+        crossflow_unmixed_effectiveness(1e6_f64 + 1.0, 0.5),
+        Err(Error::InvalidInput { name: "ntu", .. })
+    ));
+    assert!(matches!(
+        log_mean_temperature_difference(0.0_f64, 30.0),
+        Err(Error::InvalidInput { name: "dt_a", .. })
+    ));
+    assert!(matches!(
+        parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 60.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]

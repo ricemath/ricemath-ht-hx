@@ -57,7 +57,7 @@ From the [validation report](../validation-report.json): largest `error / (machi
 
 ## Pitfalls
 
-- Swapping the `Cmax`-mixed and `Cmin`-mixed functions gives a different result unless `cr` is 0 or 1.
+- Do not swap `Cmax`-mixed and `Cmin`-mixed: they model different mixing conditions.
 - Both-mixed effectiveness has a maximum in NTU when `cr > 0`: a larger exchanger can give a lower value.
 - For `crossflow_unmixed_ntu` with `cr > 0`, the target must be below the forward value at NTU `1e6`.
 - Near a limit, prefer `f64`.
