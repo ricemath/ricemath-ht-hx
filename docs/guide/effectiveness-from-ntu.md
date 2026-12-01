@@ -35,17 +35,13 @@ phase change  0.7769
 
 ## Handle invalid input
 
-Inputs are checked in argument order. A result that is not finite gives `NoValue`. `Error` is non-exhaustive, so keep a wildcard arm. Body: `effectiveness_from_ntu_block_2`.
+Inputs are checked in argument order. A result that is not finite gives `NoValue`. `Error` is non-exhaustive: a `match` on it needs a wildcard arm. Body: `effectiveness_from_ntu_block_2`.
 
 ```rust
 use ricemath_ht_hx::{counterflow_effectiveness, Error};
-fn main() {
-    // Cmax / Cmin = 2 supplied by mistake.
-    match counterflow_effectiveness(1.5_f64, 2.0) {
-        Ok(eps) => println!("effectiveness {eps}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-        Err(other) => println!("{other}"),
-    }
+// Cmax / Cmin = 2 supplied by mistake.
+if let Err(Error::InvalidInput { name, reason }) = counterflow_effectiveness(1.5_f64, 2.0) {
+    println!("bad {name}: {reason}");
 }
 ```
 

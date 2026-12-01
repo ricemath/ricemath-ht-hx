@@ -43,14 +43,11 @@ It prints:
 For one shell the limit is `2 / (1 + Cr + sqrt(1 + Cr^2))`. Try more shells. Body: `shell_and_tube_effectiveness_block_2`.
 
 ```rust
-use ricemath_ht_hx::{shell_tube_ntu, Error};
-fn main() {
-    for shells in [1_u32, 2] {
-        match shell_tube_ntu(0.8_f64, 0.5, shells) {
-            Ok(ntu) => println!("{shells} shell(s): NTU {ntu:.4}"),
-            Err(Error::NoValue { reason }) => println!("{shells} shell(s): {reason}"),
-            Err(other) => println!("{other}"),
-        }
+use ricemath_ht_hx::shell_tube_ntu;
+for shells in [1_u32, 2] {
+    match shell_tube_ntu(0.8_f64, 0.5, shells) {
+        Ok(ntu) => println!("{shells} shell(s): NTU {ntu:.4}"),
+        Err(error) => println!("{shells} shell(s): {error}"),
     }
 }
 ```

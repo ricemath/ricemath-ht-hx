@@ -43,13 +43,9 @@ An end difference that is zero or negative gives `NoValue` from the four-tempera
 
 ```rust
 use ricemath_ht_hx::{parallel_flow_lmtd, Error};
-fn main() {
-    // The cold outlet is hotter than the hot outlet.
-    match parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
-        Ok(lmtd) => println!("{lmtd} K"),
-        Err(Error::NoValue { reason }) => println!("no LMTD: {reason}"),
-        Err(other) => println!("{other}"),
-    }
+// The cold outlet is hotter than the hot outlet.
+if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
+    println!("no LMTD: {reason}");
 }
 ```
 
