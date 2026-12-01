@@ -106,17 +106,37 @@ fn window<T: Float>(z: T) -> (u64, u64, T, T) {
 /// `ntu` must be finite and in `[0, 1e6]`. The capacity rate ratio `cr = Cmin / Cmax`
 /// must be finite and in `[0, 1]`. Inputs are checked in argument order.
 ///
+/// # Usage
+///
+/// Use for crossflow with neither stream mixed transversely; choose
+/// [`crate::crossflow_cmax_mixed_effectiveness`] if the larger-capacity stream mixes.
+/// `ntu = UA / Cmin` is finite in `[0, 1e6]`; `cr = Cmin / Cmax` is finite in
+/// `[0, 1]`. Both inputs and the returned effectiveness have no unit.
+/// The NTU cap keeps series indices exact even in `f32`; `f64` gives more precision.
+/// Use consistent units for `UA` and capacity rates. Do not exceed the NTU cap
+/// even at `cr = 0`; use [`crate::phase_change_effectiveness`] for that case.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an input outside these ranges, and
 /// [`Error::NoValue`] if the result is not finite in the float type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness;
-/// assert_eq!(crossflow_unmixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::crossflow_unmixed_effectiveness;
+///
+/// // Cr = 0: a constant-temperature stream, as in a condenser.
+/// let e = crossflow_unmixed_effectiveness(2.0_f64, 0.0).unwrap();
+/// let expected = 1.0 - (-2.0_f64).exp();
+/// assert!((e - expected).abs() <= 128.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::crossflow_unmixed_ntu`]: inverse relation.
+/// - [`crate::crossflow_cmax_mixed_effectiveness`]: larger-capacity stream mixed.
+/// - [`crate::effectiveness`]: arrangement dispatcher.
 pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     if ntu > T::from_f64(1e6) {
