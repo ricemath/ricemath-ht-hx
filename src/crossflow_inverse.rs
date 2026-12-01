@@ -41,19 +41,38 @@ use crate::solve::{Grow, solve_monotone};
 /// and in `[0, 1]`, and are checked in argument order. Zero effectiveness gives zero
 /// NTU. For positive `cr`, effectiveness must be below the forward value at NTU `1e6`.
 ///
+/// # Usage
+///
+/// Use to size crossflow with both streams unmixed from a target effectiveness;
+/// use [`crate::crossflow_unmixed_effectiveness`] when NTU is already known.
+/// `effectiveness = Q / (Cmin (Th,in - Tc,in))` and `cr = Cmin / Cmax` are
+/// dimensionless, finite, and in `[0, 1]`; the returned `NTU = UA / Cmin` has no unit.
+/// Effectiveness 1 has no finite NTU. For positive `cr`, stay below the forward
+/// value at NTU `1e6`; prefer `f64` when resolving targets close to that limit.
+/// Choose the mixed-stream functions instead if either stream mixes transversely.
+///
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
 /// domain. [`Error::NoValue`] means effectiveness is unattainable within the forward
 /// limit (or is 1 at `cr = 0`), or the result is not finite. [`Error::NoConvergence`]
-/// means the forward series or the bracketing solver reached its step limit.
+/// means the bracketing solver reached its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu;
-/// assert_eq!(crossflow_unmixed_ntu(0.0_f64, 0.5), Ok(0.0));
+/// use ricemath_ht_hx::crossflow_unmixed_ntu;
+///
+/// let ntu = crossflow_unmixed_ntu(0.5_f64, 0.5).unwrap();
+/// assert!(ntu > 0.0 && ntu.is_finite());
 /// ```
+///
+/// # See also
+///
+/// - [`crossflow_unmixed_effectiveness`](crate::crossflow_unmixed_effectiveness): forward relation.
+/// - [`crossflow_cmax_mixed_ntu`](crate::crossflow_cmax_mixed_ntu): larger-capacity stream mixed.
+/// - [`crossflow_cmin_mixed_ntu`](crate::crossflow_cmin_mixed_ntu): smaller-capacity stream mixed.
 pub fn crossflow_unmixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
