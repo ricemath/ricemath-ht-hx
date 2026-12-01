@@ -15,10 +15,9 @@
 //! and duty in one consistent set of units (for example W/K, W/K and W). NTU, `Cr`,
 //! effectiveness, `P`, `R` and `F` have no unit.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`flow`] is written. Each other function module holds the description of
-//! the functions that a row writes; functions are called by their module path, for example
-//! `ricemath_ht_hx::flow::counterflow_effectiveness`.
+//! Every function module is written. Each public function is re-exported at the crate root
+//! (design point C11), for example [`counterflow_effectiveness`], and remains available on
+//! its module path, for example `ricemath_ht_hx::flow::counterflow_effectiveness`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -30,6 +29,35 @@
 //! // Parallel flow can not pass 1 / (1 + Cr).
 //! let e = parallel_flow_effectiveness(50.0_f64, 1.0).unwrap();
 //! assert!((e - 0.5).abs() < 1e-15);
+//! ```
+//!
+//! ```
+//! use ricemath_ht_hx::{
+//!     Arrangement, Rating, counterflow_lmtd, counterflow_ntu, crossflow_both_mixed_effectiveness,
+//!     crossflow_cmax_mixed_effectiveness, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu,
+//!     effectiveness, log_mean_temperature_difference, parallel_flow_ntu, rate,
+//!     shell_tube_correction_factor, shell_tube_effectiveness, shell_tube_max_p, shell_tube_ntu,
+//! };
+//!
+//! assert_eq!(counterflow_ntu(0.5_f64, 1.0), Ok(1.0));
+//! assert_eq!(parallel_flow_ntu(0.0_f64, 0.5), Ok(0.0));
+//! assert_eq!(shell_tube_effectiveness(0.0_f64, 0.5, 2).unwrap(), 0.0);
+//! assert_eq!(shell_tube_ntu(0.0_f64, 0.5, 2).unwrap(), 0.0);
+//! assert_eq!(crossflow_unmixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+//! assert_eq!(crossflow_unmixed_ntu(0.0_f64, 0.5), Ok(0.0));
+//! assert_eq!(crossflow_cmax_mixed_effectiveness(0.0_f64, 0.5), Ok(0.0));
+//! assert_eq!(crossflow_both_mixed_effectiveness(0.0_f64, 0.0), Ok(0.0));
+//! assert_eq!(log_mean_temperature_difference(7.0_f64, 7.0), Ok(7.0));
+//! assert_eq!(counterflow_lmtd(100.0_f64, 80.0, 20.0, 40.0), Ok(60.0));
+//! assert_eq!(shell_tube_correction_factor(0.0_f64, 2.0, 4).unwrap(), 1.0);
+//! assert_eq!(shell_tube_max_p(0.0_f64, 2).unwrap(), 1.0);
+//! assert_eq!(
+//!     effectiveness(Arrangement::Counterflow, 1.0_f64, 1.0),
+//!     Ok(0.5)
+//! );
+//! let rated: Rating<f64> = rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+//! assert_eq!(rated.duty, 80.0);
+//! # Ok::<(), ricemath_ht_hx::Error>(())
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -52,11 +80,21 @@ pub use arrangement::{Arrangement, Rating};
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Every public function, at the crate root. Names are unique (design point C4).
+pub use correction::{shell_tube_correction_factor, shell_tube_max_p};
+pub use crossflow_inverse::crossflow_unmixed_ntu;
+pub use crossflow_mixed::{
+    crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness,
+    crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
+};
+pub use crossflow_unmixed::crossflow_unmixed_effectiveness;
 pub use flow::{
     counterflow_effectiveness, parallel_flow_effectiveness, phase_change_effectiveness,
 };
+pub use flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
+pub use lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
+pub use rating::{effectiveness, rate};
+pub use shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
