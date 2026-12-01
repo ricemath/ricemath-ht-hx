@@ -4,9 +4,8 @@ Crossflow effectiveness (ε-NTU method) comes from `NTU = UA / Cmin` and `Cr = C
 
 ## Compute unmixed, one-mixed and both-mixed effectiveness
 
-Name the mixed stream by its capacity rate, not by hot or cold.
-
 ```rust
+// Name the mixed stream by its capacity rate, not by hot or cold.
 use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
 use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
 use ricemath_ht_hx::{crossflow_unmixed_effectiveness, crossflow_unmixed_ntu, Error};
