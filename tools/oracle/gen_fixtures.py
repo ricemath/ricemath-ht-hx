@@ -8,6 +8,11 @@ After lint-only source edits, preserve verified fixture bytes and refresh source
 
     python3 -I tools/oracle/gen_fixtures.py --refresh-source-hashes
 
+Denser grids for long checks off the gate (K times the points, today's points kept; K = 1 is the default and
+changes nothing):
+
+    nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD --density 10 --out DIR
+
 Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv and tests/fixtures/MANIFEST.
 Stops (exit 1) when routes O and S differ, when the float mirror of a stated method gives no
 finite value where the oracle has one, or when a row cannot be computed.
@@ -15,6 +20,7 @@ finite value where the oracle has one, or when a row cannot be computed.
 
 import argparse
 import hashlib
+import itertools
 import pathlib
 import platform
 import sys
@@ -47,9 +53,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import formulas as F
-import mpmath as mp
-import numpy as np
-import scipy
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
 from mirror import mirror
 
 VERSION = "1.0"
@@ -109,6 +115,42 @@ INV_FUNCS = {"counterflow_ntu": "counterflow", "parallel_flow_ntu": "parallel_fl
              "crossflow_unmixed_ntu": "crossflow_unmixed"}
 NP_TAG = {"counterflow_effectiveness": "counterflow", "parallel_flow_effectiveness": "parallel_flow",
           "phase_change_effectiveness": "phase_change"}
+
+
+WIDE_SPAN = 100  # ratio above which new points are geometric
+GRID_NAMES = ["NTU", "CR", "INV_NTU", "CU_INV_NTU", "CU_INV_CR", "DISPATCH_NTU", "DISPATCH_CR", "LM_A", "LM_RATIO",
+              "F_R", "F_P", "MAXP_R"]
+CASE_NAMES = ["CF_LMTD", "PF_LMTD", "RATE_CASES"]
+
+
+def _between(a, b, j, k):
+    """The point j of k steps from a to b: geometric over a wide positive span, else linear."""
+    t = j / k
+    if a > 0 and b > 0 and (b / a > WIDE_SPAN or a / b > WIDE_SPAN):
+        return a * (b / a) ** t
+    return a + (b - a) * t
+
+
+def densify(values, k):
+    """K times the points: K - 1 new points between neighbours; the old points stay."""
+    if k == 1:
+        return list(values)
+    out = []
+    for a, b in zip(values, values[1:]):
+        out.append(a)
+        if isinstance(a, tuple):
+            out.extend(tuple(_between(x, y, j, k) for x, y in zip(a, b)) for j in range(1, k))
+        else:
+            out.extend(_between(a, b, j, k) for j in range(1, k))
+    out.append(values[-1])
+    return out
+
+
+def apply_density(k):
+    """Rebind the grids of this module to K times the points."""
+    g = globals()
+    for name in GRID_NAMES + CASE_NAMES:
+        g[name] = densify(g[name], k)
 
 
 class Typ:
@@ -319,11 +361,11 @@ class Gen:
                 for n in NTU:
                     o_fn = (lambda nn, cc, tag=tag: F.arrangement_eff(tag, nn, cc))
                     if fname == "crossflow_unmixed_effectiveness" and n > 100:
-                        s_fn = None
+                        s_eff = None
                     else:
-                        s_fn = (lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc))
-                    x_fn = (lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
-                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_fn, x_fn,
+                        s_eff = (lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc))
+                    x_eff = (lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
+                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_eff, x_eff,
                                  group=(fname, typ.r(c)))
             extra = [("ntu", 2e6)] if fname == "crossflow_unmixed_effectiveness" else []
             self.bad_rows(fname, None, ["ntu", "cr"], extra)
@@ -418,7 +460,7 @@ class Gen:
             for case in RATE_CASES:
                 for field in FIELDS:
                     self.forward("rate", f"{tag}/{field}", list(case), ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"],
-                                 lambda *a, tag=tag, field=field: F.rate(tag, *a)[field],
+                                 lambda *a, tag=tag, field=field: (F.rate(tag, *a) or {})[field],
                                  lambda *a, tag=tag, field=field: (lambda r: None if r is None else r[field])(
                                      F.rate(tag, *a, eff=F.arrangement_eff_s)),
                                  lambda *a, tag=tag, field=field: F.np_rate(tag, *a)[field], scale="mixed")
@@ -448,12 +490,14 @@ class Gen:
                 groups.setdefault(row["group"], []).append(row)
         for rs in groups.values():
             vals = [row["o"] for row in rs]
-            if len(vals) >= 3 and vals[-1] > vals[0] and all(b >= a for a, b in zip(vals, vals[1:])):
+            if len(vals) >= 3 and vals[-1] > vals[0] and all(b >= a for a, b in itertools.pairwise(vals)):
                 for row in rs:
                     row["mono"] = "up"
 
 
 def header(typ, gen, n_rows, args):
+    dens = [f"# density: {args.density} (every grid and sampled row count has {args.density} times the points of the "
+            "default fixtures; the tolerance rules are the same)"] if args.density > 1 else []
     worst = {}
     for (name, variant), e in gen.mirror_err.items():
         if e > worst.get(name, (0, None))[0]:
@@ -487,7 +531,7 @@ def header(typ, gen, n_rows, args):
             f"{n} {e:.1f} ({v})" for n, (e, v) in sorted(worst.items())),
         f"# rows not written: value below the smallest normal value of the type: {gen.dropped}; inverse rows within "
         f"1024 eps of the largest effectiveness: {gen.near_max_skipped}; x values dropped: {gen.x_dropped}",
-    ]
+    ] + dens
 
 
 def write(typ, args):
@@ -502,7 +546,7 @@ def write(typ, args):
             text(row["x"]), row["mono"]]))
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
     lines = header(typ, gen, len(out), args) + ["\t".join(COLUMNS)] + out
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (args.fix / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(out)} rows; O-S {mp.nstr(gen.s_diff, 3)}; dropped {gen.dropped}; "
           f"near max {gen.near_max_skipped}; x dropped {gen.x_dropped}")
     return name, len(out)
@@ -511,12 +555,33 @@ def write(typ, args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--date", required=True)
+    p.add_argument("--density", type=int, default=1, help="K times the grid points (default 1)")
+    p.add_argument("--out", help="folder for the output when K > 1 (required then)")
     args = p.parse_args()
-    FIX.mkdir(parents=True, exist_ok=True)
+    if args.density < 1:
+        p.error("--density must be at least 1")
+    if args.density > 1:
+        if not args.out:
+            p.error("--out is required when --density is above 1")
+        args.fix = pathlib.Path(args.out).resolve()
+        if args.fix == FIX.resolve():
+            p.error("--out must not be tests/fixtures/")
+        apply_density(args.density)
+    elif args.out:
+        p.error("--out is only for --density above 1")
+    else:
+        args.fix = FIX
+    args.fix.mkdir(parents=True, exist_ok=True)
     files = [write(Typ(np.float64), args), write(Typ(np.float32), args)]
+    if args.density > 1:
+        return
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
-    m = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
-         "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    m = [
+        (
+            "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
+            "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        )
+    ]
     for name, n in files:
         m.append(f"{hashlib.sha256((FIX / name).read_bytes()).hexdigest()}  {n}  tests/fixtures/{name}")
     for s in sources:
