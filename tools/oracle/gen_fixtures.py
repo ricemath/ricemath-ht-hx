@@ -20,6 +20,7 @@ finite value where the oracle has one, or when a row cannot be computed.
 
 import argparse
 import hashlib
+import itertools
 import pathlib
 import platform
 import sys
@@ -52,9 +53,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import formulas as F
-import mpmath as mp
-import numpy as np
-import scipy
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
 from mirror import mirror
 
 VERSION = "1.0"
@@ -360,11 +361,11 @@ class Gen:
                 for n in NTU:
                     o_fn = (lambda nn, cc, tag=tag: F.arrangement_eff(tag, nn, cc))
                     if fname == "crossflow_unmixed_effectiveness" and n > 100:
-                        s_fn = None
+                        s_eff = None
                     else:
-                        s_fn = (lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc))
+                        s_eff = (lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc))
                     x_fn = (lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
-                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_fn, x_fn,
+                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_eff, x_fn,
                                  group=(fname, typ.r(c)))
             extra = [("ntu", 2e6)] if fname == "crossflow_unmixed_effectiveness" else []
             self.bad_rows(fname, None, ["ntu", "cr"], extra)
@@ -459,7 +460,7 @@ class Gen:
             for case in RATE_CASES:
                 for field in FIELDS:
                     self.forward("rate", f"{tag}/{field}", list(case), ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"],
-                                 lambda *a, tag=tag, field=field: F.rate(tag, *a)[field],
+                                 lambda *a, tag=tag, field=field: (F.rate(tag, *a) or {})[field],
                                  lambda *a, tag=tag, field=field: (lambda r: None if r is None else r[field])(
                                      F.rate(tag, *a, eff=F.arrangement_eff_s)),
                                  lambda *a, tag=tag, field=field: F.np_rate(tag, *a)[field], scale="mixed")
@@ -489,7 +490,7 @@ class Gen:
                 groups.setdefault(row["group"], []).append(row)
         for rs in groups.values():
             vals = [row["o"] for row in rs]
-            if len(vals) >= 3 and vals[-1] > vals[0] and all(b >= a for a, b in zip(vals, vals[1:])):
+            if len(vals) >= 3 and vals[-1] > vals[0] and all(b >= a for a, b in itertools.pairwise(vals)):
                 for row in rs:
                     row["mono"] = "up"
 
@@ -575,8 +576,10 @@ def main():
     if args.density > 1:
         return
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
-    m = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
-         "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    m = [
+        "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
+        "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+    ]
     for name, n in files:
         m.append(f"{hashlib.sha256((FIX / name).read_bytes()).hexdigest()}  {n}  tests/fixtures/{name}")
     for s in sources:
