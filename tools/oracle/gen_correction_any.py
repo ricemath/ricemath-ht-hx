@@ -1,4 +1,4 @@
-"""Generate the LMTD correction factor data of any arrangement: tests/data/correction_any*.tsv.
+"""Generate LMTD correction factor data: tests/data/correction_any*.tsv.
 
 Route O: mpmath at 70 digits, F = NTU_counterflow(v, cr) / NTU_arrangement(v, cr) with the
 inverses of formulas.py. Route X: numpy float64 effectiveness of mirror.py and scipy brentq.
@@ -11,6 +11,8 @@ import argparse
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as fm
@@ -31,12 +33,12 @@ RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
 K = 256
 
 
-def split(p, r):
+def split(p: Any, r: Any) -> tuple[Any, Any]:
     """(v, cr) of the crate method: R <= 1 keeps P; R > 1 uses P R and 1 / R."""
     return (p, r) if r <= 1 else (p * r, 1 / r)
 
 
-def correction(tag, p, r):
+def correction(tag: str, p: Any, r: Any) -> Any:
     """Route O value at mp inputs; NoValue as formulas.NoValue."""
     v, cr = split(p, r)
     if v >= 1:
@@ -47,8 +49,11 @@ def correction(tag, p, r):
     return fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr)
 
 
-def route_x(fn, p, r, dtype, tag):
+def route_x(
+    arrangement: tuple[str, str, Callable[..., Any]], p: Any, r: Any, dtype: Any
+) -> Any:
     """Route X: float64 (or float32) brentq of the mirror effectiveness."""
+    tag, fn = arrangement[1], arrangement[2]
     v, cr = split(dtype(p), dtype(r))
     if cr == 0:
         return dtype(1)
@@ -62,13 +67,15 @@ def route_x(fn, p, r, dtype, tag):
     return ntu_c / ntu_a
 
 
-def scale_of(tag, p, r, o):
+def scale_of(tag: str, p: Any, r: Any, o: Any) -> Any:
+    """Return scale from the value and its P and R sensitivities."""
     dp = mp.diff(lambda x: correction(tag, x, r), p)
     dr = mp.diff(lambda x: correction(tag, p, x), r)
     return abs(o) + abs(p * dp) + abs(r * dr)
 
 
-def generate(date, dtype):
+def generate(date: str, dtype: Any) -> str:
+    """Generate fixture text for one floating-point type."""
     eps = float(np.finfo(dtype).eps)
     rows = [
         (f"# gen_correction_any.py 1.0; {date}; Python {platform.python_version()}; "
@@ -107,7 +114,7 @@ def generate(date, dtype):
                     except fm.NoValue:
                         continue
                     scale = scale_of(tag, mp.mpf(pf), mp.mpf(rr), o)
-                    x = route_x(fn, pf, rr, dtype, tag)
+                    x = route_x((arr, tag, fn), pf, rr, dtype)
                     emit(arr, pf, rr, o=o, scale=scale, x=float(x))
         for arr, p, r, error in [
             ("ParallelFlow", -1.0, 0.5, "InvalidInput:p"),
