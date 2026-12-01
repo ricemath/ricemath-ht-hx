@@ -56,6 +56,7 @@ use crate::error::{
     Error, above_largest, check_capacity_ratio, check_effectiveness, check_ntu, value,
 };
 use crate::float::Float;
+use crate::solve::{Grow, solve_monotone};
 
 /// Effectiveness of crossflow with the Cmax stream mixed.
 ///
@@ -274,9 +275,7 @@ fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
 /// Both-mixed maximum [NTU, effectiveness], for finite `cr` in `[0, 1]`.
 /// # Errors
 /// Invalid `cr`: [`Error::InvalidInput`]; zero `cr`: [`Error::NoValue`].
-/// A failed root solve returns [`Error::NoConvergence`].
 pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
-    use crate::solve::{Grow, solve_monotone};
     check_capacity_ratio(cr)?;
     if cr == T::ZERO {
         return Err(above_largest());
@@ -288,14 +287,14 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
         let h1 = if t < T::ONE / T::from_f64(8.0) {
             let t2 = t * t;
             let mut h = T::ZERO;
-            for (a, b) in [
-                (9.0, 47_900_160.0),
-                (-7.0, 1_209_600.0),
-                (5.0, 30_240.0),
-                (-3.0, 720.0),
-                (1.0, 12.0),
+            for c in [
+                9.0 / 47_900_160.0,
+                -7.0 / 1_209_600.0,
+                5.0 / 30_240.0,
+                -3.0 / 720.0,
+                1.0 / 12.0,
             ] {
-                h = h * t2 + T::from_f64(a) / T::from_f64(b);
+                h = h * t2 + T::from_f64(c);
             }
             h
         } else {
@@ -311,9 +310,7 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
 /// Rising-branch NTU for finite inputs in `[0, 1]`; at `cr = 0`, `-ln(1-e)`.
 /// # Errors
 /// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] at/above the peak.
-/// A failed root solve returns [`Error::NoConvergence`].
 pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
-    use crate::solve::{Grow, solve_monotone};
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
     if effectiveness == T::ZERO {

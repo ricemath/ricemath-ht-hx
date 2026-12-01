@@ -26,7 +26,6 @@ def peak(cr: mp.mpf) -> mp.mpf:
                     (n*mp.mpf("0.9"), n*mp.mpf("1.1")), solver="bisect", maxsteps=260)
     assert abs(n-s) < mp.mpf("1e-45")*n
     return n
-
 def generate(date: str, rounded: type) -> str:
     """Round inputs first; emit roots, condition scales and representative errors."""
     rows = [(f"# gen_both_mixed_inverse.py v1.1; {date}; Python {platform.python_version()}; "
@@ -50,8 +49,8 @@ def generate(date: str, rounded: type) -> str:
         n = peak(cr) if cr else mp.mpf(10)
         top = effectiveness(n, cr) if cr else mp.mpf(1)
         if cr:
-            x = minimize_scalar(lambda t, cf=cf: -both_mixed(np.float64, t, cf), bounds=(1, float(n*2)),
-                                method="bounded").x
+            x = minimize_scalar(lambda t, cf=cf: -both_mixed(np.float64, t, cf),
+                                bounds=(1, float(n*2)), method="bounded").x
             curvature = mp.diff(lambda t, cr=cr: effectiveness(t, cr), n, 2)
             mixed = mp.diff(lambda r, n=n: mp.diff(lambda t: effectiveness(t, r), n), cr)
             emit("peak", "ntu", [cf], values=(n, n+abs(cr*mixed/curvature), x))
@@ -69,7 +68,8 @@ def generate(date: str, rounded: type) -> str:
             d1 = mp.diff(lambda t, cr=cr: effectiveness(t, cr), o)
             d2 = mp.diff(lambda t, cr=cr: effectiveness(t, cr), o, 2)
             scale = abs(o)+min(abs(vm/d1), mp.sqrt(2*abs(vm)/(np.finfo(rounded).eps*abs(d2))))
-            x = brentq(lambda t, v=v, cf=cf: both_mixed(np.float64, t, cf)-v, 0, float(n), xtol=1e-30, rtol=1e-14)
+            x = brentq(lambda t, v=v, cf=cf: both_mixed(np.float64, t, cf)-v,
+                       0, float(n), xtol=1e-30, rtol=1e-14)
             emit("ntu", "rising", [v, cf], values=(o, scale, x))
         ceiling = rounded(float(top))
         if mp.mpf(float(ceiling)) < top:
@@ -80,7 +80,6 @@ def generate(date: str, rounded: type) -> str:
     emit("peak", "invalid", [float("nan")], "InvalidInput:cr")
     emit("ntu", "order", [-1.0, -1.0], "InvalidInput:effectiveness")
     return "\n".join([*rows, ""])
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
