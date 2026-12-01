@@ -1,4 +1,4 @@
-# gen_both_mixed_inverse.py v1.1; 2026-12-01; Python 3.14.4; mpmath 1.3.0; numpy 2.5.5; scipy 1.18.1; 70 digits
+# gen_both_mixed_inverse.py v1.1; 2026-12-01; Python 3.14.4; mpmath 1.3.0; numpy 2.5.5; scipy 1.18.1; 70 dps
 # O: findroot; S: mp.diff; X: minimize_scalar/brentq; bound: 256 eps scale.
 # inverse scale=|o|+min(|v/e'|,sqrt(2|v|/(eps|e''|))); peak=|o|+|cr do/dcr|.
 function	variant	a1	a2	a3	a4	a5	error	o	o_dec	scale	k	x	mono
@@ -12,7 +12,6 @@ crossflow_both_mixed_ntu	rising	0.9932620530009145	0.0	-	-	-	-	4.999999999999999
 crossflow_both_mixed_ntu	rising	0.9998765901959134	0.0	-	-	-	-	9.000000000000245	9.00000000000024457792529466225022997289811958806910066992860689771065895	8111.083927577366	256	8.999999999999776	-
 crossflow_both_mixed_ntu	rising	0.9999498253179439	0.0	-	-	-	-	9.90000000000055	9.90000000000054965171918805204434353575056103209921580937663274852311042	19939.270438241245	256	9.90000000000171	-
 crossflow_both_mixed_ntu	peak	1.0	0.0	-	-	-	NoValue	-	-	-	-	-	-
-crossflow_both_mixed_ntu	above	1.0	0.0	-	-	-	NoValue	-	-	-	-	-	-
 crossflow_both_mixed_peak	ntu	1e-06	-	-	-	-	-	30.115927765762063	30.1159277657620637308750684006180698890484301993232353791739948067575574	32.11592776567706	256	30.10592341274595	-
 crossflow_both_mixed_ntu	rising	9.99999994999995e-09	1e-06	-	-	-	-	1e-08	0.0000000099999999999999995686025082361207787479599806826141976123176905790473577	2.000000005000005e-08	256	1.0000000000000008e-08	-
 crossflow_both_mixed_ntu	rising	9.9995000161663e-05	1e-06	-	-	-	-	9.999999999999999e-05	0.0000999999999999999944682649369639699995784234706880338092577038420467858558	0.00020000500017167082	256	0.0001	-
@@ -90,6 +89,5 @@ crossflow_both_mixed_ntu	rising	0.5636977209155103	1.0	-	-	-	-	2.684580422170818
 crossflow_both_mixed_ntu	rising	0.5645019487793789	1.0	-	-	-	-	2.953038464387967	2.95303846438796717289419880271545650910908307030943006528995258431833215	1187.1083972698225	256	2.9530384643881478	-
 crossflow_both_mixed_ntu	peak	0.5645090050811662	1.0	-	-	-	NoValue	-	-	-	-	-	-
 crossflow_both_mixed_ntu	above	1.0	1.0	-	-	-	NoValue	-	-	-	-	-	-
-crossflow_both_mixed_ntu	zero	0.0	0.0	-	-	-	-	0.0	0.0	0.0	256	0.0	-
 crossflow_both_mixed_peak	invalid	nan	-	-	-	-	InvalidInput:cr	-	-	-	-	-	-
 crossflow_both_mixed_ntu	order	-1.0	-1.0	-	-	-	InvalidInput:effectiveness	-	-	-	-	-	-

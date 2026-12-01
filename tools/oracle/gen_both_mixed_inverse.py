@@ -12,6 +12,7 @@ from formulas import both_mixed_eff as effectiveness
 from mirror import both_mixed
 from scipy.optimize import brentq, minimize_scalar  # pyright: ignore[reportMissingImports]
 
+
 def peak(cr: mp.mpf) -> mp.mpf:
     """Find the analytic derivative zero and check independently with mp.diff."""
     def derivative(n: mp.mpf) -> mp.mpf:
@@ -32,13 +33,13 @@ def mirror(n: float, cr: float) -> float:
 
 def generate(date: str, rounded: type) -> str:
     """Round inputs first; emit roots, condition scales and representative errors."""
-    rows = [f"# gen_both_mixed_inverse.py v1.1; {date}; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 70 digits",
+    rows = [(f"# gen_both_mixed_inverse.py v1.1; {date}; Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 70 dps"),
             "# O: findroot; S: mp.diff; X: minimize_scalar/brentq; bound: 256 eps scale.",
             "# inverse scale=|o|+min(|v/e'|,sqrt(2|v|/(eps|e''|))); peak=|o|+|cr do/dcr|.",
             "function\tvariant\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx\tmono"]
-    def emit(fn: str, variant: str, args: list[float], error: str = "-",
-             o: mp.mpf = mp.mpf(0), scale: mp.mpf = mp.mpf(0), x: float = 0) -> None:
+    def emit(fn: str, variant: str, args: list[float], error: str = "-", *,
+             o: mp.mpf = 0, scale: mp.mpf = 0, x: float = 0) -> None:
         fields = ["crossflow_both_mixed_"+fn, variant, *map(repr, args)]
         fields += ["-"] * (7-len(fields)) + [error]
         fields += ([repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(float(x))]
@@ -64,11 +65,11 @@ def generate(date: str, rounded: type) -> str:
                 v = float(np.nextafter(rounded(float(top)), rounded(0)))
             vm = mp.mpf(v)
             o = (-mp.log1p(-vm) if not cr else mp.findroot(
-                lambda t, vm=vm: effectiveness(t, cr)-vm, (0, n), solver="bisect", maxsteps=260))
-            d1 = mp.diff(lambda t: effectiveness(t, cr), o)
-            d2 = mp.diff(lambda t: effectiveness(t, cr), o, 2)
+                lambda t, vm=vm, cr=cr: effectiveness(t, cr)-vm, (0, n), solver="bisect", maxsteps=260))
+            d1 = mp.diff(lambda t, cr=cr: effectiveness(t, cr), o)
+            d2 = mp.diff(lambda t, cr=cr: effectiveness(t, cr), o, 2)
             scale = abs(o)+min(abs(vm/d1), mp.sqrt(2*abs(vm)/(np.finfo(rounded).eps*abs(d2))))
-            x = brentq(lambda t, v=v: mirror(t, cf)-v, 0, float(n), xtol=1e-30, rtol=1e-14)
+            x = brentq(lambda t, v=v, cf=cf: mirror(t, cf)-v, 0, float(n), xtol=1e-30, rtol=1e-14)
             emit("ntu", "rising", [v, cf], o=o, scale=scale, x=x)
         ceiling = rounded(float(top))
         if mp.mpf(float(ceiling)) < top:
@@ -87,5 +88,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with mp.workdps(70):
         for suffix, rounded in (("", np.float64), ("_f32", np.float32)):
-            path = pathlib.Path(__file__).resolve().parents[2]/f"tests/data/both_mixed_inverse{suffix}.tsv"
+            root = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
+            path = root / f"both_mixed_inverse{suffix}.tsv"
             path.write_text(generate(args.date, rounded), encoding="utf-8")
