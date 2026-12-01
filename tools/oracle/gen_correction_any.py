@@ -14,6 +14,7 @@ import pathlib
 import platform
 import sys
 from collections.abc import Callable
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as fm
@@ -34,12 +35,12 @@ RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
 K = 256
 
 
-def split(p: object, r: object) -> tuple[object, object]:
+def split(p: Any, r: Any) -> tuple[Any, Any]:
     """(v, cr) of the crate method: R <= 1 keeps P; R > 1 uses P R and 1 / R."""
     return (p, r) if r <= 1 else (p * r, 1 / r)
 
 
-def correction(tag: str, p: object, r: object) -> object:
+def correction(tag: str, p: Any, r: Any) -> Any:
     """Route O value at mp inputs; NoValue as formulas.NoValue."""
     v, cr = split(p, r)
     if v >= 1:
@@ -52,10 +53,10 @@ def correction(tag: str, p: object, r: object) -> object:
 
 def route_x(
     arrangement: tuple[str, str, Callable[..., object]],
-    p: object,
-    r: object,
-    dtype: object,
-) -> object:
+    p: Any,
+    r: Any,
+    dtype: Any,
+) -> Any:
     """Route X: float64 (or float32) brentq of the mirror effectiveness."""
     tag, fn = arrangement[1], arrangement[2]
     v, cr = split(dtype(p), dtype(r))
@@ -71,14 +72,14 @@ def route_x(
     return ntu_c / ntu_a
 
 
-def scale_of(tag: str, p: object, r: object, o: object) -> object:
+def scale_of(tag: str, p: Any, r: Any, o: Any) -> Any:
     """Return scale from the value and its P and R sensitivities."""
     dp = mp.diff(lambda x: correction(tag, x, r), p)
     dr = mp.diff(lambda x: correction(tag, p, x), r)
     return abs(o) + abs(p * dp) + abs(r * dr)
 
 
-def generate(date: str, dtype: object) -> str:
+def generate(date: str, dtype: Any) -> str:
     """Generate fixture text for one floating-point type."""
     eps = float(np.finfo(dtype).eps)
     rows = [
