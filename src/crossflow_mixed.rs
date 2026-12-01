@@ -309,7 +309,10 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
         value(cr * h1.sqrt() - (-n * T::HALF).exp() / (-(-n).exp_m1()))
     };
     let n = solve_monotone(derivative, T::ONE, T::TWO, Grow::Up, T::ZERO)?;
-    Ok([value(n)?, value(crossflow_both_mixed_effectiveness(n, cr)?)?])
+    Ok([
+        value(n)?,
+        value(crossflow_both_mixed_effectiveness(n, cr)?)?,
+    ])
 }
 
 /// NTU on the rising branch of both-mixed crossflow from effectiveness.

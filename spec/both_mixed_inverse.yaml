@@ -1,0 +1,27 @@
+name: both_mixed_inverse
+module: crossflow_mixed
+status: implemented
+row: CROSSFLOW-BOTH-MIXED-INVERSE
+functions: [crossflow_both_mixed_peak, crossflow_both_mixed_ntu]
+signatures: |
+  pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error>
+  pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+summary: "both-mixed crossflow peak [NTU, effectiveness] and rising-branch NTU"
+fixture: ../data/both_mixed_inverse.tsv crossflow_both_mixed_ntu
+formula: "peak: zero of h1(N) + cr^2 h1(cr N) - 1/N^2, solved after equating positive square roots to avoid overflow and underflow; h1 is the Bernoulli derivative below 1/8; inverse: solve effectiveness on [0, peak NTU]"
+range_note: "inputs finite in [0, 1], checked in argument order; cr = 0: peak NoValue, inverse -ln_1p(-v); inverse v = 0 gives 0, v at or above peak gives NoValue"
+citations:
+  - source: "effectiveness-NTU relation; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath root and mp.diff peak cross-check; generated f64 and f32 inputs; 256 eps scale bounds and errors"
+    test: tests/both_mixed_inverse.rs
+  - route: X
+    what: "SciPy minimize_scalar peak and brentq rising inverse; x column triangle bound"
+    test: tests/both_mixed_inverse.rs
+  - route: P
+    what: "peak_and_rising_branch: inverse forward round trip below peak; peak dominates effectiveness at 0.9 and 1.1 times peak NTU"
+    test: tests/both_mixed_inverse.rs
+types: [f32, f64]

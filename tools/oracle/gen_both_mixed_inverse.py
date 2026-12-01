@@ -27,7 +27,6 @@ def peak(cr: mp.mpf) -> mp.mpf:
         return cr**2 * (1 / (cr * n)**2
                         - 1 / (mp.expm1(cr * n) * (-mp.expm1(-cr * n)))) - 1 / n**2
 
-    n = mp.findroot(derivative, (2, 4), solver="anderson", verify=False)
     # Bracket the first derivative zero before using the root finder.
     hi = mp.mpf(2)
     while derivative(hi) < 0:
@@ -78,7 +77,7 @@ def inverse_rows(cr_float: float, epsilon: float, rounded: type,
         if cr == 0:
             oracle = -mp.log1p(-vm)
         else:
-            oracle = mp.findroot(lambda t: effectiveness(t, cr) - vm, (0, n),
+            oracle = mp.findroot(lambda t, vm=vm: effectiveness(t, cr) - vm, (0, n),
                                  solver="bisect", maxsteps=260)
         d1 = mp.diff(lambda t: effectiveness(t, cr), oracle)
         d2 = mp.diff(lambda t: effectiveness(t, cr), oracle, 2)
@@ -86,7 +85,7 @@ def inverse_rows(cr_float: float, epsilon: float, rounded: type,
         if d2:
             condition = min(condition, mp.sqrt(2 * abs(vm) / (epsilon * abs(d2))))
         scale = abs(oracle) + condition
-        other = brentq(lambda t: mirror(t, cr_float) - v, 0, float(n),
+        other = brentq(lambda t, v=v: mirror(t, cr_float) - v, 0, float(n),
                        xtol=1e-30, rtol=1e-14)
         rows.append(row("ntu", "rising", [v, cr_float],
                         values=(oracle, scale, other)))
@@ -109,11 +108,11 @@ def generate(date: str, rounded: type) -> str:
         cr = mp.mpf(cf)
         n = peak(cr) if cr else mp.mpf(10)
         if cr:
-            other = minimize_scalar(lambda t: -mirror(t, cf), bounds=(1, float(n * 2)),
+            other = minimize_scalar(lambda t, cf=cf: -mirror(t, cf), bounds=(1, float(n * 2)),
                                     method="bounded").x
             e = effectiveness(n, cr)
             ns = abs(n) + abs(cr * mp.diff(peak, cr))
-            es = e + abs(cr * mp.diff(lambda r: effectiveness(n, r), cr))
+            es = e + abs(cr * mp.diff(lambda r, n=n: effectiveness(n, r), cr))
             rows += [row("peak", "ntu", [cf], values=(n, ns, float(other))),
                      row("peak", "effectiveness", [cf], values=(e, es, mirror(other, cf)))]
         else:
@@ -125,8 +124,8 @@ def generate(date: str, rounded: type) -> str:
                  row("ntu", "invalid", [0.5, bad], "InvalidInput:cr")]
     rows.append(row("ntu", "order", [-1.0, -1.0], "InvalidInput:effectiveness"))
     header = ["# generator: tools/oracle/gen_both_mixed_inverse.py version 1.0",
-              f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
-              f"numpy {np.__version__}, scipy {scipy.__version__}; date {date}; 70 digits",
+              (f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
+              f"numpy {np.__version__}, scipy {scipy.__version__}; date {date}; 70 digits"),
               "# O: mpmath roots; S: mp.diff peak; X: SciPy minimize_scalar/brentq.",
               "# Bound |y-o| <= 256 eps scale; inverse scale = |o| + min(|v/e'|,",
               "# sqrt(2 |v|/(eps |e''|))); peak scale = |o| + |cr do/dcr|.",
