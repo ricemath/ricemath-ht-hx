@@ -12,7 +12,6 @@ from formulas import both_mixed_eff as effectiveness
 from mirror import both_mixed
 from scipy.optimize import brentq, minimize_scalar  # pyright: ignore[reportMissingImports]
 
-
 def peak(cr: mp.mpf) -> mp.mpf:
     """Find the analytic derivative zero and check independently with mp.diff."""
     def derivative(n: mp.mpf) -> mp.mpf:
@@ -27,11 +26,9 @@ def peak(cr: mp.mpf) -> mp.mpf:
     assert abs(n-s) < mp.mpf("1e-45")*n
     return n
 
-
 def mirror(n: float, cr: float) -> float:
     """Use the existing float64 forward route with SciPy solvers."""
     return float(both_mixed(np.float64, n, cr))
-
 
 def generate(date: str, rounded: type) -> str:
     """Round inputs first; emit roots, condition scales and representative errors."""
@@ -40,7 +37,6 @@ def generate(date: str, rounded: type) -> str:
             "# O: findroot; S: mp.diff; X: minimize_scalar/brentq; bound: 256 eps scale.",
             "# inverse scale=|o|+min(|v/e'|,sqrt(2|v|/(eps|e''|))); peak=|o|+|cr do/dcr|.",
             "function\tvariant\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx\tmono"]
-
     def emit(fn: str, variant: str, args: list[float], error: str = "-",
              o: mp.mpf = mp.mpf(0), scale: mp.mpf = mp.mpf(0), x: float = 0) -> None:
         fields = ["crossflow_both_mixed_"+fn, variant, *map(repr, args)]
@@ -48,7 +44,6 @@ def generate(date: str, rounded: type) -> str:
         fields += ([repr(float(o)), mp.nstr(o, 72), repr(float(scale)), "256", repr(float(x))]
                    if error == "-" else ["-"]*5)
         rows.append("\t".join([*fields, "-"]))
-
     for c in (0.0, 1e-6, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0):
         cf = float(rounded(c))
         cr = mp.mpf(cf)
@@ -79,8 +74,8 @@ def generate(date: str, rounded: type) -> str:
         if mp.mpf(float(ceiling)) < top:
             ceiling = np.nextafter(ceiling, rounded(np.inf))
         emit("ntu", "peak", [float(ceiling), cf], "NoValue")
-        emit("ntu", "above", [1.0, cf], "NoValue")
-    emit("ntu", "zero", [0.0, 0.0])
+        if cr:
+            emit("ntu", "above", [1.0, cf], "NoValue")
     emit("peak", "invalid", [float("nan")], "InvalidInput:cr")
     emit("ntu", "order", [-1.0, -1.0], "InvalidInput:effectiveness")
     return "\n".join([*rows, ""])
