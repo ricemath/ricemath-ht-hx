@@ -1,0 +1,269 @@
+//! The fixture reader and the replay helper, shared by every test file (`mod common;`).
+//!
+//! [`replay`] runs one function over all its rows of `tests/fixtures/values.tsv` (f64) or
+//! `values_f32.tsv` (f32). The rules of the routes O, X and P are written in the header of
+//! each fixture file and in the doc of [`replay`]. The helper collects every failed check and
+//! panics at the end with the text `failed rows` and the list. `tests/replay_guard.rs` proves
+//! that the helper rejects wrong results.
+//!
+//! A function under test is given as a closure `|variant, args|`: `variant` is the text of
+//! the column `variant` (`-`, a shell pass count, an arrangement, or `arrangement/field`;
+//! [`passes`], [`arrangement`] and [`field`] turn it into the argument) and `args` holds the
+//! numeric arguments `a1` .. `a5` of the row (those that are not `-`) in the order of the
+//! signature. Examples: `|_, a| counterflow_effectiveness(a[0], a[1])`,
+//! `|v, a| shell_tube_effectiveness(a[0], a[1], common::passes(v))`,
+//! `|v, a| rate(common::arrangement(v), a[0], a[1], a[2], a[3], a[4]).map(|r| common::field(v, r))`.
+//!
+//! Items here are used by some test files and not by others, so dead-code warnings are
+//! switched off for this module only.
+#![allow(dead_code)]
+
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
+
+use ricemath_ht_hx::{Arrangement, Error, Float, Rating};
+
+/// One fixture file: the column names and the data rows (the header lines `#` are skipped).
+pub struct Table {
+    pub name: String,
+    pub columns: Vec<String>,
+    pub rows: Vec<Vec<String>>,
+}
+
+impl Table {
+    /// Reads `tests/fixtures/values.tsv` (f64) or `values_f32.tsv` (f32).
+    pub fn read<T: Float>() -> Self {
+        if T::MANTISSA_DIGITS == 53 {
+            Self::read_file("values.tsv")
+        } else {
+            Self::read_file("values_f32.tsv")
+        }
+    }
+
+    /// Reads `tests/fixtures/<name>`.
+    pub fn read_file(name: &str) -> Self {
+        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
+            .iter()
+            .collect();
+        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<String> = lines
+            .next()
+            .unwrap_or_else(|| panic!("{name}: no column line"))
+            .split('\t')
+            .map(str::to_string)
+            .collect();
+        let rows: Vec<Vec<String>> = lines
+            .map(|l| {
+                let f: Vec<String> = l.split('\t').map(str::to_string).collect();
+                assert_eq!(f.len(), columns.len(), "{name}: bad row {l:?}");
+                f
+            })
+            .collect();
+        Self {
+            name: name.to_string(),
+            columns,
+            rows,
+        }
+    }
+
+    /// The index of a column.
+    pub fn col(&self, column: &str) -> usize {
+        self.columns
+            .iter()
+            .position(|c| c == column)
+            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+    }
+}
+
+/// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
+pub fn num(field: &str) -> f64 {
+    field
+        .parse()
+        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+}
+
+/// An optional number field (`-` is none).
+pub fn opt(field: &str) -> Option<f64> {
+    (field != "-").then(|| num(field))
+}
+
+/// `err <= bound` (false for NaN): the form of every bound check of the helper.
+pub fn within(err: f64, bound: f64) -> bool {
+    err <= bound
+}
+
+/// The machine epsilon of `T` as `f64`.
+pub fn eps<T: Float>() -> f64 {
+    T::EPSILON.to_f64()
+}
+
+/// Panics with the list of failures, if there is one.
+pub fn finish(file: &str, failures: &[String]) {
+    assert!(
+        failures.is_empty(),
+        "{file}: {} failed rows:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+/// The shell pass count of the column `variant` (`1`, `2`, `4`; `0` in an error row).
+pub fn passes(variant: &str) -> u32 {
+    variant
+        .parse()
+        .unwrap_or_else(|e| panic!("not a shell pass count: {variant}: {e}"))
+}
+
+/// The arrangement of the column `variant` (`counterflow`, `parallel_flow`, `shell_tube_<N>`,
+/// `crossflow_unmixed`, `crossflow_cmax_mixed`, `crossflow_cmin_mixed`,
+/// `crossflow_both_mixed`; a text after `/` is the field of [`Rating`] and is ignored here).
+pub fn arrangement(variant: &str) -> Arrangement {
+    let tag = variant.split('/').next().unwrap_or(variant);
+    if let Some(n) = tag.strip_prefix("shell_tube_") {
+        return Arrangement::ShellTube {
+            shell_passes: passes(n),
+        };
+    }
+    match tag {
+        "counterflow" => Arrangement::Counterflow,
+        "parallel_flow" => Arrangement::ParallelFlow,
+        "crossflow_unmixed" => Arrangement::CrossflowUnmixed,
+        "crossflow_cmax_mixed" => Arrangement::CrossflowCmaxMixed,
+        "crossflow_cmin_mixed" => Arrangement::CrossflowCminMixed,
+        "crossflow_both_mixed" => Arrangement::CrossflowBothMixed,
+        other => panic!("not an arrangement: {other}"),
+    }
+}
+
+/// The field of a [`Rating`] that the column `variant` names after `/` (`duty`,
+/// `t_hot_out`, `t_cold_out`).
+pub fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
+    match variant.split('/').nth(1) {
+        Some("duty") => rating.duty,
+        Some("t_hot_out") => rating.t_hot_out,
+        Some("t_cold_out") => rating.t_cold_out,
+        other => panic!("not a rating field: {other:?} in {variant}"),
+    }
+}
+
+/// The numeric arguments of a row, in the order of the signature: `a1` .. `a5` (each one
+/// only when its field is not `-`), rounded to `T` (exact: the f32 file holds f32 values).
+pub fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
+    ["a1", "a2", "a3", "a4", "a5"]
+        .iter()
+        .filter_map(|c| opt(&r[t.col(c)]).map(T::from_f64))
+        .collect()
+}
+
+/// What a replay did. A test compares the counts with the numbers of the fixture.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Report {
+    /// The rows of the function.
+    pub rows: usize,
+    /// The rows that must give an error (`NoValue` or `InvalidInput`).
+    pub error_rows: usize,
+    /// The rows with a route X value.
+    pub x_rows: usize,
+    /// The steps of the monotonic check.
+    pub mono_steps: usize,
+    /// The largest error of route O, in units of `eps * scale` of its row (the bound is `k`).
+    pub worst: f64,
+}
+
+/// Replays every row of `function` through `f(variant, args)`.
+///
+/// - Column `error`: `NoValue` must give `Error::NoValue`; `InvalidInput:<name>` must give
+///   `Error::InvalidInput` with that name.
+/// - Route O, other rows: `|y - o| <= k * eps * scale` (a row with scale 0 must give
+///   exactly `o`).
+/// - Route X: `|y - x| <= k * eps * scale + |x - o|` where the row has an `x`.
+/// - Route P, column `mono` (`up`): over the rows of one variant and one capacity ratio
+///   (`a2`) in the order of the file (rising NTU), no step down larger than
+///   `2 * k * eps * scale` (the larger bound of the two rows).
+pub fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(function: &str, f: F) -> Report {
+    let t = Table::read::<T>();
+    let (cf, cv, ca2) = (t.col("function"), t.col("variant"), t.col("a2"));
+    let (ce, co, cs, ck, cx, cm) = (
+        t.col("error"),
+        t.col("o"),
+        t.col("scale"),
+        t.col("k"),
+        t.col("x"),
+        t.col("mono"),
+    );
+    let mut report = Report::default();
+    let mut failures = Vec::new();
+    let mut last: HashMap<(String, String), (f64, f64)> = HashMap::new();
+    for r in t.rows.iter().filter(|r| r[cf] == function) {
+        report.rows += 1;
+        let a = args::<T>(&t, r);
+        let at = format!(
+            "{} {function} variant={} args={:?}",
+            t.name,
+            r[cv],
+            a.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
+        );
+        let got = f(&r[cv], &a);
+        let error = r[ce].as_str();
+        if error != "-" {
+            report.error_rows += 1;
+            let ok = match error.strip_prefix("InvalidInput:") {
+                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                None => matches!(got, Err(Error::NoValue { .. })),
+            };
+            if !ok {
+                failures.push(format!("{at}: expected {error}, got {got:?}"));
+            }
+            continue;
+        }
+        let o = num(&r[co]);
+        let y = match got {
+            Ok(y) => y.to_f64(),
+            Err(err) => {
+                failures.push(format!("{at}: expected {o:e}, got the error {err:?}"));
+                continue;
+            }
+        };
+        let unit = eps::<T>() * num(&r[cs]);
+        let bound = num(&r[ck]) * unit;
+        if unit > 0.0 {
+            report.worst = report.worst.max((y - o).abs() / unit);
+        }
+        if !within((y - o).abs(), bound) {
+            failures.push(format!(
+                "{at}: route O: got {y:e}, oracle {o:e}, error {:e}, bound {bound:e}",
+                (y - o).abs()
+            ));
+        }
+        if let Some(x) = opt(&r[cx]) {
+            report.x_rows += 1;
+            if !within((y - x).abs(), bound + (x - o).abs()) {
+                failures.push(format!("{at}: route X: got {y:e}, numpy {x:e}"));
+            }
+        }
+        if r[cm] == "up" {
+            let key = (r[cv].clone(), r[ca2].clone());
+            if let Some(&(py, pb)) = last.get(&key) {
+                report.mono_steps += 1;
+                if !within(py - y, 2.0 * bound.max(pb)) {
+                    failures.push(format!("{at}: route P: not rising: {py:e} then {y:e}"));
+                }
+            }
+            last.insert(key, (y, bound));
+        }
+    }
+    assert!(report.rows > 0, "{}: no rows of {function}", t.name);
+    finish(&t.name, &failures);
+    eprintln!("{} {function}: {report:?}", t.name);
+    report
+}
+
+/// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
+pub fn close<T: Float>(a: T, b: T, k: f64) -> bool {
+    within(
+        (a.to_f64() - b.to_f64()).abs(),
+        k * eps::<T>() * b.to_f64().abs(),
+    )
+}

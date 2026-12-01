@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: correction
+module: correction
+status: planned
+row: CORRECTION-FACTOR
+functions: [shell_tube_correction_factor, shell_tube_max_p]
+signatures: |
+  pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> Result<T, Error>
+  pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error>
+summary: "the LMTD correction factor F of a shell-and-tube exchanger with N shells from P and R, and the largest P that has an F"
+fixture: values.tsv shell_tube_correction_factor
+formula: "F = S ln((1 - P1) / (1 - P1 R)) / ((R - 1) ln((2 - P1 (R + 1 - S)) / (2 - P1 (R + 1 + S)))), S = sqrt(R^2 + 1), P1 the P of one shell from P (N shells in counterflow series); R = 1: S P1 / (1 - P1) over the same denominator; the largest P: P1 = 2 / (1 + R + S) combined over N shells (stable forms in the stub doc)"
+range_note: "p finite in [0, 1] (else InvalidInput p); r finite and >= 0 (else InvalidInput r); shell_passes >= 1; NoValue when P R >= 1 or P is at or above the largest P; fixtures: N = 1, 2, 4, R 0 to 4 with 1 - 2^-20 and 1 + 2^-20"
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat transfer textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S: the ratio of the counterflow NTU to the shell-and-tube NTU at the same P and R; the scale holds the rounding of P and R"
+    test: tests/correction.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/correction.rs
+  - route: P
+    what: "F in (0, 1]; F = 1 at P = 0 and at R = 0; F falls as P rises to its limit; F(P, R) = F(P R, 1 / R) (the other stream); continuity at R = 1"
+    test: tests/correction.rs
+types: [f32, f64]

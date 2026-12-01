@@ -1,0 +1,29 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.3.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
+| scipy (`scipy.special.gammainc`, `scipy.optimize.brentq`) | 1.16.3 | BSD-3-Clause | documentation | route X values of the crossflow series and its inverse; source not read |
+| Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design | as published | book (cite, no text copied) | text | named by the plan as a source of the relations; not read for the seed (`read: none`), not on the machine of the seed session |
+
+The Rust code is written new from the mathematical relations (the effectiveness-NTU relations, the energy
+balance of two streams, the 1-2 shell-and-tube relation and its N-shell combination, the series solution of
+the crossflow equations, the LMTD and the P-R relation of the correction factor). No upstream code is
+ported. The stable forms of the stub docs (for example the counterflow form `-e / (d - Cr e)`, the N-shell
+combination with `rho = 1 + w d`, the Bernoulli series of `1 / (1 - exp(-t)) - 1 / t`, and the windowed
+Poisson tails of the crossflow series) were derived in the seed session from these relations and checked
+against the oracle.
+
+The Python package `ht` (MIT, named by the plan as a source): no `ht` code was read or copied for this
+repository, and `ht` was not installed where the fixtures were made. There is no independent
+heat-exchanger package among the validation routes of the seed. A later row may add a comparison with
+printed tables when a session reads them; that row adds the source as read in the table above first.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes or of `ht` while writing this repository. Nothing was downloaded.
