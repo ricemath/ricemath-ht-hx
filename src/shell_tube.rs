@@ -2,9 +2,8 @@
 //! series, each with 1 shell pass and 2, 4, ... tube passes, and the NTU from the
 //! effectiveness.
 //!
-//! Status: planned. Row `SHELL-AND-TUBE-EFFECTIVENESS` writes this module and its test file
-//! `tests/shell_tube.rs`, and sets `status: implemented` in `spec/shell_tube.yaml`. Nothing
-//! else is in this file yet.
+//! Row `SHELL-AND-TUBE-EFFECTIVENESS`. Spec: `spec/shell_tube.yaml`.
+//! Replay and property tests: `tests/shell_tube.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -56,3 +55,138 @@
 //! ```
 //!
 //! Each result goes through `crate::error::value`.
+
+use crate::error::{
+    Error, above_largest, check_capacity_ratio, check_effectiveness, check_ntu, check_shell_passes,
+    value,
+};
+use crate::float::Float;
+
+/// The effectiveness of `shell_passes` equal shells in counterflow series.
+///
+/// Each shell has one shell pass and an even number of tube passes. With
+/// `s = sqrt(1 + cr^2)`, its effectiveness is
+/// `e1 = 2 / (1 + cr + s coth(ntu s / (2 N)))`. The combined effectiveness is
+/// `(rho^N - 1) / (rho^N - cr)`, where `rho = (1 - e1 cr) / (1 - e1)`;
+/// at `cr = 1` it is `N e1 / (1 + (N - 1) e1)`. The stable evaluation is in the module doc.
+///
+/// `ntu = UA / Cmin` is for the whole exchanger: finite and at least zero.
+/// `cr = Cmin / Cmax` must be finite and in `[0, 1]`; `shell_passes` must be at least one.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `ntu`, `cr`, or `shell_passes`, checked in
+/// that order. [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::shell_tube::shell_tube_effectiveness;
+/// assert_eq!(shell_tube_effectiveness(0.0_f64, 0.5, 2).unwrap(), 0.0);
+/// ```
+pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> Result<T, Error> {
+    check_ntu(ntu)?;
+    check_capacity_ratio(cr)?;
+    check_shell_passes(shell_passes)?;
+    if ntu == T::ZERO {
+        return value(T::ZERO);
+    }
+    if cr == T::ZERO {
+        return value(-(-ntu).exp_m1());
+    }
+    let n = T::from_f64(f64::from(shell_passes));
+    let n1 = ntu / n;
+    let s = (T::ONE + cr * cr).sqrt();
+    let e = (-(n1 * s)).exp_m1();
+    let e1 = (-T::TWO * e) / (s * (T::TWO + e) - (T::ONE + cr) * e);
+    if shell_passes == 1 {
+        return value(e1);
+    }
+    let d = T::ONE - cr;
+    let w = e1 / (T::ONE - e1);
+    if d == T::ZERO {
+        return value((n * w) / (n * w + T::ONE));
+    }
+    let g = (n * (w * d).ln_1p()).exp_m1();
+    value(T::ONE / (T::ONE + d / g))
+}
+
+/// The total NTU of `shell_passes` equal shells from their combined effectiveness.
+///
+/// This inverts [`shell_tube_effectiveness`]. With `v = effectiveness`, `d = 1 - cr`,
+/// recover one-shell effectiveness as `e1 = h / (h + d)`, where
+/// `h = exp_m1(ln_1p(v d / (1 - v)) / N)`. At `cr = 1`, use
+/// `e1 = v / (N - (N - 1) v)` instead. For `q = (2 / e1 - (1 + cr)) / sqrt(1 + cr^2)`,
+/// the total NTU is `N ln_1p(2 / (q - 1)) / sqrt(1 + cr^2)`.
+/// At `cr = 0`, it is `-ln_1p(-v)`.
+///
+/// `effectiveness` and `cr` must be finite and in `[0, 1]`;
+/// `shell_passes` must be at least one. Effectiveness must be below the arrangement limit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `effectiveness`, `cr`, or `shell_passes`,
+/// checked in that order. [`Error::NoValue`] at or above the largest effectiveness
+/// of the arrangement, or if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_hx::shell_tube::shell_tube_ntu;
+/// assert_eq!(shell_tube_ntu(0.0_f64, 0.5, 2).unwrap(), 0.0);
+/// ```
+pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> Result<T, Error> {
+    check_effectiveness(effectiveness)?;
+    check_capacity_ratio(cr)?;
+    check_shell_passes(shell_passes)?;
+    let v = effectiveness;
+    if v == T::ZERO {
+        return value(T::ZERO);
+    }
+    if v == T::ONE {
+        return Err(above_largest());
+    }
+    if cr == T::ZERO {
+        return value(-(-v).ln_1p());
+    }
+    // `q <= 1` below is this same supremum on the recovered one-shell effectiveness.
+    // That recovery can sit one ulp under the limit when `v` is the rounded supremum
+    // (f32, N = 4, Cr = 0.9), so test the forward limit first.
+    if v >= largest_effectiveness(cr, shell_passes) {
+        return Err(above_largest());
+    }
+    let n = T::from_f64(f64::from(shell_passes));
+    let d = T::ONE - cr;
+    let e1 = if shell_passes == 1 {
+        v
+    } else if d == T::ZERO {
+        v / (n - (n - T::ONE) * v)
+    } else {
+        let h = ((v * d / (T::ONE - v)).ln_1p() / n).exp_m1();
+        h / (h + d)
+    };
+    let s = (T::ONE + cr * cr).sqrt();
+    let q = (T::TWO / e1 - (T::ONE + cr)) / s;
+    if q <= T::ONE {
+        return Err(above_largest());
+    }
+    value(n * ((T::TWO / (q - T::ONE)).ln_1p() / s))
+}
+
+/// Supremum of the effectiveness as NTU grows: one shell at `coth -> 1`, then the
+/// forward N-shell combination. Not attained at a finite NTU.
+fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
+    let n = T::from_f64(f64::from(shell_passes));
+    let s = (T::ONE + cr * cr).sqrt();
+    let e1 = T::TWO / (T::ONE + cr + s);
+    if shell_passes == 1 {
+        return e1;
+    }
+    let d = T::ONE - cr;
+    let w = e1 / (T::ONE - e1);
+    if d == T::ZERO {
+        return (n * w) / (n * w + T::ONE);
+    }
+    let g = (n * (w * d).ln_1p()).exp_m1();
+    T::ONE / (T::ONE + d / g)
+}
