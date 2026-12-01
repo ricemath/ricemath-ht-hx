@@ -2,8 +2,7 @@
 
 Writes tests/data/correction_any*.tsv.
 
-Route O: mpmath at 70 digits, F = NTU_counterflow(v, cr) / NTU_arrangement(v, cr) with the
-inverses of formulas.py. Route X: numpy float64 effectiveness of mirror.py and scipy brentq.
+Route O: mpmath at 70 digits, using formulas.py. Route X: numpy closed forms from formulas.py.
 Scale: |o| + |p do/dp| + |R do/dR|. k = 256 (the inverse convention, not measured).
 
 Run with the oracle Python and --date YYYY-MM-DD.
@@ -40,7 +39,7 @@ def generate(date: str, dtype: Any) -> str:
         (f"# gen_correction_any.py 1.0; {date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
         f"70 dps; eps {eps!r}; inputs rounded to {np.dtype(dtype).name}; "
-        "O: inverses of formulas.py; X: mirror.py and brentq; "
+        "O: formulas.py; X: numpy closed forms; "
         "bound: k eps scale, k 256, scale |o| + |p do/dp| + |R do/dR|"),
         "function\tarrangement\ta1\ta2\terror\to\to_dec\tscale\tk\tx",
     ]
@@ -77,11 +76,18 @@ def generate(date: str, dtype: Any) -> str:
                              fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr))
                     except fm.NoValue:
                         continue
-                    scale = abs(o) + abs(v * mp.diff(
-                        lambda q, arrangement=tag, capacity_ratio=cr:
-                            fm.inverse("counterflow", q, capacity_ratio)
-                            / fm.inverse(arrangement, q, capacity_ratio), v
-                    ))
+                    pressure = mp.mpf(pf)
+                    dp = mp.diff(lambda q, name=tag, ratio=rr:
+                                 fm.inverse("counterflow", q if ratio <= 1 else q * ratio,
+                                            ratio if ratio <= 1 else 1 / ratio) /
+                                 fm.inverse(name, q if ratio <= 1 else q * ratio,
+                                            ratio if ratio <= 1 else 1 / ratio), mp.mpf(pf))
+                    dr = mp.diff(lambda q, name=tag, pressure=pressure:
+                                 fm.inverse("counterflow", pressure if q <= 1 else pressure * q,
+                                            q if q <= 1 else 1 / q) /
+                                 fm.inverse(name, pressure if q <= 1 else pressure * q,
+                                            q if q <= 1 else 1 / q), mp.mpf(rr))
+                    scale = abs(o) + abs(mp.mpf(pf) * dp) + abs(mp.mpf(rr) * dr)
                     if cr == 0:
                         x = np.float64(1)
                     else:
