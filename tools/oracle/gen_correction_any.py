@@ -1,0 +1,122 @@
+"""Generate the LMTD correction factor data of any arrangement: tests/data/correction_any*.tsv.
+
+Route O: mpmath at 70 digits, F = NTU_counterflow(v, cr) / NTU_arrangement(v, cr) with the
+inverses of formulas.py. Route X: numpy float64 effectiveness of mirror.py and scipy brentq.
+Scale: |o| + |p do/dp| + |R do/dR|. k = 256 (the inverse convention, not measured).
+
+Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_correction_any.py --date YYYY-MM-DD
+"""
+
+import argparse
+import pathlib
+import platform
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np
+import scipy  # pyright: ignore[reportMissingImports]
+from scipy.optimize import brentq  # pyright: ignore[reportMissingImports]
+
+import formulas as fm
+import mirror as mr
+
+ARRANGEMENTS = [
+    ("Counterflow", "counterflow", mr.counterflow),
+    ("ParallelFlow", "parallel_flow", mr.parallel_flow),
+    ("CrossflowUnmixed", "crossflow_unmixed", mr.crossflow_unmixed),
+    ("CrossflowCmaxMixed", "crossflow_cmax_mixed", mr.cmax_mixed),
+    ("CrossflowCminMixed", "crossflow_cmin_mixed", mr.cmin_mixed),
+]
+RATIOS = [0.25, 0.5, 1 - 2**-20, 1.0, 1 + 2**-20, 2.0, 4.0]
+K = 256
+
+
+def split(p, r):
+    """(v, cr) of the crate method: R <= 1 keeps P; R > 1 uses P R and 1 / R."""
+    return (p, r) if r <= 1 else (p * r, 1 / r)
+
+
+def correction(tag, p, r):
+    """Route O value at mp inputs; NoValue as formulas.NoValue."""
+    v, cr = split(p, r)
+    if v >= 1:
+        raise fm.NoValue("P R at or above 1")
+    return fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr)
+
+
+def route_x(fn, p, r, dtype):
+    """Route X: float64 (or float32) brentq of the mirror effectiveness."""
+    v, cr = split(dtype(p), dtype(r))
+    if cr == 0:
+        return dtype(1)
+    ntu_c = brentq(lambda n: mr.counterflow(dtype, n, cr) - v, 0, 200, xtol=1e-30, rtol=1e-14)
+    ntu_a = brentq(lambda n: fn(dtype, n, cr) - v, 0, 200, xtol=1e-30, rtol=1e-14)
+    return ntu_c / ntu_a
+
+
+def scale_of(tag, p, r, o):
+    dp = mp.diff(lambda x: correction(tag, x, r), p)
+    dr = mp.diff(lambda x: correction(tag, p, x), r)
+    return abs(o) + abs(p * dp) + abs(r * dr)
+
+
+def generate(date, dtype):
+    eps = float(np.finfo(dtype).eps)
+    rows = [
+        f"# gen_correction_any.py 1.0; {date}; Python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+        f"70 dps; eps {eps!r}; inputs rounded to {np.dtype(dtype).name}; "
+        "O: inverses of formulas.py; X: mirror.py and brentq; "
+        "bound: k eps scale, k 256, scale |o| + |p do/dp| + |R do/dR|",
+        "function\tarrangement\ta1\ta2\terror\to\to_dec\tscale\tk\tx",
+    ]
+
+    def emit(arr, p, r, error="-", o=None, scale=None, x=None):
+        fields = ["correction_factor", arr, repr(p), repr(r), error]
+        if o is None:
+            fields += ["-", "-", "-", str(K), "-"]
+        else:
+            fields += [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), str(K), repr(x)]
+        rows.append("\t".join(fields))
+
+    with mp.workdps(70):
+        for arr, tag, fn in ARRANGEMENTS:
+            for r in RATIOS:
+                rr = float(dtype(r))
+                v_top = float(fm.max_eff(tag, mp.mpf(rr))) if rr <= 1 else float(
+                    fm.max_eff(tag, mp.mpf(1) / rr)
+                ) / rr
+                for i in range(8):
+                    pf = float(dtype(np.geomspace(1e-6, (1 - 2**-16) * v_top, 8)[i]))
+                    if pf <= 0 or pf >= 1:
+                        continue
+                    if rr * pf >= 1:
+                        continue
+                    try:
+                        o = correction(tag, mp.mpf(pf), mp.mpf(rr))
+                    except fm.NoValue:
+                        continue
+                    scale = scale_of(tag, mp.mpf(pf), mp.mpf(rr), o)
+                    x = route_x(fn, pf, rr, dtype)
+                    emit(arr, pf, rr, o=o, scale=scale, x=float(x))
+        for arr, p, r, error in [
+            ("ParallelFlow", -1.0, 0.5, "InvalidInput:p"),
+            ("ParallelFlow", 1.5, 0.5, "InvalidInput:p"),
+            ("ParallelFlow", 0.3, -1.0, "InvalidInput:r"),
+            ("CrossflowBothMixed", 0.3, 0.5, "InvalidInput:arrangement"),
+            ("ParallelFlow", 1.0, 1.0, "NoValue"),
+            ("CrossflowUnmixed", 1.0, 2.0, "NoValue"),
+        ]:
+            emit(arr, p, r, error=error)
+    return "\n".join([*rows, ""])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+    for suffix, dtype in (("", np.float64), ("_f32", np.float32)):
+        text = generate(args.date, dtype)
+        (root / f"correction_any{suffix}.tsv").write_text(text, encoding="utf-8")
