@@ -46,6 +46,9 @@ fn route_p() {
         let mut last = f64::INFINITY;
         for i in 1..=20 {
             let p = 0.01 * f64::from(i);
+            if p * r >= 1.0 {
+                continue;
+            }
             let tho = th - p * (th - tc);
             let tco = tc + r * p * (th - tc);
             let f = parallel_flow_lmtd(th, tho, tc, tco).unwrap()
