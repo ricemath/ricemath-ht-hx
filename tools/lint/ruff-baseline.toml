@@ -7,4 +7,3 @@ extend = "ruff.toml"
 "tools/oracle/formulas.py" = ["ANN001", "ANN201", "ANN202", "B008", "B905", "C901", "D103", "D205", "D401", "E501", "E731", "EM101", "N818", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "SIM108", "TRY003"]
 "tools/oracle/gen_fixtures.py" = ["ANN001", "ANN201", "ANN202", "ANN204", "ARG002", "B007", "B905", "C901", "D101", "D102", "D103", "D107", "D401", "E402", "E501", "E731", "EM101", "EM102", "ISC004", "N812", "PERF401", "PLC3002", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "RUF005", "RUF007", "SIM105", "TRY003", "TRY301"]
 "tools/oracle/mirror.py" = ["ANN001", "ANN002", "ANN201", "ANN202", "ARG001", "C901", "D103", "D205", "D401", "E501", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "SIM108"]
-"tools/oracle/gen_correction_any.py" = ["ANN401"]
