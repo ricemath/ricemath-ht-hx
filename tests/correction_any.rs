@@ -36,7 +36,7 @@ fn check<T: Float>(text: &str) {
     }
 }
 
-/// Route P: parallel flow F equals parallel_flow_lmtd / counterflow_lmtd of the same end
+/// Route P: parallel flow F equals `parallel_flow_lmtd` / `counterflow_lmtd` of the same end
 /// temperatures (stream 1 hot, 1 to 0, inlet of stream 2 at 0); F is in (0, 1] and falls
 /// with P; the shell-and-tube F is the shell-and-tube function bit for bit.
 #[test]
