@@ -149,6 +149,12 @@ pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> R
     if cr == T::ZERO {
         return value(-(-v).ln_1p());
     }
+    // `q <= 1` below is this same supremum on the recovered one-shell effectiveness.
+    // That recovery can sit one ulp under the limit when `v` is the rounded supremum
+    // (f32, N = 4, Cr = 0.9), so test the forward limit first.
+    if v >= largest_effectiveness(cr, shell_passes) {
+        return Err(above_largest());
+    }
     let n = T::from_f64(f64::from(shell_passes));
     let d = T::ONE - cr;
     let e1 = if shell_passes == 1 {
@@ -165,4 +171,22 @@ pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> R
         return Err(above_largest());
     }
     value(n * ((T::TWO / (q - T::ONE)).ln_1p() / s))
+}
+
+/// Supremum of the effectiveness as NTU grows: one shell at `coth -> 1`, then the
+/// forward N-shell combination. Not attained at a finite NTU.
+fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
+    let n = T::from_f64(f64::from(shell_passes));
+    let s = (T::ONE + cr * cr).sqrt();
+    let e1 = T::TWO / (T::ONE + cr + s);
+    if shell_passes == 1 {
+        return e1;
+    }
+    let d = T::ONE - cr;
+    let w = e1 / (T::ONE - e1);
+    if d == T::ZERO {
+        return (n * w) / (n * w + T::ONE);
+    }
+    let g = (n * (w * d).ln_1p()).exp_m1();
+    T::ONE / (T::ONE + d / g)
 }
