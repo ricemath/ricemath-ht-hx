@@ -18,9 +18,9 @@ use ricemath_ht_hx::{Error, Float};
 ///
 /// One macro keeps the two closures identical and the float order fixed.
 macro_rules! both {
-    ($lines:ident, $name:literal, |$v:ident, $a:ident| $body:expr) => {
-        push::<f64>(&mut $lines, $name, |$v, $a| $body);
-        push::<f32>(&mut $lines, $name, |$v, $a| $body);
+    ($lines:ident, $name:literal, |$v:tt, $a:ident| $body:expr) => {
+        push::<f64>($lines, $name, |$v, $a| $body);
+        push::<f32>($lines, $name, |$v, $a| $body);
     };
 }
 
