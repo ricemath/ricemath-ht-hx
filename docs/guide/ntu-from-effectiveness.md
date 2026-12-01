@@ -18,6 +18,14 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
 }
 ```
 
+It prints:
+
+```text
+counterflow   NTU 1.1192, UA 1119.2 W/K
+parallel flow NTU 1.5351
+phase change  NTU 0.9163
+```
+
 ## Inputs
 
 | Name | Unit | Valid range | Outside the range |
