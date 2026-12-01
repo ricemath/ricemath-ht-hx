@@ -60,8 +60,10 @@ fn inverse_round_trip() {
             for ntu in [0.01, 0.8, 3.0] {
                 let v = shell_tube_effectiveness(ntu, cr, shells).unwrap();
                 let back = shell_tube_ntu(v, cr, shells).unwrap();
-                assert!((back - ntu).abs() <= 1e-9 * ntu,
-                    "shells={shells} cr={cr} ntu={ntu} back={back}");
+                assert!(
+                    (back - ntu).abs() <= 1e-9 * ntu,
+                    "shells={shells} cr={cr} ntu={ntu} back={back}"
+                );
             }
         }
     }
@@ -85,8 +87,14 @@ fn checks_follow_argument_order_before_limits() {
         assert!(matches!(shell_tube_ntu(a, cr, shells),
             Err(Error::InvalidInput { name: got, .. }) if got == name));
     }
-    assert!(matches!(shell_tube_ntu(0.99_f64, 1.0, 1), Err(Error::NoValue { .. })));
-    assert!(matches!(shell_tube_ntu(1.0_f64, 0.0, 4), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        shell_tube_ntu(0.99_f64, 1.0, 1),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        shell_tube_ntu(1.0_f64, 0.0, 4),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
