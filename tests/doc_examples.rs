@@ -1,8 +1,4 @@
 //! Runnable README and guide examples and checks for the README function index.
-#![expect(
-    clippy::print_stdout,
-    reason = "the guide examples print their results, and each test copies a block body"
-)]
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_ht_hx::Error> {
