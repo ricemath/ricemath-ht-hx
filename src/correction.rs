@@ -99,7 +99,6 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 /// stream's capacity rate: finite and nonnegative; `shell_passes >= 1`.
 /// Do not confuse `r` with `Cmin / Cmax`: it may exceed 1. Keep `p` below its limit.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"`, `"r"` or `"shell_passes"` for an input outside its domain.
@@ -113,8 +112,10 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 /// ```
 /// use ricemath_ht_hx::shell_tube_correction_factor;
 ///
-/// let f = shell_tube_correction_factor(0.4_f64, 0.5, 2).unwrap();
-/// assert!(f > 0.0 && f <= 1.0);
+/// let f = shell_tube_correction_factor(0.5_f64, 1.0, 1).unwrap();
+/// let s = 2.0_f64.sqrt();
+/// let expected = s / ((2.0 + s) / (2.0 - s)).ln();
+/// assert!((f - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -169,7 +170,6 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
 /// `shell_passes >= 1`. The result is dimensionless and is a limiting value:
 /// `F` is evaluated below it, not at it. `r` may exceed 1; do not invert it alone
 /// without also changing which stream defines `P`.
-///
 ///
 /// # Errors
 ///

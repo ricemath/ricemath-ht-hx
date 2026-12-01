@@ -51,7 +51,6 @@ use crate::solve::{Grow, solve_monotone};
 /// value at NTU `1e6`; prefer `f64` when resolving targets close to that limit.
 /// Choose the mixed-stream functions instead if either stream mixes transversely.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
@@ -64,8 +63,9 @@ use crate::solve::{Grow, solve_monotone};
 /// ```
 /// use ricemath_ht_hx::crossflow_unmixed_ntu;
 ///
-/// let ntu = crossflow_unmixed_ntu(0.5_f64, 0.5).unwrap();
-/// assert!(ntu > 0.0 && ntu.is_finite());
+/// let e = ricemath_ht_hx::crossflow_unmixed_effectiveness(2.0_f64, 0.5).unwrap();
+/// let ntu = crossflow_unmixed_ntu(e, 0.5).unwrap();
+/// assert!((ntu - 2.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// ```
 ///
 /// # See also

@@ -52,7 +52,6 @@ use crate::float::Float;
 /// Effectiveness must be below 1 for finite NTU; `cr = 1` is valid.
 /// Do not use the parallel-flow inverse for counterflow.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
@@ -100,7 +99,6 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 /// Keep effectiveness below `1 / (1 + cr)` for finite NTU, even though the input
 /// check accepts values up to 1. Use consistent units in the defining ratios.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
@@ -113,7 +111,8 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 /// use ricemath_ht_hx::parallel_flow_ntu;
 ///
 /// let ntu = parallel_flow_ntu(0.5_f64, 0.5).unwrap();
-/// assert!(ntu > 0.0 && ntu.is_finite());
+/// let expected = 4.0_f64.ln() / 1.5;
+/// assert!((ntu - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
@@ -145,7 +144,6 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 /// `[0, 1]`; the returned `NTU = UA / Cmin` has no unit. Keep effectiveness
 /// below 1 for finite NTU; zero effectiveness gives zero NTU.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` for an input outside its domain.
@@ -157,7 +155,8 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 /// use ricemath_ht_hx::phase_change_ntu;
 ///
 /// let ntu = phase_change_ntu(0.5_f64).unwrap();
-/// assert!(ntu > 0.0 && ntu.is_finite());
+/// let expected = 2.0_f64.ln();
+/// assert!((ntu - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also
