@@ -12,7 +12,7 @@ Rust heat exchanger calculations for engineers and scientists: effectiveness-NTU
 - [Compute the shell-and-tube LMTD correction factor](docs/guide/shell-and-tube-lmtd-correction-factor.md) from P and R.
 - [Compute heat duty and outlet temperatures](docs/guide/heat-exchanger-duty-and-outlet-temperatures.md) from inlet conditions and UA.
 
-These guide destinations are planned pages. This README and the [API source](src/lib.rs) describe the current functions.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a calculation, or read the [API source](src/lib.rs).
 
 ## Install and compute a counterflow exchanger
 
