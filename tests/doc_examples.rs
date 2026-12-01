@@ -22,6 +22,14 @@ fn guide_rust_blocks_match_runnable_test_bodies() {
             include_str!("../docs/guide/crossflow-effectiveness.md"),
         ),
         (
+            "shell_and_tube_lmtd_correction_factor",
+            include_str!("../docs/guide/shell-and-tube-lmtd-correction-factor.md"),
+        ),
+        (
+            "heat_exchanger_duty_and_outlet_temperatures",
+            include_str!("../docs/guide/heat-exchanger-duty-and-outlet-temperatures.md"),
+        ),
+        (
             "log_mean_temperature_difference",
             include_str!("../docs/guide/log-mean-temperature-difference.md"),
         ),
@@ -238,5 +246,104 @@ fn log_mean_temperature_difference_block_1() -> Result<(), ricemath_ht_hx::Error
     if let Err(Error::NoValue { reason }) = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 70.0) {
         println!("no LMTD: {reason}");
     }
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve_inside_repository() {
+    // Given README and guides, when following each link, then its local target exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    pages.extend(
+        std::fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "md")),
+    );
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let target = target.split('#').next().unwrap();
+            let resolved = page.parent().unwrap().join(target).canonicalize();
+            assert!(resolved.is_ok(), "{}: broken link {target}", page.display());
+            assert!(
+                resolved.unwrap().starts_with(root),
+                "link outside repository"
+            );
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_search_questions() {
+    // Given README task groups, when reading the index, then each has a question and page.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let readme = include_str!("../README.md");
+    let tasks = readme.split("## What you can compute").nth(1).unwrap();
+    let tasks = tasks.split("## Install").next().unwrap();
+    let questions = index.split("## Which function do I need?").nth(1).unwrap();
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap();
+        if page != "index.md" {
+            assert!(index.contains(&format!("]({page})")), "unindexed {page}");
+            assert!(
+                questions.contains(&format!("]({page})")),
+                "no question for {page}"
+            );
+        }
+    }
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_name().unwrap().to_str().unwrap();
+            assert!(name == "index.md" || index.contains(&format!("]({name})")));
+        }
+    }
+}
+
+#[test]
+fn shell_and_tube_lmtd_correction_factor_block_1() -> Result<(), ricemath_ht_hx::Error> {
+    use ricemath_ht_hx::{Error, counterflow_lmtd};
+    use ricemath_ht_hx::{shell_tube_correction_factor, shell_tube_max_p};
+    let (hot_in, hot_out, cold_in, cold_out) = (100.0_f64, 60.0, 20.0, 60.0); // degrees C
+    let (c_hot, c_cold) = (2.0, 2.0); // W/K
+    let p = (cold_out - cold_in) / (hot_in - cold_in);
+    let r = c_cold / c_hot;
+    let shells = 1;
+    let limit = shell_tube_max_p(r, shells)?;
+    assert!(p < limit);
+    let f = shell_tube_correction_factor(p, r, shells)?;
+    assert!(f > 0.0 && f <= 1.0);
+    let lmtd = counterflow_lmtd(hot_in, hot_out, cold_in, cold_out)?; // K
+    let duty = c_cold * (cold_out - cold_in); // W
+    let ua = duty / (f * lmtd); // W/K
+    println!("F {f}, limiting P {limit}, required UA {ua} W/K");
+    assert!(matches!(
+        shell_tube_correction_factor(1.0_f64, r, shells),
+        Err(Error::NoValue { .. })
+    ));
+    Ok(())
+}
+
+#[test]
+fn heat_exchanger_duty_and_outlet_temperatures_block_1() -> Result<(), ricemath_ht_hx::Error> {
+    use ricemath_ht_hx::{Arrangement, effectiveness, rate};
+    let arrangement = Arrangement::Counterflow;
+    let (hot_in, cold_in) = (100.0_f64, 20.0); // degrees C
+    let (c_hot, c_cold, ua) = (2.0, 2.0, 2.0); // W/K
+    let c_min = c_hot; // Equal capacity rates in this example.
+    let eps = effectiveness(arrangement, ua / c_min, c_min / c_cold)?;
+    let rated = rate(arrangement, hot_in, cold_in, c_hot, c_cold, ua)?;
+    assert_eq!(eps, 0.5);
+    assert_eq!(rated.duty, 80.0); // W
+    assert_eq!((rated.t_hot_out, rated.t_cold_out), (60.0, 60.0)); // degrees C
+    assert_eq!(c_hot * (hot_in - rated.t_hot_out), rated.duty);
+    assert_eq!(c_cold * (rated.t_cold_out - cold_in), rated.duty);
+    // Zero conductance gives no heat transfer.
+    let idle = rate(arrangement, hot_in, cold_in, c_hot, c_cold, 0.0)?;
+    assert_eq!(idle.duty, 0.0);
+    assert_eq!((idle.t_hot_out, idle.t_cold_out), (hot_in, cold_in));
     Ok(())
 }
