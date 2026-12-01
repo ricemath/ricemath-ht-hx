@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: correction
 module: correction
-status: planned
+status: implemented
 row: CORRECTION-FACTOR
 functions: [shell_tube_correction_factor, shell_tube_max_p]
 signatures: |

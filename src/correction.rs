@@ -2,34 +2,23 @@
 //! pass and 2, 4, ... tube passes), from the P-R relations, and the largest `P` that has a
 //! value of `F`.
 //!
-//! Status: planned. Row `CORRECTION-FACTOR` writes this module and its test file
-//! `tests/correction.rs`, and sets `status: implemented` in `spec/correction.yaml`. Nothing
-//! else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> Result<T, Error>
-//! pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the
-//! same names (column `variant`: the shell pass count, 1, 2 or 4).
+//! Row: `CORRECTION-FACTOR`. Spec: `spec/correction.yaml`. Fixture rows:
+//! `tests/fixtures/values.tsv` and `values_f32.tsv`, functions [`shell_tube_correction_factor`]
+//! and [`shell_tube_max_p`] (column `variant`: the shell pass count, 1, 2 or 4).
 //!
 //! `p` is the temperature effectiveness `P` of one stream (its temperature change over the
 //! difference of the two inlet temperatures) and `r` the ratio `R` of the capacity rate of
 //! that stream to the capacity rate of the other stream; `R` may be above 1. `F` is the
 //! factor that makes `Q = U A F LMTD_counterflow` true. `F` is the same whichever stream is
-//! named (P1 R1 = P2 and R1 R2 = 1).
+//! named (`P1 R1 = P2` and `R1 R2 = 1`).
 //!
-//! Inputs, in the order of the arguments: `p` finite, at least 0 and at most 1 (name `"p"`;
-//! write the check in this module with `Error::InvalidInput`), `r`
+//! Inputs of [`shell_tube_correction_factor`], in the order of the arguments: `p` finite, at
+//! least 0 and at most 1 (name `"p"`; the check is in this module), `r`
 //! (`crate::error::check_non_negative("r", r)`), `shell_passes`
-//! (`crate::error::check_shell_passes`).
+//! (`crate::error::check_shell_passes`). [`shell_tube_max_p`] checks `r`, then `shell_passes`.
 //!
-//! Method of `shell_tube_correction_factor` (design point C7; keep the operation order: the
-//! tolerance factors of the fixture rows were measured for it, `tools/oracle/mirror.py`),
+//! Method of [`shell_tube_correction_factor`] (design point C7 of `PLAN.md`; keep this
+//! operation order: the tolerance factors of the fixture rows were measured for it),
 //! `n = T::from_f64(N)`, `d = 1 - r`:
 //!
 //! ```text
@@ -49,7 +38,7 @@
 //! `S = sqrt(R^2 + 1)`, at the P of one shell, with `ln_1p` forms that have no 0/0 at `R`
 //! near 1 (the textbook form fails the fixture rows of `r = 1 +- 2^-20`).
 //!
-//! Method of `shell_tube_max_p` (the limit of `P` at an infinite NTU; `F` goes to 0 there):
+//! Method of [`shell_tube_max_p`] (the limit of `P` at an infinite NTU; `F` goes to 0 there):
 //!
 //! ```text
 //! r == 0: 1.   s = sqrt(1 + r * r);  p1 = 2 / (1 + r + s);  N == 1: p1.
@@ -58,3 +47,139 @@
 //! ```
 //!
 //! Each result goes through `crate::error::value`.
+
+use crate::error::{Error, check_non_negative, check_shell_passes, value};
+use crate::float::Float;
+
+/// `p` finite and in `[0, 1]` (name `"p"`). Written here: the shared checks have no `"p"`.
+fn check_p<T: Float>(p: T) -> Result<(), Error> {
+    if p.is_finite() && p >= T::ZERO && p <= T::ONE {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput {
+            name: "p",
+            reason: "must be finite, at least 0 and at most 1",
+        })
+    }
+}
+
+/// The `P` of one shell from the `P` of `N` shells in counterflow series, at the same `R`.
+///
+/// `p` is below 1 and `p * r` is below 1. Operation order of the module doc.
+fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
+    if shell_passes == 1 {
+        return p;
+    }
+    let n = T::from_f64(f64::from(shell_passes));
+    let d = T::ONE - r;
+    if d == T::ZERO {
+        return p / (n - (n - T::ONE) * p);
+    }
+    let h = ((p * d / (T::ONE - p)).ln_1p() / n).exp_m1();
+    h / (h + d)
+}
+
+/// The LMTD correction factor `F` of `N` shell-and-tube shells from `P` and `R`.
+///
+/// `F = S ln((1 - P1) / (1 - P1 R)) / ((R - 1) ln((2 - P1 (R + 1 - S)) / (2 - P1 (R + 1 + S))))`
+/// with `S = sqrt(R^2 + 1)` and `P1` the temperature effectiveness of one shell. At `R = 1`
+/// the numerator is `S P1 / (1 - P1)` over the same denominator. Both forms are computed with
+/// `ln_1p` (module doc), so `R` near 1 does not cancel. `F = 1` at `P = 0` and at `R = 0`.
+///
+/// `p` is finite, at least 0 and at most 1. `r` is finite and at least 0. `shell_passes` is
+/// at least 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"p"`, `"r"` or `"shell_passes"` for an input outside its domain.
+/// [`Error::NoValue`] when `P >= 1` with `R > 0`, when `P R >= 1`, or when `P` is at or above
+/// the largest `P` of this `R` and shell count (the 1-2 limit: no finite `F`).
+///
+/// # Example
+///
+/// ```
+/// // P = 0, and R = 0: F is exactly 1.
+/// assert_eq!(
+///     ricemath_ht_hx::correction::shell_tube_correction_factor(0.0_f64, 2.0, 4).unwrap(),
+///     1.0
+/// );
+/// assert_eq!(
+///     ricemath_ht_hx::correction::shell_tube_correction_factor(0.4_f64, 0.0, 1).unwrap(),
+///     1.0
+/// );
+/// ```
+pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> Result<T, Error> {
+    check_p(p)?;
+    check_non_negative("r", r)?;
+    check_shell_passes(shell_passes)?;
+    let d = T::ONE - r;
+    if p == T::ZERO || r == T::ZERO {
+        return value(T::ONE);
+    }
+    if p >= T::ONE || p * r >= T::ONE {
+        return Err(Error::NoValue {
+            reason: "P is at or above 1, or P times R is at or above 1",
+        });
+    }
+    let p1 = p_of_one_shell(p, r, shell_passes);
+    let s = (T::ONE + r * r).sqrt();
+    let lo = T::TWO - p1 * (r + T::ONE + s);
+    if lo <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "P is at or above the largest P of the 1-2 exchanger",
+        });
+    }
+    let num = if d == T::ZERO {
+        p1 / (T::ONE - p1)
+    } else {
+        (-(p1 * d) / (T::ONE - p1 * r)).ln_1p() / (-d)
+    };
+    let den = (T::TWO * p1 * s / lo).ln_1p();
+    value(s * num / den)
+}
+
+/// The largest temperature effectiveness `P` of `N` shell-and-tube shells at the ratio `R`.
+///
+/// At an infinite NTU, `P` of one shell is `2 / (1 + R + sqrt(1 + R^2))`. `N` shells in
+/// counterflow series combine that limit (module doc). `F` goes to 0 as `P` approaches this
+/// value, and no `F` exists at or above it. At `R = 0` the largest `P` is 1.
+///
+/// `r` is finite and at least 0. `shell_passes` is at least 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"r"` or `"shell_passes"` for an input outside its domain.
+/// [`Error::NoValue`] when the result is not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(
+///     ricemath_ht_hx::correction::shell_tube_max_p(0.0_f64, 2).unwrap(),
+///     1.0
+/// );
+/// // One shell and R = 1: 2 / (2 + sqrt(2)).
+/// let p = ricemath_ht_hx::correction::shell_tube_max_p(1.0_f64, 1).unwrap();
+/// let expect = 2.0 / (2.0 + 2.0_f64.sqrt());
+/// assert!((p - expect).abs() <= 4.0 * f64::EPSILON);
+/// ```
+pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
+    check_non_negative("r", r)?;
+    check_shell_passes(shell_passes)?;
+    if r == T::ZERO {
+        return value(T::ONE);
+    }
+    let s = (T::ONE + r * r).sqrt();
+    let p1 = T::TWO / (T::ONE + r + s);
+    if shell_passes == 1 {
+        return value(p1);
+    }
+    let n = T::from_f64(f64::from(shell_passes));
+    let w = p1 / (T::ONE - p1);
+    let d = T::ONE - r;
+    if d == T::ZERO {
+        return value((n * w) / (n * w + T::ONE));
+    }
+    let g = (n * (w * d).ln_1p()).exp_m1();
+    value(T::ONE / (T::ONE + d / g))
+}
