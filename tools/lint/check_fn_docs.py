@@ -21,16 +21,6 @@ TOKEN = re.compile(
 )
 
 
-def block_end(source: str, start: int) -> int:
-    """Skip a Rust block comment, including nested block comments."""
-    depth = 1
-    for marker in re.finditer(r"/\*|\*/", source[start:]):
-        depth += 1 if marker[0] == "/*" else -1
-        if depth == 0:
-            return start + marker.end()
-    return len(source)
-
-
 def tokens(source: str) -> list[tuple[str, int]]:
     """Retain code and outer line docs, with offsets for diagnostics."""
     result = []
@@ -39,7 +29,15 @@ def tokens(source: str) -> list[tuple[str, int]]:
         position = match.end()
         kind = match.lastgroup
         if kind == "block":
-            position = block_end(source, position)
+            # Rust block comments can nest; skip through the matching closing marker.
+            start = position
+            depth = 1
+            position = len(source)
+            for marker in re.finditer(r"/\*|\*/", source[start:]):
+                depth += 1 if marker[0] == "/*" else -1
+                if depth == 0:
+                    position = start + marker.end()
+                    break
         elif kind == "code" or (kind == "line" and match[0].startswith("///")
                                 and not match[0].startswith("////")):
             result.append((match[0], match.start()))
@@ -48,15 +46,15 @@ def tokens(source: str) -> list[tuple[str, int]]:
     return result
 
 
-def attached_docs(items: list[tuple[str, int]], index: int) -> list[str]:
-    """Read preceding line docs through any balanced attribute blocks."""
+def documented_sections(items: list[tuple[str, int]], index: int) -> set[str]:
+    """Collect headings from attached line docs, through attributes and outside fences."""
     docs = []
     index -= 1
-    while index >= 0:
+    while index >= 0 and (items[index][0].startswith("///") or items[index][0] == "]"):
         value = items[index][0]
         if value.startswith("///"):
             docs.append(value[3:].strip())
-        elif value == "]":
+        else:
             depth = 1
             while index > 0 and depth:
                 index -= 1
@@ -64,17 +62,10 @@ def attached_docs(items: list[tuple[str, int]], index: int) -> list[str]:
             if index == 0 or items[index - 1][0] != "#":
                 break
             index -= 1
-        else:
-            break
         index -= 1
-    return list(reversed(docs))
-
-
-def headings(docs: list[str]) -> set[str]:
-    """Collect level-one headings outside backtick and tilde code fences."""
     found = set()
     fence = ""
-    for line in docs:
+    for line in reversed(docs):
         marker = re.match(r"(`{3,}|~{3,})", line)
         if fence:
             if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence):
@@ -129,7 +120,7 @@ def check_source(source: str) -> list[tuple[int, str]]:
         required = ["Usage", "Examples", "See also"]
         if returns_result(items, cursor + 1):
             required.append("Errors")
-        found = headings(attached_docs(items, index))
+        found = documented_sections(items, index)
         missing = [f"# {section}" for section in required if section not in found]
         if missing:
             name = items[cursor + 1][0]
