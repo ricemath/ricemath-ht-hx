@@ -1,3 +1,7 @@
+#![expect(
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! The effectiveness of a crossflow exchanger with one fluid mixed (each side) or both fluids
 //! mixed, and the NTU of the one-mixed cases from the effectiveness.
 //!

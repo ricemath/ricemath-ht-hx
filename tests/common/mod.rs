@@ -1,3 +1,9 @@
+#![expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stderr,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! The fixture reader and the replay helper, shared by every test file (`mod common;`).
 //!
 //! [`replay`] runs one function over all its rows of `tests/fixtures/values.tsv` (f64) or
@@ -16,7 +22,7 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
-#![allow(dead_code)]
+#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
 use std::collections::HashMap;
 use std::fs;
@@ -182,7 +188,10 @@ pub(crate) struct Report {
 /// - Route P, column `mono` (`up`): over the rows of one variant and one capacity ratio
 ///   (`a2`) in the order of the file (rising NTU), no step down larger than
 ///   `2 * k * eps * scale` (the larger bound of the two rows).
-pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let t = Table::read::<T>();
     let (cf, cv, ca2) = (t.col("function"), t.col("variant"), t.col("a2"));
     let (ce, co, cs, ck, cx, cm) = (

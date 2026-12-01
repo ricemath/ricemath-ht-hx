@@ -13,10 +13,32 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["flow", "flow_inverse", "shell_tube", "crossflow_unmixed", "crossflow_mixed", "crossflow_inverse",
-           "lmtd", "correction", "rating"]
-KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture", "formula",
-        "range_note", "citations", "validation", "types"]
+MODULES = [
+    "flow",
+    "flow_inverse",
+    "shell_tube",
+    "crossflow_unmixed",
+    "crossflow_mixed",
+    "crossflow_inverse",
+    "lmtd",
+    "correction",
+    "rating",
+]
+KEYS = [
+    "name",
+    "module",
+    "status",
+    "row",
+    "functions",
+    "signatures",
+    "summary",
+    "fixture",
+    "formula",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
+]
 READ = {"direct", "via", "none"}
 
 
@@ -24,8 +46,11 @@ def keys_of(fixture_file):
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
-    return {line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
-            if not line.startswith("#")}
+    return {
+        line.split("\t", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    }
 
 
 def main():
@@ -79,7 +104,9 @@ def main():
         reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
         if not reads or any(r not in READ for r in reads):
             errors.append(f"{where}: each citation needs read: direct, via or none")
-        if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(re.findall(r"^\s+via:", text, re.MULTILINE)):
+        if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(
+            re.findall(r"^\s+via:", text, re.MULTILINE)
+        ):
             errors.append(f"{where}: each citation with read: via needs a via: line")
         routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
         tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
@@ -91,17 +118,28 @@ def main():
         elif any(exist) and not all(exist):
             errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
         elif all(exist) != (status == "implemented"):
-            errors.append(f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}")
+            errors.append(
+                f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
+            )
         elif status == "implemented":
-            errors += [f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()]
-    errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner]
-    errors += [f"tests/fixtures: function {n} is in no spec" for n in sorted(fixture_functions - {"function"})
-               if n not in owner]
+            errors += [
+                f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+            ]
+    errors += [
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+    ]
+    errors += [
+        f"tests/fixtures: function {n} is in no spec"
+        for n in sorted(fixture_functions - {"function"})
+        if n not in owner
+    ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
         sys.exit(1)
-    print(f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent")
+    print(
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent"
+    )
 
 
 if __name__ == "__main__":
