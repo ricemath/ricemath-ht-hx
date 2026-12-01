@@ -5,10 +5,10 @@ The log mean temperature difference (LMTD, logarithmic mean ΔT, in K) of a heat
 ## Compute LMTD from end differences or four temperatures
 
 ```rust
-// Temperatures here are in degrees C, so each result is in K.
-use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
-use ricemath_ht_hx::{parallel_flow_lmtd, Error};
-fn main() -> Result<(), Error> {
+fn main() -> Result<(), ricemath_ht_hx::Error> {
+    // Temperatures here are in degrees C, so each result is in K.
+    use ricemath_ht_hx::{Error, parallel_flow_lmtd};
+    use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
     let direct = log_mean_temperature_difference(60.0_f64, 30.0)?; // K, K
     // Order: hot in, hot out, cold in, cold out (degrees C).
     let counter = counterflow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
@@ -34,6 +34,7 @@ fn main() -> Result<(), Error> {
 | parallel ends: `t_hot_in - t_cold_in`, `t_hot_out - t_cold_out` | K | finite, `> 0` | `NoValue` |
 
 An end difference that is zero or negative gives `NoValue` from the four-temperature functions, and `InvalidInput` from `log_mean_temperature_difference`.
+Check units and end pairing before retrying. Do not replace a zero or negative difference with its absolute value.
 
 ## Accuracy
 

@@ -5,8 +5,8 @@ To size a heat exchanger, compute the number of transfer units `NTU` from the re
 ## Size a counterflow, parallel-flow or condensing exchanger (effectiveness = `Q / (Cmin (Th,in - Tc,in))`)
 
 ```rust
-use ricemath_ht_hx::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu, Error};
-fn main() -> Result<(), Error> {
+fn main() -> Result<(), ricemath_ht_hx::Error> {
+    use ricemath_ht_hx::{Error, counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
     let (eps, cr, c_min) = (0.6_f64, 0.5, 1000.0); // c_min in W/K
     let ntu = counterflow_ntu(eps, cr)?;
     println!("counterflow   NTU {ntu:.4}, UA {:.1} W/K", ntu * c_min); // 1.1192, 1119.2
@@ -30,6 +30,7 @@ fn main() -> Result<(), Error> {
 | `cr` (not for phase change) | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 
 `NoValue` means that no finite NTU gives the target: choose another arrangement or a lower target.
+For `InvalidInput`, correct the named input; check that `cr` is the smaller capacity rate divided by the larger.
 
 ## Accuracy
 

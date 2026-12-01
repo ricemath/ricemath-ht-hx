@@ -5,9 +5,9 @@ Heat exchanger effectiveness (epsilon, ε-NTU method) comes from the number of t
 ## Compute counterflow, parallel-flow and condenser effectiveness
 
 ```rust
-use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};
-use ricemath_ht_hx::{phase_change_effectiveness, Error};
-fn main() -> Result<(), Error> {
+fn main() -> Result<(), ricemath_ht_hx::Error> {
+    use ricemath_ht_hx::{Error, phase_change_effectiveness};
+    use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max); // 1.5 and 0.5
     println!("counterflow   {:.4}", counterflow_effectiveness(ntu, cr)?); // 0.6908
@@ -29,6 +29,7 @@ fn main() -> Result<(), Error> {
 | `cr` (not for phase change) | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 
 Inputs are checked in argument order. A result that is not finite gives `NoValue`. `Error` is non-exhaustive: a `match` on it needs a wildcard arm.
+For `InvalidInput`, correct the named input and check units before retrying. Propagate other errors with `?`, as above.
 
 ## Accuracy
 

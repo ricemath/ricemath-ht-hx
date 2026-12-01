@@ -5,9 +5,9 @@ Shell-and-tube effectiveness (ε-NTU method, 1-2, 2-4 and other multi-pass excha
 ## Compute effectiveness for N shells, and NTU from effectiveness
 
 ```rust
-// `ntu` is for the whole exchanger, not one shell.
-use ricemath_ht_hx::{shell_tube_effectiveness, shell_tube_ntu};
 fn main() -> Result<(), ricemath_ht_hx::Error> {
+    // `ntu` is for the whole exchanger, not one shell.
+    use ricemath_ht_hx::{shell_tube_effectiveness, shell_tube_ntu};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
     // Effectiveness for 1, 2, 4 shells: 0.6385, 0.6768, 0.6872; NTU back: 1.5000.
@@ -38,6 +38,7 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
 | `shell_passes` | count of shells | `>= 1` | `InvalidInput` `"shell_passes"` |
 
 For one shell the limit is `2 / (1 + Cr + sqrt(1 + Cr^2))`. Handle `NoValue` by trying more shells.
+For `InvalidInput`, correct the named input before retrying; check capacity-rate units and the shell count.
 
 ## Accuracy
 

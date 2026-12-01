@@ -5,11 +5,11 @@ Crossflow effectiveness (ε-NTU method) comes from `NTU = UA / Cmin` and `Cr = C
 ## Compute unmixed, one-mixed and both-mixed effectiveness
 
 ```rust
-// Name the mixed stream by its capacity rate, not by hot or cold.
-use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
-use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
-use ricemath_ht_hx::{crossflow_unmixed_effectiveness, crossflow_unmixed_ntu, Error};
-fn main() -> Result<(), Error> {
+fn main() -> Result<(), ricemath_ht_hx::Error> {
+    // Name the mixed stream by its capacity rate, not by hot or cold.
+    use ricemath_ht_hx::{Error, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu};
+    use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
+    use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
     let unmixed = crossflow_unmixed_effectiveness(ntu, cr)?;
@@ -37,7 +37,9 @@ fn main() -> Result<(), Error> {
 | `cr` | none | finite, `0 <= cr <= 1` | `InvalidInput` `"cr"` |
 | `effectiveness` (inverses) | none | finite in `[0, 1]`, below the arrangement limit | `InvalidInput`, or `NoValue` at the limit |
 
-Inverses: `crossflow_unmixed_ntu`, `crossflow_cmax_mixed_ntu` (limit `(1 - exp(-Cr)) / Cr`) and `crossflow_cmin_mixed_ntu` (limit `1 - exp(-1 / Cr)`); both limits are 1 at `Cr = 0`. `crossflow_unmixed_ntu` solves numerically and can also return `NoConvergence`.
+For `InvalidInput`, check units and the named input. For `NoValue`, lower the target or change the mixing arrangement.
+The one-mixed inverse limits are `(1 - exp(-Cr)) / Cr` for `Cmax` mixed and `1 - exp(-1 / Cr)` for `Cmin` mixed; both are 1 at `Cr = 0`.
+`crossflow_unmixed_ntu` solves numerically. If it returns `NoConvergence`, report the inputs and error; do not use a partial result.
 
 ## Accuracy
 

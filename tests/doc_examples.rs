@@ -5,22 +5,59 @@ fn guide_rust_blocks_match_runnable_test_bodies() {
     // Given each guide, when its Rust block changes, then its runnable test must match.
     let tests = include_str!("doc_examples.rs");
     for (page, guide) in [
-        ("effectiveness_from_ntu", include_str!("../docs/guide/effectiveness-from-ntu.md")),
-        ("ntu_from_effectiveness", include_str!("../docs/guide/ntu-from-effectiveness.md")),
-        ("shell_and_tube_effectiveness", include_str!("../docs/guide/shell-and-tube-effectiveness.md")),
-        ("crossflow_effectiveness", include_str!("../docs/guide/crossflow-effectiveness.md")),
-        ("log_mean_temperature_difference", include_str!("../docs/guide/log-mean-temperature-difference.md")),
+        (
+            "effectiveness_from_ntu",
+            include_str!("../docs/guide/effectiveness-from-ntu.md"),
+        ),
+        (
+            "ntu_from_effectiveness",
+            include_str!("../docs/guide/ntu-from-effectiveness.md"),
+        ),
+        (
+            "shell_and_tube_effectiveness",
+            include_str!("../docs/guide/shell-and-tube-effectiveness.md"),
+        ),
+        (
+            "crossflow_effectiveness",
+            include_str!("../docs/guide/crossflow-effectiveness.md"),
+        ),
+        (
+            "log_mean_temperature_difference",
+            include_str!("../docs/guide/log-mean-temperature-difference.md"),
+        ),
     ] {
         for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
             let example = block.split("\n```").next().unwrap();
-            let body = example.split_once(" {\n").unwrap().1.strip_suffix("\n}").unwrap();
+            let body = example
+                .split_once(" {\n")
+                .unwrap()
+                .1
+                .strip_suffix("\n}")
+                .unwrap();
             let name = format!("fn {page}_block_{}()", index + 1);
             let test = tests.split_once(&name).unwrap().1;
-            let test_body = test.split_once(" {\n").unwrap().1.split("\n}").next().unwrap();
-            let unindented = test_body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
-            let expected = body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+            let test_body = test
+                .split_once(" {\n")
+                .unwrap()
+                .1
+                .split("\n}")
+                .next()
+                .unwrap();
+            let unindented = test_body
+                .lines()
+                .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let expected = body
+                .lines()
+                .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
             assert_eq!(unindented, expected, "{page} block {} differs", index + 1);
-            assert!(example.starts_with("fn main()"), "{page}: put imports inside main so they are tested too");
+            assert!(
+                example.starts_with("fn main()"),
+                "{page}: put imports inside main so they are tested too"
+            );
         }
     }
 }
@@ -94,6 +131,7 @@ fn ntu_from_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 
 #[test]
 fn shell_and_tube_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
+    // `ntu` is for the whole exchanger, not one shell.
     use ricemath_ht_hx::{shell_tube_effectiveness, shell_tube_ntu};
     let (ua, c_min, c_max) = (1500.0_f64, 1000.0, 2000.0); // all W/K
     let (ntu, cr) = (ua / c_min, c_min / c_max);
@@ -115,6 +153,7 @@ fn shell_and_tube_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 
 #[test]
 fn crossflow_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
+    // Name the mixed stream by its capacity rate, not by hot or cold.
     use ricemath_ht_hx::{Error, crossflow_unmixed_effectiveness, crossflow_unmixed_ntu};
     use ricemath_ht_hx::{crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness};
     use ricemath_ht_hx::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness};
@@ -137,6 +176,7 @@ fn crossflow_effectiveness_block_1() -> Result<(), ricemath_ht_hx::Error> {
 
 #[test]
 fn log_mean_temperature_difference_block_1() -> Result<(), ricemath_ht_hx::Error> {
+    // Temperatures here are in degrees C, so each result is in K.
     use ricemath_ht_hx::{Error, parallel_flow_lmtd};
     use ricemath_ht_hx::{counterflow_lmtd, log_mean_temperature_difference};
     let direct = log_mean_temperature_difference(60.0_f64, 30.0)?; // K, K
