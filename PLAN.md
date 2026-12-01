@@ -1,9 +1,8 @@
 # PLAN: ricemath-ht-hx
 
-Status 2026-11-30: repository seeded (shared API, the private solver, `flow` with tests, oracle and
-fixtures of every planned function, stubs and specs, gate). The rows below are drafted for the SkyBuild
-project of this repository; a row key is written here by its tail (the service adds the project prefix
-`HX-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: all rows of release 0.1 are done; the owner publishes. Nothing is on crates.io
+yet (`publish = false`). A row key is written here by its tail (the service adds the project prefix
+`HX-`). Plan source: the owner's `ricemathplan` directory
 (domains/build-heat-building-physics.md row BUILD-2; 08-owner-decisions.md; 14-citations-and-validation.md).
 
 ## Scope of release 0.1
