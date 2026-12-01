@@ -13,13 +13,12 @@ import platform
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import formulas as fm
+import mirror as mr
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
 import scipy  # pyright: ignore[reportMissingImports]
 from scipy.optimize import brentq  # pyright: ignore[reportMissingImports]
-
-import formulas as fm
-import mirror as mr
 
 ARRANGEMENTS = [
     ("Counterflow", "counterflow", mr.counterflow),
@@ -41,7 +40,8 @@ def correction(tag, p, r):
     """Route O value at mp inputs; NoValue as formulas.NoValue."""
     v, cr = split(p, r)
     if v >= 1:
-        raise fm.NoValue("P R at or above 1")
+        msg = "P R at or above 1"
+        raise fm.NoValue(msg)
     if tag == "counterflow":
         return mp.mpf(1)
     return fm.inverse("counterflow", v, cr) / fm.inverse(tag, v, cr)
@@ -71,20 +71,21 @@ def scale_of(tag, p, r, o):
 def generate(date, dtype):
     eps = float(np.finfo(dtype).eps)
     rows = [
-        f"# gen_correction_any.py 1.0; {date}; Python {platform.python_version()}; "
+        (f"# gen_correction_any.py 1.0; {date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
         f"70 dps; eps {eps!r}; inputs rounded to {np.dtype(dtype).name}; "
         "O: inverses of formulas.py; X: mirror.py and brentq; "
-        "bound: k eps scale, k 256, scale |o| + |p do/dp| + |R do/dR|",
+        "bound: k eps scale, k 256, scale |o| + |p do/dp| + |R do/dR|"),
         "function\tarrangement\ta1\ta2\terror\to\to_dec\tscale\tk\tx",
     ]
 
-    def emit(arr, p, r, error="-", o=None, scale=None, x=None):
+    def emit(arr, p, r, error="-", o=None, scale=None, x=None) -> None:
         fields = ["correction_factor", arr, repr(p), repr(r), error]
         if o is None:
             fields += ["-", "-", "-", str(K), "-"]
         else:
-            assert scale is not None and x is not None
+            assert scale is not None
+            assert x is not None
             fields += [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), str(K), repr(x)]
         rows.append("\t".join(fields))
 
