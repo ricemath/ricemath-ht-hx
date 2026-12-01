@@ -24,8 +24,8 @@ def effectiveness(n: mp.mpf, cr: mp.mpf) -> mp.mpf:
 def peak(cr: mp.mpf) -> mp.mpf:
     """Find the derivative zero, and independently check it with mp.diff."""
     def derivative(n: mp.mpf) -> mp.mpf:
-        return cr**2 * (1 / (cr * n)**2
-                        - 1 / (mp.expm1(cr * n) * (-mp.expm1(-cr * n)))) - 1 / (mp.expm1(n) * (-mp.expm1(-n)))
+        h1 = 1 / (cr * n)**2 - 1 / (mp.expm1(cr * n) * (-mp.expm1(-cr * n)))
+        return cr**2 * h1 - 1 / (mp.expm1(n) * (-mp.expm1(-n)))
 
     # Bracket the first derivative zero before using the root finder.
     hi = mp.mpf(2)

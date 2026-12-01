@@ -69,3 +69,21 @@ fn replay_f64() {
 fn replay_f32() {
     replay::<f32>(include_str!("data/both_mixed_inverse_f32.tsv"));
 }
+
+#[test]
+fn f32_properties_and_subnormal_ratios() {
+    for cr in [0.1_f32, 0.5, 1.0] {
+        let [n, e] = peak(cr).unwrap();
+        for factor in [0.9, 1.1] {
+            assert!(e >= forward(n * factor, cr).unwrap());
+        }
+        let target = n * 0.5;
+        let v = forward(target, cr).unwrap();
+        assert!((inverse(v, cr).unwrap() - target).abs() < 256.0 * f32::EPSILON * target);
+        assert!(matches!(inverse(e, cr), Err(Error::NoValue { .. })));
+    }
+    for cr in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-100] {
+        let [n, e] = peak(cr).unwrap();
+        assert!(n.is_finite() && n > 2.0 && e <= 1.0);
+    }
+}

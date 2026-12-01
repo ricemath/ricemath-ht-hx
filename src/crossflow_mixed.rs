@@ -291,7 +291,7 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
     }
     // g(N) = cr² h'(cr N) - exp(-N) / (1 - exp(-N))².
     // Equating the positive square roots avoids overflow of exp(N), and
-    // underflow of cr² even for the smallest positive capacity ratio.
+    // underflow of cr². Logarithms preserve subnormal capacity ratios.
     let derivative = |n: T| {
         let t = cr * n;
         let h1 = if t < T::ONE / T::from_f64(8.0) {
@@ -308,7 +308,7 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
             let a = -(-t).exp_m1();
             (T::ONE / t) * (T::ONE / t) - (-t).exp() / (a * a)
         };
-        value(cr * h1.sqrt() - (-n * T::HALF).exp() / (-(-n).exp_m1()))
+        value(cr.ln() + T::HALF * h1.ln() + n * T::HALF + (-(-n).exp_m1()).ln())
     };
     let n = solve_monotone(derivative, T::ONE, T::TWO, Grow::Up, T::ZERO)?;
     Ok([
