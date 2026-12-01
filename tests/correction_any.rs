@@ -1,5 +1,5 @@
 //! Replay of the LMTD correction factor of any arrangement (route O and X) and route P.
-use ricemath_ht_hx::arrangement::Arrangement;
+use ricemath_ht_hx::correction::Arrangement;
 use ricemath_ht_hx::correction::{correction_factor, shell_tube_correction_factor};
 use ricemath_ht_hx::lmtd::{counterflow_lmtd, parallel_flow_lmtd};
 use ricemath_ht_hx::{Error, Float};

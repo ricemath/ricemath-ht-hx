@@ -48,7 +48,7 @@
 //!
 //! Each result goes through `crate::error::value`.
 
-use crate::arrangement::Arrangement;
+pub use crate::arrangement::Arrangement;
 use crate::crossflow_inverse::crossflow_unmixed_ntu;
 use crate::crossflow_mixed::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu};
 use crate::error::{Error, check_non_negative, check_shell_passes, value};
