@@ -4,21 +4,18 @@ package hthx
 // truncated below epsilon squared. Indices remain exact through NTU 1e6.
 func poissonWindow[T Float](z T) (lo, hi uint64, rHi, total T) {
 	eps2 := epsilon[T]() * epsilon[T]()
-	mode := uint64(z)
-	m, r, total := mode, T(1), T(1)
+	m, r, total := uint64(z), T(1), T(1)
 	for {
-		r = r * z / T(m+1)
-		m++
+		r, m = r*z/T(m+1), m+1
 		total += r
 		if r <= eps2 {
 			break
 		}
 	}
 	hi, rHi = m, r
-	m, r = mode, 1
+	m, r = uint64(z), 1
 	for m > 0 {
-		r = r * T(m) / z
-		m--
+		r, m = r*T(m)/z, m-1
 		total += r
 		if r <= eps2 {
 			break
