@@ -193,4 +193,13 @@ libraries and compares both outputs with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+counterflow effectiveness: 0.774600326439436
+counterflow NTU: 2
+shell tube effectiveness: 0.752227200587695
+crossflow unmixed effectiveness: 0.732409252482148
+counterflow LMTD: 60
+shell tube correction factor: 0.938659599694142
+rating: 110.568446559678 44.7157767201609 56.8561488532261
+counterflow effectiveness f32: 0.7746
+error: code=257 kind=1 name=invalid_input position=0 field=ntu reason=must be finite and at least 0
 ```
