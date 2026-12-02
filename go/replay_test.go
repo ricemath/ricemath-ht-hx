@@ -11,13 +11,18 @@ import (
 	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
-func num(s string) float64 { v, _ := opt(s); return v }
-func opt(s string) (float64, bool) {
-	v, ok, err := fixture.Float(s)
+func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}
-	return v, ok
+	return v
+}
+func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func opt(s string) (float64, bool) {
+	if s == "-" {
+		return 0, false
+	}
+	return num(s), true
 }
 func within(e, b float64) bool { return e <= b }
 func eps[T Float]() float64    { return float64(epsilon[T]()) }
@@ -32,13 +37,7 @@ func finish(t replaySink, file string, failures []string) {
 	}
 }
 
-func passes(v string) uint32 {
-	n, e := strconv.ParseUint(v, 10, 32)
-	if e != nil {
-		panic(e)
-	}
-	return uint32(n)
-}
+func passes(v string) uint32 { return uint32(must(strconv.ParseUint(v, 10, 32))) }
 
 func arrangement(v string) Arrangement {
 	tag := strings.Split(v, "/")[0]
@@ -103,10 +102,7 @@ func replay2[T Float](t replaySink, name string, f func(T, T) (T, error)) replay
 // replayFile applies Rust's O, X and P bounds without rounding the oracle to T.
 func replayFile[T Float](t replaySink, file, name string, f func(string, []T) (T, error)) replayReport {
 	t.Helper()
-	table, err := fixture.Read(file)
-	if err != nil {
-		panic(err)
-	}
+	table := must(fixture.Read(file))
 	report := replayReport{}
 	failures := []string{}
 	last := map[[2]string][2]float64{}
@@ -168,29 +164,27 @@ func checkReplayRow[T Float](get func(string) string, at string, got T, e error,
 }
 
 // A recording sink proves failure aggregation without failing the enclosing test.
-type replayCapture struct{ messages []string }
+type replayCapture struct {
+	*testing.T
+	messages []string
+}
 
-func (*replayCapture) Helper() {}
 func (s *replayCapture) Errorf(f string, a ...any) {
 	s.messages = append(s.messages, fmt.Sprintf(f, a...))
 }
-func (*replayCapture) Logf(string, ...any) {}
+
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		s := &replayCapture{}
+		s := &replayCapture{T: t}
 		replay2(s, "crossflow_cmax_mixed_effectiveness", func(n, c float64) (float64, error) {
 			v, e := CrossflowCmaxMixedEffectiveness(n, c)
 			return v * factor, e
 		})
-		if len(s.messages) != 1 || !strings.HasPrefix(s.messages[0], "failed rows") {
-			t.Fatal(s.messages)
-		}
+		require(t, len(s.messages) == 1 && strings.HasPrefix(s.messages[0], "failed rows"), s.messages)
 	}
-	s := &replayCapture{}
+	s := &replayCapture{T: t}
 	replay2(s, "missing_function", CrossflowCmaxMixedEffectiveness[float64])
-	if len(s.messages) != 1 {
-		t.Fatal(s.messages)
-	}
+	require(t, len(s.messages) == 1, s.messages)
 }
 
 // require reports property failures at the caller while keeping shared tests compact.
@@ -205,4 +199,10 @@ func record(failures *[]string, ok bool, message string) {
 	if !ok {
 		*failures = append(*failures, message)
 	}
+}
+
+func TestReplayHelpers(t *testing.T) {
+	require(t, arrangement("shell_tube_4/duty") == ShellTube(4) && arrangement("counterflow") == Counterflow(), "arrangement")
+	require(t, field("counterflow/duty", Rating[float64]{Duty: 1}) == 1, "rating field")
+	require(t, !within(math.NaN(), 1) && within(0, 0), "bounds")
 }

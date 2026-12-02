@@ -18,7 +18,7 @@ func mixedReplay[T Float](t *testing.T) {
 	}
 	for i, f := range fs {
 		r := replay2(t, "crossflow_"+names[i], f)
-		require(t, !(r.Rows != counts[i][0] || r.ErrorRows != counts[i][1]), r)
+		require(t, r.Rows == counts[i][0] && r.ErrorRows == counts[i][1], r)
 	}
 	file := "both_mixed_inverse.tsv"
 	if is32[T]() {
@@ -42,7 +42,7 @@ func TestCrossflowProperties(t *testing.T) {
 	for _, n := range []float64{0.01, 1, 5} {
 		for _, f := range []func(float64, float64) (float64, error){CrossflowCmaxMixedEffectiveness[float64], CrossflowCminMixedEffectiveness[float64], CrossflowBothMixedEffectiveness[float64]} {
 			y, e := f(n, 0)
-			require(t, !(e != nil || !near(y, -math.Expm1(-n), 4)), n, y, e)
+			require(t, e == nil && near(y, -math.Expm1(-n), 4), n, y, e)
 		}
 	}
 }
@@ -62,7 +62,7 @@ func TestCrossflowOneMixedInverseRoundTrips(t *testing.T) {
 			b, _ := CrossflowCminMixedEffectiveness(n, cr)
 			x, e := CrossflowCmaxMixedNtu(a, cr)
 			y, d := CrossflowCminMixedNtu(b, cr)
-			require(t, !(e != nil || d != nil || math.Abs(x-n) > 1e-9*n || math.Abs(y-n) > 1e-9*n), n, cr, x, y, e, d)
+			require(t, e == nil && d == nil && math.Abs(x-n) <= 1e-9*n && math.Abs(y-n) <= 1e-9*n, n, cr, x, y, e, d)
 		}
 	}
 }
@@ -71,7 +71,7 @@ func TestCrossflowBothMixedEffectivenessSmallNtuAndSeriesSwitch(t *testing.T) {
 	tiny, _ := CrossflowBothMixedEffectiveness(1e-9, 0.5)
 	below, _ := CrossflowBothMixedEffectiveness(0.124, 0.5)
 	at, _ := CrossflowBothMixedEffectiveness(0.125, 0.5)
-	require(t, !(math.Abs(tiny-1e-9) > 1e-17 || math.Abs(at-below) >= 0.01), tiny, below, at)
+	require(t, math.Abs(tiny-1e-9) <= 1e-17 && math.Abs(at-below) < 0.01, tiny, below, at)
 	_, e := CrossflowCmaxMixedNtu(0.9, 1)
 	require(t, errors.Is(e, ErrNoValue), e)
 }
@@ -81,7 +81,7 @@ func TestCrossflowBothMixedNtuAndPeakProperties(t *testing.T) {
 	bothProperties[float32](t)
 	for _, cr := range []float64{math.SmallestNonzeroFloat64, 0x1p-1022, 1e-100} {
 		p, e := CrossflowBothMixedPeak(cr)
-		require(t, !(e != nil || !isFinite(p[0]) || p[0] <= 2 || p[1] > 1), p, e)
+		require(t, e == nil && isFinite(p[0]) && p[0] > 2 && p[1] <= 1, p, e)
 	}
 }
 
@@ -93,16 +93,16 @@ func bothProperties[T Float](t *testing.T) {
 		require(t, err == nil, err)
 		for _, factor := range []T{0.9, 1.1} {
 			y, e := CrossflowBothMixedEffectiveness(p[0]*factor, cr)
-			require(t, !(e != nil || y > p[1]), p, y, e)
+			require(t, e == nil && y <= p[1], p, y, e)
 		}
 		target := p[0] * 0.5
 		y, _ := CrossflowBothMixedEffectiveness(target, cr)
 		n, e := CrossflowBothMixedNtu(y, cr)
-		require(t, !(e != nil || !near(n, target, 256)), n, target, e)
+		require(t, e == nil && near(n, target, 256), n, target, e)
 		_, e = CrossflowBothMixedNtu(p[1], cr)
 		require(t, errors.Is(e, ErrNoValue), e)
 		n, e = CrossflowBothMixedNtu(T(0), cr)
-		require(t, !(n != 0 || e != nil), n, e)
+		require(t, n == 0 && e == nil, n, e)
 	}
 	_, e := CrossflowBothMixedPeak(T(0))
 	require(t, errors.Is(e, ErrNoValue), e)
@@ -110,6 +110,6 @@ func bothProperties[T Float](t *testing.T) {
 		_, a := CrossflowBothMixedPeak(T(b))
 		_, d := CrossflowBothMixedNtu(T(b), T(0.5))
 		_, e := CrossflowBothMixedNtu(T(0.5), T(b))
-		require(t, !(a == nil || d == nil || e == nil), b)
+		require(t, a != nil && d != nil && e != nil, b)
 	}
 }
