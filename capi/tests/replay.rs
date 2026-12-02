@@ -183,8 +183,162 @@ mod tests {
             })
     }};
 }
+
+    fn check_call<O: Output>(
+        expected: Result<O, Error>,
+        names: &[&str],
+        position: Option<usize>,
+        mut call: impl FnMut(*mut O, *mut RmHxErrorDetail) -> i32,
+    ) -> usize {
+        assert_eq!(expected.is_err(), position.is_some(), "{names:?}");
+        let (want, field) = match expected {
+            Ok(_) => (0, ""),
+            Err(e) => {
+                let Error::InvalidInput { name, .. } = e else {
+                    panic!("{e:?}")
+                };
+                let code = 1 + 256 * (i32::try_from(position.unwrap()).unwrap() + 1);
+                assert_eq!(error_code(&e, names), code);
+                (code, name)
+            }
+        };
+        let mut out = O::marker();
+        let mut d = detail(true);
+        assert_eq!(call(&raw mut out, &raw mut d), want, "{names:?}");
+        let want_detail = expected.map_or_else(|e| fault_of(&e, names).detail(), |_| detail(false));
+        assert_eq!(d, want_detail, "{names:?}");
+        assert_eq!(d.code, want);
+        assert_text(&d.field, field);
+        if want == 0 {
+            assert_eq!(out.bits(), expected.unwrap().bits());
+            return 1;
+        }
+        assert_eq!(rm_hx_error_kind(want), 1);
+        assert_eq!(out.bits(), O::marker().bits());
+        assert_eq!(call(&raw mut out, core::ptr::null_mut()), want);
+        assert_eq!(out.bits(), O::marker().bits());
+        2
+    }
+    fn assert_text(text: &[core::ffi::c_char], want: &str) {
+        let bytes: Vec<_> = text.iter().map(|c| c.to_ne_bytes()[0]).collect();
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(&bytes[..end], want.as_bytes());
+        assert!(bytes[end..].iter().all(|b| *b == 0));
+    }
+    fn check_null<O>(names: &[&str], call: impl FnOnce(*mut O, *mut RmHxErrorDetail) -> i32) {
+        let mut d = detail(true);
+        let code = 4 + 256 * (i32::try_from(names.len()).unwrap() + 1);
+        assert_eq!(call(core::ptr::null_mut(), &raw mut d), code);
+        let mut want = detail(false);
+        want.code = code;
+        for (slot, byte) in want.field.iter_mut().zip(b"out") {
+            *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+        }
+        for (slot, byte) in want.reason.iter_mut().zip(b"the pointer is null") {
+            *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+        }
+        assert_eq!(d, want);
+        assert_eq!(rm_hx_error_kind(code), 4);
+    }
+    macro_rules! input_invoke {
+        (value, $core:path, $c:ident, $a:ident, $passes:ident, $out:ident, $d:ident, $($arg:ident),+) => {{
+            // SAFETY: outputs are null or valid, aligned and disjoint, supplied by the check helpers.
+            unsafe { $c($($arg),+, $out, $d) }
+        }};
+        (shell, $core:path, $c:ident, $a:ident, $passes:ident, $out:ident, $d:ident, $($arg:ident),+) => {{
+            // SAFETY: outputs are null or valid, aligned and disjoint, supplied by the check helpers.
+            unsafe { $c($($arg,)+ $passes, $out, $d) }
+        }};
+        (arranged, $core:path, $c:ident, $a:ident, $passes:ident, $out:ident, $d:ident, $($arg:ident),+) => {{
+            // SAFETY: outputs are null or valid, aligned and disjoint, supplied by the check helpers.
+            unsafe { $c($a, $passes, $($arg,)+ $out, $d) }
+        }};
+        (core value, $core:path, $a:ident, $passes:ident, $($arg:ident),+) => { $core($($arg),+) };
+        (core shell, $core:path, $a:ident, $passes:ident, $($arg:ident),+) => { $core($($arg,)+ $passes) };
+        (core arranged, $core:path, $a:ident, $passes:ident, $($arg:ident),+) => {
+            arrangement($a, $passes).and_then(|a| $core(a, $($arg),+)).map(Into::into)
+        };
+    }
+    macro_rules! input_precision {
+        ($t:ty, $checks:ident, $( $kind:ident, $core:path, $c:ident, ($($arg:ident),+); )+) => {{
+            $( {
+                let function = stringify!($c).trim_end_matches("_f32");
+                let arranged = stringify!($kind) == "arranged";
+                let shell = stringify!($kind) == "shell";
+                let floats = [$(stringify!($arg)),+];
+                let mut names = Vec::new();
+                if arranged { names.extend(["arrangement", "shell_passes"]); }
+                names.extend(floats);
+                if shell { names.push("shell_passes"); }
+                let eps: $t = match function {
+                    "rm_hx_counterflow_ntu" => ricemath_ht_hx::counterflow_effectiveness(2.0, 0.5),
+                    "rm_hx_parallel_flow_ntu" => ricemath_ht_hx::parallel_flow_effectiveness(2.0, 0.5),
+                    "rm_hx_phase_change_ntu" => ricemath_ht_hx::phase_change_effectiveness(2.0),
+                    "rm_hx_shell_tube_ntu" => ricemath_ht_hx::shell_tube_effectiveness(2.0, 0.5, 2),
+                    "rm_hx_crossflow_unmixed_ntu" => ricemath_ht_hx::crossflow_unmixed_effectiveness(2.0, 0.5),
+                    "rm_hx_crossflow_cmax_mixed_ntu" => ricemath_ht_hx::crossflow_cmax_mixed_effectiveness(2.0, 0.5),
+                    "rm_hx_crossflow_cmin_mixed_ntu" => ricemath_ht_hx::crossflow_cmin_mixed_effectiveness(2.0, 0.5),
+                    _ => Ok(0.5),
+                }.unwrap();
+                let base: Vec<$t> = floats.iter().map(|name| match *name {
+                    "ntu" | "c_hot" => 2.0, "cr" => 0.5, "effectiveness" => eps,
+                    "dt_a" => 60.0, "dt_b" => 20.0, "t_hot_in" => 100.0,
+                    "t_hot_out" => 80.0, "t_cold_in" => 20.0, "t_cold_out" => 40.0,
+                    "p" => 0.3, "r" => 1.5, "c_cold" => 3.0, "ua" => 4.0,
+                    _ => panic!("unknown input"),
+                }).collect();
+                let run = |args: &[$t], a, passes, position| {
+                    let _ = (a, passes);
+                    let mut iter = args.iter().copied();
+                    $( let $arg = iter.next().unwrap(); )+
+                    check_call(input_invoke!(core $kind, $core, a, passes, $($arg),+), &names, position,
+                        |out, d| input_invoke!($kind, $core, $c, a, passes, out, d, $($arg),+))
+                };
+                $checks += run(&base, 0, 2, None);
+                for (i, name) in floats.iter().enumerate() {
+                    let mut bad = vec![<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY];
+                    match *name {
+                        "ntu" | "ua" => bad.push(-1.0),
+                        "cr" => bad.extend([-0.5, 1.5]),
+                        "effectiveness" => bad.extend([-0.1, 1.1]),
+                        "c_hot" => bad.push(0.0), "c_cold" => bad.push(-1.0),
+                        "t_cold_in" if function == "rm_hx_rate" => bad.push(101.0),
+                        _ => (),
+                    }
+                    for value in bad {
+                        let mut args = base.clone();
+                        args[i] = value;
+                        $checks += run(&args, 0, 2, Some(i + if arranged { 2 } else { 0 }));
+                    }
+                }
+                if shell || arranged {
+                    let position = names.iter().position(|n| *n == "shell_passes");
+                    $checks += run(&base, 2, 0, position);
+                }
+                if arranged {
+                    for a in [-1, 7] { $checks += run(&base, a, 2, Some(0)); }
+                    for a in [0, 1, 3, 4, 5, 6] { $checks += run(&base, a, 0, None); }
+                }
+                let mut iter = base.iter().copied();
+                $( let $arg = iter.next().unwrap(); )+
+                let (a, passes) = (0, 2);
+                let _ = (a, passes);
+                check_null(&names, |out, d| input_invoke!($kind, $core, $c, a, passes, out, d, $($arg),+));
+                $checks += 1;
+            } )+
+        }};
+    }
+
     macro_rules! replays {
     ($( $kind:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+); )+) => {
+        #[test]
+        fn input_checks() {
+            let started = Instant::now();
+            let mut checks = 0;
+            input_precision!(f64, checks, $( $kind, $core, $c64, ($($arg),+); )+);
+            input_precision!(f32, checks, $( $kind, $core, $c32, ($($arg),+); )+);
+            println!("input_checks: {checks} calls, {:.3} s", started.elapsed().as_secs_f64());
+        }
         replays!(@precision replay_f64, f64, "values.tsv", 3107, 318,
             $( $kind, $core, $c64, $c64, ($($arg),+); )+);
         replays!(@precision replay_f32, f32, "values_f32.tsv", 3017, 328,
