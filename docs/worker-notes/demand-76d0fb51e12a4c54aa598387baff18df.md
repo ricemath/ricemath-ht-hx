@@ -4,3 +4,4 @@ I will run the focused race tests and the declared project gate before finishing
 Consolidated replay and inverse validation tables; approximation fixtures retain the removed duplicate range checks.
 The first consolidation retained 437 lines. Sharing ordered input-error checks and approximation setup removes more duplication.
 Reduced the six Go files from 478 to 391 lines through shared replay/input checks and compact setup; focused race tests passed before the final cleanup.
+Focused race tests passed all replays. The gate reached Go lint but staticcheck could not write its default cache; rerunning with temporary caches.
