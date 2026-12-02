@@ -3,3 +3,4 @@ I will reproduce the source-hash refresh failure and identify its cause.
 I will add targeted regression coverage and make the smallest authorized fix.
 I will run focused tests and tools/gate.sh, preserving numerical fixture outputs.
 The focused test passes on checked-in fixtures; dense fixture overlays retain the original manifest, causing the temporary source-refresh command to reject mismatched fixture hashes. I will cover this setup and normalize only the temporary manifest.
+Added a replacement-fixture regression and observed the original rejection (fixture changed). The temporary baseline fix now passes both refresh cases while preserving rejection of later tampering; numerical sources and fixtures remain unchanged. Running the full gate next.
