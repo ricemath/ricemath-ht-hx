@@ -43,7 +43,7 @@ func TestArrangementFloatHelpers(t *testing.T) {
 		t.Fatal("precision")
 	}
 	v := 0.1
-	if fromF64[float32](v) != float32(v) {
+	if fromF64[float32](v) != float32(v) || toF64(float32(0.5)) != 0.5 {
 		t.Fatal("conversion")
 	}
 	if sqrt(float64(4)) != 2 || sqrt(float32(9)) != 3 || exp(float32(0)) != 1 || ln(float64(1)) != 0 || expM1(float64(0)) != 0 || ln1p(float64(0)) != 0 {
