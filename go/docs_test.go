@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"strconv"
 	"strings"
@@ -12,7 +13,7 @@ import (
 
 func readDocsFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,9 +30,24 @@ func parseDocsSource(t *testing.T, path string, source string) *ast.File {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readDocsFile(t, "../docs/go.md")
-	source := readDocsFile(t, "example_test.go")
+	guide := readDocsFile(t, "docs/go.md")
+	source := readDocsFile(t, "go/example_test.go")
 	file := parseDocsSource(t, "example_test.go", source)
+	output := markedDocsExamples(t, guide, source, file)
+	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
+	_, rest, found := strings.Cut(guide, marker)
+	if !found {
+		t.Fatal("docs/go.md: missing expected output block")
+	}
+	actual, _, closed := strings.Cut(rest, "```")
+	if !closed {
+		t.Fatal("docs/go.md: unclosed expected output block")
+	}
+	compareDocsOutput(t, guide, rest, actual, output)
+}
+
+func markedDocsExamples(t *testing.T, guide, source string, file *ast.File) string {
+	t.Helper()
 	var output strings.Builder
 	marked := 0
 	for _, decl := range file.Decls {
@@ -73,16 +89,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if marked != 2 {
 		t.Fatalf("got %d marked examples, want 2", marked)
 	}
-	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
-	_, rest, found := strings.Cut(guide, marker)
-	if !found {
-		t.Fatal("docs/go.md: missing expected output block")
-	}
-	actual, _, closed := strings.Cut(rest, "```")
-	if !closed {
-		t.Fatal("docs/go.md: unclosed expected output block")
-	}
-	compareDocsOutput(t, guide, rest, actual, output.String())
+	return output.String()
 }
 
 func compareDocsOutput(t *testing.T, guide, rest, actual, expected string) {
@@ -105,8 +112,8 @@ func compareDocsOutput(t *testing.T, guide, rest, actual, expected string) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := readDocsFile(t, "../docs/go.md")
-	file := parseDocsSource(t, "rating_test.go", readDocsFile(t, "rating_test.go"))
+	guide := readDocsFile(t, "docs/go.md")
+	file := parseDocsSource(t, "rating_test.go", readDocsFile(t, "go/rating_test.go"))
 	count := 0
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)

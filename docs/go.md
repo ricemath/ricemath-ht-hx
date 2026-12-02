@@ -159,7 +159,7 @@ rounds the product, preventing an architecture from fusing it into an FMA
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the
 following additional tables under `tests/data/`, each with its `_f32.tsv` pair:
 `series_units.tsv`, `both_mixed_inverse.tsv`, `crossflow_approximation.tsv`,
-`mean_difference.tsv`, `sizing.tsv` and `counterflow_profile.tsv`.
+`mean_difference.tsv`, `sizing.tsv` and `flow_profiles.tsv`.
 They also check error categories, input order, inverse round trips and properties.
 The five examples run as Go output tests. The document tests compare the two
 marked snippets and their output exactly, and check all 37 function mappings.
