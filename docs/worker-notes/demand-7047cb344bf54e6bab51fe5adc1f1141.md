@@ -11,3 +11,4 @@ Gate passed Rust/C checks, then staticcheck hit a read-only default cache. Retry
 Kept the original one-mixed arithmetic order after rejecting flag dispatch as an unhelpful abstraction. Canonical error matching now also rejects unrelated errors whose text resembles an expected category.
 Go lint rejected the indexed solver for complexity and the compact pass-count conversion. Restored the original solver and checked conversion; retained table-driven tests and shared replay error matching.
 Final review: five Go files total 657 lines (610 nonblank), still above 400. Focused race tests and mutation guards pass. Restored the existing lint-compatible interval check after the solver restore selected an older revision.
+- 2026-12-02T18:40:37Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-7047cb344bf54e6bab51fe5adc1f1141.md, go/crossflow_mixed.go, go/crossflow_mixed_test.go, go/replay_test.go, go/solve.go, go/solve_test.go.
