@@ -12,92 +12,92 @@ func inside[T Float](a, b, target T) bool {
 	return (a <= target && target <= b) || (b <= target && target <= a)
 }
 
-type bracket[T Float] struct{ x, y [2]T }
-
-func solveBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (bracket[T], error) {
-	b := bracket[T]{x: [2]T{lo, hi}}
-	for i := range 2 {
-		y, err := f(b.x[i])
-		if err != nil {
-			return b, err
-		}
-		b.y[i] = y
+func solveBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (T, T, T, T, error) {
+	fl, err := f(lo)
+	if err != nil {
+		return lo, hi, fl, 0, err
 	}
-	for steps := 0; !inside(b.y[0], b.y[1], target); steps++ {
+	fh, err := f(hi)
+	for steps := 0; err == nil && !inside(fl, fh, target); steps++ {
 		if grow == growNo || steps >= 2200 {
-			return b, noBranchValue()
+			return lo, hi, fl, fh, &NoValueError{Reason: "no value of the branch gives the target"}
 		}
-		i, factor := 1, T(2)
-		if grow == growDown {
-			i, factor = 0, 0.5
+		if grow == growUp {
+			lo, fl, hi = hi, fh, hi*2
+			if !isFinite(hi) {
+				return lo, hi, fl, fh, &NoValueError{Reason: "no value of the branch gives the target"}
+			}
+			fh, err = f(hi)
+		} else {
+			hi, fh, lo = lo, fl, lo*0.5
+			if lo == 0 {
+				return lo, hi, fl, fh, &NoValueError{Reason: "no value of the branch gives the target"}
+			}
+			fl, err = f(lo)
 		}
-		b.x[1-i], b.y[1-i] = b.x[i], b.y[i]
-		b.x[i] *= factor
-		if !isFinite(b.x[1]) || b.x[0] == 0 {
-			return b, noBranchValue()
-		}
-		y, err := f(b.x[i])
-		if err != nil {
-			return b, err
-		}
-		b.y[i] = y
 	}
-	return b, nil
+	return lo, hi, fl, fh, err
 }
-
-func noBranchValue() error        { return &NoValueError{Reason: "no value of the branch gives the target"} }
-func (b bracket[T]) width() T     { return b.x[1] - b.x[0] }
-func (b bracket[T]) narrow() bool { return b.width() <= 2*epsilon[T]()*fmax(abs(b.x[0]), abs(b.x[1])) }
 
 // solveMonotone grows a bracket, then takes at most 200 Illinois/bisection steps.
 func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (T, error) {
-	b, err := solveBracket(f, lo, hi, grow, target)
+	lo, hi, fl, fh, err := solveBracket(f, lo, hi, grow, target)
 	if err != nil {
 		return 0, err
 	}
-	for i := range 2 {
-		if b.y[i] == target {
-			return b.x[i], nil
-		}
+	if fl == target {
+		return lo, nil
 	}
-	g := [2]T{b.y[0] - target, b.y[1] - target}
-	w, negative, last := g, g[0] < 0, -1
-	widths := [2]T{b.width(), b.width()}
+	if fh == target {
+		return hi, nil
+	}
+	gl, gh := fl-target, fh-target
+	wl, wh := gl, gh
+	negative, last := gl < 0, 0
+	widths := [2]T{hi - lo, hi - lo}
 	for range 200 {
-		width := b.width()
-		if b.narrow() {
+		width := hi - lo
+		if width <= 2*epsilon[T]()*fmax(abs(lo), abs(hi)) {
 			break
 		}
-		x := b.x[1] - T(w[1]*(width/(w[1]-w[0])))
-		if x <= b.x[0] || x >= b.x[1] || width > 0.5*widths[0] {
-			x = b.x[0] + T(width*0.5)
+		x := hi - T(wh*(width/(wh-wl)))
+		if x <= lo || x >= hi || width > 0.5*widths[0] {
+			x = lo + T(width*0.5)
 		}
 		widths = [2]T{widths[1], width}
-		if x <= b.x[0] || x >= b.x[1] {
+		if x <= lo || x >= hi {
 			break
 		}
-		fx, err := f(x)
-		if err != nil {
-			return 0, err
+		fx, e := f(x)
+		if e != nil {
+			return 0, e
 		}
 		if fx == target {
 			return x, nil
 		}
-		gx, i := fx-target, 1
+		gx := fx - target
 		if (gx < 0) == negative {
-			i = 0
+			lo, gl, wl = x, gx, gx
+			if last == -1 {
+				wh *= 0.5
+			}
+			last = -1
+		} else {
+			hi, gh, wh = x, gx, gx
+			if last == 1 {
+				wl *= 0.5
+			}
+			last = 1
 		}
-		b.x[i], g[i], w[i] = x, gx, gx
-		if last == i {
-			w[1-i] *= 0.5
+		if hi-lo <= 2*epsilon[T]()*fmax(abs(lo), abs(hi)) {
+			break
 		}
-		last = i
 	}
-	if b.narrow() || b.x[0]+T(b.width()*0.5) <= b.x[0] {
-		if abs(g[0]) <= abs(g[1]) {
-			return b.x[0], nil
+	if hi-lo <= 2*epsilon[T]()*fmax(abs(lo), abs(hi)) || lo+T((hi-lo)*0.5) <= lo {
+		if abs(gl) <= abs(gh) {
+			return lo, nil
 		}
-		return b.x[1], nil
+		return hi, nil
 	}
 	return 0, &NoConvergenceError{Reason: "the bracketing solver reached its step limit"}
 }
