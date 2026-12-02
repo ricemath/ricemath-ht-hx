@@ -36,12 +36,10 @@ extern "C" {
  * do not free them. Non-null output pointers must be aligned and writable.
  */"""
 
-
 def fail(line: int, text: str) -> None:
     """Reject unsupported input with its source line."""
     message = f"capi/src/lib.rs:{line}: unsupported export: {text}"
     raise ValueError(message)
-
 
 def declaration(kind: str, name: str) -> str:
     """Map a Rust field or parameter type, rejecting unknown types."""
@@ -52,7 +50,6 @@ def declaration(kind: str, name: str) -> str:
     if match := re.fullmatch(r"\[c_char; (32|128)\]", kind):
         return f"char {name}[{match[1]}]"
     return f"{TYPES[kind]} {name}"
-
 
 def structure(source: str, rust: str, c_name: str, scalar: str = "") -> str:
     """Read ordered fields of a repr(C) struct."""
@@ -65,7 +62,6 @@ def structure(source: str, rust: str, c_name: str, scalar: str = "") -> str:
         name, kind = field.strip().split(": ")
         mapped.append(declaration(scalar if kind == "T" else kind, name.removeprefix("pub ")))
     return f"typedef struct {c_name} {{ {'; '.join(mapped)}; }} {c_name};"
-
 
 def macro(line: str) -> list[str]:
     """Expand one supported macro shape into C function declarations."""
@@ -99,17 +95,16 @@ def macro(line: str) -> list[str]:
         result.append(f"int32_t {name}({', '.join(params)});")
     return result
 
-
 def function(name: str, params: str, result: str) -> list[str]:
     """Map a concrete export and validate the optional detail on templates too."""
     if name not in FIXED and not params.endswith("detail: *mut RmHxErrorDetail"):
-        raise ValueError("missing last argument detail")
+        message = "missing last argument detail"
+        raise ValueError(message)
     if name.startswith("$"):
         return []
     arguments = [declaration(kind, arg) for arg, kind in
                  (p.split(": ") for p in params.split(", "))] if params else ["void"]
     return [declaration(result, name) + f"({', '.join(arguments)});"]
-
 
 def generate(source: str) -> str:
     """Parse constants, structures and exports; preserve declaration order."""
@@ -141,7 +136,6 @@ def generate(source: str) -> str:
     if (len(names), len(set(names))) != (47, 47):
         fail(1, "expected 47 distinct exported functions")
     return "\n".join([*lines, *exports, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
-
 
 def main() -> int:
     """Write the header, or check it without writing any file."""

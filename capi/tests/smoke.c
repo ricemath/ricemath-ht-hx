@@ -20,7 +20,8 @@ static void check(int condition, const char *name)
 #define TEST(S, TYPE, RATING, ZERO, ONE, TWO, HALF, HUNDRED, TWENTY, FORTY, tolerance) \
 static void test##S(void) \
 { \
-    int32_t (*shell)(TYPE, TYPE, uint32_t, TYPE *, rm_hx_error_detail *) = \
+    typedef TYPE scalar; \
+    int32_t (*shell)(scalar, scalar, uint32_t, scalar *, rm_hx_error_detail *) = \
         rm_hx_shell_tube_effectiveness##S; \
     TYPE out = (ZERO); \
     RATING rating = {(ZERO), (ZERO), (ZERO)}; \
