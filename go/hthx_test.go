@@ -119,7 +119,7 @@ func TestFixtureReadErrors(t *testing.T) {
 	}
 }
 
-func TestFixtureNumbers(t *testing.T) {
+func TestFixtureScalars(t *testing.T) {
 	for _, field := range []string{"nan", "inf", "-inf", "1.25"} {
 		v, ok, err := fixture.Float(field)
 		if err != nil || !ok {
@@ -135,6 +135,9 @@ func TestFixtureNumbers(t *testing.T) {
 	if _, _, err := fixture.Float("bad"); err == nil {
 		t.Fatal("invalid scalar accepted")
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	if got, err := fixture.Floats("-", ","); err != nil || len(got) != 0 {
 		t.Fatal("missing list", err)
 	}
