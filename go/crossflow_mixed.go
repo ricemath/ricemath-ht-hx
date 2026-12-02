@@ -69,6 +69,9 @@ func oneMixed[T Float](x, cr T, cmin, inverse bool) (T, error) {
 	if x == 0 {
 		return value(T(0))
 	}
+	if x == 1 && (cmin || cr == 0) {
+		return 0, aboveLargest()
+	}
 	if cr == 0 {
 		return value(-ln1p(-x))
 	}
@@ -78,9 +81,6 @@ func oneMixed[T Float](x, cr T, cmin, inverse bool) (T, error) {
 			return 0, aboveLargest()
 		}
 		return value(-ln1p(-a))
-	}
-	if x == 1 {
-		return 0, aboveLargest()
 	}
 	w := -ln1p(-x)
 	b := cr * w

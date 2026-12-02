@@ -32,9 +32,7 @@ func finish(t replaySink, file string, failures []string) {
 	}
 }
 
-func passes(v string) uint32 {
-	return uint32(must(strconv.ParseUint(v, 10, 32)))
-}
+func passes(v string) uint32 { return uint32(must(strconv.ParseUint(v, 10, 32))) }
 
 func lookup[T any](m map[string]T, key string) T {
 	v, ok := m[key]
