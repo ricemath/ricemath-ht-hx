@@ -18,12 +18,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "70-digit mpmath power relations; generated f64/f32 rows and ordered errors; rows_and_route_p_f64 and rows_and_route_p_f32"
     test: tests/series_units.rs
   - route: X
-    what: "numpy float64 forward; scipy brentq inverse; tolerance is power of two covering four times maximum numpy mirror error per function and type"
     test: tests/series_units.rs
   - route: P
-    what: "One-unit identity; shell series identity; counterflow and parallel NTU identities; round trips; zero, one, parallel limit and validation precedence"
     test: tests/series_units.rs
 types: [f32, f64]

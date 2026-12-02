@@ -1,7 +1,7 @@
 //! Reference replay and identities for equal units in series.
 use ricemath_ht_hx::shell_tube::{
     series_counterflow_effectiveness, series_counterflow_unit_effectiveness,
-    series_parallel_effectiveness, series_parallel_unit_effectiveness,
+    series_parallel_effectiveness, series_parallel_unit_effectiveness, shell_tube_effectiveness,
 };
 
 use ricemath_ht_hx::{Error, Float, counterflow_effectiveness, parallel_flow_effectiveness};
@@ -63,16 +63,16 @@ fn identities<T: Float>() {
                 );
                 let cf = counterflow_effectiveness(ntu / count, cr).unwrap();
                 let pf = parallel_flow_effectiveness(ntu / count, cr).unwrap();
-                let combined_cf = series_counterflow_effectiveness(cf, cr, n).unwrap();
-                let combined_pf = series_parallel_effectiveness(pf, cr, n).unwrap();
-                close(combined_cf, counterflow_effectiveness(ntu, cr).unwrap());
-                close(combined_pf, parallel_flow_effectiveness(ntu, cr).unwrap());
+                let counter = series_counterflow_effectiveness(cf, cr, n).unwrap();
+                let parallel = series_parallel_effectiveness(pf, cr, n).unwrap();
+                close(counter, counterflow_effectiveness(ntu, cr).unwrap());
+                close(parallel, parallel_flow_effectiveness(ntu, cr).unwrap());
                 close(
-                    series_counterflow_unit_effectiveness(combined_cf, cr, n).unwrap(),
+                    series_counterflow_unit_effectiveness(counter, cr, n).unwrap(),
                     cf,
                 );
                 close(
-                    series_parallel_unit_effectiveness(combined_pf, cr, n).unwrap(),
+                    series_parallel_unit_effectiveness(parallel, cr, n).unwrap(),
                     pf,
                 );
             }
