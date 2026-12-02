@@ -2,3 +2,4 @@ Reduce the existing Go replay and mixed-crossflow implementation to the 400-line
 Keep formulas, tolerance rules, error checks and test coverage intact; reuse shared helpers.
 Run focused race tests, the replay mutation check and the project gate.
 The launcher owns commits; this session only changes working-tree files.
+Shared one-mixed closed-form validation; next consolidate replay bookkeeping and solver cases without changing bounds.
