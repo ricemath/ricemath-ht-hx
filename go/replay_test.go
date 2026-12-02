@@ -11,19 +11,13 @@ import (
 	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
-func num(s string) float64 {
-	v, e := strconv.ParseFloat(s, 64)
-	if e != nil {
-		panic(e)
-	}
-	return v
-}
-
+func num(s string) float64 { v, _ := opt(s); return v }
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
+	v, ok, err := fixture.Float(s)
+	if err != nil {
+		panic(err)
 	}
-	return num(s), true
+	return v, ok
 }
 func within(e, b float64) bool { return e <= b }
 func eps[T Float]() float64    { return float64(epsilon[T]()) }
@@ -144,9 +138,7 @@ func checkReplayRow[T Float](get func(string) string, at string, got T, e error,
 			var invalid *InvalidInputError
 			ok = errors.As(e, &invalid) && invalid.Name == n
 		}
-		if !ok {
-			*failures = append(*failures, fmt.Sprintf("%s: expected %s, got %v, %v", at, want, got, e))
-		}
+		record(failures, ok, fmt.Sprintf("%s: expected %s, got %v, %v", at, want, got, e))
 		return
 	}
 	if e != nil {
@@ -160,22 +152,16 @@ func checkReplayRow[T Float](get func(string) string, at string, got T, e error,
 	if unit > 0 {
 		report.Worst = math.Max(report.Worst, math.Abs(y-o)/unit)
 	}
-	if !within(math.Abs(y-o), bound) {
-		*failures = append(*failures, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
-	}
+	record(failures, within(math.Abs(y-o), bound), at+fmt.Sprintf(": route O: got %g oracle %g bound %g", y, o, bound))
 	if x, ok := opt(get("x")); ok {
 		report.XRows++
-		if !within(math.Abs(y-x), bound+math.Abs(x-o)) {
-			*failures = append(*failures, at+": route X")
-		}
+		record(failures, within(math.Abs(y-x), bound+math.Abs(x-o)), at+": route X")
 	}
 	if get("mono") == "up" {
 		key := [2]string{get("variant"), get("a2")}
 		if p, ok := last[key]; ok {
 			report.MonoSteps++
-			if !within(p[0]-y, 2*math.Max(bound, p[1])) {
-				*failures = append(*failures, at+": route P: not rising")
-			}
+			record(failures, within(p[0]-y, 2*math.Max(bound, p[1])), at+": route P: not rising")
 		}
 		last[key] = [2]float64{y, bound}
 	}
@@ -212,5 +198,11 @@ func require(t *testing.T, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
 		t.Fatal(detail...)
+	}
+}
+
+func record(failures *[]string, ok bool, message string) {
+	if !ok {
+		*failures = append(*failures, message)
 	}
 }
