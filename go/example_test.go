@@ -16,6 +16,7 @@ func ExampleCrossflowCmaxMixedEffectiveness() {
 	}
 	fmt.Printf("crossflow Cmax mixed effectiveness: %.10g\n", value)
 	// docs:end
+
 	// Output:
 	// crossflow Cmax mixed effectiveness: 0
 }
@@ -63,6 +64,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: ntu; reason: must be finite and at least 0
