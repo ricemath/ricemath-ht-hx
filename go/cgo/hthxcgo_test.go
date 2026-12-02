@@ -43,14 +43,13 @@ func functions[T hthx.Float]() map[string][3]any {
 	}
 }
 
-func number(s string) float64 {
-	v, e := strconv.ParseFloat(s, 64)
+func must[T any](v T, e error) T {
 	if e != nil {
 		panic(e)
 	}
 	return v
 }
-
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func arrangement(v string) hthx.Arrangement {
 	tag, _, _ := strings.Cut(v, "/")
 	if n, ok := strings.CutPrefix(tag, "shell_tube_"); ok {
@@ -91,10 +90,7 @@ func call(fn any, get func(string) string) (float64, error) {
 
 // Given every fixture row and eight concurrent callers, each call meets its oracle and agreement bounds.
 func agreement[T hthx.Float](t *testing.T, file string, eps float64, precision int) {
-	table, err := fixture.Read("../../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
+	table := must(fixture.Read("../../tests/fixtures/" + file))
 	funcs := functions[T]()
 	var equal, values atomic.Int64
 	var wg sync.WaitGroup
@@ -142,10 +138,7 @@ func TestAgreement(t *testing.T) {
 var benchmarkValue float64
 
 func benchmark(b *testing.B, name string, f func(float64, float64) (float64, error)) {
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
-	if err != nil {
-		b.Fatal(err)
-	}
+	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, r := range table.Rows {
 		if r[table.Col("function")] != name || r[table.Col("error")] != "-" {
 			continue
@@ -153,11 +146,7 @@ func benchmark(b *testing.B, name string, f func(float64, float64) (float64, err
 		n, c := number(r[table.Col("a1")]), number(r[table.Col("a2")])
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			v, e := f(n, c)
-			if e != nil {
-				b.Fatal(e)
-			}
-			benchmarkValue = v
+			benchmarkValue = must(f(n, c))
 		}
 		return
 	}
