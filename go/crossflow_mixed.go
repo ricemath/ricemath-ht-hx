@@ -44,7 +44,7 @@ func CrossflowBothMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 	}
 	var h T
 	if ntu < 0.125 {
-		h = T(bernoulli(ntu, false)*ntu) + 0.5
+		h = T(bernoulli(ntu, [5]T{T(1) / T(12), -T(1) / T(720), T(1) / T(30240), -T(1) / T(1209600), T(1) / T(47900160)})*ntu) + 0.5
 	} else {
 		h = 1/-expM1(-ntu) - 1/ntu
 	}
@@ -125,7 +125,7 @@ func bothMixedDerivative[T Float](n, cr T) (T, error) {
 	t := cr * n
 	var h1 T
 	if t < 0.125 {
-		h1 = bernoulli(t, true)
+		h1 = bernoulli(t, [5]T{T(1.0 / 12.0), -T(3.0 / 720.0), T(5.0 / 30240.0), -T(7.0 / 1209600.0), T(9.0 / 47900160.0)})
 	} else {
 		a := -expM1(-t)
 		h1 = T((1/t)*(1/t)) - exp(-t)/(a*a)
@@ -193,11 +193,7 @@ func mixedInputs[T Float](first error, cr T) error {
 }
 
 // bernoulli evaluates the cancellation-free h series, or h's derivative.
-func bernoulli[T Float](t T, derivative bool) T {
-	c := [5]T{T(1) / T(12), -T(1) / T(720), T(1) / T(30240), -T(1) / T(1209600), T(1) / T(47900160)}
-	if derivative {
-		c = [5]T{T(1.0 / 12.0), -T(3.0 / 720.0), T(5.0 / 30240.0), -T(7.0 / 1209600.0), T(9.0 / 47900160.0)}
-	}
+func bernoulli[T Float](t T, c [5]T) T {
 	h, t2 := c[4], t*t
 	for i := 3; i >= 0; i-- {
 		h = T(h*t2) + c[i]
