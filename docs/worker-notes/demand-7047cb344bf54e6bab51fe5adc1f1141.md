@@ -9,3 +9,4 @@ Focused tests remain green after refactoring. Line savings remain insufficient f
 Consolidated solver cases into a table, retaining rising/falling, endpoint, growth, propagated-error and jump checks. Continuing size reduction; no fixture tolerances changed.
 Gate passed Rust/C checks, then staticcheck hit a read-only default cache. Retrying with all Go lint/build caches under /tmp. The 400-line budget is still unresolved.
 Kept the original one-mixed arithmetic order after rejecting flag dispatch as an unhelpful abstraction. Canonical error matching now also rejects unrelated errors whose text resembles an expected category.
+Go lint rejected the indexed solver for complexity and the compact pass-count conversion. Restored the original solver and checked conversion; retained table-driven tests and shared replay error matching.

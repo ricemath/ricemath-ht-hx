@@ -32,7 +32,13 @@ func finish(t replaySink, file string, failures []string) {
 	}
 }
 
-func passes(v string) uint32 { return uint32(must(strconv.ParseUint(v, 10, 32))) }
+func passes(v string) uint32 {
+	n, err := strconv.ParseUint(v, 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return uint32(n)
+}
 
 func lookup[T any](m map[string]T, key string) T {
 	v, ok := m[key]
@@ -115,8 +121,7 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) (T
 		if want != "-" || e != nil {
 			continue
 		}
-		y, o := float64(got), num(get("o"))
-		unit := eps[T]() * num(get("scale"))
+		y, o, unit := float64(got), num(get("o")), eps[T]()*num(get("scale"))
 		bound := num(get("k")) * unit
 		if unit > 0 {
 			report.Worst = math.Max(report.Worst, math.Abs(y-o)/unit)
