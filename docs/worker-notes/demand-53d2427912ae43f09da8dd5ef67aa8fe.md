@@ -4,3 +4,4 @@ I will add targeted regression coverage and make the smallest authorized fix.
 I will run focused tests and tools/gate.sh, preserving numerical fixture outputs.
 The focused test passes on checked-in fixtures; dense fixture overlays retain the original manifest, causing the temporary source-refresh command to reject mismatched fixture hashes. I will cover this setup and normalize only the temporary manifest.
 Added a replacement-fixture regression and observed the original rejection (fixture changed). The temporary baseline fix now passes both refresh cases while preserving rejection of later tampering; numerical sources and fixtures remain unchanged. Running the full gate next.
+The full gate has passed fixture/spec checks, formatting, clippy, lint checks and C release checks; workspace tests are now building. The fix is confined to tests/lint_standard.rs and these required notes.
