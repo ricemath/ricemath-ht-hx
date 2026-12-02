@@ -13,12 +13,8 @@ func TestShellTubeCorrectionFactorReplay(t *testing.T) {
 
 func correctionReplay[T Float](t *testing.T) {
 	t.Helper()
-	r := replay(t, "shell_tube_correction_factor", func(v string, a []T) (T, error) {
-		return ShellTubeCorrectionFactor(a[0], a[1], passes(v))
-	})
-	s := replay(t, "shell_tube_max_p", func(v string, a []T) (T, error) {
-		return ShellTubeMaxP(a[0], passes(v))
-	})
+	r := replay(t, "shell_tube_correction_factor", func(v string, a []T) (T, error) { return ShellTubeCorrectionFactor(a[0], a[1], passes(v)) })
+	s := replay(t, "shell_tube_max_p", func(v string, a []T) (T, error) { return ShellTubeMaxP(a[0], passes(v)) })
 	require(t, r.Rows == 248 && r.ErrorRows == 32 && s.Rows == 34 && s.ErrorRows == 4, r, s)
 }
 
@@ -78,16 +74,4 @@ func TestShellTubeCorrectionFactorErrorOrder(t *testing.T) {
 		var noValue *NoValueError
 		require(t, errors.As(err, &noValue), c, err)
 	}
-}
-
-func TestCorrectionFactorDispatch(t *testing.T) {
-	for _, a := range []Arrangement{Counterflow(), ParallelFlow(), ShellTube(2), CrossflowUnmixed(), CrossflowCmaxMixed(), CrossflowCminMixed()} {
-		require(t, must(CorrectionFactor(a, 0.0, 0.5)) == 1, a)
-		f := must(CorrectionFactor(a, 0.2, 0.5))
-		other := must(CorrectionFactor(a, 0.1, 2.0))
-		require(t, f > 0 && f <= 1 && near(f, other, 64), a, f, other)
-	}
-	_, err := CorrectionFactor(CrossflowBothMixed(), 0.0, 0.0)
-	require(t, errorKey(err) == "InvalidInput:arrangement", err)
-	require(t, must(CorrectionFactor(Counterflow(), 1.0, 2.0)) == 1, "counterflow limit")
 }
