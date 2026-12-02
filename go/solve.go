@@ -45,8 +45,8 @@ func solveBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T
 	return b, nil
 }
 
-func noBranchValue() error    { return &NoValueError{Reason: "no value of the branch gives the target"} }
-func (b bracket[T]) width() T { return b.x[1] - b.x[0] }
+func noBranchValue() error        { return &NoValueError{Reason: "no value of the branch gives the target"} }
+func (b bracket[T]) width() T     { return b.x[1] - b.x[0] }
 func (b bracket[T]) narrow() bool { return b.width() <= 2*epsilon[T]()*fmax(abs(b.x[0]), abs(b.x[1])) }
 
 // solveMonotone grows a bracket, then takes at most 200 Illinois/bisection steps.
