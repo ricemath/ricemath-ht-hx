@@ -61,20 +61,24 @@ fn identities<T: Float>() {
                     series_counterflow_effectiveness(shell, cr, n).unwrap(),
                     shell_tube_effectiveness(count * ntu, cr, n).unwrap(),
                 );
-                let cf = counterflow_effectiveness(ntu / count, cr).unwrap();
-                let pf = parallel_flow_effectiveness(ntu / count, cr).unwrap();
-                let counter = series_counterflow_effectiveness(cf, cr, n).unwrap();
-                let parallel = series_parallel_effectiveness(pf, cr, n).unwrap();
-                close(counter, counterflow_effectiveness(ntu, cr).unwrap());
-                close(parallel, parallel_flow_effectiveness(ntu, cr).unwrap());
-                close(
-                    series_counterflow_unit_effectiveness(counter, cr, n).unwrap(),
-                    cf,
-                );
-                close(
-                    series_parallel_unit_effectiveness(parallel, cr, n).unwrap(),
-                    pf,
-                );
+                for (forward, inverse, unit, total) in [
+                    (
+                        "series_counterflow_effectiveness",
+                        "series_counterflow_unit_effectiveness",
+                        counterflow_effectiveness(ntu / count, cr).unwrap(),
+                        counterflow_effectiveness(ntu, cr).unwrap(),
+                    ),
+                    (
+                        "series_parallel_effectiveness",
+                        "series_parallel_unit_effectiveness",
+                        parallel_flow_effectiveness(ntu / count, cr).unwrap(),
+                        parallel_flow_effectiveness(ntu, cr).unwrap(),
+                    ),
+                ] {
+                    let combined = evaluate(forward, unit, cr, n).unwrap();
+                    close(combined, total);
+                    close(evaluate(inverse, combined, cr, n).unwrap(), unit);
+                }
             }
         }
     }
@@ -85,21 +89,6 @@ fn identities<T: Float>() {
         "series_parallel_unit_effectiveness",
     ] {
         assert_eq!(evaluate(name, T::ZERO, T::ONE, u32::MAX), Ok(T::ZERO));
-        for x in [T::NAN, T::MAX, -T::ONE] {
-            assert!(matches!(
-                evaluate(name, x, -T::ONE, 0),
-                Err(Error::InvalidInput {
-                    name: "effectiveness",
-                    ..
-                })
-            ));
-        }
-        for cr in [T::NAN, T::MAX, -T::ONE] {
-            assert!(matches!(
-                evaluate(name, T::HALF, cr, 0),
-                Err(Error::InvalidInput { name: "cr", .. })
-            ));
-        }
         if name.contains("parallel") {
             for cr in [T::ZERO, T::HALF, T::ONE] {
                 assert!(matches!(

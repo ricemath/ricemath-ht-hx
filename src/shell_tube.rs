@@ -228,21 +228,16 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 }
 
 /// Combine equal units into counterflow series effectiveness.
-///
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
-/// All units have equal effectiveness and capacity rates.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. Zero and one are accepted as limiting values.
-///
 /// # Examples
 /// ```
 /// use ricemath_ht_hx::shell_tube::series_counterflow_effectiveness;
 /// assert_eq!(series_counterflow_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
-///
 /// # See also
 /// [`series_counterflow_unit_effectiveness`].
 pub fn series_counterflow_effectiveness<T: Float>(
@@ -265,21 +260,16 @@ pub fn series_counterflow_effectiveness<T: Float>(
 }
 
 /// Recover unit effectiveness from counterflow series effectiveness.
-///
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
-/// All units have equal effectiveness and capacity rates.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. Zero and one are accepted as limiting values.
-///
 /// # Examples
 /// ```
 /// use ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness;
 /// assert_eq!(series_counterflow_unit_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
-///
 /// # See also
 /// [`series_counterflow_effectiveness`].
 pub fn series_counterflow_unit_effectiveness<T: Float>(
@@ -301,21 +291,16 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 }
 
 /// Combine equal units into parallel-flow series effectiveness.
-///
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
-/// All units have equal effectiveness and capacity rates.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. [`Error::NoValue`] at or above `1 / (1 + cr)`.
-///
 /// # Examples
 /// ```
 /// use ricemath_ht_hx::shell_tube::series_parallel_effectiveness;
 /// assert_eq!(series_parallel_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
-///
 /// # See also
 /// [`series_parallel_unit_effectiveness`].
 pub fn series_parallel_effectiveness<T: Float>(
@@ -336,21 +321,16 @@ pub fn series_parallel_effectiveness<T: Float>(
 }
 
 /// Recover unit effectiveness from parallel-flow series effectiveness.
-///
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
-/// All units have equal effectiveness and capacity rates.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. [`Error::NoValue`] at or above `1 / (1 + cr)`.
-///
 /// # Examples
 /// ```
 /// use ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness;
 /// assert_eq!(series_parallel_unit_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
-///
 /// # See also
 /// [`series_parallel_effectiveness`].
 pub fn series_parallel_unit_effectiveness<T: Float>(
