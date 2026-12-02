@@ -2,6 +2,7 @@ package hthx
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -139,7 +140,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"correction", "crossflow_inverse", "crossflow_mixed", "crossflow_unmixed", "flow", "flow_inverse", "lmtd", "rating", "shell_tube"} {
-		source := string(must(os.ReadFile("../src/" + module + ".rs")))
+		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			names[match[1]] = true
