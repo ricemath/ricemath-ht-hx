@@ -18,438 +18,98 @@ import (
 type calculation[T hthx.Float] func(string, []T) (T, error)
 type pair[T hthx.Float] struct{ goFn, cgoFn calculation[T] }
 
+func one[T hthx.Float](single bool, g func(T) (T, error), d func(float64) (float64, error), f func(float32) (float32, error)) pair[T] {
+	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0])) }, func(_ string, a []T) (T, error) {
+		if single {
+			v, e := f(float32(a[0]))
+			return T(v), e
+		}
+		v, e := d(float64(a[0]))
+		return T(v), e
+	}}
+}
+func two[T hthx.Float](single bool, g func(T, T) (T, error), d func(float64, float64) (float64, error), f func(float32, float32) (float32, error)) pair[T] {
+	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1])) }, func(_ string, a []T) (T, error) {
+		if single {
+			v, e := f(float32(a[0]), float32(a[1]))
+			return T(v), e
+		}
+		v, e := d(float64(a[0]), float64(a[1]))
+		return T(v), e
+	}}
+}
+func shell[T hthx.Float](single bool, g func(T, T, uint32) (T, error), d func(float64, float64, uint32) (float64, error), f func(float32, float32, uint32) (float32, error)) pair[T] {
+	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1]), uint32(a[2])) }, func(_ string, a []T) (T, error) {
+		if single {
+			v, e := f(float32(a[0]), float32(a[1]), uint32(a[2]))
+			return T(v), e
+		}
+		v, e := d(float64(a[0]), float64(a[1]), uint32(a[2]))
+		return T(v), e
+	}}
+}
+func maxP[T hthx.Float](single bool, g func(T, uint32) (T, error), d func(float64, uint32) (float64, error), f func(float32, uint32) (float32, error)) pair[T] {
+	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), uint32(a[1])) }, func(_ string, a []T) (T, error) {
+		if single {
+			v, e := f(float32(a[0]), uint32(a[1]))
+			return T(v), e
+		}
+		v, e := d(float64(a[0]), uint32(a[1]))
+		return T(v), e
+	}}
+}
+func four[T hthx.Float](single bool, g func(T, T, T, T) (T, error), d func(float64, float64, float64, float64) (float64, error), f func(float32, float32, float32, float32) (float32, error)) pair[T] {
+	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1]), T(a[2]), T(a[3])) }, func(_ string, a []T) (T, error) {
+		if single {
+			v, e := f(float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]))
+			return T(v), e
+		}
+		v, e := d(float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]))
+		return T(v), e
+	}}
+}
 func functions[T hthx.Float](single bool) map[string]pair[T] {
-	result := map[string]pair[T]{}
-	result["counterflow_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CounterflowEffectiveness[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["counterflow_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CounterflowEffectivenessF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["counterflow_effectiveness"] = p
-	} else {
-		p := result["counterflow_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CounterflowEffectiveness(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["counterflow_effectiveness"] = p
-	}
-	result["parallel_flow_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.ParallelFlowEffectiveness[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["parallel_flow_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ParallelFlowEffectivenessF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["parallel_flow_effectiveness"] = p
-	} else {
-		p := result["parallel_flow_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ParallelFlowEffectiveness(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["parallel_flow_effectiveness"] = p
-	}
-	result["phase_change_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) { r, e := hthx.PhaseChangeEffectiveness[T](T(a[0])); return T(r), e },
-	}
-	if single {
-		p := result["phase_change_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) { r, e := PhaseChangeEffectivenessF32(float32(a[0])); return T(r), e }
-		result["phase_change_effectiveness"] = p
-	} else {
-		p := result["phase_change_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) { r, e := PhaseChangeEffectiveness(float64(a[0])); return T(r), e }
-		result["phase_change_effectiveness"] = p
-	}
-	result["counterflow_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) { r, e := hthx.CounterflowNtu[T](T(a[0]), T(a[1])); return T(r), e },
-	}
-	if single {
-		p := result["counterflow_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CounterflowNtuF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["counterflow_ntu"] = p
-	} else {
-		p := result["counterflow_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) { r, e := CounterflowNtu(float64(a[0]), float64(a[1])); return T(r), e }
-		result["counterflow_ntu"] = p
-	}
-	result["parallel_flow_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) { r, e := hthx.ParallelFlowNtu[T](T(a[0]), T(a[1])); return T(r), e },
-	}
-	if single {
-		p := result["parallel_flow_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ParallelFlowNtuF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["parallel_flow_ntu"] = p
-	} else {
-		p := result["parallel_flow_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ParallelFlowNtu(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["parallel_flow_ntu"] = p
-	}
-	result["phase_change_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) { r, e := hthx.PhaseChangeNtu[T](T(a[0])); return T(r), e },
-	}
-	if single {
-		p := result["phase_change_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) { r, e := PhaseChangeNtuF32(float32(a[0])); return T(r), e }
-		result["phase_change_ntu"] = p
-	} else {
-		p := result["phase_change_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) { r, e := PhaseChangeNtu(float64(a[0])); return T(r), e }
-		result["phase_change_ntu"] = p
-	}
-	result["log_mean_temperature_difference"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.LogMeanTemperatureDifference[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["log_mean_temperature_difference"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := LogMeanTemperatureDifferenceF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["log_mean_temperature_difference"] = p
-	} else {
-		p := result["log_mean_temperature_difference"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := LogMeanTemperatureDifference(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["log_mean_temperature_difference"] = p
-	}
-	result["counterflow_lmtd"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CounterflowLmtd[T](T(a[0]), T(a[1]), T(a[2]), T(a[3]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["counterflow_lmtd"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CounterflowLmtdF32(float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]))
-			return T(r), e
-		}
-		result["counterflow_lmtd"] = p
-	} else {
-		p := result["counterflow_lmtd"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CounterflowLmtd(float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]))
-			return T(r), e
-		}
-		result["counterflow_lmtd"] = p
-	}
-	result["parallel_flow_lmtd"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.ParallelFlowLmtd[T](T(a[0]), T(a[1]), T(a[2]), T(a[3]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["parallel_flow_lmtd"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ParallelFlowLmtdF32(float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]))
-			return T(r), e
-		}
-		result["parallel_flow_lmtd"] = p
-	} else {
-		p := result["parallel_flow_lmtd"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ParallelFlowLmtd(float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]))
-			return T(r), e
-		}
-		result["parallel_flow_lmtd"] = p
-	}
-	result["crossflow_unmixed_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowUnmixedEffectiveness[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_unmixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowUnmixedEffectivenessF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_unmixed_effectiveness"] = p
-	} else {
-		p := result["crossflow_unmixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowUnmixedEffectiveness(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_unmixed_effectiveness"] = p
-	}
-	result["crossflow_cmax_mixed_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowCmaxMixedEffectiveness[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_cmax_mixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCmaxMixedEffectivenessF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmax_mixed_effectiveness"] = p
-	} else {
-		p := result["crossflow_cmax_mixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCmaxMixedEffectiveness(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmax_mixed_effectiveness"] = p
-	}
-	result["crossflow_cmin_mixed_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowCminMixedEffectiveness[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_cmin_mixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCminMixedEffectivenessF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmin_mixed_effectiveness"] = p
-	} else {
-		p := result["crossflow_cmin_mixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCminMixedEffectiveness(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmin_mixed_effectiveness"] = p
-	}
-	result["crossflow_both_mixed_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowBothMixedEffectiveness[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_both_mixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowBothMixedEffectivenessF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_both_mixed_effectiveness"] = p
-	} else {
-		p := result["crossflow_both_mixed_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowBothMixedEffectiveness(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_both_mixed_effectiveness"] = p
-	}
-	result["crossflow_cmax_mixed_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowCmaxMixedNtu[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_cmax_mixed_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCmaxMixedNtuF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmax_mixed_ntu"] = p
-	} else {
-		p := result["crossflow_cmax_mixed_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCmaxMixedNtu(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmax_mixed_ntu"] = p
-	}
-	result["crossflow_cmin_mixed_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowCminMixedNtu[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_cmin_mixed_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCminMixedNtuF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmin_mixed_ntu"] = p
-	} else {
-		p := result["crossflow_cmin_mixed_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowCminMixedNtu(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_cmin_mixed_ntu"] = p
-	}
-	result["crossflow_unmixed_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.CrossflowUnmixedNtu[T](T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["crossflow_unmixed_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowUnmixedNtuF32(float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["crossflow_unmixed_ntu"] = p
-	} else {
-		p := result["crossflow_unmixed_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := CrossflowUnmixedNtu(float64(a[0]), float64(a[1]))
-			return T(r), e
-		}
-		result["crossflow_unmixed_ntu"] = p
-	}
-	result["shell_tube_effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.ShellTubeEffectiveness[T](T(a[0]), T(a[1]), uint32(a[2]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["shell_tube_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeEffectivenessF32(float32(a[0]), float32(a[1]), uint32(a[2]))
-			return T(r), e
-		}
-		result["shell_tube_effectiveness"] = p
-	} else {
-		p := result["shell_tube_effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeEffectiveness(float64(a[0]), float64(a[1]), uint32(a[2]))
-			return T(r), e
-		}
-		result["shell_tube_effectiveness"] = p
-	}
-	result["shell_tube_ntu"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.ShellTubeNtu[T](T(a[0]), T(a[1]), uint32(a[2]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["shell_tube_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeNtuF32(float32(a[0]), float32(a[1]), uint32(a[2]))
-			return T(r), e
-		}
-		result["shell_tube_ntu"] = p
-	} else {
-		p := result["shell_tube_ntu"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeNtu(float64(a[0]), float64(a[1]), uint32(a[2]))
-			return T(r), e
-		}
-		result["shell_tube_ntu"] = p
-	}
-	result["shell_tube_correction_factor"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.ShellTubeCorrectionFactor[T](T(a[0]), T(a[1]), uint32(a[2]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["shell_tube_correction_factor"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeCorrectionFactorF32(float32(a[0]), float32(a[1]), uint32(a[2]))
-			return T(r), e
-		}
-		result["shell_tube_correction_factor"] = p
-	} else {
-		p := result["shell_tube_correction_factor"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeCorrectionFactor(float64(a[0]), float64(a[1]), uint32(a[2]))
-			return T(r), e
-		}
-		result["shell_tube_correction_factor"] = p
-	}
-	result["shell_tube_max_p"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) { r, e := hthx.ShellTubeMaxP[T](T(a[0]), uint32(a[1])); return T(r), e },
-	}
-	if single {
-		p := result["shell_tube_max_p"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := ShellTubeMaxPF32(float32(a[0]), uint32(a[1]))
-			return T(r), e
-		}
-		result["shell_tube_max_p"] = p
-	} else {
-		p := result["shell_tube_max_p"]
-		p.cgoFn = func(v string, a []T) (T, error) { r, e := ShellTubeMaxP(float64(a[0]), uint32(a[1])); return T(r), e }
-		result["shell_tube_max_p"] = p
-	}
-	result["effectiveness"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.Effectiveness[T](arrangement(v), T(a[0]), T(a[1]))
-			return T(r), e
-		},
-	}
-	if single {
-		p := result["effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := EffectivenessF32(arrangement(v), float32(a[0]), float32(a[1]))
-			return T(r), e
-		}
-		result["effectiveness"] = p
-	} else {
-		p := result["effectiveness"]
-		p.cgoFn = func(v string, a []T) (T, error) {
+	return map[string]pair[T]{
+		"counterflow_effectiveness":          two(single, hthx.CounterflowEffectiveness[T], CounterflowEffectiveness, CounterflowEffectivenessF32),
+		"parallel_flow_effectiveness":        two(single, hthx.ParallelFlowEffectiveness[T], ParallelFlowEffectiveness, ParallelFlowEffectivenessF32),
+		"phase_change_effectiveness":         one(single, hthx.PhaseChangeEffectiveness[T], PhaseChangeEffectiveness, PhaseChangeEffectivenessF32),
+		"counterflow_ntu":                    two(single, hthx.CounterflowNtu[T], CounterflowNtu, CounterflowNtuF32),
+		"parallel_flow_ntu":                  two(single, hthx.ParallelFlowNtu[T], ParallelFlowNtu, ParallelFlowNtuF32),
+		"phase_change_ntu":                   one(single, hthx.PhaseChangeNtu[T], PhaseChangeNtu, PhaseChangeNtuF32),
+		"log_mean_temperature_difference":    two(single, hthx.LogMeanTemperatureDifference[T], LogMeanTemperatureDifference, LogMeanTemperatureDifferenceF32),
+		"counterflow_lmtd":                   four(single, hthx.CounterflowLmtd[T], CounterflowLmtd, CounterflowLmtdF32),
+		"parallel_flow_lmtd":                 four(single, hthx.ParallelFlowLmtd[T], ParallelFlowLmtd, ParallelFlowLmtdF32),
+		"crossflow_unmixed_effectiveness":    two(single, hthx.CrossflowUnmixedEffectiveness[T], CrossflowUnmixedEffectiveness, CrossflowUnmixedEffectivenessF32),
+		"crossflow_cmax_mixed_effectiveness": two(single, hthx.CrossflowCmaxMixedEffectiveness[T], CrossflowCmaxMixedEffectiveness, CrossflowCmaxMixedEffectivenessF32),
+		"crossflow_cmin_mixed_effectiveness": two(single, hthx.CrossflowCminMixedEffectiveness[T], CrossflowCminMixedEffectiveness, CrossflowCminMixedEffectivenessF32),
+		"crossflow_both_mixed_effectiveness": two(single, hthx.CrossflowBothMixedEffectiveness[T], CrossflowBothMixedEffectiveness, CrossflowBothMixedEffectivenessF32),
+		"crossflow_cmax_mixed_ntu":           two(single, hthx.CrossflowCmaxMixedNtu[T], CrossflowCmaxMixedNtu, CrossflowCmaxMixedNtuF32),
+		"crossflow_cmin_mixed_ntu":           two(single, hthx.CrossflowCminMixedNtu[T], CrossflowCminMixedNtu, CrossflowCminMixedNtuF32),
+		"crossflow_unmixed_ntu":              two(single, hthx.CrossflowUnmixedNtu[T], CrossflowUnmixedNtu, CrossflowUnmixedNtuF32),
+		"shell_tube_effectiveness":           shell(single, hthx.ShellTubeEffectiveness[T], ShellTubeEffectiveness, ShellTubeEffectivenessF32),
+		"shell_tube_ntu":                     shell(single, hthx.ShellTubeNtu[T], ShellTubeNtu, ShellTubeNtuF32),
+		"shell_tube_correction_factor":       shell(single, hthx.ShellTubeCorrectionFactor[T], ShellTubeCorrectionFactor, ShellTubeCorrectionFactorF32),
+		"shell_tube_max_p":                   maxP(single, hthx.ShellTubeMaxP[T], ShellTubeMaxP, ShellTubeMaxPF32),
+		"effectiveness": {func(v string, a []T) (T, error) { return hthx.Effectiveness(arrangement(v), a[0], a[1]) }, func(v string, a []T) (T, error) {
+			if single {
+				r, e := EffectivenessF32(arrangement(v), float32(a[0]), float32(a[1]))
+				return T(r), e
+			}
 			r, e := Effectiveness(arrangement(v), float64(a[0]), float64(a[1]))
 			return T(r), e
-		}
-		result["effectiveness"] = p
-	}
-	result["rate"] = pair[T]{
-		goFn: func(v string, a []T) (T, error) {
-			r, e := hthx.Rate[T](arrangement(v), a[0], a[1], a[2], a[3], a[4])
-			return T(ratingField(v, r)), e
-		},
-	}
-	if single {
-		p := result["rate"]
-		p.cgoFn = func(v string, a []T) (T, error) {
-			r, e := RateF32(arrangement(v), float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]), float32(a[4]))
-			return T(ratingField(v, r)), e
-		}
-		result["rate"] = p
-	} else {
-		p := result["rate"]
-		p.cgoFn = func(v string, a []T) (T, error) {
+		}},
+		"rate": {func(v string, a []T) (T, error) {
+			r, e := hthx.Rate(arrangement(v), a[0], a[1], a[2], a[3], a[4])
+			return ratingField(v, r), e
+		}, func(v string, a []T) (T, error) {
+			if single {
+				r, e := RateF32(arrangement(v), float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]), float32(a[4]))
+				return T(ratingField(v, r)), e
+			}
 			r, e := Rate(arrangement(v), float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]), float64(a[4]))
 			return T(ratingField(v, r)), e
-		}
-		result["rate"] = p
+		}},
 	}
-	return result
 }
 
 func number(s string) float64 {
