@@ -1,0 +1,28 @@
+name: mean_difference
+module: lmtd
+status: implemented
+row: P-R-AND-MEAN-TEMPERATURE-DIFFERENCE
+functions: [p_and_r, mean_temperature_difference, ua_from_temperatures]
+signatures: |
+  pub fn p_and_r<T: Float>(t_in: T, t_out: T, t_other_in: T, t_other_out: T) -> Result<[T; 2], Error>
+  pub fn mean_temperature_difference<T: Float>(a: Arrangement, t_hot_in: T, t_hot_out: T, t_cold_in: T, t_cold_out: T) -> Result<T, Error>
+  pub fn ua_from_temperatures<T: Float>(a: Arrangement, t_hot_in: T, t_hot_out: T, t_cold_in: T, t_cold_out: T, duty: T) -> Result<T, Error>
+summary: "Temperature-derived P and R, corrected mean temperature difference, and UA. Functions are available through the lmtd module."
+fixture: ../data/mean_difference.tsv mean_temperature_difference
+formula: "P=(t_out-t_in)/(t_other_in-t_in); R=(t_other_in-t_other_out)/(t_out-t_in); mean=correction_factor(a,P_cold,R_cold)*counterflow_lmtd; UA=duty/mean"
+range_note: "Temperatures finite, checked in argument order; duty finite and nonnegative. NoValue for zero denominators, nonfinite ratios or differences, P outside [0,1], R negative, a temperature cross or overflow. Correction-factor errors pass through, including InvalidInput:arrangement for both-mixed crossflow."
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 temperature rows, when replay_f64_and_f32 runs, then all values and named errors meet per-row k eps scale; k is a power of two at least four times numpy mirror error. The base lacks the functions."
+    test: tests/mean_difference.rs
+  - route: X
+    what: "Given the same rows, when replay_f64_and_f32 runs, then independent scipy brentq values with UA=NTU Cmin agree within 1e-6 scale."
+    test: tests/mean_difference.rs
+  - route: P
+    what: "Given each supported arrangement and both capacity orderings, when route_p_f64_and_f32 rates then recovers UA, then it matches the input and P_cold R_cold=P_hot, R_cold R_hot=1. Tests finish under one minute; no whole-board reads or Petri changes."
+    test: tests/mean_difference.rs
+types: [f32, f64]
