@@ -32,10 +32,8 @@ fn run<T: Float>(text: &str) {
     assert_eq!(counts, [64, 64]);
     // Route P: ends equal the rated outlets; hot falls; cold falls (counter) or rises (parallel).
     let [th, tc, slack] = [100.0, 20.0, 1e-3].map(T::from_f64);
-    for (n, arr) in [Arrangement::Counterflow, Arrangement::ParallelFlow]
-        .into_iter()
-        .enumerate()
-    {
+    for n in 0..2 {
+        let arr = [Arrangement::Counterflow, Arrangement::ParallelFlow][n];
         for [ch, cc] in [[1.0, 1.0], [1.0, 2.0], [2.0, 1.0]].map(|c| c.map(T::from_f64)) {
             for ua in [0.5, 3.0, 30.0].map(T::from_f64) {
                 let r = rate(arr, th, tc, ch, cc, ua).unwrap();
@@ -60,10 +58,14 @@ fn run<T: Float>(text: &str) {
         }
         // Invalid z is reported after the earlier arguments, in rate's order.
         let ok = [100.0, 20.0, 1.0, 2.0, 1.0].map(T::from_f64);
-        for z in [-0.1, 1.5, f64::NAN, f64::INFINITY].map(T::from_f64) {
-            let e = fns[n](ok[0], ok[1], ok[2], ok[3], ok[4], z);
-            assert!(matches!(e, Err(Error::InvalidInput { name: "z", .. })));
-        }
+        let bad_z = |z: f64| fns[n](ok[0], ok[1], ok[2], ok[3], ok[4], T::from_f64(z));
+        let is_z =
+            |e: Result<[T; 2], Error>| matches!(e, Err(Error::InvalidInput { name: "z", .. }));
+        assert!(
+            [-0.1, 1.5, f64::NAN, f64::INFINITY]
+                .into_iter()
+                .all(|z| is_z(bad_z(z)))
+        );
         let e = fns[n](
             ok[0],
             ok[1],
