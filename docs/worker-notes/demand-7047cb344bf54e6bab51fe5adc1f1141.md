@@ -6,3 +6,4 @@ Focused race tests pass, including all fixture replays and both mutation factors
 Shared one-mixed evaluation did not reduce formatted size; replace it with simpler factoring. Focused tests still pass.
 Factored Bernoulli evaluation and symmetric solver endpoint updates. Run fixture and solver tests after each numerical change.
 - 2026-12-02T18:27:02Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: docs/worker-notes/demand-7047cb344bf54e6bab51fe5adc1f1141.md, go/crossflow_mixed.go, go/crossflow_mixed_test.go, go/replay_test.go, go/solve.go, go/solve_test.go.
+Confirmed bloat is measured against the earlier partial port. Consolidated fixture lookups; retained strict error names and all replay routes.

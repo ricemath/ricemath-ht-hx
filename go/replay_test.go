@@ -39,30 +39,25 @@ func finish(t replaySink, file string, failures []string) {
 
 func passes(v string) uint32 { return uint32(must(strconv.ParseUint(v, 10, 32))) }
 
+func lookup[T any](m map[string]T, key string) T {
+	v, ok := m[key]
+	if !ok {
+		panic("unknown fixture key: " + key)
+	}
+	return v
+}
+
 func arrangement(v string) Arrangement {
-	tag := strings.Split(v, "/")[0]
+	tag, _, _ := strings.Cut(v, "/")
 	if n, ok := strings.CutPrefix(tag, "shell_tube_"); ok {
 		return ShellTube(passes(n))
 	}
-	m := map[string]Arrangement{"counterflow": Counterflow(), "parallel_flow": ParallelFlow(), "crossflow_unmixed": CrossflowUnmixed(), "crossflow_cmax_mixed": CrossflowCmaxMixed(), "crossflow_cmin_mixed": CrossflowCminMixed(), "crossflow_both_mixed": CrossflowBothMixed()}
-	a, ok := m[tag]
-	if !ok {
-		panic("not an arrangement: " + tag)
-	}
-	return a
+	return lookup(map[string]Arrangement{"counterflow": Counterflow(), "parallel_flow": ParallelFlow(), "crossflow_unmixed": CrossflowUnmixed(), "crossflow_cmax_mixed": CrossflowCmaxMixed(), "crossflow_cmin_mixed": CrossflowCminMixed(), "crossflow_both_mixed": CrossflowBothMixed()}, tag)
 }
 
 func field[T Float](v string, r Rating[T]) T {
-	_, s, _ := strings.Cut(v, "/")
-	switch s {
-	case "duty":
-		return r.Duty
-	case "t_hot_out":
-		return r.THotOut
-	case "t_cold_out":
-		return r.TColdOut
-	}
-	panic("not a rating field: " + v)
+	_, key, _ := strings.Cut(v, "/")
+	return lookup(map[string]T{"duty": r.Duty, "t_hot_out": r.THotOut, "t_cold_out": r.TColdOut}, key)
 }
 
 func args[T Float](table *fixture.Table, r []string) []T {
