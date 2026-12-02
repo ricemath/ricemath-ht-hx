@@ -136,7 +136,7 @@ pub extern "C" fn rm_hx_version() -> *const c_char {
     static VERSION: [u8; ricemath_ht_hx::VERSION.len() + 1] = const {
         let mut buffer = [0; ricemath_ht_hx::VERSION.len() + 1];
         let mut source = ricemath_ht_hx::VERSION.as_bytes();
-        let mut destination = buffer.as_mut_slice();
+        let mut destination: &mut [u8] = &mut buffer;
         while let ([byte, rest @ ..], [slot, tail @ ..]) = (source, destination) {
             *slot = *byte;
             source = rest;
@@ -157,9 +157,8 @@ unsafe fn call<O>(
         return RM_HX_NULL_POINTER + 256 * (k_out + 1);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_HX_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_HX_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -206,115 +205,60 @@ macro_rules! four {
         value!($doc, $f64, $f32, $core, 4, $a, $b, $c, $d);
     };
 }
-two!(
-    "Counterflow effectiveness (dimensionless).",
-    rm_hx_counterflow_effectiveness,
-    rm_hx_counterflow_effectiveness_f32,
-    ricemath_ht_hx::flow::counterflow_effectiveness,
-    ntu,
-    cr
-);
-two!(
-    "Parallel-flow effectiveness (dimensionless).",
-    rm_hx_parallel_flow_effectiveness,
-    rm_hx_parallel_flow_effectiveness_f32,
-    ricemath_ht_hx::flow::parallel_flow_effectiveness,
-    ntu,
-    cr
-);
-one!(
-    "Phase-change effectiveness (dimensionless).",
-    rm_hx_phase_change_effectiveness,
-    rm_hx_phase_change_effectiveness_f32,
-    ricemath_ht_hx::flow::phase_change_effectiveness,
-    ntu
-);
-two!(
-    "Counterflow NTU (dimensionless).",
-    rm_hx_counterflow_ntu,
-    rm_hx_counterflow_ntu_f32,
-    ricemath_ht_hx::flow_inverse::counterflow_ntu,
-    effectiveness,
-    cr
-);
-two!(
-    "Parallel-flow NTU (dimensionless).",
-    rm_hx_parallel_flow_ntu,
-    rm_hx_parallel_flow_ntu_f32,
-    ricemath_ht_hx::flow_inverse::parallel_flow_ntu,
-    effectiveness,
-    cr
-);
-one!(
-    "Phase-change NTU (dimensionless).",
-    rm_hx_phase_change_ntu,
-    rm_hx_phase_change_ntu_f32,
-    ricemath_ht_hx::flow_inverse::phase_change_ntu,
-    effectiveness
-);
-two!(
-    "Log mean temperature difference in the input temperature unit.",
-    rm_hx_log_mean_temperature_difference,
-    rm_hx_log_mean_temperature_difference_f32,
-    ricemath_ht_hx::lmtd::log_mean_temperature_difference,
-    dt_a,
-    dt_b
-);
-four!(
-    "Counterflow LMTD in the input temperature unit.",
-    rm_hx_counterflow_lmtd,
-    rm_hx_counterflow_lmtd_f32,
-    ricemath_ht_hx::lmtd::counterflow_lmtd,
-    t_hot_in,
-    t_hot_out,
-    t_cold_in,
-    t_cold_out
-);
-four!(
-    "Parallel-flow LMTD in the input temperature unit.",
-    rm_hx_parallel_flow_lmtd,
-    rm_hx_parallel_flow_lmtd_f32,
-    ricemath_ht_hx::lmtd::parallel_flow_lmtd,
-    t_hot_in,
-    t_hot_out,
-    t_cold_in,
-    t_cold_out
-);
+#[rustfmt::skip]
+two!("Counterflow effectiveness (dimensionless).", rm_hx_counterflow_effectiveness, rm_hx_counterflow_effectiveness_f32, ricemath_ht_hx::flow::counterflow_effectiveness, ntu, cr);
+#[rustfmt::skip]
+two!("Parallel-flow effectiveness (dimensionless).", rm_hx_parallel_flow_effectiveness, rm_hx_parallel_flow_effectiveness_f32, ricemath_ht_hx::flow::parallel_flow_effectiveness, ntu, cr);
+#[rustfmt::skip]
+one!("Phase-change effectiveness (dimensionless).", rm_hx_phase_change_effectiveness, rm_hx_phase_change_effectiveness_f32, ricemath_ht_hx::flow::phase_change_effectiveness, ntu);
+#[rustfmt::skip]
+two!("Counterflow NTU (dimensionless).", rm_hx_counterflow_ntu, rm_hx_counterflow_ntu_f32, ricemath_ht_hx::flow_inverse::counterflow_ntu, effectiveness, cr);
+#[rustfmt::skip]
+two!("Parallel-flow NTU (dimensionless).", rm_hx_parallel_flow_ntu, rm_hx_parallel_flow_ntu_f32, ricemath_ht_hx::flow_inverse::parallel_flow_ntu, effectiveness, cr);
+#[rustfmt::skip]
+one!("Phase-change NTU (dimensionless).", rm_hx_phase_change_ntu, rm_hx_phase_change_ntu_f32, ricemath_ht_hx::flow_inverse::phase_change_ntu, effectiveness);
+#[rustfmt::skip]
+two!("Log mean temperature difference in the input temperature unit.", rm_hx_log_mean_temperature_difference, rm_hx_log_mean_temperature_difference_f32, ricemath_ht_hx::lmtd::log_mean_temperature_difference, dt_a, dt_b);
+#[rustfmt::skip]
+four!("Counterflow LMTD in the input temperature unit.", rm_hx_counterflow_lmtd, rm_hx_counterflow_lmtd_f32, ricemath_ht_hx::lmtd::counterflow_lmtd, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+#[rustfmt::skip]
+four!("Parallel-flow LMTD in the input temperature unit.", rm_hx_parallel_flow_lmtd, rm_hx_parallel_flow_lmtd_f32, ricemath_ht_hx::lmtd::parallel_flow_lmtd, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::ffi::CStr;
+    use ricemath_ht_hx::{flow, flow_inverse, lmtd};
 
     macro_rules! check {
-                    ($t:ty, $export:ident, $core:path, $($arg:expr),+) => {{
-                        let mut out: $t = -123.0;
-                        let expected = $core($($arg),+);
-                        // SAFETY: out is aligned and valid for one write.
-                        let code = unsafe { $export($($arg),+, &raw mut out) };
-                        match expected {
-                            Ok(value) => {
-                                assert_eq!(code, RM_HX_OK);
-                                assert_eq!(out.to_bits(), value.to_bits());
-                            }
-                            Err(error) => {
-                                assert_eq!(code, error_code(&error, &[]));
-                                let marker: $t = -123.0;
-                                assert_eq!(out.to_bits(), marker.to_bits());
-                            }
-                        }
-                    }};
+        ($t:ty, $export:ident, $core:path, $($arg:expr),+) => {{
+            let mut out: $t = -123.0;
+            let expected = $core($($arg),+);
+            // SAFETY: out is aligned and valid for one write.
+            let code = unsafe { $export($($arg),+, &raw mut out) };
+            match expected {
+                Ok(value) => {
+                    assert_eq!(code, RM_HX_OK);
+                    assert_eq!(out.to_bits(), value.to_bits());
+                }
+                Err(error) => {
+                    assert_eq!(code, error_code(&error, &[]));
+                    let marker: $t = -123.0;
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                }
+            }
+        }};
                 }
     macro_rules! status {
-                        ($t:ty, $want:expr, $value:expr, $export:ident, $($arg:expr),+) => {{
-                            let mut out: $t = -123.0;
-                            // SAFETY: out is aligned and valid for one write.
-                            assert_eq!(unsafe { $export($($arg),+, &raw mut out) }, $want);
-                            let value: $t = $value;
-                            assert_eq!(out.to_bits(), value.to_bits());
-                            assert_eq!(rm_hx_error_kind($want), $want & 255);
-                        }};
-                    }
+            ($t:ty, $want:expr, $value:expr, $export:ident, $($arg:expr),+) => {{
+                let mut out: $t = -123.0;
+                // SAFETY: out is aligned and valid for one write.
+                assert_eq!(unsafe { $export($($arg),+, &raw mut out) }, $want);
+                let value: $t = $value;
+                assert_eq!(out.to_bits(), value.to_bits());
+                assert_eq!(rm_hx_error_kind($want), $want & 255);
+            }};
+        }
     macro_rules! precision_tests {
         ($name:ident, $t:ty, $cf:ident, $pf:ident, $pc:ident, $ci:ident, $pi:ident, $pci:ident, $lm:ident, $cl:ident, $pl:ident) => {
             mod $name {
@@ -322,78 +266,22 @@ mod tests {
                 #[test]
                 fn core_bits() {
                     for (ntu, cr) in [(0.0, 0.0), (1.0, 1.0), (2.0, 0.5), (10.0, 0.9)] {
-                        check!(
-                            $t,
-                            $cf,
-                            ricemath_ht_hx::flow::counterflow_effectiveness,
-                            ntu,
-                            cr
-                        );
-                        check!(
-                            $t,
-                            $pf,
-                            ricemath_ht_hx::flow::parallel_flow_effectiveness,
-                            ntu,
-                            cr
-                        );
-                        check!(
-                            $t,
-                            $pc,
-                            ricemath_ht_hx::flow::phase_change_effectiveness,
-                            ntu
-                        );
+                        check!($t, $cf, flow::counterflow_effectiveness, ntu, cr);
+                        check!($t, $pf, flow::parallel_flow_effectiveness, ntu, cr);
+                        check!($t, $pc, flow::phase_change_effectiveness, ntu);
                     }
                     for (effectiveness, cr) in [(0.0, 0.0), (0.5, 0.5), (0.9, 1.0)] {
-                        check!(
-                            $t,
-                            $ci,
-                            ricemath_ht_hx::flow_inverse::counterflow_ntu,
-                            effectiveness,
-                            cr
-                        );
-                        check!(
-                            $t,
-                            $pi,
-                            ricemath_ht_hx::flow_inverse::parallel_flow_ntu,
-                            effectiveness,
-                            cr
-                        );
-                        check!(
-                            $t,
-                            $pci,
-                            ricemath_ht_hx::flow_inverse::phase_change_ntu,
-                            effectiveness
-                        );
+                        check!($t, $ci, flow_inverse::counterflow_ntu, effectiveness, cr);
+                        check!($t, $pi, flow_inverse::parallel_flow_ntu, effectiveness, cr);
+                        check!($t, $pci, flow_inverse::phase_change_ntu, effectiveness);
                     }
                     for (a, b) in [(7.0, 7.0), (60.0, 20.0)] {
-                        check!(
-                            $t,
-                            $lm,
-                            ricemath_ht_hx::lmtd::log_mean_temperature_difference,
-                            a,
-                            b
-                        );
+                        check!($t, $lm, lmtd::log_mean_temperature_difference, a, b);
                     }
                     for (hi, ho, ci, co) in [(100.0, 80.0, 20.0, 40.0), (100.0, 100.0, 20.0, 20.0)]
                     {
-                        check!(
-                            $t,
-                            $cl,
-                            ricemath_ht_hx::lmtd::counterflow_lmtd,
-                            hi,
-                            ho,
-                            ci,
-                            co
-                        );
-                        check!(
-                            $t,
-                            $pl,
-                            ricemath_ht_hx::lmtd::parallel_flow_lmtd,
-                            hi,
-                            ho,
-                            ci,
-                            co
-                        );
+                        check!($t, $cl, lmtd::counterflow_lmtd, hi, ho, ci, co);
+                        check!($t, $pl, lmtd::parallel_flow_lmtd, hi, ho, ci, co);
                     }
                 }
                 #[test]
