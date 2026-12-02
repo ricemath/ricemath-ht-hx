@@ -62,7 +62,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			t.Fatalf("%s: missing Output", fn.Name.Name)
 		}
 		for _, line := range strings.Split(strings.TrimSpace(tail), "\n") {
-			output.WriteString(strings.TrimPrefix(strings.TrimSpace(line), "// "))
+			line = strings.TrimSpace(line)
+			if !strings.HasPrefix(line, "// ") {
+				break
+			}
+			output.WriteString(strings.TrimPrefix(line, "// "))
 			output.WriteByte('\n')
 		}
 	}
