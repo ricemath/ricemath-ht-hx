@@ -28,8 +28,7 @@ func poissonWindow[T Float](z T) (lo, hi uint64, rHi, total T) {
 }
 
 // CrossflowUnmixedEffectiveness returns sum(P(n+1,ntu)*P(n+1,cr*ntu))/(cr*ntu),
-// where P is the Poisson upper tail. Inputs and effectiveness are dimensionless;
-// zero cr gives 1-exp(-ntu), and zero ntu gives zero.
+// dimensionless, with Poisson upper tail P; cr=0 gives 1-exp(-ntu), ntu=0 gives zero.
 // Errors: InvalidInputError (finite ntu in [0,1e6], then finite cr in [0,1]),
 // NoValueError (nonfinite result).
 func CrossflowUnmixedEffectiveness[T Float](ntu T, cr T) (T, error) {

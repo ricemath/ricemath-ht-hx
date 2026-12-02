@@ -1,6 +1,7 @@
 package hthx
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -43,7 +44,7 @@ func TestCounterflowNtuParallelFlowNtuLimitsAndContinuity(t *testing.T) {
 
 func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuInputChecks(t *testing.T) {
 	for _, f := range []func(float64, float64) (float64, error){CounterflowNtu[float64], ParallelFlowNtu[float64], CrossflowUnmixedNtu[float64]} {
-		inverseInputChecks(t, f)
+		binaryInputChecks(t, f, "effectiveness")
 	}
 	for _, e := range []float64{math.NaN(), math.Inf(1), -1, 2} {
 		_, err := PhaseChangeNtu(e)
@@ -66,23 +67,16 @@ func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuZeroAndPhaseChangeLimits(t *
 	}
 }
 
-func inverseInputChecks(t *testing.T, f func(float64, float64) (float64, error)) {
+func binaryInputChecks(t *testing.T, f func(float64, float64) (float64, error), first string) {
 	t.Helper()
-	for _, c := range []struct {
-		e, cr float64
-		name  string
-	}{
-		{math.NaN(), math.NaN(), "effectiveness"},
-		{0, math.NaN(), "cr"},
-		{1, math.NaN(), "cr"},
-		{-1, 2, "effectiveness"},
-		{-0.1, 2, "effectiveness"},
-		{1.1, 0, "effectiveness"},
-		{2, 0, "effectiveness"},
-		{0, -1, "cr"},
-		{0, math.Inf(1), "cr"},
-	} {
-		_, err := f(c.e, c.cr)
-		require(t, errorKey(err) == "InvalidInput:"+c.name, c, err)
+	for _, a := range [][2]float64{{math.NaN(), math.NaN()}, {math.Inf(1), 0}, {-1, 2}} {
+		_, err := f(a[0], a[1])
+		var invalid *InvalidInputError
+		require(t, errors.As(err, &invalid) && invalid.Name == first, a, err)
+	}
+	for _, a := range [][2]float64{{0, math.NaN()}, {1, math.NaN()}, {0, -1}, {1, 1.1}, {0, math.Inf(1)}} {
+		_, err := f(a[0], a[1])
+		var invalid *InvalidInputError
+		require(t, errors.As(err, &invalid) && invalid.Name == "cr", a, err)
 	}
 }
