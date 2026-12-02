@@ -1,7 +1,6 @@
 package hthx
 
 import (
-	"errors"
 	"math"
 	"testing"
 
@@ -40,22 +39,9 @@ func unmixedProperties[T Float](t *testing.T) {
 }
 
 func TestCrossflowUnmixedEffectivenessInputChecks(t *testing.T) {
-	for _, c := range []struct {
-		n, cr float64
-		name  string
-	}{
-		{2e6, math.NaN(), "ntu"},
-		{0, math.NaN(), "cr"},
-		{0, -0.1, "cr"},
-		{math.Inf(1), 0, "ntu"},
-		{-1, math.NaN(), "ntu"},
-		{math.NaN(), 0, "ntu"},
-		{1, 1.1, "cr"},
-	} {
-		_, err := CrossflowUnmixedEffectiveness(c.n, c.cr)
-		var invalid *InvalidInputError
-		require(t, errors.As(err, &invalid) && invalid.Name == c.name, c, err)
-	}
+	binaryInputChecks(t, CrossflowUnmixedEffectiveness[float64], "ntu")
+	_, err := CrossflowUnmixedEffectiveness(2e6, math.NaN())
+	require(t, errorKey(err) == "InvalidInput:ntu", err)
 	require(t, must(CrossflowUnmixedEffectiveness(0.0, 1.0)) == 0, "zero f64")
 	require(t, must(CrossflowUnmixedEffectiveness(float32(0), float32(1))) == 0, "zero f32")
 }
@@ -72,34 +58,23 @@ func TestCrossflowUnmixedEffectivenessPoissonWindows(t *testing.T) {
 	}
 }
 
-func TestCrossflowUnmixedEffectivenessApprox(t *testing.T) {
-	unmixedApprox[float64](t)
-	unmixedApprox[float32](t)
-}
-
 func unmixedApprox[T Float](t *testing.T) {
 	t.Helper()
 	for _, n := range []T{0, 1e-8, 0.1, 0.5, 1, 2, 5, 10, 20, 50} {
 		require(t, must(CrossflowUnmixedEffectivenessApprox(n, 0)) == -expM1(-n), n)
 	}
-	for _, c := range [][2]T{{T(math.NaN()), T(math.NaN())}, {0, T(math.NaN())}, {-1, 0}, {0, 2}} {
-		_, err := CrossflowUnmixedEffectivenessApprox(c[0], c[1])
-		name := "cr"
-		if !isFinite(c[0]) || c[0] < 0 {
-			name = "ntu"
-		}
-		require(t, errorKey(err) == "InvalidInput:"+name, c, err)
-	}
 	require(t, must(CrossflowUnmixedEffectivenessApprox(T(2e6), T(0))) == 1, "approx has no NTU cap")
 }
 
 func TestCrossflowUnmixedEffectivenessApproxReplay(t *testing.T) {
+	binaryInputChecks(t, CrossflowUnmixedEffectivenessApprox[float64], "ntu")
 	unmixedApproxReplay[float64](t)
 	unmixedApproxReplay[float32](t)
 }
 
 func unmixedApproxReplay[T Float](t *testing.T) {
 	t.Helper()
+	unmixedApprox[T](t)
 	file := "../tests/data/crossflow_approximation.tsv"
 	if is32[T]() {
 		file = "../tests/data/crossflow_approximation_f32.tsv"
