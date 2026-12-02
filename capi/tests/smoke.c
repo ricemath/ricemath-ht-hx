@@ -4,7 +4,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-
 static int checks = 0;
 static int failed = 0;
 static void check(int condition, const char *name)
@@ -69,7 +68,6 @@ static void test##S(void) \
 }
 TEST(, double, rm_hx_rating, 0.0, 1.0, 2.0, 0.5, 100.0, 20.0, 40.0, 1e-9)
 TEST(_f32, float, rm_hx_rating_f32, 0.0f, 1.0f, 2.0f, 0.5f, 100.0f, 20.0f, 40.0f, 1e-3)
-
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
