@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,102 +21,66 @@ type (
 	pair[T hthx.Float]        struct{ goFn, cgoFn calculation[T] }
 )
 
-func one[T hthx.Float](single bool, g func(T) (T, error), d func(float64) (float64, error), f func(float32) (float32, error)) pair[T] {
-	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0])) }, func(_ string, a []T) (T, error) {
-		if single {
-			v, e := f(float32(a[0]))
-			return T(v), e
+// bind adapts the public signatures for fixture replay; benchmarks call directly.
+func bind[T hthx.Float](single bool, g, d, f any) pair[T] {
+	c := d
+	if single {
+		c = f
+	}
+	adapt := func(fn any) calculation[T] {
+		return func(v string, a []T) (T, error) {
+			fn := reflect.ValueOf(fn)
+			args := make([]reflect.Value, fn.Type().NumIn())
+			j := 0
+			for i := range args {
+				typ := fn.Type().In(i)
+				switch typ.Kind() {
+				case reflect.Struct:
+					args[i] = reflect.ValueOf(arrangement(v))
+				case reflect.Uint32:
+					args[i] = reflect.ValueOf(uint32(number(v)))
+				default:
+					args[i] = reflect.ValueOf(a[j]).Convert(typ)
+					j++
+				}
+			}
+			out := fn.Call(args)
+			if !out[1].IsNil() {
+				return 0, out[1].Interface().(error)
+			}
+			if r, ok := out[0].Interface().(hthx.Rating[T]); ok {
+				return ratingField(v, r), nil
+			}
+			return T(out[0].Float()), nil
 		}
-		v, e := d(float64(a[0]))
-		return T(v), e
-	}}
-}
-
-func two[T hthx.Float](single bool, g func(T, T) (T, error), d func(float64, float64) (float64, error), f func(float32, float32) (float32, error)) pair[T] {
-	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1])) }, func(_ string, a []T) (T, error) {
-		if single {
-			v, e := f(float32(a[0]), float32(a[1]))
-			return T(v), e
-		}
-		v, e := d(float64(a[0]), float64(a[1]))
-		return T(v), e
-	}}
-}
-
-func shell[T hthx.Float](single bool, g func(T, T, uint32) (T, error), d func(float64, float64, uint32) (float64, error), f func(float32, float32, uint32) (float32, error)) pair[T] {
-	return pair[T]{func(variant string, a []T) (T, error) { return g(T(a[0]), T(a[1]), uint32(number(variant))) }, func(variant string, a []T) (T, error) {
-		if single {
-			v, e := f(float32(a[0]), float32(a[1]), uint32(number(variant)))
-			return T(v), e
-		}
-		v, e := d(float64(a[0]), float64(a[1]), uint32(number(variant)))
-		return T(v), e
-	}}
-}
-
-func maxP[T hthx.Float](single bool, g func(T, uint32) (T, error), d func(float64, uint32) (float64, error), f func(float32, uint32) (float32, error)) pair[T] {
-	return pair[T]{func(variant string, a []T) (T, error) { return g(T(a[0]), uint32(number(variant))) }, func(variant string, a []T) (T, error) {
-		if single {
-			v, e := f(float32(a[0]), uint32(number(variant)))
-			return T(v), e
-		}
-		v, e := d(float64(a[0]), uint32(number(variant)))
-		return T(v), e
-	}}
-}
-
-func four[T hthx.Float](single bool, g func(T, T, T, T) (T, error), d func(float64, float64, float64, float64) (float64, error), f func(float32, float32, float32, float32) (float32, error)) pair[T] {
-	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1]), T(a[2]), T(a[3])) }, func(_ string, a []T) (T, error) {
-		if single {
-			v, e := f(float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]))
-			return T(v), e
-		}
-		v, e := d(float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]))
-		return T(v), e
-	}}
+	}
+	return pair[T]{adapt(g), adapt(c)}
 }
 
 func functions[T hthx.Float](single bool) map[string]pair[T] {
 	return map[string]pair[T]{
-		"counterflow_effectiveness":          two(single, hthx.CounterflowEffectiveness[T], CounterflowEffectiveness, CounterflowEffectivenessF32),
-		"parallel_flow_effectiveness":        two(single, hthx.ParallelFlowEffectiveness[T], ParallelFlowEffectiveness, ParallelFlowEffectivenessF32),
-		"phase_change_effectiveness":         one(single, hthx.PhaseChangeEffectiveness[T], PhaseChangeEffectiveness, PhaseChangeEffectivenessF32),
-		"counterflow_ntu":                    two(single, hthx.CounterflowNtu[T], CounterflowNtu, CounterflowNtuF32),
-		"parallel_flow_ntu":                  two(single, hthx.ParallelFlowNtu[T], ParallelFlowNtu, ParallelFlowNtuF32),
-		"phase_change_ntu":                   one(single, hthx.PhaseChangeNtu[T], PhaseChangeNtu, PhaseChangeNtuF32),
-		"log_mean_temperature_difference":    two(single, hthx.LogMeanTemperatureDifference[T], LogMeanTemperatureDifference, LogMeanTemperatureDifferenceF32),
-		"counterflow_lmtd":                   four(single, hthx.CounterflowLmtd[T], CounterflowLmtd, CounterflowLmtdF32),
-		"parallel_flow_lmtd":                 four(single, hthx.ParallelFlowLmtd[T], ParallelFlowLmtd, ParallelFlowLmtdF32),
-		"crossflow_unmixed_effectiveness":    two(single, hthx.CrossflowUnmixedEffectiveness[T], CrossflowUnmixedEffectiveness, CrossflowUnmixedEffectivenessF32),
-		"crossflow_cmax_mixed_effectiveness": two(single, hthx.CrossflowCmaxMixedEffectiveness[T], CrossflowCmaxMixedEffectiveness, CrossflowCmaxMixedEffectivenessF32),
-		"crossflow_cmin_mixed_effectiveness": two(single, hthx.CrossflowCminMixedEffectiveness[T], CrossflowCminMixedEffectiveness, CrossflowCminMixedEffectivenessF32),
-		"crossflow_both_mixed_effectiveness": two(single, hthx.CrossflowBothMixedEffectiveness[T], CrossflowBothMixedEffectiveness, CrossflowBothMixedEffectivenessF32),
-		"crossflow_cmax_mixed_ntu":           two(single, hthx.CrossflowCmaxMixedNtu[T], CrossflowCmaxMixedNtu, CrossflowCmaxMixedNtuF32),
-		"crossflow_cmin_mixed_ntu":           two(single, hthx.CrossflowCminMixedNtu[T], CrossflowCminMixedNtu, CrossflowCminMixedNtuF32),
-		"crossflow_unmixed_ntu":              two(single, hthx.CrossflowUnmixedNtu[T], CrossflowUnmixedNtu, CrossflowUnmixedNtuF32),
-		"shell_tube_effectiveness":           shell(single, hthx.ShellTubeEffectiveness[T], ShellTubeEffectiveness, ShellTubeEffectivenessF32),
-		"shell_tube_ntu":                     shell(single, hthx.ShellTubeNtu[T], ShellTubeNtu, ShellTubeNtuF32),
-		"shell_tube_correction_factor":       shell(single, hthx.ShellTubeCorrectionFactor[T], ShellTubeCorrectionFactor, ShellTubeCorrectionFactorF32),
-		"shell_tube_max_p":                   maxP(single, hthx.ShellTubeMaxP[T], ShellTubeMaxP, ShellTubeMaxPF32),
-		"effectiveness": {func(v string, a []T) (T, error) { return hthx.Effectiveness(arrangement(v), a[0], a[1]) }, func(v string, a []T) (T, error) {
-			if single {
-				r, e := EffectivenessF32(arrangement(v), float32(a[0]), float32(a[1]))
-				return T(r), e
-			}
-			r, e := Effectiveness(arrangement(v), float64(a[0]), float64(a[1]))
-			return T(r), e
-		}},
-		"rate": {func(v string, a []T) (T, error) {
-			r, e := hthx.Rate(arrangement(v), a[0], a[1], a[2], a[3], a[4])
-			return ratingField(v, r), e
-		}, func(v string, a []T) (T, error) {
-			if single {
-				r, e := RateF32(arrangement(v), float32(a[0]), float32(a[1]), float32(a[2]), float32(a[3]), float32(a[4]))
-				return T(ratingField(v, r)), e
-			}
-			r, e := Rate(arrangement(v), float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]), float64(a[4]))
-			return T(ratingField(v, r)), e
-		}},
+		"counterflow_effectiveness":          bind[T](single, hthx.CounterflowEffectiveness[T], CounterflowEffectiveness, CounterflowEffectivenessF32),
+		"parallel_flow_effectiveness":        bind[T](single, hthx.ParallelFlowEffectiveness[T], ParallelFlowEffectiveness, ParallelFlowEffectivenessF32),
+		"phase_change_effectiveness":         bind[T](single, hthx.PhaseChangeEffectiveness[T], PhaseChangeEffectiveness, PhaseChangeEffectivenessF32),
+		"counterflow_ntu":                    bind[T](single, hthx.CounterflowNtu[T], CounterflowNtu, CounterflowNtuF32),
+		"parallel_flow_ntu":                  bind[T](single, hthx.ParallelFlowNtu[T], ParallelFlowNtu, ParallelFlowNtuF32),
+		"phase_change_ntu":                   bind[T](single, hthx.PhaseChangeNtu[T], PhaseChangeNtu, PhaseChangeNtuF32),
+		"log_mean_temperature_difference":    bind[T](single, hthx.LogMeanTemperatureDifference[T], LogMeanTemperatureDifference, LogMeanTemperatureDifferenceF32),
+		"counterflow_lmtd":                   bind[T](single, hthx.CounterflowLmtd[T], CounterflowLmtd, CounterflowLmtdF32),
+		"parallel_flow_lmtd":                 bind[T](single, hthx.ParallelFlowLmtd[T], ParallelFlowLmtd, ParallelFlowLmtdF32),
+		"crossflow_unmixed_effectiveness":    bind[T](single, hthx.CrossflowUnmixedEffectiveness[T], CrossflowUnmixedEffectiveness, CrossflowUnmixedEffectivenessF32),
+		"crossflow_cmax_mixed_effectiveness": bind[T](single, hthx.CrossflowCmaxMixedEffectiveness[T], CrossflowCmaxMixedEffectiveness, CrossflowCmaxMixedEffectivenessF32),
+		"crossflow_cmin_mixed_effectiveness": bind[T](single, hthx.CrossflowCminMixedEffectiveness[T], CrossflowCminMixedEffectiveness, CrossflowCminMixedEffectivenessF32),
+		"crossflow_both_mixed_effectiveness": bind[T](single, hthx.CrossflowBothMixedEffectiveness[T], CrossflowBothMixedEffectiveness, CrossflowBothMixedEffectivenessF32),
+		"crossflow_cmax_mixed_ntu":           bind[T](single, hthx.CrossflowCmaxMixedNtu[T], CrossflowCmaxMixedNtu, CrossflowCmaxMixedNtuF32),
+		"crossflow_cmin_mixed_ntu":           bind[T](single, hthx.CrossflowCminMixedNtu[T], CrossflowCminMixedNtu, CrossflowCminMixedNtuF32),
+		"crossflow_unmixed_ntu":              bind[T](single, hthx.CrossflowUnmixedNtu[T], CrossflowUnmixedNtu, CrossflowUnmixedNtuF32),
+		"shell_tube_effectiveness":           bind[T](single, hthx.ShellTubeEffectiveness[T], ShellTubeEffectiveness, ShellTubeEffectivenessF32),
+		"shell_tube_ntu":                     bind[T](single, hthx.ShellTubeNtu[T], ShellTubeNtu, ShellTubeNtuF32),
+		"shell_tube_correction_factor":       bind[T](single, hthx.ShellTubeCorrectionFactor[T], ShellTubeCorrectionFactor, ShellTubeCorrectionFactorF32),
+		"shell_tube_max_p":                   bind[T](single, hthx.ShellTubeMaxP[T], ShellTubeMaxP, ShellTubeMaxPF32),
+		"effectiveness":                      bind[T](single, hthx.Effectiveness[T], Effectiveness, EffectivenessF32),
+		"rate":                               bind[T](single, hthx.Rate[T], Rate, RateF32),
 	}
 }
 
@@ -266,23 +231,17 @@ func TestConcurrentCalls(t *testing.T) {
 
 var benchmarkValue float64
 
-func benchmark(b *testing.B, name string, cgo bool) {
+func benchmark(b *testing.B, name string, f func(float64, float64) (float64, error)) {
 	table, err := fixture.Read("../../tests/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
-	p := functions[float64](false)[name]
-	f := p.goFn
-	if cgo {
-		f = p.cgoFn
-	}
 	for _, r := range table.Rows {
 		if r[table.Col("function")] == name && r[table.Col("error")] == "-" {
 			a := []float64{number(r[table.Col("a1")]), number(r[table.Col("a2")])}
-			v := r[table.Col("variant")]
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				y, e := f(v, a)
+				y, e := f(a[0], a[1])
 				if e != nil {
 					b.Fatal(e)
 				}
@@ -295,19 +254,19 @@ func benchmark(b *testing.B, name string, cgo bool) {
 }
 
 func BenchmarkCounterflowEffectivenessGo(b *testing.B) {
-	benchmark(b, "counterflow_effectiveness", false)
+	benchmark(b, "counterflow_effectiveness", hthx.CounterflowEffectiveness[float64])
 }
 
 func BenchmarkCounterflowEffectivenessCgo(b *testing.B) {
-	benchmark(b, "counterflow_effectiveness", true)
+	benchmark(b, "counterflow_effectiveness", CounterflowEffectiveness)
 }
 
 func BenchmarkCrossflowCmaxMixedEffectivenessGo(b *testing.B) {
-	benchmark(b, "crossflow_cmax_mixed_effectiveness", false)
+	benchmark(b, "crossflow_cmax_mixed_effectiveness", hthx.CrossflowCmaxMixedEffectiveness[float64])
 }
 
 func BenchmarkCrossflowCmaxMixedEffectivenessCgo(b *testing.B) {
-	benchmark(b, "crossflow_cmax_mixed_effectiveness", true)
+	benchmark(b, "crossflow_cmax_mixed_effectiveness", CrossflowCmaxMixedEffectiveness)
 }
 
 // Given C metadata and encoded positions, names and kind bytes stay stable.
