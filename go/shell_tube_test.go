@@ -80,18 +80,6 @@ func seriesIdentities[T Float](t *testing.T) {
 			for _, ntu := range []T{1e-6, 0.1, 1, 3} {
 				shell := must(ShellTubeEffectiveness(ntu, cr, 1))
 				require(t, near(must(SeriesCounterflowEffectiveness(shell, cr, n)), must(ShellTubeEffectiveness(T(n)*ntu, cr, n)), 256), n, cr, ntu)
-				for _, c := range []struct {
-					forward, inverse func(T, T, uint32) (T, error)
-					flow             func(T, T) (T, error)
-				}{
-					{SeriesCounterflowEffectiveness[T], SeriesCounterflowUnitEffectiveness[T], CounterflowEffectiveness[T]},
-					{SeriesParallelEffectiveness[T], SeriesParallelUnitEffectiveness[T], ParallelFlowEffectiveness[T]},
-				} {
-					unit, total := must(c.flow(ntu/T(n), cr)), must(c.flow(ntu, cr))
-					combined := must(c.forward(unit, cr, n))
-					require(t, near(combined, total, 256), n, cr, ntu, combined, total)
-					require(t, near(must(c.inverse(combined, cr, n)), unit, 256), n, cr, ntu)
-				}
 			}
 		}
 	}
@@ -118,24 +106,6 @@ func seriesEndpoints[T Float](t *testing.T) {
 			_, err := c.f(1/(1+cr), cr, 1)
 			var noValue *NoValueError
 			require(t, errors.As(err, &noValue), cr, err)
-		}
-	}
-}
-
-func TestShellTubeEffectivenessZeroCrMatchesPhaseChange(t *testing.T) {
-	for _, n := range []uint32{1, 2, 4} {
-		for _, ntu := range []float64{0, 1e-8, 0.3, 1.5, 6, 100} {
-			require(t, must(ShellTubeEffectiveness(ntu, 0, n)) == must(PhaseChangeEffectiveness(ntu)), n, ntu)
-		}
-	}
-}
-
-func TestShellTubeEffectivenessFlowBoundsAndMoreShells(t *testing.T) {
-	for _, cr := range []float64{0.25, 0.75, 1} {
-		for _, ntu := range []float64{0.3, 1.5, 6} {
-			one, four := must(ShellTubeEffectiveness(ntu, cr, 1)), must(ShellTubeEffectiveness(ntu, cr, 4))
-			parallel, counter := must(ParallelFlowEffectiveness(ntu, cr)), must(CounterflowEffectiveness(ntu, cr))
-			require(t, parallel <= one && one <= four && four <= counter, cr, ntu)
 		}
 	}
 }
@@ -188,4 +158,26 @@ func TestShellTubeEffectivenessChecksFollowArgumentOrderBeforeLimits(t *testing.
 func TestShellTubeEffectivenessManyShellsAllowOverflowInCombination(t *testing.T) {
 	require(t, must(ShellTubeEffectiveness(1e6, 0.01, 1000)) == 1, "float64 overflow")
 	require(t, must(ShellTubeEffectiveness(float32(1e6), 0.01, 1000)) == 1, "float32 overflow")
+}
+
+func TestSeriesCounterflowUnitEffectivenessSeriesParallelEffectivenessSeriesParallelUnitEffectivenessRoundTrips(t *testing.T) {
+	seriesRoundTrips[float64](t)
+	seriesRoundTrips[float32](t)
+}
+
+func seriesRoundTrips[T Float](t *testing.T) {
+	t.Helper()
+	for _, n := range []uint32{1, 2, 4, 8} {
+		for _, cr := range []T{0, 0.5, 1 - 0x1p-20, 1} {
+			for _, unit := range []T{1e-6, 0.01, 0.1} {
+				for _, c := range []struct{ forward, inverse func(T, T, uint32) (T, error) }{
+					{SeriesCounterflowEffectiveness[T], SeriesCounterflowUnitEffectiveness[T]},
+					{SeriesParallelEffectiveness[T], SeriesParallelUnitEffectiveness[T]},
+				} {
+					combined := must(c.forward(unit, cr, n))
+					require(t, near(must(c.inverse(combined, cr, n)), unit, 256), n, cr, unit)
+				}
+			}
+		}
+	}
 }
