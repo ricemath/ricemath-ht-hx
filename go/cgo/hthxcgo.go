@@ -11,8 +11,9 @@ import "C"
 
 import (
 	"fmt"
-	hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
 	"strings"
+
+	hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
 )
 
 // statusError copies the caller-owned record before it leaves the C boundary.

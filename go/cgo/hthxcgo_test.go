@@ -39,22 +39,22 @@ func two[T hthx.Float](single bool, g func(T, T) (T, error), d func(float64, flo
 	}}
 }
 func shell[T hthx.Float](single bool, g func(T, T, uint32) (T, error), d func(float64, float64, uint32) (float64, error), f func(float32, float32, uint32) (float32, error)) pair[T] {
-	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1]), uint32(a[2])) }, func(_ string, a []T) (T, error) {
+	return pair[T]{func(v string, a []T) (T, error) { return g(T(a[0]), T(a[1]), uint32(number(v))) }, func(v string, a []T) (T, error) {
 		if single {
-			v, e := f(float32(a[0]), float32(a[1]), uint32(a[2]))
+			v, e := f(float32(a[0]), float32(a[1]), uint32(number(v)))
 			return T(v), e
 		}
-		v, e := d(float64(a[0]), float64(a[1]), uint32(a[2]))
+		v, e := d(float64(a[0]), float64(a[1]), uint32(number(v)))
 		return T(v), e
 	}}
 }
 func maxP[T hthx.Float](single bool, g func(T, uint32) (T, error), d func(float64, uint32) (float64, error), f func(float32, uint32) (float32, error)) pair[T] {
-	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), uint32(a[1])) }, func(_ string, a []T) (T, error) {
+	return pair[T]{func(v string, a []T) (T, error) { return g(T(a[0]), uint32(number(v))) }, func(v string, a []T) (T, error) {
 		if single {
-			v, e := f(float32(a[0]), uint32(a[1]))
+			v, e := f(float32(a[0]), uint32(number(v)))
 			return T(v), e
 		}
-		v, e := d(float64(a[0]), uint32(a[1]))
+		v, e := d(float64(a[0]), uint32(number(v)))
 		return T(v), e
 	}}
 }
