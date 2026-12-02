@@ -128,7 +128,7 @@ func twoProd(a, b float64) (float64, float64) {
 	ca, cb := 134217729*a, 134217729*b
 	ah, bh := ca-(ca-a), cb-(cb-b)
 	al, bl := a-ah, b-bh
-	return hi, al*bl - (((hi - ah*bh) - al*bh) - ah*bl)
+	return hi, float64(al*bl) - (((hi - float64(ah*bh)) - float64(al*bh)) - float64(ah*bl))
 }
 
 func ntuRoundedProduct(cr, w float64) (float64, error) {
