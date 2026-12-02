@@ -5,3 +5,4 @@ Existing tests are present but solver and crossflow source files are absent; ref
 - 2026-12-02T18:14:56Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-7047cb344bf54e6bab51fe5adc1f1141.md.
 Baseline Go tests fail to compile as expected. Added solver and seven functions; fixture replays pass, but the tiny-capacity property exposes a subnormal discrepancy to investigate.
 All Go tests pass after normalizing subnormal capacity ratios before the peak logarithm; Go Log otherwise loses the subnormal exponent. Next: replay-helper lint fixes and full gate.
+Replay guards reject 1+1e-6 and 1+2^-40 mutations in one aggregated failed-rows report; mutations are test wrappers only. Formatting and helper checks added; starting repository gate.
