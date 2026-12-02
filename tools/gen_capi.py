@@ -114,7 +114,7 @@ def generate(source: str) -> str:
                 lines.append(f"#define {match[1]} {match[3]} /* {doc} */")
             elif re.match(r"\w+!\(", line) and "rm_hx_" in line:
                 exports.extend(macro(line))
-            elif 'pub unsafe extern "C" fn' in line or 'pub extern "C" fn' in line:
+            elif re.search(r'pub (?:unsafe )?extern "C" fn', line):
                 signature = re.fullmatch(
                     r'\s*pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*)\) -> (.+) \{', line)
                 if signature is None:
@@ -133,9 +133,9 @@ def generate(source: str) -> str:
               structure(source, r"RmHxRating<T>", "rm_hx_rating_f32", "f32"),
               structure(source, "RmHxErrorDetail", "rm_hx_error_detail")]
     names = re.findall(r"\b(rm_hx_\w+)\(", "\n".join(exports))
-    if len(names) != 47 or len(set(names)) != len(names):
+    if (len(names), len(set(names))) != (47, 47):
         fail(1, "expected 47 distinct exported functions")
-    return "\n".join([*lines, *exports, '#ifdef __cplusplus', '}', '#endif', '#endif', ''])
+    return "\n".join([*lines, *exports, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main() -> int:
