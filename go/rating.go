@@ -64,15 +64,8 @@ func Rate[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T
 	if err != nil {
 		return Rating[T]{}, err
 	}
-	hot, err := value(tHotIn - T((e*(cmin/cHot))*dt))
-	if err != nil {
-		return Rating[T]{}, err
-	}
-	cold, err := value(tColdIn + T((e*(cmin/cCold))*dt))
-	if err != nil {
-		return Rating[T]{}, err
-	}
-	return Rating[T]{Duty: duty, THotOut: hot, TColdOut: cold}, nil
+	pair, err := profilePair(tHotIn-T((e*(cmin/cHot))*dt), tColdIn+T((e*(cmin/cCold))*dt))
+	return Rating[T]{Duty: duty, THotOut: pair[0], TColdOut: pair[1]}, err
 }
 
 // Ntu returns dimensionless UA/Cmin by inverting the arrangement's effectiveness
