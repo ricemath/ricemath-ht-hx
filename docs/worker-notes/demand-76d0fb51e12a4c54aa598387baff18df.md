@@ -11,3 +11,4 @@ Lint found gofumpt spacing in the three new test files; fixed it without baselin
 Added both generated approximation fixture replays, including oracle bounds, exact-series comparison, error kinds and names, and logged reports. Applied gofumpt; rerunning focused race tests after that addition.
 All six functions now pass oracle replays, including 68 approximation rows per type. Gate reached Go staticcheck but its default cache is read-only; rerunning the unchanged gate with writable temporary lint caches.
 Final scope check shows exactly the six requested Go files plus the mandatory worker note. Approximation replay now asserts exact row/error counts. No fixture, dependency, lint baseline, or existing Go file changed; waiting for the gate with temporary caches.
+The unchanged gate is rerunning with writable lint caches; Rust, fixture, and C checks remain green so far. Final Go replay counts are fixed and all new tests complete well under one minute each.
