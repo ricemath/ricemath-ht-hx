@@ -138,6 +138,6 @@ func unmixedApproxReplay[T Float](t *testing.T) {
 		require(t, math.Abs(float64(got)-exact) <= 0.04, n, cr, got, exact)
 		report.XRows++
 	}
-	require(t, report.Rows > 0 && report.ErrorRows > 0 && report.XRows > 0, report)
+	require(t, report.Rows == 68 && report.ErrorRows == 2 && report.XRows == 66, report)
 	t.Logf("%s crossflow_unmixed_effectiveness_approx: %+v", file, report)
 }
