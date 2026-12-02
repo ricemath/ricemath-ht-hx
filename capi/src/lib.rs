@@ -411,6 +411,113 @@ mod tests {
     precision_tests!(double, f64, rm_hx_counterflow_effectiveness, rm_hx_parallel_flow_effectiveness, rm_hx_phase_change_effectiveness, rm_hx_counterflow_ntu, rm_hx_parallel_flow_ntu, rm_hx_phase_change_ntu, rm_hx_log_mean_temperature_difference, rm_hx_counterflow_lmtd, rm_hx_parallel_flow_lmtd);
     #[rustfmt::skip]
     precision_tests!(single, f32, rm_hx_counterflow_effectiveness_f32, rm_hx_parallel_flow_effectiveness_f32, rm_hx_phase_change_effectiveness_f32, rm_hx_counterflow_ntu_f32, rm_hx_parallel_flow_ntu_f32, rm_hx_phase_change_ntu_f32, rm_hx_log_mean_temperature_difference_f32, rm_hx_counterflow_lmtd_f32, rm_hx_parallel_flow_lmtd_f32);
+    macro_rules! remaining_tests {
+        ($name:ident, $t:ty, $un:ident, $max:ident, $min:ident, $both:ident, $uni:ident, $maxi:ident, $mini:ident, $shell:ident, $shelli:ident, $factor:ident, $maxp:ident, $eff:ident, $rate:ident) => {
+            mod $name {
+                use super::*;
+                use ricemath_ht_hx as hx;
+                #[test]
+                fn core_bits() {
+                    for (ntu, cr) in [(0.5, 0.25), (2.0, 0.75), (10.0, 1.0)] {
+                        check!($t, $un, hx::crossflow_unmixed_effectiveness, ntu, cr);
+                        check!($t, $max, hx::crossflow_cmax_mixed_effectiveness, ntu, cr);
+                        check!($t, $min, hx::crossflow_cmin_mixed_effectiveness, ntu, cr);
+                        check!($t, $both, hx::crossflow_both_mixed_effectiveness, ntu, cr);
+                        for passes in [1, 2, 4] {
+                            check!($t, $shell, hx::shell_tube_effectiveness, ntu, cr, passes);
+                        }
+                    }
+                    let e: $t = hx::crossflow_unmixed_effectiveness(2.0, 0.75).unwrap();
+                    check!($t, $uni, hx::crossflow_unmixed_ntu, e, 0.75);
+                    let e: $t = hx::crossflow_cmax_mixed_effectiveness(2.0, 0.75).unwrap();
+                    check!($t, $maxi, hx::crossflow_cmax_mixed_ntu, e, 0.75);
+                    let e: $t = hx::crossflow_cmin_mixed_effectiveness(2.0, 0.75).unwrap();
+                    check!($t, $mini, hx::crossflow_cmin_mixed_ntu, e, 0.75);
+                    for passes in [1, 2, 4] {
+                        let e: $t = hx::shell_tube_effectiveness(2.0, 0.75, passes).unwrap();
+                        check!($t, $shelli, hx::shell_tube_ntu, e, 0.75, passes);
+                        for (p, r) in [(0.3, 1.5), (0.2, 1.0)] {
+                            check!($t, $factor, hx::shell_tube_correction_factor, p, r, passes);
+                        }
+                        for r in [0.5, 1.0] {
+                            check!($t, $maxp, hx::shell_tube_max_p, r, passes);
+                        }
+                    }
+                    for code in 0..=6 {
+                        let a = arrangement(code, 2).unwrap();
+                        let e: $t = match code {
+                            0 => hx::counterflow_effectiveness(2.0, 0.5),
+                            1 => hx::parallel_flow_effectiveness(2.0, 0.5),
+                            2 => hx::shell_tube_effectiveness(2.0, 0.5, 2),
+                            3 => hx::crossflow_unmixed_effectiveness(2.0, 0.5),
+                            4 => hx::crossflow_cmax_mixed_effectiveness(2.0, 0.5),
+                            5 => hx::crossflow_cmin_mixed_effectiveness(2.0, 0.5),
+                            _ => hx::crossflow_both_mixed_effectiveness(2.0, 0.5),
+                        }.unwrap();
+                        status!($t, 0, e, $eff, code, 2, 2.0, 0.5);
+                        let expected = hx::rate(a, 100.0, 20.0, 2.0, 3.0, 4.0).unwrap();
+                        let mut out = RmHxRating { duty: -123.0 as $t, t_hot_out: -123.0, t_cold_out: -123.0 };
+                        let mut detail = dirty();
+                        // SAFETY: both output structs are valid, aligned and disjoint.
+                        assert_eq!(unsafe { $rate(code, 2, 100.0, 20.0, 2.0, 3.0, 4.0, &raw mut out, &raw mut detail) }, 0);
+                        assert_eq!(out.duty.to_bits(), expected.duty.to_bits());
+                        assert_eq!(out.t_hot_out.to_bits(), expected.t_hot_out.to_bits());
+                        assert_eq!(out.t_cold_out.to_bits(), expected.t_cold_out.to_bits());
+                        assert_eq!(detail, RmHxErrorDetail::ZERO);
+                    }
+                    let mut out = RmHxRating { duty: 0.0 as $t, t_hot_out: 0.0, t_cold_out: 0.0 };
+                    // SAFETY: out is valid and aligned; detail may be null.
+                    assert_eq!(unsafe { $rate(0, 0, 100.0, 20.0, 2.0, 2.0, 2.0, &raw mut out, core::ptr::null_mut()) }, 0);
+                    assert_eq!(out, RmHxRating { duty: 80.0, t_hot_out: 60.0, t_cold_out: 60.0 });
+                    // Shell passes are ignored for the other six arrangements.
+                    for code in [0, 1, 3, 4, 5, 6] {
+                        let e = hx::effectiveness(arrangement(code, 0).unwrap(), 2.0 as $t, 0.5).unwrap();
+                        status!($t, 0, e, $eff, code, 0, 2.0, 0.5);
+                    }
+                }
+                #[test]
+                fn errors_and_details() {
+                    status!($t, 769, -123.0, $shell, 1.0, 0.5, 0);
+                    status!($t, 2, -123.0, $shelli, 1.0, 0.5, 1);
+                    status!($t, 257, -123.0, $eff, 9, 1, 1.0, 0.5);
+                    let marker = RmHxRating { duty: -123.0 as $t, t_hot_out: -124.0, t_cold_out: -125.0 };
+                    for with_detail in [false, true] {
+                        let mut out: $t = -123.0;
+                        let mut d = dirty();
+                        let q = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        // SAFETY: out and optional detail are aligned, valid and disjoint.
+                        assert_eq!(unsafe { $shell(1.0, 0.5, 0, &raw mut out, q) }, 769);
+                        if with_detail { expect(&d, 769, "shell_passes", "must be at least 1"); }
+                        // SAFETY: out and optional detail are aligned, valid and disjoint.
+                        assert_eq!(unsafe { $eff(9, 1, 1.0, 0.5, &raw mut out, q) }, 257);
+                        if with_detail { expect(&d, 257, "arrangement", "must be a code 0 to 6"); }
+                        assert_eq!(out.to_bits(), (-123.0 as $t).to_bits());
+                        // SAFETY: null out is permitted; optional detail is valid.
+                        assert_eq!(unsafe { $shelli(0.5, 0.5, 1, core::ptr::null_mut(), q) }, 1028);
+                        if with_detail { expect(&d, 1028, "out", "the pointer is null"); }
+                        for (a, cold, hot_capacity, code, field, reason) in [
+                            (2, 20.0, 2.0, 513, "shell_passes", "must be at least 1"),
+                            (0, 110.0, 2.0, 1025, "t_cold_in", "must be at most t_hot_in"),
+                            (0, 20.0, 0.0, 1281, "c_hot", "must be finite and greater than 0"),
+                        ] {
+                            let mut out = marker;
+                            // SAFETY: out and optional detail are aligned, valid and disjoint.
+                            assert_eq!(unsafe { $rate(a, 0, 100.0, cold, hot_capacity, 3.0, 4.0, &raw mut out, q) }, code);
+                            assert_eq!(out, marker);
+                            if with_detail { expect(&d, code, field, reason); }
+                        }
+                        // SAFETY: null out is permitted; optional detail is valid.
+                        assert_eq!(unsafe { $rate(0, 0, 100.0, 20.0, 2.0, 3.0, 4.0, core::ptr::null_mut(), q) }, 2052);
+                        if with_detail { expect(&d, 2052, "out", "the pointer is null"); }
+                    }
+                }
+            }
+        };
+    }
+    #[rustfmt::skip]
+    remaining_tests!(remaining_double, f64, rm_hx_crossflow_unmixed_effectiveness, rm_hx_crossflow_cmax_mixed_effectiveness, rm_hx_crossflow_cmin_mixed_effectiveness, rm_hx_crossflow_both_mixed_effectiveness, rm_hx_crossflow_unmixed_ntu, rm_hx_crossflow_cmax_mixed_ntu, rm_hx_crossflow_cmin_mixed_ntu, rm_hx_shell_tube_effectiveness, rm_hx_shell_tube_ntu, rm_hx_shell_tube_correction_factor, rm_hx_shell_tube_max_p, rm_hx_effectiveness, rm_hx_rate);
+    #[rustfmt::skip]
+    remaining_tests!(remaining_single, f32, rm_hx_crossflow_unmixed_effectiveness_f32, rm_hx_crossflow_cmax_mixed_effectiveness_f32, rm_hx_crossflow_cmin_mixed_effectiveness_f32, rm_hx_crossflow_both_mixed_effectiveness_f32, rm_hx_crossflow_unmixed_ntu_f32, rm_hx_crossflow_cmax_mixed_ntu_f32, rm_hx_crossflow_cmin_mixed_ntu_f32, rm_hx_shell_tube_effectiveness_f32, rm_hx_shell_tube_ntu_f32, rm_hx_shell_tube_correction_factor_f32, rm_hx_shell_tube_max_p_f32, rm_hx_effectiveness_f32, rm_hx_rate_f32);
     fn owned(bytes: &[c_char]) -> String {
         let end = bytes.iter().position(|b| *b == 0).expect("nul at the end");
         assert!(bytes.iter().skip(end).all(|b| *b == 0));
