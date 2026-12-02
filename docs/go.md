@@ -188,13 +188,11 @@ error: invalid input ntu: must be finite and at least 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-ht-hx-rust/go/cgo` as `hthxcgo` for Rust results through the C library. First run `cargo build --release -p ricemath-ht-hx-capi` from the repository root. This needs cgo and a C compiler; linking uses `dl`, `pthread`, and `m`. Its 22 calculations support float64 and F32 variants, with hthx arrangements, ratings, and typed errors. Pure-Go-only functions are listed in the package documentation; with `CGO_ENABLED=0` only that documentation builds. Choose pure Go `hthx` by default for its full API and cross compilation; choose `hthxcgo` to match Rust's exact floating-point results.
-
-Run `go test -run '^$' -bench . -benchtime 1x ./cgo/` from `go/`. Benchmarks use the first successful fixture row, read before timing. One run on Intel Xeon E5-2650 v4 follows; one iteration includes cold-call overhead and is not a throughput estimate.
+Import `github.com/ricemath/ricemath-ht-hx-rust/go/cgo` as `hthxcgo` for Rust results through the C library. First run `cargo build --release -p ricemath-ht-hx-capi` from the repository root. This needs cgo and a C compiler; linking uses `dl`, `pthread`, and `m`. Its 22 calculations support float64 and F32 variants, with hthx arrangements, ratings, and typed errors. Pure-Go-only functions are listed in the package documentation; with `CGO_ENABLED=0` only that documentation builds. Choose pure Go `hthx` by default for its full API and cross compilation; choose `hthxcgo` to match Rust's exact floating-point results. Run `go test -run '^$' -bench . -benchtime 1x ./cgo/` from `go/`. Benchmarks use the first successful fixture row, read before timing. One run on Intel Xeon E5-2650 v4 follows; one iteration includes cold-call overhead and is not a throughput estimate.
 
 | Benchmark | ns/op |
 |---|---:|
-| CounterflowEffectivenessGo | 2363 |
-| CounterflowEffectivenessCgo | 31927 |
-| CrossflowCmaxMixedEffectivenessGo | 2090 |
-| CrossflowCmaxMixedEffectivenessCgo | 9125 |
+| CounterflowEffectivenessGo | 13554 |
+| CounterflowEffectivenessCgo | 13237 |
+| CrossflowCmaxMixedEffectivenessGo | 1177 |
+| CrossflowCmaxMixedEffectivenessCgo | 16079 |
