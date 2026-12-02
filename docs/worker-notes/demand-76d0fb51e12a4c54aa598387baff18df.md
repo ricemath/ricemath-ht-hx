@@ -1,0 +1,4 @@
+Port the six crossflow and flow inverse functions into the Go package.
+Write fixture replay and Rust-equivalent tests first, then preserve Rust validation and operation order.
+Keep changes within the six named Go files, plus this required worker note.
+Run focused race tests and the project gate; leave commits to the launcher.
