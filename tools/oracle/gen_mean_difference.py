@@ -97,6 +97,10 @@ def add_errors(rows: list[str]) -> None:
             cases.append(("cf", a, f"InvalidInput:{name}"))
         cases.append(("cf", [100.0] * 4 + [120.0], "NoValue"))
         cases.append(("cf", [100.0, 10.0, 20.0, 110.0, 120.0], "NoValue"))
+        if fn == "p_and_r":
+            cases.extend(("cf", [*a, 0.0], "NoValue") for a in (
+                [20.0, 20.0, 100.0, 80.0], [20.0, 40.0, 20.0, 0.0],
+                [20.0, 40.0, 100.0, 120.0], [-1e308, 1e308, 1e308, 0.0]))
         if fn != "p_and_r":
             cases.append(("both", base, "InvalidInput:arrangement"))
             cases.append(("st0", base, "InvalidInput:shell_passes"))

@@ -65,7 +65,7 @@ fn replay<T: Float>(text: &str) {
             bad += 1;
         }
     }
-    assert_eq!((good, bad), (480, 25));
+    assert_eq!((good, bad), (480, 29));
 }
 
 fn round_trip<T: Float>() {
