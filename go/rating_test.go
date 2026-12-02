@@ -118,3 +118,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, names[name], "unknown Rust function: ", name)
 	}
 }
+
+func TestRateInputChecksAndOverflow(t *testing.T) {
+	for i, name := range []string{"t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"} {
+		a := [5]float64{100, 20, 1, 1, 1}
+		for j := i; j < len(a); j++ {
+			a[j] = math.NaN()
+		}
+		_, err := Rate(ShellTube(0), a[0], a[1], a[2], a[3], a[4])
+		require(t, errorKey(err) == "InvalidInput:"+name, name, err)
+	}
+	for _, a := range [][5]float64{{math.MaxFloat64, -math.MaxFloat64, 1, 1, 1}, {math.MaxFloat64, 0, 4, 4, 4}} {
+		_, err := Rate(Counterflow(), a[0], a[1], a[2], a[3], a[4])
+		require(t, errorKey(err) == "NoValue", a, err)
+	}
+}
