@@ -18,7 +18,7 @@ func TestArrangementTypes(t *testing.T) {
 		}
 		seen[a.Kind] = true
 	}
-	if ShellTube(2) != ShellTube(2) || ShellTube(2) == ShellTube(3) || ShellTube(0).ShellPasses != 0 {
+	if variants[2] != ShellTube(2) || ShellTube(2) == ShellTube(3) || ShellTube(0).ShellPasses != 0 {
 		t.Fatal("shell count not preserved")
 	}
 }
@@ -46,12 +46,15 @@ func TestArrangementFloatHelpers(t *testing.T) {
 	if fromF64[float32](v) != float32(v) {
 		t.Fatal("conversion")
 	}
-	if sqrt(float64(4)) != 2 || sqrt(float32(9)) != 3 || exp(float32(0)) != 1 || ln(float64(1)) != 0 || exp_m1(float64(0)) != 0 || ln_1p(float64(0)) != 0 {
+	if sqrt(float64(4)) != 2 || sqrt(float32(9)) != 3 || exp(float32(0)) != 1 || ln(float64(1)) != 0 || expM1(float64(0)) != 0 || ln1p(float64(0)) != 0 {
 		t.Fatal("wrappers")
 	}
 	if math.Signbit(abs(math.Copysign(0, -1))) || abs(float32(-2.5)) != 2.5 {
 		t.Fatal("abs")
 	}
+}
+
+func TestArrangementFloatSelection(t *testing.T) {
 	nan := math.NaN()
 	if fmin(nan, 2) != 2 || fmax(nan, 2) != 2 || !isNaN(fmin(2, nan)) || !isNaN(fmax(2, nan)) {
 		t.Fatal("NaN selection")
@@ -63,7 +66,7 @@ func TestArrangementFloatHelpers(t *testing.T) {
 	if isFinite(nan) || isFinite(math.Inf(1)) || !isFinite(float32(0)) {
 		t.Fatal("finite")
 	}
-	if ln_1p(float32(0x1p-30)) != 0x1p-30 || exp_m1(float32(0x1p-30)) != 0x1p-30 {
+	if ln1p(float32(0x1p-30)) != 0x1p-30 || expM1(float32(0x1p-30)) != 0x1p-30 {
 		t.Fatal("small arguments")
 	}
 }
@@ -152,7 +155,7 @@ func replayArrangementFloat[T Float](t *testing.T, file string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := -exp_m1(-ntu)
+		got := -expM1(-ntu)
 		oracle := scalar("o")
 		bound := scalar("k") * float64(epsilon[T]()) * scalar("scale")
 		if math.Abs(float64(got)-oracle) > bound {
