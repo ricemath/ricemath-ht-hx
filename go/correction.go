@@ -19,10 +19,9 @@ func pOfOneShell[T Float](p, r T, shellPasses uint32) T {
 	return h / (h + d)
 }
 
-// ShellTubeCorrectionFactor returns dimensionless F = S*num/den, S = sqrt(1+R²),
-// num = log((1-P1)/(1-P1*R))/(R-1), den = log((2-P1*(R+1-S))/(2-P1*(R+1+S))).
-// P1 is the single-shell P; at R=1, num=P1/(1-P1).
-// InvalidInputError names p, r or shell_passes outside their domains, in that order.
+// ShellTubeCorrectionFactor returns dimensionless F=S*num/den at the single-shell P1,
+// S=sqrt(1+R²), num=log((1-P1)/(1-P1*R))/(R-1), den=log((2-P1*(R+1-S))/(2-P1*(R+1+S))).
+// At R=1, num=P1/(1-P1). InvalidInputError checks p, r, shell_passes in order;
 // NoValueError means P reaches its physical limit or the result is nonfinite.
 func ShellTubeCorrectionFactor[T Float](p T, r T, shellPasses uint32) (T, error) {
 	if err := firstInputError(checkP(p), checkNonNegative("r", r), checkShellPasses(shellPasses)); err != nil {
@@ -49,10 +48,8 @@ func ShellTubeCorrectionFactor[T Float](p T, r T, shellPasses uint32) (T, error)
 	return value(s * num / den)
 }
 
-// ShellTubeMaxP returns the dimensionless limiting P of N shells in series.
-// One shell has P1=2/(1+R+sqrt(1+R²)); N shells combine its counterflow ratio.
-// InvalidInputError names nonfinite or negative r, then zero shell_passes.
-// NoValueError means the computed limit is nonfinite.
+// ShellTubeMaxP combines P1=2/(1+R+sqrt(1+R²)) for N shells, giving dimensionless limiting P.
+// InvalidInputError checks finite nonnegative r, then positive shell_passes; NoValueError means a nonfinite limit.
 func ShellTubeMaxP[T Float](r T, shellPasses uint32) (T, error) {
 	if err := firstInputError(checkNonNegative("r", r), checkShellPasses(shellPasses)); err != nil {
 		return 0, err
@@ -74,10 +71,8 @@ func ShellTubeMaxP[T Float](r T, shellPasses uint32) (T, error) {
 	return value(T(1) / (1 + d/g))
 }
 
-// CorrectionFactor returns dimensionless F=NTU_counterflow/NTU_arrangement.
-// For R>1 it uses effectiveness=P*R and Cr=1/R, otherwise P and R.
-// InvalidInputError names p, r, shell_passes or unsupported arrangement.
-// NoValueError or NoConvergenceError propagates from the inverses or final ratio.
+// CorrectionFactor returns dimensionless F=NTU_counterflow/NTU_arrangement, using P*R and 1/R for R>1.
+// InvalidInputError names p, r, shell_passes or arrangement; inverse and finite-result errors propagate.
 func CorrectionFactor[T Float](arrangement Arrangement, p T, r T) (T, error) {
 	if err := firstInputError(checkP(p), checkNonNegative("r", r)); err != nil {
 		return 0, err
