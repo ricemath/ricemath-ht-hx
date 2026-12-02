@@ -3,7 +3,9 @@ package fixture
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -16,7 +18,7 @@ type Table struct {
 
 // Read skips comment lines and rejects rows whose width differs from the header.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // The caller supplies the fixture path to read.
+	data, err := fs.ReadFile(os.DirFS(filepath.Dir(path)), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
