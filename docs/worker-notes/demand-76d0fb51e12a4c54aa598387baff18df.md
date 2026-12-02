@@ -3,3 +3,4 @@ Write fixture replay and Rust-equivalent tests first, then preserve Rust validat
 Keep changes within the six named Go files, plus this required worker note.
 Run focused race tests and the project gate; leave commits to the launcher.
 Read Rust implementations and tests; CodeGraph has no matching source symbols. Existing replay helper checks O/X/P and error names. Writing table-driven tests before implementation.
+Added replay, validation-order, limits, series-window, inverse round-trip, and approximation tests. Started the expected failing Go build before adding functions; flow forward round-trip ports await their own forward-function row.
