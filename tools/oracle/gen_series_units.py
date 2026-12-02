@@ -10,7 +10,8 @@ from scipy.optimize import brentq
 
 NAMES = ["series_counterflow_effectiveness", "series_counterflow_unit_effectiveness",
          "series_parallel_effectiveness", "series_parallel_unit_effectiveness"]
-HEADER = "function arrangement a1 a2 a3 a4 a5 a6 error o scale k x".split()
+HEADER = ["function", "arrangement", "a1", "a2", "a3", "a4", "a5", "a6",
+          "error", "o", "scale", "k", "x"]
 
 
 def oracle(x: mp.mpf, cr: mp.mpf, n: int, kind: int) -> mp.mpf:
@@ -73,12 +74,12 @@ def record(kind: int, args: tuple[float, float, int], dtype: type) -> list[str]:
     fields = [NAMES[kind], "pf" if kind >= 2 else "cf", repr(x), repr(cr), str(n),
               "-", "-", "-", error]
     if error != "-":
-        return fields + ["-", "-", "-", "-"]
+        return [*fields, "-", "-", "-", "-"]
     o = float(oracle(mp.mpf(x), mp.mpf(cr), n, kind))
     scale = abs(o) if o else 1.0
     measured = abs(mirror(x, cr, n, kind, dtype) - o) / (np.finfo(dtype).eps * scale)
     k = 2 ** max(0, int(np.ceil(np.log2(max(1.0, 4 * measured)))))
-    return fields + [repr(o), repr(scale), str(k), repr(crosscheck(x, cr, n, kind))]
+    return [*fields, repr(o), repr(scale), str(k), repr(crosscheck(x, cr, n, kind))]
 
 
 def generate(date: str, dtype: type) -> str:
@@ -87,8 +88,8 @@ def generate(date: str, dtype: type) -> str:
     for kind in range(4):
         for n in (1, 2, 3, 4, 8, 32):
             for cr in (0.0, 0.5, 1 - 2 ** -20, 1.0):
-                for x in (0.0, 1e-6, 0.01, 0.25, 0.49, 0.75, 0.99, 1.0):
-                    rows.append(record(kind, (float(dtype(x)), float(dtype(cr)), n), dtype))
+                rows.extend(record(kind, (float(dtype(x)), float(dtype(cr)), n), dtype)
+                            for x in (0.0, 1e-6, 0.01, 0.25, 0.49, 0.75, 0.99, 1.0))
         for x, cr, n in ((0.2, 0.5, 0), (1.2, 0.5, 2), (0.2, -1.0, 2),
                          (float("nan"), 0.5, 0), (0.2, float("inf"), 0)):
             rows.append(record(kind, (float(dtype(x)), float(dtype(cr)), n), dtype))
