@@ -51,7 +51,7 @@ func CrossflowBothMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 	if y != 0 {
 		c = cr / -expM1(-y)
 	}
-	h := T(0)
+	var h T
 	if ntu < 0.125 {
 		t2 := ntu * ntu
 		c1, c3, c5 := T(1)/T(12), T(1)/T(720), T(1)/T(30240)
@@ -145,7 +145,7 @@ func ntuRoundedProduct(cr, w float64) (float64, error) {
 
 func bothMixedDerivative[T Float](n, cr T) (T, error) {
 	t := cr * n
-	h1 := T(0)
+	var h1 T
 	if t < 0.125 {
 		t2 := t * t
 		h1 = T(T(9.0/47900160.0)*t2) - T(7.0/1209600.0)
@@ -156,7 +156,12 @@ func bothMixedDerivative[T Float](n, cr T) (T, error) {
 		a := -expM1(-t)
 		h1 = T((1/t)*(1/t)) - exp(-t)/(a*a)
 	}
-	return value(T(T(ln(cr)+T(0.5*ln(h1)))+T(n*0.5)) + ln(-expM1(-n)))
+	logCr := ln(cr)
+	// Normalize subnormals before Log, matching its mathematical value.
+	if cr < T(0x1p-1022) {
+		logCr = ln(cr*T(0x1p52)) - T(52*0.6931471805599453)
+	}
+	return value(T(T(logCr+T(0.5*ln(h1)))+T(n*0.5)) + ln(-expM1(-n)))
 }
 
 // CrossflowBothMixedPeak solves d(effectiveness)/d(ntu)=0 and returns [NTU, effectiveness].
