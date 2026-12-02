@@ -152,7 +152,7 @@ pub fn phase_change_effectiveness<T: Float>(ntu: T) -> Result<T, Error> {
     value(-(-ntu).exp_m1())
 }
 
-/// `phi(s) = (1 - exp(-s)) / s` for `s >= 0`, with `phi(0) = 1`.
+/// `phi(s) = -exp_m1(-s) / s` for `s >= 0`, with `phi(0) = 1`.
 fn phi<T: Float>(s: T) -> T {
     if s == T::ZERO {
         T::ONE
@@ -161,29 +161,13 @@ fn phi<T: Float>(s: T) -> T {
     }
 }
 
-fn check_fraction<T: Float>(z: T) -> Result<(), Error> {
-    check_finite("z", z)?;
-    if z < T::ZERO || z > T::ONE {
-        return Err(Error::InvalidInput {
-            name: "z",
-            reason: "must be in [0, 1]",
-        });
-    }
-    Ok(())
-}
-
-/// The hot and cold stream temperatures at the fraction `z` of the area of a counterflow
-/// exchanger, `z = 0` at the hot inlet. Returns `[t_hot, t_cold]`.
-///
-/// The solution is anchored at the end with the larger temperature difference, using
-/// `phi(s) = -exp_m1(-s) / s`, `a = UA (1/c_hot - 1/c_cold)`. Outlets come from
-/// [`crate::rating::rate`].
+/// Hot and cold stream temperatures `[t_hot, t_cold]` at the fraction `z` of the area of a
+/// counterflow exchanger; `z = 0` is the hot inlet. Anchored at the end of larger difference.
 ///
 /// # Usage
 ///
-/// Use to find inside temperatures (pinch, wall checks) after [`crate::rating::rate`] rates
-/// the outlets. Temperatures and capacity rates share one unit system; `ua` is in the
-/// same power unit per temperature unit; `z` has no unit.
+/// Use for inside temperatures (pinch, wall checks) after [`crate::rating::rate`] rates the
+/// outlets. Use one unit system for temperatures and capacity rates; `z` has no unit.
 ///
 /// # Errors
 ///
@@ -203,7 +187,6 @@ fn check_fraction<T: Float>(z: T) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`parallel_flow_temperatures_at`]: same-direction flow.
-/// - [`crate::rating::rate`]: outlet temperatures.
 pub fn counterflow_temperatures_at<T: Float>(
     t_hot_in: T,
     t_cold_in: T,
@@ -220,7 +203,13 @@ pub fn counterflow_temperatures_at<T: Float>(
         c_cold,
         ua,
     )?;
-    check_fraction(z)?;
+    check_finite("z", z)?;
+    if z < T::ZERO || z > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "z",
+            reason: "must be in [0, 1]",
+        });
+    }
     let a = ua * (T::ONE / c_hot - T::ONE / c_cold);
     if a >= T::ZERO {
         let q = (t_hot_in - r.t_cold_out) * ua * z * phi(a * z);
@@ -238,11 +227,8 @@ pub fn counterflow_temperatures_at<T: Float>(
     }
 }
 
-/// The hot and cold stream temperatures at the fraction `z` of the area of a parallel-flow
-/// exchanger, `z = 0` at the common inlet end. Returns `[t_hot, t_cold]`.
-///
-/// With `d = t_hot_in - t_cold_in`, `b = UA (1/c_hot + 1/c_cold)` and
-/// `q = d UA z phi(b z)`: `[t_hot_in - q/c_hot, t_cold_in + q/c_cold]`.
+/// Hot and cold stream temperatures `[t_hot, t_cold]` at the fraction `z` of the area of a
+/// parallel-flow exchanger; `z = 0` is the common inlet end.
 ///
 /// # Usage
 ///
@@ -265,7 +251,6 @@ pub fn counterflow_temperatures_at<T: Float>(
 /// # See also
 ///
 /// - [`counterflow_temperatures_at`]: opposite-direction flow.
-/// - [`crate::rating::rate`]: outlet temperatures.
 pub fn parallel_flow_temperatures_at<T: Float>(
     t_hot_in: T,
     t_cold_in: T,
@@ -282,7 +267,13 @@ pub fn parallel_flow_temperatures_at<T: Float>(
         c_cold,
         ua,
     )?;
-    check_fraction(z)?;
+    check_finite("z", z)?;
+    if z < T::ZERO || z > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "z",
+            reason: "must be in [0, 1]",
+        });
+    }
     let b = ua * (T::ONE / c_hot + T::ONE / c_cold);
     let q = (t_hot_in - t_cold_in) * ua * z * phi(b * z);
     Ok([value(t_hot_in - q / c_hot)?, value(t_cold_in + q / c_cold)?])
