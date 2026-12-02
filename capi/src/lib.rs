@@ -356,10 +356,10 @@ macro_rules! arranged {
         /// `out` must be null or aligned and valid for one write, with exclusive access.
         /// `detail` must be null or aligned and valid for one struct write, without overlap.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(code: i32, shell_passes: u32, $($arg: $t,)+ out: *mut $output, detail: *mut RmHxErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $name(arrangement: i32, shell_passes: u32, $($arg: $t,)+ out: *mut $output, detail: *mut RmHxErrorDetail) -> i32 {
             // SAFETY: the caller supplies a null pointer or a valid aligned output.
             let result = unsafe { call(out, $k, &["arrangement", "shell_passes", $(stringify!($arg)),+], || {
-                $core(arrangement(code, shell_passes)?, $($arg),+).map(Into::into)
+                $core(crate::arrangement(arrangement, shell_passes)?, $($arg),+).map(Into::into)
             }) };
             // SAFETY: the caller supplies a null detail pointer or a valid aligned one.
             unsafe { finish(result, detail) }
@@ -510,6 +510,9 @@ mod tests {
                             check!($t, $maxp, hx::shell_tube_max_p, r, passes);
                         }
                     }
+                }
+                #[test]
+                fn arrangement_bits_and_exact_rating() {
                     for code in 0..=6 {
                         let a = arrangement(code, 2).unwrap();
                         let e: $t = match code {
@@ -532,6 +535,7 @@ mod tests {
                         let mut detail = dirty();
                         // SAFETY: both output structs are valid, aligned and disjoint.
                         assert_eq!(
+                            // SAFETY: outputs are null or valid, aligned and disjoint.
                             unsafe {
                                 $rate(
                                     code,
@@ -559,6 +563,7 @@ mod tests {
                     };
                     // SAFETY: out is valid and aligned; detail may be null.
                     assert_eq!(
+                        // SAFETY: outputs are null or valid, aligned and disjoint.
                         unsafe {
                             $rate(
                                 0,
@@ -621,6 +626,7 @@ mod tests {
                         assert_eq!(out.to_bits(), scalar_marker.to_bits());
                         // SAFETY: null out is permitted; optional detail is valid.
                         assert_eq!(
+                            // SAFETY: outputs are null or valid, aligned and disjoint.
                             unsafe { $shelli(0.5, 0.5, 1, core::ptr::null_mut(), q) },
                             1028
                         );
@@ -642,6 +648,7 @@ mod tests {
                             let mut out = marker;
                             // SAFETY: out and optional detail are aligned, valid and disjoint.
                             assert_eq!(
+                                // SAFETY: outputs are null or valid, aligned and disjoint.
                                 unsafe {
                                     $rate(
                                         a,
@@ -664,6 +671,7 @@ mod tests {
                         }
                         // SAFETY: null out is permitted; optional detail is valid.
                         assert_eq!(
+                            // SAFETY: outputs are null or valid, aligned and disjoint.
                             unsafe {
                                 $rate(0, 0, 100.0, 20.0, 2.0, 3.0, 4.0, core::ptr::null_mut(), q)
                             },
