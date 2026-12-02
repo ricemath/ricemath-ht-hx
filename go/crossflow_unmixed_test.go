@@ -34,8 +34,6 @@ func unmixedProperties[T Float](t *testing.T) {
 	}
 	e := must(CrossflowUnmixedEffectiveness(T(1e6), T(1)))
 	require(t, e < 1 && e > T(0.999), e)
-	_, err := CrossflowUnmixedEffectiveness(T(2e6), T(1))
-	require(t, errorKey(err) == "InvalidInput:ntu", err)
 }
 
 func TestCrossflowUnmixedEffectivenessInputChecks(t *testing.T) {
@@ -58,14 +56,6 @@ func TestCrossflowUnmixedEffectivenessPoissonWindows(t *testing.T) {
 	}
 }
 
-func unmixedApprox[T Float](t *testing.T) {
-	t.Helper()
-	for _, n := range []T{0, 1e-8, 0.1, 0.5, 1, 2, 5, 10, 20, 50} {
-		require(t, must(CrossflowUnmixedEffectivenessApprox(n, 0)) == -expM1(-n), n)
-	}
-	require(t, must(CrossflowUnmixedEffectivenessApprox(T(2e6), T(0))) == 1, "approx has no NTU cap")
-}
-
 func TestCrossflowUnmixedEffectivenessApproxReplay(t *testing.T) {
 	binaryInputChecks(t, CrossflowUnmixedEffectivenessApprox[float64], "ntu")
 	unmixedApproxReplay[float64](t)
@@ -74,7 +64,10 @@ func TestCrossflowUnmixedEffectivenessApproxReplay(t *testing.T) {
 
 func unmixedApproxReplay[T Float](t *testing.T) {
 	t.Helper()
-	unmixedApprox[T](t)
+	for _, n := range []T{0, 1e-8, 0.1, 0.5, 1, 2, 5, 10, 20, 50} {
+		require(t, must(CrossflowUnmixedEffectivenessApprox(n, 0)) == -expM1(-n), n)
+	}
+	require(t, must(CrossflowUnmixedEffectivenessApprox(T(2e6), T(0))) == 1, "approx has no NTU cap")
 	file := "../tests/data/crossflow_approximation.tsv"
 	if is32[T]() {
 		file = "../tests/data/crossflow_approximation_f32.tsv"

@@ -1,16 +1,13 @@
 package hthx
 
-import (
-	"math"
-	"testing"
-)
+import "testing"
 
 func TestCrossflowUnmixedNtuForwardInverseRoundTrips(t *testing.T) {
 	for _, cr := range []float64{0, 0.3, 1} {
 		for _, n := range []float64{1e-6, 0.5, 4, 20} {
 			e := must(CrossflowUnmixedEffectiveness(n, cr))
 			result := must(CrossflowUnmixedNtu(e, cr))
-			require(t, math.Abs(result-n) <= 1e-8*n, n, cr, result)
+			require(t, abs(result-n) <= 1e-8*n, n, cr, result)
 		}
 	}
 }

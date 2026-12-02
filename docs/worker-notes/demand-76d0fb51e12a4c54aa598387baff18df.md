@@ -3,3 +3,4 @@ I will consolidate repeated Go tests while preserving the six-function port and 
 I will run the focused race tests and the declared project gate before finishing.
 Consolidated replay and inverse validation tables; approximation fixtures retain the removed duplicate range checks.
 The first consolidation retained 437 lines. Sharing ordered input-error checks and approximation setup removes more duplication.
+Reduced the six Go files from 478 to 391 lines through shared replay/input checks and compact setup; focused race tests passed before the final cleanup.

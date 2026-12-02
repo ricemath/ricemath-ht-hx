@@ -1,7 +1,6 @@
 package hthx
 
-// CounterflowNtu returns ln(1+w*d)/d with w=effectiveness/(1-effectiveness)
-// and d=1-cr, or w at cr=1. Inputs and NTU are dimensionless.
+// CounterflowNtu returns ln(1+w*d)/d (w at cr=1), dimensionless; w=effectiveness/(1-effectiveness), d=1-cr.
 // Errors: InvalidInputError (finite effectiveness then cr, each in [0,1]),
 // NoValueError (effectiveness 1 or nonfinite result).
 func CounterflowNtu[T Float](effectiveness T, cr T) (T, error) {
