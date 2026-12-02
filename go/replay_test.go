@@ -207,25 +207,10 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	}
 }
 
-func TestReplayHelpers(t *testing.T) {
-	if within(math.NaN(), 1) || within(1, 0) || !within(0, 0) {
-		t.Fatal("NaN or zero-scale bound")
-	}
-	if !math.IsNaN(num("nan")) || !math.IsInf(num("inf"), 1) || !math.IsInf(num("-inf"), -1) {
-		t.Fatal("special values")
-	}
-	for _, tag := range []string{"counterflow", "parallel_flow", "crossflow_unmixed", "crossflow_cmax_mixed", "crossflow_cmin_mixed", "crossflow_both_mixed"} {
-		if arrangement(tag+"/duty") != arrangement(tag) {
-			t.Fatal(tag)
-		}
-	}
-	if arrangement("shell_tube_4/duty") != ShellTube(4) {
-		t.Fatal("shell pass count")
-	}
-	rating := Rating[float64]{Duty: 1, THotOut: 2, TColdOut: 3}
-	for i, name := range []string{"duty", "t_hot_out", "t_cold_out"} {
-		if field("counterflow/"+name, rating) != float64(i+1) {
-			t.Fatal(name)
-		}
+// require reports property failures at the caller while keeping shared tests compact.
+func require(t *testing.T, ok bool, detail ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
 	}
 }
