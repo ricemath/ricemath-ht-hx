@@ -221,7 +221,7 @@ func ShellTubeMaxP(r float64, s uint32) (float64, error) { return scalar(19, s, 
 // ShellTubeMaxPF32 calls Rust shell_tube_max_p_f32.
 func ShellTubeMaxPF32(r float32, s uint32) (float32, error) { return scalar(19, s, r) }
 
-// Effectiveness calls Rust e.
+// Effectiveness calls Rust effectiveness.
 func Effectiveness(a hthx.Arrangement, n, c float64) (float64, error) {
 	return scalar(20, a.ShellPasses, float64(a.Kind), n, c)
 }
