@@ -54,8 +54,8 @@ mod tests {
             index: u64::from(n),
             expected_value: f64::from(n),
             found_value: f64::from(n),
-            field: [i8::from(dirty); 32],
-            reason: [i8::from(dirty); 128],
+            field: [core::ffi::c_char::from(dirty); 32],
+            reason: [core::ffi::c_char::from(dirty); 128],
         }
     }
     fn compare<O: Output>(
@@ -229,11 +229,11 @@ mod tests {
                 }
             }
             println!("{}: {rows} rows, {errors} errors, {:.3} s", $file, started.elapsed().as_secs_f64());
+            assert!(failures.is_empty(), "{} failed rows:\n{}", failures.len(),
+                failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
             assert_eq!((rows, errors), ($rows, $errors));
             assert_eq!(counts.len(), 22);
             assert!(counts.values().all(|count| *count > 0));
-            assert!(failures.is_empty(), "{} failed rows:\n{}", failures.len(),
-                failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
         }
     };
 }
