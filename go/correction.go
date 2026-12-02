@@ -20,8 +20,8 @@ func pOfOneShell[T Float](p, r T, shellPasses uint32) T {
 }
 
 // ShellTubeCorrectionFactor returns dimensionless F = S*num/den, S = sqrt(1+R²),
-// at the single-shell P; num = log((1-P1)/(1-P1*R))/(R-1),
-// den = log((2-P1*(R+1-S))/(2-P1*(R+1+S))). At R=1, num=P1/(1-P1).
+// num = log((1-P1)/(1-P1*R))/(R-1), den = log((2-P1*(R+1-S))/(2-P1*(R+1+S))).
+// P1 is the single-shell P; at R=1, num=P1/(1-P1).
 // InvalidInputError names p, r or shell_passes outside their domains, in that order.
 // NoValueError means P reaches its physical limit or the result is nonfinite.
 func ShellTubeCorrectionFactor[T Float](p T, r T, shellPasses uint32) (T, error) {
@@ -82,6 +82,7 @@ func CorrectionFactor[T Float](arrangement Arrangement, p T, r T) (T, error) {
 	if err := firstInputError(checkP(p), checkNonNegative("r", r)); err != nil {
 		return 0, err
 	}
+	var inverse func(T, T) (T, error)
 	switch arrangement.Kind {
 	case ArrangementShellTube:
 		return ShellTubeCorrectionFactor(p, r, arrangement.ShellPasses)
@@ -89,7 +90,14 @@ func CorrectionFactor[T Float](arrangement Arrangement, p T, r T) (T, error) {
 		return 0, &InvalidInputError{Name: "arrangement", Reason: "no correction factor for crossflow with both fluids mixed"}
 	case ArrangementCounterflow:
 		return value(T(1))
-	case ArrangementParallelFlow, ArrangementCrossflowUnmixed, ArrangementCrossflowCmaxMixed, ArrangementCrossflowCminMixed:
+	case ArrangementParallelFlow:
+		inverse = ParallelFlowNtu[T]
+	case ArrangementCrossflowUnmixed:
+		inverse = CrossflowUnmixedNtu[T]
+	case ArrangementCrossflowCmaxMixed:
+		inverse = CrossflowCmaxMixedNtu[T]
+	case ArrangementCrossflowCminMixed:
+		inverse = CrossflowCminMixedNtu[T]
 	default:
 		return 0, &InvalidInputError{Name: "arrangement", Reason: "unknown arrangement"}
 	}
@@ -107,26 +115,9 @@ func CorrectionFactor[T Float](arrangement Arrangement, p T, r T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	na, err := correctionNtu(arrangement.Kind, v, cr)
+	na, err := inverse(v, cr)
 	if err != nil {
 		return 0, err
 	}
 	return value(nc / na)
-}
-
-func correctionNtu[T Float](kind ArrangementKind, v, cr T) (T, error) {
-	switch kind {
-	case ArrangementParallelFlow:
-		return ParallelFlowNtu(v, cr)
-	case ArrangementCrossflowUnmixed:
-		return CrossflowUnmixedNtu(v, cr)
-	case ArrangementCrossflowCmaxMixed:
-		return CrossflowCmaxMixedNtu(v, cr)
-	case ArrangementCrossflowCminMixed:
-		return CrossflowCminMixedNtu(v, cr)
-	case ArrangementCounterflow, ArrangementShellTube, ArrangementCrossflowBothMixed:
-		return 0, &InvalidInputError{Name: "arrangement", Reason: "no correction inverse"}
-	default:
-		return 0, &InvalidInputError{Name: "arrangement", Reason: "unknown arrangement"}
-	}
 }

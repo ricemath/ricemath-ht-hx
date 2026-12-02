@@ -7,9 +7,11 @@ import (
 	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
-func TestLogMeanTemperatureDifferenceReplay(t *testing.T) {
+func TestLogMeanTemperatureDifferenceAndMeanTemperatureDifferenceReplay(t *testing.T) {
 	lmtdReplay[float64](t)
 	lmtdReplay[float32](t)
+	meanReplay[float64](t)
+	meanReplay[float32](t)
 }
 
 func lmtdReplay[T Float](t *testing.T) {
@@ -71,11 +73,6 @@ func TestMeanTemperatureDifferenceEqualCapacityTemperatures(t *testing.T) {
 
 func meanArrangement(code string) Arrangement {
 	return lookup(map[string]Arrangement{"cf": Counterflow(), "pf": ParallelFlow(), "st0": ShellTube(0), "st1": ShellTube(1), "st2": ShellTube(2), "st4": ShellTube(4), "cu": CrossflowUnmixed(), "cmaxm": CrossflowCmaxMixed(), "cminm": CrossflowCminMixed(), "both": CrossflowBothMixed()}, code)
-}
-
-func TestMeanTemperatureDifferenceReplay(t *testing.T) {
-	meanReplay[float64](t)
-	meanReplay[float32](t)
 }
 
 func meanReplay[T Float](t *testing.T) {
