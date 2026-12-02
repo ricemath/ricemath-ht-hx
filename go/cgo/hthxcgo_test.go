@@ -18,28 +18,17 @@ import (
 
 func functions[T hthx.Float]() map[string][3]any {
 	return map[string][3]any{
-		"counterflow_effectiveness":          {hthx.CounterflowEffectiveness[T], CounterflowEffectiveness, CounterflowEffectivenessF32},
-		"parallel_flow_effectiveness":        {hthx.ParallelFlowEffectiveness[T], ParallelFlowEffectiveness, ParallelFlowEffectivenessF32},
-		"phase_change_effectiveness":         {hthx.PhaseChangeEffectiveness[T], PhaseChangeEffectiveness, PhaseChangeEffectivenessF32},
-		"counterflow_ntu":                    {hthx.CounterflowNtu[T], CounterflowNtu, CounterflowNtuF32},
-		"parallel_flow_ntu":                  {hthx.ParallelFlowNtu[T], ParallelFlowNtu, ParallelFlowNtuF32},
-		"phase_change_ntu":                   {hthx.PhaseChangeNtu[T], PhaseChangeNtu, PhaseChangeNtuF32},
-		"log_mean_temperature_difference":    {hthx.LogMeanTemperatureDifference[T], LogMeanTemperatureDifference, LogMeanTemperatureDifferenceF32},
-		"counterflow_lmtd":                   {hthx.CounterflowLmtd[T], CounterflowLmtd, CounterflowLmtdF32},
-		"parallel_flow_lmtd":                 {hthx.ParallelFlowLmtd[T], ParallelFlowLmtd, ParallelFlowLmtdF32},
-		"crossflow_unmixed_effectiveness":    {hthx.CrossflowUnmixedEffectiveness[T], CrossflowUnmixedEffectiveness, CrossflowUnmixedEffectivenessF32},
-		"crossflow_cmax_mixed_effectiveness": {hthx.CrossflowCmaxMixedEffectiveness[T], CrossflowCmaxMixedEffectiveness, CrossflowCmaxMixedEffectivenessF32},
-		"crossflow_cmin_mixed_effectiveness": {hthx.CrossflowCminMixedEffectiveness[T], CrossflowCminMixedEffectiveness, CrossflowCminMixedEffectivenessF32},
-		"crossflow_both_mixed_effectiveness": {hthx.CrossflowBothMixedEffectiveness[T], CrossflowBothMixedEffectiveness, CrossflowBothMixedEffectivenessF32},
-		"crossflow_cmax_mixed_ntu":           {hthx.CrossflowCmaxMixedNtu[T], CrossflowCmaxMixedNtu, CrossflowCmaxMixedNtuF32},
-		"crossflow_cmin_mixed_ntu":           {hthx.CrossflowCminMixedNtu[T], CrossflowCminMixedNtu, CrossflowCminMixedNtuF32},
-		"crossflow_unmixed_ntu":              {hthx.CrossflowUnmixedNtu[T], CrossflowUnmixedNtu, CrossflowUnmixedNtuF32},
-		"shell_tube_effectiveness":           {hthx.ShellTubeEffectiveness[T], ShellTubeEffectiveness, ShellTubeEffectivenessF32},
-		"shell_tube_ntu":                     {hthx.ShellTubeNtu[T], ShellTubeNtu, ShellTubeNtuF32},
-		"shell_tube_correction_factor":       {hthx.ShellTubeCorrectionFactor[T], ShellTubeCorrectionFactor, ShellTubeCorrectionFactorF32},
-		"shell_tube_max_p":                   {hthx.ShellTubeMaxP[T], ShellTubeMaxP, ShellTubeMaxPF32},
-		"effectiveness":                      {hthx.Effectiveness[T], Effectiveness, EffectivenessF32},
-		"rate":                               {hthx.Rate[T], Rate, RateF32},
+		"counterflow_effectiveness": {hthx.CounterflowEffectiveness[T], CounterflowEffectiveness, CounterflowEffectivenessF32}, "parallel_flow_effectiveness": {hthx.ParallelFlowEffectiveness[T], ParallelFlowEffectiveness, ParallelFlowEffectivenessF32},
+		"phase_change_effectiveness": {hthx.PhaseChangeEffectiveness[T], PhaseChangeEffectiveness, PhaseChangeEffectivenessF32}, "counterflow_ntu": {hthx.CounterflowNtu[T], CounterflowNtu, CounterflowNtuF32},
+		"parallel_flow_ntu": {hthx.ParallelFlowNtu[T], ParallelFlowNtu, ParallelFlowNtuF32}, "phase_change_ntu": {hthx.PhaseChangeNtu[T], PhaseChangeNtu, PhaseChangeNtuF32},
+		"log_mean_temperature_difference": {hthx.LogMeanTemperatureDifference[T], LogMeanTemperatureDifference, LogMeanTemperatureDifferenceF32}, "counterflow_lmtd": {hthx.CounterflowLmtd[T], CounterflowLmtd, CounterflowLmtdF32},
+		"parallel_flow_lmtd": {hthx.ParallelFlowLmtd[T], ParallelFlowLmtd, ParallelFlowLmtdF32}, "crossflow_unmixed_effectiveness": {hthx.CrossflowUnmixedEffectiveness[T], CrossflowUnmixedEffectiveness, CrossflowUnmixedEffectivenessF32},
+		"crossflow_cmax_mixed_effectiveness": {hthx.CrossflowCmaxMixedEffectiveness[T], CrossflowCmaxMixedEffectiveness, CrossflowCmaxMixedEffectivenessF32}, "crossflow_cmin_mixed_effectiveness": {hthx.CrossflowCminMixedEffectiveness[T], CrossflowCminMixedEffectiveness, CrossflowCminMixedEffectivenessF32},
+		"crossflow_both_mixed_effectiveness": {hthx.CrossflowBothMixedEffectiveness[T], CrossflowBothMixedEffectiveness, CrossflowBothMixedEffectivenessF32}, "crossflow_cmax_mixed_ntu": {hthx.CrossflowCmaxMixedNtu[T], CrossflowCmaxMixedNtu, CrossflowCmaxMixedNtuF32},
+		"crossflow_cmin_mixed_ntu": {hthx.CrossflowCminMixedNtu[T], CrossflowCminMixedNtu, CrossflowCminMixedNtuF32}, "crossflow_unmixed_ntu": {hthx.CrossflowUnmixedNtu[T], CrossflowUnmixedNtu, CrossflowUnmixedNtuF32},
+		"shell_tube_effectiveness": {hthx.ShellTubeEffectiveness[T], ShellTubeEffectiveness, ShellTubeEffectivenessF32}, "shell_tube_ntu": {hthx.ShellTubeNtu[T], ShellTubeNtu, ShellTubeNtuF32},
+		"shell_tube_correction_factor": {hthx.ShellTubeCorrectionFactor[T], ShellTubeCorrectionFactor, ShellTubeCorrectionFactorF32}, "shell_tube_max_p": {hthx.ShellTubeMaxP[T], ShellTubeMaxP, ShellTubeMaxPF32},
+		"effectiveness": {hthx.Effectiveness[T], Effectiveness, EffectivenessF32}, "rate": {hthx.Rate[T], Rate, RateF32},
 	}
 }
 
@@ -137,7 +126,9 @@ func TestAgreement(t *testing.T) {
 
 var benchmarkValue float64
 
-func benchmark(b *testing.B, name string, f func(float64, float64) (float64, error)) {
+func benchmark(b *testing.B, index int) {
+	name := []string{"counterflow_effectiveness", "crossflow_cmax_mixed_effectiveness"}[index/2]
+	f := []func(float64, float64) (float64, error){hthx.CounterflowEffectiveness[float64], CounterflowEffectiveness, hthx.CrossflowCmaxMixedEffectiveness[float64], CrossflowCmaxMixedEffectiveness}[index]
 	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, r := range table.Rows {
 		if r[table.Col("function")] != name || r[table.Col("error")] != "-" {
@@ -153,18 +144,7 @@ func benchmark(b *testing.B, name string, f func(float64, float64) (float64, err
 	b.Fatal("no good fixture row")
 }
 
-func BenchmarkCounterflowEffectivenessGo(b *testing.B) {
-	benchmark(b, "counterflow_effectiveness", hthx.CounterflowEffectiveness[float64])
-}
-
-func BenchmarkCounterflowEffectivenessCgo(b *testing.B) {
-	benchmark(b, "counterflow_effectiveness", CounterflowEffectiveness)
-}
-
-func BenchmarkCrossflowCmaxMixedEffectivenessGo(b *testing.B) {
-	benchmark(b, "crossflow_cmax_mixed_effectiveness", hthx.CrossflowCmaxMixedEffectiveness[float64])
-}
-
-func BenchmarkCrossflowCmaxMixedEffectivenessCgo(b *testing.B) {
-	benchmark(b, "crossflow_cmax_mixed_effectiveness", CrossflowCmaxMixedEffectiveness)
-}
+func BenchmarkCounterflowEffectivenessGo(b *testing.B)         { benchmark(b, 0) }
+func BenchmarkCounterflowEffectivenessCgo(b *testing.B)        { benchmark(b, 1) }
+func BenchmarkCrossflowCmaxMixedEffectivenessGo(b *testing.B)  { benchmark(b, 2) }
+func BenchmarkCrossflowCmaxMixedEffectivenessCgo(b *testing.B) { benchmark(b, 3) }

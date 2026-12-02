@@ -188,23 +188,9 @@ error: invalid input ntu: must be finite and at least 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-ht-hx-rust/go/cgo` as `hthxcgo` to obtain the Rust results through the C library. Build the static library from the repository root first:
+Import `github.com/ricemath/ricemath-ht-hx-rust/go/cgo` as `hthxcgo` for Rust results through the C library. First run `cargo build --release -p ricemath-ht-hx-capi` from the repository root. This needs cgo and a C compiler; linking uses `dl`, `pthread`, and `m`. Its 22 calculations support float64 and F32 variants, with hthx arrangements, ratings, and typed errors. Pure-Go-only functions are listed in the package documentation; with `CGO_ENABLED=0` only that documentation builds. Choose pure Go `hthx` by default for its full API and cross compilation; choose `hthxcgo` to match Rust's exact floating-point results.
 
-```sh
-cargo build --release -p ricemath-ht-hx-capi
-```
-
-The package needs cgo and a C compiler. It links `target/release/libricemath_ht_hx_capi.a` with `dl`, `pthread`, and `m`; these link flags target hosts with those system libraries. Its 22 calculations cover the C API's effectiveness relations, inverses, LMTD, shell correction, arrangement dispatch, and rating. Functions use `float64`; append `F32` for `float32`. Pass `hthx.Arrangement` and receive `hthx.Rating[float64]` or `hthx.Rating[float32]`. Errors support `errors.As` with the same `hthx` types and Rust input names. Every call owns its error record and can run concurrently.
-
-Choose pure Go `hthx` by default for its full API, simple builds, and cross compilation. Choose `hthxcgo` when matching the Rust implementation's exact floating-point results matters. Functions without C exports are listed in the cgo package documentation and remain in pure Go. With `CGO_ENABLED=0`, the cgo package contains only its documentation and exports no calculations.
-
-Run the four comparison benchmarks from `go/`:
-
-```sh
-go test -run '^$' -bench . -benchtime 1x ./cgo/
-```
-
-The benchmarks read the first successful fixture row for each relation before starting the timer. The table below records one run on an Intel Xeon E5-2650 v4 CPU. A single iteration is a smoke measurement that includes cold-call overhead; it does not establish steady-state performance.
+Run `go test -run '^$' -bench . -benchtime 1x ./cgo/` from `go/`. Benchmarks use the first successful fixture row, read before timing. One run on Intel Xeon E5-2650 v4 follows; one iteration includes cold-call overhead and is not a throughput estimate.
 
 | Benchmark | ns/op |
 |---|---:|
