@@ -20,11 +20,8 @@ func correctionReplay[T Float](t *testing.T) {
 
 func TestShellTubeCorrectionFactorProperties(t *testing.T) {
 	for _, n := range []uint32{1, 2, 4} {
-		for _, r := range []float64{0, 0.5, 1, 2, 4} {
-			require(t, must(ShellTubeCorrectionFactor(0.0, r, n)) == 1, n, r)
-		}
-		for _, p := range []float64{0, 0.2, 0.5, 0.9} {
-			require(t, must(ShellTubeCorrectionFactor(p, 0.0, n)) == 1, n, p)
+		for _, pr := range [][2]float64{{0, 0}, {0, 0.5}, {0, 1}, {0, 2}, {0, 4}, {0.2, 0}, {0.5, 0}, {0.9, 0}} {
+			require(t, must(ShellTubeCorrectionFactor(pr[0], pr[1], n)) == 1, n, pr)
 		}
 		for _, r := range []float64{0.5, 1, 2} {
 			limit := must(ShellTubeMaxP(r, n))
