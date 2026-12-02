@@ -218,30 +218,22 @@ pub fn parallel_flow_lmtd<T: Float>(
 }
 
 /// Temperature effectiveness `P` and capacity ratio `R` of the named stream.
-///
 /// # Usage
-///
 /// Supply the inlet and outlet of one stream, then those of the other stream,
 /// all in the same temperature unit. Returns dimensionless `[P, R]`, with
 /// `P = (t_out - t_in) / (t_other_in - t_in)` and
 /// `R = (t_other_in - t_other_out) / (t_out - t_in)`.
 /// The other stream has `P_other = P R` and `R_other = 1 / R` when defined.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] naming the first nonfinite temperature.
 /// Returns [`Error::NoValue`] for zero denominators, nonfinite differences or
 /// ratios, `P` outside `[0, 1]`, or negative `R`.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_ht_hx::lmtd::p_and_r;
 /// assert_eq!(p_and_r(20.0_f64, 40.0, 100.0, 80.0), Ok([0.25, 1.0]));
 /// ```
-///
 /// # See also
-///
 /// - [`mean_temperature_difference`]: corrected mean from four temperatures.
 pub fn p_and_r<T: Float>(
     t_in: T,
@@ -258,11 +250,9 @@ pub fn p_and_r<T: Float>(
     let other_change = t_other_in - t_other_out;
     let p = change / inlet_difference;
     let r = other_change / change;
-    if !change.is_finite()
-        || !inlet_difference.is_finite()
-        || !other_change.is_finite()
-        || !p.is_finite()
-        || !r.is_finite()
+    if ![change, inlet_difference, other_change, p, r]
+        .iter()
+        .all(|x| x.is_finite())
         || p < T::ZERO
         || p > T::ONE
         || r < T::ZERO
@@ -282,31 +272,23 @@ fn check_temperatures<T: Float>(thi: T, tho: T, tci: T, tco: T) -> Result<(), Er
 }
 
 /// The corrected mean temperature difference `F LMTD` of an arrangement.
-///
 /// # Usage
-///
 /// Supply hot inlet, hot outlet, cold inlet and cold outlet in one temperature
 /// unit. The result is a temperature interval. Uses the cold stream P and R,
 /// [`crate::correction::correction_factor`], and [`counterflow_lmtd`].
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for a nonfinite temperature, naming the first
 /// in argument order. Propagates errors from [`p_and_r`], the correction factor
 /// and counterflow LMTD. Both-mixed crossflow is `InvalidInput: arrangement`.
 /// Returns [`Error::NoValue`] for a nonfinite result.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_ht_hx::{Arrangement, lmtd::mean_temperature_difference};
 /// let mean = mean_temperature_difference(Arrangement::Counterflow,
 ///     100.0_f64, 80.0, 20.0, 40.0).unwrap();
 /// assert_eq!(mean, 60.0);
 /// ```
-///
 /// # See also
-///
 /// - [`ua_from_temperatures`]: duty divided by this mean difference.
 pub fn mean_temperature_difference<T: Float>(
     a: crate::Arrangement,
@@ -322,30 +304,22 @@ pub fn mean_temperature_difference<T: Float>(
 }
 
 /// Conductance `UA` from duty and the four stream end temperatures.
-///
 /// # Usage
-///
 /// Supply temperatures in one unit and finite, nonnegative duty in a consistent
 /// heat-rate unit. Returns duty divided by [`mean_temperature_difference`],
 /// for example W/K for duty in W and temperature intervals in K.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for the first nonfinite temperature or for
 /// nonfinite or negative `duty`. Propagates mean-temperature-difference errors,
 /// including unsupported both-mixed crossflow. Returns [`Error::NoValue`] if
 /// the quotient is not finite.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_ht_hx::{Arrangement, lmtd::ua_from_temperatures};
 /// assert_eq!(ua_from_temperatures(Arrangement::Counterflow,
 ///     100.0_f64, 80.0, 20.0, 40.0, 120.0), Ok(2.0));
 /// ```
-///
 /// # See also
-///
 /// - [`crate::rate`]: compute duty and outlet temperatures from UA.
 pub fn ua_from_temperatures<T: Float>(
     a: crate::Arrangement,

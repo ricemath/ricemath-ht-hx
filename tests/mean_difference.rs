@@ -33,8 +33,8 @@ fn arrangement(code: &str) -> Arrangement {
 
 fn replay<T: Float>(text: &str) {
     let (mut good, mut bad) = (0, 0);
-    for line in text.lines().filter(|s| !s.starts_with("#")).skip(1) {
-        let f: Vec<_> = line.split("	").collect();
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 13);
         let [a, b, c, d, q] = [2, 3, 4, 5, 6].map(|i| T::from_f64(f[i].parse().unwrap()));
         let result = match f[0] {
@@ -88,7 +88,7 @@ fn round_trip<T: Float>() {
                     rated.duty,
                 )
                 .unwrap();
-                let bound = 32768.0 * T::EPSILON.to_f64();
+                let bound = 4096.0 * T::EPSILON.to_f64();
                 assert!(
                     (got / ua - T::ONE).abs().to_f64() <= bound,
                     "{code} {ntu}: {got:?}"
