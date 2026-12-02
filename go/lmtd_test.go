@@ -117,3 +117,38 @@ func meanResult[T Float](name string, a Arrangement, b, c, d, e, q T, component 
 		panic("unknown mean fixture function: " + name)
 	}
 }
+
+func TestPAndRAndUaFromTemperaturesEdges(t *testing.T) {
+	temperatureRatioEdges[float64](t)
+	temperatureRatioEdges[float32](t)
+}
+
+func temperatureRatioEdges[T Float](t *testing.T) {
+	t.Helper()
+	for _, pair := range [][4]T{{20, 40, 100, 80}, {100, 80, 20, 40}, {20, 40, 100, 100}} {
+		pr := must(PAndR(pair[0], pair[1], pair[2], pair[3]))
+		if pr[1] > 0 {
+			other := must(PAndR(pair[2], pair[3], pair[0], pair[1]))
+			require(t, abs(pr[0]*pr[1]-other[0]) <= 8*epsilon[T]() && abs(T(pr[1]*other[1])-T(1)) <= 8*epsilon[T](), pair, pr, other)
+		}
+	}
+	for _, pair := range [][4]T{{20, 20, 100, 80}, {20, 40, 20, 0}, {20, 10, 100, 80}, {20, 120, 100, 80}, {20, 40, 100, 110}} {
+		_, err := PAndR(pair[0], pair[1], pair[2], pair[3])
+		require(t, errorKey(err) == "NoValue", pair, err)
+	}
+	for i, name := range []string{"t_in", "t_out", "t_other_in", "t_other_out"} {
+		values := [4]T{20, 40, 100, 80}
+		for j := i; j < 4; j++ {
+			values[j] = T(math.NaN())
+		}
+		_, err := PAndR(values[0], values[1], values[2], values[3])
+		require(t, errorKey(err) == "InvalidInput:"+name, name, err)
+	}
+	for _, a := range []Arrangement{Counterflow(), ParallelFlow(), ShellTube(2), CrossflowUnmixed(), CrossflowCmaxMixed(), CrossflowCminMixed()} {
+		require(t, must(UaFromTemperatures(a, T(100), T(80), T(20), T(40), T(0))) == 0, a)
+	}
+	_, err := UaFromTemperatures(CrossflowBothMixed(), T(math.NaN()), T(80), T(20), T(40), T(-1))
+	require(t, errorKey(err) == "InvalidInput:t_hot_in", err)
+	_, err = UaFromTemperatures(CrossflowBothMixed(), T(100), T(80), T(20), T(40), T(-1))
+	require(t, errorKey(err) == "InvalidInput:duty", err)
+}
