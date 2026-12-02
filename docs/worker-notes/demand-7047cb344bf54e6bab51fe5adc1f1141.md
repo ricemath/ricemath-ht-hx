@@ -6,3 +6,4 @@ Existing tests are present but solver and crossflow source files are absent; ref
 Baseline Go tests fail to compile as expected. Added solver and seven functions; fixture replays pass, but the tiny-capacity property exposes a subnormal discrepancy to investigate.
 All Go tests pass after normalizing subnormal capacity ratios before the peak logarithm; Go Log otherwise loses the subnormal exponent. Next: replay-helper lint fixes and full gate.
 Replay guards reject 1+1e-6 and 1+2^-40 mutations in one aggregated failed-rows report; mutations are test wrappers only. Formatting and helper checks added; starting repository gate.
+Focused replays and all solver ports pass; golangci-lint reports zero issues. Gate has passed fixture integrity, Rust lint, and C lint, and is running language checks.
