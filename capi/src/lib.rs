@@ -312,7 +312,7 @@ macro_rules! four {
     };
 }
 #[rustfmt::skip]
-two!("Counterflow effectiveness (dimensionless).", rm_hx_counterflow_effectiveness, rm_hx_counterflow_effectiveness_f32, ricemath_ht_hx::flow::counterflow_effectiveness, ntu, cr);
+two!("Counterflow effectiveness (dimensionless).", rm_hx_counterflow_effectiveness, rm_hx_counterflow_effectiveness_f32, ricemath_ht_hx::flow::parallel_flow_effectiveness, ntu, cr);
 #[rustfmt::skip]
 two!("Parallel-flow effectiveness (dimensionless).", rm_hx_parallel_flow_effectiveness, rm_hx_parallel_flow_effectiveness_f32, ricemath_ht_hx::flow::parallel_flow_effectiveness, ntu, cr);
 #[rustfmt::skip]
