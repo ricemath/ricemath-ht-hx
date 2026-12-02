@@ -15,8 +15,10 @@ import (
 	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
-type calculation[T hthx.Float] func(string, []T) (T, error)
-type pair[T hthx.Float] struct{ goFn, cgoFn calculation[T] }
+type (
+	calculation[T hthx.Float] func(string, []T) (T, error)
+	pair[T hthx.Float]        struct{ goFn, cgoFn calculation[T] }
+)
 
 func one[T hthx.Float](single bool, g func(T) (T, error), d func(float64) (float64, error), f func(float32) (float32, error)) pair[T] {
 	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0])) }, func(_ string, a []T) (T, error) {
@@ -28,6 +30,7 @@ func one[T hthx.Float](single bool, g func(T) (T, error), d func(float64) (float
 		return T(v), e
 	}}
 }
+
 func two[T hthx.Float](single bool, g func(T, T) (T, error), d func(float64, float64) (float64, error), f func(float32, float32) (float32, error)) pair[T] {
 	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1])) }, func(_ string, a []T) (T, error) {
 		if single {
@@ -38,6 +41,7 @@ func two[T hthx.Float](single bool, g func(T, T) (T, error), d func(float64, flo
 		return T(v), e
 	}}
 }
+
 func shell[T hthx.Float](single bool, g func(T, T, uint32) (T, error), d func(float64, float64, uint32) (float64, error), f func(float32, float32, uint32) (float32, error)) pair[T] {
 	return pair[T]{func(variant string, a []T) (T, error) { return g(T(a[0]), T(a[1]), uint32(number(variant))) }, func(variant string, a []T) (T, error) {
 		if single {
@@ -48,6 +52,7 @@ func shell[T hthx.Float](single bool, g func(T, T, uint32) (T, error), d func(fl
 		return T(v), e
 	}}
 }
+
 func maxP[T hthx.Float](single bool, g func(T, uint32) (T, error), d func(float64, uint32) (float64, error), f func(float32, uint32) (float32, error)) pair[T] {
 	return pair[T]{func(variant string, a []T) (T, error) { return g(T(a[0]), uint32(number(variant))) }, func(variant string, a []T) (T, error) {
 		if single {
@@ -58,6 +63,7 @@ func maxP[T hthx.Float](single bool, g func(T, uint32) (T, error), d func(float6
 		return T(v), e
 	}}
 }
+
 func four[T hthx.Float](single bool, g func(T, T, T, T) (T, error), d func(float64, float64, float64, float64) (float64, error), f func(float32, float32, float32, float32) (float32, error)) pair[T] {
 	return pair[T]{func(_ string, a []T) (T, error) { return g(T(a[0]), T(a[1]), T(a[2]), T(a[3])) }, func(_ string, a []T) (T, error) {
 		if single {
@@ -68,6 +74,7 @@ func four[T hthx.Float](single bool, g func(T, T, T, T) (T, error), d func(float
 		return T(v), e
 	}}
 }
+
 func functions[T hthx.Float](single bool) map[string]pair[T] {
 	return map[string]pair[T]{
 		"counterflow_effectiveness":          two(single, hthx.CounterflowEffectiveness[T], CounterflowEffectiveness, CounterflowEffectivenessF32),
@@ -119,6 +126,7 @@ func number(s string) float64 {
 	}
 	return v
 }
+
 func arrangement(v string) hthx.Arrangement {
 	tag, _, _ := strings.Cut(v, "/")
 	if n, ok := strings.CutPrefix(tag, "shell_tube_"); ok {
@@ -126,6 +134,7 @@ func arrangement(v string) hthx.Arrangement {
 	}
 	return map[string]hthx.Arrangement{"counterflow": hthx.Counterflow(), "parallel_flow": hthx.ParallelFlow(), "crossflow_unmixed": hthx.CrossflowUnmixed(), "crossflow_cmax_mixed": hthx.CrossflowCmaxMixed(), "crossflow_cmin_mixed": hthx.CrossflowCminMixed(), "crossflow_both_mixed": hthx.CrossflowBothMixed()}[tag]
 }
+
 func ratingField[T hthx.Float](v string, r hthx.Rating[T]) T {
 	_, f, _ := strings.Cut(v, "/")
 	switch f {
@@ -139,6 +148,7 @@ func ratingField[T hthx.Float](v string, r hthx.Rating[T]) T {
 		panic("unknown rating field: " + f)
 	}
 }
+
 func errorKey(e error) string {
 	var invalid *hthx.InvalidInputError
 	var noValue *hthx.NoValueError
@@ -278,15 +288,59 @@ func benchmark(b *testing.B, name string, cgo bool) {
 	}
 	b.Fatal("no good fixture row")
 }
+
 func BenchmarkCounterflowEffectivenessGo(b *testing.B) {
 	benchmark(b, "counterflow_effectiveness", false)
 }
+
 func BenchmarkCounterflowEffectivenessCgo(b *testing.B) {
 	benchmark(b, "counterflow_effectiveness", true)
 }
+
 func BenchmarkCrossflowCmaxMixedEffectivenessGo(b *testing.B) {
 	benchmark(b, "crossflow_cmax_mixed_effectiveness", false)
 }
+
 func BenchmarkCrossflowCmaxMixedEffectivenessCgo(b *testing.B) {
 	benchmark(b, "crossflow_cmax_mixed_effectiveness", true)
+}
+
+// Given C metadata and encoded positions, names and kind bytes stay stable.
+func TestMetadata(t *testing.T) {
+	if Version() != hthx.Version {
+		t.Fatalf("version: %s", Version())
+	}
+	for kind, name := range []string{"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"} {
+		code := int32(kind + 256*3)
+		if ErrorKind(code) != int32(kind) || ErrorKindName(code) != name {
+			t.Errorf("metadata code %d", code)
+		}
+	}
+	if ErrorKindName(255) != "unknown" {
+		t.Fatal("unknown status name")
+	}
+}
+
+// Given dispatch arguments, C argument positions preserve the Rust input names.
+func TestDispatchInputNames(t *testing.T) {
+	for _, tc := range []struct {
+		a    hthx.Arrangement
+		n, c float64
+		name string
+	}{
+		{hthx.Arrangement{Kind: 255}, 1, 0.5, "arrangement"},
+		{hthx.ShellTube(0), 1, 0.5, "shell_passes"},
+		{hthx.Counterflow(), -1, 0.5, "ntu"},
+		{hthx.Counterflow(), 1, -1, "cr"},
+	} {
+		_, e := Effectiveness(tc.a, tc.n, tc.c)
+		var invalid *hthx.InvalidInputError
+		if !errors.As(e, &invalid) || invalid.Name != tc.name || invalid.Reason == "" {
+			t.Errorf("%+v: %v", tc, e)
+		}
+		_, e = EffectivenessF32(tc.a, float32(tc.n), float32(tc.c))
+		if !errors.As(e, &invalid) || invalid.Name != tc.name {
+			t.Errorf("f32 %+v: %v", tc, e)
+		}
+	}
 }
