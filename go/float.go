@@ -20,12 +20,12 @@ func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
 
-//nolint:revive // Preserve the Rust Float trait operation name.
-func exp_m1[T Float](x T) T { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T     { return T(math.Log(float64(x))) }
+// expM1 implements the Rust exp_m1 operation.
+func expM1[T Float](x T) T { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T    { return T(math.Log(float64(x))) }
 
-//nolint:revive // Preserve the Rust Float trait operation name.
-func ln_1p[T Float](x T) T       { return T(math.Log1p(float64(x))) }
+// ln1p implements the Rust ln_1p operation.
+func ln1p[T Float](x T) T        { return T(math.Log1p(float64(x))) }
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func fmin[T Float](x, y T) T {
