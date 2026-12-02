@@ -1,26 +1,26 @@
 //! Reference replay and route P checks for the stream temperature profiles.
 use ricemath_ht_hx::flow::{counterflow_temperatures_at, parallel_flow_temperatures_at};
-use ricemath_ht_hx::{Arrangement, Error, Float, rating::rate};
+use ricemath_ht_hx::{Arrangement, Float, rating::rate};
 
 fn run<T: Float>(text: &str) {
     let fns = [
         counterflow_temperatures_at::<T>,
         parallel_flow_temperatures_at::<T>,
     ];
-    let pick = |name: &str| usize::from(name.starts_with("parallel"));
     let mut counts = [0; 2];
-    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+    for line in text.lines().skip(2) {
         let r: Vec<_> = line.split('\t').collect();
         assert_eq!(r.len(), 14);
+        let f = usize::from(r[0].starts_with("parallel"));
         let a = [1, 2, 3, 4, 5, 6].map(|i| T::from_f64(r[i].parse().unwrap()));
-        let result = fns[pick(r[0])](a[0], a[1], a[2], a[3], a[4], a[5]);
+        let result = fns[f](a[0], a[1], a[2], a[3], a[4], a[5]);
         assert_eq!(r[7] == "-", result.is_ok(), "{line}");
         let Ok(y) = result else {
             let want = format!("name: \"{}\"", &r[7][13..]);
             assert!(format!("{result:?}").contains(&want), "{line}");
             continue;
         };
-        counts[pick(r[0])] += 1;
+        counts[f] += 1;
         let [oh, oc, scale, k, xh, xc] =
             [8, 9, 10, 11, 12, 13].map(|i| r[i].parse::<f64>().unwrap());
         let bound = k * T::EPSILON.to_f64() * scale;
@@ -30,7 +30,7 @@ fn run<T: Float>(text: &str) {
         }
     }
     assert_eq!(counts, [64, 64]);
-    // Route P: ends equal the rated outlets; hot falls; cold falls (counter) or rises (parallel).
+    // Invalid z and rate's argument order are rows of the data. Route P: ends equal the rated outlets; hot falls; cold falls (counter) or rises (parallel).
     let [th, tc, slack] = [100.0, 20.0, 1e-3].map(T::from_f64);
     for n in 0..2 {
         let arr = [Arrangement::Counterflow, Arrangement::ParallelFlow][n];
@@ -56,25 +56,6 @@ fn run<T: Float>(text: &str) {
                 );
             }
         }
-        // Invalid z is reported after the earlier arguments, in rate's order.
-        let ok = [100.0, 20.0, 1.0, 2.0, 1.0].map(T::from_f64);
-        let bad_z = |z: f64| fns[n](ok[0], ok[1], ok[2], ok[3], ok[4], T::from_f64(z));
-        let is_z =
-            |e: Result<[T; 2], Error>| matches!(e, Err(Error::InvalidInput { name: "z", .. }));
-        assert!(
-            [-0.1, 1.5, f64::NAN, f64::INFINITY]
-                .into_iter()
-                .all(|z| is_z(bad_z(z)))
-        );
-        let e = fns[n](
-            ok[0],
-            ok[1],
-            ok[2],
-            ok[3],
-            T::from_f64(-1.0),
-            T::from_f64(2.0),
-        );
-        assert!(matches!(e, Err(Error::InvalidInput { name: "ua", .. })));
     }
 }
 
