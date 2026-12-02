@@ -7,3 +7,4 @@ The first gate run passed Rust, C and earlier checks, then staticcheck failed be
 I will rerun the gate with its cache redirected to /tmp, then record the final gate result.
 - 2026-12-02T19:43:06Z launcher: no commit for 60 s; 277 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-b0dcbdc47cac4b93a465ff4681936b4e.md.
 - 2026-12-02T19:44:08Z launcher: no commit for 61 s; 339 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-b0dcbdc47cac4b93a465ff4681936b4e.md.
+The gate completed with GATE GREEN after redirecting the staticcheck cache; the requested single-line AGENTS.md change is complete.
