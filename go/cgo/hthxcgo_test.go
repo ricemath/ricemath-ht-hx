@@ -167,6 +167,16 @@ func errorKey(e error) string {
 	}
 }
 
+func rowArgs[T hthx.Float](get func(string) string) []T {
+	var a []T
+	for _, col := range []string{"a1", "a2", "a3", "a4", "a5"} {
+		if v := get(col); v != "-" {
+			a = append(a, T(number(v)))
+		}
+	}
+	return a
+}
+
 // Given every wrapped fixture row, both implementations meet O and the agreement bound.
 func agreement[T hthx.Float](t *testing.T, single bool) {
 	file, eps := "values.tsv", 0x1p-52
@@ -188,12 +198,7 @@ func agreement[T hthx.Float](t *testing.T, single bool) {
 			continue
 		}
 		counts[name]++
-		var a []T
-		for _, col := range []string{"a1", "a2", "a3", "a4", "a5"} {
-			if v := get(col); v != "-" {
-				a = append(a, T(number(v)))
-			}
-		}
+		a := rowArgs[T](get)
 		x, ex := p.goFn(get("variant"), a)
 		y, ey := p.cgoFn(get("variant"), a)
 		if errorKey(ex) != get("error") || errorKey(ey) != get("error") {
