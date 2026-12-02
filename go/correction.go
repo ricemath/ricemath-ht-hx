@@ -25,13 +25,7 @@ func pOfOneShell[T Float](p, r T, shellPasses uint32) T {
 // InvalidInputError names p, r or shell_passes outside their domains, in that order.
 // NoValueError means P reaches its physical limit or the result is nonfinite.
 func ShellTubeCorrectionFactor[T Float](p T, r T, shellPasses uint32) (T, error) {
-	if err := checkP(p); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("r", r); err != nil {
-		return 0, err
-	}
-	if err := checkShellPasses(shellPasses); err != nil {
+	if err := firstInputError(checkP(p), checkNonNegative("r", r), checkShellPasses(shellPasses)); err != nil {
 		return 0, err
 	}
 	d := T(1) - r
@@ -60,10 +54,7 @@ func ShellTubeCorrectionFactor[T Float](p T, r T, shellPasses uint32) (T, error)
 // InvalidInputError names nonfinite or negative r, then zero shell_passes.
 // NoValueError means the computed limit is nonfinite.
 func ShellTubeMaxP[T Float](r T, shellPasses uint32) (T, error) {
-	if err := checkNonNegative("r", r); err != nil {
-		return 0, err
-	}
-	if err := checkShellPasses(shellPasses); err != nil {
+	if err := firstInputError(checkNonNegative("r", r), checkShellPasses(shellPasses)); err != nil {
 		return 0, err
 	}
 	if r == 0 {
@@ -88,10 +79,7 @@ func ShellTubeMaxP[T Float](r T, shellPasses uint32) (T, error) {
 // InvalidInputError names p, r, shell_passes or unsupported arrangement.
 // NoValueError or NoConvergenceError propagates from the inverses or final ratio.
 func CorrectionFactor[T Float](arrangement Arrangement, p T, r T) (T, error) {
-	if err := checkP(p); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("r", r); err != nil {
+	if err := firstInputError(checkP(p), checkNonNegative("r", r)); err != nil {
 		return 0, err
 	}
 	switch arrangement.Kind {

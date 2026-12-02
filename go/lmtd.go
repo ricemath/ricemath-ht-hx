@@ -20,26 +20,25 @@ func logMean[T Float](a, b T) T {
 // InvalidInputError names the first nonfinite or nonpositive dt_a or dt_b.
 // NoValueError means the result is nonfinite.
 func LogMeanTemperatureDifference[T Float](dtA T, dtB T) (T, error) {
-	if err := checkPositive("dt_a", dtA); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("dt_b", dtB); err != nil {
+	if err := firstInputError(checkPositive("dt_a", dtA), checkPositive("dt_b", dtB)); err != nil {
 		return 0, err
 	}
 	return value(logMean(dtA, dtB))
 }
 
+// firstInputError preserves argument-order validation for independent checks.
+func firstInputError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func checkTemperatures[T Float](thi, tho, tci, tco T) error {
-	if err := checkFinite("t_hot_in", thi); err != nil {
-		return err
-	}
-	if err := checkFinite("t_hot_out", tho); err != nil {
-		return err
-	}
-	if err := checkFinite("t_cold_in", tci); err != nil {
-		return err
-	}
-	return checkFinite("t_cold_out", tco)
+	return firstInputError(checkFinite("t_hot_in", thi), checkFinite("t_hot_out", tho),
+		checkFinite("t_cold_in", tci), checkFinite("t_cold_out", tco))
 }
 
 func endDifferenceMean[T Float](a, b T) (T, error) {
@@ -76,16 +75,7 @@ func ParallelFlowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, e
 // InvalidInputError names the first nonfinite input in argument order.
 // NoValueError means a difference or ratio is nonfinite, P is outside [0,1], or R<0.
 func PAndR[T Float](tIn T, tOut T, tOtherIn T, tOtherOut T) ([2]T, error) {
-	if err := checkFinite("t_in", tIn); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkFinite("t_out", tOut); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkFinite("t_other_in", tOtherIn); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkFinite("t_other_out", tOtherOut); err != nil {
+	if err := firstInputError(checkFinite("t_in", tIn), checkFinite("t_out", tOut), checkFinite("t_other_in", tOtherIn), checkFinite("t_other_out", tOtherOut)); err != nil {
 		return [2]T{}, err
 	}
 	change, inletDifference, otherChange := tOut-tIn, tOtherIn-tIn, tOtherIn-tOtherOut
