@@ -100,6 +100,17 @@ def macro(line: str) -> list[str]:
     return result
 
 
+def function(name: str, params: str, result: str) -> list[str]:
+    """Map a concrete export and validate the optional detail on templates too."""
+    if name not in FIXED and not params.endswith("detail: *mut RmHxErrorDetail"):
+        raise ValueError("missing last argument detail")
+    if name.startswith("$"):
+        return []
+    arguments = [declaration(kind, arg) for arg, kind in
+                 (p.split(": ") for p in params.split(", "))] if params else ["void"]
+    return [declaration(result, name) + f"({', '.join(arguments)});"]
+
+
 def generate(source: str) -> str:
     """Parse constants, structures and exports; preserve declaration order."""
     lines = [PREAMBLE]
@@ -120,13 +131,7 @@ def generate(source: str) -> str:
                 if signature is None:
                     fail(number, line)
                 name, params, result = signature.groups()
-                if name not in FIXED and not params.endswith("detail: *mut RmHxErrorDetail"):
-                    fail(number, "missing last argument detail: " + line)
-                if name.startswith("$"):
-                    continue
-                arguments = [declaration(kind, arg) for arg, kind in
-                             (p.split(": ") for p in params.split(", "))] if params else ["void"]
-                exports.append(declaration(result, name) + f"({', '.join(arguments)});")
+                exports.extend(function(name, params, result))
         except (KeyError, ValueError) as error:
             fail(number, f"{line} ({error})")
     lines += [structure(source, r"RmHxRating<T>", "rm_hx_rating", "f64"),
