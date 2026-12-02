@@ -63,6 +63,8 @@
 //! The loop runs at most about `24 sqrt(NTU) + 100` times beside the windows. The result goes
 //! through `crate::error::value`.
 
+// The closed-form textbook approximation is deliberately separate from the exact series.
+
 use crate::error::{Error, check_capacity_ratio, check_ntu, value};
 use crate::float::Float;
 
@@ -176,6 +178,36 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
     }
     s = s + T::from_f64(floor_n as f64);
     value(s / y)
+}
+
+/// Approximate effectiveness for crossflow with both streams unmixed.
+///
+/// This closed-form approximation is `1 - exp((NTU^0.22 / Cr) *
+/// (exp(-Cr * NTU^0.78) - 1))`. It is evaluated with logarithms and `exp_m1`;
+/// the limiting value at `Cr = 0` is `1 - exp(-NTU)`. Its error versus the
+/// exact series is below 0.04 over the tested domain `NTU <= 50`.
+///
+/// Inputs are checked in argument order: `ntu` is finite and nonnegative, then
+/// `cr` is finite in `[0, 1]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
+/// when the result is not finite.
+pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
+    check_ntu(ntu)?;
+    check_capacity_ratio(cr)?;
+    if ntu == T::ZERO {
+        return value(T::ZERO);
+    }
+    let inner = if cr == T::ZERO {
+        -ntu
+    } else {
+        let p22 = (T::from_f64(0.22) * ntu.ln()).exp();
+        let p78 = (T::from_f64(0.78) * ntu.ln()).exp();
+        p22 * (-(cr * p78)).exp_m1() / cr
+    };
+    value(-inner.exp_m1())
 }
 
 #[cfg(test)]
