@@ -69,6 +69,21 @@ with tempfile.TemporaryDirectory(prefix="lint-generator-") as directory:
     assert all(path.read_bytes() == data for path, data in before.items())
     content = manifest.read_bytes()
     assert content != baseline_content
+    # A matching digest alone is insufficient: a stale row count must also fail.
+    lines = content.decode("utf-8").splitlines()
+    for index, line in enumerate(lines):
+        if line.strip() and not line.startswith("#"):
+            digest, count, name = line.split()
+            if name == str(fixtures[0].relative_to(root)):
+                lines[index] = f"{digest}  {int(count) + 1}  {name}"
+    stale_count = ("\n".join(lines) + "\n").encode("utf-8")
+    manifest.write_bytes(stale_count)
+    result = subprocess.run(command, check=False, capture_output=True)
+    assert result.returncode != 0, "source refresh accepted a stale fixture row count"
+    assert b"fixture row count changed" in result.stderr
+    assert manifest.read_bytes() == stale_count
+    assert all(path.read_bytes() == data for path, data in before.items())
+    manifest.write_bytes(content)
     fixtures[0].write_bytes(before[fixtures[0]] + b"# mutation\n")
     result = subprocess.run(command, check=False, capture_output=True)
     assert result.returncode != 0
