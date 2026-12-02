@@ -10,6 +10,7 @@ func TestCrossflowUnmixedEffectivenessReplay(t *testing.T) {
 	unmixedReplay[float64](t)
 	unmixedReplay[float32](t)
 }
+
 func unmixedReplay[T Float](t *testing.T) {
 	t.Helper()
 	r := replay2(t, "crossflow_unmixed_effectiveness", CrossflowUnmixedEffectiveness[T])
@@ -20,6 +21,7 @@ func TestCrossflowUnmixedEffectivenessRouteP(t *testing.T) {
 	unmixedProperties[float64](t)
 	unmixedProperties[float32](t)
 }
+
 func unmixedProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, n := range []T{0, 1e-7, 0.1, 1, 4, 30, 1e6} {
@@ -51,8 +53,13 @@ func TestCrossflowUnmixedEffectivenessInputChecks(t *testing.T) {
 		n, cr float64
 		name  string
 	}{
-		{2e6, math.NaN(), "ntu"}, {0, math.NaN(), "cr"}, {0, -0.1, "cr"}, {math.Inf(1), 0, "ntu"},
-		{-1, math.NaN(), "ntu"}, {math.NaN(), 0, "ntu"}, {1, 1.1, "cr"},
+		{2e6, math.NaN(), "ntu"},
+		{0, math.NaN(), "cr"},
+		{0, -0.1, "cr"},
+		{math.Inf(1), 0, "ntu"},
+		{-1, math.NaN(), "ntu"},
+		{math.NaN(), 0, "ntu"},
+		{1, 1.1, "cr"},
 	} {
 		_, err := CrossflowUnmixedEffectiveness(c.n, c.cr)
 		var invalid *InvalidInputError
@@ -78,6 +85,7 @@ func TestCrossflowUnmixedEffectivenessApprox(t *testing.T) {
 	unmixedApprox[float64](t)
 	unmixedApprox[float32](t)
 }
+
 func unmixedApprox[T Float](t *testing.T) {
 	t.Helper()
 	for _, n := range []T{0, 1e-8, 0.1, 0.5, 1, 2, 5, 10, 20, 50} {

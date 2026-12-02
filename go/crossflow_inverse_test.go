@@ -9,6 +9,7 @@ func TestCrossflowUnmixedNtuReplay(t *testing.T) {
 	unmixedInverseReplay[float64](t)
 	unmixedInverseReplay[float32](t)
 }
+
 func unmixedInverseReplay[T Float](t *testing.T) {
 	t.Helper()
 	count := 61
@@ -33,6 +34,7 @@ func TestCrossflowUnmixedNtuZeroUnattainableAndIncreasing(t *testing.T) {
 	unmixedInverseLimits[float64](t)
 	unmixedInverseLimits[float32](t)
 }
+
 func unmixedInverseLimits[T Float](t *testing.T) {
 	t.Helper()
 	require(t, must(CrossflowUnmixedNtu(T(0), T(0.5))) == 0, "zero")
@@ -57,8 +59,12 @@ func TestCrossflowUnmixedNtuInputChecksPrecedeSpecialCases(t *testing.T) {
 		e, cr float64
 		name  string
 	}{
-		{math.NaN(), math.NaN(), "effectiveness"}, {0, math.NaN(), "cr"}, {1, math.NaN(), "cr"},
-		{-0.1, 2, "effectiveness"}, {1.1, 0, "effectiveness"}, {0, -1, "cr"},
+		{math.NaN(), math.NaN(), "effectiveness"},
+		{0, math.NaN(), "cr"},
+		{1, math.NaN(), "cr"},
+		{-0.1, 2, "effectiveness"},
+		{1.1, 0, "effectiveness"},
+		{0, -1, "cr"},
 	} {
 		_, err := CrossflowUnmixedNtu(c.e, c.cr)
 		require(t, errorKey(err) == "InvalidInput:"+c.name, c, err)
