@@ -68,6 +68,33 @@ static void test##S(void) \
 }
 TEST(, double, rm_hx_rating, 0.0, 1.0, 2.0, 0.5, 100.0, 20.0, 40.0, 1e-9)
 TEST(_f32, float, rm_hx_rating_f32, 0.0f, 1.0f, 2.0f, 0.5f, 100.0f, 20.0f, 40.0f, 1e-3)
+static void test_detail(void)
+{
+    rm_hx_error_detail detail;
+    double out = 0.0;
+    CHECK(sizeof(rm_hx_error_detail) == 208);
+    CHECK(offsetof(rm_hx_error_detail, code) == 0);
+    CHECK(offsetof(rm_hx_error_detail, set) == 4);
+    CHECK(offsetof(rm_hx_error_detail, expected) == 8);
+    CHECK(offsetof(rm_hx_error_detail, found) == 16);
+    CHECK(offsetof(rm_hx_error_detail, index) == 24);
+    CHECK(offsetof(rm_hx_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_hx_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_hx_error_detail, field) == 48);
+    CHECK(offsetof(rm_hx_error_detail, reason) == 80);
+    CHECK(rm_hx_counterflow_effectiveness(-1.0, 0.5, &out, &detail) == 257);
+    CHECK(detail.code == 257);
+    CHECK(strcmp(detail.field, "ntu") == 0);
+    CHECK(detail.reason[0] != '\0');
+    CHECK(detail.set == 0);
+    CHECK(rm_hx_counterflow_effectiveness(2.0, 0.5, NULL, &detail) == 772);
+    CHECK(detail.code == 772);
+    CHECK(strcmp(detail.field, "out") == 0);
+    CHECK(rm_hx_counterflow_effectiveness(2.0, 0.5, &out, &detail) == 0);
+    for (size_t i = 0; i < sizeof(detail); ++i) {
+        CHECK(((const unsigned char *)&detail)[i] == 0);
+    }
+}
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
@@ -76,6 +103,7 @@ int main(void)
     CHECK(sizeof(rm_hx_rating_f32) == 12);
     test();
     test_f32();
+    test_detail();
     CHECK(rm_hx_error_kind(257) == 1);
     CHECK(strcmp(rm_hx_error_kind_name(257), "invalid_input") == 0);
     for (int32_t code = 0; code < 7; ++code) {

@@ -46,8 +46,8 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
 
 Later, not in 0.1: shell-side rating (Bell-Delaware and similar), plate heat exchanger correlations,
 fouling resistance tables (databases), the `F` factor of crossflow and of other TEMA shells (E with odd
-tube passes, F, G, H, J, X), unit types, the Python package (its own repository), calculator pages, a C ABI
-and other languages, a comparison with an independent package or printed tables, the platform matrix of
+tube passes, F, G, H, J, X), unit types, the Python package (its own repository), calculator pages,
+other languages, a comparison with an independent package or printed tables, the platform matrix of
 the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
@@ -111,6 +111,7 @@ The owner then decides on a new generator run.
 | RATING | `rating`: `effectiveness` and `rate` | shell-and-tube, crossflow series, crossflow mixed rows |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 22 functions in f64 and f32, error details, generated header, C test, no_std static library, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without conflicts.

@@ -109,6 +109,13 @@ Route X compares numpy/scipy float64 values; route P tests bounds, limits, inver
 `worst` is the largest route O value of `error / (machine epsilon * row scale)`; the maximum reported is 16.5, not a relative-error percentage. Each fixture row sets its own tolerance factor.
 These are fixture checks, not a universal accuracy bound; printed tables and an independent heat-exchanger package have not been compared.
 
+## C library
+
+The C library `capi/` exposes every function to C with the bits of the Rust result,
+a generated header and a no_std static library; see [docs/c-api.md](docs/c-api.md).
+It uses `unsafe` only at the C boundary, while the Rust crate has no unsafe code.
+The C library is not published.
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations and read states:
