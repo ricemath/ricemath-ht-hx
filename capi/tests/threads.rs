@@ -1,4 +1,6 @@
 //! Repeated concurrent C calls must match a sequential run, including caller-owned details.
+#[cfg(test)]
+mod tests {
 use ricemath_ht_hx_capi::*;
 
 struct Row<'a> {
@@ -193,4 +195,5 @@ fn static_string_pointers() {
             });
         }
     });
+}
 }
