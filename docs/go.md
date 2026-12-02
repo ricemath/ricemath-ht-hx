@@ -26,11 +26,7 @@ require github.com/ricemath/ricemath-ht-hx-rust/go v0.0.0
 replace github.com/ricemath/ricemath-ht-hx-rust/go => /path/to/ricemath-ht-hx-rust/go
 ```
 
-Import it with:
-
-```go
-import hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
-```
+Import `github.com/ricemath/ricemath-ht-hx-rust/go` as `hthx`.
 
 ## API
 
@@ -117,8 +113,6 @@ no value: {reason}
 no convergence: {reason}
 ```
 
-The example below shows both category matching and reading argument details.
-
 ## Results and bits
 
 The Go functions take the same calculation steps as the Rust code. Go's `math` transcendental functions use algorithms different from Rust's `libm`; Go also computes the float32 transcendental operations in float64 before rounding back. A Go result can therefore differ from Rust in the last bits: results are not promised to be bit-identical. Go tests hold every result within the tolerance of each fixture row, using the same bounds as the Rust tests.
@@ -129,11 +123,7 @@ Products that feed a sum are written `T(x*y) + z`. The explicit conversion round
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the following additional tables under `tests/data/`, each with its `_f32.tsv` pair: `series_units.tsv`, `both_mixed_inverse.tsv`, `crossflow_approximation.tsv`, `mean_difference.tsv`, `sizing.tsv` and `flow_profiles.tsv`. They also check error categories, input order, inverse round trips and properties. The five examples run as Go output tests. The document tests compare the two marked snippets and their output exactly, and check all 37 function mappings.
 
-Run the full repository gate from the root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
+Run the full repository gate from the root: `nice -n 10 tools/gate.sh`.
 
 Its Go steps run these commands from `go/`, with `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`. Formatting tools must print no paths. The gate also checks that the module has no `require` and no `go.sum`. Tools that are not installed are reported as skipped by the gate.
 
