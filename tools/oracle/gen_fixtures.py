@@ -27,7 +27,7 @@ import sys
 
 
 def refresh_source_hashes():
-    """Refresh source digests after lint-only edits; require unchanged fixture bytes."""
+    """Refresh source digests after lint-only edits; verify fixture bytes and row counts."""
     root = pathlib.Path(__file__).resolve().parents[2]
     manifest = root / "tests/fixtures/MANIFEST"
     lines = manifest.read_text(encoding="utf-8").splitlines()
@@ -37,9 +37,15 @@ def refresh_source_hashes():
             updated.append(line)
             continue
         expected, rows, name = line.split()
-        digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
-        if name.startswith("tests/fixtures/") and digest != expected:
-            raise SystemExit(f"Refusing source refresh: fixture changed: {name}")
+        data = (root / name).read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if name.startswith("tests/fixtures/"):
+            if digest != expected:
+                raise SystemExit(f"Refusing source refresh: fixture changed: {name}")
+            # Match the gate's count: skip comments and subtract the column header.
+            count = sum(not row.startswith("#") for row in data.decode("utf-8").splitlines()) - 1
+            if count != int(rows):
+                raise SystemExit(f"Refusing source refresh: fixture row count changed: {name}")
         updated.append(f"{digest}  {rows}  {name}")
     manifest.write_text("\n".join(updated) + "\n", encoding="utf-8")
 
