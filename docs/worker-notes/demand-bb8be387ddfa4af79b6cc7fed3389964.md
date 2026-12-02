@@ -4,3 +4,6 @@ I will run the focused tests and gate, then record any failures or limits before
 Inspected the mixed and unmixed implementations and confirmed Float provides ln, exp, and exp_m1.
 Added the approximation function beside the exact series with checked inputs, zero limits, and the specified stable operation order.
 Next I am writing the focused route checks and module spec; oracle fixture generation remains to be implemented.
+Generated f64 and f32 oracle rows and passed all three focused Rust tests after correcting the invalid-input replay path.
+Gate now passes spec checks, rustdoc, formatting, and clippy; it stops at the Ruff baseline because the newly authorized generator is not listed there and the row forbids editing that protected baseline.
+I am checking whether Ruff can be run without changing the baseline, then I will run the remaining gate checks and record the final result.
