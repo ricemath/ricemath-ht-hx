@@ -12,9 +12,8 @@ func CrossflowCminMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 	return oneMixed(ntu, cr, true, false)
 }
 
-// CrossflowBothMixedEffectiveness returns 1/(1/(1-exp(-ntu))+cr/(1-exp(-cr*ntu))-1/ntu).
-// Inputs and result are dimensionless. A Bernoulli series avoids cancellation below ntu=1/8.
-// InvalidInputError checks ntu then cr; NoValueError means a nonfinite result.
+// CrossflowBothMixedEffectiveness returns 1/(1/(1-exp(-ntu))+cr/(1-exp(-cr*ntu))-1/ntu), dimensionless.
+// Errors: InvalidInputError (ntu then cr), NoValueError (nonfinite result); uses a series below ntu=1/8.
 func CrossflowBothMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 	if err := mixedInputs(checkNtu(ntu), cr); err != nil {
 		return 0, err
@@ -133,10 +132,8 @@ func bothMixedDerivative[T Float](n, cr T) (T, error) {
 	return value(T(T(logCr+T(0.5*ln(h1)))+T(n*0.5)) + ln(-expM1(-n)))
 }
 
-// CrossflowBothMixedPeak solves d(effectiveness)/d(ntu)=0 and returns [NTU, effectiveness].
-// Input cr and both results are dimensionless; cr must lie in (0,1].
-// InvalidInputError means invalid cr; NoValueError means zero cr or a nonfinite result.
-// NoConvergenceError means the solver reached its step limit.
+// CrossflowBothMixedPeak solves d(effectiveness)/d(ntu)=0, returning dimensionless [NTU, effectiveness].
+// Errors: InvalidInputError (cr outside [0,1]), NoValueError (zero cr/nonfinite), NoConvergenceError (step limit).
 func CrossflowBothMixedPeak[T Float](cr T) ([2]T, error) {
 	if err := checkCapacityRatio(cr); err != nil {
 		return [2]T{}, err
@@ -155,10 +152,8 @@ func CrossflowBothMixedPeak[T Float](cr T) ([2]T, error) {
 	return [2]T{n, e}, err
 }
 
-// CrossflowBothMixedNtu solves the both-mixed effectiveness formula on its rising branch.
-// Inputs and NTU are dimensionless; cr=0 gives -ln(1-effectiveness).
-// InvalidInputError checks effectiveness then cr; NoValueError means at/above the peak or nonfinite result.
-// NoConvergenceError means the solver reached its step limit.
+// CrossflowBothMixedNtu inverts the both-mixed formula on its rising branch; inputs and NTU are dimensionless.
+// Errors: InvalidInputError (effectiveness then cr), NoValueError (at/above peak/nonfinite), NoConvergenceError (step limit).
 func CrossflowBothMixedNtu[T Float](effectiveness T, cr T) (T, error) {
 	if err := mixedInputs(checkEffectiveness(effectiveness), cr); err != nil {
 		return 0, err
