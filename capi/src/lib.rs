@@ -301,32 +301,10 @@ mod tests {
             }
         };
     }
-    precision_tests!(
-        double,
-        f64,
-        rm_hx_counterflow_effectiveness,
-        rm_hx_parallel_flow_effectiveness,
-        rm_hx_phase_change_effectiveness,
-        rm_hx_counterflow_ntu,
-        rm_hx_parallel_flow_ntu,
-        rm_hx_phase_change_ntu,
-        rm_hx_log_mean_temperature_difference,
-        rm_hx_counterflow_lmtd,
-        rm_hx_parallel_flow_lmtd
-    );
-    precision_tests!(
-        single,
-        f32,
-        rm_hx_counterflow_effectiveness_f32,
-        rm_hx_parallel_flow_effectiveness_f32,
-        rm_hx_phase_change_effectiveness_f32,
-        rm_hx_counterflow_ntu_f32,
-        rm_hx_parallel_flow_ntu_f32,
-        rm_hx_phase_change_ntu_f32,
-        rm_hx_log_mean_temperature_difference_f32,
-        rm_hx_counterflow_lmtd_f32,
-        rm_hx_parallel_flow_lmtd_f32
-    );
+    #[rustfmt::skip]
+    precision_tests!(double, f64, rm_hx_counterflow_effectiveness, rm_hx_parallel_flow_effectiveness, rm_hx_phase_change_effectiveness, rm_hx_counterflow_ntu, rm_hx_parallel_flow_ntu, rm_hx_phase_change_ntu, rm_hx_log_mean_temperature_difference, rm_hx_counterflow_lmtd, rm_hx_parallel_flow_lmtd);
+    #[rustfmt::skip]
+    precision_tests!(single, f32, rm_hx_counterflow_effectiveness_f32, rm_hx_parallel_flow_effectiveness_f32, rm_hx_phase_change_effectiveness_f32, rm_hx_counterflow_ntu_f32, rm_hx_parallel_flow_ntu_f32, rm_hx_phase_change_ntu_f32, rm_hx_log_mean_temperature_difference_f32, rm_hx_counterflow_lmtd_f32, rm_hx_parallel_flow_lmtd_f32);
 
     #[test]
     fn codes_and_arrangements() {
@@ -348,15 +326,8 @@ mod tests {
                 ..
             })
         ));
-        let expected = [
-            Arrangement::Counterflow,
-            Arrangement::ParallelFlow,
-            Arrangement::ShellTube { shell_passes: 3 },
-            Arrangement::CrossflowUnmixed,
-            Arrangement::CrossflowCmaxMixed,
-            Arrangement::CrossflowCminMixed,
-            Arrangement::CrossflowBothMixed,
-        ];
+        #[rustfmt::skip]
+        let expected = [  Arrangement::Counterflow,  Arrangement::ParallelFlow,  Arrangement::ShellTube { shell_passes: 3 },  Arrangement::CrossflowUnmixed,  Arrangement::CrossflowCmaxMixed,  Arrangement::CrossflowCminMixed,  Arrangement::CrossflowBothMixed,         ];
         for (code, value) in (0..=6).zip(expected) {
             assert_eq!(arrangement(code, 3), Ok(value));
         }
@@ -365,24 +336,22 @@ mod tests {
     #[test]
     fn strings_and_version() {
         assert_eq!(rm_hx_error_kind(513), 1);
-        for (code, name) in [
-            (0, c"ok"),
-            (1, c"invalid_input"),
-            (2, c"no_value"),
-            (3, c"no_convergence"),
-            (4, c"null_pointer"),
-            (5, c"panic"),
-            (6, c"unknown_error"),
-            (99, c"unknown"),
-        ] {
+        let names = [
+            c"ok",
+            c"invalid_input",
+            c"no_value",
+            c"no_convergence",
+            c"null_pointer",
+            c"panic",
+            c"unknown_error",
+        ];
+        for (code, name) in (0..=6).zip(names).chain([(99, c"unknown")]) {
             // SAFETY: every name export returns a static nul-terminated string.
             assert_eq!(unsafe { CStr::from_ptr(rm_hx_error_kind_name(code)) }, name);
         }
         // SAFETY: version returns a static nul-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_hx_version()) }.to_bytes(),
-            ricemath_ht_hx::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_hx_version()) };
+        assert_eq!(version.to_bytes(), ricemath_ht_hx::VERSION.as_bytes());
     }
 
     #[test]
