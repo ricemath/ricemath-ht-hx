@@ -5,3 +5,5 @@ The launcher owns commits; this session only changes working-tree files.
 Shared one-mixed closed-form validation; next consolidate replay bookkeeping and solver cases without changing bounds.
 Focused race tests pass, including both mutation factors and missing-row rejection. Initial shared formula helper saved too little; concentrating on reusable replay checks and table-driven solver tests.
 Replaced duplicate solver endpoint updates with indexed pairs, preserving growth limits and Illinois arithmetic. Replay now canonicalizes error kind/name once.
+Focused tests remain green after refactoring. Line savings remain insufficient for 400; evaluating a smaller replay representation before the final gate.
+Consolidated solver cases into a table, retaining rising/falling, endpoint, growth, propagated-error and jump checks. Continuing size reduction; no fixture tolerances changed.
