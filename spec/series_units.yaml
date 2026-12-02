@@ -1,0 +1,29 @@
+name: series_units
+module: shell_tube
+status: implemented
+row: HX-SERIES-UNITS-EFFECTIVENESS
+functions: [series_counterflow_effectiveness, series_counterflow_unit_effectiveness, series_parallel_effectiveness, series_parallel_unit_effectiveness]
+signatures: |
+  pub fn series_counterflow_effectiveness<T: Float>(unit_effectiveness: T, cr: T, units: u32) -> Result<T, Error>
+  pub fn series_counterflow_unit_effectiveness<T: Float>(effectiveness: T, cr: T, units: u32) -> Result<T, Error>
+  pub fn series_parallel_effectiveness<T: Float>(unit_effectiveness: T, cr: T, units: u32) -> Result<T, Error>
+  pub fn series_parallel_unit_effectiveness<T: Float>(effectiveness: T, cr: T, units: u32) -> Result<T, Error>
+summary: "Combined and unit effectiveness of N equal units in counterflow or parallel-flow series"
+fixture: ../data/series_units.tsv series_counterflow_effectiveness
+formula: "Counterflow: (q^N-1)/(q^N-Cr), q=(1-e1 Cr)/(1-e1); Cr=1: N e1/(1+(N-1)e1). Parallel: (1-(1-e1(1+Cr))^N)/(1+Cr). Inverses take the Nth root. Stable evaluation uses exp_m1 and ln_1p."
+range_note: "Check effectiveness and cr finite in [0,1], then units>=1; InvalidInput names effectiveness, cr, units. Parallel inputs at or above 1/(1+Cr) give NoValue. Counterflow accepts zero and one. N=1 returns input after validation."
+citations:
+  - source: "Equal-unit effectiveness relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath power relations; generated f64/f32 rows and ordered errors; rows_and_route_p_f64 and rows_and_route_p_f32"
+    test: tests/series_units.rs
+  - route: X
+    what: "numpy float64 forward; scipy brentq inverse; tolerance is power of two covering four times maximum numpy mirror error per function and type"
+    test: tests/series_units.rs
+  - route: P
+    what: "One-unit identity; shell series identity; counterflow and parallel NTU identities; round trips; zero, one, parallel limit and validation precedence"
+    test: tests/series_units.rs
+types: [f32, f64]

@@ -251,7 +251,11 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// # See also
 ///
 /// [`series_counterflow_unit_effectiveness`] recovers one unit.
-pub fn series_counterflow_effectiveness<T: Float>(unit_effectiveness: T, cr: T, units: u32) -> Result<T, Error> {
+pub fn series_counterflow_effectiveness<T: Float>(
+    unit_effectiveness: T,
+    cr: T,
+    units: u32,
+) -> Result<T, Error> {
     check_series(unit_effectiveness, cr, units)?;
     if units == 1 || unit_effectiveness == T::ZERO || unit_effectiveness == T::ONE {
         return value(unit_effectiveness);
@@ -290,7 +294,11 @@ pub fn series_counterflow_effectiveness<T: Float>(unit_effectiveness: T, cr: T, 
 /// # See also
 ///
 /// [`series_counterflow_effectiveness`] combines units.
-pub fn series_counterflow_unit_effectiveness<T: Float>(effectiveness: T, cr: T, units: u32) -> Result<T, Error> {
+pub fn series_counterflow_unit_effectiveness<T: Float>(
+    effectiveness: T,
+    cr: T,
+    units: u32,
+) -> Result<T, Error> {
     check_series(effectiveness, cr, units)?;
     if units == 1 || effectiveness == T::ZERO || effectiveness == T::ONE {
         return value(effectiveness);
@@ -328,7 +336,11 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(effectiveness: T, cr: T, 
 /// # See also
 ///
 /// [`series_parallel_unit_effectiveness`] recovers one unit.
-pub fn series_parallel_effectiveness<T: Float>(unit_effectiveness: T, cr: T, units: u32) -> Result<T, Error> {
+pub fn series_parallel_effectiveness<T: Float>(
+    unit_effectiveness: T,
+    cr: T,
+    units: u32,
+) -> Result<T, Error> {
     check_series(unit_effectiveness, cr, units)?;
     let s = T::ONE + cr;
     if unit_effectiveness >= T::ONE / s {
@@ -365,7 +377,11 @@ pub fn series_parallel_effectiveness<T: Float>(unit_effectiveness: T, cr: T, uni
 /// # See also
 ///
 /// [`series_parallel_effectiveness`] combines units.
-pub fn series_parallel_unit_effectiveness<T: Float>(effectiveness: T, cr: T, units: u32) -> Result<T, Error> {
+pub fn series_parallel_unit_effectiveness<T: Float>(
+    effectiveness: T,
+    cr: T,
+    units: u32,
+) -> Result<T, Error> {
     check_series(effectiveness, cr, units)?;
     let s = T::ONE + cr;
     if effectiveness >= T::ONE / s {
@@ -382,7 +398,10 @@ fn check_series<T: Float>(effectiveness: T, cr: T, units: u32) -> Result<(), Err
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
     if units == 0 {
-        return Err(Error::InvalidInput { name: "units", reason: "must be at least 1" });
+        return Err(Error::InvalidInput {
+            name: "units",
+            reason: "must be at least 1",
+        });
     }
     Ok(())
 }
