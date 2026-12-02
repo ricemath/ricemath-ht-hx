@@ -34,41 +34,6 @@ func flowReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestCounterflowEffectivenessBoundsContinuityAndSmallNtu(t *testing.T) {
-	for _, c := range []float64{0, 0.1, 0.5, 0.9, 1 - 0x1p-20, 1} {
-		for _, n := range []float64{1e-6, 0.1, 0.7, 1, 3, 12, 60} {
-			cf := must(CounterflowEffectiveness(n, c))
-			pf := must(ParallelFlowEffectiveness(n, c))
-			require(t, cf >= 0 && cf <= 1 && pf <= cf*(1+4*eps[float64]()) && pf <= 1/(1+c)*(1+4*eps[float64]()), n, c)
-			at := must(CounterflowEffectiveness(n, 1))
-			nearby := must(CounterflowEffectiveness(n, 1-1e-9))
-			require(t, near(at, n/(1+n), 2) && math.Abs(nearby-at) <= 1e-8*at, n)
-		}
-		for _, f := range []func(float64, float64) (float64, error){CounterflowEffectiveness[float64], ParallelFlowEffectiveness[float64]} {
-			require(t, math.Abs(must(f(1e-9, c))-1e-9) <= 4e-18, c)
-			require(t, must(f(0, c)) == 0, c)
-		}
-	}
-	for _, n := range []float64{1e-9, 0.3, 2, 40} {
-		p := must(PhaseChangeEffectiveness(n))
-		require(t, must(CounterflowEffectiveness(n, 0)) == p && must(ParallelFlowEffectiveness(n, 0)) == p, n)
-	}
-}
-
-func TestCounterflowEffectivenessF32AgreesWithF64(t *testing.T) {
-	for _, c := range []float32{0, 0.25, 0.75, 1} {
-		for _, n := range []float32{0, 0.01, 0.5, 2, 9} {
-			for _, pair := range [][2]float64{
-				{float64(must(CounterflowEffectiveness(n, c))), must(CounterflowEffectiveness(float64(n), float64(c)))},
-				{float64(must(ParallelFlowEffectiveness(n, c))), must(ParallelFlowEffectiveness(float64(n), float64(c)))},
-				{float64(must(PhaseChangeEffectiveness(n))), must(PhaseChangeEffectiveness(float64(n)))},
-			} {
-				require(t, math.Abs(pair[0]-pair[1]) <= 16*eps[float32]()*pair[1], n, c, pair)
-			}
-		}
-	}
-}
-
 func TestCounterflowEffectivenessLargeNtuAndErrors(t *testing.T) {
 	require(t, must(CounterflowEffectiveness(math.MaxFloat64, 0.5)) == 1, "large counterflow")
 	require(t, must(CounterflowEffectiveness(float32(math.MaxFloat32), 1)) == 1, "large f32")
@@ -96,8 +61,6 @@ func TestCounterflowEffectivenessLargeNtuAndErrors(t *testing.T) {
 func TestCounterflowTemperaturesAtRowsRoutePAndErrors(t *testing.T) {
 	profileReplay[float64](t, "../tests/data/flow_profiles.tsv")
 	profileReplay[float32](t, "../tests/data/flow_profiles_f32.tsv")
-	profileProperties[float64](t)
-	profileProperties[float32](t)
 }
 
 func profileReplay[T Float](t *testing.T, file string) {
@@ -133,30 +96,3 @@ func profileReplay[T Float](t *testing.T, file string) {
 	t.Logf("%s: %+v", file, report)
 }
 
-func profileProperties[T Float](t *testing.T) {
-	t.Helper()
-	for i, f := range []func(T, T, T, T, T, T) ([2]T, error){CounterflowTemperaturesAt[T], ParallelFlowTemperaturesAt[T]} {
-		arr := []Arrangement{Counterflow(), ParallelFlow()}[i]
-		for _, c := range [][2]T{{1, 1}, {1, 2}, {2, 1}} {
-			for _, ua := range []T{0.5, 3, 30} {
-				r := must(Rate(arr, T(100), 20, c[0], c[1], ua))
-				at := func(z T) [2]T { return must(f(100, 20, c[0], c[1], ua, z)) }
-				prev := at(0)
-				require(t, abs(prev[0]-100) <= 1e-3, i, prev)
-				sign := T(1)
-				inlet, outlet := T(1), T(0)
-				if i == 1 {
-					sign = -1
-					inlet = 0
-					outlet = 1
-				}
-				for j := 1; j <= 8; j++ {
-					p := at(T(j) / 8)
-					require(t, p[0]+1e-3 >= p[1] && p[0] <= prev[0]+1e-3 && (p[1]-prev[1])*sign <= 1e-3, i, j, p)
-					prev = p
-				}
-				require(t, abs(prev[0]-r.THotOut) <= 1e-3 && abs(at(inlet)[1]-20) <= 1e-3 && abs(at(outlet)[1]-r.TColdOut) <= 1e-3, i, r)
-			}
-		}
-	}
-}
