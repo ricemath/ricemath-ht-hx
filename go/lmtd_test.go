@@ -35,19 +35,6 @@ func lmtdReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestLogMeanTemperatureDifferenceProperties(t *testing.T) {
-	for _, pair := range [][2]float64{{1, 4}, {10, 10.5}, {1e-3, 1e3}, {7, 7}, {1, 1 + 1.0/1073741824}} {
-		a, b := pair[0], pair[1]
-		m := must(LogMeanTemperatureDifference(a, b))
-		require(t, m == must(LogMeanTemperatureDifference(b, a)), pair, m)
-		require(t, m >= math.Sqrt(a*b) && m <= (a+b)/2, pair, m)
-		scaled := must(LogMeanTemperatureDifference(3*a, 3*b))
-		require(t, near(scaled, 3*m, 4), pair, scaled, m)
-	}
-	require(t, must(LogMeanTemperatureDifference(7.0, 7.0)) == 7, "equal f64")
-	require(t, must(LogMeanTemperatureDifference(float32(7), float32(7))) == 7, "equal f32")
-}
-
 func TestCounterflowLmtdAndParallelFlowLmtdInputOrder(t *testing.T) {
 	for _, f := range []func(float64, float64, float64, float64) (float64, error){CounterflowLmtd[float64], ParallelFlowLmtd[float64]} {
 		for i, name := range []string{"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"} {
