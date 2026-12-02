@@ -3,10 +3,8 @@
 //! Null outputs are rejected first; errors leave outputs unchanged.
 //! Names and version point to static nul-terminated strings.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_ht_hx::{Arrangement, Error, Rating};
-
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -15,7 +13,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_HX_OK: i32 = 0;
 /// An input is invalid.
@@ -44,7 +41,6 @@ pub const RM_HX_ARRANGEMENT_CROSSFLOW_CMAX_MIXED: i32 = 4;
 pub const RM_HX_ARRANGEMENT_CROSSFLOW_CMIN_MIXED: i32 = 5;
 /// Arrangement code: crossflow both mixed.
 pub const RM_HX_ARRANGEMENT_CROSSFLOW_BOTH_MIXED: i32 = 6;
-
 /// C layout of the core rating, in the same units as its inputs.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -65,7 +61,6 @@ impl<T> From<Rating<T>> for RmHxRating<T> {
         }
     }
 }
-
 /// Encodes an error, including its input position when known.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -85,7 +80,6 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_HX_UNKNOWN_ERROR,
     }
 }
-
 /// Decodes an arrangement; the core validates the shell pass count.
 /// # Errors
 /// Returns `InvalidInput` for a code outside 0 through 6.
@@ -104,14 +98,12 @@ pub fn arrangement(code: i32, shell_passes: u32) -> Result<Arrangement, Error> {
         }),
     }
 }
-
 /// Returns the low-byte error kind.
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_hx_error_kind(code: i32) -> i32 {
     code & 255
 }
-
 /// Returns the static nul-terminated name of the error kind.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -128,7 +120,6 @@ pub extern "C" fn rm_hx_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-
 /// Returns the static nul-terminated core version.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -146,7 +137,6 @@ pub extern "C" fn rm_hx_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
-
 unsafe fn call<O>(
     out: *mut O,
     k_out: i32,
@@ -173,7 +163,6 @@ unsafe fn call<O>(
         Err(e) => error_code(&e, inputs),
     }
 }
-
 macro_rules! value {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $k:expr, $($arg:ident),+) => {
         value!(@one $doc, $f64, f64, $core, $k, $($arg),+);
@@ -223,13 +212,11 @@ two!("Log mean temperature difference in the input temperature unit.", rm_hx_log
 four!("Counterflow LMTD in the input temperature unit.", rm_hx_counterflow_lmtd, rm_hx_counterflow_lmtd_f32, ricemath_ht_hx::lmtd::counterflow_lmtd, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
 #[rustfmt::skip]
 four!("Parallel-flow LMTD in the input temperature unit.", rm_hx_parallel_flow_lmtd, rm_hx_parallel_flow_lmtd_f32, ricemath_ht_hx::lmtd::parallel_flow_lmtd, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::ffi::CStr;
     use ricemath_ht_hx::{flow, flow_inverse, lmtd};
-
     macro_rules! check {
         ($t:ty, $export:ident, $core:path, $($arg:expr),+) => {{
             let mut out: $t = -123.0;
@@ -248,17 +235,17 @@ mod tests {
                 }
             }
         }};
-                }
+    }
     macro_rules! status {
-            ($t:ty, $want:expr, $value:expr, $export:ident, $($arg:expr),+) => {{
-                let mut out: $t = -123.0;
-                // SAFETY: out is aligned and valid for one write.
-                assert_eq!(unsafe { $export($($arg),+, &raw mut out) }, $want);
-                let value: $t = $value;
-                assert_eq!(out.to_bits(), value.to_bits());
-                assert_eq!(rm_hx_error_kind($want), $want & 255);
-            }};
-        }
+        ($t:ty, $want:expr, $value:expr, $export:ident, $($arg:expr),+) => {{
+            let mut out: $t = -123.0;
+            // SAFETY: out is aligned and valid for one write.
+            assert_eq!(unsafe { $export($($arg),+, &raw mut out) }, $want);
+            let value: $t = $value;
+            assert_eq!(out.to_bits(), value.to_bits());
+            assert_eq!(rm_hx_error_kind($want), $want & 255);
+        }};
+    }
     macro_rules! precision_tests {
         ($name:ident, $t:ty, $cf:ident, $pf:ident, $pc:ident, $ci:ident, $pi:ident, $pci:ident, $lm:ident, $cl:ident, $pl:ident) => {
             mod $name {
@@ -305,20 +292,14 @@ mod tests {
     precision_tests!(double, f64, rm_hx_counterflow_effectiveness, rm_hx_parallel_flow_effectiveness, rm_hx_phase_change_effectiveness, rm_hx_counterflow_ntu, rm_hx_parallel_flow_ntu, rm_hx_phase_change_ntu, rm_hx_log_mean_temperature_difference, rm_hx_counterflow_lmtd, rm_hx_parallel_flow_lmtd);
     #[rustfmt::skip]
     precision_tests!(single, f32, rm_hx_counterflow_effectiveness_f32, rm_hx_parallel_flow_effectiveness_f32, rm_hx_phase_change_effectiveness_f32, rm_hx_counterflow_ntu_f32, rm_hx_parallel_flow_ntu_f32, rm_hx_phase_change_ntu_f32, rm_hx_log_mean_temperature_difference_f32, rm_hx_counterflow_lmtd_f32, rm_hx_parallel_flow_lmtd_f32);
-
     #[test]
     fn codes_and_arrangements() {
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "x",
-                    reason: "r"
-                },
-                &["a"]
-            ),
-            1
-        );
+        let error = Error::InvalidInput {
+            name: "x",
+            reason: "r",
+        };
+        assert_eq!(error_code(&error, &["a"]), 1);
         assert!(matches!(
             arrangement(7, 1),
             Err(Error::InvalidInput {
@@ -327,12 +308,11 @@ mod tests {
             })
         ));
         #[rustfmt::skip]
-        let expected = [  Arrangement::Counterflow,  Arrangement::ParallelFlow,  Arrangement::ShellTube { shell_passes: 3 },  Arrangement::CrossflowUnmixed,  Arrangement::CrossflowCmaxMixed,  Arrangement::CrossflowCminMixed,  Arrangement::CrossflowBothMixed,         ];
+        let expected = [Arrangement::Counterflow, Arrangement::ParallelFlow, Arrangement::ShellTube { shell_passes: 3 }, Arrangement::CrossflowUnmixed, Arrangement::CrossflowCmaxMixed, Arrangement::CrossflowCminMixed, Arrangement::CrossflowBothMixed,         ];
         for (code, value) in (0..=6).zip(expected) {
             assert_eq!(arrangement(code, 3), Ok(value));
         }
     }
-
     #[test]
     fn strings_and_version() {
         assert_eq!(rm_hx_error_kind(513), 1);
@@ -353,7 +333,6 @@ mod tests {
         let version = unsafe { CStr::from_ptr(rm_hx_version()) };
         assert_eq!(version.to_bytes(), ricemath_ht_hx::VERSION.as_bytes());
     }
-
     #[test]
     fn rating_layout_and_conversion() {
         macro_rules! layout {
@@ -367,13 +346,10 @@ mod tests {
                     t_hot_out: 2.0,
                     t_cold_out: 3.0,
                 });
+                let values: [$t; 3] = [r.duty, r.t_hot_out, r.t_cold_out];
                 assert_eq!(
-                    r,
-                    RmHxRating::<$t> {
-                        duty: 1.0,
-                        t_hot_out: 2.0,
-                        t_cold_out: 3.0
-                    }
+                    values.map(<$t>::to_bits),
+                    [1.0, 2.0, 3.0].map(<$t>::to_bits)
                 );
             };
         }
