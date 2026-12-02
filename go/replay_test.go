@@ -151,7 +151,7 @@ func errorKey(e error) string {
 	case errors.Is(e, ErrNoValue):
 		return "NoValue"
 	default:
-		return e.Error()
+		return "unexpected error: " + e.Error()
 	}
 }
 
