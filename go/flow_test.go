@@ -2,9 +2,10 @@ package hthx
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
 func TestCounterflowEffectivenessReplay(t *testing.T) {
