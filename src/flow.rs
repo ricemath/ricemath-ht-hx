@@ -197,7 +197,7 @@ fn check_fraction<T: Float>(z: T) -> Result<(), Error> {
 ///
 /// let [h, c] = counterflow_temperatures_at(100.0_f64, 20.0, 1.0, 1.0, 3.0, 0.0).unwrap();
 /// assert_eq!(h, 100.0);
-/// assert!((c - 40.0).abs() < 1e-12);
+/// assert!((c - 80.0).abs() < 1e-12);
 /// ```
 ///
 /// # See also
