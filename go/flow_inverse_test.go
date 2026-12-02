@@ -5,19 +5,19 @@ import (
 	"testing"
 )
 
-func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuReplay(t *testing.T) {
+func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuCrossflowUnmixedEffectivenessCrossflowUnmixedNtuReplay(t *testing.T) {
 	flowInverseReplay[float64](t)
 	flowInverseReplay[float32](t)
 }
 
 func flowInverseReplay[T Float](t *testing.T) {
 	t.Helper()
-	counts := [][2]int{{131, 17}, {128, 26}, {17, 5}}
+	counts := [][2]int{{131, 17}, {128, 26}, {17, 5}, {152, 8}, {61, 14}}
 	if is32[T]() {
-		counts = [][2]int{{123, 17}, {115, 29}, {15, 5}}
+		counts = [][2]int{{123, 17}, {115, 29}, {15, 5}, {152, 8}, {59, 14}}
 	}
-	fs := []func(T, T) (T, error){CounterflowNtu[T], ParallelFlowNtu[T], func(e, _ T) (T, error) { return PhaseChangeNtu(e) }}
-	for i, name := range []string{"counterflow_ntu", "parallel_flow_ntu", "phase_change_ntu"} {
+	fs := []func(T, T) (T, error){CounterflowNtu[T], ParallelFlowNtu[T], func(e, _ T) (T, error) { return PhaseChangeNtu(e) }, CrossflowUnmixedEffectiveness[T], CrossflowUnmixedNtu[T]}
+	for i, name := range []string{"counterflow_ntu", "parallel_flow_ntu", "phase_change_ntu", "crossflow_unmixed_effectiveness", "crossflow_unmixed_ntu"} {
 		r := replay(t, name, func(_ string, a []T) (T, error) {
 			cr := T(0)
 			if len(a) > 1 {
@@ -42,22 +42,8 @@ func TestCounterflowNtuParallelFlowNtuLimitsAndContinuity(t *testing.T) {
 }
 
 func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuInputChecks(t *testing.T) {
-	for _, f := range []func(float64, float64) (float64, error){CounterflowNtu[float64], ParallelFlowNtu[float64]} {
-		for _, c := range []struct {
-			e, cr float64
-			name  string
-		}{
-			{math.NaN(), math.NaN(), "effectiveness"},
-			{0, math.NaN(), "cr"},
-			{1, math.NaN(), "cr"},
-			{-1, 2, "effectiveness"},
-			{2, 0, "effectiveness"},
-			{0, -1, "cr"},
-			{0, math.Inf(1), "cr"},
-		} {
-			_, err := f(c.e, c.cr)
-			require(t, errorKey(err) == "InvalidInput:"+c.name, c, err)
-		}
+	for _, f := range []func(float64, float64) (float64, error){CounterflowNtu[float64], ParallelFlowNtu[float64], CrossflowUnmixedNtu[float64]} {
+		inverseInputChecks(t, f)
 	}
 	for _, e := range []float64{math.NaN(), math.Inf(1), -1, 2} {
 		_, err := PhaseChangeNtu(e)
@@ -77,5 +63,26 @@ func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuZeroAndPhaseChangeLimits(t *
 		phase := must(PhaseChangeNtu(e))
 		require(t, must(ParallelFlowNtu(e, 0)) == phase, e)
 		require(t, near(must(CounterflowNtu(e, 0)), phase, 4), e)
+	}
+}
+
+func inverseInputChecks(t *testing.T, f func(float64, float64) (float64, error)) {
+	t.Helper()
+	for _, c := range []struct {
+		e, cr float64
+		name  string
+	}{
+		{math.NaN(), math.NaN(), "effectiveness"},
+		{0, math.NaN(), "cr"},
+		{1, math.NaN(), "cr"},
+		{-1, 2, "effectiveness"},
+		{-0.1, 2, "effectiveness"},
+		{1.1, 0, "effectiveness"},
+		{2, 0, "effectiveness"},
+		{0, -1, "cr"},
+		{0, math.Inf(1), "cr"},
+	} {
+		_, err := f(c.e, c.cr)
+		require(t, errorKey(err) == "InvalidInput:"+c.name, c, err)
 	}
 }

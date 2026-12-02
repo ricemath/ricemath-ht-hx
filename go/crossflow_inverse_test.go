@@ -5,21 +5,6 @@ import (
 	"testing"
 )
 
-func TestCrossflowUnmixedNtuReplay(t *testing.T) {
-	unmixedInverseReplay[float64](t)
-	unmixedInverseReplay[float32](t)
-}
-
-func unmixedInverseReplay[T Float](t *testing.T) {
-	t.Helper()
-	count := 61
-	if is32[T]() {
-		count = 59
-	}
-	r := replay2(t, "crossflow_unmixed_ntu", CrossflowUnmixedNtu[T])
-	require(t, r.Rows == count && r.ErrorRows == 14, r)
-}
-
 func TestCrossflowUnmixedNtuForwardInverseRoundTrips(t *testing.T) {
 	for _, cr := range []float64{0, 0.3, 1} {
 		for _, n := range []float64{1e-6, 0.5, 4, 20} {
@@ -52,21 +37,4 @@ func unmixedInverseLimits[T Float](t *testing.T) {
 	largest := must(CrossflowUnmixedEffectiveness(T(1e6), T(1)))
 	_, err := CrossflowUnmixedNtu(largest, T(1))
 	require(t, errorKey(err) == "NoValue", largest, err)
-}
-
-func TestCrossflowUnmixedNtuInputChecksPrecedeSpecialCases(t *testing.T) {
-	for _, c := range []struct {
-		e, cr float64
-		name  string
-	}{
-		{math.NaN(), math.NaN(), "effectiveness"},
-		{0, math.NaN(), "cr"},
-		{1, math.NaN(), "cr"},
-		{-0.1, 2, "effectiveness"},
-		{1.1, 0, "effectiveness"},
-		{0, -1, "cr"},
-	} {
-		_, err := CrossflowUnmixedNtu(c.e, c.cr)
-		require(t, errorKey(err) == "InvalidInput:"+c.name, c, err)
-	}
 }
