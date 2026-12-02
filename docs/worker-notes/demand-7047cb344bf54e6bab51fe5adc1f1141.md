@@ -8,3 +8,4 @@ All Go tests pass after normalizing subnormal capacity ratios before the peak lo
 Replay guards reject 1+1e-6 and 1+2^-40 mutations in one aggregated failed-rows report; mutations are test wrappers only. Formatting and helper checks added; starting repository gate.
 Focused replays and all solver ports pass; golangci-lint reports zero issues. Gate has passed fixture integrity, Rust lint, and C lint, and is running language checks.
 Gate reached Go checks but staticcheck could not write its default cache; rerun with XDG_CACHE_HOME in /tmp. The formatted full port exceeds the packet 400-line budget; all implementation remains within the five authorized Go files.
+Requested race-enabled focused command passed: 719/693 main fixture rows and 87 inverse rows per precision, with mutation guards. Second gate uses writable caches and includes explicit Dekker product rounding for portability.
