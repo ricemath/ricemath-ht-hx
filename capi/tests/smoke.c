@@ -17,11 +17,6 @@ static void check(int condition, const char *name)
 }
 #define CHECK(expr) check((expr), #expr)
 #define CALL(name, ...) CHECK(rm_hx_##name(__VA_ARGS__, &out, NULL) == 0); CHECK(isfinite(out))
-#define PAIR(name, ...) \
-    CALL(name##_effectiveness, TWO, HALF, __VA_ARGS__) /* forward and inverse */
-#define ROUNDTRIP(name) \
-    CALL(name##_effectiveness##S, TWO, HALF); \
-    CALL(name##_ntu##S, out, HALF); CHECK(fabs((double)out - 2.0) <= tolerance)
 #define TEST(S, TYPE, RATING, ZERO, ONE, TWO, HALF, HUNDRED, TWENTY, FORTY, tolerance) \
 static void test##S(void) \
 { \
