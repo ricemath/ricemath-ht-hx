@@ -2,12 +2,13 @@ package hthx
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 	"math"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
 func TestEffectivenessAndRateReplay(t *testing.T) {
