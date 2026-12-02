@@ -4,3 +4,4 @@ Run focused race tests, the replay mutation check and the project gate.
 The launcher owns commits; this session only changes working-tree files.
 Shared one-mixed closed-form validation; next consolidate replay bookkeeping and solver cases without changing bounds.
 Focused race tests pass, including both mutation factors and missing-row rejection. Initial shared formula helper saved too little; concentrating on reusable replay checks and table-driven solver tests.
+Replaced duplicate solver endpoint updates with indexed pairs, preserving growth limits and Illinois arithmetic. Replay now canonicalizes error kind/name once.
