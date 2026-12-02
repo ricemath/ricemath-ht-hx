@@ -40,9 +40,7 @@ def oracle(
         return mean + d * cc / (ch + cc), mean - d * ch / (ch + cc)
     a = ua * (1 / ch - 1 / cc)
 
-    def psi(w):
-        return w if a == 0 else -mp.expm1(-a * w) / a
-
+    psi = (lambda w: w) if a == 0 else (lambda w: -mp.expm1(-a * w) / a)
     d0 = (th - tc) / (ua * psi(1) / ch + mp.exp(-a))
     hot = th - ua * d0 * psi(z) / ch
     return hot, hot - d0 * mp.exp(-a * z)
@@ -92,8 +90,9 @@ def mirror(kind: int, args: tuple, dtype: type) -> tuple[float, float]:
     return float(th_out + q / ch), float(tc + q / cc)
 
 
-def error_of(args: tuple) -> str:
-    """Name the first failed check in the order of rating::rate, then z."""
+def record(kind: int, args: tuple, dtype: type) -> list[str]:
+    """Build one reference or error row from inputs rounded to the target type."""
+    args = tuple(float(dtype(v)) for v in args)
     th, tc, ch, cc, ua, z = args
     checks = [
         ("t_hot_in", np.isfinite(th)),
@@ -104,16 +103,7 @@ def error_of(args: tuple) -> str:
         ("ua", np.isfinite(ua) and ua >= 0),
         ("z", np.isfinite(z) and 0 <= z <= 1),
     ]
-    for name, ok in checks:
-        if not ok:
-            return f"InvalidInput:{name}"
-    return "-"
-
-
-def record(kind: int, args: tuple, dtype: type) -> list[str]:
-    """Build one reference or error row from inputs rounded to the target type."""
-    args = tuple(float(dtype(v)) for v in args)
-    error = error_of(args)
+    error = next((f"InvalidInput:{n}" for n, ok in checks if not ok), "-")
     fields = [NAMES[kind], *map(repr, args), error]
     if error != "-":
         return [*fields, "-", "-", "-", "-", "-", "-"]
