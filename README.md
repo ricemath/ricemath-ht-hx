@@ -116,6 +116,8 @@ a generated header and a no_std static library; see [docs/c-api.md](docs/c-api.m
 It uses `unsafe` only at the C boundary, while the Rust crate has no unsafe code.
 The C library is not published.
 
+A pure Go port of every function is in `go/` (package `hthx`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations and read states:
