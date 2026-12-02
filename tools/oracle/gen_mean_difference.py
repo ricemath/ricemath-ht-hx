@@ -21,13 +21,15 @@ TAGS = {"cf": "counterflow", "pf": "parallel_flow", "st1": "shell_tube_1",
 DT = type[np.floating[Any]]
 
 
-def root(tag: str, e: float, cr: float) -> float:
+def root(tag: str, e: float, cr: float, dtype: DT = np.float64) -> float:
     """Invert the float64 mirror by an independent scipy root solve."""
-    return brentq(lambda n: mr.effectiveness(np.float64, tag, n, cr) - e,
-                  1e-12, 100.0, xtol=1e-30, rtol=1e-15)
+    return brentq(lambda n: mr.effectiveness(dtype, tag, n, cr) - e,
+                  1e-12, 100.0, xtol=1e-30, rtol=max(1e-15, 2 * float(np.finfo(dtype).eps)))
 
 
-def references(tag: str, args: list[float], n: float, dtype: DT) -> list[tuple[str, Any, float, float]]:
+def references(
+    tag: str, args: list[float], n: float, dtype: DT,
+) -> list[tuple[str, Any, float, float]]:
     """Calculate O, X, and the numpy mirror for each scalar output."""
     thi, tho, tci, tco, duty = map(mp.mpf, args)
     p, r = (tco - tci) / (thi - tci), (thi - tho) / (tco - tci)
@@ -46,8 +48,8 @@ def references(tag: str, args: list[float], n: float, dtype: DT) -> list[tuple[s
     if tag.startswith("shell_tube_"):
         factor = mr.correction_factor(dtype, pm, rm, int(tag.rsplit("_", 1)[1]))
     else:
-        factor = dtype(root("counterflow", float(em), float(cm)) /
-                       root(tag, float(em), float(cm)))
+        factor = dtype(root("counterflow", float(em), float(cm), dtype) /
+                       root(tag, float(em), float(cm), dtype))
     mm = dtype(factor * mr.counterflow_lmtd(dtype, h, ho, c, co))
     return [("p_and_r", p, float(p), float(pm)), ("p_and_r", r, float(r), float(rm)),
             ("mean_temperature_difference", mean, float(duty) / ux, float(mm)),
@@ -60,7 +62,7 @@ def generate(date: str, dtype: DT) -> str:
     rows = [(f"# gen_mean_difference.py v1.0; {date}; Python {platform.python_version()}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
              "70 dps; O: textbook F LMTD; X: scipy brentq, UA=NTU Cmin; "
-             "scale=|o| (1 for zero); k=power of 2 >= max(4, 4 mirror error/eps/scale); "
+             "scale=|o| (1 for zero); k=power of 2 >= max(256, 4 mirror error/eps/scale); "
              "a6 selects P (0) or R (1); inputs rounded independently per type"),
             "function\tarrangement\ta1\ta2\ta3\ta4\ta5\ta6\terror\to\tscale\tk\tx"]
     for code, tag in TAGS.items():
@@ -70,7 +72,7 @@ def generate(date: str, dtype: DT) -> str:
                 args = [float(dtype(v)) for v in (100, 100 - 80 * e * cr, 20, 20 + 80 * e, 80 * e)]
                 for i, (fn, o, x, mirror) in enumerate(references(tag, args, n, dtype)):
                     scale = float(abs(o)) or 1.0
-                    k = 4
+                    k = 256
                     while k < 4 * abs(mirror - float(o)) / (eps * scale):
                         k *= 2
                     a = [args[2], args[3], args[0], args[1], 0.0] if i < 2 else args
@@ -86,7 +88,8 @@ def add_errors(rows: list[str]) -> None:
     for fn in ("p_and_r", "mean_temperature_difference", "ua_from_temperatures"):
         names = ("t_in", "t_out", "t_other_in", "t_other_out") if fn == "p_and_r" else (
             "t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out")
-        base = [20.0, 40.0, 100.0, 80.0, 120.0] if fn == "p_and_r" else [100.0, 80.0, 20.0, 40.0, 120.0]
+        base = [20.0, 40.0, 100.0, 80.0, 120.0] if fn == "p_and_r" else (
+            [100.0, 80.0, 20.0, 40.0, 120.0])
         cases = []
         for i, name in enumerate(names):
             a = base.copy()
@@ -98,8 +101,8 @@ def add_errors(rows: list[str]) -> None:
             cases.append(("both", base, "InvalidInput:arrangement"))
             cases.append(("st0", base, "InvalidInput:shell_passes"))
         if fn == "ua_from_temperatures":
-            for bad in (-1.0, float("inf"), float("nan")):
-                cases.append(("cf", base[:4] + [bad], "InvalidInput:duty"))
+            cases.extend(("cf", [*base[:4], bad], "InvalidInput:duty")
+                         for bad in (-1.0, float("inf"), float("nan")))
         for code, a, error in cases:
             rows.append("\t".join([fn, code, *map(repr, a), "0", error, "-", "-", "4", "-"]))
 
@@ -110,5 +113,6 @@ if __name__ == "__main__":
     options = parser.parse_args()
     with mp.workdps(70):
         for suffix, dt in (("", np.float64), ("_f32", np.float32)):
-            path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"mean_difference{suffix}.tsv"
+            root_path = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
+            path = root_path / f"mean_difference{suffix}.tsv"
             path.write_text(generate(options.date, dt), encoding="utf-8")
