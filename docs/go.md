@@ -1,7 +1,6 @@
 # Go library
 
-`go/` is a pure Go port of every public Rust function, in package `hthx`.
-It uses only the standard library and needs no C library or cgo.
+`go/` is a pure Go port of every public Rust function, in package `hthx`. It uses only the standard library and needs no C library or cgo.
 
 ## Status
 
@@ -19,10 +18,7 @@ It uses only the standard library and needs no C library or cgo.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-ht-hx-rust/go`; its package name is `hthx`.
-The module is not published. Clone this repository, then add a local replacement
-in your application's `go.mod` (replace the path with your clone):
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-ht-hx-rust/go`; its package name is `hthx`. The module is not published. Clone this repository, then add a local replacement in your application's `go.mod` (replace the path with your clone):
 
 ```go
 require github.com/ricemath/ricemath-ht-hx-rust/go v0.0.0
@@ -38,19 +34,9 @@ import hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
 
 ## API
 
-Generic calculations accept `float32` and `float64`, including named types with
-those underlying types, through the type set `Float` (`~float32 | ~float64`).
-Arguments follow the Rust signatures; fallible functions return `(T, error)`,
-`([2]T, error)` or `(Rating[T], error)` instead of a Rust `Result`.
-For example, `hthx.CounterflowEffectiveness[float32](1, 0.5)` selects float32;
-`hthx.CounterflowEffectiveness(1.0, 0.5)` infers float64.
-Shell and unit counts are `uint32`.
+Generic calculations accept `float32` and `float64`, including named types with those underlying types, through the type set `Float` (`~float32 | ~float64`). Arguments follow the Rust signatures; fallible functions return `(T, error)`, `([2]T, error)` or `(Rating[T], error)` instead of a Rust `Result`. For example, `hthx.CounterflowEffectiveness[float32](1, 0.5)` selects float32; `hthx.CounterflowEffectiveness(1.0, 0.5)` infers float64. Shell and unit counts are `uint32`.
 
-The library is unit-neutral. Give all temperatures in one unit and use one
-consistent set for capacity rates, UA and duty, for example degrees C, W/K,
-W/K and W. Temperature differences use that temperature scale. NTU = UA/Cmin,
-Cr = Cmin/Cmax, effectiveness, P, R and correction factor F are dimensionless.
-Position `z` in the temperature-profile functions is a dimensionless fraction.
+The library is unit-neutral. Give all temperatures in one unit and use one consistent set for capacity rates, UA and duty, for example degrees C, W/K, W/K and W. Temperature differences use that temperature scale. NTU = UA/Cmin, Cr = Cmin/Cmax, effectiveness, P, R and correction factor F are dimensionless. Position `z` in the temperature-profile functions is a dimensionless fraction.
 
 | Rust function | Go function |
 |---|---|
@@ -111,19 +97,11 @@ Position `z` in the temperature-profile functions is a dimensionless fraction.
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, `ErrNoValue` |
 | `Error::NoConvergence { reason }` | `*NoConvergenceError { Reason }`, `ErrNoConvergence` |
 
-`Version` is the library version shared with Rust. Arrangement constructors
-store the geometry without validating it. Calculation functions validate it;
-`ShellPasses` is used only for shell-and-tube. `Rating[T]` holds duty in units of
-capacity rate times temperature difference, and outlets in the inlet unit.
-The paired temperature results are ordered hot then cold; `PAndR` returns P then R;
-`CrossflowBothMixedPeak` returns NTU then effectiveness. `CrossflowBothMixedNtu`
-returns the smaller root, on the rising branch before the peak.
+`Version` is the library version shared with Rust. Arrangement constructors store the geometry without validating it. Calculation functions validate it; `ShellPasses` is used only for shell-and-tube. `Rating[T]` holds duty in units of capacity rate times temperature difference, and outlets in the inlet unit. The paired temperature results are ordered hot then cold; `PAndR` returns P then R; `CrossflowBothMixedPeak` returns NTU then effectiveness. `CrossflowBothMixedNtu` returns the smaller root, on the rising branch before the peak.
 
 ## Errors
 
-Check the returned error before using a result. `errors.Is` matches the three
-sentinels even through wrapping with `fmt.Errorf("context: %w", err)`.
-`errors.As` retrieves a pointer to the corresponding detail type:
+Check the returned error before using a result. `errors.Is` matches the three sentinels even through wrapping with `fmt.Errorf("context: %w", err)`. `errors.As` retrieves a pointer to the corresponding detail type:
 
 | Sentinel | Detail type | Meaning |
 |---|---|---|
@@ -143,26 +121,13 @@ The example below shows both category matching and reading argument details.
 
 ## Results and bits
 
-The Go functions take the same calculation steps as the Rust code. Go's `math`
-transcendental functions use algorithms different from Rust's `libm`; Go also
-computes the float32 transcendental operations in float64 before rounding back.
-A Go result can therefore differ from Rust in the last bits: results are not
-promised to be bit-identical. Go tests hold every result within the tolerance
-of each fixture row, using the same bounds as the Rust tests.
+The Go functions take the same calculation steps as the Rust code. Go's `math` transcendental functions use algorithms different from Rust's `libm`; Go also computes the float32 transcendental operations in float64 before rounding back. A Go result can therefore differ from Rust in the last bits: results are not promised to be bit-identical. Go tests hold every result within the tolerance of each fixture row, using the same bounds as the Rust tests.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion
-rounds the product, preventing an architecture from fusing it into an FMA
-(fused multiply-add) with a different rounding result.
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product, preventing an architecture from fusing it into an FMA (fused multiply-add) with a different rounding result.
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the
-following additional tables under `tests/data/`, each with its `_f32.tsv` pair:
-`series_units.tsv`, `both_mixed_inverse.tsv`, `crossflow_approximation.tsv`,
-`mean_difference.tsv`, `sizing.tsv` and `flow_profiles.tsv`.
-They also check error categories, input order, inverse round trips and properties.
-The five examples run as Go output tests. The document tests compare the two
-marked snippets and their output exactly, and check all 37 function mappings.
+The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the following additional tables under `tests/data/`, each with its `_f32.tsv` pair: `series_units.tsv`, `both_mixed_inverse.tsv`, `crossflow_approximation.tsv`, `mean_difference.tsv`, `sizing.tsv` and `flow_profiles.tsv`. They also check error categories, input order, inverse round trips and properties. The five examples run as Go output tests. The document tests compare the two marked snippets and their output exactly, and check all 37 function mappings.
 
 Run the full repository gate from the root:
 
@@ -170,10 +135,7 @@ Run the full repository gate from the root:
 nice -n 10 tools/gate.sh
 ```
 
-Its Go steps run these commands from `go/`, with `GOTOOLCHAIN=local`,
-`GOPROXY=off` and `GOWORK=off`. Formatting tools must print no paths.
-The gate also checks that the module has no `require` and no `go.sum`.
-Tools that are not installed are reported as skipped by the gate.
+Its Go steps run these commands from `go/`, with `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`. Formatting tools must print no paths. The gate also checks that the module has no `require` and no `go.sum`. Tools that are not installed are reported as skipped by the gate.
 
 ```sh
 go build ./...
@@ -186,9 +148,7 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-`golangci-lint` uses `go/.golangci.yml`. The race detector requires a C compiler;
-without one the gate runs tests with `CGO_ENABLED=0` and reports the race step
-as skipped. Cross builds use no cgo:
+`golangci-lint` uses `go/.golangci.yml`. The race detector requires a C compiler; without one the gate runs tests with `CGO_ENABLED=0` and reports the race step as skipped. Cross builds use no cgo:
 
 ```sh
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build ./...
@@ -199,8 +159,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./...
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The last target checks a big-endian build. These cross builds do not execute
-the tests on those targets. To check just the examples and document:
+The last target checks a big-endian build. These cross builds do not execute the tests on those targets. To check just the examples and document:
 
 ```sh
 go test -race -run 'Example|Docs' -v ./...
@@ -208,12 +167,7 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-These bodies are copied from `go/example_test.go` between `// docs:start` and
-`// docs:end`; use them inside a function, with the imports shown above and
-`errors` and `fmt` from the standard library. Values print to 10 significant
-digits. Each numeric example uses its function's first good row in
-`tests/fixtures/values.tsv`; these rows exercise the zero-input limits.
-The error example uses the first error row, `InvalidInput:ntu` for counterflow.
+These bodies are copied from `go/example_test.go` between `// docs:start` and `// docs:end`; use them inside a function, with the imports shown above and `errors` and `fmt` from the standard library. Values print to 10 significant digits. Each numeric example uses its function's first good row in `tests/fixtures/values.tsv`; these rows exercise the zero-input limits. The error example uses the first error row, `InvalidInput:ntu` for counterflow.
 
 ```go
 value, err := hthx.CrossflowCmaxMixedEffectiveness(0.0, 0.0)
