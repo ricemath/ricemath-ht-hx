@@ -185,13 +185,17 @@ mod tests {
 }
 
     fn check_call<O: Output>(
-        expected: Result<O, Error>, names: &[&str], position: Option<usize>,
+        expected: Result<O, Error>,
+        names: &[&str],
+        position: Option<usize>,
         mut call: impl FnMut(*mut O, *mut RmHxErrorDetail) -> i32,
     ) -> usize {
         let (want, field) = match expected {
             Ok(_) => (0, ""),
             Err(e) => {
-                let Error::InvalidInput { name, .. } = e else { panic!("{e:?}") };
+                let Error::InvalidInput { name, .. } = e else {
+                    panic!("{e:?}")
+                };
                 let code = 1 + 256 * (i32::try_from(position.unwrap()).unwrap() + 1);
                 assert_eq!(error_code(&e, names), code);
                 (code, name)
@@ -226,8 +230,12 @@ mod tests {
         assert_eq!(call(core::ptr::null_mut(), &raw mut d), code);
         let mut want = detail(false);
         want.code = code;
-        for (slot, byte) in want.field.iter_mut().zip(b"out") { *slot = core::ffi::c_char::from_ne_bytes([*byte]); }
-        for (slot, byte) in want.reason.iter_mut().zip(b"the pointer is null") { *slot = core::ffi::c_char::from_ne_bytes([*byte]); }
+        for (slot, byte) in want.field.iter_mut().zip(b"out") {
+            *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+        }
+        for (slot, byte) in want.reason.iter_mut().zip(b"the pointer is null") {
+            *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+        }
         assert_eq!(d, want);
         assert_eq!(rm_hx_error_kind(code), 4);
     }
@@ -279,6 +287,7 @@ mod tests {
                     _ => panic!("unknown input"),
                 }).collect();
                 let run = |args: &[$t], a, passes, position| {
+                    let _ = (a, passes);
                     let mut iter = args.iter().copied();
                     $( let $arg = iter.next().unwrap(); )+
                     check_call(input_invoke!(core $kind, $core, a, passes, $($arg),+), &names, position,
@@ -312,6 +321,7 @@ mod tests {
                 let mut iter = base.iter().copied();
                 $( let $arg = iter.next().unwrap(); )+
                 let (a, passes) = (0, 2);
+                let _ = (a, passes);
                 check_null(&names, |out, d| input_invoke!($kind, $core, $c, a, passes, out, d, $($arg),+));
                 $checks += 1;
             } )+
