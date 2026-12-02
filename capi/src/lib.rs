@@ -398,15 +398,11 @@ mod tests {
                     status!($t, 2, -123.0, $ci, 1.0, 1.0);
                     status!($t, 257, -123.0, $lm, <$t>::NAN, 1.0);
                     // SAFETY: null is explicitly permitted by the C boundary.
-                    assert_eq!(
-                        unsafe { $cf(-1.0, 2.0, core::ptr::null_mut(), core::ptr::null_mut()) },
-                        772
-                    );
+                    let c = unsafe { $cf(-1.0, 2.0, core::ptr::null_mut(), core::ptr::null_mut()) };
+                    assert_eq!(c, 772);
                     // SAFETY: null is explicitly permitted by the C boundary.
-                    assert_eq!(
-                        unsafe { $pci(0.5, core::ptr::null_mut(), core::ptr::null_mut()) },
-                        516
-                    );
+                    let c = unsafe { $pci(0.5, core::ptr::null_mut(), core::ptr::null_mut()) };
+                    assert_eq!(c, 516);
                 }
             }
         };
@@ -609,18 +605,18 @@ mod tests {
     fn text_cut() {
         let long = "a".repeat(40);
         for (src, want) in [(&long[..31], 31), (&long[..32], 31), (&long[..40], 31)] {
-            let mut buf = [1; 32];
+            let mut buf = [0; 32];
             copy_text(&mut buf, src);
             assert_eq!(owned(&buf).len(), want);
         }
         let mut s = "a".repeat(30);
         s.push('\u{e9}');
-        let mut buf = [1; 32];
+        let mut buf = [0; 32];
         copy_text(&mut buf, &s);
         assert_eq!(owned(&buf).len(), 30);
         let mut s = "a".repeat(29);
         s.push('\u{e9}');
-        let mut buf = [1; 32];
+        let mut buf = [0; 32];
         copy_text(&mut buf, &s);
         assert_eq!(owned(&buf).len(), 31);
     }
