@@ -441,6 +441,26 @@ mod tests {
         ($name:ident, $t:ty, $cf:ident, $ci:ident, $pci:ident, $cl:ident) => {
             mod $name {
                 use super::*;
+                fn cf(a: $t, b: $t, out: *mut $t, d: *mut RmHxErrorDetail) -> i32 {
+                    // SAFETY: each caller passes valid aligned pointers or null.
+                    let c = unsafe { $cf(a, b, out, d) };
+                    c
+                }
+                fn ci(a: $t, b: $t, out: *mut $t, d: *mut RmHxErrorDetail) -> i32 {
+                    // SAFETY: each caller passes valid aligned pointers or null.
+                    let c = unsafe { $ci(a, b, out, d) };
+                    c
+                }
+                fn pci(a: $t, out: *mut $t, d: *mut RmHxErrorDetail) -> i32 {
+                    // SAFETY: each caller passes valid aligned pointers or null.
+                    let c = unsafe { $pci(a, out, d) };
+                    c
+                }
+                fn cl(v: [$t; 4], out: *mut $t, d: *mut RmHxErrorDetail) -> i32 {
+                    // SAFETY: each caller passes valid aligned pointers or null.
+                    let c = unsafe { $cl(v[0], v[1], v[2], v[3], out, d) };
+                    c
+                }
                 const NTU: &str = "must be finite and at least 0";
                 const CR: &str = "must be finite, at least 0 and at most 1";
                 const LM: &str = "end temperature differences must be finite and greater than zero";
@@ -448,112 +468,57 @@ mod tests {
                     "the effectiveness is at or above the largest value of the arrangement";
                 #[test]
                 fn filled_null_and_cleared() {
-                    let mut out: $t = -123.0;
+                    let marker: $t = -123.0;
+                    let mut out = marker;
                     let mut d = dirty();
-                    // SAFETY: out and d are aligned and valid for one write.
-                    let c = unsafe { $cf(-1.0, 0.5, &raw mut out, &raw mut d) };
-                    assert_eq!(c, 257);
+                    assert_eq!(cf(-1.0, 0.5, &raw mut out, &raw mut d), 257);
                     expect(&d, 257, "ntu", NTU);
                     let mut d = dirty();
-                    // SAFETY: out and d are aligned and valid for one write.
-                    assert_eq!(unsafe { $cf(1.0, 2.0, &raw mut out, &raw mut d) }, 513);
+                    assert_eq!(cf(1.0, 2.0, &raw mut out, &raw mut d), 513);
                     expect(&d, 513, "cr", CR);
                     let mut d = dirty();
-                    // SAFETY: out and d are aligned and valid for one write.
-                    assert_eq!(
-                        unsafe { $cl(100.0, 80.0, 90.0, 40.0, &raw mut out, &raw mut d) },
-                        2
-                    );
+                    assert_eq!(cl([100.0, 80.0, 90.0, 40.0], &raw mut out, &raw mut d), 2);
                     expect(&d, 2, "", LM);
                     let mut d = dirty();
-                    // SAFETY: null out is allowed; d is valid.
-                    assert_eq!(unsafe { $pci(0.5, core::ptr::null_mut(), &raw mut d) }, 516);
+                    assert_eq!(pci(0.5, core::ptr::null_mut(), &raw mut d), 516);
                     expect(&d, 516, "out", "the pointer is null");
                     let mut d = dirty();
-                    // SAFETY: out and d are aligned and valid for one write.
-                    assert_eq!(unsafe { $ci(1.0, 1.0, &raw mut out, &raw mut d) }, 2);
+                    assert_eq!(ci(1.0, 1.0, &raw mut out, &raw mut d), 2);
                     expect(&d, 2, "", EFF);
-                    assert_eq!(
-                        out.to_bits(),
-                        {
-                            let m: $t = -123.0;
-                            m
-                        }
-                        .to_bits()
-                    );
-                    // A null detail gives the same code and leaves out alone.
-                    // SAFETY: null detail is allowed.
-                    assert_eq!(
-                        unsafe { $cf(-1.0, 0.5, &raw mut out, core::ptr::null_mut()) },
-                        257
-                    );
-                    assert_eq!(
-                        out.to_bits(),
-                        {
-                            let m: $t = -123.0;
-                            m
-                        }
-                        .to_bits()
-                    );
-                    // Success clears the struct.
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    let n = core::ptr::null_mut();
+                    assert_eq!(cf(-1.0, 0.5, &raw mut out, n), 257);
+                    assert_eq!(cl([100.0, 80.0, 90.0, 40.0], &raw mut out, n), 2);
+                    assert_eq!(pci(0.5, core::ptr::null_mut(), n), 516);
+                    assert_eq!(out.to_bits(), marker.to_bits());
                     let mut d = dirty();
-                    // SAFETY: out and d are aligned and valid for one write.
-                    assert_eq!(unsafe { $cf(1.0, 1.0, &raw mut out, &raw mut d) }, 0);
+                    assert_eq!(cf(1.0, 1.0, &raw mut out, &raw mut d), 0);
                     assert_eq!(d, RmHxErrorDetail::ZERO);
                 }
                 #[test]
                 fn threads() {
-                    let jobs: [(fn() -> (i32, RmHxErrorDetail), i32, &str); 4] = [
-                        (
-                            || {
-                                let mut o: $t = 0.0;
-                                let mut d = dirty(); /* SAFETY: valid pointers. */
-                                let c = unsafe { $cf(-1.0, 0.5, &raw mut o, &raw mut d) };
-                                (c, d)
-                            },
-                            257,
-                            "ntu",
-                        ),
-                        (
-                            || {
-                                let mut o: $t = 0.0;
-                                let mut d = dirty(); /* SAFETY: valid pointers. */
-                                let c = unsafe { $cf(1.0, 2.0, &raw mut o, &raw mut d) };
-                                (c, d)
-                            },
-                            513,
-                            "cr",
-                        ),
-                        (
-                            || {
-                                let mut o: $t = 0.0;
-                                let mut d = dirty(); /* SAFETY: valid pointers. */
-                                let c =
-                                    unsafe { $cl(100.0, 80.0, 90.0, 40.0, &raw mut o, &raw mut d) };
-                                (c, d)
-                            },
-                            2,
-                            "",
-                        ),
-                        (
-                            || {
-                                let mut d = dirty(); /* SAFETY: null out allowed. */
-                                let c = unsafe { $pci(0.5, core::ptr::null_mut(), &raw mut d) };
-                                (c, d)
-                            },
-                            516,
-                            "out",
-                        ),
-                    ];
-                    let handles: Vec<_> = jobs
-                        .iter()
-                        .map(|(f, c, n)| {
-                            let (f, c, n) = (*f, *c, *n);
+                    fn job(k: i32) -> (i32, RmHxErrorDetail) {
+                        let mut o: $t = 0.0;
+                        let mut d = dirty();
+                        let p = &raw mut o;
+                        let q = &raw mut d;
+                        let c = match k {
+                            0 => cf(-1.0, 0.5, p, q),
+                            1 => cf(1.0, 2.0, p, q),
+                            2 => cl([100.0, 80.0, 90.0, 40.0], p, q),
+                            _ => pci(0.5, core::ptr::null_mut(), q),
+                        };
+                        (c, d)
+                    }
+                    let want = [(257, "ntu"), (513, "cr"), (2, ""), (516, "out")];
+                    let handles: Vec<_> = (0..4)
+                        .map(|k| {
                             std::thread::spawn(move || {
                                 for _ in 0..50 {
-                                    let (code, d) = f();
-                                    assert_eq!(code, c);
-                                    assert_eq!(d.code, c);
+                                    let (code, d) = job(k);
+                                    let (c, n) =
+                                        want.get(usize::try_from(k).unwrap()).copied().unwrap();
+                                    assert_eq!((code, d.code), (c, c));
                                     assert_eq!(owned(&d.field), n);
                                 }
                             })
