@@ -617,8 +617,8 @@ mod tests {
                         if with_detail {
                             expect(&d, 257, "arrangement", "must be a code 0 to 6");
                         }
-                        let marker: $t = -123.0;
-                        assert_eq!(out.to_bits(), marker.to_bits());
+                        let scalar_marker: $t = -123.0;
+                        assert_eq!(out.to_bits(), scalar_marker.to_bits());
                         // SAFETY: null out is permitted; optional detail is valid.
                         assert_eq!(
                             unsafe { $shelli(0.5, 0.5, 1, core::ptr::null_mut(), q) },
