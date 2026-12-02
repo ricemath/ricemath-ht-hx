@@ -190,10 +190,30 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
 /// Inputs are checked in argument order: `ntu` is finite and nonnegative, then
 /// `cr` is finite in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use for a quick estimate when a closed form is useful. Use
+/// [`crossflow_unmixed_effectiveness`] when the exact series is required.
+/// The approximation differs from that series by less than 0.04 on the
+/// tested grid through `ntu = 50`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
+///
+/// let e = crossflow_unmixed_effectiveness_approx(2.0_f64, 0.5).unwrap();
+/// assert!((0.0..=1.0).contains(&e));
+/// ```
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
 /// when the result is not finite.
+///
+/// # See also
+///
+/// - [`crossflow_unmixed_effectiveness`]: exact series.
 pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;

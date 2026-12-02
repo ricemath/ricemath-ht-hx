@@ -8,6 +8,14 @@ fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function")) {
         let cols: Vec<&str> = line.split('\t').collect();
         if cols.len() < 10 || cols[0] != "crossflow_unmixed_effectiveness_approx" { continue; }
+        if cols[4] != "-" {
+            let ntu = T::from_f64(cols[2].parse().unwrap());
+            let cr = T::from_f64(cols[3].parse().unwrap());
+            let expected = if cols[4].ends_with(":ntu") { "ntu" } else { "cr" };
+            assert!(matches!(crossflow_unmixed_effectiveness_approx(ntu, cr),
+                Err(Error::InvalidInput { name, .. }) if name == expected), "{line}");
+            continue;
+        }
         let ntu = T::from_f64(cols[2].parse().unwrap());
         let cr = T::from_f64(cols[3].parse().unwrap());
         let got = crossflow_unmixed_effectiveness_approx(ntu, cr).unwrap();
