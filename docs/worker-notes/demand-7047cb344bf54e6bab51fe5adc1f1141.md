@@ -7,3 +7,5 @@ Focused race tests pass, including both mutation factors and missing-row rejecti
 Replaced duplicate solver endpoint updates with indexed pairs, preserving growth limits and Illinois arithmetic. Replay now canonicalizes error kind/name once.
 Focused tests remain green after refactoring. Line savings remain insufficient for 400; evaluating a smaller replay representation before the final gate.
 Consolidated solver cases into a table, retaining rising/falling, endpoint, growth, propagated-error and jump checks. Continuing size reduction; no fixture tolerances changed.
+Gate passed Rust/C checks, then staticcheck hit a read-only default cache. Retrying with all Go lint/build caches under /tmp. The 400-line budget is still unresolved.
+Kept the original one-mixed arithmetic order after rejecting flag dispatch as an unhelpful abstraction. Canonical error matching now also rejects unrelated errors whose text resembles an expected category.

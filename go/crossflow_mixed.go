@@ -3,13 +3,27 @@ package hthx
 // CrossflowCmaxMixedEffectiveness returns (1-exp(-cr*(1-exp(-ntu))))/cr, dimensionless.
 // Errors: InvalidInputError (ntu then cr), NoValueError (nonfinite result).
 func CrossflowCmaxMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
-	return oneMixed(ntu, cr, false, false)
+	if err := mixedInputs(checkNtu(ntu), cr); err != nil {
+		return 0, err
+	}
+	a := -expM1(-ntu)
+	if cr == 0 {
+		return value(a)
+	}
+	return value(-expM1(-(cr * a)) / cr)
 }
 
 // CrossflowCminMixedEffectiveness returns 1-exp(-(1-exp(-cr*ntu))/cr), dimensionless.
 // Errors: InvalidInputError (ntu then cr), NoValueError (nonfinite result).
 func CrossflowCminMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
-	return oneMixed(ntu, cr, true, false)
+	if err := mixedInputs(checkNtu(ntu), cr); err != nil {
+		return 0, err
+	}
+	if cr == 0 {
+		return value(-expM1(-ntu))
+	}
+	b := -expM1(-(cr * ntu))
+	return value(-expM1(-(b / cr)))
 }
 
 // CrossflowBothMixedEffectiveness returns 1/(1/(1-exp(-ntu))+cr/(1-exp(-cr*ntu))-1/ntu), dimensionless.
@@ -37,61 +51,48 @@ func CrossflowBothMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 // CrossflowCmaxMixedNtu returns -ln(1+ln(1-cr*effectiveness)/cr), dimensionless.
 // Errors: InvalidInputError (effectiveness then cr), NoValueError (unattainable/nonfinite).
 func CrossflowCmaxMixedNtu[T Float](effectiveness T, cr T) (T, error) {
-	return oneMixed(effectiveness, cr, false, true)
+	if err := mixedInputs(checkEffectiveness(effectiveness), cr); err != nil {
+		return 0, err
+	}
+	if effectiveness == 0 {
+		return value(T(0))
+	}
+	a := effectiveness
+	if cr != 0 {
+		a = -ln1p(-(cr * effectiveness)) / cr
+	}
+	if a >= 1 {
+		return 0, aboveLargest()
+	}
+	return value(-ln1p(-a))
 }
 
 // CrossflowCminMixedNtu returns -ln(1+cr*ln(1-effectiveness))/cr, dimensionless.
 // Errors: InvalidInputError (effectiveness then cr), NoValueError (unattainable/nonfinite).
 func CrossflowCminMixedNtu[T Float](effectiveness T, cr T) (T, error) {
-	return oneMixed(effectiveness, cr, true, true)
-}
-
-// oneMixed shares validation and the phase-change limit of the four closed forms.
-func oneMixed[T Float](x, cr T, cmin, inverse bool) (T, error) {
-	check := checkNtu[T]
-	if inverse {
-		check = checkEffectiveness[T]
-	}
-	if err := mixedInputs(check(x), cr); err != nil {
+	if err := mixedInputs(checkEffectiveness(effectiveness), cr); err != nil {
 		return 0, err
 	}
-	if !inverse {
-		a := -expM1(-x)
-		if cr == 0 {
-			return value(a)
-		}
-		if cmin {
-			return value(-expM1(-(-expM1(-(cr * x)) / cr)))
-		}
-		return value(-expM1(-(cr * a)) / cr)
-	}
-	if x == 0 {
+	if effectiveness == 0 {
 		return value(T(0))
 	}
-	if x == 1 && (cmin || cr == 0) {
+	if effectiveness == 1 {
 		return 0, aboveLargest()
 	}
 	if cr == 0 {
-		return value(-ln1p(-x))
+		return value(-ln1p(-effectiveness))
 	}
-	if !cmin {
-		a := -ln1p(-(cr * x)) / cr
-		if a >= 1 {
-			return 0, aboveLargest()
-		}
-		return value(-ln1p(-a))
-	}
-	w := -ln1p(-x)
+	w := -ln1p(-effectiveness)
 	b := cr * w
-	if b < 1 {
-		return value(-ln1p(-b) / cr)
-	}
-	if is32[T]() {
-		n, err := CrossflowCminMixedNtu(float64(x), float64(cr))
+	if b >= 1 {
+		if is32[T]() {
+			n, err := CrossflowCminMixedNtu(float64(effectiveness), float64(cr))
+			return T(n), err
+		}
+		n, err := ntuRoundedProduct(float64(cr), float64(w))
 		return T(n), err
 	}
-	n, err := ntuRoundedProduct(float64(cr), float64(w))
-	return T(n), err
+	return value(-ln1p(-b) / cr)
 }
 
 // twoProd returns the rounded product and its exact Dekker residual.
