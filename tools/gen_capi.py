@@ -6,6 +6,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = Path("capi/include/ricemath_hx.h")
@@ -36,7 +37,7 @@ extern "C" {
  * do not free them. Non-null output pointers must be aligned and writable.
  */"""
 
-def fail(line: int, text: str) -> None:
+def fail(line: int, text: str) -> NoReturn:
     """Reject unsupported input with its source line."""
     message = f"capi/src/lib.rs:{line}: unsupported export: {text}"
     raise ValueError(message)
