@@ -1,0 +1,22 @@
+name: flow_profiles
+module: flow
+status: implemented
+row: HX-FLOW-TEMPERATURE-PROFILES
+functions: [counterflow_temperatures_at, parallel_flow_temperatures_at]
+signatures: "pub fn counterflow_temperatures_at<T: Float>(t_hot_in: T, t_cold_in: T, c_hot: T, c_cold: T, ua: T, z: T) -> Result<[T; 2], Error>; pub fn parallel_flow_temperatures_at<T: Float>(t_hot_in: T, t_cold_in: T, c_hot: T, c_cold: T, ua: T, z: T) -> Result<[T; 2], Error>"
+summary: "Hot and cold stream temperatures at the fraction z of the area, counterflow and parallel flow"
+fixture: ../data/flow_profiles.tsv counterflow_temperatures_at
+formula: "phi(s) = -exp_m1(-s)/s, phi(0)=1. Parallel: q = (Th-Tc) UA z phi(b z), b = UA (1/Ch + 1/Cc). Counterflow: anchored at the end of larger difference with a = UA (1/Ch - 1/Cc), outlets from rating::rate."
+range_note: "Checks as rating::rate, then z finite in [0, 1], else InvalidInput z. z = 0 at the hot inlet."
+citations:
+  - source: "Energy balance of the two streams; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/flow_profiles.rs
+  - route: X
+    test: tests/flow_profiles.rs
+  - route: P
+    test: tests/flow_profiles.rs
+types: [f32, f64]
