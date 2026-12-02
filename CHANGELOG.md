@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_hx.h`, every function in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 Not yet published. The crate keeps `publish = false`. The owner does the first publish.
