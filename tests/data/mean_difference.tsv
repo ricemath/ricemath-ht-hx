@@ -489,7 +489,7 @@ p_and_r	cf	100.0	10.0	20.0	110.0	120.0	0	NoValue	-	-	4	-
 p_and_r	cf	20.0	20.0	100.0	80.0	0.0	0	NoValue	-	-	4	-
 p_and_r	cf	20.0	40.0	20.0	0.0	0.0	0	NoValue	-	-	4	-
 p_and_r	cf	20.0	40.0	100.0	120.0	0.0	0	NoValue	-	-	4	-
-p_and_r	cf	-1e+308	1e+308	1e+308	0.0	0.0	0	NoValue	-	-	4	-
+p_and_r	cf	-1.3482698511467367e+308	1.3482698511467367e+308	1.3482698511467367e+308	0.0	0.0	0	NoValue	-	-	4	-
 mean_temperature_difference	cf	nan	80.0	20.0	40.0	120.0	0	InvalidInput:t_hot_in	-	-	4	-
 mean_temperature_difference	cf	100.0	nan	20.0	40.0	120.0	0	InvalidInput:t_hot_out	-	-	4	-
 mean_temperature_difference	cf	100.0	80.0	nan	40.0	120.0	0	InvalidInput:t_cold_in	-	-	4	-
