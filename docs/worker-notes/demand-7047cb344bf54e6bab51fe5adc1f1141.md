@@ -3,3 +3,4 @@ Finish missing replay and mixed-crossflow behavior; preserve reference tolerance
 Run focused Go tests, mutation check, and repository gate; record results here.
 Existing tests are present but solver and crossflow source files are absent; reference behavior includes rounded-product recovery.
 - 2026-12-02T18:14:56Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-7047cb344bf54e6bab51fe5adc1f1141.md.
+Baseline Go tests fail to compile as expected. Added solver and seven functions; fixture replays pass, but the tiny-capacity property exposes a subnormal discrepancy to investigate.

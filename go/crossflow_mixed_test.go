@@ -45,3 +45,9 @@ func bothProperties[T Float](t *testing.T) {
  if _,e:=CrossflowBothMixedPeak(T(0)); !errors.Is(e,ErrNoValue) { t.Fatal(e) }
  for _, b:=range []float64{-1,2,math.NaN(),math.Inf(1),math.Inf(-1)} { _,a:=CrossflowBothMixedPeak(T(b)); _,d:=CrossflowBothMixedNtu(T(b),T(0.5)); _,e:=CrossflowBothMixedNtu(T(0.5),T(b)); if a==nil || d==nil || e==nil { t.Fatal(b) } }
 }
+func TestSubnormalDiagnostic(t *testing.T) {
+ for _,cr := range []float64{math.SmallestNonzeroFloat64,0x1p-1022,1e-100} {
+ p,e:=CrossflowBothMixedPeak(cr); y:=cr*p[0]
+ t.Logf("cr=%g peak=%v err=%v y=%g expm1=%g ratio=%g log=%g",cr,p,e,y,math.Expm1(-y),y/-math.Expm1(-y),math.Log(cr))
+ }
+}
