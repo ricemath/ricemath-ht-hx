@@ -3,24 +3,19 @@ package hthx
 // Effectiveness returns dimensionless Q/(Cmin*deltaT) from ntu=UA/Cmin, cr=Cmin/Cmax.
 // It preserves relation errors; unknown kinds give InvalidInputError for arrangement.
 func Effectiveness[T Float](arrangement Arrangement, ntu T, cr T) (T, error) {
-	switch arrangement.Kind {
-	case ArrangementCounterflow:
-		return CounterflowEffectiveness(ntu, cr)
-	case ArrangementParallelFlow:
-		return ParallelFlowEffectiveness(ntu, cr)
-	case ArrangementShellTube:
-		return ShellTubeEffectiveness(ntu, cr, arrangement.ShellPasses)
-	case ArrangementCrossflowUnmixed:
-		return CrossflowUnmixedEffectiveness(ntu, cr)
-	case ArrangementCrossflowCmaxMixed:
-		return CrossflowCmaxMixedEffectiveness(ntu, cr)
-	case ArrangementCrossflowCminMixed:
-		return CrossflowCminMixedEffectiveness(ntu, cr)
-	case ArrangementCrossflowBothMixed:
-		return CrossflowBothMixedEffectiveness(ntu, cr)
-	default:
+	functions := [...]func(T, T) (T, error){
+		ArrangementCounterflow:        CounterflowEffectiveness[T],
+		ArrangementParallelFlow:       ParallelFlowEffectiveness[T],
+		ArrangementShellTube:          func(n, c T) (T, error) { return ShellTubeEffectiveness(n, c, arrangement.ShellPasses) },
+		ArrangementCrossflowUnmixed:   CrossflowUnmixedEffectiveness[T],
+		ArrangementCrossflowCmaxMixed: CrossflowCmaxMixedEffectiveness[T],
+		ArrangementCrossflowCminMixed: CrossflowCminMixedEffectiveness[T],
+		ArrangementCrossflowBothMixed: CrossflowBothMixedEffectiveness[T],
+	}
+	if int(arrangement.Kind) >= len(functions) {
 		return 0, &InvalidInputError{Name: "arrangement", Reason: "unknown arrangement"}
 	}
+	return functions[arrangement.Kind](ntu, cr)
 }
 
 func checkRatingInputs[T Float](tHotIn, tColdIn, cHot, cCold T) error {
@@ -69,24 +64,21 @@ func Rate[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T
 // Both-mixed or unknown arrangements give InvalidInputError for arrangement;
 // NoValueError reports effectiveness at or above the arrangement limit.
 func Ntu[T Float](arrangement Arrangement, effectiveness T, cr T) (T, error) {
-	switch arrangement.Kind {
-	case ArrangementCounterflow:
-		return CounterflowNtu(effectiveness, cr)
-	case ArrangementParallelFlow:
-		return ParallelFlowNtu(effectiveness, cr)
-	case ArrangementShellTube:
-		return ShellTubeNtu(effectiveness, cr, arrangement.ShellPasses)
-	case ArrangementCrossflowUnmixed:
-		return CrossflowUnmixedNtu(effectiveness, cr)
-	case ArrangementCrossflowCmaxMixed:
-		return CrossflowCmaxMixedNtu(effectiveness, cr)
-	case ArrangementCrossflowCminMixed:
-		return CrossflowCminMixedNtu(effectiveness, cr)
-	case ArrangementCrossflowBothMixed:
+	if arrangement.Kind == ArrangementCrossflowBothMixed {
 		return 0, &InvalidInputError{Name: "arrangement", Reason: "no inverse for crossflow with both fluids mixed"}
-	default:
+	}
+	functions := [...]func(T, T) (T, error){
+		ArrangementCounterflow:        CounterflowNtu[T],
+		ArrangementParallelFlow:       ParallelFlowNtu[T],
+		ArrangementShellTube:          func(e, c T) (T, error) { return ShellTubeNtu(e, c, arrangement.ShellPasses) },
+		ArrangementCrossflowUnmixed:   CrossflowUnmixedNtu[T],
+		ArrangementCrossflowCmaxMixed: CrossflowCmaxMixedNtu[T],
+		ArrangementCrossflowCminMixed: CrossflowCminMixedNtu[T],
+	}
+	if int(arrangement.Kind) >= len(functions) {
 		return 0, &InvalidInputError{Name: "arrangement", Reason: "unknown arrangement"}
 	}
+	return functions[arrangement.Kind](effectiveness, cr)
 }
 
 // SizeUa returns UA=Ntu(duty/(Cmin*deltaT),Cr)*Cmin. Temperatures share one unit;

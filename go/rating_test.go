@@ -34,7 +34,7 @@ func dataReplay[T Float](t *testing.T, suffix string) {
 				pair, err = f(a[0], a[1], a[2], a[3], a[4], T(num(get("a6"))))
 				y, columns = pair[:], [][2]string{{"o_h", "x_h"}, {"o_c", "x_c"}}
 			} else {
-				arr := lookup(map[string]Arrangement{"cf": Counterflow(), "pf": ParallelFlow(), "st1": ShellTube(1), "st2": ShellTube(2), "cu": CrossflowUnmixed(), "cmaxm": CrossflowCmaxMixed(), "cminm": CrossflowCminMixed(), "both": CrossflowBothMixed()}, get("variant"))
+				arr := lookup(map[string]Arrangement{"cf": Counterflow(), "pf": ParallelFlow(), "st1": ShellTube(1), "st2": ShellTube(2), "cu": CrossflowUnmixed(), "cmaxm": CrossflowCmaxMixed(), "cminm": CrossflowCminMixed(), "both": CrossflowBothMixed()}, get("arrangement"))
 				var v T
 				if get("function") == "ntu" {
 					v, err = Ntu(arr, a[0], a[1])
@@ -56,7 +56,7 @@ func dataReplay[T Float](t *testing.T, suffix string) {
 				report.XRows++
 			}
 		}
-		require(t, report.Rows == lookup(map[string]int{"flow_profiles": 146, "sizing": 95}, data), report)
+		require(t, report.Rows == lookup(map[string]int{"flow_profiles": 146, "sizing": 95}, data) && report.ErrorRows == lookup(map[string]int{"flow_profiles": 18, "sizing": 11}, data), report)
 		t.Logf("%s: %+v", file, report)
 	}
 }
