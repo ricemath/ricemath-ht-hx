@@ -98,191 +98,145 @@ func ErrorKind(code int32) int32 { return int32(C.rm_hx_error_kind(C.int32_t(cod
 func ErrorKindName(code int32) string { return C.GoString(C.rm_hx_error_kind_name(C.int32_t(code))) }
 
 // CounterflowEffectiveness calls Rust counterflow_effectiveness.
-func CounterflowEffectiveness(ntu, cr float64) (float64, error) { return scalar(0, 0, ntu, cr) }
+func CounterflowEffectiveness(n, c float64) (float64, error) { return scalar(0, 0, n, c) }
 
 // CounterflowEffectivenessF32 calls Rust counterflow_effectiveness_f32.
-func CounterflowEffectivenessF32(ntu, cr float32) (float32, error) { return scalar(0, 0, ntu, cr) }
+func CounterflowEffectivenessF32(n, c float32) (float32, error) { return scalar(0, 0, n, c) }
 
 // ParallelFlowEffectiveness calls Rust parallel_flow_effectiveness.
-func ParallelFlowEffectiveness(ntu, cr float64) (float64, error) { return scalar(1, 0, ntu, cr) }
+func ParallelFlowEffectiveness(n, c float64) (float64, error) { return scalar(1, 0, n, c) }
 
 // ParallelFlowEffectivenessF32 calls Rust parallel_flow_effectiveness_f32.
-func ParallelFlowEffectivenessF32(ntu, cr float32) (float32, error) { return scalar(1, 0, ntu, cr) }
+func ParallelFlowEffectivenessF32(n, c float32) (float32, error) { return scalar(1, 0, n, c) }
 
 // PhaseChangeEffectiveness calls Rust phase_change_effectiveness.
-func PhaseChangeEffectiveness(ntu float64) (float64, error) { return scalar(2, 0, ntu) }
+func PhaseChangeEffectiveness(n float64) (float64, error) { return scalar(2, 0, n) }
 
 // PhaseChangeEffectivenessF32 calls Rust phase_change_effectiveness_f32.
-func PhaseChangeEffectivenessF32(ntu float32) (float32, error) { return scalar(2, 0, ntu) }
+func PhaseChangeEffectivenessF32(n float32) (float32, error) { return scalar(2, 0, n) }
 
 // CounterflowNtu calls Rust counterflow_ntu.
-func CounterflowNtu(effectiveness, cr float64) (float64, error) {
-	return scalar(3, 0, effectiveness, cr)
-}
+func CounterflowNtu(e, c float64) (float64, error) { return scalar(3, 0, e, c) }
 
 // CounterflowNtuF32 calls Rust counterflow_ntu_f32.
-func CounterflowNtuF32(effectiveness, cr float32) (float32, error) {
-	return scalar(3, 0, effectiveness, cr)
-}
+func CounterflowNtuF32(e, c float32) (float32, error) { return scalar(3, 0, e, c) }
 
 // ParallelFlowNtu calls Rust parallel_flow_ntu.
-func ParallelFlowNtu(effectiveness, cr float64) (float64, error) {
-	return scalar(4, 0, effectiveness, cr)
-}
+func ParallelFlowNtu(e, c float64) (float64, error) { return scalar(4, 0, e, c) }
 
 // ParallelFlowNtuF32 calls Rust parallel_flow_ntu_f32.
-func ParallelFlowNtuF32(effectiveness, cr float32) (float32, error) {
-	return scalar(4, 0, effectiveness, cr)
-}
+func ParallelFlowNtuF32(e, c float32) (float32, error) { return scalar(4, 0, e, c) }
 
 // PhaseChangeNtu calls Rust phase_change_ntu.
-func PhaseChangeNtu(effectiveness float64) (float64, error) { return scalar(5, 0, effectiveness) }
+func PhaseChangeNtu(e float64) (float64, error) { return scalar(5, 0, e) }
 
 // PhaseChangeNtuF32 calls Rust phase_change_ntu_f32.
-func PhaseChangeNtuF32(effectiveness float32) (float32, error) { return scalar(5, 0, effectiveness) }
+func PhaseChangeNtuF32(e float32) (float32, error) { return scalar(5, 0, e) }
 
 // LogMeanTemperatureDifference calls Rust log_mean_temperature_difference.
-func LogMeanTemperatureDifference(dtA, dtB float64) (float64, error) { return scalar(6, 0, dtA, dtB) }
+func LogMeanTemperatureDifference(a, b float64) (float64, error) { return scalar(6, 0, a, b) }
 
 // LogMeanTemperatureDifferenceF32 calls Rust log_mean_temperature_difference_f32.
-func LogMeanTemperatureDifferenceF32(dtA, dtB float32) (float32, error) {
-	return scalar(6, 0, dtA, dtB)
-}
+func LogMeanTemperatureDifferenceF32(a, b float32) (float32, error) { return scalar(6, 0, a, b) }
 
 // CounterflowLmtd calls Rust counterflow_lmtd.
-func CounterflowLmtd(tHotIn, tHotOut, tColdIn, tColdOut float64) (float64, error) {
-	return scalar(7, 0, tHotIn, tHotOut, tColdIn, tColdOut)
-}
+func CounterflowLmtd(hi, ho, ci, co float64) (float64, error) { return scalar(7, 0, hi, ho, ci, co) }
 
 // CounterflowLmtdF32 calls Rust counterflow_lmtd_f32.
-func CounterflowLmtdF32(tHotIn, tHotOut, tColdIn, tColdOut float32) (float32, error) {
-	return scalar(7, 0, tHotIn, tHotOut, tColdIn, tColdOut)
-}
+func CounterflowLmtdF32(hi, ho, ci, co float32) (float32, error) { return scalar(7, 0, hi, ho, ci, co) }
 
 // ParallelFlowLmtd calls Rust parallel_flow_lmtd.
-func ParallelFlowLmtd(tHotIn, tHotOut, tColdIn, tColdOut float64) (float64, error) {
-	return scalar(8, 0, tHotIn, tHotOut, tColdIn, tColdOut)
-}
+func ParallelFlowLmtd(hi, ho, ci, co float64) (float64, error) { return scalar(8, 0, hi, ho, ci, co) }
 
 // ParallelFlowLmtdF32 calls Rust parallel_flow_lmtd_f32.
-func ParallelFlowLmtdF32(tHotIn, tHotOut, tColdIn, tColdOut float32) (float32, error) {
-	return scalar(8, 0, tHotIn, tHotOut, tColdIn, tColdOut)
+func ParallelFlowLmtdF32(hi, ho, ci, co float32) (float32, error) {
+	return scalar(8, 0, hi, ho, ci, co)
 }
 
 // CrossflowUnmixedEffectiveness calls Rust crossflow_unmixed_effectiveness.
-func CrossflowUnmixedEffectiveness(ntu, cr float64) (float64, error) { return scalar(9, 0, ntu, cr) }
+func CrossflowUnmixedEffectiveness(n, c float64) (float64, error) { return scalar(9, 0, n, c) }
 
 // CrossflowUnmixedEffectivenessF32 calls Rust crossflow_unmixed_effectiveness_f32.
-func CrossflowUnmixedEffectivenessF32(ntu, cr float32) (float32, error) { return scalar(9, 0, ntu, cr) }
+func CrossflowUnmixedEffectivenessF32(n, c float32) (float32, error) { return scalar(9, 0, n, c) }
 
 // CrossflowCmaxMixedEffectiveness calls Rust crossflow_cmax_mixed_effectiveness.
-func CrossflowCmaxMixedEffectiveness(ntu, cr float64) (float64, error) { return scalar(10, 0, ntu, cr) }
+func CrossflowCmaxMixedEffectiveness(n, c float64) (float64, error) { return scalar(10, 0, n, c) }
 
 // CrossflowCmaxMixedEffectivenessF32 calls Rust crossflow_cmax_mixed_effectiveness_f32.
-func CrossflowCmaxMixedEffectivenessF32(ntu, cr float32) (float32, error) {
-	return scalar(10, 0, ntu, cr)
-}
+func CrossflowCmaxMixedEffectivenessF32(n, c float32) (float32, error) { return scalar(10, 0, n, c) }
 
 // CrossflowCminMixedEffectiveness calls Rust crossflow_cmin_mixed_effectiveness.
-func CrossflowCminMixedEffectiveness(ntu, cr float64) (float64, error) { return scalar(11, 0, ntu, cr) }
+func CrossflowCminMixedEffectiveness(n, c float64) (float64, error) { return scalar(11, 0, n, c) }
 
 // CrossflowCminMixedEffectivenessF32 calls Rust crossflow_cmin_mixed_effectiveness_f32.
-func CrossflowCminMixedEffectivenessF32(ntu, cr float32) (float32, error) {
-	return scalar(11, 0, ntu, cr)
-}
+func CrossflowCminMixedEffectivenessF32(n, c float32) (float32, error) { return scalar(11, 0, n, c) }
 
 // CrossflowBothMixedEffectiveness calls Rust crossflow_both_mixed_effectiveness.
-func CrossflowBothMixedEffectiveness(ntu, cr float64) (float64, error) { return scalar(12, 0, ntu, cr) }
+func CrossflowBothMixedEffectiveness(n, c float64) (float64, error) { return scalar(12, 0, n, c) }
 
 // CrossflowBothMixedEffectivenessF32 calls Rust crossflow_both_mixed_effectiveness_f32.
-func CrossflowBothMixedEffectivenessF32(ntu, cr float32) (float32, error) {
-	return scalar(12, 0, ntu, cr)
-}
+func CrossflowBothMixedEffectivenessF32(n, c float32) (float32, error) { return scalar(12, 0, n, c) }
 
 // CrossflowCmaxMixedNtu calls Rust crossflow_cmax_mixed_ntu.
-func CrossflowCmaxMixedNtu(effectiveness, cr float64) (float64, error) {
-	return scalar(13, 0, effectiveness, cr)
-}
+func CrossflowCmaxMixedNtu(e, c float64) (float64, error) { return scalar(13, 0, e, c) }
 
 // CrossflowCmaxMixedNtuF32 calls Rust crossflow_cmax_mixed_ntu_f32.
-func CrossflowCmaxMixedNtuF32(effectiveness, cr float32) (float32, error) {
-	return scalar(13, 0, effectiveness, cr)
-}
+func CrossflowCmaxMixedNtuF32(e, c float32) (float32, error) { return scalar(13, 0, e, c) }
 
 // CrossflowCminMixedNtu calls Rust crossflow_cmin_mixed_ntu.
-func CrossflowCminMixedNtu(effectiveness, cr float64) (float64, error) {
-	return scalar(14, 0, effectiveness, cr)
-}
+func CrossflowCminMixedNtu(e, c float64) (float64, error) { return scalar(14, 0, e, c) }
 
 // CrossflowCminMixedNtuF32 calls Rust crossflow_cmin_mixed_ntu_f32.
-func CrossflowCminMixedNtuF32(effectiveness, cr float32) (float32, error) {
-	return scalar(14, 0, effectiveness, cr)
-}
+func CrossflowCminMixedNtuF32(e, c float32) (float32, error) { return scalar(14, 0, e, c) }
 
 // CrossflowUnmixedNtu calls Rust crossflow_unmixed_ntu.
-func CrossflowUnmixedNtu(effectiveness, cr float64) (float64, error) {
-	return scalar(15, 0, effectiveness, cr)
-}
+func CrossflowUnmixedNtu(e, c float64) (float64, error) { return scalar(15, 0, e, c) }
 
 // CrossflowUnmixedNtuF32 calls Rust crossflow_unmixed_ntu_f32.
-func CrossflowUnmixedNtuF32(effectiveness, cr float32) (float32, error) {
-	return scalar(15, 0, effectiveness, cr)
-}
+func CrossflowUnmixedNtuF32(e, c float32) (float32, error) { return scalar(15, 0, e, c) }
 
 // ShellTubeEffectiveness calls Rust shell_tube_effectiveness.
-func ShellTubeEffectiveness(ntu, cr float64, shellPasses uint32) (float64, error) {
-	return scalar(16, shellPasses, ntu, cr)
-}
+func ShellTubeEffectiveness(n, c float64, s uint32) (float64, error) { return scalar(16, s, n, c) }
 
 // ShellTubeEffectivenessF32 calls Rust shell_tube_effectiveness_f32.
-func ShellTubeEffectivenessF32(ntu, cr float32, shellPasses uint32) (float32, error) {
-	return scalar(16, shellPasses, ntu, cr)
-}
+func ShellTubeEffectivenessF32(n, c float32, s uint32) (float32, error) { return scalar(16, s, n, c) }
 
 // ShellTubeNtu calls Rust shell_tube_ntu.
-func ShellTubeNtu(effectiveness, cr float64, shellPasses uint32) (float64, error) {
-	return scalar(17, shellPasses, effectiveness, cr)
-}
+func ShellTubeNtu(e, c float64, s uint32) (float64, error) { return scalar(17, s, e, c) }
 
 // ShellTubeNtuF32 calls Rust shell_tube_ntu_f32.
-func ShellTubeNtuF32(effectiveness, cr float32, shellPasses uint32) (float32, error) {
-	return scalar(17, shellPasses, effectiveness, cr)
-}
+func ShellTubeNtuF32(e, c float32, s uint32) (float32, error) { return scalar(17, s, e, c) }
 
 // ShellTubeCorrectionFactor calls Rust shell_tube_correction_factor.
-func ShellTubeCorrectionFactor(p, r float64, shellPasses uint32) (float64, error) {
-	return scalar(18, shellPasses, p, r)
-}
+func ShellTubeCorrectionFactor(p, r float64, s uint32) (float64, error) { return scalar(18, s, p, r) }
 
 // ShellTubeCorrectionFactorF32 calls Rust shell_tube_correction_factor_f32.
-func ShellTubeCorrectionFactorF32(p, r float32, shellPasses uint32) (float32, error) {
-	return scalar(18, shellPasses, p, r)
+func ShellTubeCorrectionFactorF32(p, r float32, s uint32) (float32, error) {
+	return scalar(18, s, p, r)
 }
 
 // ShellTubeMaxP calls Rust shell_tube_max_p.
-func ShellTubeMaxP(r float64, shellPasses uint32) (float64, error) { return scalar(19, shellPasses, r) }
+func ShellTubeMaxP(r float64, s uint32) (float64, error) { return scalar(19, s, r) }
 
 // ShellTubeMaxPF32 calls Rust shell_tube_max_p_f32.
-func ShellTubeMaxPF32(r float32, shellPasses uint32) (float32, error) {
-	return scalar(19, shellPasses, r)
-}
+func ShellTubeMaxPF32(r float32, s uint32) (float32, error) { return scalar(19, s, r) }
 
-// Effectiveness calls Rust effectiveness.
-func Effectiveness(arrangement hthx.Arrangement, ntu, cr float64) (float64, error) {
-	return scalar(20, arrangement.ShellPasses, float64(arrangement.Kind), ntu, cr)
+// Effectiveness calls Rust e.
+func Effectiveness(a hthx.Arrangement, n, c float64) (float64, error) {
+	return scalar(20, a.ShellPasses, float64(a.Kind), n, c)
 }
 
 // EffectivenessF32 calls Rust effectiveness_f32.
-func EffectivenessF32(arrangement hthx.Arrangement, ntu, cr float32) (float32, error) {
-	return scalar(20, arrangement.ShellPasses, float32(arrangement.Kind), ntu, cr)
+func EffectivenessF32(a hthx.Arrangement, n, c float32) (float32, error) {
+	return scalar(20, a.ShellPasses, float32(a.Kind), n, c)
 }
 
 // Rate calls Rust rate.
-func Rate(arrangement hthx.Arrangement, tHotIn, tColdIn, cHot, cCold, ua float64) (hthx.Rating[float64], error) {
-	return rated(21, arrangement.ShellPasses, float64(arrangement.Kind), tHotIn, tColdIn, cHot, cCold, ua)
+func Rate(a hthx.Arrangement, hi, ci, ch, cc, ua float64) (hthx.Rating[float64], error) {
+	return rated(21, a.ShellPasses, float64(a.Kind), hi, ci, ch, cc, ua)
 }
 
 // RateF32 calls Rust rate_f32.
-func RateF32(arrangement hthx.Arrangement, tHotIn, tColdIn, cHot, cCold, ua float32) (hthx.Rating[float32], error) {
-	return rated(21, arrangement.ShellPasses, float32(arrangement.Kind), tHotIn, tColdIn, cHot, cCold, ua)
+func RateF32(a hthx.Arrangement, hi, ci, ch, cc, ua float32) (hthx.Rating[float32], error) {
+	return rated(21, a.ShellPasses, float32(a.Kind), hi, ci, ch, cc, ua)
 }
