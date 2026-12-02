@@ -2,11 +2,11 @@
 import argparse
 import pathlib
 import platform
+import sys
 
-import mpmath as mp
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import numpy as np
-import scipy
-from scipy.optimize import brentq
+from formulas import combine_shells, mp, scipy
 
 NAMES = ["series_counterflow_effectiveness", "series_counterflow_unit_effectiveness",
          "series_parallel_effectiveness", "series_parallel_unit_effectiveness"]
@@ -23,11 +23,11 @@ def oracle(x: mp.mpf, cr: mp.mpf, n: int, kind: int) -> mp.mpf:
         return (1 - (1 - x * (1 + cr)) ** power) / (1 + cr)
     if cr == 1:
         return x / (n - (n - 1) * x) if kind == 1 else n * x / (1 + (n - 1) * x)
-    q = (1 - x * cr) / (1 - x)
     if kind == 1:
+        q = (1 - x * cr) / (1 - x)
         q = q ** (mp.mpf(1) / n)
         return (q - 1) / (q - cr)
-    return (q ** n - 1) / (q ** n - cr)
+    return combine_shells(x, cr, n)
 
 
 def mirror(x: float, cr: float, n: int, kind: int, dtype: type) -> float:
@@ -50,15 +50,6 @@ def mirror(x: float, cr: float, n: int, kind: int, dtype: type) -> float:
     return float(one / (one + d / np.expm1(count * np.log1p(w * d))))
 
 
-def crosscheck(x: float, cr: float, n: int, kind: int) -> float:
-    """Use scipy brentq for inverse values and float64 forward evaluations."""
-    if kind % 2 == 0 or x in (0, 1):
-        return mirror(x, cr, n, kind, np.float64)
-    upper = np.nextafter(1 / (1 + cr), 0) if kind == 3 else 1.0
-    return brentq(lambda u: mirror(u, cr, n, kind - 1, np.float64) - x,
-                  0.0, upper, xtol=1e-30, rtol=1e-15)
-
-
 def record(kind: int, args: tuple[float, float, int], dtype: type) -> list[str]:
     """Build one reference or error row after rounding inputs to their target type."""
     x, cr, n = args
@@ -79,7 +70,15 @@ def record(kind: int, args: tuple[float, float, int], dtype: type) -> list[str]:
     scale = abs(o) if o else 1.0
     measured = abs(mirror(x, cr, n, kind, dtype) - o) / (np.finfo(dtype).eps * scale)
     k = 2 ** max(0, int(np.ceil(np.log2(max(1.0, 4 * measured)))))
-    return [*fields, repr(o), repr(scale), str(k), repr(crosscheck(x, cr, n, kind))]
+    # Route X uses float64 forward values and scipy brentq for inverses.
+    if kind % 2 == 0 or x in (0, 1):
+        crosscheck = mirror(x, cr, n, kind, np.float64)
+    else:
+        upper = np.nextafter(1 / (1 + cr), 0) if kind == 3 else 1.0
+        crosscheck = scipy.optimize.brentq(
+            lambda u: mirror(u, cr, n, kind - 1, np.float64) - x,
+            0.0, upper, xtol=1e-30, rtol=1e-15)
+    return [*fields, repr(o), repr(scale), str(k), repr(crosscheck)]
 
 
 def generate(date: str, dtype: type) -> str:
