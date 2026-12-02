@@ -4,6 +4,8 @@ import (
 	"errors"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
 func TestCrossflowUnmixedEffectivenessReplay(t *testing.T) {
@@ -105,4 +107,37 @@ func unmixedApprox[T Float](t *testing.T) {
 		require(t, errorKey(err) == "InvalidInput:"+name, c, err)
 	}
 	require(t, must(CrossflowUnmixedEffectivenessApprox(T(2e6), T(0))) == 1, "approx has no NTU cap")
+}
+
+func TestCrossflowUnmixedEffectivenessApproxReplay(t *testing.T) {
+	unmixedApproxReplay[float64](t)
+	unmixedApproxReplay[float32](t)
+}
+
+func unmixedApproxReplay[T Float](t *testing.T) {
+	t.Helper()
+	file := "../tests/data/crossflow_approximation.tsv"
+	if is32[T]() {
+		file = "../tests/data/crossflow_approximation_f32.tsv"
+	}
+	table := must(fixture.Read(file))
+	report := replayReport{}
+	for _, row := range table.Rows {
+		get := func(name string) string { return row[table.Col(name)] }
+		n, cr := T(num(get("a1"))), T(num(get("a2")))
+		got, err := CrossflowUnmixedEffectivenessApprox(n, cr)
+		report.Rows++
+		require(t, errorKey(err) == get("error"), row, err)
+		if err != nil {
+			report.ErrorRows++
+			continue
+		}
+		oracle, exact := num(get("o")), num(get("x"))
+		bound := num(get("k")) * eps[T]() * math.Abs(oracle)
+		require(t, math.Abs(float64(got)-oracle) <= bound, n, cr, got, oracle, bound)
+		require(t, math.Abs(float64(got)-exact) <= 0.04, n, cr, got, exact)
+		report.XRows++
+	}
+	require(t, report.Rows > 0 && report.ErrorRows > 0 && report.XRows > 0, report)
+	t.Logf("%s crossflow_unmixed_effectiveness_approx: %+v", file, report)
 }
