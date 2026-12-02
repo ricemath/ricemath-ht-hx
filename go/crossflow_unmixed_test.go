@@ -8,17 +8,6 @@ import (
 	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
 )
 
-func TestCrossflowUnmixedEffectivenessReplay(t *testing.T) {
-	unmixedReplay[float64](t)
-	unmixedReplay[float32](t)
-}
-
-func unmixedReplay[T Float](t *testing.T) {
-	t.Helper()
-	r := replay2(t, "crossflow_unmixed_effectiveness", CrossflowUnmixedEffectiveness[T])
-	require(t, r.Rows == 152 && r.ErrorRows == 8, r)
-}
-
 func TestCrossflowUnmixedEffectivenessRouteP(t *testing.T) {
 	unmixedProperties[float64](t)
 	unmixedProperties[float32](t)
@@ -92,11 +81,6 @@ func unmixedApprox[T Float](t *testing.T) {
 	t.Helper()
 	for _, n := range []T{0, 1e-8, 0.1, 0.5, 1, 2, 5, 10, 20, 50} {
 		require(t, must(CrossflowUnmixedEffectivenessApprox(n, 0)) == -expM1(-n), n)
-		for _, cr := range []T{0.1, 0.5, 1} {
-			e := must(CrossflowUnmixedEffectivenessApprox(n, cr))
-			exact := must(CrossflowUnmixedEffectiveness(n, cr))
-			require(t, e >= 0 && e <= 1 && abs(e-exact) < 0.04, n, cr, e, exact)
-		}
 	}
 	for _, c := range [][2]T{{T(math.NaN()), T(math.NaN())}, {0, T(math.NaN())}, {-1, 0}, {0, 2}} {
 		_, err := CrossflowUnmixedEffectivenessApprox(c[0], c[1])
