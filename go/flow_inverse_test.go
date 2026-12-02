@@ -9,6 +9,7 @@ func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuReplay(t *testing.T) {
 	flowInverseReplay[float64](t)
 	flowInverseReplay[float32](t)
 }
+
 func flowInverseReplay[T Float](t *testing.T) {
 	t.Helper()
 	counts := [][2]int{{131, 17}, {128, 26}, {17, 5}}
@@ -46,8 +47,13 @@ func TestCounterflowNtuParallelFlowNtuPhaseChangeNtuInputChecks(t *testing.T) {
 			e, cr float64
 			name  string
 		}{
-			{math.NaN(), math.NaN(), "effectiveness"}, {0, math.NaN(), "cr"}, {1, math.NaN(), "cr"},
-			{-1, 2, "effectiveness"}, {2, 0, "effectiveness"}, {0, -1, "cr"}, {0, math.Inf(1), "cr"},
+			{math.NaN(), math.NaN(), "effectiveness"},
+			{0, math.NaN(), "cr"},
+			{1, math.NaN(), "cr"},
+			{-1, 2, "effectiveness"},
+			{2, 0, "effectiveness"},
+			{0, -1, "cr"},
+			{0, math.Inf(1), "cr"},
 		} {
 			_, err := f(c.e, c.cr)
 			require(t, errorKey(err) == "InvalidInput:"+c.name, c, err)
