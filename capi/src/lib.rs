@@ -329,6 +329,73 @@ two!("Log mean temperature difference in the input temperature unit.", rm_hx_log
 four!("Counterflow LMTD in the input temperature unit.", rm_hx_counterflow_lmtd, rm_hx_counterflow_lmtd_f32, ricemath_ht_hx::lmtd::counterflow_lmtd, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
 #[rustfmt::skip]
 four!("Parallel-flow LMTD in the input temperature unit.", rm_hx_parallel_flow_lmtd, rm_hx_parallel_flow_lmtd_f32, ricemath_ht_hx::lmtd::parallel_flow_lmtd, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+macro_rules! shell {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $k:expr, $($arg:ident),+) => {
+        shell!(@one $doc, $f64, f64, $core, $k, $($arg),+);
+        shell!(@one $doc, $f32, f32, $core, $k, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $k:expr, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` must be null or aligned and valid for one write, with exclusive access.
+        /// `detail` must be null or aligned and valid for one struct write, without overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $t,)+ shell_passes: u32, out: *mut $t, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies a null pointer or a valid aligned output.
+            let result = unsafe { call(out, $k, &[$(stringify!($arg),)+ "shell_passes"], || $core($($arg,)+ shell_passes)) };
+            // SAFETY: the caller supplies a null detail pointer or a valid aligned one.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+macro_rules! arranged {
+    ($doc:literal, $name:ident, $t:ty, $output:ty, $core:path, $k:expr, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// `shell_passes` is used only for the shell-and-tube arrangement.
+        /// # Safety
+        /// `out` must be null or aligned and valid for one write, with exclusive access.
+        /// `detail` must be null or aligned and valid for one struct write, without overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(code: i32, shell_passes: u32, $($arg: $t,)+ out: *mut $output, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies a null pointer or a valid aligned output.
+            let result = unsafe { call(out, $k, &["arrangement", "shell_passes", $(stringify!($arg)),+], || {
+                $core(arrangement(code, shell_passes)?, $($arg),+).map(Into::into)
+            }) };
+            // SAFETY: the caller supplies a null detail pointer or a valid aligned one.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[rustfmt::skip]
+two!("Crossflow unmixed effectiveness (dimensionless).", rm_hx_crossflow_unmixed_effectiveness, rm_hx_crossflow_unmixed_effectiveness_f32, ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness, ntu, cr);
+#[rustfmt::skip]
+two!("Crossflow cmax mixed effectiveness (dimensionless).", rm_hx_crossflow_cmax_mixed_effectiveness, rm_hx_crossflow_cmax_mixed_effectiveness_f32, ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness, ntu, cr);
+#[rustfmt::skip]
+two!("Crossflow cmin mixed effectiveness (dimensionless).", rm_hx_crossflow_cmin_mixed_effectiveness, rm_hx_crossflow_cmin_mixed_effectiveness_f32, ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness, ntu, cr);
+#[rustfmt::skip]
+two!("Crossflow both mixed effectiveness (dimensionless).", rm_hx_crossflow_both_mixed_effectiveness, rm_hx_crossflow_both_mixed_effectiveness_f32, ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness, ntu, cr);
+#[rustfmt::skip]
+two!("Crossflow cmax mixed ntu (dimensionless).", rm_hx_crossflow_cmax_mixed_ntu, rm_hx_crossflow_cmax_mixed_ntu_f32, ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu, effectiveness, cr);
+#[rustfmt::skip]
+two!("Crossflow cmin mixed ntu (dimensionless).", rm_hx_crossflow_cmin_mixed_ntu, rm_hx_crossflow_cmin_mixed_ntu_f32, ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu, effectiveness, cr);
+#[rustfmt::skip]
+two!("Crossflow unmixed ntu (dimensionless).", rm_hx_crossflow_unmixed_ntu, rm_hx_crossflow_unmixed_ntu_f32, ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu, effectiveness, cr);
+#[rustfmt::skip]
+shell!("Shell tube effectiveness (dimensionless).", rm_hx_shell_tube_effectiveness, rm_hx_shell_tube_effectiveness_f32, ricemath_ht_hx::shell_tube::shell_tube_effectiveness, 3, ntu, cr);
+#[rustfmt::skip]
+shell!("Shell tube ntu (dimensionless).", rm_hx_shell_tube_ntu, rm_hx_shell_tube_ntu_f32, ricemath_ht_hx::shell_tube::shell_tube_ntu, 3, effectiveness, cr);
+#[rustfmt::skip]
+shell!("Shell tube correction factor (dimensionless).", rm_hx_shell_tube_correction_factor, rm_hx_shell_tube_correction_factor_f32, ricemath_ht_hx::correction::shell_tube_correction_factor, 3, p, r);
+#[rustfmt::skip]
+shell!("Shell tube max p (dimensionless).", rm_hx_shell_tube_max_p, rm_hx_shell_tube_max_p_f32, ricemath_ht_hx::correction::shell_tube_max_p, 2, r);
+#[rustfmt::skip]
+arranged!("Effectiveness by arrangement code (dimensionless).", rm_hx_effectiveness, f64, f64, ricemath_ht_hx::rating::effectiveness, 4, ntu, cr);
+#[rustfmt::skip]
+arranged!("Duty in capacity-rate times temperature units; outlets in inlet temperature units.", rm_hx_rate, f64, RmHxRating<f64>, ricemath_ht_hx::rating::rate, 7, t_hot_in, t_cold_in, c_hot, c_cold, ua);
+#[rustfmt::skip]
+arranged!("Effectiveness by arrangement code (dimensionless).", rm_hx_effectiveness_f32, f32, f32, ricemath_ht_hx::rating::effectiveness, 4, ntu, cr);
+#[rustfmt::skip]
+arranged!("Duty in capacity-rate times temperature units; outlets in inlet temperature units.", rm_hx_rate_f32, f32, RmHxRating<f32>, ricemath_ht_hx::rating::rate, 7, t_hot_in, t_cold_in, c_hot, c_cold, ua);
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -337,7 +404,7 @@ mod tests {
     macro_rules! check {
         ($t:ty, $export:ident, $core:path, $($arg:expr),+) => {{
             let mut out: $t = -123.0;
-            let expected = $core($($arg),+);
+            let expected: Result<$t, Error> = $core($($arg),+);
             // SAFETY: out is aligned and valid for one write.
             let code = unsafe { $export($($arg),+, &raw mut out, core::ptr::null_mut()) };
             match expected {
@@ -453,25 +520,72 @@ mod tests {
                             4 => hx::crossflow_cmax_mixed_effectiveness(2.0, 0.5),
                             5 => hx::crossflow_cmin_mixed_effectiveness(2.0, 0.5),
                             _ => hx::crossflow_both_mixed_effectiveness(2.0, 0.5),
-                        }.unwrap();
+                        }
+                        .unwrap();
                         status!($t, 0, e, $eff, code, 2, 2.0, 0.5);
-                        let expected = hx::rate(a, 100.0, 20.0, 2.0, 3.0, 4.0).unwrap();
-                        let mut out = RmHxRating { duty: -123.0 as $t, t_hot_out: -123.0, t_cold_out: -123.0 };
+                        let expected: Rating<$t> = hx::rate(a, 100.0, 20.0, 2.0, 3.0, 4.0).unwrap();
+                        let mut out: RmHxRating<$t> = RmHxRating {
+                            duty: -123.0,
+                            t_hot_out: -123.0,
+                            t_cold_out: -123.0,
+                        };
                         let mut detail = dirty();
                         // SAFETY: both output structs are valid, aligned and disjoint.
-                        assert_eq!(unsafe { $rate(code, 2, 100.0, 20.0, 2.0, 3.0, 4.0, &raw mut out, &raw mut detail) }, 0);
+                        assert_eq!(
+                            unsafe {
+                                $rate(
+                                    code,
+                                    2,
+                                    100.0,
+                                    20.0,
+                                    2.0,
+                                    3.0,
+                                    4.0,
+                                    &raw mut out,
+                                    &raw mut detail,
+                                )
+                            },
+                            0
+                        );
                         assert_eq!(out.duty.to_bits(), expected.duty.to_bits());
                         assert_eq!(out.t_hot_out.to_bits(), expected.t_hot_out.to_bits());
                         assert_eq!(out.t_cold_out.to_bits(), expected.t_cold_out.to_bits());
                         assert_eq!(detail, RmHxErrorDetail::ZERO);
                     }
-                    let mut out = RmHxRating { duty: 0.0 as $t, t_hot_out: 0.0, t_cold_out: 0.0 };
+                    let mut out: RmHxRating<$t> = RmHxRating {
+                        duty: 0.0,
+                        t_hot_out: 0.0,
+                        t_cold_out: 0.0,
+                    };
                     // SAFETY: out is valid and aligned; detail may be null.
-                    assert_eq!(unsafe { $rate(0, 0, 100.0, 20.0, 2.0, 2.0, 2.0, &raw mut out, core::ptr::null_mut()) }, 0);
-                    assert_eq!(out, RmHxRating { duty: 80.0, t_hot_out: 60.0, t_cold_out: 60.0 });
+                    assert_eq!(
+                        unsafe {
+                            $rate(
+                                0,
+                                0,
+                                100.0,
+                                20.0,
+                                2.0,
+                                2.0,
+                                2.0,
+                                &raw mut out,
+                                core::ptr::null_mut(),
+                            )
+                        },
+                        0
+                    );
+                    assert_eq!(
+                        out,
+                        RmHxRating {
+                            duty: 80.0,
+                            t_hot_out: 60.0,
+                            t_cold_out: 60.0
+                        }
+                    );
                     // Shell passes are ignored for the other six arrangements.
                     for code in [0, 1, 3, 4, 5, 6] {
-                        let e = hx::effectiveness(arrangement(code, 0).unwrap(), 2.0 as $t, 0.5).unwrap();
+                        let e: $t =
+                            hx::effectiveness(arrangement(code, 0).unwrap(), 2.0, 0.5).unwrap();
                         status!($t, 0, e, $eff, code, 0, 2.0, 0.5);
                     }
                 }
@@ -480,35 +594,84 @@ mod tests {
                     status!($t, 769, -123.0, $shell, 1.0, 0.5, 0);
                     status!($t, 2, -123.0, $shelli, 1.0, 0.5, 1);
                     status!($t, 257, -123.0, $eff, 9, 1, 1.0, 0.5);
-                    let marker = RmHxRating { duty: -123.0 as $t, t_hot_out: -124.0, t_cold_out: -125.0 };
+                    let marker: RmHxRating<$t> = RmHxRating {
+                        duty: -123.0,
+                        t_hot_out: -124.0,
+                        t_cold_out: -125.0,
+                    };
                     for with_detail in [false, true] {
                         let mut out: $t = -123.0;
                         let mut d = dirty();
-                        let q = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        let q = if with_detail {
+                            &raw mut d
+                        } else {
+                            core::ptr::null_mut()
+                        };
                         // SAFETY: out and optional detail are aligned, valid and disjoint.
                         assert_eq!(unsafe { $shell(1.0, 0.5, 0, &raw mut out, q) }, 769);
-                        if with_detail { expect(&d, 769, "shell_passes", "must be at least 1"); }
+                        if with_detail {
+                            expect(&d, 769, "shell_passes", "must be at least 1");
+                        }
                         // SAFETY: out and optional detail are aligned, valid and disjoint.
                         assert_eq!(unsafe { $eff(9, 1, 1.0, 0.5, &raw mut out, q) }, 257);
-                        if with_detail { expect(&d, 257, "arrangement", "must be a code 0 to 6"); }
-                        assert_eq!(out.to_bits(), (-123.0 as $t).to_bits());
+                        if with_detail {
+                            expect(&d, 257, "arrangement", "must be a code 0 to 6");
+                        }
+                        let marker: $t = -123.0;
+                        assert_eq!(out.to_bits(), marker.to_bits());
                         // SAFETY: null out is permitted; optional detail is valid.
-                        assert_eq!(unsafe { $shelli(0.5, 0.5, 1, core::ptr::null_mut(), q) }, 1028);
-                        if with_detail { expect(&d, 1028, "out", "the pointer is null"); }
+                        assert_eq!(
+                            unsafe { $shelli(0.5, 0.5, 1, core::ptr::null_mut(), q) },
+                            1028
+                        );
+                        if with_detail {
+                            expect(&d, 1028, "out", "the pointer is null");
+                        }
                         for (a, cold, hot_capacity, code, field, reason) in [
                             (2, 20.0, 2.0, 513, "shell_passes", "must be at least 1"),
                             (0, 110.0, 2.0, 1025, "t_cold_in", "must be at most t_hot_in"),
-                            (0, 20.0, 0.0, 1281, "c_hot", "must be finite and greater than 0"),
+                            (
+                                0,
+                                20.0,
+                                0.0,
+                                1281,
+                                "c_hot",
+                                "must be finite and greater than 0",
+                            ),
                         ] {
                             let mut out = marker;
                             // SAFETY: out and optional detail are aligned, valid and disjoint.
-                            assert_eq!(unsafe { $rate(a, 0, 100.0, cold, hot_capacity, 3.0, 4.0, &raw mut out, q) }, code);
+                            assert_eq!(
+                                unsafe {
+                                    $rate(
+                                        a,
+                                        0,
+                                        100.0,
+                                        cold,
+                                        hot_capacity,
+                                        3.0,
+                                        4.0,
+                                        &raw mut out,
+                                        q,
+                                    )
+                                },
+                                code
+                            );
                             assert_eq!(out, marker);
-                            if with_detail { expect(&d, code, field, reason); }
+                            if with_detail {
+                                expect(&d, code, field, reason);
+                            }
                         }
                         // SAFETY: null out is permitted; optional detail is valid.
-                        assert_eq!(unsafe { $rate(0, 0, 100.0, 20.0, 2.0, 3.0, 4.0, core::ptr::null_mut(), q) }, 2052);
-                        if with_detail { expect(&d, 2052, "out", "the pointer is null"); }
+                        assert_eq!(
+                            unsafe {
+                                $rate(0, 0, 100.0, 20.0, 2.0, 3.0, 4.0, core::ptr::null_mut(), q)
+                            },
+                            2052
+                        );
+                        if with_detail {
+                            expect(&d, 2052, "out", "the pointer is null");
+                        }
                     }
                 }
             }
