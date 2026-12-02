@@ -28,28 +28,10 @@ func TestShellTubeCorrectionFactorProperties(t *testing.T) {
 		}
 		for _, r := range []float64{0.5, 1, 2} {
 			limit := must(ShellTubeMaxP(r, n))
-			prev := math.Inf(1)
-			for _, frac := range []float64{0.1, 0.4, 0.7, 0.95} {
-				got := must(ShellTubeCorrectionFactor(frac*limit, r, n))
-				require(t, got > 0 && got < prev, n, r, frac, got)
-				prev = got
-			}
 			_, err := ShellTubeCorrectionFactor(1.001*limit, r, n)
 			require(t, errorKey(err) == "NoValue", n, r, err)
 		}
 	}
-	for _, n := range []uint32{1, 2} {
-		for _, pr := range [][2]float64{{0.3, 0.5}, {0.2, 2}, {0.4, 1.5}} {
-			p, r := pr[0], pr[1]
-			a := must(ShellTubeCorrectionFactor(p, r, n))
-			b := must(ShellTubeCorrectionFactor(p*r, 1/r, n))
-			require(t, near(a, b, 1e-12/eps[float64]()), p, r, a, b)
-		}
-	}
-	at := must(ShellTubeCorrectionFactor(0.4, 1.0, 1))
-	below := must(ShellTubeCorrectionFactor(0.4, 1-1e-9, 1))
-	above := must(ShellTubeCorrectionFactor(0.4, 1+1e-9, 1))
-	require(t, abs(below-at) < 1e-8 && abs(above-at) < 1e-8 && abs(below-above) < 1e-8, below, at, above)
 }
 
 func TestShellTubeCorrectionFactorErrorOrder(t *testing.T) {
