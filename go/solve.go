@@ -35,7 +35,7 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 		}
 		p[1-i], v[1-i] = p[i], v[i]
 		p[i] *= scale
-		if !isFinite(p[1]) || p[0] == 0 {
+		if (grow == growUp && !isFinite(p[1])) || (grow == growDown && p[0] == 0) {
 			return 0, solveNoValue()
 		}
 		y, err := f(p[i])
