@@ -51,52 +51,81 @@ def references(kind: int, th, tc, ch, cc, ua, z) -> list[mp.mpf]:
 def mirror(kind: int, args: tuple, dtype: type) -> tuple[float, float]:
     """Measure the Rust operation order with numpy arithmetic of the requested type."""
     th, tc, ch, cc, ua, z = (dtype(v) for v in args)
-    one = dtype(1)
-    a, dt = ua * (one / ch - one / cc), th - tc
+    one, dt = dtype(1), th - tc
+    a = ua * (one / ch - one / cc)
     if kind == 1:
-        a, anchor, w, sign = -ua * (one / ch + one / cc), dt, z, 1
+        a, anchor, w, bh, sh, bc, sc = ua * (one / ch + one / cc), dt, z, th, -1, tc, 1
     else:
         cmin, cmax = (ch, cc) if ch <= cc else (cc, ch)
         cr, ntu = cmin / cmax, ua / cmin
         d = one - cr
         ex = np.expm1(-(ntu * d))
         eff = ntu / (one + ntu) if d == 0 else -ex / (d - cr * ex)
-        th_out = th - (eff * (cmin / ch)) * dt
-        tc_out = tc + (eff * (cmin / cc)) * dt
-        sign = 1 if a >= 0 else -1
-        anchor = th - tc_out if a >= 0 else th_out - tc
-        w = z if a >= 0 else one - z
-        a = a if a >= 0 else -a
-    s = a * w if kind == 0 else -a * w
-    p = one if s == 0 else -np.expm1(-s) / s
-    q = anchor * ua * w * p
-    base = (th, tc_out) if kind == 0 and sign > 0 else (th_out, tc) if kind == 0 else (th, tc)
-    if kind == 0 and sign < 0:
-        return float(base[0] + q / ch), float(base[1] + q / cc)
-    return float(base[0] - q / ch), float((tc if kind else tc_out) + (q if kind else -q) / cc)
+        th_out, tc_out = th - (eff * (cmin / ch)) * dt, tc + (eff * (cmin / cc)) * dt
+        if a >= 0:
+            anchor, w, bh, sh, bc, sc = th - tc_out, z, th, -1, tc_out, -1
+        else:
+            a, anchor, w, bh, sh, bc, sc = -a, th_out - tc, one - z, th_out, 1, tc, 1
+    s = a * w
+    q = anchor * ua * w * (one if s == 0 else -np.expm1(-s) / s)
+    return float(bh + sh * q / ch), float(bc + sc * q / cc)
 
 
 def generate(date: str, dtype: type) -> str:
     """Emit O/X rows and a per-function power-of-two mirror tolerance."""
     nan, inf = float("nan"), float("inf")
-    rows = []
+    cases = []
     for kind in range(2):
         for c in ((1, 1), (1, 2), (2, 1), (1, 1 + 1e-9)):
             for ua in (0, 0.5, 3, 30):
-                for z in (0, 0.25, 0.5, 1):
-                    rows.append(record(kind, (TH, TC, *c, ua, z), dtype))
-        for bad in (
-            (nan, TC, 1, 1, 1, 0.5),
-            (TH, TH + 1, 1, 1, 1, 0.5),
-            (TH, TC, 0, 1, 1, 0.5),
-            (TH, TC, 1, -1, 1, 0.5),
-            (TH, TC, 1, 1, -1, 2),
-            (TH, TC, 1, 1, inf, 0.5),
-            (TH, TC, 1, 1, 1, 1.5),
-            (TH, TC, 1, 1, 1, -0.1),
-            (TH, TC, 1, 1, 1, nan),
-        ):
-            rows.append(record(kind, bad, dtype))
+                cases += [(kind, (TH, TC, *c, ua, z)) for z in (0, 0.25, 0.5, 1)]
+        cases += [
+            (kind, bad)
+            for bad in (
+                (nan, TC, 1, 1, 1, 0.5),
+                (TH, TH + 1, 1, 1, 1, 0.5),
+                (TH, TC, 0, 1, 1, 0.5),
+                (TH, TC, 1, -1, 1, 0.5),
+                (TH, TC, 1, 1, -1, 2),
+                (TH, TC, 1, 1, inf, 0.5),
+                (TH, TC, 1, 1, 1, 1.5),
+                (TH, TC, 1, 1, 1, -0.1),
+                (TH, TC, 1, 1, 1, nan),
+            )
+        ]
+    rows = []
+    for kind, raw in cases:
+        args = tuple(float(dtype(v)) for v in raw)
+        th, tc, ch, cc, ua, z = args
+        checks = [
+            ("t_hot_in", np.isfinite(th)),
+            ("t_cold_in", np.isfinite(tc) and not tc > th),
+            ("c_hot", np.isfinite(ch) and ch > 0),
+            ("c_cold", np.isfinite(cc) and cc > 0),
+            ("ua", np.isfinite(ua) and ua >= 0),
+            ("z", np.isfinite(z) and 0 <= z <= 1),
+        ]
+        error = next((f"InvalidInput:{n}" for n, ok in checks if not ok), "-")
+        row = [NAMES[kind], *map(repr, args), error]
+        if error != "-":
+            rows.append([*row, *["-"] * 6])
+            continue
+        r = references(kind, *map(mp.mpf, args))
+        m = mirror(kind, args, dtype)
+        scale = max(abs(th), abs(tc))
+        err = max(abs(m[i] - float(r[i])) for i in range(2))
+        k = 2 ** max(
+            0, int(np.ceil(np.log2(max(1.0, 4 * err / (np.finfo(dtype).eps * scale)))))
+        )
+        rows.append(
+            [
+                *row,
+                *map(repr, map(float, r[:2])),
+                repr(scale),
+                str(k),
+                *map(repr, map(float, r[2:])),
+            ]
+        )
     for name in NAMES:
         group = [r for r in rows if r[0] == name and r[7] == "-"]
         k = max(int(r[11]) for r in group)
