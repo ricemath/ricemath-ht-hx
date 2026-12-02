@@ -28,8 +28,7 @@ func markedDocsExamples(t *testing.T, guide, source string) string {
 	t.Helper()
 	var output strings.Builder
 	marked := 0
-	examples := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{
-(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	examples := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
 	for _, example := range examples {
 		name, body := example[1], example[2]
 		_, rest, found := strings.Cut(body, "// docs:start\n")
