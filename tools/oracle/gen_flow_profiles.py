@@ -29,8 +29,9 @@ HEADER = [
 TH, TC = 100.0, 20.0
 
 
-def references(kind: int, th, tc, ch, cc, ua, z) -> list[mp.mpf]:
+def references(kind: int, args: tuple) -> list[mp.mpf]:
     """Route O (closed forms of the linear ODEs) and route X (matrix exponential)."""
+    th, tc, ch, cc, ua, z = args
     if kind == 1:
         mean = (ch * th + cc * tc) / (ch + cc)
         d = (th - tc) * mp.exp(-ua * (1 / ch + 1 / cc) * z)
@@ -110,7 +111,7 @@ def generate(date: str, dtype: type) -> str:
         if error != "-":
             rows.append([*row, *["-"] * 6])
             continue
-        r = references(kind, *map(mp.mpf, args))
+        r = references(kind, tuple(map(mp.mpf, args)))
         m = mirror(kind, args, dtype)
         scale = max(abs(th), abs(tc))
         err = max(abs(m[i] - float(r[i])) for i in range(2))
