@@ -4,10 +4,7 @@ package hthx
 // Inputs and result are dimensionless; cr=0 gives 1-exp(-ntu).
 // InvalidInputError checks ntu then cr; NoValueError means a nonfinite result.
 func CrossflowCmaxMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
-	if err := checkNtu(ntu); err != nil {
-		return 0, err
-	}
-	if err := checkCapacityRatio(cr); err != nil {
+	if err := mixedInputs(checkNtu(ntu), cr); err != nil {
 		return 0, err
 	}
 	a := -expM1(-ntu)
@@ -21,10 +18,7 @@ func CrossflowCmaxMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 // Inputs and result are dimensionless; cr=0 gives 1-exp(-ntu).
 // InvalidInputError checks ntu then cr; NoValueError means a nonfinite result.
 func CrossflowCminMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
-	if err := checkNtu(ntu); err != nil {
-		return 0, err
-	}
-	if err := checkCapacityRatio(cr); err != nil {
+	if err := mixedInputs(checkNtu(ntu), cr); err != nil {
 		return 0, err
 	}
 	if cr == 0 {
@@ -38,10 +32,7 @@ func CrossflowCminMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 // Inputs and result are dimensionless. A Bernoulli series avoids cancellation below ntu=1/8.
 // InvalidInputError checks ntu then cr; NoValueError means a nonfinite result.
 func CrossflowBothMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
-	if err := checkNtu(ntu); err != nil {
-		return 0, err
-	}
-	if err := checkCapacityRatio(cr); err != nil {
+	if err := mixedInputs(checkNtu(ntu), cr); err != nil {
 		return 0, err
 	}
 	if ntu == 0 {
@@ -71,10 +62,7 @@ func CrossflowBothMixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 // Inputs and NTU are dimensionless; cr=0 gives -ln(1-effectiveness).
 // InvalidInputError checks effectiveness then cr; NoValueError means a>=1 or a nonfinite result.
 func CrossflowCmaxMixedNtu[T Float](effectiveness T, cr T) (T, error) {
-	if err := checkEffectiveness(effectiveness); err != nil {
-		return 0, err
-	}
-	if err := checkCapacityRatio(cr); err != nil {
+	if err := mixedInputs(checkEffectiveness(effectiveness), cr); err != nil {
 		return 0, err
 	}
 	if effectiveness == 0 {
@@ -94,10 +82,7 @@ func CrossflowCmaxMixedNtu[T Float](effectiveness T, cr T) (T, error) {
 // Inputs and NTU are dimensionless; cr=0 gives -ln(1-effectiveness).
 // InvalidInputError checks effectiveness then cr; NoValueError means an unattainable or nonfinite result.
 func CrossflowCminMixedNtu[T Float](effectiveness T, cr T) (T, error) {
-	if err := checkEffectiveness(effectiveness); err != nil {
-		return 0, err
-	}
-	if err := checkCapacityRatio(cr); err != nil {
+	if err := mixedInputs(checkEffectiveness(effectiveness), cr); err != nil {
 		return 0, err
 	}
 	if effectiveness == 0 {
@@ -191,10 +176,7 @@ func CrossflowBothMixedPeak[T Float](cr T) ([2]T, error) {
 // InvalidInputError checks effectiveness then cr; NoValueError means at/above the peak or nonfinite result.
 // NoConvergenceError means the solver reached its step limit.
 func CrossflowBothMixedNtu[T Float](effectiveness T, cr T) (T, error) {
-	if err := checkEffectiveness(effectiveness); err != nil {
-		return 0, err
-	}
-	if err := checkCapacityRatio(cr); err != nil {
+	if err := mixedInputs(checkEffectiveness(effectiveness), cr); err != nil {
 		return 0, err
 	}
 	if cr == 0 || effectiveness == 0 {
@@ -212,4 +194,12 @@ func CrossflowBothMixedNtu[T Float](effectiveness T, cr T) (T, error) {
 		return 0, err
 	}
 	return value(n)
+}
+
+// mixedInputs preserves argument-order validation for the two-input relations.
+func mixedInputs[T Float](first error, cr T) error {
+	if first != nil {
+		return first
+	}
+	return checkCapacityRatio(cr)
 }
