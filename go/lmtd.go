@@ -16,8 +16,7 @@ func logMean[T Float](a, b T) T {
 }
 
 // LogMeanTemperatureDifference returns (dtA-dtB)/ln(dtA/dtB), or dtA at equal ends.
-// All values share one interval unit. InvalidInputError names the first invalid dt_a/dt_b;
-// both must be positive and finite. NoValueError means a nonfinite result.
+// Values share one interval unit. InvalidInputError names the first nonpositive/nonfinite dt_a/dt_b; NoValueError means a nonfinite result.
 func LogMeanTemperatureDifference[T Float](dtA T, dtB T) (T, error) {
 	if err := firstInputError(checkPositive("dt_a", dtA), checkPositive("dt_b", dtB)); err != nil {
 		return 0, err
@@ -25,7 +24,6 @@ func LogMeanTemperatureDifference[T Float](dtA T, dtB T) (T, error) {
 	return value(logMean(dtA, dtB))
 }
 
-// firstInputError preserves argument-order validation for independent checks.
 func firstInputError(checks ...error) error {
 	for _, err := range checks {
 		if err != nil {
@@ -48,8 +46,8 @@ func endDifferenceMean[T Float](a, b T) (T, error) {
 }
 
 // CounterflowLmtd returns logMean(tHotIn-tColdOut,tHotOut-tColdIn).
-// Temperatures share one scale; output is an interval. InvalidInputError names the first
-// nonfinite temperature; NoValueError means invalid end differences or a nonfinite result.
+// Temperatures share one scale; output is an interval. InvalidInputError names the first nonfinite input;
+// NoValueError means nonpositive/nonfinite end differences or a nonfinite result.
 func CounterflowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, error) {
 	if err := checkTemperatures(tHotIn, tHotOut, tColdIn, tColdOut); err != nil {
 		return 0, err
@@ -58,8 +56,8 @@ func CounterflowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, er
 }
 
 // ParallelFlowLmtd returns logMean(tHotIn-tColdIn,tHotOut-tColdOut).
-// Temperatures share one scale; output is an interval. InvalidInputError names the first
-// nonfinite temperature; NoValueError means invalid end differences or a nonfinite result.
+// Temperatures share one scale; output is an interval. InvalidInputError names the first nonfinite input;
+// NoValueError means nonpositive/nonfinite end differences or a nonfinite result.
 func ParallelFlowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, error) {
 	if err := checkTemperatures(tHotIn, tHotOut, tColdIn, tColdOut); err != nil {
 		return 0, err

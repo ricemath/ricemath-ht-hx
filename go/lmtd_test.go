@@ -72,7 +72,20 @@ func meanReplay[T Float](t *testing.T) {
 	good, bad := 0, 0
 	for i, row := range table.Rows {
 		a, b, c, d, q := T(num(row[2])), T(num(row[3])), T(num(row[4])), T(num(row[5])), T(num(row[6]))
-		y, err := meanResult(row[0], meanArrangement(row[1]), a, b, c, d, q, int(num(row[7])))
+		var y T
+		var err error
+		switch row[0] {
+		case "p_and_r":
+			var pr [2]T
+			pr, err = PAndR(a, b, c, d)
+			y = pr[int(num(row[7]))]
+		case "mean_temperature_difference":
+			y, err = MeanTemperatureDifference(meanArrangement(row[1]), a, b, c, d)
+		case "ua_from_temperatures":
+			y, err = UaFromTemperatures(meanArrangement(row[1]), a, b, c, d, q)
+		default:
+			t.Fatal("unknown mean fixture function: " + row[0])
+		}
 		require(t, errorKey(err) == row[8], i, row, err)
 		if err != nil {
 			bad++
@@ -86,18 +99,4 @@ func meanReplay[T Float](t *testing.T) {
 	}
 	require(t, good == 480 && bad == 29, file, good, bad)
 	t.Logf("%s: rows=%d good=%d errors=%d", file, len(table.Rows), good, bad)
-}
-
-func meanResult[T Float](name string, a Arrangement, b, c, d, e, q T, component int) (T, error) {
-	switch name {
-	case "p_and_r":
-		v, err := PAndR(b, c, d, e)
-		return v[component], err
-	case "mean_temperature_difference":
-		return MeanTemperatureDifference(a, b, c, d, e)
-	case "ua_from_temperatures":
-		return UaFromTemperatures(a, b, c, d, e, q)
-	default:
-		panic("unknown mean fixture function: " + name)
-	}
 }
