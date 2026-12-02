@@ -1,4 +1,4 @@
-# gen_crossflow_approximation.py 1.0; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 50 dps; rounded inputs float32; O approximation, X exact series; bound k eps |o|
+# gen_crossflow_approximation.py 1.0; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 50 dps; eps 1.1920928955078125e-07; rounded inputs float32; O approximation, X exact series; bound k eps |o|
 function	variant	a1	a2	error	o	o_dec	scale	k	x
 crossflow_unmixed_effectiveness_approx	default	0.0	0.0	-	0.0	0.0	0.0	128	0.0
 crossflow_unmixed_effectiveness_approx	default	0.0	9.999999974752427e-07	-	0.0	0.0	0.0	128	0.0
