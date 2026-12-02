@@ -79,12 +79,13 @@ def generate(date: str, dtype: DT) -> str:
                     fields = [fn, code, *map(repr, a), str(i if i < 2 else 0), "-",
                               repr(float(o)), repr(scale), str(k), repr(x)]
                     rows.append("\t".join(fields))
-    add_errors(rows)
+    add_errors(rows, dtype)
     return "\n".join([*rows, ""])
 
 
-def add_errors(rows: list[str]) -> None:
+def add_errors(rows: list[str], dtype: DT) -> None:
     """Append invalid inputs, unsupported arrangements and domain boundaries."""
+    big = float(dtype(float(np.finfo(dtype).max) * 0.75))
     for fn in ("p_and_r", "mean_temperature_difference", "ua_from_temperatures"):
         names = ("t_in", "t_out", "t_other_in", "t_other_out") if fn == "p_and_r" else (
             "t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out")
@@ -100,7 +101,7 @@ def add_errors(rows: list[str]) -> None:
         if fn == "p_and_r":
             cases.extend(("cf", [*a, 0.0], "NoValue") for a in (
                 [20.0, 20.0, 100.0, 80.0], [20.0, 40.0, 20.0, 0.0],
-                [20.0, 40.0, 100.0, 120.0], [-1e308, 1e308, 1e308, 0.0]))
+                [20.0, 40.0, 100.0, 120.0], [-big, big, big, 0.0]))
         if fn != "p_and_r":
             cases.append(("both", base, "InvalidInput:arrangement"))
             cases.append(("st0", base, "InvalidInput:shell_passes"))
