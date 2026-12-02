@@ -1,9 +1,7 @@
 package hthx
 
-// Effectiveness returns dimensionless Q/(Cmin*deltaT) for arrangement, using
-// its NTU relation. ntu=UA/Cmin and cr=Cmin/Cmax are dimensionless.
-// It preserves each relation's InvalidInputError and NoValueError.
-// An unknown arrangement kind returns InvalidInputError for arrangement.
+// Effectiveness returns dimensionless Q/(Cmin*deltaT) from ntu=UA/Cmin, cr=Cmin/Cmax.
+// It preserves relation errors; unknown kinds give InvalidInputError for arrangement.
 func Effectiveness[T Float](arrangement Arrangement, ntu T, cr T) (T, error) {
 	switch arrangement.Kind {
 	case ArrangementCounterflow:
@@ -41,11 +39,10 @@ func checkRatingInputs[T Float](tHotIn, tColdIn, cHot, cCold T) error {
 	return checkPositive("c_cold", cCold)
 }
 
-// Rate returns duty Q=eps*Cmin*(tHotIn-tColdIn) and both outlet temperatures.
-// Temperatures share one unit; capacities and ua share conductance units
-// (e.g. W/K), giving duty in W. InvalidInputError checks inlets, capacities,
-// then ua in argument order, followed by Effectiveness errors for derived NTU.
-// NoValueError reports a nonfinite duty or outlet temperature.
+// Rate returns Q=eps*Cmin*(tHotIn-tColdIn) and outlet temperatures. Temperatures
+// share one unit; capacities and ua in W/K give duty in W. InvalidInputError
+// checks inlets, capacities, then ua before Effectiveness errors for derived NTU.
+// NoValueError reports nonfinite results.
 func Rate[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T, ua T) (Rating[T], error) {
 	if err := checkRatingInputs(tHotIn, tColdIn, cHot, cCold); err != nil {
 		return Rating[T]{}, err
@@ -68,10 +65,9 @@ func Rate[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T
 	return Rating[T]{Duty: duty, THotOut: pair[0], TColdOut: pair[1]}, err
 }
 
-// Ntu returns dimensionless UA/Cmin by inverting the arrangement's effectiveness
-// relation. effectiveness and cr are dimensionless. It preserves inverse errors;
-// both-mixed crossflow or an unknown kind returns InvalidInputError for arrangement.
-// NoValueError reports effectiveness at or above the arrangement's limit.
+// Ntu inverts effectiveness to dimensionless UA/Cmin, preserving inverse errors.
+// Both-mixed or unknown arrangements give InvalidInputError for arrangement;
+// NoValueError reports effectiveness at or above the arrangement limit.
 func Ntu[T Float](arrangement Arrangement, effectiveness T, cr T) (T, error) {
 	switch arrangement.Kind {
 	case ArrangementCounterflow:
@@ -93,11 +89,10 @@ func Ntu[T Float](arrangement Arrangement, effectiveness T, cr T) (T, error) {
 	}
 }
 
-// SizeUa returns UA=Ntu(duty/(Cmin*deltaT),Cr)*Cmin. Temperatures share one
-// unit; capacity rates in W/K and duty in W give UA in W/K. InvalidInputError
-// checks inlets, capacities, then duty in argument order, followed by Ntu errors.
-// Equal inlets return zero for zero duty, otherwise NoValueError; nonfinite
-// derived effectiveness or UA also returns NoValueError.
+// SizeUa returns UA=Ntu(duty/(Cmin*deltaT),Cr)*Cmin. Temperatures share one unit;
+// capacities in W/K and duty in W give UA in W/K. InvalidInputError checks
+// inlets, capacities, then duty before Ntu errors. Equal inlets with positive duty
+// or nonfinite derived effectiveness or UA give NoValueError.
 func SizeUa[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T, duty T) (T, error) {
 	if err := checkRatingInputs(tHotIn, tColdIn, cHot, cCold); err != nil {
 		return 0, err
