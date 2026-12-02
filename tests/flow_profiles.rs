@@ -26,7 +26,8 @@ fn replay<T: Float>(text: &str) {
         assert_eq!(error, r[7], "{line}");
         if let Ok(y) = result {
             counts[usize::from(r[0].starts_with("parallel"))] += 1;
-            let [oh, oc, scale, k, xh, xc] = [8, 9, 10, 11, 12, 13].map(|i| r[i].parse::<f64>().unwrap());
+            let [oh, oc, scale, k, xh, xc] =
+                [8, 9, 10, 11, 12, 13].map(|i| r[i].parse::<f64>().unwrap());
             let bound = k * T::EPSILON.to_f64() * scale;
             for (v, o, x) in [(y[0], oh, xh), (y[1], oc, xc)] {
                 assert!((v.to_f64() - o).abs() <= bound, "{line}: {v:?}");
@@ -65,22 +66,45 @@ fn route_p<T: Float>() {
                 }
                 let end = prev.unwrap();
                 assert!((end[0] - r.t_hot_out).abs() <= slack, "{name} hot end");
-                assert!((end[1] - r.t_cold_out).abs() <= slack, "{name} cold end");
+                let cold = if arr == Arrangement::Counterflow {
+                    // The cold outlet is at z = 0 and the cold inlet at z = 1.
+                    assert!((end[1] - tc).abs() <= slack, "{name} cold inlet");
+                    evaluate(name, [th, tc, ch, cc, ua, T::ZERO]).unwrap()[1]
+                } else {
+                    end[1]
+                };
+                assert!((cold - r.t_cold_out).abs() <= slack, "{name} cold end");
             }
         }
     }
 }
 
 fn z_errors<T: Float>() {
-    for name in ["counterflow_temperatures_at", "parallel_flow_temperatures_at"] {
+    for name in [
+        "counterflow_temperatures_at",
+        "parallel_flow_temperatures_at",
+    ] {
         let ok = [100.0, 20.0, 1.0, 2.0, 1.0].map(T::from_f64);
         for z in [-0.1, 1.5, f64::NAN, f64::INFINITY] {
             let a = [ok[0], ok[1], ok[2], ok[3], ok[4], T::from_f64(z)];
-            assert!(matches!(evaluate(name, a), Err(Error::InvalidInput { name: "z", .. })));
+            assert!(matches!(
+                evaluate(name, a),
+                Err(Error::InvalidInput { name: "z", .. })
+            ));
         }
         // An earlier invalid argument is reported first.
-        let a = [ok[0], ok[1], ok[2], ok[3], T::from_f64(-1.0), T::from_f64(2.0)];
-        assert!(matches!(evaluate(name, a), Err(Error::InvalidInput { name: "ua", .. })));
+        let a = [
+            ok[0],
+            ok[1],
+            ok[2],
+            ok[3],
+            T::from_f64(-1.0),
+            T::from_f64(2.0),
+        ];
+        assert!(matches!(
+            evaluate(name, a),
+            Err(Error::InvalidInput { name: "ua", .. })
+        ));
     }
 }
 

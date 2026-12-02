@@ -19,10 +19,10 @@
 //! form cancels there (design point C7 of `PLAN.md`). The counterflow form has no 0/0 at
 //! `Cr` near 1: its denominator `d - Cr e` is a sum of two values that are not negative.
 
+use crate::Arrangement;
 use crate::error::{Error, check_capacity_ratio, check_finite, check_ntu, value};
 use crate::float::Float;
 use crate::rating::rate;
-use crate::Arrangement;
 
 /// The effectiveness of a counterflow exchanger.
 ///
@@ -212,16 +212,29 @@ pub fn counterflow_temperatures_at<T: Float>(
     ua: T,
     z: T,
 ) -> Result<[T; 2], Error> {
-    let r = rate(Arrangement::Counterflow, t_hot_in, t_cold_in, c_hot, c_cold, ua)?;
+    let r = rate(
+        Arrangement::Counterflow,
+        t_hot_in,
+        t_cold_in,
+        c_hot,
+        c_cold,
+        ua,
+    )?;
     check_fraction(z)?;
     let a = ua * (T::ONE / c_hot - T::ONE / c_cold);
     if a >= T::ZERO {
         let q = (t_hot_in - r.t_cold_out) * ua * z * phi(a * z);
-        Ok([value(t_hot_in - q / c_hot)?, value(r.t_cold_out - q / c_cold)?])
+        Ok([
+            value(t_hot_in - q / c_hot)?,
+            value(r.t_cold_out - q / c_cold)?,
+        ])
     } else {
         let w = T::ONE - z;
         let q = (r.t_hot_out - t_cold_in) * ua * w * phi(-a * w);
-        Ok([value(r.t_hot_out + q / c_hot)?, value(t_cold_in + q / c_cold)?])
+        Ok([
+            value(r.t_hot_out + q / c_hot)?,
+            value(t_cold_in + q / c_cold)?,
+        ])
     }
 }
 
@@ -261,7 +274,14 @@ pub fn parallel_flow_temperatures_at<T: Float>(
     ua: T,
     z: T,
 ) -> Result<[T; 2], Error> {
-    rate(Arrangement::ParallelFlow, t_hot_in, t_cold_in, c_hot, c_cold, ua)?;
+    rate(
+        Arrangement::ParallelFlow,
+        t_hot_in,
+        t_cold_in,
+        c_hot,
+        c_cold,
+        ua,
+    )?;
     check_fraction(z)?;
     let b = ua * (T::ONE / c_hot + T::ONE / c_cold);
     let q = (t_hot_in - t_cold_in) * ua * z * phi(b * z);
