@@ -1,39 +1,17 @@
 package hthx
 
 import (
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"io/fs"
 	"os"
-	"strconv"
+	"regexp"
 	"strings"
 	"testing"
 )
 
-func readDocsFile(t *testing.T, path string) string {
-	t.Helper()
-	data, err := fs.ReadFile(os.DirFS(".."), path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
-func parseDocsSource(t *testing.T, path string, source string) *ast.File {
-	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), path, source, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return file
-}
-
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readDocsFile(t, "docs/go.md")
-	source := readDocsFile(t, "go/example_test.go")
-	file := parseDocsSource(t, "example_test.go", source)
-	output := markedDocsExamples(t, guide, source, file)
+	guide := string(must(fs.ReadFile(os.DirFS(".."), "docs/go.md")))
+	source := string(must(fs.ReadFile(os.DirFS("."), "example_test.go")))
+	output := markedDocsExamples(t, guide, source)
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
 	_, rest, found := strings.Cut(guide, marker)
 	if !found {
@@ -46,16 +24,14 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	compareDocsOutput(t, guide, rest, actual, output)
 }
 
-func markedDocsExamples(t *testing.T, guide, source string, file *ast.File) string {
+func markedDocsExamples(t *testing.T, guide, source string) string {
 	t.Helper()
 	var output strings.Builder
 	marked := 0
-	for _, decl := range file.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Body == nil {
-			continue
-		}
-		body := source[int(fn.Body.Pos())-1 : int(fn.Body.End())-1]
+	examples := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{
+(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	for _, example := range examples {
+		name, body := example[1], example[2]
 		_, rest, found := strings.Cut(body, "// docs:start\n")
 		if !found {
 			continue
@@ -63,7 +39,7 @@ func markedDocsExamples(t *testing.T, guide, source string, file *ast.File) stri
 		marked++
 		code, _, ended := strings.Cut(rest, "// docs:end")
 		if !ended {
-			t.Fatalf("%s: missing docs:end", fn.Name.Name)
+			t.Fatalf("%s: missing docs:end", name)
 		}
 		lines := strings.Split(strings.TrimRight(code, "\t\n"), "\n")
 		for i, line := range lines {
@@ -71,11 +47,11 @@ func markedDocsExamples(t *testing.T, guide, source string, file *ast.File) stri
 		}
 		block := "```go\n" + strings.Join(lines, "\n") + "\n```"
 		if !strings.Contains(guide, block) {
-			t.Errorf("%s: marked code missing from a Go block in docs/go.md", fn.Name.Name)
+			t.Errorf("%s: marked code missing from a Go block in docs/go.md", name)
 		}
 		_, tail, found := strings.Cut(body, "// Output:\n")
 		if !found {
-			t.Fatalf("%s: missing Output", fn.Name.Name)
+			t.Fatalf("%s: missing Output", name)
 		}
 		for _, line := range strings.Split(strings.TrimSpace(tail), "\n") {
 			line = strings.TrimSpace(line)
@@ -112,40 +88,21 @@ func compareDocsOutput(t *testing.T, guide, rest, actual, expected string) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := readDocsFile(t, "docs/go.md")
-	file := parseDocsSource(t, "rating_test.go", readDocsFile(t, "go/rating_test.go"))
-	count := 0
-	for _, decl := range file.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
-			continue
+	guide := string(must(fs.ReadFile(os.DirFS(".."), "docs/go.md")))
+	source := string(must(fs.ReadFile(os.DirFS("."), "rating_test.go")))
+	_, ports, found := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
+	if !found {
+		t.Fatal("rating_test.go: missing API mapping test")
+	}
+	ports, _, _ = strings.Cut(ports, "\n\t}")
+	mappings := regexp.MustCompile(`(?m)^\s*"([a-z_]+)":\s+(\w+)\[float64\],$`).FindAllStringSubmatch(ports, -1)
+	count := len(mappings)
+	for _, pair := range mappings {
+		for _, name := range pair[1:] {
+			if !strings.Contains(guide, "`"+name+"`") {
+				t.Errorf("docs/go.md: missing API name %s", name)
+			}
 		}
-		ast.Inspect(fn.Body, func(node ast.Node) bool {
-			pair, ok := node.(*ast.KeyValueExpr)
-			if !ok {
-				return true
-			}
-			key, keyOK := pair.Key.(*ast.BasicLit)
-			value, valueOK := pair.Value.(*ast.IndexExpr)
-			if !keyOK || !valueOK {
-				return true
-			}
-			name, err := strconv.Unquote(key.Value)
-			if err != nil {
-				t.Fatal(err)
-			}
-			goName, ok := value.X.(*ast.Ident)
-			if !ok {
-				t.Fatal("port is not a named Go function")
-			}
-			count++
-			for _, name := range []string{name, goName.Name} {
-				if !strings.Contains(guide, "`"+name+"`") {
-					t.Errorf("docs/go.md: missing API name %s", name)
-				}
-			}
-			return true
-		})
 	}
 	if count != 37 {
 		t.Fatalf("checked %d function mappings, want 37", count)
