@@ -6,7 +6,7 @@ functions: [crossflow_unmixed_effectiveness_approx]
 signatures: |
   pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result<T, Error>
 summary: "closed-form approximation of both-unmixed crossflow effectiveness"
-fixture: ../tests/data/crossflow_approximation.tsv crossflow_unmixed_effectiveness_approx
+fixture: ../data/crossflow_approximation.tsv crossflow_unmixed_effectiveness_approx
 formula: "ntu = 0: 0; cr = 0: 1-exp(-ntu); otherwise eps = -expm1((exp(0.22 ln ntu) / cr) expm1(-cr exp(0.78 ln ntu)))"
 range_note: "ntu finite and nonnegative; cr finite in [0, 1]; tested grid ntu <= 50; absolute error against exact series <= 0.04"
 citations:
