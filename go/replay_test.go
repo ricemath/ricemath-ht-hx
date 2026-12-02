@@ -17,15 +17,10 @@ func must[T any](v T, err error) T {
 	}
 	return v
 }
-func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
-	}
-	return num(s), true
-}
-func within(e, b float64) bool { return e <= b }
-func eps[T Float]() float64    { return float64(epsilon[T]()) }
+func num(s string) float64         { return must(strconv.ParseFloat(s, 64)) }
+func opt(s string) (float64, bool) { v, ok, e := fixture.Float(s); must(0, e); return v, ok }
+func within(e, b float64) bool     { return e <= b }
+func eps[T Float]() float64        { return float64(epsilon[T]()) }
 func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
@@ -38,11 +33,7 @@ func finish(t replaySink, file string, failures []string) {
 }
 
 func passes(v string) uint32 {
-	n, err := strconv.ParseUint(v, 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(v, 10, 32)))
 }
 
 func lookup[T any](m map[string]T, key string) T {
@@ -100,7 +91,8 @@ func replay2[T Float](t replaySink, name string, f func(T, T) (T, error)) replay
 	return replay(t, name, func(_ string, a []T) (T, error) { return f(a[0], a[1]) })
 }
 
-// replayFile applies Rust's O, X and P bounds without rounding the oracle to T.
+// replayFile uses O: |y-o|<=k*eps*scale; X adds |x-o|; P allows twice the larger bound.
+// Oracles stay float64, even for float32 results; zero scale requires exact equality.
 func replayFile[T Float](t replaySink, file, name string, f func(string, []T) (T, error)) replayReport {
 	t.Helper()
 	table := must(fixture.Read(file))
@@ -114,53 +106,54 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) (T
 		}
 		report.Rows++
 		a := args[T](table, r)
-		at := fmt.Sprintf("%s %s variant=%s args=%v", file, name, get("variant"), a)
+		at := fmt.Sprintf("%s variant=%s args=%v", name, get("variant"), a)
+		check := func(ok bool, detail any) { record(&failures, ok, fmt.Sprint(at, ": ", detail)) }
 		got, e := f(get("variant"), a)
-		checkReplayRow(get, at, got, e, &report, &failures, last)
+		want := get("error")
+		if want != "-" {
+			report.ErrorRows++
+		}
+		check(errorKey(e) == want, fmt.Sprintf("expected %s, got %v", want, e))
+		if want != "-" || e != nil {
+			continue
+		}
+		y, o := float64(got), num(get("o"))
+		unit := eps[T]() * num(get("scale"))
+		bound := num(get("k")) * unit
+		if unit > 0 {
+			report.Worst = math.Max(report.Worst, math.Abs(y-o)/unit)
+		}
+		check(within(math.Abs(y-o), bound), fmt.Sprintf("O: got %g oracle %g bound %g", y, o, bound))
+		if x, ok := opt(get("x")); ok {
+			report.XRows++
+			check(within(math.Abs(y-x), bound+math.Abs(x-o)), "X")
+		}
+		if get("mono") == "up" {
+			key := [2]string{get("variant"), get("a2")}
+			if p, ok := last[key]; ok {
+				report.MonoSteps++
+				check(within(p[0]-y, 2*math.Max(bound, p[1])), "P: not rising")
+			}
+			last[key] = [2]float64{y, bound}
+		}
 	}
-	if report.Rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
+	record(&failures, report.Rows > 0, "no rows of "+name)
 	finish(t, file, failures)
 	t.Logf("%s %s: %+v", file, name, report)
 	return report
 }
 
-// checkReplayRow checks error kind/name, then O, X, and monotonic P bounds.
-func checkReplayRow[T Float](get func(string) string, at string, got T, e error, report *replayReport, failures *[]string, last map[[2]string][2]float64) {
-	if want := get("error"); want != "-" {
-		report.ErrorRows++
-		ok := errors.Is(e, ErrNoValue)
-		if n, has := strings.CutPrefix(want, "InvalidInput:"); has {
-			var invalid *InvalidInputError
-			ok = errors.As(e, &invalid) && invalid.Name == n
-		}
-		record(failures, ok, fmt.Sprintf("%s: expected %s, got %v, %v", at, want, got, e))
-		return
-	}
-	if e != nil {
-		*failures = append(*failures, fmt.Sprintf("%s: unexpected error %v", at, e))
-		return
-	}
-	o := num(get("o"))
-	y := float64(got)
-	unit := eps[T]() * num(get("scale"))
-	bound := num(get("k")) * unit
-	if unit > 0 {
-		report.Worst = math.Max(report.Worst, math.Abs(y-o)/unit)
-	}
-	record(failures, within(math.Abs(y-o), bound), at+fmt.Sprintf(": route O: got %g oracle %g bound %g", y, o, bound))
-	if x, ok := opt(get("x")); ok {
-		report.XRows++
-		record(failures, within(math.Abs(y-x), bound+math.Abs(x-o)), at+": route X")
-	}
-	if get("mono") == "up" {
-		key := [2]string{get("variant"), get("a2")}
-		if p, ok := last[key]; ok {
-			report.MonoSteps++
-			record(failures, within(p[0]-y, 2*math.Max(bound, p[1])), at+": route P: not rising")
-		}
-		last[key] = [2]float64{y, bound}
+func errorKey(e error) string {
+	var invalid *InvalidInputError
+	switch {
+	case e == nil:
+		return "-"
+	case errors.As(e, &invalid):
+		return "InvalidInput:" + invalid.Name
+	case errors.Is(e, ErrNoValue):
+		return "NoValue"
+	default:
+		return e.Error()
 	}
 }
 
