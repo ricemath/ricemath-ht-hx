@@ -190,6 +190,7 @@ mod tests {
         position: Option<usize>,
         mut call: impl FnMut(*mut O, *mut RmHxErrorDetail) -> i32,
     ) -> usize {
+        assert_eq!(expected.is_err(), position.is_some(), "{names:?}");
         let (want, field) = match expected {
             Ok(_) => (0, ""),
             Err(e) => {
