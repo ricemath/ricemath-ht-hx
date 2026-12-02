@@ -398,9 +398,15 @@ mod tests {
                     status!($t, 2, -123.0, $ci, 1.0, 1.0);
                     status!($t, 257, -123.0, $lm, <$t>::NAN, 1.0);
                     // SAFETY: null is explicitly permitted by the C boundary.
-                    assert_eq!(unsafe { $cf(-1.0, 2.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
+                    assert_eq!(
+                        unsafe { $cf(-1.0, 2.0, core::ptr::null_mut(), core::ptr::null_mut()) },
+                        772
+                    );
                     // SAFETY: null is explicitly permitted by the C boundary.
-                    assert_eq!(unsafe { $pci(0.5, core::ptr::null_mut(), core::ptr::null_mut()) }, 516);
+                    assert_eq!(
+                        unsafe { $pci(0.5, core::ptr::null_mut(), core::ptr::null_mut()) },
+                        516
+                    );
                 }
             }
         };
@@ -409,6 +415,230 @@ mod tests {
     precision_tests!(double, f64, rm_hx_counterflow_effectiveness, rm_hx_parallel_flow_effectiveness, rm_hx_phase_change_effectiveness, rm_hx_counterflow_ntu, rm_hx_parallel_flow_ntu, rm_hx_phase_change_ntu, rm_hx_log_mean_temperature_difference, rm_hx_counterflow_lmtd, rm_hx_parallel_flow_lmtd);
     #[rustfmt::skip]
     precision_tests!(single, f32, rm_hx_counterflow_effectiveness_f32, rm_hx_parallel_flow_effectiveness_f32, rm_hx_phase_change_effectiveness_f32, rm_hx_counterflow_ntu_f32, rm_hx_parallel_flow_ntu_f32, rm_hx_phase_change_ntu_f32, rm_hx_log_mean_temperature_difference_f32, rm_hx_counterflow_lmtd_f32, rm_hx_parallel_flow_lmtd_f32);
+    fn owned(bytes: &[c_char]) -> String {
+        let end = bytes.iter().position(|b| *b == 0).expect("nul at the end");
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+        let raw: Vec<u8> = bytes.iter().take(end).map(|b| b.to_ne_bytes()[0]).collect();
+        String::from_utf8(raw).expect("utf8")
+    }
+    fn dirty() -> RmHxErrorDetail {
+        let mut d = RmHxErrorDetail::ZERO;
+        d.code = 99;
+        d.set = 31;
+        d.expected = 7;
+        d.field = [0x41; 32];
+        d.reason = [0x42; 128];
+        d
+    }
+    fn expect(d: &RmHxErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+        assert_eq!(owned(&d.field), field);
+        assert_eq!(owned(&d.reason), reason);
+    }
+    macro_rules! detail_tests {
+        ($name:ident, $t:ty, $cf:ident, $ci:ident, $pci:ident, $cl:ident) => {
+            mod $name {
+                use super::*;
+                const NTU: &str = "must be finite and at least 0";
+                const CR: &str = "must be finite, at least 0 and at most 1";
+                const LM: &str = "end temperature differences must be finite and greater than zero";
+                const EFF: &str =
+                    "the effectiveness is at or above the largest value of the arrangement";
+                #[test]
+                fn filled_null_and_cleared() {
+                    let mut out: $t = -123.0;
+                    let mut d = dirty();
+                    // SAFETY: out and d are aligned and valid for one write.
+                    let c = unsafe { $cf(-1.0, 0.5, &raw mut out, &raw mut d) };
+                    assert_eq!(c, 257);
+                    expect(&d, 257, "ntu", NTU);
+                    let mut d = dirty();
+                    // SAFETY: out and d are aligned and valid for one write.
+                    assert_eq!(unsafe { $cf(1.0, 2.0, &raw mut out, &raw mut d) }, 513);
+                    expect(&d, 513, "cr", CR);
+                    let mut d = dirty();
+                    // SAFETY: out and d are aligned and valid for one write.
+                    assert_eq!(
+                        unsafe { $cl(100.0, 80.0, 90.0, 40.0, &raw mut out, &raw mut d) },
+                        2
+                    );
+                    expect(&d, 2, "", LM);
+                    let mut d = dirty();
+                    // SAFETY: null out is allowed; d is valid.
+                    assert_eq!(unsafe { $pci(0.5, core::ptr::null_mut(), &raw mut d) }, 516);
+                    expect(&d, 516, "out", "the pointer is null");
+                    let mut d = dirty();
+                    // SAFETY: out and d are aligned and valid for one write.
+                    assert_eq!(unsafe { $ci(1.0, 1.0, &raw mut out, &raw mut d) }, 2);
+                    expect(&d, 2, "", EFF);
+                    assert_eq!(
+                        out.to_bits(),
+                        {
+                            let m: $t = -123.0;
+                            m
+                        }
+                        .to_bits()
+                    );
+                    // A null detail gives the same code and leaves out alone.
+                    // SAFETY: null detail is allowed.
+                    assert_eq!(
+                        unsafe { $cf(-1.0, 0.5, &raw mut out, core::ptr::null_mut()) },
+                        257
+                    );
+                    assert_eq!(
+                        out.to_bits(),
+                        {
+                            let m: $t = -123.0;
+                            m
+                        }
+                        .to_bits()
+                    );
+                    // Success clears the struct.
+                    let mut d = dirty();
+                    // SAFETY: out and d are aligned and valid for one write.
+                    assert_eq!(unsafe { $cf(1.0, 1.0, &raw mut out, &raw mut d) }, 0);
+                    assert_eq!(d, RmHxErrorDetail::ZERO);
+                }
+                #[test]
+                fn threads() {
+                    let jobs: [(fn() -> (i32, RmHxErrorDetail), i32, &str); 4] = [
+                        (
+                            || {
+                                let mut o: $t = 0.0;
+                                let mut d = dirty(); /* SAFETY: valid pointers. */
+                                let c = unsafe { $cf(-1.0, 0.5, &raw mut o, &raw mut d) };
+                                (c, d)
+                            },
+                            257,
+                            "ntu",
+                        ),
+                        (
+                            || {
+                                let mut o: $t = 0.0;
+                                let mut d = dirty(); /* SAFETY: valid pointers. */
+                                let c = unsafe { $cf(1.0, 2.0, &raw mut o, &raw mut d) };
+                                (c, d)
+                            },
+                            513,
+                            "cr",
+                        ),
+                        (
+                            || {
+                                let mut o: $t = 0.0;
+                                let mut d = dirty(); /* SAFETY: valid pointers. */
+                                let c =
+                                    unsafe { $cl(100.0, 80.0, 90.0, 40.0, &raw mut o, &raw mut d) };
+                                (c, d)
+                            },
+                            2,
+                            "",
+                        ),
+                        (
+                            || {
+                                let mut d = dirty(); /* SAFETY: null out allowed. */
+                                let c = unsafe { $pci(0.5, core::ptr::null_mut(), &raw mut d) };
+                                (c, d)
+                            },
+                            516,
+                            "out",
+                        ),
+                    ];
+                    let handles: Vec<_> = jobs
+                        .iter()
+                        .map(|(f, c, n)| {
+                            let (f, c, n) = (*f, *c, *n);
+                            std::thread::spawn(move || {
+                                for _ in 0..50 {
+                                    let (code, d) = f();
+                                    assert_eq!(code, c);
+                                    assert_eq!(d.code, c);
+                                    assert_eq!(owned(&d.field), n);
+                                }
+                            })
+                        })
+                        .collect();
+                    for h in handles {
+                        h.join().expect("thread");
+                    }
+                }
+            }
+        };
+    }
+    #[rustfmt::skip]
+    detail_tests!(detail_double, f64, rm_hx_counterflow_effectiveness, rm_hx_counterflow_ntu, rm_hx_phase_change_ntu, rm_hx_counterflow_lmtd);
+    #[rustfmt::skip]
+    detail_tests!(detail_single, f32, rm_hx_counterflow_effectiveness_f32, rm_hx_counterflow_ntu_f32, rm_hx_phase_change_ntu_f32, rm_hx_counterflow_lmtd_f32);
+    #[test]
+    fn detail_layout() {
+        use core::mem::offset_of;
+        assert_eq!(size_of::<RmHxErrorDetail>(), 208);
+        let o = [
+            offset_of!(RmHxErrorDetail, code),
+            offset_of!(RmHxErrorDetail, set),
+            offset_of!(RmHxErrorDetail, expected),
+            offset_of!(RmHxErrorDetail, found),
+            offset_of!(RmHxErrorDetail, index),
+            offset_of!(RmHxErrorDetail, expected_value),
+            offset_of!(RmHxErrorDetail, found_value),
+            offset_of!(RmHxErrorDetail, field),
+            offset_of!(RmHxErrorDetail, reason),
+        ];
+        assert_eq!(o, [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+    }
+    #[test]
+    fn fault_of_cases() {
+        let d = fault_of(&Error::NoConvergence { reason: "r" }, &[]).detail();
+        expect(&d, 3, "", "r");
+        let d = fault_of(
+            &Error::InvalidInput {
+                name: "x",
+                reason: "r",
+            },
+            &["a"],
+        )
+        .detail();
+        expect(&d, 1, "x", "r");
+    }
+    #[test]
+    fn text_cut() {
+        let long = "a".repeat(40);
+        for (src, want) in [(&long[..31], 31), (&long[..32], 31), (&long[..40], 31)] {
+            let mut buf = [1; 32];
+            copy_text(&mut buf, src);
+            assert_eq!(owned(&buf).len(), want);
+        }
+        let mut s = "a".repeat(30);
+        s.push('\u{e9}');
+        let mut buf = [1; 32];
+        copy_text(&mut buf, &s);
+        assert_eq!(owned(&buf).len(), 30);
+        let mut s = "a".repeat(29);
+        s.push('\u{e9}');
+        let mut buf = [1; 32];
+        copy_text(&mut buf, &s);
+        assert_eq!(owned(&buf).len(), 31);
+    }
+    #[test]
+    fn panic_fills_detail() {
+        let mut out = 0.0_f64;
+        let mut d = dirty();
+        // SAFETY: out is valid.
+        let r = unsafe {
+            call(&raw mut out, 1, &[], || -> Result<f64, Error> {
+                panic!("boom")
+            })
+        };
+        // SAFETY: d is valid.
+        let c = unsafe { finish(r, &raw mut d) };
+        assert_eq!(c, 5);
+        expect(&d, 5, "", "the library had an internal error");
+    }
     #[test]
     fn codes_and_arrangements() {
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);

@@ -89,3 +89,12 @@
 | `tools/oracle/` | The oracle formulas (mpmath), the float mirror (numpy) and the fixture generator |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each fallible `capi` export takes `detail: *mut RmHxErrorDetail` as its last argument; null is allowed and means no details.
+- `rm_hx_error_kind`, `rm_hx_error_kind_name` and `rm_hx_version` cannot fail and have no `detail`.
+- Code builds a small `Fault` (`fault_of`); only `finish` writes the struct, once, with `write`, never a read.
+- Order: null checks, core call, output on success, `detail`, return. A success writes all zero.
+- The code gives the C argument position; `field` gives the core name; `set` is 0 for every fault of this crate.
+- The library stores no error between calls: no `thread_local`, `static mut` or lock.
