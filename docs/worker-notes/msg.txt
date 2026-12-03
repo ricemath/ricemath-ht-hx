@@ -1,6 +1,0 @@
-HX-WASM-1: drop the two lint exceptions in wasm/src/lib.rs so the lint baseline matches
-
-The Cursor::uint helper parsed the formatted f64 instead of casting it, so it needs
-no clippy expect. tools/gate.sh now ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
