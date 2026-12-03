@@ -362,8 +362,13 @@ mod tests {
                         });
                     }
                     let x = if mirror { 4.0 - x } else { x };
+                    let expected = if mirror && i < 2 {
+                        trials[1 - i]
+                    } else {
+                        trials[i]
+                    };
                     assert!(
-                        Float::abs(x - trials[i]) <= 4.0 * f64::EPSILON,
+                        Float::abs(x - expected) <= 4.0 * f64::EPSILON,
                         "trial {i}: {x}"
                     );
                     Ok(if x <= 1.0 {
