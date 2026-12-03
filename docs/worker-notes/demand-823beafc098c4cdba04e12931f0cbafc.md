@@ -9,3 +9,4 @@ README comparison with the dependency head confirms exactly one added Perl line.
 The README patch check confirms one addition and zero deletions against the checkout base. The gate is still progressing through the existing Rust suites without failures.
 The missing-make route skips with the required reason. No distribution artifacts have appeared in perl/; the gate has completed the standard Rust tests and moved to no_std checks.
 The gate passed host no_std tests, rustdoc, the microcontroller build, C smoke tests, and the C example checks. The patch has no whitespace errors.
+The gate stopped at Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with lint caches in a writable temporary directory.
