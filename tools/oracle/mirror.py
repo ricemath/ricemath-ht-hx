@@ -17,10 +17,6 @@ Scalar = np.float32 | np.float64
 DType = type[np.float32] | type[np.float64]
 
 
-def _c(D: DType, v: Scalar) -> Scalar:
-    return D(v)
-
-
 def counterflow(D: DType, n: Scalar, c: Scalar) -> Scalar:
     """Return counterflow effectiveness in the requested precision."""
     one = D(1)
@@ -77,7 +73,7 @@ def _window(D: DType, z: Scalar) -> tuple[int, int, Scalar, Scalar]:
 
     Return (lo, hi, r_hi, total), with r_m <= EPSILON^2 at both ends (or lo = 0).
     """
-    eps2 = np.finfo(D).eps * np.finfo(D).eps
+    eps2 = np.finfo(np.dtype(D)).eps * np.finfo(np.dtype(D)).eps
     m0 = int(np.floor(z))
     r = D(1)
     m = m0
@@ -171,7 +167,8 @@ def both_mixed(D: DType, n: Scalar, c: Scalar) -> Scalar:
     return one / (_h(D, n) + ct)
 
 
-def _log_mean(D: DType, a: Scalar, b: Scalar) -> Scalar:
+def log_mean(D: DType, a: Scalar, b: Scalar) -> Scalar:
+    """Return the stable log mean of two positive differences."""
     lo, hi = (a, b) if a <= b else (b, a)
     if hi == lo:
         return hi
@@ -183,31 +180,14 @@ def _log_mean(D: DType, a: Scalar, b: Scalar) -> Scalar:
     return (hi - lo) / (np.log(hi) - np.log(lo))
 
 
-def log_mean(D: DType, a: Scalar, b: Scalar) -> Scalar:
-    """Return the stable log mean of two positive differences."""
-    return _log_mean(D, a, b)
-
-
 def counterflow_lmtd(D: DType, thi: Scalar, tho: Scalar, tci: Scalar, tco: Scalar) -> Scalar:
     """Return the counterflow log mean from four end temperatures."""
-    return _log_mean(D, thi - tco, tho - tci)
+    return log_mean(D, thi - tco, tho - tci)
 
 
 def parallel_flow_lmtd(D: DType, thi: Scalar, tho: Scalar, tci: Scalar, tco: Scalar) -> Scalar:
     """Return the parallel-flow log mean from four end temperatures."""
-    return _log_mean(D, thi - tci, tho - tco)
-
-
-def _p_one_shell(D: DType, p: Scalar, r: Scalar, N: int) -> Scalar:
-    one = D(1)
-    if N == 1:
-        return p
-    nn = D(N)
-    d = one - r
-    if d == 0:
-        return p / (nn - (nn - one) * p)
-    h = np.expm1(np.log1p(p * d / (one - p)) / nn)
-    return h / (h + d)
+    return log_mean(D, thi - tci, tho - tco)
 
 
 def correction_factor(D: DType, p: Scalar, r: Scalar, N: int) -> Scalar:
@@ -215,7 +195,16 @@ def correction_factor(D: DType, p: Scalar, r: Scalar, N: int) -> Scalar:
     one, two = D(1), D(2)
     if p == 0 or r == 0:
         return one
-    p1 = _p_one_shell(D, p, r, N)
+    if N == 1:
+        p1 = p
+    else:
+        nn = D(N)
+        d = one - r
+        if d == 0:
+            p1 = p / (nn - (nn - one) * p)
+        else:
+            h = np.expm1(np.log1p(p * d / (one - p)) / nn)
+            p1 = h / (h + d)
     s = np.sqrt(one + r * r)
     lo = two - p1 * (r + one + s)
     d = one - r
@@ -288,19 +277,17 @@ def mirror(name: str, D: DType, variant: str, *args: Scalar) -> Scalar:
     with np.errstate(all="ignore"):
         if name in _DIRECT:
             return _DIRECT[name](D, *args)
-        return _variant_mirror(name, D, variant, args)
-
-
-def _variant_mirror(name: str, D: DType, variant: str, args: tuple[Scalar, ...]) -> Scalar:
-    if name == "shell_tube_effectiveness":
-        return shell_tube(D, args[0], args[1], int(variant))
-    if name == "shell_tube_correction_factor":
-        return correction_factor(D, args[0], args[1], int(variant))
-    if name == "shell_tube_max_p":
-        return max_p(D, args[0], int(variant))
-    if name == "effectiveness":
-        return effectiveness(D, variant, *args)
-    if name == "rate":
-        tag, field = variant.split("/")
-        return rate(D, tag, *args)[field]
-    raise KeyError(name)
+        if name == "shell_tube_effectiveness":
+            value = shell_tube(D, args[0], args[1], int(variant))
+        elif name == "shell_tube_correction_factor":
+            value = correction_factor(D, args[0], args[1], int(variant))
+        elif name == "shell_tube_max_p":
+            value = max_p(D, args[0], int(variant))
+        elif name == "effectiveness":
+            value = effectiveness(D, variant, *args)
+        elif name == "rate":
+            tag, field = variant.split("/")
+            value = rate(D, tag, *args)[field]
+        else:
+            raise KeyError(name)
+        return value
