@@ -43,31 +43,24 @@ const ARG_NAMES: [&str; 37] = [
     "arrangement shell_passes effectiveness cr", "arrangement shell_passes t_hot_in t_cold_in c_hot c_cold duty",
 ];
 
-/// A refused or failed call.
+/// A refused or failed call: `BadCall` is refused before the core runs, `Core` is an error of the core.
 #[derive(Clone, Copy, Debug)]
-pub enum Fault {
-    /// The call is wrong before the core runs (count, number or value of an integer argument).
-    BadCall(&'static str),
-    /// The core returned an error.
-    Core(CFault),
-}
+#[allow(missing_docs)]
+pub enum Fault { BadCall(&'static str), Core(CFault) }
 
-struct Cursor<'a> {
-    values: &'a [f64],
-    next: usize,
-}
+struct Cursor<'a> { values: &'a [f64], next: usize }
 
 impl Cursor<'_> {
-    fn float<T: Float>(&mut self) -> T {
-        let v = self.values.get(self.next).copied().unwrap_or(0.0);
+    fn take(&mut self) -> f64 {
         self.next += 1;
-        T::from_f64(v)
+        self.values.get(self.next - 1).copied().unwrap_or(0.0)
+    }
+    fn float<T: Float>(&mut self) -> T {
+        T::from_f64(self.take())
     }
     fn uint(&mut self) -> Result<u32, Fault> {
-        let v = self.values.get(self.next).copied().unwrap_or(0.0);
-        self.next += 1;
         // A whole number in range prints as plain digits; anything else does not parse.
-        format!("{v}").parse::<u32>().map_err(|_| Fault::BadCall("an integer argument is not a whole number in range"))
+        format!("{}", self.take()).parse::<u32>().map_err(|_| Fault::BadCall("an integer argument is not a whole number in range"))
     }
     /// Reads the arrangement code and the shell passes. The core checks the code.
     fn arrangement(&mut self) -> Result<Result<hx::Arrangement, Error>, Fault> {
@@ -90,11 +83,8 @@ fn pair<T: Float>(r: Result<[T; 2], Error>, out: &mut Vec<f64>) -> Result<(), Er
 /// Calls the core function of a number; the arguments are read in the order of `ARG_NAMES`.
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<Result<(), Error>, Fault> {
-    let a = if matches!(function, 15 | 20 | 21 | 33..) {
-        match c.arrangement()? { Ok(a) => a, Err(e) => return Ok(Err(e)) }
-    } else {
-        hx::Arrangement::Counterflow
-    };
+    let a = if matches!(function, 15 | 20 | 21 | 33..) { c.arrangement()? } else { Ok(hx::Arrangement::Counterflow) };
+    let a = match a { Ok(a) => a, Err(e) => return Ok(Err(e)) };
     Ok(match function {
         0 => one::<T>(hx::crossflow_cmax_mixed_effectiveness(c.float(), c.float()), out),
         1 => one::<T>(hx::crossflow_cmin_mixed_effectiveness(c.float(), c.float()), out),
@@ -147,11 +137,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("unknown function number"));
     };
     let names: Vec<&str> = text.split_whitespace().collect();
-    if args.len() > MAX_VALUES {
-        return Err(Fault::BadCall("too many argument values"));
-    }
-    if args.len() != names.len() {
-        return Err(Fault::BadCall("wrong argument count"));
+    if args.len() > MAX_VALUES || args.len() != names.len() {
+        return Err(Fault::BadCall("wrong argument count or too many argument values"));
     }
     dispatch::<T>(function, &mut Cursor { values: args, next: 0 }, out)?.map_err(|e| {
         out.clear();
@@ -159,11 +146,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     })
 }
 
-struct State {
-    args: Vec<f64>,
-    result: Vec<f64>,
-    detail: RmHxErrorDetail,
-}
+struct State { args: Vec<f64>, result: Vec<f64>, detail: RmHxErrorDetail }
 
 fn blank() -> RmHxErrorDetail {
     let mut d = fault_of(&Error::NoValue { reason: "" }, &[]).detail();
