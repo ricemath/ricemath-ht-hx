@@ -4,3 +4,6 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/HtHx.pm
 t/00-dist.t
+lib/Math/RiceMath/HtHx/FFI.pm
+lib/Math/RiceMath/HtHx/Error.pm
+t/02-part2.t

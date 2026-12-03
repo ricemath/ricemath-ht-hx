@@ -25,6 +25,7 @@ static void test##S(void) \
         rm_hx_shell_tube_effectiveness##S; \
     TYPE out = (ZERO); \
     TYPE pair[2] = {(ZERO), (ZERO)}; \
+    rm_hx_peak##S peak; \
     RATING rating = {(ZERO), (ZERO), (ZERO)}; \
     CHECK(sizeof(RATING) == 3 * sizeof(TYPE)); \
     CHECK(offsetof(RATING, t_hot_out) == sizeof(TYPE)); \
@@ -53,6 +54,11 @@ static void test##S(void) \
     CALL(crossflow_cmin_mixed_effectiveness##S, (TWO), (HALF)); \
     CALL(crossflow_cmin_mixed_ntu##S, out, (HALF)); CHECK(fabs((double)out - 2.0) <= (tolerance)); \
     CALL(crossflow_both_mixed_effectiveness##S, (TWO), (HALF)); \
+    CALL(crossflow_both_mixed_ntu##S, (HALF), (HALF)); \
+    CALL(crossflow_unmixed_effectiveness_approx##S, (TWO), (HALF)); \
+    CALL(correction_factor##S, RM_HX_ARRANGEMENT_PARALLEL_FLOW, 0, (HALF), (HALF)); \
+    CHECK(rm_hx_crossflow_both_mixed_peak##S((HALF), &peak, NULL) == 0); \
+    CHECK(peak.ntu > (ZERO)); CHECK(peak.effectiveness > (HALF)); \
     CHECK(shell((TWO), (HALF), 2, &out, NULL) == 0); CHECK(isfinite(out)); \
     CALL(shell_tube_ntu##S, out, (HALF), 2); CHECK(fabs((double)out - 2.0) <= (tolerance)); \
     CALL(shell_tube_correction_factor##S, (HALF), (HALF), 2); \
