@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ricemath_ht_hx._errors import check
-from ricemath_ht_hx._native import PROTOTYPES, ErrorDetail, load
+from ricemath_ht_hx._native import _KINDS, PROTOTYPES, ErrorDetail, load
 
 
 class Arrangement(enum.IntEnum):
@@ -46,32 +46,75 @@ FUNCTIONS = (
     ("phase_change_ntu", "effectiveness"),
     ("shell_tube_correction_factor", "p r shell_passes"),
     ("shell_tube_max_p", "r shell_passes"),
+    ("log_mean_temperature_difference", "dt_a dt_b"),
+    ("counterflow_lmtd", "t_hot_in t_hot_out t_cold_in t_cold_out"),
+    ("parallel_flow_lmtd", "t_hot_in t_hot_out t_cold_in t_cold_out"),
+    ("p_and_r", "t_in t_out t_other_in t_other_out"),
+    ("mean_temperature_difference", "a t_hot_in t_hot_out t_cold_in t_cold_out"),
+    ("ua_from_temperatures", "a t_hot_in t_hot_out t_cold_in t_cold_out duty"),
+    ("shell_tube_effectiveness", "ntu cr shell_passes"),
+    ("shell_tube_ntu", "effectiveness cr shell_passes"),
+    ("series_counterflow_effectiveness", "unit_effectiveness cr units"),
+    ("series_counterflow_unit_effectiveness", "effectiveness cr units"),
+    ("series_parallel_effectiveness", "unit_effectiveness cr units"),
+    ("series_parallel_unit_effectiveness", "effectiveness cr units"),
+    ("counterflow_effectiveness", "ntu cr"),
+    ("parallel_flow_effectiveness", "ntu cr"),
+    ("phase_change_effectiveness", "ntu"),
+    ("counterflow_temperatures_at", "t_hot_in t_cold_in c_hot c_cold ua z"),
+    ("parallel_flow_temperatures_at", "t_hot_in t_cold_in c_hot c_cold ua z"),
+    ("effectiveness", "arrangement ntu cr"),
+    ("rate", "arrangement t_hot_in t_cold_in c_hot c_cold ua"),
+    ("ntu", "arrangement effectiveness cr"),
+    ("size_ua", "arrangement t_hot_in t_cold_in c_hot c_cold duty"),
 )
 
 
-def _make(name: str, params: str, *, single: bool) -> Callable[..., float]:
-    """Make the function `name` (or its `_f32` twin) over the C function."""
+def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
+    """Make the function `name` (or its `_f32` twin) over the C function.
+
+    A function by arrangement code takes the arrangement first and an optional last
+    `shell_passes` (used by the shell-and-tube arrangement only).
+    """
     suffix = "_f32" if single else ""
     c_name = f"rm_hx_{name}{suffix}"
-    kinds = PROTOTYPES[c_name].split(">")[0]
-    signature = inspect.Signature(
-        [
+    kinds, out_kind = PROTOTYPES[c_name].split(">")
+    arranged = kinds.startswith("iu")
+    kinds = kinds.removeprefix("iu") if arranged else kinds
+    names = params.split()
+    parameters = [
+        inspect.Parameter(
+            p,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            annotation=Arrangement if i == 0 and arranged else int if k == "u" else float,
+        )
+        for i, (p, k) in enumerate(zip(names, ("i" * arranged + kinds), strict=True))
+    ]
+    if arranged:
+        parameters.append(
             inspect.Parameter(
-                p,
+                "shell_passes",
                 inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=int if k == "u" else float,
-            )
-            for p, k in zip(params.split(), kinds, strict=True)
-        ],
-        return_annotation=float,
-    )
-    out_type = ctypes.c_float if single else ctypes.c_double
+                default=1,
+                annotation=int,
+            ),
+        )
+    annotation = {"R": Rating, "r": Rating, "P": tuple[float, float], "p": tuple[float, float]}
+    signature = inspect.Signature(parameters, return_annotation=annotation.get(out_kind, float))
 
-    def call(*args: float, **kwargs: float) -> float:
-        values = signature.bind(*args, **kwargs).arguments.values()
-        out = out_type()
+    def call(*args: float, **kwargs: float) -> object:
+        bound = signature.bind(*args, **kwargs)
+        bound.apply_defaults()
+        values = list(bound.arguments.values())
+        if arranged:
+            values = [int(values[0]), values.pop(), *values[1:]]
+        out = _KINDS[out_kind]()
         detail = ErrorDetail()  # one per call: nothing is shared between threads
         check(getattr(load(), c_name)(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
+        if out_kind in "Rr":
+            return Rating(out.duty, out.t_hot_out, out.t_cold_out)
+        if out_kind in "Pp":
+            return (out[0], out[1])
         return out.value
 
     call.__name__ = call.__qualname__ = name + suffix
