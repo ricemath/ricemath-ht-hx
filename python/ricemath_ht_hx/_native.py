@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Find and load the C library, and describe its functions for ctypes."""
 
 import ctypes

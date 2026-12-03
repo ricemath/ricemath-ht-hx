@@ -1,7 +1,9 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions that carry the status code and the detail of a failed C call."""
 
 from ricemath_ht_hx._native import ErrorDetail, load
 
+POSITIONED = 256  # the lowest status that names an input
 _BITS = (
     (1, "expected"),
     (2, "found"),
@@ -22,7 +24,7 @@ class HtHxError(Exception):
         self.kind_name = lib.rm_hx_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= POSITIONED else None
         for bit, field in _BITS:
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")

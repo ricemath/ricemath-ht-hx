@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_ht_hx as hx
 from ricemath_ht_hx import _functions, _native
 
