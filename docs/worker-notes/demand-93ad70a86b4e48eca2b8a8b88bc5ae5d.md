@@ -8,3 +8,4 @@ Negative test for the commit record: changed documented counterflow LMTD from 60
 The initial full gate stopped in C lint: compiler temporary output could not fit in /tmp. Workspace storage has ample space; rerunning with TMPDIR pointing to an ignored target/tmp build directory, without removing files or changing the gate.
 The TMPDIR rerun passed C compilation and reached JavaScript lint. Reviewed the diff against the dependency head: only six task files plus these mandated notes changed; README, CHANGELOG and PLAN contain only requested additions.
 JavaScript, Python and shell lint passed; the gate is building Rust test binaries. Documentation headings, all-done status, the 40-line example bound and whitespace checks pass.
+Workspace Rust/C/WebAssembly tests, doctests and the validation-report comparison passed. The gate is now building the no_std test suite; all requested changes are written and focused checks are complete.
