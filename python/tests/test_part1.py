@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 import ricemath_ht_hx as hx
 from ricemath_ht_hx import _functions, _native
+from ricemath_ht_hx._errors import KINDS
+from ricemath_ht_hx._native import _KINDS
 
 ROOT = Path(__file__).resolve().parents[2]
 # Function numbers of the rows of fixture_results (the Rust core run of the gate) for this row.
@@ -108,19 +110,21 @@ def test_error_has_status_name_reason_and_position_of_c(name: str) -> None:
     """Given a NaN input, when the function runs, then the error holds the C code and detail."""
     function = getattr(hx, name)
     params = inspect.signature(function).parameters.values()
-    args = [1 if p.annotation is int else math.nan for p in params]
-    raw_out = ctypes.c_float() if name.endswith("_f32") else ctypes.c_double()
+    args = [1 if p.annotation in (int, hx.Arrangement) else math.nan for p in params]
+    kinds, output = _native.PROTOTYPES[f"rm_hx_{name}"].split(">")
+    raw_out = _KINDS[output]()
+    c_args = [args[0], args[-1], *args[1:-1]] if kinds.startswith("iu") else args
     detail = _native.ErrorDetail()
     c_function = getattr(_native.load(), f"rm_hx_{name}")
-    code = c_function(*args, ctypes.byref(raw_out), ctypes.byref(detail))
+    code = c_function(*c_args, ctypes.byref(raw_out), ctypes.byref(detail))
     expect(code != 0, "the C call fails")
-    with pytest.raises(hx.HtHxError) as caught:
+    with pytest.raises(KINDS[code % 256]) as caught:
         function(*args)
     error = caught.value
     expect(error.status == code, "status")
     expect(error.name == detail.field.decode(), "name")
     expect(error.reason == detail.reason.decode(), "reason")
-    expect(error.position == (code >> 8) - 1, "position")
+    expect(error.position == ((code >> 8) - 1 if code >= 256 else None), "position")
     expect(isinstance(error, ValueError) is (error.kind == 1), "ValueError for invalid input")
     expect(isinstance(error, ArithmeticError) is (error.kind in {2, 3}), "ArithmeticError")
 
