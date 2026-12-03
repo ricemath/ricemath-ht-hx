@@ -259,7 +259,7 @@ mod tests {
         use core::cell::Cell;
         // Exact bisection and secant intersections for y=x^2, then a forced midpoint.
         let trials = [0.0_f64, 4.0, 2.0, 0.5, 0.8, 1.4];
-        for sign in [1.0, -1.0] {
+        for (sign, shift) in [(1.0, 0.0), (-1.0, 0.0), (1.0, 4.0)] {
             let calls = Cell::new(0);
             let result = solve_monotone(
                 |x: f64| {
@@ -271,13 +271,13 @@ mod tests {
                         });
                     }
                     assert!(
-                        Float::abs(x - trials[i]) <= 2.0 * f64::EPSILON,
+                        Float::abs((x - shift) - trials[i]) <= 8.0 * f64::EPSILON,
                         "trial {i}: {x}"
                     );
-                    Ok(sign * x * x)
+                    Ok(sign * (x - shift) * (x - shift))
                 },
-                0.0,
-                4.0,
+                shift,
+                4.0 + shift,
                 Grow::No,
                 sign,
             );
