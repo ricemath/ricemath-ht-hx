@@ -8,3 +8,4 @@ Initial compaction hit Ruff SIM905; replaced it with shared function-table names
 Focused Python validation: 900 passed in 2.34 s; Ruff check and format pass. Full gate has passed the retained Ruff baseline and is progressing through workspace checks.
 Reduced the test selector to the required two valid Rust inputs per precision; the separate C-detail tests still cover all 42 error paths. Reused the part 1 Row type and retained explicit coverage checks.
 Gate reached Go staticcheck, then failed on its read-only default cache. Rerunning unchanged gate with XDG_CACHE_HOME inside target/cache; current Python suite passes 203 tests in 0.61 s.
+Task diff is within 400 net lines including worker notes. The rerun passed Rust, no_std, generated headers and 426 C smoke checks; Go lint is running with the writable cache.
