@@ -396,6 +396,74 @@ arranged!("Duty in capacity-rate times temperature units; outlets in inlet tempe
 arranged!("Effectiveness by arrangement code (dimensionless).", rm_hx_effectiveness_f32, f32, f32, ricemath_ht_hx::rating::effectiveness, 4, ntu, cr);
 #[rustfmt::skip]
 arranged!("Duty in capacity-rate times temperature units; outlets in inlet temperature units.", rm_hx_rate_f32, f32, RmHxRating<f32>, ricemath_ht_hx::rating::rate, 7, t_hot_in, t_cold_in, c_hot, c_cold, ua);
+macro_rules! series {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $k:expr, $($arg:ident),+) => {
+        series!(@one $doc, $f64, f64, $core, $k, $($arg),+);
+        series!(@one $doc, $f32, f32, $core, $k, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $k:expr, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` must be null or aligned and valid for one write, with exclusive access.
+        /// `detail` must be null or aligned and valid for one struct write, without overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $t,)+ units: u32, out: *mut $t, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies a null pointer or a valid aligned output.
+            let result = unsafe { call(out, $k, &[$(stringify!($arg),)+ "units"], || $core($($arg,)+ units)) };
+            // SAFETY: the caller supplies a null detail pointer or a valid aligned one.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+macro_rules! pair {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $k:expr, $($arg:ident),+) => {
+        pair!(@one $doc, $f64, f64, $core, $k, $($arg),+);
+        pair!(@one $doc, $f32, f32, $core, $k, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $k:expr, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` must be null or aligned and valid for a write of two values, with exclusive access.
+        /// `detail` must be null or aligned and valid for one struct write, without overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies a null pointer or a valid aligned output of two values.
+            let result = unsafe { call(out.cast::<[$t; 2]>(), $k, &[$(stringify!($arg)),+], || $core($($arg),+)) };
+            // SAFETY: the caller supplies a null detail pointer or a valid aligned one.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[rustfmt::skip]
+pair!("P and R of the temperatures; `out` holds two values, P then R (dimensionless).", rm_hx_p_and_r, rm_hx_p_and_r_f32, ricemath_ht_hx::lmtd::p_and_r, 4, t_in, t_out, t_other_in, t_other_out);
+#[rustfmt::skip]
+arranged!("Mean temperature difference by arrangement code, in the input temperature unit.", rm_hx_mean_temperature_difference, f64, f64, ricemath_ht_hx::lmtd::mean_temperature_difference, 6, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+#[rustfmt::skip]
+arranged!("Mean temperature difference by arrangement code, in the input temperature unit.", rm_hx_mean_temperature_difference_f32, f32, f32, ricemath_ht_hx::lmtd::mean_temperature_difference, 6, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+#[rustfmt::skip]
+arranged!("UA from the four temperatures and the duty, by arrangement code.", rm_hx_ua_from_temperatures, f64, f64, ricemath_ht_hx::lmtd::ua_from_temperatures, 7, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty);
+#[rustfmt::skip]
+arranged!("UA from the four temperatures and the duty, by arrangement code.", rm_hx_ua_from_temperatures_f32, f32, f32, ricemath_ht_hx::lmtd::ua_from_temperatures, 7, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty);
+#[rustfmt::skip]
+series!("Effectiveness of counterflow units in series (dimensionless).", rm_hx_series_counterflow_effectiveness, rm_hx_series_counterflow_effectiveness_f32, ricemath_ht_hx::shell_tube::series_counterflow_effectiveness, 3, unit_effectiveness, cr);
+#[rustfmt::skip]
+series!("Unit effectiveness of counterflow units in series (dimensionless).", rm_hx_series_counterflow_unit_effectiveness, rm_hx_series_counterflow_unit_effectiveness_f32, ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness, 3, effectiveness, cr);
+#[rustfmt::skip]
+series!("Effectiveness of parallel-flow units in series (dimensionless).", rm_hx_series_parallel_effectiveness, rm_hx_series_parallel_effectiveness_f32, ricemath_ht_hx::shell_tube::series_parallel_effectiveness, 3, unit_effectiveness, cr);
+#[rustfmt::skip]
+series!("Unit effectiveness of parallel-flow units in series (dimensionless).", rm_hx_series_parallel_unit_effectiveness, rm_hx_series_parallel_unit_effectiveness_f32, ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness, 3, effectiveness, cr);
+#[rustfmt::skip]
+pair!("Counterflow temperatures at position z; `out` holds two values, hot then cold.", rm_hx_counterflow_temperatures_at, rm_hx_counterflow_temperatures_at_f32, ricemath_ht_hx::flow::counterflow_temperatures_at, 6, t_hot_in, t_cold_in, c_hot, c_cold, ua, z);
+#[rustfmt::skip]
+pair!("Parallel-flow temperatures at position z; `out` holds two values, hot then cold.", rm_hx_parallel_flow_temperatures_at, rm_hx_parallel_flow_temperatures_at_f32, ricemath_ht_hx::flow::parallel_flow_temperatures_at, 6, t_hot_in, t_cold_in, c_hot, c_cold, ua, z);
+#[rustfmt::skip]
+arranged!("NTU by arrangement code (dimensionless).", rm_hx_ntu, f64, f64, ricemath_ht_hx::rating::ntu, 4, effectiveness, cr);
+#[rustfmt::skip]
+arranged!("NTU by arrangement code (dimensionless).", rm_hx_ntu_f32, f32, f32, ricemath_ht_hx::rating::ntu, 4, effectiveness, cr);
+#[rustfmt::skip]
+arranged!("UA that gives the duty, by arrangement code, in capacity-rate units.", rm_hx_size_ua, f64, f64, ricemath_ht_hx::rating::size_ua, 7, t_hot_in, t_cold_in, c_hot, c_cold, duty);
+#[rustfmt::skip]
+arranged!("UA that gives the duty, by arrangement code, in capacity-rate units.", rm_hx_size_ua_f32, f32, f32, ricemath_ht_hx::rating::size_ua, 7, t_hot_in, t_cold_in, c_hot, c_cold, duty);
 #[cfg(test)]
 mod tests {
     use super::*;
