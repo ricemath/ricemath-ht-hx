@@ -52,3 +52,8 @@ The library filter applies to both build and test phases; the complete project
 suite is checked separately by `tools/gate.sh`. Two workers respect the
 repository CPU limit. Earlier broad-build sweeps were interrupted because they
 rebuilt unrelated integration targets for each mutation.
+
+`tools/gate.sh` exited zero and ended with `GATE GREEN`, using writable caches
+through `XDG_CACHE_HOME`, `GOCACHE` and `GOLANGCI_LINT_CACHE` under `target/`.
+The gate's microcontroller checks were skipped because that target is not installed.
+Production source before `#[cfg(test)]` is byte-identical to the base.
