@@ -67,6 +67,10 @@ FUNCTIONS = (
     ("rate", "arrangement t_hot_in t_cold_in c_hot c_cold ua"),
     ("ntu", "arrangement effectiveness cr"),
     ("size_ua", "arrangement t_hot_in t_cold_in c_hot c_cold duty"),
+    ("crossflow_both_mixed_peak", "cr"),
+    ("crossflow_both_mixed_ntu", "effectiveness cr"),
+    ("crossflow_unmixed_effectiveness_approx", "ntu cr"),
+    ("correction_factor", "arrangement p r"),
 )
 
 
@@ -89,6 +93,7 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
     if arranged:
         parameters.append(inspect.Parameter("shell_passes", kind, default=1, annotation=int))
     annotation = {"R": Rating, "r": Rating, "P": tuple[float, float], "p": tuple[float, float]}
+    annotation.update({"K": tuple[float, float], "k": tuple[float, float]})
     signature = inspect.Signature(parameters, return_annotation=annotation.get(out_kind, float))
 
     def call(*args: float, **kwargs: float) -> object:
@@ -104,6 +109,8 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
             return Rating(out.duty, out.t_hot_out, out.t_cold_out)
         if out_kind in "Pp":
             return (out[0], out[1])
+        if out_kind in "Kk":
+            return (out.ntu, out.effectiveness)
         return out.value
 
     call.__name__ = call.__qualname__ = name + suffix
