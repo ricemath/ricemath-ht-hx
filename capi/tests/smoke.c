@@ -74,7 +74,7 @@ static void test##S(void) \
     CALL(counterflow_effectiveness##S, (TYPE)0.0, (TYPE)1.0); \
     CHECK(rm_hx_counterflow_temperatures_at##S((TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)3.0, (TYPE)0.0, &pair, NULL) == 0); \
     CHECK(rm_hx_parallel_flow_temperatures_at##S((TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)3.0, (TYPE)0.0, &pair, NULL) == 0); \
-    CALL(effectiveness##S, 0, (TYPE)1.0, (TYPE)0.5); \
+    CALL(effectiveness##S, 0, 0, (TYPE)1.0, (TYPE)0.5); \
     CALL(ntu##S, 0, 0, (TYPE)0.2, (TYPE)0.5); \
     CALL(size_ua##S, 0, 0, (TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)50.0); \
     out = -(ONE); \
