@@ -643,14 +643,15 @@ def shell_eff_lin(e1: mp.mpf, r: mp.mpf, N: int) -> mp.mpf:
 
 def rate(
     tag: str,
-    thi: mp.mpf,
-    tci: mp.mpf,
-    ch: mp.mpf,
-    cc: mp.mpf,
-    ua: mp.mpf,
+    *inputs: mp.mpf,
     eff: Callable[[str, mp.mpf, mp.mpf], mp.mpf | None] = arrangement_eff,
 ) -> dict[str, mp.mpf] | None:
-    """Return duty and outlet temperatures for five positional rating inputs."""
+    """Return duty and outlets from hot/cold inlets, hot/cold capacities, and UA.
+
+    Unpack the five positional inputs in the same order as the generator's rating rows.
+    The optional effectiveness callable selects the validation route.
+    """
+    thi, tci, ch, cc, ua = inputs
     cmin, cmax = min(ch, cc), max(ch, cc)
     c = cmin / cmax
     n = ua / cmin
@@ -850,8 +851,12 @@ def np_max_p(r: float, N: int) -> float:
     return (rn - 1) / (rn - r)
 
 
-def np_rate(tag: str, thi: float, tci: float, ch: float, cc: float, ua: float) -> dict[str, float]:
-    """Return float64 duty and outlet temperatures for five positional inputs."""
+def np_rate(tag: str, *inputs: float) -> dict[str, float]:
+    """Return float64 duty and outlets from the five positional rating inputs.
+
+    Inputs are hot/cold inlet temperatures, hot/cold capacities, and UA, in that order.
+    """
+    thi, tci, ch, cc, ua = inputs
     cmin, cmax = min(ch, cc), max(ch, cc)
     e = np_eff(tag, ua / cmin, cmin / cmax)
     q = e * cmin * (thi - tci)
