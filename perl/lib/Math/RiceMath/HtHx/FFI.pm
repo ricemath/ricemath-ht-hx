@@ -6,7 +6,6 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::HtHx::Error;
-
 my $root = dirname(
     dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
 

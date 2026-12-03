@@ -3,7 +3,6 @@ use 5.020;
 use strict;
 use warnings;
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
-
 my @classes = qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
 my @names   = qw(invalid_input no_value no_convergence null_pointer panic unknown_error);
 
