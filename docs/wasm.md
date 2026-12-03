@@ -131,8 +131,8 @@ try {
 - JavaScript numbers and ABI storage are f64. Members of `f32` round each float input
   to f32 before calling the core and widen each f32 result to f64 for JavaScript.
   Integer arguments must be whole numbers in the u32 range.
-- The argument and result lists each have a limit of 16,777,216 values. A request
-  above the argument limit returns status 100 (`bad_call`), rather than truncating.
+- The argument list has a limit of 16,777,216 values. A request above that
+  limit returns status 100 (`bad_call`), rather than truncating.
 - A panic traps as a `WebAssembly.RuntimeError`; it is not caught as `HtHxError`.
 - The module and the `@ricemath/ht-hx` package are private and not published.
 

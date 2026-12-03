@@ -5,3 +5,4 @@ Verify a deliberate documentation mismatch fails, restore it, and run the projec
 Read the wrapper and C example check; Node 22 and the wasm target are available. Added the output-comparison step first and am checking its initial failure before adding the example.
 Added the 16-line Node example, complete build/usage/rules documentation, captured output, and the three requested release-document additions. The focused example step passes.
 Negative test for the commit record: changed documented counterflow LMTD from 60 to 61; the actual gate example step failed with diff exit 1. Restored the document in finally and reran successfully. The initial step also failed before the example existed.
+The initial full gate stopped in C lint: compiler temporary output could not fit in /tmp. Workspace storage has ample space; rerunning with TMPDIR pointing to an ignored target/tmp build directory, without removing files or changing the gate.
