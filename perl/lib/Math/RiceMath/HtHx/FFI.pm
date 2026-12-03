@@ -24,20 +24,20 @@ sub load {
     return $ffi;
 }
 
-package Math::RiceMath::HtHx::FFI::Detail;
+package Math::RiceMath::HtHx::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
     double expected_value double found_value string(32) field string(128) reason));
-package Math::RiceMath::HtHx::FFI::Rating;
+package Math::RiceMath::HtHx::FFI::Rating; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(double duty double t_hot_out double t_cold_out));
-package Math::RiceMath::HtHx::FFI::Rating32;
+package Math::RiceMath::HtHx::FFI::Rating32; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(float duty float t_hot_out float t_cold_out));
-package Math::RiceMath::HtHx::FFI::Peak;
+package Math::RiceMath::HtHx::FFI::Peak; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(double ntu double effectiveness));
-package Math::RiceMath::HtHx::FFI::Peak32;
+package Math::RiceMath::HtHx::FFI::Peak32; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(float ntu float effectiveness));
 1;

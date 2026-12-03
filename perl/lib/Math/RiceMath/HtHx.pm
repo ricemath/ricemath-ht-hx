@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
+use Carp qw(croak);
 use Math::RiceMath::HtHx::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
@@ -30,7 +31,7 @@ for my $row (@functions) {
     for my $narrow (0, 1) {
         my $public = $name . ($narrow ? '_f32' : q{});
         my $scalar = $narrow ? 'float' : 'double';
-        my $record = 'Math::RiceMath::HtHx::FFI::Peak' . ($narrow ? '32' : q{});
+        my $result_class = 'Math::RiceMath::HtHx::FFI::Peak' . ($narrow ? '32' : q{});
         my $peak = $name eq 'crossflow_both_mixed_peak';
         my @types = map { $_ eq 'shell_passes' ? 'uint32' :
             $_ eq 'arrangement' ? 'sint32' : $scalar } @args;
@@ -38,7 +39,7 @@ for my $row (@functions) {
         my $function;
         my $wrapper = sub {
             my @values = @_;
-            if (@values != @args) { die "$public expects " . scalar(@args) . " arguments\n"; }
+            if (@values != @args) { croak "$public expects " . scalar(@args) . " arguments\n"; }
             # An arrangement is a C code, or [code, shell_passes] for shell-and-tube.
             if ($name eq 'correction_factor') {
                 my $arrangement = shift @values;
@@ -46,12 +47,12 @@ for my $row (@functions) {
             }
             $ffi //= Math::RiceMath::HtHx::FFI::load();
             $function //= $ffi->function($c_name . ($narrow ? '_f32' : q{}),
-                [@types, $peak ? "record($record)*" : "$scalar*",
+                [@types, $peak ? "record($result_class)*" : "$scalar*",
                  'record(Math::RiceMath::HtHx::FFI::Detail)*'], 'sint32');
             my $detail = Math::RiceMath::HtHx::FFI::Detail->new;
-            my $out = $peak ? $record->new : 0;
+            my $out = $peak ? $result_class->new : 0;
             my $status = $function->call(@values, $peak ? $out : \$out, $detail);
-            if ($status) { die Math::RiceMath::HtHx::Error->from_detail($detail); }
+            if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
             return $peak ? {ntu => $out->ntu, effectiveness => $out->effectiveness} : $out;
         };
         { no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.

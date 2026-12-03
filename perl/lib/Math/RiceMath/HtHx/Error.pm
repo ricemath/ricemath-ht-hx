@@ -6,7 +6,10 @@ use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 
 my @classes = qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
 my @names = qw(invalid_input no_value no_convergence null_pointer panic unknown_error);
-sub throw { my ($class, $fields) = @_; die bless $fields, $class; }
+sub throw {
+    my ($class, $fields) = @_;
+    die ref $class ? $class : bless $fields, $class; ## no critic (ErrorHandling::RequireCarping) -- Preserve the typed exception object.
+}
 sub from_detail {
     my ($class, $detail) = @_;
     my $status = $detail->code;
