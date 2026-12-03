@@ -3,3 +3,5 @@ Read the plan, wrapper API, and existing gate example checks before editing.
 Add a small Node example, capture its module-generated output, and compare it in the gate.
 Verify a deliberate documentation mismatch fails, restore it, and run the project gate.
 Read the wrapper and C example check; Node 22 and the wasm target are available. Added the output-comparison step first and am checking its initial failure before adding the example.
+Added the 16-line Node example, complete build/usage/rules documentation, captured output, and the three requested release-document additions. The focused example step passes.
+Negative test for the commit record: changed documented counterflow LMTD from 60 to 61; the actual gate example step failed with diff exit 1. Restored the document in finally and reran successfully. The initial step also failed before the example existed.
