@@ -92,24 +92,19 @@ also has an `_f32` version. Arguments omit the final `out, detail` pointers.
 | correction | `shell_tube_max_p` | `r, shell_passes` | dimensionless |
 | rating | `effectiveness` | `arrangement, shell_passes, ntu, cr` | dimensionless |
 | rating | `rate` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua` | duty and outlet temperatures |
-
-| lmtd | `p_and_r` | `t_in, t_out, t_other_in, t_other_out` | dimensionless P and R |
+| lmtd | `p_and_r` | `t_in, t_out, t_other_in, t_other_out` | two values, P then R (dimensionless) |
 | lmtd | `mean_temperature_difference` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out` | temperature difference |
-| lmtd | `ua_from_temperatures` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty` | conductance |
+| lmtd | `ua_from_temperatures` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty` | capacity rate times UA unit |
 | shell_tube | `series_counterflow_effectiveness` | `unit_effectiveness, cr, units` | dimensionless |
 | shell_tube | `series_counterflow_unit_effectiveness` | `effectiveness, cr, units` | dimensionless |
 | shell_tube | `series_parallel_effectiveness` | `unit_effectiveness, cr, units` | dimensionless |
 | shell_tube | `series_parallel_unit_effectiveness` | `effectiveness, cr, units` | dimensionless |
-| flow | `counterflow_effectiveness` | `ntu, cr` | temperature difference |
-| flow | `counterflow_temperatures_at` | `t_hot_in, t_cold_in, c_hot, c_cold, ua, z` | two ordered values |
-| flow | `parallel_flow_temperatures_at` | `t_hot_in, t_cold_in, c_hot, c_cold, ua, z` | two ordered values |
-| rating | `effectiveness` | `arrangement, shell_passes, ntu, cr` | dimensionless |
+| flow | `counterflow_temperatures_at` | `t_hot_in, t_cold_in, c_hot, c_cold, ua, z` | two values, hot then cold temperature |
+| flow | `parallel_flow_temperatures_at` | `t_hot_in, t_cold_in, c_hot, c_cold, ua, z` | two values, hot then cold temperature |
 | rating | `ntu` | `arrangement, shell_passes, effectiveness, cr` | dimensionless |
-| rating | `size_ua` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty` | conductance |
+| rating | `size_ua` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty` | UA in capacity-rate units |
 
-Pair results write `rm_hx_pair` (`first`, `second`, both doubles), or
-`rm_hx_pair_f32` (floats). `p_and_r` returns P then R; temperature profiles
-return hot then cold temperature at position `z` in [0,1].
+The functions that give two values write them to an array of two scalars at `out`.
 
 `crossflow_both_mixed_peak` writes `rm_hx_peak` (two doubles: `ntu`, then
 `effectiveness`); its `_f32` twin writes `rm_hx_peak_f32` (two floats).

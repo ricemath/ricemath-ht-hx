@@ -65,3 +65,88 @@ def shell_tube_correction_factor(p: float, r: float, shell_passes: int) -> float
 def shell_tube_correction_factor_f32(p: float, r: float, shell_passes: int) -> float: ...
 def shell_tube_max_p(r: float, shell_passes: int) -> float: ...
 def shell_tube_max_p_f32(r: float, shell_passes: int) -> float: ...
+def log_mean_temperature_difference(dt_a: float, dt_b: float) -> float: ...
+def counterflow_lmtd(
+    t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float
+) -> float: ...
+def p_and_r(
+    t_in: float, t_out: float, t_other_in: float, t_other_out: float
+) -> tuple[float, float]: ...
+def mean_temperature_difference(
+    a: Arrangement,
+    t_hot_in: float,
+    t_hot_out: float,
+    t_cold_in: float,
+    t_cold_out: float,
+    shell_passes: int = 1,
+) -> float: ...
+def ua_from_temperatures(
+    a: Arrangement,
+    t_hot_in: float,
+    t_hot_out: float,
+    t_cold_in: float,
+    t_cold_out: float,
+    duty: float,
+    shell_passes: int = 1,
+) -> float: ...
+def shell_tube_effectiveness(ntu: float, cr: float, shell_passes: int) -> float: ...
+def shell_tube_ntu(effectiveness: float, cr: float, shell_passes: int) -> float: ...
+def series_counterflow_effectiveness(unit_effectiveness: float, cr: float, units: int) -> float: ...
+def series_counterflow_unit_effectiveness(effectiveness: float, cr: float, units: int) -> float: ...
+def series_parallel_effectiveness(unit_effectiveness: float, cr: float, units: int) -> float: ...
+def series_parallel_unit_effectiveness(effectiveness: float, cr: float, units: int) -> float: ...
+def counterflow_effectiveness(ntu: float, cr: float) -> float: ...
+def parallel_flow_effectiveness(ntu: float, cr: float) -> float: ...
+def phase_change_effectiveness(ntu: float) -> float: ...
+def counterflow_temperatures_at(
+    t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float
+) -> tuple[float, float]: ...
+def effectiveness(
+    arrangement: Arrangement, ntu: float, cr: float, shell_passes: int = 1
+) -> float: ...
+def rate(
+    arrangement: Arrangement,
+    t_hot_in: float,
+    t_cold_in: float,
+    c_hot: float,
+    c_cold: float,
+    ua: float,
+    shell_passes: int = 1,
+) -> Rating: ...
+def ntu(
+    arrangement: Arrangement, effectiveness: float, cr: float, shell_passes: int = 1
+) -> float: ...
+def size_ua(
+    arrangement: Arrangement,
+    t_hot_in: float,
+    t_cold_in: float,
+    c_hot: float,
+    c_cold: float,
+    duty: float,
+    shell_passes: int = 1,
+) -> float: ...
+
+# Both precisions have the same Python types and keyword parameters.
+log_mean_temperature_difference_f32 = log_mean_temperature_difference
+counterflow_lmtd_f32 = counterflow_lmtd
+parallel_flow_lmtd_f32 = counterflow_lmtd
+p_and_r_f32 = p_and_r
+mean_temperature_difference_f32 = mean_temperature_difference
+ua_from_temperatures_f32 = ua_from_temperatures
+shell_tube_effectiveness_f32 = shell_tube_effectiveness
+shell_tube_ntu_f32 = shell_tube_ntu
+series_counterflow_effectiveness_f32 = series_counterflow_effectiveness
+series_counterflow_unit_effectiveness_f32 = series_counterflow_unit_effectiveness
+series_parallel_effectiveness_f32 = series_parallel_effectiveness
+series_parallel_unit_effectiveness_f32 = series_parallel_unit_effectiveness
+counterflow_effectiveness_f32 = counterflow_effectiveness
+parallel_flow_effectiveness_f32 = parallel_flow_effectiveness
+phase_change_effectiveness_f32 = phase_change_effectiveness
+counterflow_temperatures_at_f32 = counterflow_temperatures_at
+parallel_flow_temperatures_at_f32 = counterflow_temperatures_at
+effectiveness_f32 = effectiveness
+rate_f32 = rate
+ntu_f32 = ntu
+size_ua_f32 = size_ua
+parallel_flow_lmtd = counterflow_lmtd
+parallel_flow_temperatures_at = counterflow_temperatures_at
