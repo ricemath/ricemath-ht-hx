@@ -48,7 +48,7 @@ def _numbers(text: str) -> list[float]:
     return [struct.unpack(">d", bytes.fromhex(h))[0] for h in text.split(",")]
 
 
-def _rows() -> list[Row]:
+def _rows(numbers: dict[int, str] = NUMBERS) -> list[Row]:
     """Return the rows of the Rust results: precision, name, arguments, values, status."""
     path = os.environ.get("RICEMATH_HT_HX_RESULTS")
     if not path:
@@ -56,16 +56,16 @@ def _rows() -> list[Row]:
     rows = []
     for line in Path(path).read_text(encoding="ascii").splitlines():
         f = line.split("\t")
-        if f[0] == "R" and int(f[2]) in NUMBERS:
-            rows.append((f[1], NUMBERS[int(f[2])], _numbers(f[4]), _numbers(f[5]), int(f[6])))
+        if f[0] == "R" and int(f[2]) in numbers:
+            rows.append((f[1], numbers[int(f[2])], _numbers(f[4]), _numbers(f[5]), int(f[6])))
     return rows
 
 
-def _first(count: int, *, valid: bool) -> list[Row]:
+def _first(count: int, *, valid: bool, numbers: dict[int, str] = NUMBERS) -> list[Row]:
     """Return the first `count` rows of each function and precision, valid or with a status."""
     seen: dict[tuple[str, str], int] = {}
     picked = []
-    for row in _rows():
+    for row in _rows(numbers):
         key = (row[0], row[1])
         if (row[4] == 0) is valid and seen.get(key, 0) < count:
             seen[key] = seen.get(key, 0) + 1
@@ -143,7 +143,9 @@ def test_stub_names_and_parameters_match() -> None:
     aliases = {
         n.targets[0].id: n.value.id
         for n in tree.body
-        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Name)
+        if isinstance(n, ast.Assign)
+        and isinstance(n.targets[0], ast.Name)
+        and isinstance(n.value, ast.Name)
     }
     functions.update({name: functions[target] for name, target in aliases.items()})
     names = {n.name for n in tree.body if isinstance(n, ast.ClassDef | ast.FunctionDef)}
@@ -153,12 +155,13 @@ def test_stub_names_and_parameters_match() -> None:
         for n in tree.body
         if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
     }
-    for name in hx.__all__:
+    public = vars(hx)["__all__"]
+    for name in public:
         expect(name in names, f"{name} is not in the stub")
         if name in functions:
             got = list(inspect.signature(getattr(hx, name)).parameters)
             expect(got == functions[name], f"parameters of {name}")
-    expect(set(_functions.PUBLIC) <= set(hx.__all__), "every function is in __all__")
+    expect(set(_functions.PUBLIC) <= set(public), "every function is in __all__")
 
 
 def test_version_equals_cargo_toml() -> None:
