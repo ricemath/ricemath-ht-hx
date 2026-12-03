@@ -41,6 +41,8 @@ extern "C" {
 #define RM_HX_DETAIL_FOUND_VALUE 16 /* Detail bit: `found_value` is valid. */
 typedef struct rm_hx_rating { double duty; double t_hot_out; double t_cold_out; } rm_hx_rating;
 typedef struct rm_hx_rating_f32 { float duty; float t_hot_out; float t_cold_out; } rm_hx_rating_f32;
+typedef struct rm_hx_peak { double ntu; double effectiveness; } rm_hx_peak;
+typedef struct rm_hx_peak_f32 { float ntu; float effectiveness; } rm_hx_peak_f32;
 typedef struct rm_hx_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_hx_error_detail;
 int32_t rm_hx_error_kind(int32_t code);
 const char *rm_hx_error_kind_name(int32_t code);
@@ -113,6 +115,19 @@ int32_t rm_hx_rate(int32_t arrangement, uint32_t shell_passes, double t_hot_in, 
 int32_t rm_hx_effectiveness_f32(int32_t arrangement, uint32_t shell_passes, float ntu, float cr, float *out, rm_hx_error_detail *detail);
 /* rating: Duty in capacity-rate times temperature units; outlets in inlet temperature units. */
 int32_t rm_hx_rate_f32(int32_t arrangement, uint32_t shell_passes, float t_hot_in, float t_cold_in, float c_hot, float c_cold, float ua, rm_hx_rating_f32 *out, rm_hx_error_detail *detail);
+/* crossflow_mixed: Both-mixed peak NTU and effectiveness (dimensionless). */
+int32_t rm_hx_crossflow_both_mixed_peak(double cr, rm_hx_peak *out, rm_hx_error_detail *detail);
+int32_t rm_hx_crossflow_both_mixed_peak_f32(float cr, rm_hx_peak_f32 *out, rm_hx_error_detail *detail);
+/* crossflow_mixed: Both-mixed rising-branch NTU (dimensionless). */
+int32_t rm_hx_crossflow_both_mixed_ntu(double effectiveness, double cr, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_crossflow_both_mixed_ntu_f32(float effectiveness, float cr, float *out, rm_hx_error_detail *detail);
+/* crossflow_unmixed: Approximate unmixed effectiveness (dimensionless). */
+int32_t rm_hx_crossflow_unmixed_effectiveness_approx(double ntu, double cr, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_crossflow_unmixed_effectiveness_approx_f32(float ntu, float cr, float *out, rm_hx_error_detail *detail);
+/* correction: Correction factor by arrangement (dimensionless). */
+int32_t rm_hx_correction_factor(int32_t arrangement, uint32_t shell_passes, double p, double r, double *out, rm_hx_error_detail *detail);
+/* correction: Correction factor by arrangement (dimensionless). */
+int32_t rm_hx_correction_factor_f32(int32_t arrangement, uint32_t shell_passes, float p, float r, float *out, rm_hx_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
