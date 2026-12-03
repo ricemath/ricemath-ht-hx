@@ -434,6 +434,38 @@ macro_rules! pair {
         }
     };
 }
+/// NTU and effectiveness at the both-mixed maximum.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmHxPeak<T> {
+    /// NTU at the maximum.
+    pub ntu: T,
+    /// Maximum effectiveness.
+    pub effectiveness: T,
+}
+impl<T> From<[T; 2]> for RmHxPeak<T> {
+    fn from([ntu, effectiveness]: [T; 2]) -> Self {
+        Self { ntu, effectiveness }
+    }
+}
+macro_rules! peak {
+    ($doc:literal, $wide:ident, $narrow:ident, $core:path, $arg:ident) => {
+        peak!(@one $doc, $wide, f64, $core, $arg);
+        peak!(@one $doc, $narrow, f32, $core, $arg);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $arg:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` and `detail` must be null or aligned, writable, exclusive and disjoint.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($arg: $t, out: *mut RmHxPeak<$t>, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies null or aligned, writable, disjoint outputs.
+            let result = unsafe { call(out, 1, &[stringify!($arg)], || $core($arg).map(Into::into)) };
+            // SAFETY: the caller supplies null or an aligned writable detail.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
 #[rustfmt::skip]
 pair!("P and R of the temperatures; `out` holds two values, P then R (dimensionless).", rm_hx_p_and_r, rm_hx_p_and_r_f32, ricemath_ht_hx::lmtd::p_and_r, 4, t_in, t_out, t_other_in, t_other_out);
 #[rustfmt::skip]
@@ -464,6 +496,16 @@ arranged!("NTU by arrangement code (dimensionless).", rm_hx_ntu_f32, f32, f32, r
 arranged!("UA that gives the duty, by arrangement code, in capacity-rate units.", rm_hx_size_ua, f64, f64, ricemath_ht_hx::rating::size_ua, 7, t_hot_in, t_cold_in, c_hot, c_cold, duty);
 #[rustfmt::skip]
 arranged!("UA that gives the duty, by arrangement code, in capacity-rate units.", rm_hx_size_ua_f32, f32, f32, ricemath_ht_hx::rating::size_ua, 7, t_hot_in, t_cold_in, c_hot, c_cold, duty);
+#[rustfmt::skip]
+peak!("Both-mixed peak NTU and effectiveness (dimensionless).", rm_hx_crossflow_both_mixed_peak, rm_hx_crossflow_both_mixed_peak_f32, ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak, cr);
+#[rustfmt::skip]
+two!("Both-mixed rising-branch NTU (dimensionless).", rm_hx_crossflow_both_mixed_ntu, rm_hx_crossflow_both_mixed_ntu_f32, ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu, effectiveness, cr);
+#[rustfmt::skip]
+two!("Approximate unmixed effectiveness (dimensionless).", rm_hx_crossflow_unmixed_effectiveness_approx, rm_hx_crossflow_unmixed_effectiveness_approx_f32, ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx, ntu, cr);
+#[rustfmt::skip]
+arranged!("Correction factor by arrangement (dimensionless).", rm_hx_correction_factor, f64, f64, ricemath_ht_hx::correction::correction_factor, 4, p, r);
+#[rustfmt::skip]
+arranged!("Correction factor by arrangement (dimensionless).", rm_hx_correction_factor_f32, f32, f32, ricemath_ht_hx::correction::correction_factor, 4, p, r);
 #[cfg(test)]
 mod tests {
     use super::*;
