@@ -1,8 +1,7 @@
 //! WebAssembly module with a plain C ABI over `ricemath-ht-hx`. It has no formula and no import.
-//! The host writes the arguments (f64) with `rm_hx_wasm_args`, calls `rm_hx_wasm_call` (or the f32 form,
-//! which rounds each float argument to f32) and reads the results (f64). Status 0 is success; any other
-//! status is the C code of a core error, or `RM_HX_WASM_BAD_CALL`. An argument that is an integer
-//! (arrangement code, shell passes, units) is written as an f64 with an integer value.
+//! The host writes the arguments (f64) with `rm_hx_wasm_args`, calls `rm_hx_wasm_call` (or the f32 form, which
+//! rounds each float argument to f32) and reads the results (f64). Status 0 is success; any other status is the
+//! C code of a core error, or `RM_HX_WASM_BAD_CALL`. An integer argument is written as an f64 with an integer value.
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_ht_hx::{self as hx, Error, Float};
@@ -28,32 +27,20 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"rate", c"ntu", c"size_ua",
 ];
 
+/// The argument names of each function, in call order, separated by spaces; the count is the argument count.
 #[rustfmt::skip]
-mod names {
-    pub(super) const EC: &[&str] = &["effectiveness", "cr"];
-    pub(super) const NC: &[&str] = &["ntu", "cr"];
-    pub(super) const NCP: &[&str] = &["ntu", "cr", "shell_passes"];
-    pub(super) const ECP: &[&str] = &["effectiveness", "cr", "shell_passes"];
-    pub(super) const UCU: &[&str] = &["unit_effectiveness", "cr", "units"];
-    pub(super) const ECU: &[&str] = &["effectiveness", "cr", "units"];
-    pub(super) const T4: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
-    pub(super) const FLOWS: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
-    pub(super) const RATE: &[&str] = &["arrangement", "shell_passes", "t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
-    pub(super) const SIZE: &[&str] = &["arrangement", "shell_passes", "t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"];
-    pub(super) const MEAN: &[&str] = &["arrangement", "shell_passes", "t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
-    pub(super) const UA: &[&str] = &["arrangement", "shell_passes", "t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out", "duty"];
-    pub(super) const A_NC: &[&str] = &["arrangement", "shell_passes", "ntu", "cr"];
-    pub(super) const A_EC: &[&str] = &["arrangement", "shell_passes", "effectiveness", "cr"];
-    pub(super) const A_PR: &[&str] = &["arrangement", "shell_passes", "p", "r"];
-}
-use names::{A_EC, A_NC, A_PR, EC, ECP, ECU, FLOWS, MEAN, NC, NCP, RATE, SIZE, T4, UA, UCU};
-
-/// The argument names of each function, in call order; the length is the argument count.
-#[rustfmt::skip]
-const ARG_NAMES: [&[&str]; 37] = [
-    NC, NC, NC, EC, EC, &["cr"], EC, NC, NC, EC, EC, EC, &["effectiveness"], &["p", "r", "shell_passes"],
-    &["r", "shell_passes"], A_PR, &["dt_a", "dt_b"], T4, T4, T4, MEAN, UA, NCP, ECP, UCU, ECU, UCU, ECU, NC, NC,
-    &["ntu"], FLOWS, FLOWS, A_NC, RATE, A_EC, SIZE,
+const ARG_NAMES: [&str; 37] = [
+    "ntu cr", "ntu cr", "ntu cr", "effectiveness cr", "effectiveness cr", "cr", "effectiveness cr", "ntu cr", "ntu cr",
+    "effectiveness cr", "effectiveness cr", "effectiveness cr", "effectiveness", "p r shell_passes", "r shell_passes",
+    "arrangement shell_passes p r", "dt_a dt_b", "t_hot_in t_hot_out t_cold_in t_cold_out",
+    "t_hot_in t_hot_out t_cold_in t_cold_out", "t_in t_out t_other_in t_other_out",
+    "arrangement shell_passes t_hot_in t_hot_out t_cold_in t_cold_out",
+    "arrangement shell_passes t_hot_in t_hot_out t_cold_in t_cold_out duty", "ntu cr shell_passes",
+    "effectiveness cr shell_passes", "unit_effectiveness cr units", "effectiveness cr units",
+    "unit_effectiveness cr units", "effectiveness cr units", "ntu cr", "ntu cr", "ntu",
+    "t_hot_in t_cold_in c_hot c_cold ua z", "t_hot_in t_cold_in c_hot c_cold ua z",
+    "arrangement shell_passes ntu cr", "arrangement shell_passes t_hot_in t_cold_in c_hot c_cold ua",
+    "arrangement shell_passes effectiveness cr", "arrangement shell_passes t_hot_in t_cold_in c_hot c_cold duty",
 ];
 
 /// A refused or failed call.
@@ -80,9 +67,7 @@ impl Cursor<'_> {
         let v = self.values.get(self.next).copied().unwrap_or(0.0);
         self.next += 1;
         // A whole number in range prints as plain digits; anything else does not parse.
-        format!("{v}")
-            .parse::<u32>()
-            .map_err(|_| Fault::BadCall("an integer argument is not a whole number in range"))
+        format!("{v}").parse::<u32>().map_err(|_| Fault::BadCall("an integer argument is not a whole number in range"))
     }
     /// Reads the arrangement code and the shell passes. The core checks the code.
     fn arrangement(&mut self) -> Result<Result<hx::Arrangement, Error>, Fault> {
@@ -102,10 +87,15 @@ fn pair<T: Float>(r: Result<[T; 2], Error>, out: &mut Vec<f64>) -> Result<(), Er
     Ok(())
 }
 
-/// Calls the functions 0 to 12 (crossflow and the inverse flows).
+/// Calls the core function of a number; the arguments are read in the order of `ARG_NAMES`.
 #[rustfmt::skip]
-fn call_a<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<(), Error> {
-    match function {
+fn dispatch<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<Result<(), Error>, Fault> {
+    let a = if matches!(function, 15 | 20 | 21 | 33..) {
+        match c.arrangement()? { Ok(a) => a, Err(e) => return Ok(Err(e)) }
+    } else {
+        hx::Arrangement::Counterflow
+    };
+    Ok(match function {
         0 => one::<T>(hx::crossflow_cmax_mixed_effectiveness(c.float(), c.float()), out),
         1 => one::<T>(hx::crossflow_cmin_mixed_effectiveness(c.float(), c.float()), out),
         2 => one::<T>(hx::crossflow_both_mixed_effectiveness(c.float(), c.float()), out),
@@ -118,65 +108,27 @@ fn call_a<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Re
         9 => one::<T>(hx::crossflow_unmixed_ntu(c.float(), c.float()), out),
         10 => one::<T>(hx::counterflow_ntu(c.float(), c.float()), out),
         11 => one::<T>(hx::parallel_flow_ntu(c.float(), c.float()), out),
-        _ => one::<T>(hx::phase_change_ntu(c.float()), out),
-    }
-}
-
-/// Calls the functions 13 to 21 (correction and LMTD).
-#[rustfmt::skip]
-fn call_b<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<Result<(), Error>, Fault> {
-    if function == 13 || function == 14 {
-        let p: T = c.float();
-        let r: T = if function == 13 { c.float() } else { p };
-        let passes = c.uint()?;
-        return Ok(one::<T>(if function == 13 { hx::shell_tube_correction_factor(p, r, passes) } else { hx::shell_tube_max_p(r, passes) }, out));
-    }
-    if function >= 15 && function != 16 && function != 17 && function != 18 && function != 19 {
-        let a = match c.arrangement()? { Ok(a) => a, Err(e) => return Ok(Err(e)) };
-        return Ok(match function {
-            15 => one::<T>(hx::correction::correction_factor(a, c.float(), c.float()), out),
-            20 => one::<T>(hx::lmtd::mean_temperature_difference(a, c.float(), c.float(), c.float(), c.float()), out),
-            _ => one::<T>(hx::lmtd::ua_from_temperatures(a, c.float(), c.float(), c.float(), c.float(), c.float()), out),
-        });
-    }
-    Ok(match function {
+        12 => one::<T>(hx::phase_change_ntu(c.float()), out),
+        13 => one::<T>(hx::shell_tube_correction_factor(c.float(), c.float(), c.uint()?), out),
+        14 => one::<T>(hx::shell_tube_max_p(c.float(), c.uint()?), out),
+        15 => one::<T>(hx::correction::correction_factor(a, c.float(), c.float()), out),
         16 => one::<T>(hx::log_mean_temperature_difference(c.float(), c.float()), out),
         17 => one::<T>(hx::counterflow_lmtd(c.float(), c.float(), c.float(), c.float()), out),
         18 => one::<T>(hx::parallel_flow_lmtd(c.float(), c.float(), c.float(), c.float()), out),
-        _ => pair::<T>(hx::lmtd::p_and_r(c.float(), c.float(), c.float(), c.float()), out),
-    })
-}
-
-/// Calls the functions 22 to 32 (shell and tube, series units, flow).
-#[rustfmt::skip]
-fn call_c<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<Result<(), Error>, Fault> {
-    if (22..=27).contains(&function) {
-        let (x, cr): (T, T) = (c.float(), c.float());
-        let n = c.uint()?;
-        let f = match function {
-            22 => hx::shell_tube_effectiveness::<T>,
-            23 => hx::shell_tube_ntu::<T>,
-            24 => hx::shell_tube::series_counterflow_effectiveness::<T>,
-            25 => hx::shell_tube::series_counterflow_unit_effectiveness::<T>,
-            26 => hx::shell_tube::series_parallel_effectiveness::<T>,
-            _ => hx::shell_tube::series_parallel_unit_effectiveness::<T>,
-        };
-        return Ok(one::<T>(f(x, cr, n), out));
-    }
-    Ok(match function {
+        19 => pair::<T>(hx::lmtd::p_and_r(c.float(), c.float(), c.float(), c.float()), out),
+        20 => one::<T>(hx::lmtd::mean_temperature_difference(a, c.float(), c.float(), c.float(), c.float()), out),
+        21 => one::<T>(hx::lmtd::ua_from_temperatures(a, c.float(), c.float(), c.float(), c.float(), c.float()), out),
+        22 => one::<T>(hx::shell_tube_effectiveness(c.float(), c.float(), c.uint()?), out),
+        23 => one::<T>(hx::shell_tube_ntu(c.float(), c.float(), c.uint()?), out),
+        24 => one::<T>(hx::shell_tube::series_counterflow_effectiveness(c.float(), c.float(), c.uint()?), out),
+        25 => one::<T>(hx::shell_tube::series_counterflow_unit_effectiveness(c.float(), c.float(), c.uint()?), out),
+        26 => one::<T>(hx::shell_tube::series_parallel_effectiveness(c.float(), c.float(), c.uint()?), out),
+        27 => one::<T>(hx::shell_tube::series_parallel_unit_effectiveness(c.float(), c.float(), c.uint()?), out),
         28 => one::<T>(hx::counterflow_effectiveness(c.float(), c.float()), out),
         29 => one::<T>(hx::parallel_flow_effectiveness(c.float(), c.float()), out),
         30 => one::<T>(hx::phase_change_effectiveness(c.float()), out),
         31 => pair::<T>(hx::flow::counterflow_temperatures_at(c.float(), c.float(), c.float(), c.float(), c.float(), c.float()), out),
-        _ => pair::<T>(hx::flow::parallel_flow_temperatures_at(c.float(), c.float(), c.float(), c.float(), c.float(), c.float()), out),
-    })
-}
-
-/// Calls the functions 33 to 36 (rating by arrangement).
-#[rustfmt::skip]
-fn call_d<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<Result<(), Error>, Fault> {
-    let a = match c.arrangement()? { Ok(a) => a, Err(e) => return Ok(Err(e)) };
-    Ok(match function {
+        32 => pair::<T>(hx::flow::parallel_flow_temperatures_at(c.float(), c.float(), c.float(), c.float(), c.float(), c.float()), out),
         33 => one::<T>(hx::effectiveness(a, c.float(), c.float()), out),
         34 => hx::rate(a, c.float(), c.float(), c.float(), c.float(), c.float()).map(|r: hx::Rating<T>| out.extend([r.duty, r.t_hot_out, r.t_cold_out].map(T::to_f64))),
         35 => one::<T>(hx::rating::ntu(a, c.float(), c.float()), out),
@@ -191,29 +143,19 @@ fn call_d<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Re
 /// integer argument that is not a whole number; `Core` for an error of the core.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    let index = usize::try_from(function).unwrap_or(usize::MAX);
-    let Some(names) = ARG_NAMES.get(index) else {
+    let Some(text) = usize::try_from(function).ok().and_then(|i| ARG_NAMES.get(i)) else {
         return Err(Fault::BadCall("unknown function number"));
     };
+    let names: Vec<&str> = text.split_whitespace().collect();
     if args.len() > MAX_VALUES {
         return Err(Fault::BadCall("too many argument values"));
     }
     if args.len() != names.len() {
         return Err(Fault::BadCall("wrong argument count"));
     }
-    let mut c = Cursor {
-        values: args,
-        next: 0,
-    };
-    let result = match function {
-        0..=12 => call_a::<T>(function, &mut c, out),
-        13..=21 => call_b::<T>(function, &mut c, out)?,
-        22..=32 => call_c::<T>(function, &mut c, out)?,
-        _ => call_d::<T>(function, &mut c, out)?,
-    };
-    result.map_err(|e| {
+    dispatch::<T>(function, &mut Cursor { values: args, next: 0 }, out)?.map_err(|e| {
         out.clear();
-        Fault::Core(fault_of(&e, names))
+        Fault::Core(fault_of(&e, &names))
     })
 }
 
@@ -237,6 +179,10 @@ fn address<T>(p: *const T) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
 
+fn index(n: u32) -> usize {
+    usize::try_from(n).unwrap_or(usize::MAX)
+}
+
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         let (code, detail) = match call::<T>(function, &s.args, &mut s.result) {
@@ -257,12 +203,11 @@ fn run<T: Float>(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_hx_wasm_args(count: u32) -> u32 {
     STATE.with_borrow_mut(|s| {
-        let n = usize::try_from(count).unwrap_or(usize::MAX);
-        if n > MAX_VALUES {
+        if index(count) > MAX_VALUES {
             return 0;
         }
         s.args.clear();
-        s.args.resize(n, 0.0);
+        s.args.resize(index(count), 0.0);
         address(s.args.as_ptr())
     })
 }
@@ -306,8 +251,7 @@ pub extern "C" fn rm_hx_wasm_function_count() -> u32 {
 /// Returns the address of the nul-terminated name of a function, or 0 for an unknown number.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_hx_wasm_function_name(function: u32) -> u32 {
-    let index = usize::try_from(function).unwrap_or(usize::MAX);
-    FUNCTION_NAMES.get(index).map_or(0, |n| address(n.as_ptr()))
+    FUNCTION_NAMES.get(index(function)).map_or(0, |n| address(n.as_ptr()))
 }
 
 /// Returns the address of the nul-terminated name of a status (`bad_call` for 100).
@@ -338,76 +282,62 @@ mod tests {
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), want, "function {function}");
     }
 
-    fn one_of<T: Float>(r: Result<T, Error>) -> Result<[T; 1], Error> {
+    fn o<T: Float>(r: Result<T, Error>) -> Result<[T; 1], Error> {
         r.map(|v| [v])
     }
 
-    fn part_a<T: Float>() {
+    fn every_function<T: Float>() {
         let x = T::from_f64;
-        let nc = [2.0, 0.5];
-        chk::<T, 1>(0, &nc, one_of(hx::crossflow_cmax_mixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(1, &nc, one_of(hx::crossflow_cmin_mixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(2, &nc, one_of(hx::crossflow_both_mixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(3, &[0.5, 0.5], one_of(hx::crossflow_cmax_mixed_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(4, &[0.5, 0.5], one_of(hx::crossflow_cmin_mixed_ntu(x(0.5), x(0.5))));
+        let a = hx::Arrangement::ShellTube { shell_passes: 2 };
+        let (t4, fl, nc, hh) = ([100.0, 80.0, 20.0, 40.0], [100.0, 20.0, 2.0, 3.0, 4.0, 0.5], [2.0, 0.5], [0.5, 0.5]);
+        let (t5, t6) = ([2.0, 2.0, 100.0, 20.0, 2.0, 3.0, 4.0], [2.0, 2.0, 100.0, 80.0, 20.0, 40.0]);
+        chk::<T, 1>(0, &nc, o(hx::crossflow_cmax_mixed_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(1, &nc, o(hx::crossflow_cmin_mixed_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(2, &nc, o(hx::crossflow_both_mixed_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(3, &hh, o(hx::crossflow_cmax_mixed_ntu(x(0.5), x(0.5))));
+        chk::<T, 1>(4, &hh, o(hx::crossflow_cmin_mixed_ntu(x(0.5), x(0.5))));
         chk::<T, 2>(5, &[0.5], hx::crossflow_mixed::crossflow_both_mixed_peak(x(0.5)));
-        chk::<T, 1>(6, &[0.3, 0.5], one_of(hx::crossflow_mixed::crossflow_both_mixed_ntu(x(0.3), x(0.5))));
-        chk::<T, 1>(7, &nc, one_of(hx::crossflow_unmixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(8, &nc, one_of(hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx(x(2.0), x(0.5))));
-        chk::<T, 1>(9, &[0.5, 0.5], one_of(hx::crossflow_unmixed_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(10, &[0.5, 0.5], one_of(hx::counterflow_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(11, &[0.5, 0.5], one_of(hx::parallel_flow_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(12, &[0.5], one_of(hx::phase_change_ntu(x(0.5))));
-    }
-
-    fn part_b<T: Float>() {
-        let x = T::from_f64;
-        let a = hx::Arrangement::ShellTube { shell_passes: 2 };
-        let t4 = [100.0, 80.0, 20.0, 40.0];
-        chk::<T, 1>(13, &[0.3, 1.5, 2.0], one_of(hx::shell_tube_correction_factor(x(0.3), x(1.5), 2)));
-        chk::<T, 1>(14, &[1.5, 2.0], one_of(hx::shell_tube_max_p(x(1.5), 2)));
-        chk::<T, 1>(15, &[2.0, 2.0, 0.3, 1.5], one_of(hx::correction::correction_factor(a, x(0.3), x(1.5))));
-        chk::<T, 1>(16, &[60.0, 20.0], one_of(hx::log_mean_temperature_difference(x(60.0), x(20.0))));
-        chk::<T, 1>(17, &t4, one_of(hx::counterflow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
-        chk::<T, 1>(18, &t4, one_of(hx::parallel_flow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
+        chk::<T, 1>(6, &[0.3, 0.5], o(hx::crossflow_mixed::crossflow_both_mixed_ntu(x(0.3), x(0.5))));
+        chk::<T, 1>(7, &nc, o(hx::crossflow_unmixed_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(8, &nc, o(hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx(x(2.0), x(0.5))));
+        chk::<T, 1>(9, &hh, o(hx::crossflow_unmixed_ntu(x(0.5), x(0.5))));
+        chk::<T, 1>(10, &hh, o(hx::counterflow_ntu(x(0.5), x(0.5))));
+        chk::<T, 1>(11, &hh, o(hx::parallel_flow_ntu(x(0.5), x(0.5))));
+        chk::<T, 1>(12, &[0.5], o(hx::phase_change_ntu(x(0.5))));
+        chk::<T, 1>(13, &[0.3, 1.5, 2.0], o(hx::shell_tube_correction_factor(x(0.3), x(1.5), 2)));
+        chk::<T, 1>(14, &[1.5, 2.0], o(hx::shell_tube_max_p(x(1.5), 2)));
+        chk::<T, 1>(15, &[2.0, 2.0, 0.3, 1.5], o(hx::correction::correction_factor(a, x(0.3), x(1.5))));
+        chk::<T, 1>(16, &[60.0, 20.0], o(hx::log_mean_temperature_difference(x(60.0), x(20.0))));
+        chk::<T, 1>(17, &t4, o(hx::counterflow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
+        chk::<T, 1>(18, &t4, o(hx::parallel_flow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
         chk::<T, 2>(19, &[20.0, 40.0, 100.0, 80.0], hx::lmtd::p_and_r(x(20.0), x(40.0), x(100.0), x(80.0)));
-        chk::<T, 1>(20, &[2.0, 2.0, 100.0, 80.0, 20.0, 40.0], one_of(hx::lmtd::mean_temperature_difference(a, x(100.0), x(80.0), x(20.0), x(40.0))));
-        chk::<T, 1>(21, &[2.0, 2.0, 100.0, 80.0, 20.0, 40.0, 50.0], one_of(hx::lmtd::ua_from_temperatures(a, x(100.0), x(80.0), x(20.0), x(40.0), x(50.0))));
-    }
-
-    fn part_c<T: Float>() {
-        let x = T::from_f64;
-        let a = hx::Arrangement::ShellTube { shell_passes: 2 };
-        let flows = [100.0, 20.0, 2.0, 3.0, 4.0, 0.5];
-        chk::<T, 1>(22, &[2.0, 0.5, 2.0], one_of(hx::shell_tube_effectiveness(x(2.0), x(0.5), 2)));
-        chk::<T, 1>(23, &[0.5, 0.5, 2.0], one_of(hx::shell_tube_ntu(x(0.5), x(0.5), 2)));
-        chk::<T, 1>(24, &[0.5, 0.5, 3.0], one_of(hx::shell_tube::series_counterflow_effectiveness(x(0.5), x(0.5), 3)));
-        chk::<T, 1>(25, &[0.5, 0.5, 3.0], one_of(hx::shell_tube::series_counterflow_unit_effectiveness(x(0.5), x(0.5), 3)));
-        chk::<T, 1>(26, &[0.5, 0.5, 3.0], one_of(hx::shell_tube::series_parallel_effectiveness(x(0.5), x(0.5), 3)));
-        chk::<T, 1>(27, &[0.5, 0.5, 3.0], one_of(hx::shell_tube::series_parallel_unit_effectiveness(x(0.5), x(0.5), 3)));
-        chk::<T, 1>(28, &[2.0, 0.5], one_of(hx::counterflow_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(29, &[2.0, 0.5], one_of(hx::parallel_flow_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(30, &[2.0], one_of(hx::phase_change_effectiveness(x(2.0))));
-        chk::<T, 2>(31, &flows, hx::flow::counterflow_temperatures_at(x(100.0), x(20.0), x(2.0), x(3.0), x(4.0), x(0.5)));
-        chk::<T, 2>(32, &flows, hx::flow::parallel_flow_temperatures_at(x(100.0), x(20.0), x(2.0), x(3.0), x(4.0), x(0.5)));
-        chk::<T, 1>(33, &[2.0, 2.0, 2.0, 0.5], one_of(hx::effectiveness(a, x(2.0), x(0.5))));
-        chk::<T, 3>(34, &[2.0, 2.0, 100.0, 20.0, 2.0, 3.0, 4.0], hx::rate(a, x(100.0), x(20.0), x(2.0), x(3.0), x(4.0)).map(|r: hx::Rating<T>| [r.duty, r.t_hot_out, r.t_cold_out]));
-        chk::<T, 1>(35, &[2.0, 2.0, 0.5, 0.5], one_of(hx::rating::ntu(a, x(0.5), x(0.5))));
-        chk::<T, 1>(36, &[2.0, 2.0, 100.0, 20.0, 2.0, 3.0, 4.0], one_of(hx::rating::size_ua(a, x(100.0), x(20.0), x(2.0), x(3.0), x(4.0))));
+        chk::<T, 1>(20, &t6, o(hx::lmtd::mean_temperature_difference(a, x(100.0), x(80.0), x(20.0), x(40.0))));
+        chk::<T, 1>(21, &[2.0, 2.0, 100.0, 80.0, 20.0, 40.0, 50.0], o(hx::lmtd::ua_from_temperatures(a, x(100.0), x(80.0), x(20.0), x(40.0), x(50.0))));
+        chk::<T, 1>(22, &[2.0, 0.5, 2.0], o(hx::shell_tube_effectiveness(x(2.0), x(0.5), 2)));
+        chk::<T, 1>(23, &[0.5, 0.5, 2.0], o(hx::shell_tube_ntu(x(0.5), x(0.5), 2)));
+        chk::<T, 1>(24, &[0.5, 0.5, 3.0], o(hx::shell_tube::series_counterflow_effectiveness(x(0.5), x(0.5), 3)));
+        chk::<T, 1>(25, &[0.5, 0.5, 3.0], o(hx::shell_tube::series_counterflow_unit_effectiveness(x(0.5), x(0.5), 3)));
+        chk::<T, 1>(26, &[0.5, 0.5, 3.0], o(hx::shell_tube::series_parallel_effectiveness(x(0.5), x(0.5), 3)));
+        chk::<T, 1>(27, &[0.5, 0.5, 3.0], o(hx::shell_tube::series_parallel_unit_effectiveness(x(0.5), x(0.5), 3)));
+        chk::<T, 1>(28, &nc, o(hx::counterflow_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(29, &nc, o(hx::parallel_flow_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(30, &[2.0], o(hx::phase_change_effectiveness(x(2.0))));
+        chk::<T, 2>(31, &fl, hx::flow::counterflow_temperatures_at(x(100.0), x(20.0), x(2.0), x(3.0), x(4.0), x(0.5)));
+        chk::<T, 2>(32, &fl, hx::flow::parallel_flow_temperatures_at(x(100.0), x(20.0), x(2.0), x(3.0), x(4.0), x(0.5)));
+        chk::<T, 1>(33, &[2.0, 2.0, 2.0, 0.5], o(hx::effectiveness(a, x(2.0), x(0.5))));
+        chk::<T, 3>(34, &t5, hx::rate(a, x(100.0), x(20.0), x(2.0), x(3.0), x(4.0)).map(|r: hx::Rating<T>| [r.duty, r.t_hot_out, r.t_cold_out]));
+        chk::<T, 1>(35, &[2.0, 2.0, 0.5, 0.5], o(hx::rating::ntu(a, x(0.5), x(0.5))));
+        chk::<T, 1>(36, &t5, o(hx::rating::size_ua(a, x(100.0), x(20.0), x(2.0), x(3.0), x(4.0))));
     }
 
     #[test]
     fn every_function_gives_the_core_bits_f64() {
-        part_a::<f64>();
-        part_b::<f64>();
-        part_c::<f64>();
+        every_function::<f64>();
     }
 
     #[test]
     fn every_function_gives_the_core_bits_f32() {
-        part_a::<f32>();
-        part_b::<f32>();
-        part_c::<f32>();
+        every_function::<f32>();
     }
 
     #[test]
