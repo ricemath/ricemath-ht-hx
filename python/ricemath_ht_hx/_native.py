@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Find and load the C library, and describe its functions for ctypes."""
+
+import ctypes
+import os
+import sys
+from functools import cache
+from pathlib import Path
+
+ENV = "RICEMATH_HT_HX_LIB"
+
+
+class LibraryNotFoundError(OSError):
+    """The C library is in neither of the two places that are searched."""
+
+
+class Rating(ctypes.Structure):
+    """Mirror of `rm_hx_rating`."""
+
+    _fields_ = (
+        ("duty", ctypes.c_double),
+        ("t_hot_out", ctypes.c_double),
+        ("t_cold_out", ctypes.c_double),
+    )
+
+
+class RatingF32(ctypes.Structure):
+    """Mirror of `rm_hx_rating_f32`."""
+
+    _fields_ = (
+        ("duty", ctypes.c_float),
+        ("t_hot_out", ctypes.c_float),
+        ("t_cold_out", ctypes.c_float),
+    )
+
+
+class ErrorDetail(ctypes.Structure):
+    """Mirror of `rm_hx_error_detail`."""
+
+    _fields_ = (
+        ("code", ctypes.c_int32),
+        ("set", ctypes.c_uint32),
+        ("expected", ctypes.c_uint64),
+        ("found", ctypes.c_uint64),
+        ("index", ctypes.c_uint64),
+        ("expected_value", ctypes.c_double),
+        ("found_value", ctypes.c_double),
+        ("field", ctypes.c_char * 32),
+        ("reason", ctypes.c_char * 128),
+    )
+
+
+# C argument kinds: d double, f float, u uint32, i int32; after ">" the output kind
+# (R and r are the rating structs). The function name is `rm_hx_<name>`.
+_KINDS = {
+    "d": ctypes.c_double,
+    "f": ctypes.c_float,
+    "u": ctypes.c_uint32,
+    "i": ctypes.c_int32,
+    "R": Rating,
+    "r": RatingF32,
+}
+_PAIRED = (
+    ("counterflow_effectiveness", "dd>d"),
+    ("parallel_flow_effectiveness", "dd>d"),
+    ("phase_change_effectiveness", "d>d"),
+    ("counterflow_ntu", "dd>d"),
+    ("parallel_flow_ntu", "dd>d"),
+    ("phase_change_ntu", "d>d"),
+    ("log_mean_temperature_difference", "dd>d"),
+    ("counterflow_lmtd", "dddd>d"),
+    ("parallel_flow_lmtd", "dddd>d"),
+    ("crossflow_unmixed_effectiveness", "dd>d"),
+    ("crossflow_cmax_mixed_effectiveness", "dd>d"),
+    ("crossflow_cmin_mixed_effectiveness", "dd>d"),
+    ("crossflow_both_mixed_effectiveness", "dd>d"),
+    ("crossflow_cmax_mixed_ntu", "dd>d"),
+    ("crossflow_cmin_mixed_ntu", "dd>d"),
+    ("crossflow_unmixed_ntu", "dd>d"),
+    ("shell_tube_effectiveness", "ddu>d"),
+    ("shell_tube_ntu", "ddu>d"),
+    ("shell_tube_correction_factor", "ddu>d"),
+    ("shell_tube_max_p", "du>d"),
+)
+_ARRANGED = (("effectiveness", "iudd>d"), ("rate", "iuddddd>R"))
+
+
+def _single(sig: str) -> str:
+    return sig.translate(str.maketrans("dR", "fr"))
+
+
+# Every C function with a detail struct, in the export order of capi/src/lib.rs.
+PROTOTYPES = {
+    **{
+        f"rm_hx_{name}{suffix}": sig if not suffix else _single(sig)
+        for name, sig in _PAIRED
+        for suffix in ("", "_f32")
+    },
+    **{f"rm_hx_{name}": sig for name, sig in _ARRANGED},
+    **{f"rm_hx_{name}_f32": _single(sig) for name, sig in _ARRANGED},
+}
+# The functions without a detail struct: name -> (argument kinds, result kind).
+FIXED = {
+    "rm_hx_error_kind": ("i", ctypes.c_int32),
+    "rm_hx_error_kind_name": ("i", ctypes.c_char_p),
+    "rm_hx_version": ("", ctypes.c_char_p),
+}
+
+
+def _file_name() -> str:
+    if sys.platform == "darwin":
+        return "libricemath_ht_hx_capi.dylib"
+    if sys.platform == "win32":
+        return "ricemath_ht_hx_capi.dll"
+    return "libricemath_ht_hx_capi.so"
+
+
+@cache
+def load() -> ctypes.CDLL:
+    """Load the C library and declare its prototypes.
+
+    Raises:
+        LibraryNotFoundError: the file is missing from both places.
+
+    """
+    default = Path(__file__).resolve().parents[2] / "target" / "release" / _file_name()
+    given = os.environ.get(ENV)
+    path = Path(given) if given else default
+    if not path.is_file():
+        msg = f"C library not found: {ENV}={given!r}, or {default}"
+        raise LibraryNotFoundError(msg)
+    lib = ctypes.CDLL(str(path))
+    for name, sig in PROTOTYPES.items():
+        kinds, out = sig.split(">")
+        function = getattr(lib, name)
+        function.restype = ctypes.c_int32
+        function.argtypes = [
+            *(_KINDS[k] for k in kinds),
+            ctypes.POINTER(_KINDS[out]),
+            ctypes.POINTER(ErrorDetail),
+        ]
+    for name, (kinds, result) in FIXED.items():
+        function = getattr(lib, name)
+        function.restype = result
+        function.argtypes = [_KINDS[k] for k in kinds]
+    return lib
