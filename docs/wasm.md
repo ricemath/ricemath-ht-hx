@@ -8,7 +8,8 @@ Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown
 | Part | Content | State |
 |---|---|---|
 | 1 | Module `wasm/`, 37 numbered calls, this document | done |
-| 2-4 | JavaScript wrapper; gate step (types check, fixture replay); document and example | not started |
+| 2 | JavaScript wrapper `wasm/js/ht-hx.js`, declarations `wasm/js/ht-hx.d.ts`, `wasm/js/package.json` | done |
+| 3-4 | Gate step (types check, fixture replay); document and example | not started |
 
 ## Module ABI
 
