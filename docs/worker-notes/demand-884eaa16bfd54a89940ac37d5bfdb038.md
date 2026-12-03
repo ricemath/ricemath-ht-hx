@@ -3,3 +3,4 @@ Read repository rules and lint configuration first; keep fixture data and public
 Run focused lint and behavior checks, then the configured project gate.
 Record progress and any limitations here throughout the task.
 Confirmed all 126 Ruff findings; dependency supplies tested --refresh-source-hashes to preserve fixture bytes after source edits. Preserve every numeric expression; simplify only dispatcher/control structure and internal input packing.
+Added numpy scalar/dtype annotations and function documentation, replaced the long dispatcher with direct/variant routes, and packed internal rating inputs. Strict Ruff now reports zero findings; removed all 16 mirror file/code baseline pairs. Rust baseline remains unchanged because this Python file had no Rust exceptions.
