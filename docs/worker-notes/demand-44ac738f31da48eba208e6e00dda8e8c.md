@@ -9,3 +9,4 @@ Reference helper needs Cargo dependency search path; no implementation changed y
 Base regression fails on absent Perl functions. Implemented table additions and appended missing C exports; building for focused replay.
 Focused replay: 183 checks pass in 0.28 s. Gate found cast and Perl complexity lint; removed cast and split argument typing.
 Rust and Perl lint fixes pass; corrected shell-count arguments in C smoke calls. Full gate running.
+All new valid-input bit checks pass in both precisions; expanded error checks to every numeric detail accessor. Updated C documentation units.
