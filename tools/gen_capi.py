@@ -81,9 +81,10 @@ def macro(line: str) -> list[str]:
             raise KeyError(line)
     else:
         wide, narrow, core, *args = parts
-        if shape == "shell":
+        if shape in {"shell", "series", "pair"}:
             count, *args = args
-            if int(count) != len(args) + 1:
+            extra = int(shape != "pair")
+            if int(count) != len(args) + extra:
                 raise KeyError(line)
         elif len(args) != {"one": 1, "two": 2, "four": 4, "peak": 1}[shape]:
             raise KeyError(line)
@@ -91,8 +92,8 @@ def macro(line: str) -> list[str]:
     result = [f"/* {core.split('::')[1]}: {doc} */"]
     for name, scalar, output in variants:
         params = prefix + [declaration(scalar, arg) for arg in args]
-        if shape == "shell":
-            params.append("uint32_t shell_passes")
+        if shape in {"shell", "series"}:
+            params.append("uint32_t " + ("units" if shape == "series" else "shell_passes"))
         out_type = f"RmHxPeak<{scalar}>" if shape == "peak" else output
         params += [declaration(f"*mut {out_type}", "out"), "rm_hx_error_detail *detail"]
         result.append(f"int32_t {name}({', '.join(params)});")
@@ -138,8 +139,8 @@ def generate(source: str) -> str:
               structure(source, r"RmHxPeak<T>", "rm_hx_peak_f32", "f32"),
               structure(source, "RmHxErrorDetail", "rm_hx_error_detail")]
     names = re.findall(r"\b(rm_hx_\w+)\(", "\n".join(exports))
-    if (len(names), len(set(names))) != (55, 55):
-        fail(1, "expected 55 distinct exported functions")
+    if (len(names), len(set(names))) != (77, 77):
+        fail(1, "expected 77 distinct exported functions")
     return "\n".join([*lines, *exports, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 def main() -> int:

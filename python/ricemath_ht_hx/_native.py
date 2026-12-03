@@ -59,6 +59,8 @@ _KINDS = {
     "i": ctypes.c_int32,
     "R": Rating,
     "r": RatingF32,
+    "P": ctypes.c_double * 2,
+    "p": ctypes.c_float * 2,
 }
 _PAIRED = (
     ("counterflow_effectiveness", "dd>d"),
@@ -81,12 +83,26 @@ _PAIRED = (
     ("shell_tube_ntu", "ddu>d"),
     ("shell_tube_correction_factor", "ddu>d"),
     ("shell_tube_max_p", "du>d"),
+    ("p_and_r", "dddd>P"),
+    ("series_counterflow_effectiveness", "ddu>d"),
+    ("series_counterflow_unit_effectiveness", "ddu>d"),
+    ("series_parallel_effectiveness", "ddu>d"),
+    ("series_parallel_unit_effectiveness", "ddu>d"),
+    ("counterflow_temperatures_at", "dddddd>P"),
+    ("parallel_flow_temperatures_at", "dddddd>P"),
 )
-_ARRANGED = (("effectiveness", "iudd>d"), ("rate", "iuddddd>R"))
+_ARRANGED = (
+    ("effectiveness", "iudd>d"),
+    ("rate", "iuddddd>R"),
+    ("mean_temperature_difference", "iudddd>d"),
+    ("ua_from_temperatures", "iuddddd>d"),
+    ("ntu", "iudd>d"),
+    ("size_ua", "iuddddd>d"),
+)
 
 
 def _single(sig: str) -> str:
-    return sig.translate(str.maketrans("dR", "fr"))
+    return sig.translate(str.maketrans("dRP", "frp"))
 
 
 # Every C function with a detail struct, in the export order of capi/src/lib.rs.
