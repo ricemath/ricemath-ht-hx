@@ -63,3 +63,37 @@ except where shown. The numbers are fixed for release 0.1.
 | 31-32 | `counterflow_temperatures_at`, `parallel_flow_temperatures_at` | t_hot_in, t_cold_in, c_hot, c_cold, ua, z | 2: hot, cold |
 | 33, 35 | `effectiveness`, `ntu` | a, n, ntu or effectiveness, cr | 1 |
 | 34, 36 | `rate`, `size_ua` | a, n, t_hot_in, t_cold_in, c_hot, c_cold, ua (34) or duty (36) | 3: duty, t_hot_out, t_cold_out (34); 1 (36) |
+
+## JavaScript wrapper
+
+`wasm/js/ht-hx.js` is an ES module (Node 22 and browsers) with JSDoc types, no import and no network. It computes
+nothing: every number comes from the module. A function number is found by its name in `functionNames`.
+Hand-written declarations: `wasm/js/ht-hx.d.ts`. Package: `wasm/js/package.json` (`@ricemath/ht-hx`, private).
+
+Exports:
+- `STATUS`: frozen; the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NO_CONVERGENCE` 3, `NULL_POINTER` 4, `PANIC` 5,
+  `UNKNOWN_ERROR` 6) and `BAD_CALL` 100.
+- `HtHxError extends Error`: `status` (C code), `code` (status name), `input` (detail field), `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns a promise of exactly
+  `version`, `exports`, `functionNames`, `f64` and `f32`.
+
+Each of `f64` and `f32` has `call(name, args)` and one camelCase member per function, made from one table in the
+module (member, function name, argument names). The arguments are positional, in the order of the table above. A
+function with one result gives a number; a function with more gives a frozen object: `crossflowBothMixedPeak`
+`{ntu, effectiveness}`, `pAndR` `{p, r}`, `counterflowTemperaturesAt` and `parallelFlowTemperaturesAt` `{hot, cold}`,
+`rate` `{duty, t_hot_out, t_cold_out}`. The other members are the function names in camelCase
+(`counterflow_effectiveness` is `counterflowEffectiveness`, `size_ua` is `sizeUa`). An error of the core throws
+`HtHxError` with the C code in `status`; an unknown name in `call` throws status 100 and makes no call.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, HtHxError } from './wasm/js/ht-hx.js';
+
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm'));
+console.log(m.f64.counterflowEffectiveness(2, 0.5));
+try {
+  m.f64.counterflowEffectiveness(-1, 0.5);
+} catch (e) {
+  if (e instanceof HtHxError) console.log(e.status, e.code, e.input); // 257 invalid_input ntu
+}
+```
