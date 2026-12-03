@@ -483,7 +483,7 @@ macro_rules! pair {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut RmHxPair<$t>, detail: *mut RmHxErrorDetail) -> i32 {
             // SAFETY: the caller supplies null or aligned, writable, disjoint outputs.
-            let result = unsafe { call(out, [$ (stringify!($arg)),+].len() as i32, &[$(stringify!($arg)),+], || $core($($arg),+).map(Into::into)) };
+            let result = unsafe { call(out, 0 $(+ { let _ = stringify!($arg); 1 })+, &[$(stringify!($arg)),+], || $core($($arg),+).map(Into::into)) };
             // SAFETY: the caller supplies null or an aligned writable detail.
             unsafe { finish(result, detail) }
         }
