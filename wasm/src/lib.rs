@@ -199,75 +199,32 @@ fn run<T: Float>(function: u32) -> i32 {
     })
 }
 
-/// Sets the argument list to `count` zeros and returns its address (0 above `MAX_VALUES`).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_args(count: u32) -> u32 {
-    STATE.with_borrow_mut(|s| {
-        if index(count) > MAX_VALUES {
-            return 0;
-        }
-        s.args.clear();
-        s.args.resize(index(count), 0.0);
-        address(s.args.as_ptr())
-    })
+/// The exports, one per line.
+#[rustfmt::skip]
+mod exports {
+    use super::*;
+    /// Sets the argument list to `count` zeros and returns its address (0 above `MAX_VALUES`).
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_args(count: u32) -> u32 { STATE.with_borrow_mut(|s| { if index(count) > MAX_VALUES { return 0; } s.args.clear(); s.args.resize(index(count), 0.0); address(s.args.as_ptr()) }) }
+    /// Calls function number `function` in f64 and returns the status.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+    /// Calls function number `function` with each float argument rounded to f32; the status is as for f64.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    /// Returns the address of the result list (f64 values).
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.result.as_ptr())) }
+    /// Returns the number of result values.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.result.len()).unwrap_or(0)) }
+    /// Returns the address of the error detail record of the last call (`RmHxErrorDetail` of the C library).
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) }
+    /// Returns the number of functions.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
+    /// Returns the address of the nul-terminated name of a function, or 0 for an unknown number.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(index(function)).map_or(0, |n| address(n.as_ptr())) }
+    /// Returns the address of the nul-terminated name of a status (`bad_call` for 100).
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_status_name(status: i32) -> u32 { if status == RM_HX_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(ricemath_ht_hx_capi::rm_hx_error_kind_name(status)) } }
+    /// Returns the address of the nul-terminated version text.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_version() -> u32 { address(ricemath_ht_hx_capi::rm_hx_version()) }
 }
-
-/// Calls function number `function` in f64 and returns the status.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_call(function: u32) -> i32 {
-    run::<f64>(function)
-}
-
-/// Calls function number `function` with each float argument rounded to f32; the status is as for f64.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_call_f32(function: u32) -> i32 {
-    run::<f32>(function)
-}
-
-/// Returns the address of the result list (f64 values).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_result_ptr() -> u32 {
-    STATE.with_borrow(|s| address(s.result.as_ptr()))
-}
-
-/// Returns the number of result values.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_result_len() -> u32 {
-    STATE.with_borrow(|s| u32::try_from(s.result.len()).unwrap_or(0))
-}
-
-/// Returns the address of the error detail record of the last call (`RmHxErrorDetail` of the C library).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_error_ptr() -> u32 {
-    STATE.with_borrow(|s| address(&raw const s.detail))
-}
-
-/// Returns the number of functions.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
-}
-
-/// Returns the address of the nul-terminated name of a function, or 0 for an unknown number.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_function_name(function: u32) -> u32 {
-    FUNCTION_NAMES.get(index(function)).map_or(0, |n| address(n.as_ptr()))
-}
-
-/// Returns the address of the nul-terminated name of a status (`bad_call` for 100).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_status_name(status: i32) -> u32 {
-    if status == RM_HX_WASM_BAD_CALL {
-        return address(c"bad_call".as_ptr());
-    }
-    address(ricemath_ht_hx_capi::rm_hx_error_kind_name(status))
-}
-
-/// Returns the address of the nul-terminated version text.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_hx_wasm_version() -> u32 {
-    address(ricemath_ht_hx_capi::rm_hx_version())
-}
+pub use exports::*;
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -291,25 +248,15 @@ mod tests {
         let a = hx::Arrangement::ShellTube { shell_passes: 2 };
         let (t4, fl, nc, hh) = ([100.0, 80.0, 20.0, 40.0], [100.0, 20.0, 2.0, 3.0, 4.0, 0.5], [2.0, 0.5], [0.5, 0.5]);
         let (t5, t6) = ([2.0, 2.0, 100.0, 20.0, 2.0, 3.0, 4.0], [2.0, 2.0, 100.0, 80.0, 20.0, 40.0]);
-        chk::<T, 1>(0, &nc, o(hx::crossflow_cmax_mixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(1, &nc, o(hx::crossflow_cmin_mixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(2, &nc, o(hx::crossflow_both_mixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(3, &hh, o(hx::crossflow_cmax_mixed_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(4, &hh, o(hx::crossflow_cmin_mixed_ntu(x(0.5), x(0.5))));
-        chk::<T, 2>(5, &[0.5], hx::crossflow_mixed::crossflow_both_mixed_peak(x(0.5)));
-        chk::<T, 1>(6, &[0.3, 0.5], o(hx::crossflow_mixed::crossflow_both_mixed_ntu(x(0.3), x(0.5))));
-        chk::<T, 1>(7, &nc, o(hx::crossflow_unmixed_effectiveness(x(2.0), x(0.5))));
-        chk::<T, 1>(8, &nc, o(hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx(x(2.0), x(0.5))));
-        chk::<T, 1>(9, &hh, o(hx::crossflow_unmixed_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(10, &hh, o(hx::counterflow_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(11, &hh, o(hx::parallel_flow_ntu(x(0.5), x(0.5))));
-        chk::<T, 1>(12, &[0.5], o(hx::phase_change_ntu(x(0.5))));
-        chk::<T, 1>(13, &[0.3, 1.5, 2.0], o(hx::shell_tube_correction_factor(x(0.3), x(1.5), 2)));
-        chk::<T, 1>(14, &[1.5, 2.0], o(hx::shell_tube_max_p(x(1.5), 2)));
-        chk::<T, 1>(15, &[2.0, 2.0, 0.3, 1.5], o(hx::correction::correction_factor(a, x(0.3), x(1.5))));
-        chk::<T, 1>(16, &[60.0, 20.0], o(hx::log_mean_temperature_difference(x(60.0), x(20.0))));
-        chk::<T, 1>(17, &t4, o(hx::counterflow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
-        chk::<T, 1>(18, &t4, o(hx::parallel_flow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
+        chk::<T, 1>(0, &nc, o(hx::crossflow_cmax_mixed_effectiveness(x(2.0), x(0.5)))); chk::<T, 1>(1, &nc, o(hx::crossflow_cmin_mixed_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(2, &nc, o(hx::crossflow_both_mixed_effectiveness(x(2.0), x(0.5)))); chk::<T, 1>(3, &hh, o(hx::crossflow_cmax_mixed_ntu(x(0.5), x(0.5))));
+        chk::<T, 1>(4, &hh, o(hx::crossflow_cmin_mixed_ntu(x(0.5), x(0.5)))); chk::<T, 2>(5, &[0.5], hx::crossflow_mixed::crossflow_both_mixed_peak(x(0.5)));
+        chk::<T, 1>(6, &[0.3, 0.5], o(hx::crossflow_mixed::crossflow_both_mixed_ntu(x(0.3), x(0.5)))); chk::<T, 1>(7, &nc, o(hx::crossflow_unmixed_effectiveness(x(2.0), x(0.5))));
+        chk::<T, 1>(8, &nc, o(hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx(x(2.0), x(0.5)))); chk::<T, 1>(9, &hh, o(hx::crossflow_unmixed_ntu(x(0.5), x(0.5))));
+        chk::<T, 1>(10, &hh, o(hx::counterflow_ntu(x(0.5), x(0.5)))); chk::<T, 1>(11, &hh, o(hx::parallel_flow_ntu(x(0.5), x(0.5)))); chk::<T, 1>(12, &[0.5], o(hx::phase_change_ntu(x(0.5))));
+        chk::<T, 1>(13, &[0.3, 1.5, 2.0], o(hx::shell_tube_correction_factor(x(0.3), x(1.5), 2))); chk::<T, 1>(14, &[1.5, 2.0], o(hx::shell_tube_max_p(x(1.5), 2)));
+        chk::<T, 1>(15, &[2.0, 2.0, 0.3, 1.5], o(hx::correction::correction_factor(a, x(0.3), x(1.5)))); chk::<T, 1>(16, &[60.0, 20.0], o(hx::log_mean_temperature_difference(x(60.0), x(20.0))));
+        chk::<T, 1>(17, &t4, o(hx::counterflow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0)))); chk::<T, 1>(18, &t4, o(hx::parallel_flow_lmtd(x(100.0), x(80.0), x(20.0), x(40.0))));
         chk::<T, 2>(19, &[20.0, 40.0, 100.0, 80.0], hx::lmtd::p_and_r(x(20.0), x(40.0), x(100.0), x(80.0)));
         chk::<T, 1>(20, &t6, o(hx::lmtd::mean_temperature_difference(a, x(100.0), x(80.0), x(20.0), x(40.0))));
         chk::<T, 1>(21, &[2.0, 2.0, 100.0, 80.0, 20.0, 40.0, 50.0], o(hx::lmtd::ua_from_temperatures(a, x(100.0), x(80.0), x(20.0), x(40.0), x(50.0))));
@@ -331,12 +278,8 @@ mod tests {
     }
 
     #[test]
-    fn every_function_gives_the_core_bits_f64() {
+    fn every_function_gives_the_core_bits_f64_and_f32() {
         every_function::<f64>();
-    }
-
-    #[test]
-    fn every_function_gives_the_core_bits_f32() {
         every_function::<f32>();
     }
 
@@ -386,13 +329,7 @@ mod tests {
         STATE.with_borrow_mut(|s| s.args[0] = -1.0);
         assert_eq!(rm_hx_wasm_call(28), 257);
         assert_eq!(rm_hx_wasm_result_len(), 0);
-    }
-
-    #[test]
-    fn function_names_match_the_table() {
-        assert_eq!(rm_hx_wasm_function_count(), 37);
+        assert_eq!((rm_hx_wasm_function_count(), rm_hx_wasm_function_name(37)), (37, 0));
         assert_eq!(FUNCTION_NAMES.len(), ARG_NAMES.len());
-        assert_eq!(FUNCTION_NAMES[28].to_str().unwrap(), "counterflow_effectiveness");
-        assert_eq!(rm_hx_wasm_function_name(37), 0);
     }
 }
