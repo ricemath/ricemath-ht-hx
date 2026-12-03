@@ -1,4 +1,4 @@
-"""Writes the fixtures of ricemath-ht-hx and their MANIFEST.
+"""Write the fixtures of ricemath-ht-hx and their MANIFEST.
 
 Run from the repository root (about 1 to 3 minutes):
 
@@ -8,8 +8,8 @@ After lint-only source edits, preserve verified fixture bytes and refresh source
 
     python3 -I tools/oracle/gen_fixtures.py --refresh-source-hashes
 
-Denser grids for long checks off the gate (K times the points, today's points kept; K = 1 is the default and
-changes nothing):
+Denser grids for long checks off the gate (K times the points, today's points kept;
+K = 1 is the default and changes nothing):
 
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD --density 10 --out DIR
 
@@ -18,15 +18,22 @@ Stops (exit 1) when routes O and S differ, when the float mirror of a stated met
 finite value where the oracle has one, or when a row cannot be computed.
 """
 
+from __future__ import annotations
+
 import argparse
+import contextlib
 import hashlib
+import importlib
 import itertools
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import TypeVar
 
 
-def refresh_source_hashes():
+def refresh_source_hashes() -> None:
     """Refresh source digests after lint-only edits; verify fixture bytes and row counts."""
     root = pathlib.Path(__file__).resolve().parents[2]
     manifest = root / "tests/fixtures/MANIFEST"
@@ -41,11 +48,13 @@ def refresh_source_hashes():
         digest = hashlib.sha256(data).hexdigest()
         if name.startswith("tests/fixtures/"):
             if digest != expected:
-                raise SystemExit(f"Refusing source refresh: fixture changed: {name}")
+                message = f"Refusing source refresh: fixture changed: {name}"
+                raise SystemExit(message)
             # Match the gate's count: skip comments and subtract the column header.
             count = sum(not row.startswith("#") for row in data.decode("utf-8").splitlines()) - 1
             if count != int(rows):
-                raise SystemExit(f"Refusing source refresh: fixture row count changed: {name}")
+                message = f"Refusing source refresh: fixture row count changed: {name}"
+                raise SystemExit(message)
         updated.append(f"{digest}  {rows}  {name}")
     manifest.write_text("\n".join(updated) + "\n", encoding="utf-8")
 
@@ -53,16 +62,31 @@ def refresh_source_hashes():
 # This source-only maintenance route needs no numerical packages.
 if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
     refresh_source_hashes()
-    raise SystemExit(0)
+    message = 0
+    raise SystemExit(message)
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import formulas as F
-import mpmath as mp  # pyright: ignore[reportMissingImports]
-import numpy as np  # pyright: ignore[reportMissingImports]
-import scipy  # pyright: ignore[reportMissingImports]
-from mirror import mirror
+formulas = importlib.import_module("formulas")
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
+mirror = importlib.import_module("mirror").mirror
+
+GridValue = TypeVar("GridValue", float, tuple[float, ...])
+Oracle = Callable[..., mp.mpf]
+CrossCheck = Callable[..., float | None]
+Group = tuple[str | int | float, ...]
+
+
+@dataclass(frozen=True)
+class Routes:
+    """Hold the independent forward evaluation routes."""
+
+    oracle: Oracle
+    independent: Oracle | None = None
+    cross_check: CrossCheck | None = None
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent
@@ -142,25 +166,25 @@ def densify(values, k):
     if k == 1:
         return list(values)
     out = []
-    for a, b in zip(values, values[1:]):
+    for a, b in itertools.pairwise(values):
         out.append(a)
         if isinstance(a, tuple):
-            out.extend(tuple(_between(x, y, j, k) for x, y in zip(a, b)) for j in range(1, k))
+            out.extend(tuple(_between(x, y, j, k) for x, y in zip(a, b, strict=False)) for j in range(1, k))
         else:
             out.extend(_between(a, b, j, k) for j in range(1, k))
     out.append(values[-1])
     return out
 
 
-def apply_density(k):
+def apply_density(k) -> None:
     """Rebind the grids of this module to K times the points."""
     g = globals()
-    for name in GRID_NAMES + CASE_NAMES:
+    for name in (*GRID_NAMES, *CASE_NAMES):
         g[name] = densify(g[name], k)
 
 
 class Typ:
-    def __init__(self, D):
+    def __init__(self, D) -> None:
         self.D = D
         self.eps = float(np.finfo(D).eps)
         self.max = float(np.finfo(D).max)
@@ -190,8 +214,13 @@ def rule_ok(rule, v):
     raise KeyError(rule)
 
 
+def _independent_rate_field(tag: str, field: str, args: tuple[mp.mpf, ...]) -> mp.mpf | None:
+    result = formulas.rate(tag, *args, eff=formulas.arrangement_eff_s)
+    return None if result is None else result[field]
+
+
 class Gen:
-    def __init__(self, typ):
+    def __init__(self, typ) -> None:
         self.typ = typ
         self.rows = []
         self.s_diff = mp.mpf(0)
@@ -201,22 +230,23 @@ class Gen:
         self.x_dropped = 0
         self.near_max_skipped = 0
 
-    def add(self, fname, variant, args, error=None, o=None, scale=None, k=None, x=None, group=None):
+    def add(self, fname, variant, args, *, error=None, o=None, scale=None, k=None, x=None, group=None) -> None:
         a = [None if v is None else self.typ.r(v) for v in args] + [None] * (5 - len(args))
         self.rows.append({"function": fname, "variant": variant or "-", "a": a, "error": error or "-", "o": o,
                           "scale": scale, "k": k, "x": x, "mono": "-", "group": group})
 
-    def s_check(self, name, o, s, scale, tol=S_TOL):
+    def s_check(self, name, o, s, scale, tol=S_TOL) -> None:
         if s is None:
             return
         d = abs(o - s) / max(abs(o), abs(scale), mp.mpf(10) ** -300)
         if d > tol:
-            raise SystemExit(f"{name}: routes O and S differ: {o} {s}")
+            message = f"{name}: routes O and S differ: {o} {s}"
+            raise SystemExit(message)
         if tol == S_TOL:
             self.s_diff = max(self.s_diff, d)
         self.s_rows += 1
 
-    def bad_rows(self, fname, variant, argnames, extra=()):
+    def bad_rows(self, fname, variant, argnames, extra=()) -> None:
         """InvalidInput rows: each argument in order, the others at their defaults."""
         r = self.typ.r
         defaults = [r(DEFAULTS[a]) for a in argnames]
@@ -234,19 +264,20 @@ class Gen:
         return o
 
     # ---- forward rows ----------------------------------------------------------------
-    def forward(self, fname, variant, args, argnames, o_fn, s_fn=None, x_fn=None, scale="rel", group=None,
-                s_tol=S_TOL):
+    def forward(self, fname, variant, args, argnames, routes: Routes, *, scale="rel", group=None,
+                s_tol=S_TOL) -> None:
         """One forward row at the rounded inputs. o_fn(*mp_args) gives the oracle (raises NoValue)."""
+        o_fn, s_fn, x_fn = routes.oracle, routes.independent, routes.cross_check
         typ = self.typ
         ar = [typ.r(v) for v in args]
-        for an, v in zip(argnames, ar):
+        for an, v in zip(argnames, ar, strict=False):
             if not rule_ok(RULES[an], v):
                 self.add(fname, variant, ar, error=f"InvalidInput:{an}")
                 return
         am = [mp.mpf(v) for v in ar]
         try:
             o = o_fn(*am)
-        except F.NoValue:
+        except formulas.NoValue:
             self.add(fname, variant, ar, error="NoValue")
             return
         vo = self.value_or_error(o)
@@ -268,15 +299,14 @@ class Gen:
                     aa = list(am)
                     aa[i] = t
                     return o_fn(*aa)
-                try:
+                with contextlib.suppress(formulas.NoValue):
                     sc += abs(am[i] * mp.diff(fi, am[i]))
-                except F.NoValue:
-                    pass
         if s_fn is not None:
             self.s_check(fname, o, s_fn(*am), sc, s_tol)
         mv = mirror(fname, typ.D, variant, *[typ.D(v) for v in ar])
         if not np.isfinite(mv):
-            raise SystemExit(f"{fname} {variant} {ar}: the mirror gives {mv}, the oracle {o}")
+            message = f"{fname} {variant} {ar}: the mirror gives {mv}, the oracle {o}"
+            raise SystemExit(message)
         unit = typ.eps * float(sc)
         e = abs(float(mp.mpf(float(mv)) - o)) / unit if unit > 0 else (0.0 if mv == 0 else float("inf"))
         key = (fname, variant or "-")
@@ -304,35 +334,39 @@ class Gen:
             cond = c2 if cond is None else min(cond, c2)
         return abs(o) + (cond if cond is not None else 0)
 
-    def inverse_row(self, fname, variant, tag, v, c, extra_args=()):
+    def inverse_row(self, fname, variant, tag, v, c) -> None:
         """v, c rounded already. The NTU at which the arrangement has effectiveness v."""
         typ = self.typ
         args = [v, c] if tag != "phase_change" else [v]
         vm, cm = mp.mpf(v), mp.mpf(c)
         ftag = "counterflow" if tag == "phase_change" else tag
-        mx = F.max_eff(ftag, cm)
+        mx = formulas.max_eff(ftag, cm)
         if v != 0 and v < mx and (mx - vm) <= 1024 * typ.eps * mx:
             self.near_max_skipped += 1
             return
         try:
-            o = F.inverse(ftag, vm, cm)
-            if fname == "crossflow_unmixed_ntu" and o > NTU_CU_MAX:
-                raise F.NoValue("above the input limit of the forward function")
-        except F.NoValue:
+            o = formulas.inverse(ftag, vm, cm)
+        except formulas.NoValue:
             self.add(fname, variant, args, error="NoValue")
             return
-        fwd = (lambda n: F.arrangement_eff(ftag, n, cm))
+        if fname == "crossflow_unmixed_ntu" and o > NTU_CU_MAX:
+            self.add(fname, variant, args, error="NoValue")
+            return
+
+        def fwd(n: mp.mpf) -> mp.mpf:
+            return formulas.arrangement_eff(ftag, n, cm)
         scale = self.inv_scale(fwd, o, vm)
         if o != 0:
             res = abs(fwd(o) - vm)
             if res > S_TOL * (abs(vm) + 1):
-                raise SystemExit(f"{fname}: residual {res} at {v} {c}")
-            s = F.inverse_s(ftag, vm, cm)
+                message = f"{fname}: residual {res} at {v} {c}"
+                raise SystemExit(message)
+            s = formulas.inverse_s(ftag, vm, cm)
             if s is None:
-                s = F.newton_from(fwd, vm, o * (1 + mp.mpf(10) ** -8))
+                s = formulas.newton_from(fwd, vm, o * (1 + mp.mpf(10) ** -8))
             self.s_check(fname, o, s, scale)
         x = None
-        xv = F.np_inverse("phase_change" if tag == "phase_change" else tag, v, c)
+        xv = formulas.np_inverse("phase_change" if tag == "phase_change" else tag, v, c)
         if xv is not None and np.isfinite(xv) and abs(xv - float(o)) <= 1e-6 * float(scale):
             x = float(xv)
         else:
@@ -344,11 +378,10 @@ class Gen:
         out = []
         for c in crs:
             cr = typ.r(c)
-            vals = []
-            for n in ntus:
-                vals.append(typ.r(float(F.arrangement_eff(tag, mp.mpf(n), mp.mpf(cr)))))
+            vals = [typ.r(float(formulas.arrangement_eff(tag, mp.mpf(n), mp.mpf(cr))))
+                    for n in ntus]
             vals += [0.0, 1.0]
-            mx = float(F.max_eff(tag, mp.mpf(cr)))
+            mx = float(formulas.max_eff(tag, mp.mpf(cr)))
             if mx < 1:
                 vals.append(typ.r(min(1.0, mx * 1.001)))
             seen = []
@@ -359,42 +392,58 @@ class Gen:
         return out
 
     # ---- everything ------------------------------------------------------------------
-    def run(self):
+    def run(self) -> None:
+        """Generate and finish all rows in fixture order."""
+        self._effectiveness_rows()
+        self._inverse_rows()
+        self._lmtd_rows()
+        self._correction_rows()
+        self._rating_rows()
+        self.finish()
+
+    def _effectiveness_rows(self) -> None:
+        """Generate effectiveness fixtures in their original order."""
         typ = self.typ
         # Effectiveness functions of (ntu, cr).
         for fname, tag in EFF_FUNCS.items():
             for c in CR:
                 for n in NTU:
-                    o_fn = (lambda nn, cc, tag=tag: F.arrangement_eff(tag, nn, cc))
+                    def o_fn(nn: mp.mpf, cc: mp.mpf, tag: str = tag) -> mp.mpf:
+                        return formulas.arrangement_eff(tag, nn, cc)
                     if fname == "crossflow_unmixed_effectiveness" and n > 100:
                         s_eff = None
                     else:
-                        s_eff = (lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc))
-                    x_eff = (lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
-                    self.forward(fname, None, [n, c], ["ntu", "cr"], o_fn, s_eff, x_eff,
+                        def s_eff(nn: mp.mpf, cc: mp.mpf, tag: str = tag) -> mp.mpf:
+                            return formulas.arrangement_eff_s(tag, nn, cc)
+                    def x_eff(nn: float, cc: float, tag: str = tag) -> float:
+                        return formulas.np_eff(tag, nn, cc)
+                    self.forward(fname, None, [n, c], ["ntu", "cr"], Routes(o_fn, s_eff, x_eff),
                                  group=(fname, typ.r(c)))
             extra = [("ntu", 2e6)] if fname == "crossflow_unmixed_effectiveness" else []
             self.bad_rows(fname, None, ["ntu", "cr"], extra)
         for n in NTU:
-            self.forward("phase_change_effectiveness", None, [n], ["ntu"], F.pc_eff, F.pc_eff_s,
-                         lambda nn: F.np_eff("phase_change", nn, 0.0), group=("phase_change_effectiveness",))
+            self.forward("phase_change_effectiveness", None, [n], ["ntu"], Routes(formulas.pc_eff, formulas.pc_eff_s,
+                         lambda nn: formulas.np_eff("phase_change", nn, 0.0)), group=("phase_change_effectiveness",))
         self.bad_rows("phase_change_effectiveness", None, ["ntu"])
         for N in SHELLS:
             tag = f"shell_tube_{N}"
             for c in CR:
                 for n in NTU:
                     self.forward("shell_tube_effectiveness", str(N), [n, c], ["ntu", "cr"],
-                                 lambda nn, cc, tag=tag: F.arrangement_eff(tag, nn, cc),
-                                 lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc),
-                                 lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc),
+                                 Routes(lambda nn, cc, tag=tag: formulas.arrangement_eff(tag, nn, cc),
+                                 lambda nn, cc, tag=tag: formulas.arrangement_eff_s(tag, nn, cc),
+                                 lambda nn, cc, tag=tag: formulas.np_eff(tag, nn, cc)),
                                  group=("shell_tube_effectiveness", N, typ.r(c)))
         self.bad_rows("shell_tube_effectiveness", "1", ["ntu", "cr"])
         self.add("shell_tube_effectiveness", "0", [1.0, 0.5], error="InvalidInput:shell_passes")
         # The 40-digit double integral of the crossflow kernel at a few points (route S, slow).
         for n, c in [(0.1, 0.75), (1.0, 0.5), (3.0, 1.0)]:
-            o = F.cu_eff(mp.mpf(typ.r(n)), mp.mpf(typ.r(c)))
-            self.s_check("crossflow_unmixed_effectiveness", o, F.cu_eff_quad(typ.r(n), typ.r(c)), o,
+            o = formulas.cu_eff(mp.mpf(typ.r(n)), mp.mpf(typ.r(c)))
+            self.s_check("crossflow_unmixed_effectiveness", o, formulas.cu_eff_quad(typ.r(n), typ.r(c)), o,
                          S_TOL_QUAD40)
+
+    def _inverse_rows(self) -> None:
+        """Generate inverse fixtures in their original order."""
         # Inverse functions.
         for fname, tag in INV_FUNCS.items():
             if fname == "crossflow_unmixed_ntu":
@@ -405,7 +454,7 @@ class Gen:
                 for v in vals:
                     self.inverse_row(fname, None, tag, v, cr)
             self.bad_rows(fname, None, ["effectiveness", "cr"])
-        for cr, vals in self.inverse_targets("counterflow", [0.0], INV_NTU):
+        for _cr, vals in self.inverse_targets("counterflow", [0.0], INV_NTU):
             for v in vals:
                 self.inverse_row("phase_change_ntu", None, "phase_change", v, 0.0)
         self.bad_rows("phase_change_ntu", None, ["effectiveness"])
@@ -416,60 +465,70 @@ class Gen:
                     self.inverse_row("shell_tube_ntu", str(N), tag, v, cr)
         self.bad_rows("shell_tube_ntu", "1", ["effectiveness", "cr"])
         self.add("shell_tube_ntu", "0", [0.5, 0.5], error="InvalidInput:shell_passes")
+
+    def _lmtd_rows(self) -> None:
+        """Generate lmtd fixtures in their original order."""
         # LMTD.
         for a in LM_A:
             for q in LM_RATIO:
                 for pair in ([a, a * q], [a * q, a]):
-                    self.forward("log_mean_temperature_difference", None, pair, ["dt_a", "dt_b"], F.lmtd, F.lmtd_s,
-                                 F.np_lmtd)
-        self.forward("log_mean_temperature_difference", None, [1e-300, 1e300], ["dt_a", "dt_b"], F.lmtd, F.lmtd_s,
-                     F.np_lmtd)
+                    self.forward("log_mean_temperature_difference", None, pair, ["dt_a", "dt_b"], Routes(formulas.lmtd, formulas.lmtd_s,
+                                 formulas.np_lmtd))
+        self.forward("log_mean_temperature_difference", None, [1e-300, 1e300], ["dt_a", "dt_b"], Routes(formulas.lmtd, formulas.lmtd_s,
+                     formulas.np_lmtd))
         self.bad_rows("log_mean_temperature_difference", None, ["dt_a", "dt_b"])
         tnames = ["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"]
-        for fname, cases, fo in [("counterflow_lmtd", CF_LMTD, F.cf_lmtd), ("parallel_flow_lmtd", PF_LMTD, F.pf_lmtd)]:
+        for fname, cases, fo in [("counterflow_lmtd", CF_LMTD, formulas.cf_lmtd), ("parallel_flow_lmtd", PF_LMTD, formulas.pf_lmtd)]:
             for case in cases:
                 def s_fn(thi, tho, tci, tco, fo=fo):
-                    a, b = (thi - tco, tho - tci) if fo is F.cf_lmtd else (thi - tci, tho - tco)
-                    return F.lmtd_s(a, b)
+                    a, b = (thi - tco, tho - tci) if fo is formulas.cf_lmtd else (thi - tci, tho - tco)
+                    return formulas.lmtd_s(a, b)
 
                 def x_fn(thi, tho, tci, tco, fo=fo):
-                    a, b = (thi - tco, tho - tci) if fo is F.cf_lmtd else (thi - tci, tho - tco)
-                    return F.np_lmtd(a, b)
-                self.forward(fname, None, list(case), tnames, fo, s_fn, x_fn, scale="mixed")
+                    a, b = (thi - tco, tho - tci) if fo is formulas.cf_lmtd else (thi - tci, tho - tco)
+                    return formulas.np_lmtd(a, b)
+                self.forward(fname, None, list(case), tnames, Routes(fo, s_fn, x_fn), scale="mixed")
             self.bad_rows(fname, None, tnames)
+
+    def _correction_rows(self) -> None:
+        """Generate correction fixtures in their original order."""
+        typ = self.typ
         # Correction factor and the P limit.
         for N in SHELLS:
             for r in F_R:
                 rr = typ.r(r)
-                pmax = float(F.max_p(mp.mpf(rr), N))
+                pmax = float(formulas.max_p(mp.mpf(rr), N))
                 for f in F_P:
                     p = min(pmax * f, 1.0) if f <= 1 else pmax * f
                     self.forward("shell_tube_correction_factor", str(N), [p, rr], ["p", "r"],
-                                 lambda pp, r_, N=N: F.f_factor(pp, r_, N),
-                                 lambda pp, r_, N=N: F.f_factor_s(pp, r_, N),
-                                 lambda pp, r_, N=N: F.np_f_factor(pp, r_, N), scale="mixed")
+                                 Routes(lambda pp, r_, N=N: formulas.f_factor(pp, r_, N),
+                                 lambda pp, r_, N=N: formulas.f_factor_s(pp, r_, N),
+                                 lambda pp, r_, N=N: formulas.np_f_factor(pp, r_, N)), scale="mixed")
             for r in MAXP_R:
-                self.forward("shell_tube_max_p", str(N), [r], ["r"], lambda r_, N=N: F.max_p(r_, N),
-                             lambda r_, N=N: F.max_p_s(r_, N), lambda r_, N=N: F.np_max_p(r_, N))
+                self.forward("shell_tube_max_p", str(N), [r], ["r"], Routes(lambda r_, N=N: formulas.max_p(r_, N),
+                             lambda r_, N=N: formulas.max_p_s(r_, N), lambda r_, N=N: formulas.np_max_p(r_, N)))
         self.bad_rows("shell_tube_correction_factor", "1", ["p", "r"])
         self.add("shell_tube_correction_factor", "0", [0.3, 0.5], error="InvalidInput:shell_passes")
         self.bad_rows("shell_tube_max_p", "1", ["r"])
         self.add("shell_tube_max_p", "0", [0.5], error="InvalidInput:shell_passes")
+
+    def _rating_rows(self) -> None:
+        """Generate rating fixtures in their original order."""
+        typ = self.typ
         # The dispatcher and the rating.
         for tag in TAGS:
             for c in DISPATCH_CR:
                 for n in DISPATCH_NTU:
                     self.forward("effectiveness", tag, [n, c], ["ntu", "cr"],
-                                 lambda nn, cc, tag=tag: F.arrangement_eff(tag, nn, cc),
-                                 lambda nn, cc, tag=tag: F.arrangement_eff_s(tag, nn, cc),
-                                 lambda nn, cc, tag=tag: F.np_eff(tag, nn, cc))
+                                 Routes(lambda nn, cc, tag=tag: formulas.arrangement_eff(tag, nn, cc),
+                                 lambda nn, cc, tag=tag: formulas.arrangement_eff_s(tag, nn, cc),
+                                 lambda nn, cc, tag=tag: formulas.np_eff(tag, nn, cc)))
             for case in RATE_CASES:
                 for field in FIELDS:
                     self.forward("rate", f"{tag}/{field}", list(case), ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"],
-                                 lambda *a, tag=tag, field=field: (F.rate(tag, *a) or {})[field],
-                                 lambda *a, tag=tag, field=field: (lambda r: None if r is None else r[field])(
-                                     F.rate(tag, *a, eff=F.arrangement_eff_s)),
-                                 lambda *a, tag=tag, field=field: F.np_rate(tag, *a)[field], scale="mixed")
+                                 Routes(lambda *a, tag=tag, field=field: (formulas.rate(tag, *a) or {})[field],
+                                 lambda *a, tag=tag, field=field: _independent_rate_field(tag, field, a),
+                                 lambda *a, tag=tag, field=field: formulas.np_rate(tag, *a)[field]), scale="mixed")
         self.bad_rows("effectiveness", "counterflow", ["ntu", "cr"])
         self.add("effectiveness", "shell_tube_0", [1.0, 0.5], error="InvalidInput:shell_passes")
         self.add("effectiveness", "crossflow_unmixed", [2e6, 0.5], error="InvalidInput:ntu")
@@ -480,9 +539,8 @@ class Gen:
         self.add("rate", "shell_tube_0/duty", [r(100.0), r(20.0), r(2.0), r(1.0), r(1.5)],
                  error="InvalidInput:shell_passes")
         self.add("rate", "crossflow_unmixed/duty", [r(100.0), r(20.0), r(2.0), r(1.0), r(3e6)], error="InvalidInput:ntu")
-        self.finish()
 
-    def finish(self):
+    def finish(self) -> None:
         for row in self.rows:
             if row["o"] is not None and row["k"] is None:
                 e = self.mirror_err[(row["function"], row["variant"])]
@@ -502,42 +560,13 @@ class Gen:
 
 
 def header(typ, gen, n_rows, args):
-    dens = [f"# density: {args.density} (every grid and sampled row count has {args.density} times the points of the "
-            "default fixtures; the tolerance rules are the same)"] if args.density > 1 else []
+    dens = [(f"# density: {args.density} (every grid and sampled row count has {args.density} times the points of the "
+            "default fixtures; the tolerance rules are the same)")] if args.density > 1 else []
     worst = {}
     for (name, variant), e in gen.mirror_err.items():
         if e > worst.get(name, (0, None))[0]:
             worst[name] = (e, variant)
-    return [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}",
-        f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the plan; {n_rows} rows",
-        "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to f32 and the oracle is "
-        "computed at the rounded inputs; an oracle value is the nearest binary64 value; route O: mpmath 1.3.0 at 70 digits",
-        "# columns: function variant a1 .. a5: variant is '-', the shell pass count (shell_tube_*), the arrangement "
-        "(effectiveness) or arrangement/field (rate); a1 .. a5 are the numeric arguments in the order of the signature "
-        "('-': none)",
-        "# error: '-' (a value), NoValue (the function must return Error::NoValue) or InvalidInput:<name> (Error::InvalidInput "
-        "with that name); o: the oracle value ('-' for an error row); o_dec: 30 digits",
-        "# route O check: |y - o| <= k * eps * scale. scale: |o| for most functions; |o| + sum of |a * d o / d a| over the "
-        "arguments a for counterflow_lmtd, parallel_flow_lmtd, shell_tube_correction_factor and rate (the rounding of an "
-        "input); for an inverse function (a root) |o| + min(|v / v'|, sqrt(2 |v| / (eps |v''|))) with v the effectiveness and "
-        "v', v'' the derivatives of the forward function at o (|o| when v = 0)",
-        "# k: forward functions: the smallest power of two >= 4 * (largest error of the float mirror of the stated method "
-        "in this type, tools/oracle/mirror.py, in units of eps * scale) per function and variant, at least 16; inverse "
-        f"functions: {K_INVERSE} (not measured)",
-        "# x (route X): numpy float64 of the textbook form (scipy.special.gammainc for the crossflow series, "
-        "scipy.optimize.brentq for crossflow_unmixed_ntu); '-': none, or dropped (farther than 1e-6 * scale from o); "
-        "check |y - x| <= k * eps * scale + |x - o|",
-        "# mono (route P): up when the oracle does not fall with the NTU over the value rows of the function, variant and "
-        "cr (and rises from the first to the last row); check: no step down larger than 2 * k * eps * scale",
-        f"# largest relative difference of routes O and S: {mp.nstr(gen.s_diff, 3)} over {gen.s_rows} rows with a route S "
-        "value (the 40-digit double integral of the crossflow kernel: within 1e-30)",
-        "# largest error of the float mirror per function (units of eps * scale; variant): " + ", ".join(
-            f"{n} {e:.1f} ({v})" for n, (e, v) in sorted(worst.items())),
-        f"# rows not written: value below the smallest normal value of the type: {gen.dropped}; inverse rows within "
-        f"1024 eps of the largest effectiveness: {gen.near_max_skipped}; x values dropped: {gen.x_dropped}",
-    ] + dens
+    return [(f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; mpmath {mp.__version__}; " f"numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}"), f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the plan; {n_rows} rows", ("# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to f32 and the oracle is " "computed at the rounded inputs; an oracle value is the nearest binary64 value; route O: mpmath 1.3.0 at 70 digits"), ("# columns: function variant a1 .. a5: variant is '-', the shell pass count (shell_tube_*), the arrangement " "(effectiveness) or arrangement/field (rate); a1 .. a5 are the numeric arguments in the order of the signature " "('-': none)"), ("# error: '-' (a value), NoValue (the function must return Error::NoValue) or InvalidInput:<name> (Error::InvalidInput " "with that name); o: the oracle value ('-' for an error row); o_dec: 30 digits"), ("# route O check: |y - o| <= k * eps * scale. scale: |o| for most functions; |o| + sum of |a * d o / d a| over the " "arguments a for counterflow_lmtd, parallel_flow_lmtd, shell_tube_correction_factor and rate (the rounding of an " "input); for an inverse function (a root) |o| + min(|v / v'|, sqrt(2 |v| / (eps |v''|))) with v the effectiveness and " "v', v'' the derivatives of the forward function at o (|o| when v = 0)"), ("# k: forward functions: the smallest power of two >= 4 * (largest error of the float mirror of the stated method " "in this type, tools/oracle/mirror.py, in units of eps * scale) per function and variant, at least 16; inverse " f"functions: {K_INVERSE} (not measured)"), ("# x (route X): numpy float64 of the textbook form (scipy.special.gammainc for the crossflow series, " "scipy.optimize.brentq for crossflow_unmixed_ntu); '-': none, or dropped (farther than 1e-6 * scale from o); " "check |y - x| <= k * eps * scale + |x - o|"), ("# mono (route P): up when the oracle does not fall with the NTU over the value rows of the function, variant and " "cr (and rises from the first to the last row); check: no step down larger than 2 * k * eps * scale"), (f"# largest relative difference of routes O and S: {mp.nstr(gen.s_diff, 3)} over {gen.s_rows} rows with a route S " "value (the 40-digit double integral of the crossflow kernel: within 1e-30)"), "# largest error of the float mirror per function (units of eps * scale; variant): " + ", ".join(f"{n} {e:.1f} ({v})" for n, (e, v) in sorted(worst.items())), (f"# rows not written: value below the smallest normal value of the type: {gen.dropped}; inverse rows within " f"1024 eps of the largest effectiveness: {gen.near_max_skipped}; x values dropped: {gen.x_dropped}"), *dens]
 
 
 def write(typ, args):
@@ -551,14 +580,14 @@ def write(typ, args):
             "-" if o is None else repr(float(row["scale"])), "-" if o is None else str(row["k"]),
             text(row["x"]), row["mono"]]))
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
-    lines = header(typ, gen, len(out), args) + ["\t".join(COLUMNS)] + out
+    lines = [*header(typ, gen, len(out), args), "\t".join(COLUMNS), *out]
     (args.fix / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(out)} rows; O-S {mp.nstr(gen.s_diff, 3)}; dropped {gen.dropped}; "
           f"near max {gen.near_max_skipped}; x dropped {gen.x_dropped}")
     return name, len(out)
 
 
-def main():
+def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--date", required=True)
     p.add_argument("--density", type=int, default=1, help="K times the grid points (default 1)")
