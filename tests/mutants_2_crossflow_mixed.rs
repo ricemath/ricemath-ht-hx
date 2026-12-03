@@ -35,3 +35,18 @@ fn peak_is_stationary() {
         assert!(skew < 1e-8, "cr={cr} skew={skew}");
     }
 }
+
+#[test]
+fn both_mixed_at_one_eighth_uses_closed_form_for_some_cr() {
+    let mut differ = 0;
+    for k in 1..=200 {
+        let cr = k as f64 / 200.0;
+        let e = fwd(0.125_f64, cr).unwrap();
+        assert_eq!(e, closed(0.125, cr), "cr={cr}");
+        let series = fwd(0.125_f64 * (1.0 - f64::EPSILON), cr).unwrap();
+        if series != e {
+            differ += 1;
+        }
+    }
+    println!("differ={differ}");
+}
