@@ -47,4 +47,5 @@ def test_document_sections_and_public_api() -> None:
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = "\n".join(line for line in api.splitlines() if line.startswith("|"))
     names = set(re.findall(r"`([^`]+)`", table))
-    assert set(hx.__all__) <= names, f"missing API rows: {set(hx.__all__) - names}"
+    exports = set(vars(hx)["__all__"])
+    assert exports <= names, f"missing API rows: {exports - names}"
