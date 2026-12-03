@@ -39,6 +39,8 @@ extern "C" {
 #define RM_HX_DETAIL_INDEX 4 /* Detail bit: `index` is valid. */
 #define RM_HX_DETAIL_EXPECTED_VALUE 8 /* Detail bit: `expected_value` is valid. */
 #define RM_HX_DETAIL_FOUND_VALUE 16 /* Detail bit: `found_value` is valid. */
+typedef struct rm_hx_pair { double first; double second; } rm_hx_pair;
+typedef struct rm_hx_pair_f32 { float first; float second; } rm_hx_pair_f32;
 typedef struct rm_hx_rating { double duty; double t_hot_out; double t_cold_out; } rm_hx_rating;
 typedef struct rm_hx_rating_f32 { float duty; float t_hot_out; float t_cold_out; } rm_hx_rating_f32;
 typedef struct rm_hx_peak { double ntu; double effectiveness; } rm_hx_peak;
@@ -128,6 +130,43 @@ int32_t rm_hx_crossflow_unmixed_effectiveness_approx_f32(float ntu, float cr, fl
 int32_t rm_hx_correction_factor(int32_t arrangement, uint32_t shell_passes, double p, double r, double *out, rm_hx_error_detail *detail);
 /* correction: Correction factor by arrangement (dimensionless). */
 int32_t rm_hx_correction_factor_f32(int32_t arrangement, uint32_t shell_passes, float p, float r, float *out, rm_hx_error_detail *detail);
+/* lmtd: P and r. */
+int32_t rm_hx_p_and_r(double t_in, double t_out, double t_other_in, double t_other_out, rm_hx_pair *out, rm_hx_error_detail *detail);
+int32_t rm_hx_p_and_r_f32(float t_in, float t_out, float t_other_in, float t_other_out, rm_hx_pair_f32 *out, rm_hx_error_detail *detail);
+/* lmtd: Mean temperature difference. */
+int32_t rm_hx_mean_temperature_difference(int32_t arrangement, uint32_t shell_passes, double t_hot_in, double t_hot_out, double t_cold_in, double t_cold_out, double *out, rm_hx_error_detail *detail);
+/* lmtd: Mean temperature difference. */
+int32_t rm_hx_mean_temperature_difference_f32(int32_t arrangement, uint32_t shell_passes, float t_hot_in, float t_hot_out, float t_cold_in, float t_cold_out, float *out, rm_hx_error_detail *detail);
+/* lmtd: Ua from temperatures. */
+int32_t rm_hx_ua_from_temperatures(int32_t arrangement, uint32_t shell_passes, double t_hot_in, double t_hot_out, double t_cold_in, double t_cold_out, double duty, double *out, rm_hx_error_detail *detail);
+/* lmtd: Ua from temperatures. */
+int32_t rm_hx_ua_from_temperatures_f32(int32_t arrangement, uint32_t shell_passes, float t_hot_in, float t_hot_out, float t_cold_in, float t_cold_out, float duty, float *out, rm_hx_error_detail *detail);
+/* shell_tube: Series counterflow effectiveness. */
+int32_t rm_hx_series_counterflow_effectiveness(double unit_effectiveness, double cr, uint32_t units, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_series_counterflow_effectiveness_f32(float unit_effectiveness, float cr, uint32_t units, float *out, rm_hx_error_detail *detail);
+/* shell_tube: Series counterflow unit effectiveness. */
+int32_t rm_hx_series_counterflow_unit_effectiveness(double effectiveness, double cr, uint32_t units, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_series_counterflow_unit_effectiveness_f32(float effectiveness, float cr, uint32_t units, float *out, rm_hx_error_detail *detail);
+/* shell_tube: Series parallel effectiveness. */
+int32_t rm_hx_series_parallel_effectiveness(double unit_effectiveness, double cr, uint32_t units, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_series_parallel_effectiveness_f32(float unit_effectiveness, float cr, uint32_t units, float *out, rm_hx_error_detail *detail);
+/* shell_tube: Series parallel unit effectiveness. */
+int32_t rm_hx_series_parallel_unit_effectiveness(double effectiveness, double cr, uint32_t units, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_series_parallel_unit_effectiveness_f32(float effectiveness, float cr, uint32_t units, float *out, rm_hx_error_detail *detail);
+/* flow: Counterflow temperatures at. */
+int32_t rm_hx_counterflow_temperatures_at(double t_hot_in, double t_cold_in, double c_hot, double c_cold, double ua, double z, rm_hx_pair *out, rm_hx_error_detail *detail);
+int32_t rm_hx_counterflow_temperatures_at_f32(float t_hot_in, float t_cold_in, float c_hot, float c_cold, float ua, float z, rm_hx_pair_f32 *out, rm_hx_error_detail *detail);
+/* flow: Parallel flow temperatures at. */
+int32_t rm_hx_parallel_flow_temperatures_at(double t_hot_in, double t_cold_in, double c_hot, double c_cold, double ua, double z, rm_hx_pair *out, rm_hx_error_detail *detail);
+int32_t rm_hx_parallel_flow_temperatures_at_f32(float t_hot_in, float t_cold_in, float c_hot, float c_cold, float ua, float z, rm_hx_pair_f32 *out, rm_hx_error_detail *detail);
+/* rating: Ntu. */
+int32_t rm_hx_ntu(int32_t arrangement, uint32_t shell_passes, double effectiveness, double cr, double *out, rm_hx_error_detail *detail);
+/* rating: Ntu. */
+int32_t rm_hx_ntu_f32(int32_t arrangement, uint32_t shell_passes, float effectiveness, float cr, float *out, rm_hx_error_detail *detail);
+/* rating: Size ua. */
+int32_t rm_hx_size_ua(int32_t arrangement, uint32_t shell_passes, double t_hot_in, double t_cold_in, double c_hot, double c_cold, double duty, double *out, rm_hx_error_detail *detail);
+/* rating: Size ua. */
+int32_t rm_hx_size_ua_f32(int32_t arrangement, uint32_t shell_passes, float t_hot_in, float t_cold_in, float c_hot, float c_cold, float duty, float *out, rm_hx_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

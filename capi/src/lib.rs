@@ -438,6 +438,87 @@ two!("Approximate unmixed effectiveness (dimensionless).", rm_hx_crossflow_unmix
 arranged!("Correction factor by arrangement (dimensionless).", rm_hx_correction_factor, f64, f64, ricemath_ht_hx::correction::correction_factor, 4, p, r);
 #[rustfmt::skip]
 arranged!("Correction factor by arrangement (dimensionless).", rm_hx_correction_factor_f32, f32, f32, ricemath_ht_hx::correction::correction_factor, 4, p, r);
+/// Two ordered results: P and R, or hot and cold temperatures.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmHxPair<T> {
+    /// First result.
+    pub first: T,
+    /// Second result.
+    pub second: T,
+}
+impl<T> From<[T; 2]> for RmHxPair<T> {
+    fn from([first, second]: [T; 2]) -> Self {
+        Self { first, second }
+    }
+}
+macro_rules! series {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $k:expr, $($arg:ident),+) => {
+        series!(@one $doc, $f64, f64, $core, $k, $($arg),+);
+        series!(@one $doc, $f32, f32, $core, $k, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $k:expr, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` must be null or aligned and valid for one write, with exclusive access.
+        /// `detail` must be null or aligned and valid for one struct write, without overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $t,)+ units: u32, out: *mut $t, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies a null pointer or a valid aligned output.
+            let result = unsafe { call(out, $k, &[$(stringify!($arg),)+ "units"], || $core($($arg,)+ units)) };
+            // SAFETY: the caller supplies a null detail pointer or a valid aligned one.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+macro_rules! pair {
+    ($doc:literal, $wide:ident, $narrow:ident, $core:path, $($arg:ident),+) => {
+        pair!(@one $doc, $wide, f64, $core, $($arg),+);
+        pair!(@one $doc, $narrow, f32, $core, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` and `detail` must be null or aligned, writable, exclusive and disjoint.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut RmHxPair<$t>, detail: *mut RmHxErrorDetail) -> i32 {
+            // SAFETY: the caller supplies null or aligned, writable, disjoint outputs.
+            let result = unsafe { call(out, [$ (stringify!($arg)),+].len() as i32, &[$(stringify!($arg)),+], || $core($($arg),+).map(Into::into)) };
+            // SAFETY: the caller supplies null or an aligned writable detail.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[rustfmt::skip]
+pair!("P and r.", rm_hx_p_and_r, rm_hx_p_and_r_f32, ricemath_ht_hx::lmtd::p_and_r, t_in, t_out, t_other_in, t_other_out);
+#[rustfmt::skip]
+arranged!("Mean temperature difference.", rm_hx_mean_temperature_difference, f64, f64, ricemath_ht_hx::lmtd::mean_temperature_difference, 6, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+#[rustfmt::skip]
+arranged!("Mean temperature difference.", rm_hx_mean_temperature_difference_f32, f32, f32, ricemath_ht_hx::lmtd::mean_temperature_difference, 6, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+#[rustfmt::skip]
+arranged!("Ua from temperatures.", rm_hx_ua_from_temperatures, f64, f64, ricemath_ht_hx::lmtd::ua_from_temperatures, 7, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty);
+#[rustfmt::skip]
+arranged!("Ua from temperatures.", rm_hx_ua_from_temperatures_f32, f32, f32, ricemath_ht_hx::lmtd::ua_from_temperatures, 7, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty);
+#[rustfmt::skip]
+series!("Series counterflow effectiveness.", rm_hx_series_counterflow_effectiveness, rm_hx_series_counterflow_effectiveness_f32, ricemath_ht_hx::shell_tube::series_counterflow_effectiveness, 3, unit_effectiveness, cr);
+#[rustfmt::skip]
+series!("Series counterflow unit effectiveness.", rm_hx_series_counterflow_unit_effectiveness, rm_hx_series_counterflow_unit_effectiveness_f32, ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness, 3, effectiveness, cr);
+#[rustfmt::skip]
+series!("Series parallel effectiveness.", rm_hx_series_parallel_effectiveness, rm_hx_series_parallel_effectiveness_f32, ricemath_ht_hx::shell_tube::series_parallel_effectiveness, 3, unit_effectiveness, cr);
+#[rustfmt::skip]
+series!("Series parallel unit effectiveness.", rm_hx_series_parallel_unit_effectiveness, rm_hx_series_parallel_unit_effectiveness_f32, ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness, 3, effectiveness, cr);
+#[rustfmt::skip]
+pair!("Counterflow temperatures at.", rm_hx_counterflow_temperatures_at, rm_hx_counterflow_temperatures_at_f32, ricemath_ht_hx::flow::counterflow_temperatures_at, t_hot_in, t_cold_in, c_hot, c_cold, ua, z);
+#[rustfmt::skip]
+pair!("Parallel flow temperatures at.", rm_hx_parallel_flow_temperatures_at, rm_hx_parallel_flow_temperatures_at_f32, ricemath_ht_hx::flow::parallel_flow_temperatures_at, t_hot_in, t_cold_in, c_hot, c_cold, ua, z);
+#[rustfmt::skip]
+arranged!("Ntu.", rm_hx_ntu, f64, f64, ricemath_ht_hx::rating::ntu, 4, effectiveness, cr);
+#[rustfmt::skip]
+arranged!("Ntu.", rm_hx_ntu_f32, f32, f32, ricemath_ht_hx::rating::ntu, 4, effectiveness, cr);
+#[rustfmt::skip]
+arranged!("Size ua.", rm_hx_size_ua, f64, f64, ricemath_ht_hx::rating::size_ua, 7, t_hot_in, t_cold_in, c_hot, c_cold, duty);
+#[rustfmt::skip]
+arranged!("Size ua.", rm_hx_size_ua_f32, f32, f32, ricemath_ht_hx::rating::size_ua, 7, t_hot_in, t_cold_in, c_hot, c_cold, duty);
 #[cfg(test)]
 mod tests {
     use super::*;
