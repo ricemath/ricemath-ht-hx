@@ -2,3 +2,4 @@ I will document the Perl binding and add a reproducible example checked against 
 I will add documentation and temporary-copy distribution tests within the named task paths.
 I will preserve the existing API, fixtures, gate, and dependency list.
 I will run focused Perl checks and the declared project gate, and record results here.
+The new tests fail before implementation: the document is absent and MANIFEST lacks the three new Perl files. Next I will add the example and full API reference.
