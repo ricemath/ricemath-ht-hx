@@ -395,4 +395,59 @@ mod tests {
             assert_eq!(calls.get(), trials.len() + 1);
         }
     }
+
+    #[test]
+    fn mutants_refined_bracket_selects_nearest_end() {
+        use core::cell::Cell;
+        let lo = 1.0_f64;
+        let hi = f64::from_bits(lo.to_bits() + 4);
+        let middle = f64::from_bits(lo.to_bits() + 2);
+        for (left, expected) in [(-1.0, lo), (-2.0, middle)] {
+            let calls = Cell::new(0);
+            let answer = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(if x.to_bits() == lo.to_bits() {
+                        left
+                    } else {
+                        1.0
+                    })
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            assert_eq!(answer.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 3);
+        }
+    }
+
+    #[test]
+    fn mutants_subnormal_midpoint_rounds_to_lower_end() {
+        use core::cell::Cell;
+        let lo = f64::from_bits(2);
+        let hi = f64::from_bits(3);
+        for (left, expected) in [(-1.0, lo), (-2.0, hi)] {
+            let calls = Cell::new(0);
+            let answer = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(if x.to_bits() == lo.to_bits() {
+                        left
+                    } else {
+                        1.0
+                    })
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            assert_eq!(answer.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 2);
+        }
+    }
 }
