@@ -2,7 +2,6 @@
 
 The workspace member `wasm/` (crate `ricemath-ht-hx-wasm`, not published) builds a WebAssembly module with a plain
 C ABI. It has no import and no formula: each call goes to the core functions, with the error codes of `capi/`.
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm`
 ## Status
 
 | Part | Content | State |
@@ -10,7 +9,24 @@ Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown
 | 1 | Module `wasm/`, 37 numbered calls, this document | done |
 | 2 | JavaScript wrapper `wasm/js/ht-hx.js`, declarations `wasm/js/ht-hx.d.ts`, `wasm/js/package.json` | done |
 | 3 | Gate step, declaration check and native fixture replay | done |
-| 4 | Document and example | not started |
+| 4 | Document and example | done |
+
+## Build
+
+Run from the repository root. Installing the target is an owner step, if needed:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build the private workspace member without network access:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm`.
+The gate also copies it to `target/wasm/ht-hx.wasm` for its Node checks.
 
 ## Module ABI
 
@@ -86,6 +102,11 @@ function with one result gives a number; a function with more gives a frozen obj
 (`counterflow_effectiveness` is `counterflowEffectiveness`, `size_ua` is `sizeUa`). An error of the core throws
 `HtHxError` with the C code in `status`; an unknown name in `call` throws status 100 and makes no call.
 
+## Use from Node
+
+Use Node 22. From an ES module in the repository root, read the built bytes and pass
+those bytes to `load`; `load` does not read a path or fetch a URL:
+
 ```js
 import { readFileSync } from 'node:fs';
 import { load, HtHxError } from './wasm/js/ht-hx.js';
@@ -95,8 +116,48 @@ console.log(m.f64.counterflowEffectiveness(2, 0.5));
 try {
   m.f64.counterflowEffectiveness(-1, 0.5);
 } catch (e) {
-  if (e instanceof HtHxError) console.log(e.status, e.code, e.input); // 257 invalid_input ntu
+  if (!(e instanceof HtHxError)) throw e;
+  console.log(e.status, e.code, e.input, e.reason);
 }
+```
+
+## Rules
+
+- Use one instance per thread. Its argument list, result list and error record are
+  mutable state shared by calls to that instance; finish reading one call before another.
+- The WebAssembly import list is empty (`[]`); the wrapper instantiates with `{}`.
+  The wrapper has no imports, dependencies or network calls. The Node example imports
+  only `node:fs` and the local wrapper.
+- JavaScript numbers and ABI storage are f64. Members of `f32` round each float input
+  to f32 before calling the core and widen each f32 result to f64 for JavaScript.
+  Integer arguments must be whole numbers in the u32 range.
+- The argument list has a limit of 16,777,216 values. A request above that
+  limit returns status 100 (`bad_call`), rather than truncating.
+- A panic traps as a `WebAssembly.RuntimeError`; it is not caught as `HtHxError`.
+- The module and the `@ricemath/ht-hx` package are private and not published.
+
+## Example
+
+Run [wasm/js/example.mjs](../wasm/js/example.mjs) from the repository root, passing
+its module path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm
+```
+
+It calls five members from different modules, including an f32 calculation and a
+rating with three results, then prints an invalid-input error with all four fields.
+Every printed number comes from the module. With Node and the target installed,
+the gate compares the output with this block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+counterflow effectiveness: 0.7746003264394359
+shell tube effectiveness f32: 0.7522271871566772
+crossflow unmixed effectiveness: 0.7324092524821476
+counterflow LMTD: 60
+rating: 86.83497679034954 56.58251160482523 48.94499226344984
+error: status=257 code=invalid_input input=ntu reason=must be finite and at least 0
 ```
 
 ## Tests and proof of equal bits
