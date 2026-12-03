@@ -11,3 +11,4 @@ The missing-make route skips with the required reason. No distribution artifacts
 The gate passed host no_std tests, rustdoc, the microcontroller build, C smoke tests, and the C example checks. The patch has no whitespace errors.
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with lint caches in a writable temporary directory.
 The cache override resolved staticcheck; Go lint reports zero issues. The gate is now running Go race tests and benchmarks before the remaining binding checks.
+- 2026-12-03T15:05:50Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-823beafc098c4cdba04e12931f0cbafc.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
