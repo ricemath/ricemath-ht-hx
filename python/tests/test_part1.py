@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 import ricemath_ht_hx as hx
 from ricemath_ht_hx import _functions, _native
+from ricemath_ht_hx._errors import KINDS
+from ricemath_ht_hx._native import _KINDS
 
 ROOT = Path(__file__).resolve().parents[2]
 # Function numbers of the rows of fixture_results (the Rust core run of the gate) for this row.
@@ -32,7 +34,6 @@ NUMBERS = {
     13: "shell_tube_correction_factor",
     14: "shell_tube_max_p",
 }
-INTEGER_LAST = {"shell_tube_correction_factor", "shell_tube_max_p"}
 Row = tuple[str, str, list[float], list[float], int]
 
 
@@ -48,7 +49,7 @@ def _numbers(text: str) -> list[float]:
     return [struct.unpack(">d", bytes.fromhex(h))[0] for h in text.split(",")]
 
 
-def _rows() -> list[Row]:
+def _rows(numbers: dict[int, str] = NUMBERS) -> list[Row]:
     """Return the rows of the Rust results: precision, name, arguments, values, status."""
     path = os.environ.get("RICEMATH_HT_HX_RESULTS")
     if not path:
@@ -56,16 +57,16 @@ def _rows() -> list[Row]:
     rows = []
     for line in Path(path).read_text(encoding="ascii").splitlines():
         f = line.split("\t")
-        if f[0] == "R" and int(f[2]) in NUMBERS:
-            rows.append((f[1], NUMBERS[int(f[2])], _numbers(f[4]), _numbers(f[5]), int(f[6])))
+        if f[0] == "R" and int(f[2]) in numbers:
+            rows.append((f[1], numbers[int(f[2])], _numbers(f[4]), _numbers(f[5]), int(f[6])))
     return rows
 
 
-def _first(count: int, *, valid: bool) -> list[Row]:
+def _first(count: int, *, valid: bool, numbers: dict[int, str] = NUMBERS) -> list[Row]:
     """Return the first `count` rows of each function and precision, valid or with a status."""
     seen: dict[tuple[str, str], int] = {}
     picked = []
-    for row in _rows():
+    for row in _rows(numbers):
         key = (row[0], row[1])
         if (row[4] == 0) is valid and seen.get(key, 0) < count:
             seen[key] = seen.get(key, 0) + 1
@@ -73,11 +74,12 @@ def _first(count: int, *, valid: bool) -> list[Row]:
     return picked
 
 
-def _call(name: str, args: list[float]) -> float:
-    last = len(args) - 1
-    integer = name.removesuffix("_f32") in INTEGER_LAST
-    ints = [int(a) if i == last and integer else a for i, a in enumerate(args)]
-    return getattr(hx, name)(*ints)
+def _call(name: str, args: list[float]) -> float | tuple[float, float] | hx.Rating:
+    kinds = _native.PROTOTYPES[f"rm_hx_{name}"].split(">")[0]
+    values = [int(a) if k in "iu" else a for a, k in zip(args, kinds, strict=True)]
+    if kinds.startswith("iu"):
+        values.append(values.pop(1))
+    return getattr(hx, name)(*values)
 
 
 def _bits(value: float) -> bytes:
@@ -100,7 +102,9 @@ def test_function_returns_rust_core_bits(
 ) -> None:
     """Given the Rust core bits, when the function runs, then the bits are equal."""
     expect(status == 0, "row is valid")
-    expect(_bits(_call(_twin(precision, name), args)) == _bits(values[0]), "bits differ")
+    result = _call(_twin(precision, name), args)
+    assert isinstance(result, float)
+    expect(_bits(result) == _bits(values[0]), "bits differ")
 
 
 @pytest.mark.parametrize("name", [n + s for n in NUMBERS.values() for s in ("", "_f32")])
@@ -108,19 +112,21 @@ def test_error_has_status_name_reason_and_position_of_c(name: str) -> None:
     """Given a NaN input, when the function runs, then the error holds the C code and detail."""
     function = getattr(hx, name)
     params = inspect.signature(function).parameters.values()
-    args = [1 if p.annotation is int else math.nan for p in params]
-    raw_out = ctypes.c_float() if name.endswith("_f32") else ctypes.c_double()
+    args = [1 if p.annotation in (int, hx.Arrangement) else math.nan for p in params]
+    kinds, output = _native.PROTOTYPES[f"rm_hx_{name}"].split(">")
+    raw_out = _KINDS[output]()
+    c_args = [args[0], args[-1], *args[1:-1]] if kinds.startswith("iu") else args
     detail = _native.ErrorDetail()
     c_function = getattr(_native.load(), f"rm_hx_{name}")
-    code = c_function(*args, ctypes.byref(raw_out), ctypes.byref(detail))
+    code = c_function(*c_args, ctypes.byref(raw_out), ctypes.byref(detail))
     expect(code != 0, "the C call fails")
-    with pytest.raises(hx.HtHxError) as caught:
+    with pytest.raises(KINDS[code % 256]) as caught:
         function(*args)
     error = caught.value
     expect(error.status == code, "status")
     expect(error.name == detail.field.decode(), "name")
     expect(error.reason == detail.reason.decode(), "reason")
-    expect(error.position == (code >> 8) - 1, "position")
+    expect(error.position == ((code >> 8) - 1 if code >= 256 else None), "position")
     expect(isinstance(error, ValueError) is (error.kind == 1), "ValueError for invalid input")
     expect(isinstance(error, ArithmeticError) is (error.kind in {2, 3}), "ArithmeticError")
 
@@ -139,18 +145,29 @@ def test_stub_names_and_parameters_match() -> None:
     functions = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
+    # Precision twins in the stub reuse the same typed signature.
+    aliases = {
+        n.targets[0].id: n.value.id
+        for n in tree.body
+        if isinstance(n, ast.Assign)
+        and isinstance(n.targets[0], ast.Name)
+        and isinstance(n.value, ast.Name)
+    }
+    functions.update({name: functions[target] for name, target in aliases.items()})
     names = {n.name for n in tree.body if isinstance(n, ast.ClassDef | ast.FunctionDef)}
+    names |= aliases.keys()
     names |= {
         n.target.id
         for n in tree.body
         if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
     }
-    for name in hx.__all__:
+    public = vars(hx)["__all__"]
+    for name in public:
         expect(name in names, f"{name} is not in the stub")
         if name in functions:
             got = list(inspect.signature(getattr(hx, name)).parameters)
             expect(got == functions[name], f"parameters of {name}")
-    expect(set(_functions.PUBLIC) <= set(hx.__all__), "every function is in __all__")
+    expect(set(_functions.PUBLIC) <= set(public), "every function is in __all__")
 
 
 def test_version_equals_cargo_toml() -> None:
