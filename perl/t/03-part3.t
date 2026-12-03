@@ -124,10 +124,14 @@ for my $case (
         my $error = dies { Math::RiceMath::HtHx->can( $name . $suffix )->( @{$args} ) };
         isa_ok( $error, ['Math::RiceMath::HtHx::Error::InvalidInput'] );
         my $position = $field eq 'z' ? 5 : $field eq 'units' ? 2 : 0;
-        is( [   $error->status, $error->kind,   $error->kind_name, $error->position,
-                $error->field,  $error->reason, $error->expected
+        is( [   $error->status,         $error->kind,  $error->kind_name,
+                $error->position,       $error->field, $error->reason,
+                $error->expected,       $error->found, $error->index,
+                $error->expected_value, $error->found_value
             ],
-            [ 1 + 256 * ( $position + 1 ), 1, 'invalid_input', $position, $field, $reason, undef ],
+            [   1 + 256 * ( $position + 1 ),
+                1, 'invalid_input', $position, $field, $reason, undef, undef, undef, undef, undef
+            ],
             "$name detail"
         );
         like( "$error", qr/\Q$reason\E/x, 'stringified reason' );

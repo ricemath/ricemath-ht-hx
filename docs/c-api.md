@@ -93,19 +93,19 @@ also has an `_f32` version. Arguments omit the final `out, detail` pointers.
 | rating | `effectiveness` | `arrangement, shell_passes, ntu, cr` | dimensionless |
 | rating | `rate` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua` | duty and outlet temperatures |
 
-| lmtd | `p_and_r` | `t_in, t_out, t_other_in, t_other_out` | two ordered values |
-| lmtd | `mean_temperature_difference` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out` | temperature or conductance |
-| lmtd | `ua_from_temperatures` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty` | temperature or conductance |
+| lmtd | `p_and_r` | `t_in, t_out, t_other_in, t_other_out` | dimensionless P and R |
+| lmtd | `mean_temperature_difference` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out` | temperature difference |
+| lmtd | `ua_from_temperatures` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty` | conductance |
 | shell_tube | `series_counterflow_effectiveness` | `unit_effectiveness, cr, units` | dimensionless |
 | shell_tube | `series_counterflow_unit_effectiveness` | `effectiveness, cr, units` | dimensionless |
 | shell_tube | `series_parallel_effectiveness` | `unit_effectiveness, cr, units` | dimensionless |
 | shell_tube | `series_parallel_unit_effectiveness` | `effectiveness, cr, units` | dimensionless |
-| flow | `counterflow_effectiveness` | `ntu, cr` | temperature or conductance |
+| flow | `counterflow_effectiveness` | `ntu, cr` | temperature difference |
 | flow | `counterflow_temperatures_at` | `t_hot_in, t_cold_in, c_hot, c_cold, ua, z` | two ordered values |
 | flow | `parallel_flow_temperatures_at` | `t_hot_in, t_cold_in, c_hot, c_cold, ua, z` | two ordered values |
 | rating | `effectiveness` | `arrangement, shell_passes, ntu, cr` | dimensionless |
 | rating | `ntu` | `arrangement, shell_passes, effectiveness, cr` | dimensionless |
-| rating | `size_ua` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty` | dimensionless |
+| rating | `size_ua` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty` | conductance |
 
 Pair results write `rm_hx_pair` (`first`, `second`, both doubles), or
 `rm_hx_pair_f32` (floats). `p_and_r` returns P then R; temperature profiles
