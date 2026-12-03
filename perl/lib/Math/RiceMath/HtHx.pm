@@ -90,10 +90,9 @@ Effectiveness is in [0,1], below the finite limit for inverse functions.
 
 =head1 FUNCTIONS
 
-Effectiveness functions return effectiveness from NTU and C<cr>. Inverses return
-NTU from effectiveness; the both-mixed inverse selects the rising branch.
-The peak returns C<ntu> and C<effectiveness> in a hash. Shell functions take a
-positive shell count and nonnegative C<r>; they return F or the largest P.
+Effectiveness uses NTU and C<cr>; inverses use effectiveness (both-mixed selects
+the rising branch). Peak returns a hash; shell functions return F or maximum P
+for nonnegative C<r> and a positive shell count.
 C<correction_factor> accepts a C arrangement code (0 to 6), or C<[2, shell_passes]>
 for shell-and-tube, and returns F. Both-mixed correction is unsupported.
 
@@ -141,6 +140,6 @@ C<LibraryNotFound> names C<RICEMATH_HT_HX_LIB> and the repository release path.
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
+Copyright Kevin J. Rice. MIT OR Apache-2.0.
 
 =cut
