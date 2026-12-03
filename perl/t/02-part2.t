@@ -106,16 +106,12 @@ is( Math::RiceMath::HtHx::phase_change_ntu(0), 0,     'success after error' );
     ok( Math::RiceMath::HtHx::FFI::load(), 'default library loads' );
     chdir $directory;
 }
-
 for my $kind ( 1 .. 6 ) {
-    my $detail = Math::RiceMath::HtHx::FFI::Detail->new(
-        code           => $kind,
-        set            => 21,
-        expected       => 7,
-        found          => 8,
-        index          => 9,
-        expected_value => 10,
-        found_value    => 11
+    my @numbers = qw(expected found index expected_value found_value);
+    my $detail  = Math::RiceMath::HtHx::FFI::Detail->new(
+        code => $kind,
+        set  => 21,
+        map { $_ => 7 } @numbers
     );
     my $typed   = Math::RiceMath::HtHx::Error->from_detail($detail);
     my @classes = qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
@@ -123,7 +119,7 @@ for my $kind ( 1 .. 6 ) {
     is( [   $typed->expected,       $typed->found, $typed->index,
             $typed->expected_value, $typed->found_value
         ],
-        [ 7, undef, 9, undef, 11 ],
+        [ 7, undef, 7, undef, 7 ],
         'only set numeric fields are exposed'
     );
 }
@@ -134,7 +130,7 @@ my $pod = do { local $INPUT_RECORD_SEPARATOR = undef; <$module_file> };
 close $module_file;
 is( scalar @Math::RiceMath::HtHx::EXPORT_OK, 32, 'all precision variants exported' );
 for my $name (@Math::RiceMath::HtHx::EXPORT_OK) {
-    like( $pod, qr/^=head2 .*\b\Q$name\E\b/mx, "$name has POD" );
+    like( $pod, qr/^=item .*\b\Q$name\E\b/mx, "$name has POD" );
 }
 is( Math::RiceMath::HtHx::FFI::load()->sizeof('record(Math::RiceMath::HtHx::FFI::Detail)'),
     208, 'C detail size' );

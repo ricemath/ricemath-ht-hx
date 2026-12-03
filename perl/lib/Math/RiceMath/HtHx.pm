@@ -8,31 +8,23 @@ use Math::RiceMath::HtHx::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my $ffi;
-my @functions = (
-    [   'crossflow_cmax_mixed_effectiveness', 'rm_hx_crossflow_cmax_mixed_effectiveness',
-        qw(ntu cr)
-    ],
-    [   'crossflow_cmin_mixed_effectiveness', 'rm_hx_crossflow_cmin_mixed_effectiveness',
-        qw(ntu cr)
-    ],
-    [   'crossflow_both_mixed_effectiveness', 'rm_hx_crossflow_both_mixed_effectiveness',
-        qw(ntu cr)
-    ],
-    [ 'crossflow_cmax_mixed_ntu',        'rm_hx_crossflow_cmax_mixed_ntu',  qw(effectiveness cr) ],
-    [ 'crossflow_cmin_mixed_ntu',        'rm_hx_crossflow_cmin_mixed_ntu',  qw(effectiveness cr) ],
-    [ 'crossflow_both_mixed_peak',       'rm_hx_crossflow_both_mixed_peak', qw(cr) ],
-    [ 'crossflow_both_mixed_ntu',        'rm_hx_crossflow_both_mixed_ntu',  qw(effectiveness cr) ],
-    [ 'crossflow_unmixed_effectiveness', 'rm_hx_crossflow_unmixed_effectiveness', qw(ntu cr) ],
-    [   'crossflow_unmixed_effectiveness_approx', 'rm_hx_crossflow_unmixed_effectiveness_approx',
-        qw(ntu cr)
-    ],
-    [ 'crossflow_unmixed_ntu',        'rm_hx_crossflow_unmixed_ntu',        qw(effectiveness cr) ],
-    [ 'counterflow_ntu',              'rm_hx_counterflow_ntu',              qw(effectiveness cr) ],
-    [ 'parallel_flow_ntu',            'rm_hx_parallel_flow_ntu',            qw(effectiveness cr) ],
-    [ 'phase_change_ntu',             'rm_hx_phase_change_ntu',             qw(effectiveness) ],
-    [ 'shell_tube_correction_factor', 'rm_hx_shell_tube_correction_factor', qw(p r shell_passes) ],
-    [ 'shell_tube_max_p',             'rm_hx_shell_tube_max_p',             qw(r shell_passes) ],
-    [ 'correction_factor',            'rm_hx_correction_factor',            qw(arrangement p r) ],
+my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
+    [ 'crossflow_cmax_mixed_effectiveness',     qw(ntu cr) ],
+    [ 'crossflow_cmin_mixed_effectiveness',     qw(ntu cr) ],
+    [ 'crossflow_both_mixed_effectiveness',     qw(ntu cr) ],
+    [ 'crossflow_cmax_mixed_ntu',               qw(effectiveness cr) ],
+    [ 'crossflow_cmin_mixed_ntu',               qw(effectiveness cr) ],
+    [ 'crossflow_both_mixed_peak',              qw(cr) ],
+    [ 'crossflow_both_mixed_ntu',               qw(effectiveness cr) ],
+    [ 'crossflow_unmixed_effectiveness',        qw(ntu cr) ],
+    [ 'crossflow_unmixed_effectiveness_approx', qw(ntu cr) ],
+    [ 'crossflow_unmixed_ntu',                  qw(effectiveness cr) ],
+    [ 'counterflow_ntu',                        qw(effectiveness cr) ],
+    [ 'parallel_flow_ntu',                      qw(effectiveness cr) ],
+    [ 'phase_change_ntu',                       qw(effectiveness) ],
+    [ 'shell_tube_correction_factor',           qw(p r shell_passes) ],
+    [ 'shell_tube_max_p',                       qw(r shell_passes) ],
+    [ 'correction_factor',                      qw(arrangement p r) ],
 );
 
 for my $row (@functions) {
@@ -100,70 +92,48 @@ Inverse functions require effectiveness below the arrangement's finite limit.
 
 =head1 FUNCTIONS
 
-=head2 crossflow_cmax_mixed_effectiveness(ntu, cr) / crossflow_cmax_mixed_effectiveness_f32
+Effectiveness functions return effectiveness from NTU and C<cr>. Inverses return
+NTU from effectiveness; the both-mixed inverse selects the rising branch.
+The peak returns C<ntu> and C<effectiveness> in a hash. Shell functions take a
+positive shell count and nonnegative C<r>; they return F or the largest P.
+C<correction_factor> accepts a C arrangement code (0 to 6), or C<[2, shell_passes]>
+for shell-and-tube, and returns F. Both-mixed correction is unsupported.
 
-Returns effectiveness from NTU and capacity ratio.
+=over 4
 
-=head2 crossflow_cmin_mixed_effectiveness(ntu, cr) / crossflow_cmin_mixed_effectiveness_f32
+=item crossflow_cmax_mixed_effectiveness(ntu, cr) / crossflow_cmax_mixed_effectiveness_f32
 
-Returns effectiveness from NTU and capacity ratio.
+=item crossflow_cmin_mixed_effectiveness(ntu, cr) / crossflow_cmin_mixed_effectiveness_f32
 
-=head2 crossflow_both_mixed_effectiveness(ntu, cr) / crossflow_both_mixed_effectiveness_f32
+=item crossflow_both_mixed_effectiveness(ntu, cr) / crossflow_both_mixed_effectiveness_f32
 
-Returns effectiveness from NTU and capacity ratio.
+=item crossflow_cmax_mixed_ntu(effectiveness, cr) / crossflow_cmax_mixed_ntu_f32
 
-=head2 crossflow_cmax_mixed_ntu(effectiveness, cr) / crossflow_cmax_mixed_ntu_f32
+=item crossflow_cmin_mixed_ntu(effectiveness, cr) / crossflow_cmin_mixed_ntu_f32
 
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
+=item crossflow_both_mixed_peak(cr) / crossflow_both_mixed_peak_f32
 
-=head2 crossflow_cmin_mixed_ntu(effectiveness, cr) / crossflow_cmin_mixed_ntu_f32
+=item crossflow_both_mixed_ntu(effectiveness, cr) / crossflow_both_mixed_ntu_f32
 
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
+=item crossflow_unmixed_effectiveness(ntu, cr) / crossflow_unmixed_effectiveness_f32
 
-=head2 crossflow_both_mixed_peak(cr) / crossflow_both_mixed_peak_f32
+=item crossflow_unmixed_effectiveness_approx(ntu, cr) / crossflow_unmixed_effectiveness_approx_f32
 
-Returns the peak NTU and effectiveness for a positive capacity ratio.
+=item crossflow_unmixed_ntu(effectiveness, cr) / crossflow_unmixed_ntu_f32
 
-=head2 crossflow_both_mixed_ntu(effectiveness, cr) / crossflow_both_mixed_ntu_f32
+=item counterflow_ntu(effectiveness, cr) / counterflow_ntu_f32
 
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
+=item parallel_flow_ntu(effectiveness, cr) / parallel_flow_ntu_f32
 
-=head2 crossflow_unmixed_effectiveness(ntu, cr) / crossflow_unmixed_effectiveness_f32
+=item phase_change_ntu(effectiveness) / phase_change_ntu_f32
 
-Returns effectiveness from NTU and capacity ratio.
+=item shell_tube_correction_factor(p, r, shell_passes) / shell_tube_correction_factor_f32
 
-=head2 crossflow_unmixed_effectiveness_approx(ntu, cr) / crossflow_unmixed_effectiveness_approx_f32
+=item shell_tube_max_p(r, shell_passes) / shell_tube_max_p_f32
 
-Returns effectiveness from NTU and capacity ratio.
+=item correction_factor(arrangement, p, r) / correction_factor_f32
 
-=head2 crossflow_unmixed_ntu(effectiveness, cr) / crossflow_unmixed_ntu_f32
-
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
-
-=head2 counterflow_ntu(effectiveness, cr) / counterflow_ntu_f32
-
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
-
-=head2 parallel_flow_ntu(effectiveness, cr) / parallel_flow_ntu_f32
-
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
-
-=head2 phase_change_ntu(effectiveness) / phase_change_ntu_f32
-
-Returns NTU from effectiveness; the both-mixed inverse selects the rising branch.
-
-=head2 shell_tube_correction_factor(p, r, shell_passes) / shell_tube_correction_factor_f32
-
-Returns the LMTD correction factor for P, R and a positive shell count.
-
-=head2 shell_tube_max_p(r, shell_passes) / shell_tube_max_p_f32
-
-Returns the largest P for a nonnegative R and a positive shell count.
-
-=head2 correction_factor(arrangement, p, r) / correction_factor_f32
-
-Arrangement is a C code (0 to 6), or C<[2, shell_passes]> for shell-and-tube.
-Both-mixed correction is unsupported. Returns the LMTD correction factor.
+=back
 
 =head1 ERRORS
 
