@@ -69,9 +69,6 @@ def log_mean_temperature_difference(dt_a: float, dt_b: float) -> float: ...
 def counterflow_lmtd(
     t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float
 ) -> float: ...
-
-parallel_flow_lmtd = counterflow_lmtd
-
 def p_and_r(
     t_in: float, t_out: float, t_other_in: float, t_other_out: float
 ) -> tuple[float, float]: ...
@@ -104,9 +101,6 @@ def phase_change_effectiveness(ntu: float) -> float: ...
 def counterflow_temperatures_at(
     t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float
 ) -> tuple[float, float]: ...
-
-parallel_flow_temperatures_at = counterflow_temperatures_at
-
 def effectiveness(
     arrangement: Arrangement, ntu: float, cr: float, shell_passes: int = 1
 ) -> float: ...
@@ -154,3 +148,5 @@ effectiveness_f32 = effectiveness
 rate_f32 = rate
 ntu_f32 = ntu
 size_ua_f32 = size_ua
+parallel_flow_lmtd = counterflow_lmtd
+parallel_flow_temperatures_at = counterflow_temperatures_at
