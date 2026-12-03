@@ -34,7 +34,6 @@ NUMBERS = {
     13: "shell_tube_correction_factor",
     14: "shell_tube_max_p",
 }
-INTEGER_LAST = {"shell_tube_correction_factor", "shell_tube_max_p"}
 Row = tuple[str, str, list[float], list[float], int]
 
 
@@ -75,11 +74,12 @@ def _first(count: int, *, valid: bool, numbers: dict[int, str] = NUMBERS) -> lis
     return picked
 
 
-def _call(name: str, args: list[float]) -> float:
-    last = len(args) - 1
-    integer = name.removesuffix("_f32") in INTEGER_LAST
-    ints = [int(a) if i == last and integer else a for i, a in enumerate(args)]
-    return getattr(hx, name)(*ints)
+def _call(name: str, args: list[float]):
+    kinds = _native.PROTOTYPES[f"rm_hx_{name}"].split(">")[0]
+    values = [int(a) if k in "iu" else a for a, k in zip(args, kinds, strict=True)]
+    if kinds.startswith("iu"):
+        values.append(values.pop(1))
+    return getattr(hx, name)(*values)
 
 
 def _bits(value: float) -> bytes:

@@ -6,9 +6,10 @@ from collections import Counter
 
 import pytest
 import ricemath_ht_hx as hx
-from ricemath_ht_hx import _functions, _native
+from ricemath_ht_hx import _functions
 
 from .test_part1 import (
+    _call,
     _first,
     _twin,
     expect,
@@ -25,15 +26,6 @@ NAMES = tuple(name for name, _params in _functions.FUNCTIONS[12:])
 ROWS = _first(2, valid=True, numbers=dict(enumerate(NAMES, 16)))
 
 
-def _arguments(name: str, precision: str, args: list[float]) -> list[float | int]:
-    """Move C's shell count to the Python optional last parameter and cast integer inputs."""
-    kinds = _native.PROTOTYPES[f"rm_hx_{_twin(precision, name)}"].split(">")[0]
-    values = [int(a) if k in "iu" else a for a, k in zip(args, kinds, strict=True)]
-    if kinds.startswith("iu"):
-        values.append(values.pop(1))
-    return values
-
-
 def test_every_function_has_two_core_inputs() -> None:
     """Given the Rust run, when rows are selected, then all 42 bindings have two valid inputs."""
     counts = Counter((p, n) for p, n, _a, _v, s in ROWS if not s)
@@ -46,10 +38,8 @@ def test_function_returns_core_bits(
     precision: str, name: str, args: list[float], values: list[float], status: int
 ) -> None:
     """Given Rust results, when a binding runs, then every result bit matches."""
-    function = getattr(hx, _twin(precision, name))
-    arguments = _arguments(name, precision, args)
     expect(status == 0, "valid Rust row")
-    result = function(*arguments)
+    result = _call(_twin(precision, name), args)
     if isinstance(result, hx.Rating):
         result = (result.duty, result.t_hot_out, result.t_cold_out)
     actual = result if isinstance(result, tuple) else (result,)
