@@ -4,10 +4,34 @@ use strict;
 use warnings;
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus 2.00;
 use Math::RiceMath::HtHx::Error;
 my $root = dirname(
     dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
+my $ready;
+
+# Records are laid out on first use, so the module compiles without FFI::Platypus.
+sub _records {
+    return if $ready++;
+    require FFI::Platypus;
+    FFI::Platypus->VERSION(2.00);
+    require FFI::Platypus::Record;
+    my %layout = (
+        Detail => [
+            qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+                double expected_value double found_value string(32) field string(128) reason)
+        ],
+        Rating   => [qw(double duty double t_hot_out double t_cold_out)],
+        Rating32 => [qw(float duty float t_hot_out float t_cold_out)],
+        Peak     => [qw(double ntu double effectiveness)],
+        Peak32   => [qw(float ntu float effectiveness)],
+    );
+    for my $name ( sort keys %layout ) {
+        my $class = "Math::RiceMath::HtHx::FFI::$name";
+        my $code  = eval "package $class; sub { FFI::Platypus::Record::record_layout_1(\@_) }";    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The layout must run in the record package.
+        $code->( @{ $layout{$name} } );
+    }
+    return;
+}
 
 sub load {
     my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
@@ -22,33 +46,11 @@ sub load {
             }
         );
     }
+    _records();
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;
 }
-
-package Math::RiceMath::HtHx::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
-use FFI::Platypus::Record;
-record_layout_1(
-    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-        double expected_value double found_value string(32) field string(128) reason)
-);
-
-package Math::RiceMath::HtHx::FFI::Rating;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(double duty double t_hot_out double t_cold_out));
-
-package Math::RiceMath::HtHx::FFI::Rating32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(float duty float t_hot_out float t_cold_out));
-
-package Math::RiceMath::HtHx::FFI::Peak;        ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(double ntu double effectiveness));
-
-package Math::RiceMath::HtHx::FFI::Peak32;      ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
-use FFI::Platypus::Record;
-record_layout_1(qw(float ntu float effectiveness));
 1;
 __END__
 =head1 NAME
