@@ -80,13 +80,10 @@ def macro(line: str) -> list[str]:
             raise KeyError(line)
     else:
         wide, narrow, core, *args = parts
-        if shape in {"shell", "series"}:
+        if shape in {"shell", "series", "pair"}:
             count, *args = args
-            if int(count) != len(args) + 1:
-                raise KeyError(line)
-        elif shape == "pair":
-            count, *args = args
-            if int(count) != len(args):
+            extra = int(shape != "pair")
+            if int(count) != len(args) + extra:
                 raise KeyError(line)
         elif len(args) != {"one": 1, "two": 2, "four": 4}[shape]:
             raise KeyError(line)
