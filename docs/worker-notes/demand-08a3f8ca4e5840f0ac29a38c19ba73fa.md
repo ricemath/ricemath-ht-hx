@@ -7,3 +7,4 @@ The lint policy check and generated-header check pass. Added the missing part 2 
 Focused verification passed: Ruff check and format are clean; all 900 Python tests passed in 1.99 seconds. The full gate is running and has passed fixture/spec/docs checks, rustfmt and clippy.
 The gate passed lint-policy self-tests, C lint, JavaScript lint, baseline Python lint and shell syntax. Rust workspace tests are still compiling; no additional changes are needed so far.
 Rust workspace tests and the committed validation-report comparison passed. The gate is compiling the no_std tests; focused Python results remain clean and no fixture or lint-policy settings were changed.
+Full gate passed Rust std/no_std, docs, embedded builds, generated C header, 426 C smoke checks and C examples; Go compilation stopped with no space left on device. Checking available temporary storage before rerunning.
