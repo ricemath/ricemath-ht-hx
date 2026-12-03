@@ -10,3 +10,4 @@ Reduced the test selector to the required two valid Rust inputs per precision; t
 Gate reached Go staticcheck, then failed on its read-only default cache. Rerunning unchanged gate with XDG_CACHE_HOME inside target/cache; current Python suite passes 203 tests in 0.61 s.
 Task diff is within 400 net lines including worker notes. The rerun passed Rust, no_std, generated headers and 426 C smoke checks; Go lint is running with the writable cache.
 Go lint passed with zero issues; the gate is now running Go race tests before the Python and Perl steps.
+- 2026-12-03T13:55:36Z launcher: no commit for 60 s; 504 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-08a3f8ca4e5840f0ac29a38c19ba73fa.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/HtHx.pm, perl/t/00-dist.t, python/ricemath_ht_hx/__init__.pyi, python/tests/test_part1.py, python/tests/test_part2.py, tools/gate.sh.
