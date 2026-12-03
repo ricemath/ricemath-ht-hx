@@ -65,8 +65,8 @@ static void test##S(void) \
     CALL(parallel_flow_lmtd##S, (HUNDRED), (HUNDRED) - (TWENTY), (TWENTY), (FORTY)); \
     CALL(effectiveness##S, RM_HX_ARRANGEMENT_COUNTERFLOW, 2, (TWO), (HALF)); \
     CHECK(rm_hx_p_and_r##S((TYPE)20.0, (TYPE)40.0, (TYPE)100.0, (TYPE)80.0, &pair, NULL) == 0); \
-    CALL(mean_temperature_difference##S, 0, (TYPE)100.0, (TYPE)80.0, (TYPE)20.0, (TYPE)40.0); \
-    CALL(ua_from_temperatures##S, 0, (TYPE)100.0, (TYPE)80.0, (TYPE)20.0, (TYPE)40.0, (TYPE)120.0); \
+    CALL(mean_temperature_difference##S, 0, 0, (TYPE)100.0, (TYPE)80.0, (TYPE)20.0, (TYPE)40.0); \
+    CALL(ua_from_temperatures##S, 0, 0, (TYPE)100.0, (TYPE)80.0, (TYPE)20.0, (TYPE)40.0, (TYPE)120.0); \
     CALL(series_counterflow_effectiveness##S, (TYPE)0.2, (TYPE)0.5, 2); \
     CALL(series_counterflow_unit_effectiveness##S, (TYPE)0.2, (TYPE)0.5, 2); \
     CALL(series_parallel_effectiveness##S, (TYPE)0.2, (TYPE)0.5, 2); \
@@ -75,8 +75,8 @@ static void test##S(void) \
     CHECK(rm_hx_counterflow_temperatures_at##S((TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)3.0, (TYPE)0.0, &pair, NULL) == 0); \
     CHECK(rm_hx_parallel_flow_temperatures_at##S((TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)3.0, (TYPE)0.0, &pair, NULL) == 0); \
     CALL(effectiveness##S, 0, (TYPE)1.0, (TYPE)0.5); \
-    CALL(ntu##S, 0, (TYPE)0.2, (TYPE)0.5); \
-    CALL(size_ua##S, 0, (TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)50.0); \
+    CALL(ntu##S, 0, 0, (TYPE)0.2, (TYPE)0.5); \
+    CALL(size_ua##S, 0, 0, (TYPE)100.0, (TYPE)20.0, (TYPE)2.0, (TYPE)4.0, (TYPE)50.0); \
     out = -(ONE); \
     CHECK(rm_hx_counterflow_effectiveness##S(-(ONE), (HALF), &out, NULL) == 257); \
     CHECK(out == -(ONE)); \

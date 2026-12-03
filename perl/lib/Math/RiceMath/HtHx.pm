@@ -51,12 +51,15 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
 sub _argument_type {
     my ( $name, $scalar ) = @_;
     return 'uint32' if $name eq 'shell_passes' || $name eq 'units';
-    return 'sint32' if $name eq 'arrangement' || $name eq 'a';
+    return 'sint32' if $name eq 'arrangement'  || $name eq 'a';
     return $scalar;
 }
 my %record_kinds = (
-    p_and_r => 'Pair', counterflow_temperatures_at => 'Pair',
-    parallel_flow_temperatures_at => 'Pair', rate => 'Rating', crossflow_both_mixed_peak => 'Peak',
+    p_and_r                       => 'Pair',
+    counterflow_temperatures_at   => 'Pair',
+    parallel_flow_temperatures_at => 'Pair',
+    rate                          => 'Rating',
+    crossflow_both_mixed_peak     => 'Peak',
 );
 
 for my $row (@functions) {
@@ -64,14 +67,14 @@ for my $row (@functions) {
     for my $narrow ( 0, 1 ) {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
         my $scalar       = $narrow ? 'float' : 'double';
-        my $record_kind = $record_kinds{$name} // q{};
-        my $pair = $record_kind eq 'Pair';
-        my $rating = $record_kind eq 'Rating';
-        my $peak = $record_kind eq 'Peak';
-        my $structured = length $record_kind;
+        my $record_kind  = $record_kinds{$name} // q{};
+        my $pair         = $record_kind eq 'Pair';
+        my $rating       = $record_kind eq 'Rating';
+        my $peak         = $record_kind eq 'Peak';
+        my $structured   = length $record_kind;
         my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record_kind . ( $narrow ? '32' : q{} );
-        my $arranged = $args[0] eq 'arrangement' || $args[0] eq 'a';
-        my @types = map { _argument_type( $_, $scalar ) } @args;
+        my $arranged     = $args[0] eq 'arrangement' || $args[0] eq 'a';
+        my @types        = map { _argument_type( $_, $scalar ) } @args;
         splice @types, 1, 0, 'uint32' if $arranged;
         my $function;
         my $wrapper = sub {
