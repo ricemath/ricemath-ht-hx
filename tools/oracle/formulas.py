@@ -30,8 +30,10 @@ the effectiveness-NTU and LMTD relations (PROVENANCE.md).
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
-from typing import NamedTuple
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
@@ -53,7 +55,8 @@ _ONE = mp.mpf(1)
 # ----------------------------------------------------------------------------------------
 # Solvers in mpmath
 
-def mp_bisect(f: Callable[[mp.mpf], mp.mpf], lo: mp.mpf, hi: mp.mpf, iters: int=300) -> mp.mpf:
+
+def mp_bisect(f: Callable[[mp.mpf], mp.mpf], lo: mp.mpf, hi: mp.mpf, iters: int = 300) -> mp.mpf:
     """Find a bracketed root by bisection in mpmath."""
     flo = f(lo)
     if flo == 0:
@@ -89,7 +92,7 @@ def mp_solve(f: Callable[[mp.mpf], mp.mpf], lo: mp.mpf, hi: mp.mpf) -> mp.mpf:
     return mp_bisect(f, lo, hi)
 
 
-def invert_rising(f: Callable[[mp.mpf], mp.mpf], v: mp.mpf, hi: mp.mpf=_ONE) -> mp.mpf:
+def invert_rising(f: Callable[[mp.mpf], mp.mpf], v: mp.mpf, hi: mp.mpf = _ONE) -> mp.mpf:
     """X >= 0 with f(x) = v for f rising from f(0) = 0; the bracket [0, hi] doubles."""
     if v == 0:
         return mp.mpf(0)
@@ -102,7 +105,7 @@ def invert_rising(f: Callable[[mp.mpf], mp.mpf], v: mp.mpf, hi: mp.mpf=_ONE) -> 
     return mp_solve(lambda x: f(x) - v, lo, hi)
 
 
-def newton_from(f: Callable[[mp.mpf], mp.mpf], v: mp.mpf, x0: mp.mpf, steps: int=80) -> mp.mpf:
+def newton_from(f: Callable[[mp.mpf], mp.mpf], v: mp.mpf, x0: mp.mpf, steps: int = 80) -> mp.mpf:
     """Route S of an inverse function: Newton steps on f(x) - v from x0."""
     x = mp.mpf(x0)
     for _ in range(steps):
@@ -119,6 +122,7 @@ def newton_from(f: Callable[[mp.mpf], mp.mpf], v: mp.mpf, x0: mp.mpf, steps: int
 
 # ----------------------------------------------------------------------------------------
 # Effectiveness, route O
+
 
 def cf_eff(n: mp.mpf, c: mp.mpf) -> mp.mpf:
     """Return counterflow effectiveness by route O."""
@@ -146,7 +150,7 @@ def shell1_eff(n1: mp.mpf, c: mp.mpf) -> mp.mpf:
         return mp.mpf(0)
     s = mp.sqrt(1 + c * c)
     x = n1 * s
-    coth = 1 / mp.tanh(x / 2) if x < 10 ** 6 else mp.mpf(1)
+    coth = 1 / mp.tanh(x / 2) if x < 10**6 else mp.mpf(1)
     return 2 / (1 + c + s * coth)
 
 
@@ -157,7 +161,7 @@ def combine_shells(e1: mp.mpf, c: mp.mpf, N: int) -> mp.mpf:
     if c == 1:
         return N * e1 / (1 + (N - 1) * e1)
     rho = (1 - e1 * c) / (1 - e1)
-    rn = rho ** N
+    rn = rho**N
     return (rn - 1) / (rn - c)
 
 
@@ -169,7 +173,9 @@ def shell_eff(n: mp.mpf, c: mp.mpf, N: int) -> mp.mpf:
 
 
 def poisson_tails(z: mp.mpf, top: int) -> list[mp.mpf]:
-    """[P(n + 1, z) for n = 0 .. top]: the Poisson upper tails Pr[X > n], X ~ Poisson(z),
+    """Sum Poisson upper tails from the far end without cancellation.
+
+    [P(n + 1, z) for n = 0 .. top]: the Poisson upper tails Pr[X > n], X ~ Poisson(z),
     summed from the far end (no cancellation).
     """
     m_end = int(max(top, float(z)) + 40 * math.sqrt(float(z) + 1) + 200)
@@ -222,9 +228,14 @@ def both_mixed_eff(n: mp.mpf, c: mp.mpf) -> mp.mpf:
     return 1 / (1 / a + ct - 1 / n)
 
 
-EFF = {"counterflow": cf_eff, "parallel_flow": pf_eff, "crossflow_unmixed": cu_eff,
-       "crossflow_cmax_mixed": cmax_mixed_eff, "crossflow_cmin_mixed": cmin_mixed_eff,
-       "crossflow_both_mixed": both_mixed_eff}
+EFF = {
+    "counterflow": cf_eff,
+    "parallel_flow": pf_eff,
+    "crossflow_unmixed": cu_eff,
+    "crossflow_cmax_mixed": cmax_mixed_eff,
+    "crossflow_cmin_mixed": cmin_mixed_eff,
+    "crossflow_both_mixed": both_mixed_eff,
+}
 
 
 def arrangement_eff(tag: str, n: mp.mpf, c: mp.mpf) -> mp.mpf:
@@ -237,6 +248,7 @@ def arrangement_eff(tag: str, n: mp.mpf, c: mp.mpf) -> mp.mpf:
 # ----------------------------------------------------------------------------------------
 # Effectiveness, route S
 
+
 def _quad(f: Callable[[mp.mpf], mp.mpf], b: mp.mpf) -> mp.mpf:
     pts = [mp.mpf(0)]
     t = mp.mpf("0.125")
@@ -248,7 +260,9 @@ def _quad(f: Callable[[mp.mpf], mp.mpf], b: mp.mpf) -> mp.mpf:
 
 
 def cf_eff_s(n: mp.mpf, c: mp.mpf) -> mp.mpf:
-    """Hot stream = Cmin, unit inlet difference. The difference theta(xi) = theta0
+    """Integrate the counterflow temperature difference.
+
+    Hot stream = Cmin, unit inlet difference. The difference theta(xi) = theta0
     exp(-(1 - Cr) xi) along the exchanger; epsilon = theta0 I, theta0 = 1 - Cr epsilon.
     """
     if n == 0:
@@ -272,7 +286,9 @@ def pc_eff_s(n: mp.mpf) -> mp.mpf:
 
 
 def shell1_eff_s(n1: mp.mpf, c: mp.mpf) -> mp.mpf:
-    """1-2 shell: shell stream Cmin (capacity 1), tube stream capacity 1 / Cr, UA = n1 split
+    """Solve the three-stream shell boundary value problem.
+
+    1-2 shell: shell stream Cmin (capacity 1), tube stream capacity 1 / Cr, UA = n1 split
     equally over the two tube passes. y = (T_shell, t_pass1, t_pass2) along x in [0, 1];
     the shell and pass 1 flow to +x, pass 2 to -x; t_pass2(1) = t_pass1(1).
     """
@@ -283,15 +299,17 @@ def shell1_eff_s(n1: mp.mpf, c: mp.mpf) -> mp.mpf:
     A = mp.matrix([[-2 * h, h, h], [h / ct, -h / ct, 0], [-h / ct, 0, h / ct]])
     M = mp.expm(A)
     # y(0) = (1, 0, u); condition (M y0)[2] - (M y0)[1] = 0, linear in u.
-    k0 = (M[2, 0] - M[1, 0])
-    k1 = (M[2, 2] - M[1, 2])
+    k0 = M[2, 0] - M[1, 0]
+    k1 = M[2, 2] - M[1, 2]
     u = -k0 / k1
     t_shell_out = M[0, 0] + M[0, 2] * u
     return 1 - t_shell_out
 
 
 def shell_eff_s(n: mp.mpf, c: mp.mpf, N: int) -> mp.mpf:
-    """N shells in counterflow series, each the route S one-shell result: the outlet
+    """Solve outlet temperatures of N shells as one linear system.
+
+    N shells in counterflow series, each the route S one-shell result: the outlet
     temperatures of the N shells are solved as one linear system.
     """
     if c == 0:
@@ -347,18 +365,24 @@ def cu_eff_s(n: mp.mpf, c: mp.mpf) -> mp.mpf:
 
 
 def cu_eff_quad(n: mp.mpf, c: mp.mpf) -> mp.mpf:
-    """The double integral of the crossflow kernel exp(-a - b) I0(2 sqrt(a b)) (slow: a few
+    """Integrate the crossflow kernel at 40 digits.
+
+    The double integral of the crossflow kernel exp(-a - b) I0(2 sqrt(a b)) (slow: a few
     points only, at 40 digits).
     """
     with mp.workdps(40):
         x, y = mp.mpf(n), mp.mpf(c) * n
+
         def f(a: mp.mpf, b: mp.mpf) -> mp.mpf:
             return mp.exp(-a - b) * mp.besseli(0, 2 * mp.sqrt(a * b))
+
         return mp.quad(f, [0, x], [0, y]) / y
 
 
 def cmax_mixed_eff_s(n: mp.mpf, c: mp.mpf) -> mp.mpf:
-    """Cmin unmixed (strips of NTU each), Cmax mixed: the mixed stream's difference theta(eta)
+    """Integrate the mixed-stream temperature difference.
+
+    Cmin unmixed (strips of NTU each), Cmax mixed: the mixed stream's difference theta(eta)
     obeys theta' = -Cr a theta, a = 1 - exp(-NTU); epsilon = integral of a theta.
     """
     a = -mp.expm1(-n)
@@ -383,13 +407,20 @@ def both_mixed_eff_s(n: mp.mpf, c: mp.mpf) -> mp.mpf:
     return +r
 
 
-EFF_S = {"counterflow": cf_eff_s, "parallel_flow": pf_eff_s, "crossflow_unmixed": cu_eff_s,
-         "crossflow_cmax_mixed": cmax_mixed_eff_s, "crossflow_cmin_mixed": cmin_mixed_eff_s,
-         "crossflow_both_mixed": both_mixed_eff_s}
+EFF_S = {
+    "counterflow": cf_eff_s,
+    "parallel_flow": pf_eff_s,
+    "crossflow_unmixed": cu_eff_s,
+    "crossflow_cmax_mixed": cmax_mixed_eff_s,
+    "crossflow_cmin_mixed": cmin_mixed_eff_s,
+    "crossflow_both_mixed": both_mixed_eff_s,
+}
 
 
 def arrangement_eff_s(tag: str, n: mp.mpf, c: mp.mpf) -> mp.mpf | None:
-    """None when route S is skipped (shell NTU above 20 per shell, crossflow unmixed above
+    """Return route S effectiveness, or None when the route is skipped.
+
+    None when route S is skipped (shell NTU above 20 per shell, crossflow unmixed above
     NTU 100: the S route is too slow or loses digits there).
     """
     if tag.startswith("shell_tube_"):
@@ -405,8 +436,9 @@ def arrangement_eff_s(tag: str, n: mp.mpf, c: mp.mpf) -> mp.mpf | None:
 # ----------------------------------------------------------------------------------------
 # Inverse functions, route O (root of the forward function) and S (closed form or Newton)
 
+
 def max_eff(tag: str, c: mp.mpf) -> mp.mpf:
-    """The supremum of the effectiveness over NTU (the limit NTU -> infinity)."""
+    """Return the supremum of effectiveness over NTU (the limit NTU -> infinity)."""
     if tag in ("counterflow", "crossflow_unmixed", "crossflow_cmin_mixed") or c == 0:
         return mp.mpf(1)
     if tag == "parallel_flow":
@@ -429,37 +461,59 @@ def inverse(tag: str, v: mp.mpf, c: mp.mpf) -> mp.mpf:
     return invert_rising(lambda n: arrangement_eff(tag, n, c), v)
 
 
+def _inverse_s_counterflow(v: mp.mpf, c: mp.mpf) -> mp.mpf:
+    return v / (1 - v) if c == 1 else mp.log((1 - v * c) / (1 - v)) / (1 - c)
+
+
+def _inverse_s_parallel_flow(v: mp.mpf, c: mp.mpf) -> mp.mpf:
+    return -mp.log(1 - v * (1 + c)) / (1 + c)
+
+
+def _inverse_s_crossflow_cmax_mixed(v: mp.mpf, c: mp.mpf) -> mp.mpf:
+    return -mp.log(1 + mp.log(1 - v * c) / c)
+
+
+def _inverse_s_crossflow_cmin_mixed(v: mp.mpf, c: mp.mpf) -> mp.mpf:
+    return -mp.log(1 + c * mp.log(1 - v)) / c
+
+
+def _inverse_s_shell(tag: str, v: mp.mpf, c: mp.mpf) -> mp.mpf:
+    N = int(tag.rsplit("_", 1)[1])
+    if N == 1:
+        e1 = v
+    elif c == 1:
+        e1 = v / (N - (N - 1) * v)
+    else:
+        f = ((v * c - 1) / (v - 1)) ** (mp.mpf(1) / N)
+        e1 = (f - 1) / (f - c)
+    s = mp.sqrt(1 + c * c)
+    E = (2 / e1 - (1 + c)) / s
+    return N * mp.log((E + 1) / (E - 1)) / s
+
+
 def inverse_s(tag: str, v: mp.mpf, c: mp.mpf) -> mp.mpf | None:
-    """Closed forms (textbook) where they exist."""
+    """Evaluate closed forms (textbook) where they exist."""
     if v == 0:
         return mp.mpf(0)
     if c == 0 and tag != "crossflow_unmixed":
         return -mp.log(1 - v)
-    if tag == "counterflow":
-        return v / (1 - v) if c == 1 else mp.log((1 - v * c) / (1 - v)) / (1 - c)
-    if tag == "parallel_flow":
-        return -mp.log(1 - v * (1 + c)) / (1 + c)
-    if tag == "crossflow_cmax_mixed":
-        return -mp.log(1 + mp.log(1 - v * c) / c)
-    if tag == "crossflow_cmin_mixed":
-        return -mp.log(1 + c * mp.log(1 - v)) / c
     if tag.startswith("shell_tube_"):
-        N = int(tag.rsplit("_", 1)[1])
-        if N == 1:
-            e1 = v
-        elif c == 1:
-            e1 = v / (N - (N - 1) * v)
-        else:
-            f = ((v * c - 1) / (v - 1)) ** (mp.mpf(1) / N)
-            e1 = (f - 1) / (f - c)
-        s = mp.sqrt(1 + c * c)
-        E = (2 / e1 - (1 + c)) / s
-        return N * mp.log((E + 1) / (E - 1)) / s
+        return _inverse_s_shell(tag, v, c)
+    handlers = {
+        "counterflow": _inverse_s_counterflow,
+        "parallel_flow": _inverse_s_parallel_flow,
+        "crossflow_cmax_mixed": _inverse_s_crossflow_cmax_mixed,
+        "crossflow_cmin_mixed": _inverse_s_crossflow_cmin_mixed,
+    }
+    handler = handlers.get(tag)
+    if handler is not None:
+        return handler(v, c)
     return None
 
 
 # ----------------------------------------------------------------------------------------
 # LMTD
+
 
 def lmtd(a: mp.mpf, b: mp.mpf) -> mp.mpf:
     """Return the logarithmic mean of positive end differences."""
@@ -491,8 +545,9 @@ def pf_lmtd(thi: mp.mpf, tho: mp.mpf, tci: mp.mpf, tco: mp.mpf) -> mp.mpf:
 # ----------------------------------------------------------------------------------------
 # Correction factor F and the P limit
 
+
 def p_one_shell(p: mp.mpf, r: mp.mpf, N: int) -> mp.mpf:
-    """The P of one shell from the P of N shells in counterflow series (same R)."""
+    """Return the P of one shell from the P of N shells in series (same R)."""
     if N == 1:
         return p
     if r == 1:
@@ -585,7 +640,16 @@ def shell_eff_lin(e1: mp.mpf, r: mp.mpf, N: int) -> mp.mpf:
 # ----------------------------------------------------------------------------------------
 # Rating
 
-def rate(tag: str, thi: mp.mpf, tci: mp.mpf, ch: mp.mpf, cc: mp.mpf, ua: mp.mpf, eff: Callable[[str, mp.mpf, mp.mpf], mp.mpf | None]=arrangement_eff) -> dict[str, mp.mpf] | None:
+
+def rate(
+    tag: str,
+    thi: mp.mpf,
+    tci: mp.mpf,
+    ch: mp.mpf,
+    cc: mp.mpf,
+    ua: mp.mpf,
+    eff: Callable[[str, mp.mpf, mp.mpf], mp.mpf | None] = arrangement_eff,
+) -> dict[str, mp.mpf] | None:
     """Return duty and outlet temperatures for five positional rating inputs."""
     cmin, cmax = min(ch, cc), max(ch, cc)
     c = cmin / cmax
@@ -601,49 +665,122 @@ def rate(tag: str, thi: mp.mpf, tci: mp.mpf, ch: mp.mpf, cc: mp.mpf, ua: mp.mpf,
 # ----------------------------------------------------------------------------------------
 # Route X: numpy float64 of the textbook forms
 
+
+def _np_eff_counterflow(n: float, c: float) -> float:
+    if c == 1:
+        return n / (1 + n)
+    e = np.exp(-n * (1 - c))
+    return (1 - e) / (1 - c * e)
+
+
+def _np_eff_parallel_flow(n: float, c: float) -> float:
+    return (1 - np.exp(-n * (1 + c))) / (1 + c)
+
+
+def _np_eff_phase_change(n: float, _c: float) -> float:
+    return 1 - np.exp(-n)
+
+
+def _np_eff_shell(tag: str, n: float, c: float) -> float:
+    N = int(tag.rsplit("_", 1)[1])
+    if c == 0:
+        return 1 - np.exp(-n)
+    s = np.sqrt(1 + c * c)
+    e1 = 2 / (1 + c + s / np.tanh(n / N * s / 2))
+    if N == 1:
+        return e1
+    if c == 1:
+        return N * e1 / (1 + (N - 1) * e1)
+    rn = ((1 - e1 * c) / (1 - e1)) ** N
+    return (rn - 1) / (rn - c)
+
+
+def _np_eff_crossflow_unmixed(n: float, c: float) -> float:
+    if c == 0:
+        return 1 - np.exp(-n)
+    y = c * n
+    k = np.arange(0, int(y + 12 * np.sqrt(y) + 60))
+    return float(np.sum(scipy.special.gammainc(k + 1, n) * scipy.special.gammainc(k + 1, y)) / y)
+
+
+def _np_eff_crossflow_cmax_mixed(n: float, c: float) -> float:
+    if c == 0:
+        return 1 - np.exp(-n)
+    return (1 - np.exp(-c * (1 - np.exp(-n)))) / c
+
+
+def _np_eff_crossflow_cmin_mixed(n: float, c: float) -> float:
+    if c == 0:
+        return 1 - np.exp(-n)
+    return 1 - np.exp(-(1 - np.exp(-c * n)) / c)
+
+
+def _np_eff_crossflow_both_mixed(n: float, c: float) -> float:
+    ct = 1 / n if c == 0 else c / (1 - np.exp(-c * n))
+    return 1 / (1 / (1 - np.exp(-n)) + ct - 1 / n)
+
+
 def np_eff(tag: str, n: float, c: float) -> float:
     """Return arrangement effectiveness in numpy float64 by route X."""
     n, c = np.float64(n), np.float64(c)
     with np.errstate(all="ignore"):
-        if tag == "counterflow":
-            if c == 1:
-                return n / (1 + n)
-            e = np.exp(-n * (1 - c))
-            return (1 - e) / (1 - c * e)
-        if tag == "parallel_flow":
-            return (1 - np.exp(-n * (1 + c))) / (1 + c)
-        if tag == "phase_change":
-            return 1 - np.exp(-n)
         if tag.startswith("shell_tube_"):
-            N = int(tag.rsplit("_", 1)[1])
-            if c == 0:
-                return 1 - np.exp(-n)
-            s = np.sqrt(1 + c * c)
-            e1 = 2 / (1 + c + s / np.tanh(n / N * s / 2))
-            if N == 1:
-                return e1
-            if c == 1:
-                return N * e1 / (1 + (N - 1) * e1)
-            rn = ((1 - e1 * c) / (1 - e1)) ** N
-            return (rn - 1) / (rn - c)
-        if tag == "crossflow_unmixed":
-            if c == 0:
-                return 1 - np.exp(-n)
-            y = c * n
-            k = np.arange(0, int(y + 12 * np.sqrt(y) + 60))
-            return float(np.sum(scipy.special.gammainc(k + 1, n) * scipy.special.gammainc(k + 1, y)) / y)
-        if tag == "crossflow_cmax_mixed":
-            if c == 0:
-                return 1 - np.exp(-n)
-            return (1 - np.exp(-c * (1 - np.exp(-n)))) / c
-        if tag == "crossflow_cmin_mixed":
-            if c == 0:
-                return 1 - np.exp(-n)
-            return 1 - np.exp(-(1 - np.exp(-c * n)) / c)
-        if tag == "crossflow_both_mixed":
-            ct = 1 / n if c == 0 else c / (1 - np.exp(-c * n))
-            return 1 / (1 / (1 - np.exp(-n)) + ct - 1 / n)
+            return _np_eff_shell(tag, n, c)
+        handlers = {
+            "counterflow": _np_eff_counterflow,
+            "parallel_flow": _np_eff_parallel_flow,
+            "phase_change": _np_eff_phase_change,
+            "crossflow_unmixed": _np_eff_crossflow_unmixed,
+            "crossflow_cmax_mixed": _np_eff_crossflow_cmax_mixed,
+            "crossflow_cmin_mixed": _np_eff_crossflow_cmin_mixed,
+            "crossflow_both_mixed": _np_eff_crossflow_both_mixed,
+        }
+        handler = handlers.get(tag)
+        if handler is not None:
+            return handler(n, c)
     raise KeyError(tag)
+
+
+def _np_inverse_counterflow(v: float, c: float) -> float | None:
+    return v / (1 - v) if c == 1 else np.log((1 - v * c) / (1 - v)) / (1 - c)
+
+
+def _np_inverse_parallel_flow(v: float, c: float) -> float | None:
+    return -np.log(1 - v * (1 + c)) / (1 + c)
+
+
+def _np_inverse_crossflow_cmax_mixed(v: float, c: float) -> float | None:
+    return -np.log(1 + np.log(1 - v * c) / c)
+
+
+def _np_inverse_crossflow_cmin_mixed(v: float, c: float) -> float | None:
+    return -np.log(1 + c * np.log(1 - v)) / c
+
+
+def _np_inverse_shell(tag: str, v: float, c: float) -> float | None:
+    N = int(tag.rsplit("_", 1)[1])
+    if N == 1:
+        e1 = v
+    elif c == 1:
+        e1 = v / (N - (N - 1) * v)
+    else:
+        f = ((v * c - 1) / (v - 1)) ** (1.0 / N)
+        e1 = (f - 1) / (f - c)
+    s = np.sqrt(1 + c * c)
+    E = (2 / e1 - (1 + c)) / s
+    return N * np.log((E + 1) / (E - 1)) / s
+
+
+def _np_inverse_crossflow_unmixed(v: float, c: float) -> float | None:
+    def f(n: float) -> float:
+        return (np_eff("crossflow_unmixed", n, c) if n > 0 else 0.0) - v
+
+    hi = 1.0
+    while f(hi) < 0 and hi < 1e6:
+        hi *= 2
+    if f(hi) < 0:
+        return None
+    return scipy.optimize.brentq(f, 0.0, hi, xtol=1e-300, rtol=4 * np.finfo(float).eps)
 
 
 def np_inverse(tag: str, v: float, c: float) -> float | None:
@@ -654,35 +791,18 @@ def np_inverse(tag: str, v: float, c: float) -> float | None:
             return 0.0
         if tag == "phase_change" or (c == 0 and tag != "crossflow_unmixed"):
             return -np.log(1 - v)
-        if tag == "counterflow":
-            return v / (1 - v) if c == 1 else np.log((1 - v * c) / (1 - v)) / (1 - c)
-        if tag == "parallel_flow":
-            return -np.log(1 - v * (1 + c)) / (1 + c)
-        if tag == "crossflow_cmax_mixed":
-            return -np.log(1 + np.log(1 - v * c) / c)
-        if tag == "crossflow_cmin_mixed":
-            return -np.log(1 + c * np.log(1 - v)) / c
         if tag.startswith("shell_tube_"):
-            N = int(tag.rsplit("_", 1)[1])
-            if N == 1:
-                e1 = v
-            elif c == 1:
-                e1 = v / (N - (N - 1) * v)
-            else:
-                f = ((v * c - 1) / (v - 1)) ** (1.0 / N)
-                e1 = (f - 1) / (f - c)
-            s = np.sqrt(1 + c * c)
-            E = (2 / e1 - (1 + c)) / s
-            return N * np.log((E + 1) / (E - 1)) / s
-        if tag == "crossflow_unmixed":
-            def f(n: float) -> float:
-                return (np_eff(tag, n, c) if n > 0 else 0.0) - v
-            hi = 1.0
-            while f(hi) < 0 and hi < 1e6:
-                hi *= 2
-            if f(hi) < 0:
-                return None
-            return scipy.optimize.brentq(f, 0.0, hi, xtol=1e-300, rtol=4 * np.finfo(float).eps)
+            return _np_inverse_shell(tag, v, c)
+        handlers = {
+            "counterflow": _np_inverse_counterflow,
+            "parallel_flow": _np_inverse_parallel_flow,
+            "crossflow_cmax_mixed": _np_inverse_crossflow_cmax_mixed,
+            "crossflow_cmin_mixed": _np_inverse_crossflow_cmin_mixed,
+            "crossflow_unmixed": _np_inverse_crossflow_unmixed,
+        }
+        handler = handlers.get(tag)
+        if handler is not None:
+            return handler(v, c)
     raise KeyError(tag)
 
 
