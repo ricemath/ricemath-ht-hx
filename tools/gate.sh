@@ -198,4 +198,57 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do
+  if [[ "$f" == *.t ]] && ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+  else
+    perl -Iperl/lib -c "$f"
+  fi
+done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$pod_output"
+    if printf '%s\n' "$pod_output" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+  else
+    printf '%s\n' "$pod_output"
+    exit 1
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Validate exceptions even when perlcritic is unavailable.
+perl -e '
+  while (<>) {
+    next unless /##\s*no\s+critic\b/;
+    if (!/## no critic \([A-Za-z]\w*(?:::\w+)*(?:\s+[A-Za-z]\w*(?:::\w+)*)*\) -- \S.*$/) {
+      die "$ARGV:$.: lint exception needs named policies and a reason\n";
+    }
+  }
+' $PERL_FILES
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc $PERL_FILES; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
