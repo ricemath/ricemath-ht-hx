@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_ht_hx as hx
-from ricemath_ht_hx import _native
+from ricemath_ht_hx import _functions, _native
 from ricemath_ht_hx._errors import KINDS
 from ricemath_ht_hx._native import _KINDS
 
@@ -17,15 +17,7 @@ from .test_part1 import _numbers, _twin, expect
 
 # The gate's fixture_results example calls the Rust core and writes hexadecimal bits.
 # These are binding comparisons, not hand-written oracle fixture values.
-NAMES = (
-    "log_mean_temperature_difference counterflow_lmtd parallel_flow_lmtd p_and_r "
-    "mean_temperature_difference ua_from_temperatures "
-    "shell_tube_effectiveness shell_tube_ntu "
-    "series_counterflow_effectiveness series_counterflow_unit_effectiveness "
-    "series_parallel_effectiveness series_parallel_unit_effectiveness "
-    "counterflow_effectiveness parallel_flow_effectiveness phase_change_effectiveness "
-    "counterflow_temperatures_at parallel_flow_temperatures_at effectiveness rate ntu size_ua"
-).split()
+NAMES = tuple(name for name, _params in _functions.FUNCTIONS[12:])
 
 Row = tuple[str, str, list[float], list[float], int]
 
@@ -66,6 +58,7 @@ def _arguments(name: str, precision: str, args: list[float]) -> list[float | int
 def test_every_function_has_two_core_inputs() -> None:
     """Given the Rust run, when rows are selected, then all 42 bindings have two valid inputs."""
     counts = Counter((p, n) for p, n, _a, _v, s in ROWS if not s)
+    expect(len(NAMES) == 21, "21 part 2 functions")
     expect(counts == Counter({(p, n): 2 for p in ("f64", "f32") for n in NAMES}), "coverage")
 
 
