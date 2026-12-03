@@ -241,6 +241,7 @@ mod tests {
             let result = solve_monotone(
                 |_: f64| {
                     calls.set(calls.get() + 1);
+                    assert!(calls.get() <= expected);
                     Ok(0.0)
                 },
                 0.0,
@@ -341,5 +342,52 @@ mod tests {
             })
         );
         assert_eq!(calls.get(), 202);
+    }
+
+    #[test]
+    fn mutants_illinois_halves_the_retained_weight() {
+        use core::cell::Cell;
+        // A continuous monotone piecewise-linear function with exact rational intersections.
+        // Its values at x=0,1,4/3,2,4 are 0,1/2,3/4,2,16 respectively.
+        let trials = [0.0_f64, 4.0, 2.0, 1.0, 4.0 / 3.0, 14.0 / 9.0];
+        for mirror in [false, true] {
+            let calls = Cell::new(0);
+            let answer = solve_monotone(
+                |x: f64| {
+                    let i = calls.get();
+                    calls.set(i + 1);
+                    if i == trials.len() {
+                        return Err(Error::NoValue {
+                            reason: "trace complete",
+                        });
+                    }
+                    let x = if mirror { 4.0 - x } else { x };
+                    assert!(
+                        Float::abs(x - trials[i]) <= 4.0 * f64::EPSILON,
+                        "trial {i}: {x}"
+                    );
+                    Ok(if x <= 1.0 {
+                        x * 0.5
+                    } else if x <= 4.0 / 3.0 {
+                        0.5 + (x - 1.0) * 0.75
+                    } else if x <= 2.0 {
+                        0.75 + (x - 4.0 / 3.0) * 1.875
+                    } else {
+                        2.0 + (x - 2.0) * 7.0
+                    })
+                },
+                0.0,
+                4.0,
+                Grow::No,
+                1.0,
+            );
+            assert_eq!(
+                answer,
+                Err(Error::NoValue {
+                    reason: "trace complete"
+                })
+            );
+            assert_eq!(calls.get(), trials.len() + 1);
+        }
     }
 }
