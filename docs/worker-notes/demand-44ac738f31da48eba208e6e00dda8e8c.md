@@ -11,3 +11,4 @@ Focused replay: 183 checks pass in 0.28 s. Gate found cast and Perl complexity l
 Rust and Perl lint fixes pass; corrected shell-count arguments in C smoke calls. Full gate running.
 All new valid-input bit checks pass in both precisions; expanded error checks to every numeric detail accessor. Updated C documentation units.
 Full workspace and no_std tests pass; gate has reached cross-platform and language-binding checks. New error tests cover all C numeric detail fields.
+All 385 Perl checks pass. Gate stopped at staticcheck because its external cache is read-only; rerunning with checkout-local cache paths.
