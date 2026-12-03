@@ -158,7 +158,7 @@ fn no_value() -> Error {
 
 #[cfg(test)]
 mod tests {
-    use super::{Grow, solve_monotone};
+    use super::{GROWTH_STEPS, Grow, solve_monotone};
     use crate::error::Error;
     use crate::float::Float;
 
@@ -231,5 +231,282 @@ mod tests {
         let f = |x: f64| Ok(if x < 1.0 / 3.0 { 0.0 } else { 1.0 });
         let x = solve_monotone(f, 0.0, 1.0, Grow::No, 0.5).unwrap();
         assert!(close(x, 1.0 / 3.0, 4.0 * f64::EPSILON), "{x}");
+    }
+
+    #[test]
+    fn mutants_growth_budget_and_no_growth() {
+        use core::cell::Cell;
+        for (grow, expected) in [(Grow::No, 2), (Grow::Up, GROWTH_STEPS + 2)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |_: f64| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= expected);
+                    Ok(0.0)
+                },
+                0.0,
+                0.0,
+                grow,
+                1.0,
+            );
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert_eq!(calls.get(), expected);
+        }
+    }
+
+    #[test]
+    fn mutants_quadratic_trial_order() {
+        use core::cell::Cell;
+        // Exact bisection and secant intersections for y=x^2, then a forced midpoint.
+        let trials = [0.0_f64, 4.0, 2.0, 0.5, 0.8, 1.4];
+        for (sign, shift, mirror) in [
+            (1.0, 0.0, false),
+            (-1.0, 0.0, false),
+            (1.0, 4.0, false),
+            (1.0, 0.0, true),
+            (1.0, -4.0, true),
+        ] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x: f64| {
+                    let i = calls.get();
+                    calls.set(i + 1);
+                    if i == trials.len() {
+                        return Err(Error::NoValue {
+                            reason: "trace complete",
+                        });
+                    }
+                    let t = if mirror { 4.0 - (x - shift) } else { x - shift };
+                    let expected = if mirror && i < 2 {
+                        trials[1 - i]
+                    } else {
+                        trials[i]
+                    };
+                    assert!(
+                        Float::abs(t - expected) <= 8.0 * f64::EPSILON,
+                        "trial {i}: {x}"
+                    );
+                    Ok(sign * t * t)
+                },
+                shift,
+                4.0 + shift,
+                Grow::No,
+                sign,
+            );
+            assert_eq!(
+                result,
+                Err(Error::NoValue {
+                    reason: "trace complete"
+                })
+            );
+            assert_eq!(calls.get(), trials.len() + 1);
+        }
+    }
+
+    #[test]
+    fn mutants_tolerance_and_residual_selection() {
+        use core::cell::Cell;
+        // One and two ulps at 1 are already within the inclusive width tolerance.
+        for ulps in [1_u64, 2] {
+            let lo = 1.0_f64;
+            let hi = f64::from_bits(lo.to_bits() + ulps);
+            for (left, right, expected) in [(-1.0, 1.0, lo), (-2.0, 1.0, hi), (1.0, -2.0, lo)] {
+                let calls = Cell::new(0);
+                let answer = solve_monotone(
+                    |x: f64| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x.to_bits() == lo.to_bits() {
+                            left
+                        } else {
+                            right
+                        })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    0.0,
+                )
+                .unwrap();
+                assert_eq!(answer.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn mutants_refinement_limit_is_an_error() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let answer = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(if x < f64::MIN_POSITIVE { -1.0 } else { 1.0 })
+            },
+            0.0,
+            f64::MAX,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            answer,
+            Err(Error::NoConvergence {
+                reason: "the bracketing solver reached its step limit"
+            })
+        );
+        assert_eq!(calls.get(), 202);
+    }
+
+    #[test]
+    fn mutants_illinois_halves_the_retained_weight() {
+        use core::cell::Cell;
+        // A continuous monotone piecewise-linear function with exact rational intersections.
+        // Its values at x=0,1,4/3,2,4 are 0,1/2,3/4,2,16 respectively.
+        let trials = [0.0_f64, 4.0, 2.0, 1.0, 4.0 / 3.0, 14.0 / 9.0];
+        for mirror in [false, true] {
+            let calls = Cell::new(0);
+            let answer = solve_monotone(
+                |x: f64| {
+                    let i = calls.get();
+                    calls.set(i + 1);
+                    if i == trials.len() {
+                        return Err(Error::NoValue {
+                            reason: "trace complete",
+                        });
+                    }
+                    let x = if mirror { 4.0 - x } else { x };
+                    let expected = if mirror && i < 2 {
+                        trials[1 - i]
+                    } else {
+                        trials[i]
+                    };
+                    assert!(
+                        Float::abs(x - expected) <= 4.0 * f64::EPSILON,
+                        "trial {i}: {x}"
+                    );
+                    Ok(if x <= 1.0 {
+                        x * 0.5
+                    } else if x <= 4.0 / 3.0 {
+                        0.5 + (x - 1.0) * 0.75
+                    } else if x <= 2.0 {
+                        0.75 + (x - 4.0 / 3.0) * 1.875
+                    } else {
+                        2.0 + (x - 2.0) * 7.0
+                    })
+                },
+                0.0,
+                4.0,
+                Grow::No,
+                1.0,
+            );
+            assert_eq!(
+                answer,
+                Err(Error::NoValue {
+                    reason: "trace complete"
+                })
+            );
+            assert_eq!(calls.get(), trials.len() + 1);
+        }
+    }
+
+    #[test]
+    fn mutants_refined_bracket_selects_nearest_end() {
+        use core::cell::Cell;
+        let lo = 1.0_f64;
+        let hi = f64::from_bits(lo.to_bits() + 4);
+        let middle = f64::from_bits(lo.to_bits() + 2);
+        for (left, expected) in [(-1.0, lo), (-2.0, middle)] {
+            let calls = Cell::new(0);
+            let answer = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(if x.to_bits() == lo.to_bits() {
+                        left
+                    } else {
+                        1.0
+                    })
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            assert_eq!(answer.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 3);
+        }
+    }
+
+    #[test]
+    fn mutants_subnormal_midpoint_rounds_to_lower_end() {
+        use core::cell::Cell;
+        let lo = f64::from_bits(2);
+        let hi = f64::from_bits(3);
+        for (left, expected) in [(-1.0, lo), (-2.0, hi)] {
+            let calls = Cell::new(0);
+            let answer = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(if x.to_bits() == lo.to_bits() {
+                        left
+                    } else {
+                        1.0
+                    })
+                },
+                lo,
+                hi,
+                Grow::No,
+                0.0,
+            )
+            .unwrap();
+            assert_eq!(answer.to_bits(), expected.to_bits());
+            assert_eq!(calls.get(), 2);
+        }
+    }
+
+    #[test]
+    fn mutants_negative_brackets_use_width_not_endpoint_sum() {
+        let answer = solve_monotone(|x: f64| Ok(x * x), -4.0, 0.0, Grow::No, 1.0).unwrap();
+        assert!(Float::abs(answer + 1.0) <= 2.0 * f64::EPSILON);
+        assert!(matches!(
+            solve_monotone(
+                |x: f64| Ok(if x < 0.0 { -1.0 } else { f64::MAX }),
+                -f64::MAX,
+                0.0,
+                Grow::No,
+                0.0,
+            ),
+            Err(Error::NoConvergence { .. })
+        ));
+    }
+
+    #[test]
+    fn mutants_secant_rounded_to_upper_end_uses_midpoint() {
+        use core::cell::Cell;
+        let trials = [0.0_f64, 4.0, 2.0, 3.0];
+        let calls = Cell::new(0);
+        let answer = solve_monotone(
+            |x: f64| {
+                let i = calls.get();
+                calls.set(i + 1);
+                if i == trials.len() {
+                    return Err(Error::NoValue {
+                        reason: "trace complete",
+                    });
+                }
+                assert_eq!(x.to_bits(), trials[i].to_bits());
+                Ok(if x < 4.0 { -1.0 } else { f64::MIN_POSITIVE })
+            },
+            0.0,
+            4.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            answer,
+            Err(Error::NoValue {
+                reason: "trace complete"
+            })
+        );
+        assert_eq!(calls.get(), trials.len() + 1);
     }
 }
