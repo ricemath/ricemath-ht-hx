@@ -8,36 +8,44 @@ use FFI::Platypus 2.00;
 use Math::RiceMath::HtHx::Error;
 
 sub load {
-    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default = File::Spec->rel2abs("$root/target/release/libricemath_ht_hx_capi.$suffix");
+    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+    my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $default  = File::Spec->rel2abs("$root/target/release/libricemath_ht_hx_capi.$suffix");
     my $override = $ENV{RICEMATH_HT_HX_LIB};
-    my $path = defined $override ? $override : $default;
-    if (!-f $path) {
-        Math::RiceMath::HtHx::Error::LibraryNotFound->throw({
-            message => 'Library not found: RICEMATH_HT_HX_LIB=' .
-                (defined $override ? $override : '(unset)') . "; repository library=$default",
-        });
+    my $path     = defined $override ? $override : $default;
+    if ( !-f $path ) {
+        Math::RiceMath::HtHx::Error::LibraryNotFound->throw(
+            {         message => 'Library not found: RICEMATH_HT_HX_LIB='
+                    . ( defined $override ? $override : '(unset)' )
+                    . "; repository library=$default",
+            }
+        );
     }
-    my $ffi = FFI::Platypus->new(api => 2);
+    my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;
 }
 
-package Math::RiceMath::HtHx::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
+package Math::RiceMath::HtHx::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
-record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-    double expected_value double found_value string(32) field string(128) reason));
-package Math::RiceMath::HtHx::FFI::Rating; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
+record_layout_1(
+    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+        double expected_value double found_value string(32) field string(128) reason)
+);
+
+package Math::RiceMath::HtHx::FFI::Rating;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(double duty double t_hot_out double t_cold_out));
-package Math::RiceMath::HtHx::FFI::Rating32; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
+
+package Math::RiceMath::HtHx::FFI::Rating32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(float duty float t_hot_out float t_cold_out));
-package Math::RiceMath::HtHx::FFI::Peak; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
+
+package Math::RiceMath::HtHx::FFI::Peak;        ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(double ntu double effectiveness));
-package Math::RiceMath::HtHx::FFI::Peak32; ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
+
+package Math::RiceMath::HtHx::FFI::Peak32;      ## no critic (Modules::ProhibitMultiplePackages) -- Keep ABI records private to the loader.
 use FFI::Platypus::Record;
 record_layout_1(qw(float ntu float effectiveness));
 1;

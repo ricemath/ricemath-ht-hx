@@ -3,60 +3,79 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use Carp qw(croak);
+use Carp     qw(croak);
 use Math::RiceMath::HtHx::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my $ffi;
 my @functions = (
-    ['crossflow_cmax_mixed_effectiveness', 'rm_hx_crossflow_cmax_mixed_effectiveness', qw(ntu cr)],
-    ['crossflow_cmin_mixed_effectiveness', 'rm_hx_crossflow_cmin_mixed_effectiveness', qw(ntu cr)],
-    ['crossflow_both_mixed_effectiveness', 'rm_hx_crossflow_both_mixed_effectiveness', qw(ntu cr)],
-    ['crossflow_cmax_mixed_ntu', 'rm_hx_crossflow_cmax_mixed_ntu', qw(effectiveness cr)],
-    ['crossflow_cmin_mixed_ntu', 'rm_hx_crossflow_cmin_mixed_ntu', qw(effectiveness cr)],
-    ['crossflow_both_mixed_peak', 'rm_hx_crossflow_both_mixed_peak', qw(cr)],
-    ['crossflow_both_mixed_ntu', 'rm_hx_crossflow_both_mixed_ntu', qw(effectiveness cr)],
-    ['crossflow_unmixed_effectiveness', 'rm_hx_crossflow_unmixed_effectiveness', qw(ntu cr)],
-    ['crossflow_unmixed_effectiveness_approx', 'rm_hx_crossflow_unmixed_effectiveness_approx', qw(ntu cr)],
-    ['crossflow_unmixed_ntu', 'rm_hx_crossflow_unmixed_ntu', qw(effectiveness cr)],
-    ['counterflow_ntu', 'rm_hx_counterflow_ntu', qw(effectiveness cr)],
-    ['parallel_flow_ntu', 'rm_hx_parallel_flow_ntu', qw(effectiveness cr)],
-    ['phase_change_ntu', 'rm_hx_phase_change_ntu', qw(effectiveness)],
-    ['shell_tube_correction_factor', 'rm_hx_shell_tube_correction_factor', qw(p r shell_passes)],
-    ['shell_tube_max_p', 'rm_hx_shell_tube_max_p', qw(r shell_passes)],
-    ['correction_factor', 'rm_hx_correction_factor', qw(arrangement p r)],
- );
+    [   'crossflow_cmax_mixed_effectiveness', 'rm_hx_crossflow_cmax_mixed_effectiveness',
+        qw(ntu cr)
+    ],
+    [   'crossflow_cmin_mixed_effectiveness', 'rm_hx_crossflow_cmin_mixed_effectiveness',
+        qw(ntu cr)
+    ],
+    [   'crossflow_both_mixed_effectiveness', 'rm_hx_crossflow_both_mixed_effectiveness',
+        qw(ntu cr)
+    ],
+    [ 'crossflow_cmax_mixed_ntu',        'rm_hx_crossflow_cmax_mixed_ntu',  qw(effectiveness cr) ],
+    [ 'crossflow_cmin_mixed_ntu',        'rm_hx_crossflow_cmin_mixed_ntu',  qw(effectiveness cr) ],
+    [ 'crossflow_both_mixed_peak',       'rm_hx_crossflow_both_mixed_peak', qw(cr) ],
+    [ 'crossflow_both_mixed_ntu',        'rm_hx_crossflow_both_mixed_ntu',  qw(effectiveness cr) ],
+    [ 'crossflow_unmixed_effectiveness', 'rm_hx_crossflow_unmixed_effectiveness', qw(ntu cr) ],
+    [   'crossflow_unmixed_effectiveness_approx', 'rm_hx_crossflow_unmixed_effectiveness_approx',
+        qw(ntu cr)
+    ],
+    [ 'crossflow_unmixed_ntu',        'rm_hx_crossflow_unmixed_ntu',        qw(effectiveness cr) ],
+    [ 'counterflow_ntu',              'rm_hx_counterflow_ntu',              qw(effectiveness cr) ],
+    [ 'parallel_flow_ntu',            'rm_hx_parallel_flow_ntu',            qw(effectiveness cr) ],
+    [ 'phase_change_ntu',             'rm_hx_phase_change_ntu',             qw(effectiveness) ],
+    [ 'shell_tube_correction_factor', 'rm_hx_shell_tube_correction_factor', qw(p r shell_passes) ],
+    [ 'shell_tube_max_p',             'rm_hx_shell_tube_max_p',             qw(r shell_passes) ],
+    [ 'correction_factor',            'rm_hx_correction_factor',            qw(arrangement p r) ],
+);
+
 for my $row (@functions) {
-    my ($name, $c_name, @args) = @{$row};
-    for my $narrow (0, 1) {
-        my $public = $name . ($narrow ? '_f32' : q{});
-        my $scalar = $narrow ? 'float' : 'double';
-        my $result_class = 'Math::RiceMath::HtHx::FFI::Peak' . ($narrow ? '32' : q{});
-        my $peak = $name eq 'crossflow_both_mixed_peak';
-        my @types = map { $_ eq 'shell_passes' ? 'uint32' :
-            $_ eq 'arrangement' ? 'sint32' : $scalar } @args;
+    my ( $name, $c_name, @args ) = @{$row};
+    for my $narrow ( 0, 1 ) {
+        my $public       = $name . ( $narrow ? '_f32' : q{} );
+        my $scalar       = $narrow ? 'float' : 'double';
+        my $result_class = 'Math::RiceMath::HtHx::FFI::Peak' . ( $narrow ? '32' : q{} );
+        my $peak         = $name eq 'crossflow_both_mixed_peak';
+        my @types
+            = map { $_ eq 'shell_passes' ? 'uint32' : $_ eq 'arrangement' ? 'sint32' : $scalar }
+            @args;
         splice @types, 1, 0, 'uint32' if $name eq 'correction_factor';
         my $function;
         my $wrapper = sub {
             my @values = @_;
-            if (@values != @args) { croak "$public expects " . scalar(@args) . " arguments\n"; }
+            if ( @values != @args ) { croak "$public expects " . scalar(@args) . " arguments\n"; }
+
             # An arrangement is a C code, or [code, shell_passes] for shell-and-tube.
-            if ($name eq 'correction_factor') {
+            if ( $name eq 'correction_factor' ) {
                 my $arrangement = shift @values;
-                unshift @values, ref $arrangement eq 'ARRAY' ? @{$arrangement} : ($arrangement, 0);
+                unshift @values,
+                    ref $arrangement eq 'ARRAY' ? @{$arrangement} : ( $arrangement, 0 );
             }
-            $ffi //= Math::RiceMath::HtHx::FFI::load();
-            $function //= $ffi->function($c_name . ($narrow ? '_f32' : q{}),
-                [@types, $peak ? "record($result_class)*" : "$scalar*",
-                 'record(Math::RiceMath::HtHx::FFI::Detail)*'], 'sint32');
+            $ffi      //= Math::RiceMath::HtHx::FFI::load();
+            $function //= $ffi->function(
+                $c_name . ( $narrow ? '_f32' : q{} ),
+                [   @types,
+                    $peak ? "record($result_class)*" : "$scalar*",
+                    'record(Math::RiceMath::HtHx::FFI::Detail)*'
+                ],
+                'sint32'
+            );
             my $detail = Math::RiceMath::HtHx::FFI::Detail->new;
-            my $out = $peak ? $result_class->new : 0;
-            my $status = $function->call(@values, $peak ? $out : \$out, $detail);
+            my $out    = $peak ? $result_class->new : 0;
+            my $status = $function->call( @values, $peak ? $out : \$out, $detail );
             if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
-            return $peak ? {ntu => $out->ntu, effectiveness => $out->effectiveness} : $out;
+            return $peak ? { ntu => $out->ntu, effectiveness => $out->effectiveness } : $out;
         };
-        { no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.
-          *{$public} = $wrapper; }
+        {
+            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.
+            *{$public} = $wrapper;
+        }
         push @EXPORT_OK, $public;
     }
 }
