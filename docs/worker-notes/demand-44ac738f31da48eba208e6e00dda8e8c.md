@@ -6,3 +6,4 @@ Keep edits within the authorized row exceptions; leave commits to the launcher.
 Tests written from one direct Rust reference run; base test fails for missing Perl functions. Next: C exports and table integration.
 Reference helper needs Cargo dependency search path; no implementation changed yet.
 - 2026-12-03T14:08:00Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-44ac738f31da48eba208e6e00dda8e8c.md, perl/t/03-part3.t.
+Base regression fails on absent Perl functions. Implemented table additions and appended missing C exports; building for focused replay.
