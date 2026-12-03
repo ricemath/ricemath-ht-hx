@@ -15,3 +15,4 @@ All 385 Perl checks pass. Gate stopped at staticcheck because its external cache
 Checkout-local caches resolved the read-only cache failure; gate is rebuilding Go checks with fresh caches. Perl and C checks remain green.
 Go static analysis and race tests pass. Gate is compiling platform targets with fresh local caches; no source changes needed.
 - 2026-12-03T14:15:33Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: capi/include/ricemath_hx.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-44ac738f31da48eba208e6e00dda8e8c.md, perl/MANIFEST, perl/lib/Math/RiceMath/HtHx.pm, perl/lib/Math/RiceMath/HtHx/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t, tools/gen_capi.py.
+All Go platform builds pass. Gate is now building WebAssembly and replaying language bindings.
