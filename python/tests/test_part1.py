@@ -74,7 +74,7 @@ def _first(count: int, *, valid: bool, numbers: dict[int, str] = NUMBERS) -> lis
     return picked
 
 
-def _call(name: str, args: list[float]):
+def _call(name: str, args: list[float]) -> float | tuple[float, float] | hx.Rating:
     kinds = _native.PROTOTYPES[f"rm_hx_{name}"].split(">")[0]
     values = [int(a) if k in "iu" else a for a, k in zip(args, kinds, strict=True)]
     if kinds.startswith("iu"):
@@ -102,7 +102,9 @@ def test_function_returns_rust_core_bits(
 ) -> None:
     """Given the Rust core bits, when the function runs, then the bits are equal."""
     expect(status == 0, "row is valid")
-    expect(_bits(_call(_twin(precision, name), args)) == _bits(values[0]), "bits differ")
+    result = _call(_twin(precision, name), args)
+    assert isinstance(result, float)
+    expect(_bits(result) == _bits(values[0]), "bits differ")
 
 
 @pytest.mark.parametrize("name", [n + s for n in NUMBERS.values() for s in ("", "_f32")])
