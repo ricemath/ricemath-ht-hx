@@ -17,3 +17,4 @@ The third gate run uses writable workspace directories for temporary files and l
 - 2026-12-03T13:40:31Z launcher: no commit for 62 s; 1435 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-08a3f8ca4e5840f0ac29a38c19ba73fa.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/HtHx.pm, perl/t/00-dist.t, python/ricemath_ht_hx/__init__.pyi, python/tests/test_part2.py, tools/gate.sh, tools/gen_capi.py.
 The third run has passed the Rust workspace tests and is finishing no_std replay checks. The retained C901 regression is fixed without altering the lint baseline.
 Writable cache overrides resolved staticcheck; Go lint reports 0 issues. The gate is now running Go race tests and benchmarks.
+Go race tests passed in 4.912 seconds; the gate is continuing its benchmark and language-binding checks. No repository configuration was changed for the environment workarounds.
