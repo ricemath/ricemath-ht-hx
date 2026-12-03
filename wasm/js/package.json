@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/ht-hx",
+  "version": "0.1.0",
+  "description": "JavaScript wrapper of the ht-hx WebAssembly module",
+  "private": true,
+  "type": "module",
+  "main": "ht-hx.js",
+  "types": "ht-hx.d.ts",
+  "exports": {
+    ".": {
+      "types": "./ht-hx.d.ts",
+      "default": "./ht-hx.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
