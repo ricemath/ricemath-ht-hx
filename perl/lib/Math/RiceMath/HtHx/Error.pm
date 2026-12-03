@@ -50,8 +50,6 @@ __END__
 
 Math::RiceMath::HtHx::Error - Typed C errors with per-call details
 
-=head1 DESCRIPTION
-
 Exceptions stringify to their message; C<throw> takes a hash reference.
 Accessors expose C<status>, C<kind>, C<kind_name>, C<field>, C<reason> and
 zero-based C<position> (undefined for unnamed errors). Numeric accessors are
