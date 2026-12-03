@@ -7,3 +7,4 @@ Ruff baseline already passes at the retained head; compacted part 2 test names a
 Initial compaction hit Ruff SIM905; replaced it with shared function-table names and reused typed signatures for f32 twins. Updated the existing stub name/signature assertion for aliases; focused Python checks pass.
 Focused Python validation: 900 passed in 2.34 s; Ruff check and format pass. Full gate has passed the retained Ruff baseline and is progressing through workspace checks.
 Reduced the test selector to the required two valid Rust inputs per precision; the separate C-detail tests still cover all 42 error paths. Reused the part 1 Row type and retained explicit coverage checks.
+Gate reached Go staticcheck, then failed on its read-only default cache. Rerunning unchanged gate with XDG_CACHE_HOME inside target/cache; current Python suite passes 203 tests in 0.61 s.
