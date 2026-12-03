@@ -20,6 +20,8 @@ sub _records {
             qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
                 double expected_value double found_value string(32) field string(128) reason)
         ],
+        Pair     => [qw(double first double second)],
+        Pair32   => [qw(float first float second)],
         Rating   => [qw(double duty double t_hot_out double t_cold_out)],
         Rating32 => [qw(float duty float t_hot_out float t_cold_out)],
         Peak     => [qw(double ntu double effectiveness)],
