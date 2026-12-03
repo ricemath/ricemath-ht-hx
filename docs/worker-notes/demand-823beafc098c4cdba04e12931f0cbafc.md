@@ -7,3 +7,5 @@ The C library is built; the document now covers all 74 exports and binding conve
 Focused distribution, documentation, and manifest tests pass (126 assertions); perlcritic passes. A temporary-copy mutation of output line 1 fails with that line named. The full gate is next.
 README comparison with the dependency head confirms exactly one added Perl line. The gate has passed fixture/spec checks, Rust formatting/clippy and source lints, and is running the language test suites.
 The README patch check confirms one addition and zero deletions against the checkout base. The gate is still progressing through the existing Rust suites without failures.
+The missing-make route skips with the required reason. No distribution artifacts have appeared in perl/; the gate has completed the standard Rust tests and moved to no_std checks.
+The gate passed host no_std tests, rustdoc, the microcontroller build, C smoke tests, and the C example checks. The patch has no whitespace errors.
