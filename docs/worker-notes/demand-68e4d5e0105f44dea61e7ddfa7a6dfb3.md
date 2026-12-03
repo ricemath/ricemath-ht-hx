@@ -1,0 +1,4 @@
+Implement Python fixture replay tests and reusable decoding/comparison helpers.
+Inspect the Rust emitter and JavaScript replay to preserve argument and detail semantics.
+Validate missing-input failure, all fixture rows, lint, and the project gate.
+Keep changes within the named test and authorized gate fixes; leave fixtures unchanged.
