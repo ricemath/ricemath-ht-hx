@@ -13,3 +13,4 @@ All new valid-input bit checks pass in both precisions; expanded error checks to
 Full workspace and no_std tests pass; gate has reached cross-platform and language-binding checks. New error tests cover all C numeric detail fields.
 All 385 Perl checks pass. Gate stopped at staticcheck because its external cache is read-only; rerunning with checkout-local cache paths.
 Checkout-local caches resolved the read-only cache failure; gate is rebuilding Go checks with fresh caches. Perl and C checks remain green.
+Go static analysis and race tests pass. Gate is compiling platform targets with fresh local caches; no source changes needed.
