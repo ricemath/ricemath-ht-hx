@@ -118,6 +118,11 @@ The C library is not published.
 
 A pure Go port of every function is in `go/` (package `hthx`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The private WebAssembly module and JavaScript wrapper expose every function in f64 and f32 and are not published.
+See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, calling rules and an example whose output the gate checks.
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations and read states:
