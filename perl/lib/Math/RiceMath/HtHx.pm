@@ -25,6 +25,41 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'shell_tube_correction_factor',           qw(p r shell_passes) ],
     [ 'shell_tube_max_p',                       qw(r shell_passes) ],
     [ 'correction_factor',                      qw(arrangement p r) ],
+    [ 'log_mean_temperature_difference',        qw(dt_a dt_b) ],
+    [ 'counterflow_lmtd',                       qw(t_hot_in t_hot_out t_cold_in t_cold_out) ],
+    [ 'parallel_flow_lmtd',                     qw(t_hot_in t_hot_out t_cold_in t_cold_out) ],
+    [ 'p_and_r',                                qw(t_in t_out t_other_in t_other_out) ],
+    [ 'mean_temperature_difference',            qw(a t_hot_in t_hot_out t_cold_in t_cold_out) ],
+    [ 'ua_from_temperatures',                  qw(a t_hot_in t_hot_out t_cold_in t_cold_out duty) ],
+    [ 'shell_tube_effectiveness',              qw(ntu cr shell_passes) ],
+    [ 'shell_tube_ntu',                        qw(effectiveness cr shell_passes) ],
+    [ 'series_counterflow_effectiveness',      qw(unit_effectiveness cr units) ],
+    [ 'series_counterflow_unit_effectiveness', qw(effectiveness cr units) ],
+    [ 'series_parallel_effectiveness',         qw(unit_effectiveness cr units) ],
+    [ 'series_parallel_unit_effectiveness',    qw(effectiveness cr units) ],
+    [ 'counterflow_effectiveness',             qw(ntu cr) ],
+    [ 'parallel_flow_effectiveness',           qw(ntu cr) ],
+    [ 'phase_change_effectiveness',            qw(ntu) ],
+    [ 'counterflow_temperatures_at',           qw(t_hot_in t_cold_in c_hot c_cold ua z) ],
+    [ 'parallel_flow_temperatures_at',         qw(t_hot_in t_cold_in c_hot c_cold ua z) ],
+    [ 'effectiveness',                         qw(arrangement ntu cr) ],
+    [ 'rate',                                  qw(arrangement t_hot_in t_cold_in c_hot c_cold ua) ],
+    [ 'ntu',                                   qw(arrangement effectiveness cr) ],
+    [ 'size_ua', qw(arrangement t_hot_in t_cold_in c_hot c_cold duty) ],
+);
+
+sub _argument_type {
+    my ( $name, $scalar ) = @_;
+    return 'uint32' if $name eq 'shell_passes' || $name eq 'units';
+    return 'sint32' if $name eq 'arrangement'  || $name eq 'a';
+    return $scalar;
+}
+my %record_kinds = (
+    p_and_r                       => 'Pair',
+    counterflow_temperatures_at   => 'Pair',
+    parallel_flow_temperatures_at => 'Pair',
+    rate                          => 'Rating',
+    crossflow_both_mixed_peak     => 'Peak',
 );
 
 for my $row (@functions) {
@@ -32,19 +67,22 @@ for my $row (@functions) {
     for my $narrow ( 0, 1 ) {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
         my $scalar       = $narrow ? 'float' : 'double';
-        my $result_class = 'Math::RiceMath::HtHx::FFI::Peak' . ( $narrow ? '32' : q{} );
-        my $peak         = $name eq 'crossflow_both_mixed_peak';
-        my @types
-            = map { $_ eq 'shell_passes' ? 'uint32' : $_ eq 'arrangement' ? 'sint32' : $scalar }
-            @args;
-        splice @types, 1, 0, 'uint32' if $name eq 'correction_factor';
+        my $record_kind  = $record_kinds{$name} // q{};
+        my $pair         = $record_kind eq 'Pair';
+        my $rating       = $record_kind eq 'Rating';
+        my $peak         = $record_kind eq 'Peak';
+        my $structured   = length $record_kind;
+        my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record_kind . ( $narrow ? '32' : q{} );
+        my $arranged     = $args[0] eq 'arrangement' || $args[0] eq 'a';
+        my @types        = map { _argument_type( $_, $scalar ) } @args;
+        splice @types, 1, 0, 'uint32' if $arranged;
         my $function;
         my $wrapper = sub {
             my @values = @_;
             if ( @values != @args ) { croak "$public expects " . scalar(@args) . " arguments\n"; }
 
             # An arrangement is a C code, or [code, shell_passes] for shell-and-tube.
-            if ( $name eq 'correction_factor' ) {
+            if ($arranged) {
                 my $arrangement = shift @values;
                 unshift @values,
                     ref $arrangement eq 'ARRAY' ? @{$arrangement} : ( $arrangement, 0 );
@@ -53,15 +91,17 @@ for my $row (@functions) {
             $function //= $ffi->function(
                 $c_name . ( $narrow ? '_f32' : q{} ),
                 [   @types,
-                    $peak ? "record($result_class)*" : "$scalar*",
+                    $structured ? "record($result_class)*" : "$scalar*",
                     'record(Math::RiceMath::HtHx::FFI::Detail)*'
                 ],
                 'sint32'
             );
             my $detail = Math::RiceMath::HtHx::FFI::Detail->new;
-            my $out    = $peak ? $result_class->new : 0;
-            my $status = $function->call( @values, $peak ? $out : \$out, $detail );
+            my $out    = $structured ? $result_class->new : 0;
+            my $status = $function->call( @values, $structured ? $out : \$out, $detail );
             if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
+            return [ $out->first, $out->second ]                            if $pair;
+            return { map { $_ => $out->$_ } qw(duty t_hot_out t_cold_out) } if $rating;
             return $peak ? { ntu => $out->ntu, effectiveness => $out->effectiveness } : $out;
         };
         {
@@ -96,6 +136,12 @@ for nonnegative C<r> and a positive shell count.
 C<correction_factor> accepts a C arrangement code (0 to 6), or C<[2, shell_passes]>
 for shell-and-tube, and returns F. Both-mixed correction is unsupported.
 
+Arrangement arguments accept a C code or C<[2, shell_passes]>.
+C<p_and_r> returns C<[p, r]>; temperature profiles return C<[t_hot, t_cold]>.
+C<rate> returns a hash with C<duty>, C<t_hot_out> and C<t_cold_out>.
+Temperatures use one unit; capacity rates, UA and duty use consistent units.
+Series counts are positive integers; profile position C<z> is in [0,1].
+
 =over 4
 
 =item crossflow_cmax_mixed_effectiveness(ntu, cr) / crossflow_cmax_mixed_effectiveness_f32
@@ -129,6 +175,48 @@ for shell-and-tube, and returns F. Both-mixed correction is unsupported.
 =item shell_tube_max_p(r, shell_passes) / shell_tube_max_p_f32
 
 =item correction_factor(arrangement, p, r) / correction_factor_f32
+
+=item log_mean_temperature_difference(dt_a, dt_b) / log_mean_temperature_difference_f32
+
+=item counterflow_lmtd(t_hot_in, t_hot_out, t_cold_in, t_cold_out) / counterflow_lmtd_f32
+
+=item parallel_flow_lmtd(t_hot_in, t_hot_out, t_cold_in, t_cold_out) / parallel_flow_lmtd_f32
+
+=item p_and_r(t_in, t_out, t_other_in, t_other_out) / p_and_r_f32
+
+=item mean_temperature_difference(a, t_hot_in, t_hot_out, t_cold_in, t_cold_out) / mean_temperature_difference_f32
+
+=item ua_from_temperatures(a, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty) / ua_from_temperatures_f32
+
+=item shell_tube_effectiveness(ntu, cr, shell_passes) / shell_tube_effectiveness_f32
+
+=item shell_tube_ntu(effectiveness, cr, shell_passes) / shell_tube_ntu_f32
+
+=item series_counterflow_effectiveness(unit_effectiveness, cr, units) / series_counterflow_effectiveness_f32
+
+=item series_counterflow_unit_effectiveness(effectiveness, cr, units) / series_counterflow_unit_effectiveness_f32
+
+=item series_parallel_effectiveness(unit_effectiveness, cr, units) / series_parallel_effectiveness_f32
+
+=item series_parallel_unit_effectiveness(effectiveness, cr, units) / series_parallel_unit_effectiveness_f32
+
+=item counterflow_effectiveness(ntu, cr) / counterflow_effectiveness_f32
+
+=item parallel_flow_effectiveness(ntu, cr) / parallel_flow_effectiveness_f32
+
+=item phase_change_effectiveness(ntu) / phase_change_effectiveness_f32
+
+=item counterflow_temperatures_at(t_hot_in, t_cold_in, c_hot, c_cold, ua, z) / counterflow_temperatures_at_f32
+
+=item parallel_flow_temperatures_at(t_hot_in, t_cold_in, c_hot, c_cold, ua, z) / parallel_flow_temperatures_at_f32
+
+=item effectiveness(arrangement, ntu, cr) / effectiveness_f32
+
+=item rate(arrangement, t_hot_in, t_cold_in, c_hot, c_cold, ua) / rate_f32
+
+=item ntu(arrangement, effectiveness, cr) / ntu_f32
+
+=item size_ua(arrangement, t_hot_in, t_cold_in, c_hot, c_cold, duty) / size_ua_f32
 
 =back
 
