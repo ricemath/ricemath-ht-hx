@@ -1,8 +1,0 @@
-HX-WASM-2: JavaScript wrapper, declarations and package.json for the wasm module
-
-Adds wasm/js/ht-hx.js, wasm/js/ht-hx.d.ts, wasm/js/package.json; docs/wasm.md updated.
-Built once with cargo (wasm32-unknown-unknown, release). tools/gate.sh: GATE GREEN.
-The Node check script could not run in this session (Node runs need an approval prompt
-that the owner never answers), so the Node criteria were not run here.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
