@@ -2,8 +2,8 @@ package Replay;
 use 5.020;
 use strict;
 use warnings;
-use Carp     qw(croak);
-use Exporter qw(import);
+use Carp                 qw(croak);
+use Exporter             qw(import);
 use Math::RiceMath::HtHx ();
 our @EXPORT_OK = qw(results_path read_results bits_of call_row);
 
@@ -23,7 +23,8 @@ my @names = qw(
 );
 
 # Positions of integer arguments (shell passes, series units) in the public call.
-my %integer_at = ( 13 => [2], 14 => [1], 22 => [2], 23 => [2], 24 => [2], 25 => [2], 26 => [2], 27 => [2] );
+my %integer_at
+    = ( 13 => [2], 14 => [1], 22 => [2], 23 => [2], 24 => [2], 25 => [2], 26 => [2], 27 => [2] );
 
 # Functions whose first two file arguments are an arrangement code and shell passes.
 my %arranged = map { $_ => 1 } ( 15, 20, 21, 33 .. 36 );
@@ -32,7 +33,8 @@ sub function_names { return @names; }
 
 sub results_path {
     my ($value) = @_;
-    die "RICEMATH_HT_HX_RESULTS is not set; run tools/gate.sh or set it to the fixture results file\n"
+    die
+        "RICEMATH_HT_HX_RESULTS is not set; run tools/gate.sh or set it to the fixture results file\n"
         if !defined $value || !length $value;
     die "RICEMATH_HT_HX_RESULTS names no readable file: $value\n" if !-f $value;
     return $value;
@@ -47,11 +49,19 @@ sub read_results {
     my ( @rows, $end );
     for my $line (@lines) {
         chomp $line;
-        if ( $line =~ /\AEND (\d+)\z/sx ) { $end = $1; next; }
+        if ( $line =~ /\AEND\x20(\d+)\z/sx ) { $end = $1; next; }
         my ( $tag, $type, $fn, $at, $args, $expected, $status, $field ) = split /\t/sx, $line, -1;
         die "bad line: $line\n" if ( $tag // q{} ) ne 'R' || !defined $field || defined $end;
-        push @rows, { type => $type, fn => $fn, at => $at, args => $args, expected => $expected,
-            status => $status, field => $field };
+        push @rows,
+            {
+            type     => $type,
+            fn       => $fn,
+            at       => $at,
+            args     => $args,
+            expected => $expected,
+            status   => $status,
+            field    => $field
+            };
     }
     return ( \@rows, $end );
 }
@@ -69,8 +79,8 @@ sub _number {
 # Returns ( $status, $field, $bits ) of one row called through the public sub.
 sub call_row {
     my ($row) = @_;
-    my @args = map { _number($_) } split /,/sx, $row->{args};
-    my $fn   = $row->{fn};
+    my @args  = map { _number($_) } split /,/sx, $row->{args};
+    my $fn    = $row->{fn};
     for my $i ( @{ $integer_at{$fn} // [] } ) { $args[$i] = int $args[$i]; }
     if ( $arranged{$fn} ) {
         my ( $code, $passes ) = splice @args, 0, 2;
@@ -85,9 +95,10 @@ sub call_row {
     }
     my @values
         = ref $result eq 'ARRAY' ? @{$result}
-        : ref $result eq 'HASH' && exists $result->{duty} ? @{$result}{qw(duty t_hot_out t_cold_out)}
-        : ref $result eq 'HASH'  ? @{$result}{qw(ntu effectiveness)}
-        :                          ($result);
+        : ref $result eq 'HASH'
+        && exists $result->{duty} ? @{$result}{qw(duty t_hot_out t_cold_out)}
+        : ref $result eq 'HASH'   ? @{$result}{qw(ntu effectiveness)}
+        :                           ($result);
     return ( 0, q{-}, join q{,}, map { bits_of($_) } @values );
 }
 1;

@@ -21,14 +21,14 @@ for my $row ( @{$rows} ) {
     next if "@got" eq "@want";
     push @differences, "$row->{at} fn $row->{fn} $row->{type}: got [@got] want [@want]";
 }
-note "replayed $_" for scalar(@{$rows}) . ' lines';
+note "replayed $_" for scalar( @{$rows} ) . ' lines';
 note $_ for @differences[ 0 .. ( $#differences < 9 ? $#differences : 9 ) ];
 note 'differences: ' . scalar @differences;
 is( \@differences, [], 'every R line has equal status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
 is( scalar @{$rows}, $end, 'R count equals END' );
-my $count = () = Replay::function_names();
+my $count  = () = Replay::function_names();
 my @wanted = ( ( map {"f64:$_"} 0 .. $count - 1 ), ( map {"f32:$_"} 0 .. $count - 1 ) );
 is( [ grep { !$seen{$_} } @wanted ], [], 'every function has a line in both precisions' );
 done_testing;
