@@ -51,10 +51,7 @@ __END__
 Math::RiceMath::HtHx::Error - Typed C errors with per-call details
 
 Exceptions stringify to their message; C<throw> takes a hash reference.
-Accessors expose C<status>, C<kind>, C<kind_name>, C<field>, C<reason> and
-zero-based C<position> (undefined for unnamed errors). Numeric accessors are
-undefined unless their C<set> bit is present. Subclasses are C<InvalidInput>,
-C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>, C<UnknownError> and
-C<LibraryNotFound> under this package.
+Accessors expose C status and detail, with undefined position for unnamed errors
+and undefined numbers unless their C<set> bit is present. Each C kind has a subclass.
 
 =cut
