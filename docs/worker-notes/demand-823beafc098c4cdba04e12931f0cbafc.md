@@ -6,3 +6,4 @@ The new tests fail before implementation: the document is absent and MANIFEST la
 The C library is built; the document now covers all 74 exports and binding conventions. I am checking formatting and copying actual example output into the document.
 Focused distribution, documentation, and manifest tests pass (126 assertions); perlcritic passes. A temporary-copy mutation of output line 1 fails with that line named. The full gate is next.
 README comparison with the dependency head confirms exactly one added Perl line. The gate has passed fixture/spec checks, Rust formatting/clippy and source lints, and is running the language test suites.
+The README patch check confirms one addition and zero deletions against the checkout base. The gate is still progressing through the existing Rust suites without failures.
