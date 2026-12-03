@@ -73,7 +73,8 @@ def _window(D: DType, z: Scalar) -> tuple[int, int, Scalar, Scalar]:
 
     Return (lo, hi, r_hi, total), with r_m <= EPSILON^2 at both ends (or lo = 0).
     """
-    eps2 = np.finfo(np.dtype(D)).eps * np.finfo(np.dtype(D)).eps
+    dtype = "float32" if D is np.float32 else "float64"
+    eps2 = np.finfo(dtype).eps * np.finfo(dtype).eps
     m0 = int(np.floor(z))
     r = D(1)
     m = m0
