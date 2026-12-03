@@ -50,6 +50,18 @@ class ErrorDetail(ctypes.Structure):
     )
 
 
+class Peak(ctypes.Structure):
+    """Mirror of `rm_hx_peak`."""
+
+    _fields_ = (("ntu", ctypes.c_double), ("effectiveness", ctypes.c_double))
+
+
+class PeakF32(ctypes.Structure):
+    """Mirror of `rm_hx_peak_f32`."""
+
+    _fields_ = (("ntu", ctypes.c_float), ("effectiveness", ctypes.c_float))
+
+
 # C argument kinds: d double, f float, u uint32, i int32; after ">" the output kind
 # (R and r are the rating structs). The function name is `rm_hx_<name>`.
 _KINDS = {
@@ -61,6 +73,8 @@ _KINDS = {
     "r": RatingF32,
     "P": ctypes.c_double * 2,
     "p": ctypes.c_float * 2,
+    "K": Peak,
+    "k": PeakF32,
 }
 _PAIRED = (
     ("counterflow_effectiveness", "dd>d"),
@@ -90,6 +104,9 @@ _PAIRED = (
     ("series_parallel_unit_effectiveness", "ddu>d"),
     ("counterflow_temperatures_at", "dddddd>P"),
     ("parallel_flow_temperatures_at", "dddddd>P"),
+    ("crossflow_both_mixed_peak", "d>K"),
+    ("crossflow_both_mixed_ntu", "dd>d"),
+    ("crossflow_unmixed_effectiveness_approx", "dd>d"),
 )
 _ARRANGED = (
     ("effectiveness", "iudd>d"),
@@ -98,11 +115,12 @@ _ARRANGED = (
     ("ua_from_temperatures", "iuddddd>d"),
     ("ntu", "iudd>d"),
     ("size_ua", "iuddddd>d"),
+    ("correction_factor", "iudd>d"),
 )
 
 
 def _single(sig: str) -> str:
-    return sig.translate(str.maketrans("dRP", "frp"))
+    return sig.translate(str.maketrans("dRPK", "frpk"))
 
 
 # Every C function with a detail struct, in the export order of capi/src/lib.rs.
