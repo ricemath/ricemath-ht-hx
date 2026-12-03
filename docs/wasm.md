@@ -9,9 +9,7 @@ Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown
 | Part | Content | State |
 |---|---|---|
 | 1 | Module `wasm/`, 37 numbered calls, this document | done |
-| 2 | JavaScript wrapper | not started |
-| 3 | Gate step: types check and fixture replay | not started |
-| 4 | Document and example | not started |
+| 2-4 | JavaScript wrapper; gate step (types check, fixture replay); document and example | not started |
 
 ## Module ABI
 
