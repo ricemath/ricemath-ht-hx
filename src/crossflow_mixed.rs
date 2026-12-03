@@ -448,3 +448,59 @@ pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
     let f = |n| crossflow_both_mixed_effectiveness(n, cr);
     value(solve_monotone(f, T::ZERO, n, Grow::No, effectiveness)?)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    #[test]
+    fn two_prod_is_error_free() {
+        let cases = [
+            (0.1, 0.3),
+            (0.7, 1.0 / 0.7),
+            (1.0e10 + 0.123, 3.7e-3),
+            (-0.3, 0.9),
+            (123456.789, 0.000321),
+            (0.5, 2.0),
+            (1.0 / 3.0, 3.0),
+        ];
+        for (a, b) in cases {
+            let (hi, lo) = two_prod(a, b);
+            assert_eq!(hi, a * b);
+            assert_eq!(lo, libm::fma(a, b, -hi), "a={a} b={b}");
+        }
+    }
+
+    #[test]
+    fn rounded_product_one_branches() {
+        // gap == 0: cr = w = 1.
+        let r = ntu_when_rounded_product_is_one(1.0, 1.0).unwrap();
+        assert_eq!(r, -libm::log(f64::EPSILON * 0.5));
+        let r = ntu_when_rounded_product_is_one(0.5, 1.0).unwrap();
+        assert_eq!(r, -libm::log(0.5) / 0.5);
+        // gap > 0 with exact product below 1.
+        let w = 2.0 - 2.0 * f64::EPSILON;
+        let r = ntu_when_rounded_product_is_one(0.5, w).unwrap();
+        assert_eq!(r, -libm::log(f64::EPSILON) / 0.5);
+        // gap > 0 only through the low part.
+        let cr = 0.7;
+        let w = 1.0 / cr;
+        let (hi, lo) = two_prod(cr, w);
+        let gap = (1.0 - hi) - lo;
+        match ntu_when_rounded_product_is_one(cr, w) {
+            Ok(v) => {
+                assert!(gap >= 0.0);
+                let expected = if gap > 0.0 {
+                    -libm::log(gap) / cr
+                } else {
+                    -libm::log(f64::EPSILON * 0.5) / cr
+                };
+                assert_eq!(v, expected);
+            }
+            Err(_) => assert!(gap < 0.0),
+        }
+        // gap < 0: product above 1.
+        assert!(ntu_when_rounded_product_is_one(0.5, 2.0 + 4.0 * f64::EPSILON).is_err());
+        assert!(ntu_when_rounded_product_is_one(0.1, 10.0).is_err());
+    }
+}
