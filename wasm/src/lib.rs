@@ -77,7 +77,6 @@ fn one<T: Float>(r: Result<T, Error>, out: &mut Vec<f64>) -> Result<(), Error> {
     out.push(r?.to_f64());
     Ok(())
 }
-
 fn pair<T: Float>(r: Result<[T; 2], Error>, out: &mut Vec<f64>) -> Result<(), Error> {
     out.extend(r?.map(T::to_f64));
     Ok(())
@@ -170,11 +169,9 @@ std::thread_local! {
 fn address<T>(p: *const T) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
-
 fn index(n: u32) -> usize {
     usize::try_from(n).unwrap_or(usize::MAX)
 }
-
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         let (code, detail) = match call::<T>(function, &s.args, &mut s.result) {
