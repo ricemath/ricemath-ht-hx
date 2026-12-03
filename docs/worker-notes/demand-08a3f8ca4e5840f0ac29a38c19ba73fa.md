@@ -6,3 +6,4 @@ Found the retained failure: macro() in tools/gen_capi.py adds an unbaselined C90
 The lint policy check and generated-header check pass. Added the missing part 2 tests using generated Rust-core hex results and direct C error details; formatted the retained Python stubs. Running focused Python checks next.
 Focused verification passed: Ruff check and format are clean; all 900 Python tests passed in 1.99 seconds. The full gate is running and has passed fixture/spec/docs checks, rustfmt and clippy.
 The gate passed lint-policy self-tests, C lint, JavaScript lint, baseline Python lint and shell syntax. Rust workspace tests are still compiling; no additional changes are needed so far.
+Rust workspace tests and the committed validation-report comparison passed. The gate is compiling the no_std tests; focused Python results remain clean and no fixture or lint-policy settings were changed.
