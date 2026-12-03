@@ -118,6 +118,8 @@ The C library is not published.
 
 A pure Go port of every function is in `go/` (package `hthx`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+The Perl binding `Math::RiceMath::HtHx` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md). It is not on CPAN.
+
 ## JavaScript and WebAssembly
 
 The private WebAssembly module and JavaScript wrapper expose every function in f64 and f32 and are not published.
