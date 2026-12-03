@@ -5,3 +5,4 @@ The base has 22 functions; current mirror has 19, including the same 16 public n
 Ruff and lint policy checks pass; all three focused Rust lint-policy tests pass. Full gate is running with a writable Go cache.
 All 3,915 fixture mirror outputs match the original base bit-for-bit. Gate reached Go staticcheck, then failed on its read-only cache; rerunning with XDG_CACHE_HOME under /tmp.
 Recorded NEEDS_OWNER.json: applying a limit of 12 to the 16 pre-existing public entry points conflicts with preserving their signatures; recommend correcting or exempting the bloat check.
+Confirmed all 16 public names existed in the original base; no source changes made in this attempt. Waiting for the gate rerun, then handing the budget-versus-signature decision to the owner.
