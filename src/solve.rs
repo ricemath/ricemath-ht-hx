@@ -259,7 +259,13 @@ mod tests {
         use core::cell::Cell;
         // Exact bisection and secant intersections for y=x^2, then a forced midpoint.
         let trials = [0.0_f64, 4.0, 2.0, 0.5, 0.8, 1.4];
-        for (sign, shift) in [(1.0, 0.0), (-1.0, 0.0), (1.0, 4.0)] {
+        for (sign, shift, mirror) in [
+            (1.0, 0.0, false),
+            (-1.0, 0.0, false),
+            (1.0, 4.0, false),
+            (1.0, 0.0, true),
+            (1.0, -4.0, true),
+        ] {
             let calls = Cell::new(0);
             let result = solve_monotone(
                 |x: f64| {
@@ -270,11 +276,17 @@ mod tests {
                             reason: "trace complete",
                         });
                     }
+                    let t = if mirror { 4.0 - (x - shift) } else { x - shift };
+                    let expected = if mirror && i < 2 {
+                        trials[1 - i]
+                    } else {
+                        trials[i]
+                    };
                     assert!(
-                        Float::abs((x - shift) - trials[i]) <= 8.0 * f64::EPSILON,
+                        Float::abs(t - expected) <= 8.0 * f64::EPSILON,
                         "trial {i}: {x}"
                     );
-                    Ok(sign * (x - shift) * (x - shift))
+                    Ok(sign * t * t)
                 },
                 shift,
                 4.0 + shift,
@@ -465,5 +477,36 @@ mod tests {
             ),
             Err(Error::NoConvergence { .. })
         ));
+    }
+
+    #[test]
+    fn mutants_secant_rounded_to_upper_end_uses_midpoint() {
+        use core::cell::Cell;
+        let trials = [0.0_f64, 4.0, 2.0, 3.0];
+        let calls = Cell::new(0);
+        let answer = solve_monotone(
+            |x: f64| {
+                let i = calls.get();
+                calls.set(i + 1);
+                if i == trials.len() {
+                    return Err(Error::NoValue {
+                        reason: "trace complete",
+                    });
+                }
+                assert_eq!(x.to_bits(), trials[i].to_bits());
+                Ok(if x < 4.0 { -1.0 } else { f64::MIN_POSITIVE })
+            },
+            0.0,
+            4.0,
+            Grow::No,
+            0.0,
+        );
+        assert_eq!(
+            answer,
+            Err(Error::NoValue {
+                reason: "trace complete"
+            })
+        );
+        assert_eq!(calls.get(), trials.len() + 1);
     }
 }
