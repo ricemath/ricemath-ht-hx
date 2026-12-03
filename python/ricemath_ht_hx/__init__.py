@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings of the ricemath-ht-hx C library."""
 
 from ricemath_ht_hx._errors import (
