@@ -17,7 +17,8 @@ def expected_output(document: Path, example: str) -> str:
     marker = f"<!-- expected output of {example} -->"
     assert text.count(marker) == 1
     block = re.match(r"\s*```text\n([^`]+)```", text.split(marker, 1)[1])
-    assert block and block[1].strip(), f"missing output block in {document}"
+    assert block, f"missing output block in {document}"
+    assert block[1].strip(), f"empty output block in {document}"
     return block[1]
 
 
@@ -26,7 +27,7 @@ def test_example_matches_python_and_c_documents() -> None:
     expected = expected_output(ROOT / "docs/python.md", "python/examples/example.py")
     assert expected == expected_output(ROOT / "docs/c-api.md", "capi/examples/example.c")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,

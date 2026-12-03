@@ -31,7 +31,8 @@ def test_threads_equal_serial_bits() -> None:
     """Given eight threads, when every row runs four times, then serial bits match in 20 s."""
     start = perf_counter()
     rows, end = read_rows()
-    assert rows and len(rows) == end
+    assert rows
+    assert len(rows) == end
     assert {(row.precision, row.function) for row in rows} == {
         (precision, index) for precision in ("f64", "f32") for index in range(len(FUNCTIONS))
     }
