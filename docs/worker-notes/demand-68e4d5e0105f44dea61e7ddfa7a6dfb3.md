@@ -5,3 +5,4 @@ Keep changes within the named test and authorized gate fixes; leave fixtures unc
 Inspection found all 37 Rust/C functions, but Python exposes only 33; implement strict replay before deciding the scope blocker.
 Added strict 37-function replay and reusable helpers, including framing and missing-environment tests; ruff passes. Focused pytest and gate are running.
 Focused Python suite: 209 passed, 2 failed in 1.65 s; 10,082 rows examined, 882 fail only on four absent Python bindings and their f32 twins. Missing-variable run fails with the named variable as required.
+Recorded owner question with prerequisite-task recommendation: protected Python binding files are the only missing fix. All 9,200 rows for existing bindings match; missing functions account for all 882 failures. Gate passed workspace tests and is checking no_std.
