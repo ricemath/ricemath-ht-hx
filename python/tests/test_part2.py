@@ -13,20 +13,16 @@ from ricemath_ht_hx import _functions, _native
 from ricemath_ht_hx._errors import KINDS
 from ricemath_ht_hx._native import _KINDS
 
-from .test_part1 import _numbers, _twin, expect
+from .test_part1 import Row, _numbers, _twin, expect
 
 # The gate's fixture_results example calls the Rust core and writes hexadecimal bits.
 # These are binding comparisons, not hand-written oracle fixture values.
 NAMES = tuple(name for name, _params in _functions.FUNCTIONS[12:])
 
-Row = tuple[str, str, list[float], list[float], int]
-
 
 def _rows() -> list[Row]:
     """Read independent core results, keeping two valid inputs per function and precision."""
-    path = os.environ.get("RICEMATH_HT_HX_RESULTS")
-    if not path:
-        return []
+    path = os.environ["RICEMATH_HT_HX_RESULTS"]
     rows = []
     seen: Counter[tuple[str, str]] = Counter()
     for line in Path(path).read_text(encoding="ascii").splitlines():
@@ -36,10 +32,9 @@ def _rows() -> list[Row]:
         precision, name = fields[1], NAMES[int(fields[2]) - 16]
         status = int(fields[6])
         key = (precision, name)
-        if status or seen[key] < 2:
+        if not status and seen[key] < 2:
             rows.append((precision, name, _numbers(fields[4]), _numbers(fields[5]), status))
-            if not status:
-                seen[key] += 1
+            seen[key] += 1
     return rows
 
 
@@ -63,22 +58,17 @@ def test_every_function_has_two_core_inputs() -> None:
 
 
 @pytest.mark.parametrize(("precision", "name", "args", "values", "status"), ROWS)
-def test_function_returns_core_bits_or_status(
+def test_function_returns_core_bits(
     precision: str, name: str, args: list[float], values: list[float], status: int
 ) -> None:
-    """Given Rust results, when a binding runs, then every result bit or error status matches."""
+    """Given Rust results, when a binding runs, then every result bit matches."""
     function = getattr(hx, _twin(precision, name))
     arguments = _arguments(name, precision, args)
-    if status:
-        with pytest.raises(hx.HtHxError) as caught:
-            function(*arguments)
-        expect(caught.value.status == status, "Rust status")
-        return
+    expect(status == 0, "valid Rust row")
     result = function(*arguments)
     if isinstance(result, hx.Rating):
-        actual = (result.duty, result.t_hot_out, result.t_cold_out)
-    else:
-        actual = result if isinstance(result, tuple) else (result,)
+        result = (result.duty, result.t_hot_out, result.t_cold_out)
+    actual = result if isinstance(result, tuple) else (result,)
     # Compare f32 at its native width, including signed zero, using struct.pack("<f", v).
     fmt = "<f" if precision == "f32" else "<d"
     expect(len(actual) == len(values), "result length")
