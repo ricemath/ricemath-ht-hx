@@ -48,23 +48,30 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'size_ua', qw(arrangement t_hot_in t_cold_in c_hot c_cold duty) ],
 );
 
+sub _argument_type {
+    my ( $name, $scalar ) = @_;
+    return 'uint32' if $name eq 'shell_passes' || $name eq 'units';
+    return 'sint32' if $name eq 'arrangement' || $name eq 'a';
+    return $scalar;
+}
+my %record_kinds = (
+    p_and_r => 'Pair', counterflow_temperatures_at => 'Pair',
+    parallel_flow_temperatures_at => 'Pair', rate => 'Rating', crossflow_both_mixed_peak => 'Peak',
+);
+
 for my $row (@functions) {
     my ( $name, $c_name, @args ) = @{$row};
     for my $narrow ( 0, 1 ) {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
         my $scalar       = $narrow ? 'float' : 'double';
-        my $pair         = $name eq 'p_and_r' || $name =~ /_temperatures_at\z/x;
-        my $rating       = $name eq 'rate';
-        my $record       = $pair ? 'Pair' : $rating ? 'Rating' : 'Peak';
-        my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record . ( $narrow ? '32' : q{} );
-        my $peak         = $name eq 'crossflow_both_mixed_peak';
-        my $structured   = $pair || $rating || $peak;
-        my $arranged     = $args[0] eq 'arrangement' || $args[0] eq 'a';
-        my @types        = map {
-                  $_ eq 'shell_passes' || $_ eq 'units' ? 'uint32'
-                : $_ eq 'arrangement'  || $_ eq 'a'     ? 'sint32'
-                : $scalar
-        } @args;
+        my $record_kind = $record_kinds{$name} // q{};
+        my $pair = $record_kind eq 'Pair';
+        my $rating = $record_kind eq 'Rating';
+        my $peak = $record_kind eq 'Peak';
+        my $structured = length $record_kind;
+        my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record_kind . ( $narrow ? '32' : q{} );
+        my $arranged = $args[0] eq 'arrangement' || $args[0] eq 'a';
+        my @types = map { _argument_type( $_, $scalar ) } @args;
         splice @types, 1, 0, 'uint32' if $arranged;
         my $function;
         my $wrapper = sub {

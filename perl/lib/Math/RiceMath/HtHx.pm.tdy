@@ -25,27 +25,41 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'shell_tube_correction_factor',           qw(p r shell_passes) ],
     [ 'shell_tube_max_p',                       qw(r shell_passes) ],
     [ 'correction_factor',                      qw(arrangement p r) ],
-    [ 'log_mean_temperature_difference', qw(dt_a dt_b) ],
-    [ 'counterflow_lmtd', qw(t_hot_in t_hot_out t_cold_in t_cold_out) ],
-    [ 'parallel_flow_lmtd', qw(t_hot_in t_hot_out t_cold_in t_cold_out) ],
-    [ 'p_and_r', qw(t_in t_out t_other_in t_other_out) ],
-    [ 'mean_temperature_difference', qw(a t_hot_in t_hot_out t_cold_in t_cold_out) ],
-    [ 'ua_from_temperatures', qw(a t_hot_in t_hot_out t_cold_in t_cold_out duty) ],
-    [ 'shell_tube_effectiveness', qw(ntu cr shell_passes) ],
-    [ 'shell_tube_ntu', qw(effectiveness cr shell_passes) ],
-    [ 'series_counterflow_effectiveness', qw(unit_effectiveness cr units) ],
+    [ 'log_mean_temperature_difference',        qw(dt_a dt_b) ],
+    [ 'counterflow_lmtd',                       qw(t_hot_in t_hot_out t_cold_in t_cold_out) ],
+    [ 'parallel_flow_lmtd',                     qw(t_hot_in t_hot_out t_cold_in t_cold_out) ],
+    [ 'p_and_r',                                qw(t_in t_out t_other_in t_other_out) ],
+    [ 'mean_temperature_difference',            qw(a t_hot_in t_hot_out t_cold_in t_cold_out) ],
+    [ 'ua_from_temperatures',                  qw(a t_hot_in t_hot_out t_cold_in t_cold_out duty) ],
+    [ 'shell_tube_effectiveness',              qw(ntu cr shell_passes) ],
+    [ 'shell_tube_ntu',                        qw(effectiveness cr shell_passes) ],
+    [ 'series_counterflow_effectiveness',      qw(unit_effectiveness cr units) ],
     [ 'series_counterflow_unit_effectiveness', qw(effectiveness cr units) ],
-    [ 'series_parallel_effectiveness', qw(unit_effectiveness cr units) ],
-    [ 'series_parallel_unit_effectiveness', qw(effectiveness cr units) ],
-    [ 'counterflow_effectiveness', qw(ntu cr) ],
-    [ 'parallel_flow_effectiveness', qw(ntu cr) ],
-    [ 'phase_change_effectiveness', qw(ntu) ],
-    [ 'counterflow_temperatures_at', qw(t_hot_in t_cold_in c_hot c_cold ua z) ],
-    [ 'parallel_flow_temperatures_at', qw(t_hot_in t_cold_in c_hot c_cold ua z) ],
-    [ 'effectiveness', qw(arrangement ntu cr) ],
-    [ 'rate', qw(arrangement t_hot_in t_cold_in c_hot c_cold ua) ],
-    [ 'ntu', qw(arrangement effectiveness cr) ],
+    [ 'series_parallel_effectiveness',         qw(unit_effectiveness cr units) ],
+    [ 'series_parallel_unit_effectiveness',    qw(effectiveness cr units) ],
+    [ 'counterflow_effectiveness',             qw(ntu cr) ],
+    [ 'parallel_flow_effectiveness',           qw(ntu cr) ],
+    [ 'phase_change_effectiveness',            qw(ntu) ],
+    [ 'counterflow_temperatures_at',           qw(t_hot_in t_cold_in c_hot c_cold ua z) ],
+    [ 'parallel_flow_temperatures_at',         qw(t_hot_in t_cold_in c_hot c_cold ua z) ],
+    [ 'effectiveness',                         qw(arrangement ntu cr) ],
+    [ 'rate',                                  qw(arrangement t_hot_in t_cold_in c_hot c_cold ua) ],
+    [ 'ntu',                                   qw(arrangement effectiveness cr) ],
     [ 'size_ua', qw(arrangement t_hot_in t_cold_in c_hot c_cold duty) ],
+);
+
+sub _argument_type {
+    my ( $name, $scalar ) = @_;
+    return 'uint32' if $name eq 'shell_passes' || $name eq 'units';
+    return 'sint32' if $name eq 'arrangement'  || $name eq 'a';
+    return $scalar;
+}
+my %record_kinds = (
+    p_and_r                       => 'Pair',
+    counterflow_temperatures_at   => 'Pair',
+    parallel_flow_temperatures_at => 'Pair',
+    rate                          => 'Rating',
+    crossflow_both_mixed_peak     => 'Peak',
 );
 
 for my $row (@functions) {
@@ -53,17 +67,14 @@ for my $row (@functions) {
     for my $narrow ( 0, 1 ) {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
         my $scalar       = $narrow ? 'float' : 'double';
-        my $pair = $name eq 'p_and_r' || $name =~ /_temperatures_at\z/x;
-        my $rating = $name eq 'rate';
-        my $record = $pair ? 'Pair' : $rating ? 'Rating' : 'Peak';
-        my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record . ( $narrow ? '32' : q{} );
-        my $peak = $name eq 'crossflow_both_mixed_peak';
-        my $structured = $pair || $rating || $peak;
-        my $arranged = $args[0] eq 'arrangement' || $args[0] eq 'a';
-        my @types
-            = map { $_ eq 'shell_passes' || $_ eq 'units' ? 'uint32'
-                : $_ eq 'arrangement' || $_ eq 'a' ? 'sint32' : $scalar }
-            @args;
+        my $record_kind  = $record_kinds{$name} // q{};
+        my $pair         = $record_kind eq 'Pair';
+        my $rating       = $record_kind eq 'Rating';
+        my $peak         = $record_kind eq 'Peak';
+        my $structured   = length $record_kind;
+        my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record_kind . ( $narrow ? '32' : q{} );
+        my $arranged     = $args[0] eq 'arrangement' || $args[0] eq 'a';
+        my @types        = map { _argument_type( $_, $scalar ) } @args;
         splice @types, 1, 0, 'uint32' if $arranged;
         my $function;
         my $wrapper = sub {
@@ -89,7 +100,7 @@ for my $row (@functions) {
             my $out    = $structured ? $result_class->new : 0;
             my $status = $function->call( @values, $structured ? $out : \$out, $detail );
             if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
-            return [ $out->first, $out->second ] if $pair;
+            return [ $out->first, $out->second ]                            if $pair;
             return { map { $_ => $out->$_ } qw(duty t_hot_out t_cold_out) } if $rating;
             return $peak ? { ntu => $out->ntu, effectiveness => $out->effectiveness } : $out;
         };
