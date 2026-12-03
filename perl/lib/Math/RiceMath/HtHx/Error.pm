@@ -29,6 +29,7 @@ sub from_detail {
         $fields{$name} = $detail->$name if $detail->set & $bit;
         $bit *= 2;
     }
+    for my $name (qw(field reason)) { $fields{$name} =~ s/\x00.*\z//sx; }
     $fields{message} = "$fields{kind_name}: $fields{field}: $fields{reason}";
     return bless \%fields, $class . '::' . ( $classes[ $kind - 1 ] // 'UnknownError' );
 }

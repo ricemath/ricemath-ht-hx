@@ -84,7 +84,7 @@ for my $case (
             [ 1 + 256 * ( $position + 1 ), 1, 'invalid_input', $position, $field, $reason, undef ],
             "$name detail"
         );
-        like( "$error", qr/\Q$reason\E/, 'stringified reason' );
+        like( "$error", qr/\Q$reason\E/x, 'stringified reason' );
     }
 }
 my $error = dies { Math::RiceMath::HtHx::phase_change_ntu(1) };
@@ -95,10 +95,10 @@ is( Math::RiceMath::HtHx::phase_change_ntu(0), 0,     'success after error' );
     local $ENV{RICEMATH_HT_HX_LIB} = '/nonexistent/ricemath-library';
     my $missing = dies { Math::RiceMath::HtHx::FFI::load() };
     isa_ok( $missing, ['Math::RiceMath::HtHx::Error::LibraryNotFound'] );
-    like( "$missing", qr/RICEMATH_HT_HX_LIB=.*repository library=/, 'both lookup places' );
+    like( "$missing", qr/RICEMATH_HT_HX_LIB=.*repository[ ]library=/x, 'both lookup places' );
 }
 {
-    local $ENV{RICEMATH_HT_HX_LIB};
+    local $ENV{RICEMATH_HT_HX_LIB} = undef;
     delete $ENV{RICEMATH_HT_HX_LIB};
     ok( Math::RiceMath::HtHx::FFI::load(), 'default library loads' );
 }
@@ -109,8 +109,9 @@ my $pod = do { local $INPUT_RECORD_SEPARATOR = undef; <$module_file> };
 close $module_file;
 is( scalar @Math::RiceMath::HtHx::EXPORT_OK, 32, 'all precision variants exported' );
 for my $name (@Math::RiceMath::HtHx::EXPORT_OK) {
-    like( $pod, qr/^=head2 .*\Q$name\E/m, "$name has POD" );
+    like( $pod, qr/^=head2 .*\b\Q$name\E\b/mx, "$name has POD" );
 }
-is( Math::RiceMath::HtHx::FFI::Detail->_ffi_record_size, 208, 'C detail size' );
+is( Math::RiceMath::HtHx::FFI::load()->sizeof('record(Math::RiceMath::HtHx::FFI::Detail)'),
+    208, 'C detail size' );
 done_testing;
 1;
