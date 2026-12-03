@@ -15,9 +15,8 @@ Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown
 
 ## Module ABI
 
-All numbers are f64 in memory; an address is a `u32` offset into the module memory. The state is one argument
-list, one result list and one error record; a call replaces the result list and the error record.
-
+All numbers are f64 in memory; an address is a `u32` offset. The state is one argument list, one result list and
+one error record; a call replaces the result list and the error record.
 | Export | Meaning |
 |---|---|
 | `rm_hx_wasm_args(count) -> u32` | Sets the argument list to `count` zeros; returns its address (0 above 16777216). |
@@ -57,18 +56,12 @@ except where shown. The numbers are fixed for release 0.1.
 | 12 | `phase_change_ntu` | effectiveness | 1 |
 | 13-14 | `shell_tube_correction_factor`, `shell_tube_max_p` | p, r, shell_passes; r, shell_passes | 1 |
 | 15 | `correction_factor` | a, n, p, r | 1 |
-| 16 | `log_mean_temperature_difference` | dt_a, dt_b | 1 |
-| 17-18 | `counterflow_lmtd`, `parallel_flow_lmtd` | t_hot_in, t_hot_out, t_cold_in, t_cold_out | 1 |
+| 16-18 | `log_mean_temperature_difference`, `counterflow_lmtd`, `parallel_flow_lmtd` | dt_a, dt_b; t_hot_in, t_hot_out, t_cold_in, t_cold_out | 1 |
 | 19 | `p_and_r` | t_in, t_out, t_other_in, t_other_out | 2: p, r |
 | 20-21 | `mean_temperature_difference`, `ua_from_temperatures` | a, n, t_hot_in, t_hot_out, t_cold_in, t_cold_out[, duty] | 1 |
-| 22 | `shell_tube_effectiveness` | ntu, cr, shell_passes | 1 |
-| 23 | `shell_tube_ntu` | effectiveness, cr, shell_passes | 1 |
-| 24, 26 | `series_counterflow_effectiveness`, `series_parallel_effectiveness` | unit_effectiveness, cr, units | 1 |
-| 25, 27 | `series_counterflow_unit_effectiveness`, `series_parallel_unit_effectiveness` | effectiveness, cr, units | 1 |
-| 28-29 | `counterflow_effectiveness`, `parallel_flow_effectiveness` | ntu, cr | 1 |
-| 30 | `phase_change_effectiveness` | ntu | 1 |
+| 22-23 | `shell_tube_effectiveness`, `shell_tube_ntu` | ntu or effectiveness, cr, shell_passes | 1 |
+| 24-27 | `series_counterflow_{effectiveness,unit_effectiveness}`, `series_parallel_{effectiveness,unit_effectiveness}` | unit_effectiveness (24, 26) or effectiveness (25, 27), cr, units | 1 |
+| 28-30 | `counterflow_effectiveness`, `parallel_flow_effectiveness`, `phase_change_effectiveness` | ntu, cr (30: ntu) | 1 |
 | 31-32 | `counterflow_temperatures_at`, `parallel_flow_temperatures_at` | t_hot_in, t_cold_in, c_hot, c_cold, ua, z | 2: hot, cold |
-| 33 | `effectiveness` | a, n, ntu, cr | 1 |
-| 34 | `rate` | a, n, t_hot_in, t_cold_in, c_hot, c_cold, ua | 3: duty, t_hot_out, t_cold_out |
-| 35 | `ntu` | a, n, effectiveness, cr | 1 |
-| 36 | `size_ua` | a, n, t_hot_in, t_cold_in, c_hot, c_cold, duty | 1 |
+| 33, 35 | `effectiveness`, `ntu` | a, n, ntu or effectiveness, cr | 1 |
+| 34, 36 | `rate`, `size_ua` | a, n, t_hot_in, t_cold_in, c_hot, c_cold, ua (34) or duty (36) | 3: duty, t_hot_out, t_cold_out (34); 1 (36) |
