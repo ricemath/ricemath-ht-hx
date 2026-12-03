@@ -61,7 +61,7 @@ rates, `ua` (UA) and duty in one consistent set, for example degrees C, W/K,
 W/K and W. NTU, `cr` (Cmin/Cmax), effectiveness, `p`, `r` and correction factor F
 are dimensionless. A temperature difference uses the temperature unit's scale.
 
-The table lists all 22 functions by Rust module. Names omit `rm_hx_`; every row
+The table lists all 33 functions by Rust module. Names omit `rm_hx_`; every row
 also has an `_f32` version. Arguments omit the final `out, detail` pointers.
 
 | Module | Function | Arguments in order | Result unit |
