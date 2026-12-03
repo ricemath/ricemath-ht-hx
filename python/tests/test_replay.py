@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every Rust fixture call through the Python package without losing bits."""
 
+import inspect
 import os
 import re
 import struct
@@ -180,6 +181,29 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_HT_HX_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_HT_HX_RESULTS"):
         read_rows()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        name + suffix
+        for name in (
+            "crossflow_both_mixed_peak",
+            "crossflow_both_mixed_ntu",
+            "crossflow_unmixed_effectiveness_approx",
+            "correction_factor",
+        )
+        for suffix in ("", "_f32")
+    ],
+)
+def test_added_bindings_check_argument_count(name: str) -> None:
+    """Given wrong input lengths, when a new binding runs, then it raises TypeError."""
+    function = getattr(hx, name)
+    count = len(inspect.signature(function).parameters)
+    with pytest.raises(TypeError, match="missing a required argument"):
+        function()
+    with pytest.raises(TypeError, match="too many positional arguments"):
+        function(*([1] * (count + 1)))
 
 
 @pytest.mark.parametrize("text", ["", "END 0\nEND 0", "END 0\nR", "END bad", "invalid"])
