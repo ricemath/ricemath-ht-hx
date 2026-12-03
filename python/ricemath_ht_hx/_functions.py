@@ -71,34 +71,23 @@ FUNCTIONS = (
 
 
 def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
-    """Make the function `name` (or its `_f32` twin) over the C function.
-
-    A function by arrangement code takes the arrangement first and an optional last
-    `shell_passes` (used by the shell-and-tube arrangement only).
-    """
+    """Wrap C; arrangement dispatchers take an optional last `shell_passes`."""
     suffix = "_f32" if single else ""
     c_name = f"rm_hx_{name}{suffix}"
     kinds, out_kind = PROTOTYPES[c_name].split(">")
     arranged = kinds.startswith("iu")
     kinds = kinds.removeprefix("iu") if arranged else kinds
-    names = params.split()
+    kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
     parameters = [
         inspect.Parameter(
             p,
-            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            kind,
             annotation=Arrangement if i == 0 and arranged else int if k == "u" else float,
         )
-        for i, (p, k) in enumerate(zip(names, ("i" * arranged + kinds), strict=True))
+        for i, (p, k) in enumerate(zip(params.split(), ("i" * arranged + kinds), strict=True))
     ]
     if arranged:
-        parameters.append(
-            inspect.Parameter(
-                "shell_passes",
-                inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                default=1,
-                annotation=int,
-            ),
-        )
+        parameters.append(inspect.Parameter("shell_passes", kind, default=1, annotation=int))
     annotation = {"R": Rating, "r": Rating, "P": tuple[float, float], "p": tuple[float, float]}
     signature = inspect.Signature(parameters, return_annotation=annotation.get(out_kind, float))
 
