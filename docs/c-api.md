@@ -61,7 +61,7 @@ rates, `ua` (UA) and duty in one consistent set, for example degrees C, W/K,
 W/K and W. NTU, `cr` (Cmin/Cmax), effectiveness, `p`, `r` and correction factor F
 are dimensionless. A temperature difference uses the temperature unit's scale.
 
-The table lists all 22 functions by Rust module. Names omit `rm_hx_`; every row
+The table lists all 26 functions by Rust module. Names omit `rm_hx_`; every row
 also has an `_f32` version. Arguments omit the final `out, detail` pointers.
 
 | Module | Function | Arguments in order | Result unit |
@@ -81,6 +81,10 @@ also has an `_f32` version. Arguments omit the final `out, detail` pointers.
 | crossflow_mixed | `crossflow_both_mixed_effectiveness` | `ntu, cr` | dimensionless |
 | crossflow_mixed | `crossflow_cmax_mixed_ntu` | `effectiveness, cr` | dimensionless |
 | crossflow_mixed | `crossflow_cmin_mixed_ntu` | `effectiveness, cr` | dimensionless |
+| crossflow_mixed | `crossflow_both_mixed_peak` | `cr` | NTU and effectiveness |
+| crossflow_mixed | `crossflow_both_mixed_ntu` | `effectiveness, cr` | dimensionless |
+| crossflow_unmixed | `crossflow_unmixed_effectiveness_approx` | `ntu, cr` | dimensionless |
+| correction | `correction_factor` | `arrangement, shell_passes, p, r` | dimensionless |
 | lmtd | `log_mean_temperature_difference` | `dt_a, dt_b` | temperature difference |
 | lmtd | `counterflow_lmtd` | `t_hot_in, t_hot_out, t_cold_in, t_cold_out` | temperature difference |
 | lmtd | `parallel_flow_lmtd` | `t_hot_in, t_hot_out, t_cold_in, t_cold_out` | temperature difference |
@@ -88,6 +92,12 @@ also has an `_f32` version. Arguments omit the final `out, detail` pointers.
 | correction | `shell_tube_max_p` | `r, shell_passes` | dimensionless |
 | rating | `effectiveness` | `arrangement, shell_passes, ntu, cr` | dimensionless |
 | rating | `rate` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua` | duty and outlet temperatures |
+
+`crossflow_both_mixed_peak` writes `rm_hx_peak` (two doubles: `ntu`, then
+`effectiveness`); its `_f32` twin writes `rm_hx_peak_f32` (two floats).
+The inverse chooses the rising branch below this peak. The approximation uses
+the empirical unmixed relation. The correction dispatcher uses the arrangement
+codes below, including a separate shell count used only for shell-and-tube.
 
 `rate` writes an `rm_hx_rating`, with these fields in order:
 
