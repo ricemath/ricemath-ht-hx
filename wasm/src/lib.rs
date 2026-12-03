@@ -76,22 +76,13 @@ impl Cursor<'_> {
         self.next += 1;
         T::from_f64(v)
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "the value is checked to be an exact u32"
-    )]
     fn uint(&mut self) -> Result<u32, Fault> {
         let v = self.values.get(self.next).copied().unwrap_or(0.0);
         self.next += 1;
-        let u = v as u32;
-        if f64::from(u).to_bits() == v.to_bits() {
-            Ok(u)
-        } else {
-            Err(Fault::BadCall(
-                "an integer argument is not a whole number in range",
-            ))
-        }
+        // A whole number in range prints as plain digits; anything else does not parse.
+        format!("{v}")
+            .parse::<u32>()
+            .map_err(|_| Fault::BadCall("an integer argument is not a whole number in range"))
     }
     /// Reads the arrangement code and the shell passes. The core checks the code.
     fn arrangement(&mut self) -> Result<Result<hx::Arrangement, Error>, Fault> {
