@@ -271,7 +271,7 @@ CASE_NAMES = ["CF_LMTD", "PF_LMTD", "RATE_CASES"]
 
 
 def _between(a: float, b: float, j: int, k: int) -> float:
-    """Interpolate point j of k steps from a to b: geometric over a wide positive span, else linear."""
+    """Interpolate point j of k steps: geometric over a wide span, else linear."""
     t = j / k
     if a > 0 and b > 0 and (b / a > WIDE_SPAN or a / b > WIDE_SPAN):
         return a * (b / a) ** t
@@ -504,7 +504,7 @@ class Gen:
         return sc
 
     # ---- inverse rows ----------------------------------------------------------------
-    def inv_scale(self, fwdf: Oracle, o: mp.mpf, v: float) -> mp.mpf:
+    def inv_scale(self, fwdf: Oracle, o: mp.mpf, v: mp.mpf) -> mp.mpf:
         """Compute inverse conditioning from the first two derivatives."""
         if v == 0:
             return abs(o)
@@ -865,7 +865,8 @@ def header(typ: Typ, gen: Gen, n_rows: int, args: argparse.Namespace) -> list[st
     dens = (
         [
             (
-                f"# density: {args.density} (every grid and sampled row count has {args.density} times the points of the "
+                f"# density: {args.density} (every grid and sampled row count has "
+                f"{args.density} times the points of the "
                 "default fixtures; the tolerance rules are the same)"
             )
         ]
@@ -878,10 +879,14 @@ def header(typ: Typ, gen: Gen, n_rows: int, args: argparse.Namespace) -> list[st
             worst[name] = (e, variant)
     return [
         (
-            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
+            f"python {platform.python_version()}; mpmath {mp.__version__}; "
             f"numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}"
         ),
-        f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the plan; {n_rows} rows",
+        (
+            f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the plan; "
+            f"{n_rows} rows"
+        ),
         (
             "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 "
             "file are rounded to f32 and the oracle is "
@@ -930,14 +935,17 @@ def header(typ: Typ, gen: Gen, n_rows: int, args: argparse.Namespace) -> list[st
             "larger than 2 * k * eps * scale"
         ),
         (
-            f"# largest relative difference of routes O and S: {mp.nstr(gen.s_diff, 3)} over {gen.s_rows} rows with a route S "
+            f"# largest relative difference of routes O and S: {mp.nstr(gen.s_diff, 3)} "
+            f"over {gen.s_rows} rows with a route S "
             "value (the 40-digit double integral of the crossflow kernel: within 1e-30)"
         ),
         "# largest error of the float mirror per function (units of eps * scale; variant): "
         + ", ".join(f"{n} {e:.1f} ({v})" for n, (e, v) in sorted(worst.items())),
         (
-            f"# rows not written: value below the smallest normal value of the type: {gen.dropped}; inverse rows within "
-            f"1024 eps of the largest effectiveness: {gen.near_max_skipped}; x values dropped: {gen.x_dropped}"
+            f"# rows not written: value below the smallest normal value of the type: "
+            f"{gen.dropped}; inverse rows within "
+            f"1024 eps of the largest effectiveness: {gen.near_max_skipped}; "
+            f"x values dropped: {gen.x_dropped}"
         ),
         *dens,
     ]
