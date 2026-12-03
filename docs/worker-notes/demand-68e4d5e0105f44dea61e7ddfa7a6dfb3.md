@@ -11,3 +11,5 @@ Gate stopped at Go staticcheck because its default cache is read-only. Retrying 
 Cache-directed gate rerun again passed Rust and C checks and reached Go staticcheck; no source changes beyond the replay test, notes and required owner-question artifact.
 - 2026-12-03T14:30:45Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-68e4d5e0105f44dea61e7ddfa7a6dfb3.md, python/tests/test_replay.py.
 Gate Go lint, race tests and benchmark smoke passed with the writable cache; Go cross-build checks now run before Python.
+Go cross builds passed; WebAssembly built and checked all 37 function types. Waiting for Node replay and the gate Python stage.
+Final: gate reached Python after all Rust/C/Go/Wasm stages passed (Wasm replay: 10,082 equal-bit rows). Python: 209 passed, 2 failed in 1.75 s; all 882 failures are the eight absent bindings. Ruff and format pass. NEEDS_OWNER.json requests a separate prerequisite task because binding edits are outside this immutable tests-only packet. RESULT PARTIAL pending those bindings and a green gate.
