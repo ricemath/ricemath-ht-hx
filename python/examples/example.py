@@ -18,7 +18,9 @@ sys.stdout.write(
 )
 rating = hx.rate(hx.Arrangement.CROSSFLOW_UNMIXED, 100.0, 20.0, 2.0, 3.0, 4.0, 0)
 sys.stdout.write(f"rating: {rating.duty:.15g} {rating.t_hot_out:.15g} {rating.t_cold_out:.15g}\n")
-sys.stdout.write(f"counterflow effectiveness f32: {hx.counterflow_effectiveness_f32(2.0, 0.5):.6g}\n")
+sys.stdout.write(
+    f"counterflow effectiveness f32: {hx.counterflow_effectiveness_f32(2.0, 0.5):.6g}\n"
+)
 try:
     hx.counterflow_effectiveness(-1.0, 0.5)
 except hx.InvalidInputError as error:
