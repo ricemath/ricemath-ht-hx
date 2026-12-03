@@ -7,8 +7,10 @@ use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::HtHx::Error;
 
+my $root = dirname(
+    dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
+
 sub load {
-    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
     my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
     my $default  = File::Spec->rel2abs("$root/target/release/libricemath_ht_hx_capi.$suffix");
     my $override = $ENV{RICEMATH_HT_HX_LIB};

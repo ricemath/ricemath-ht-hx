@@ -93,9 +93,8 @@ def macro(line: str) -> list[str]:
         params = prefix + [declaration(scalar, arg) for arg in args]
         if shape == "shell":
             params.append("uint32_t shell_passes")
-        if shape == "peak":
-            output = f"RmHxPeak<{scalar}>"
-        params += [declaration(f"*mut {output}", "out"), "rm_hx_error_detail *detail"]
+        out_type = f"RmHxPeak<{scalar}>" if shape == "peak" else output
+        params += [declaration(f"*mut {out_type}", "out"), "rm_hx_error_detail *detail"]
         result.append(f"int32_t {name}({', '.join(params)});")
     return result
 
