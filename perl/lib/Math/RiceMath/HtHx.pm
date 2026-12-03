@@ -84,11 +84,9 @@ Math::RiceMath::HtHx - Heat exchanger calculations through the RiceMath C librar
 
 =head1 DESCRIPTION
 
-Functions are optional exports, use dimensionless inputs, and return a scalar
-except the peak, which returns a hash with C<ntu> and C<effectiveness>.
-Each C<_f32> twin rounds inputs and calculates in single precision.
-C<cr> is Cmin/Cmax in [0,1]; NTU is nonnegative; effectiveness is in [0,1].
-Inverse functions require effectiveness below the arrangement's finite limit.
+Optional exports use dimensionless inputs. C<_f32> rounds and computes in
+single precision. C<cr> is Cmin/Cmax in [0,1]; NTU is nonnegative.
+Effectiveness is in [0,1], below the finite limit for inverse functions.
 
 =head1 FUNCTIONS
 
@@ -137,11 +135,9 @@ for shell-and-tube, and returns F. Both-mixed correction is unsupported.
 
 =head1 ERRORS
 
-Nonzero C status throws a L<Math::RiceMath::HtHx::Error> subclass with the
-status, kind, field, reason and zero-based argument position from that call.
-Missing libraries throw C<Math::RiceMath::HtHx::Error::LibraryNotFound>, naming
-C<RICEMATH_HT_HX_LIB> and the repository release path. Set the environment
-variable to select a library explicitly. Each call owns its error detail.
+Each call owns its detail. Nonzero status throws a L<Math::RiceMath::HtHx::Error>
+subclass with status, kind, field, reason and zero-based argument position.
+C<LibraryNotFound> names C<RICEMATH_HT_HX_LIB> and the repository release path.
 
 =head1 LICENSE
 

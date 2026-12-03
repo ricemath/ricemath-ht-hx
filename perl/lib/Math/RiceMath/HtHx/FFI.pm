@@ -57,7 +57,6 @@ Math::RiceMath::HtHx::FFI - Internal C loader and caller-owned records
 
 =head1 DESCRIPTION
 
-Loads the library selected by C<RICEMATH_HT_HX_LIB>, or the repository release
-library. Records follow the C header field order and widths.
+Loads C<RICEMATH_HT_HX_LIB> or the release library; records match the C header.
 
 =cut
