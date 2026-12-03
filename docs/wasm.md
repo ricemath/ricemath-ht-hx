@@ -9,7 +9,8 @@ Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown
 |---|---|---|
 | 1 | Module `wasm/`, 37 numbered calls, this document | done |
 | 2 | JavaScript wrapper `wasm/js/ht-hx.js`, declarations `wasm/js/ht-hx.d.ts`, `wasm/js/package.json` | done |
-| 3-4 | Gate step (types check, fixture replay); document and example | not started |
+| 3 | Gate step, declaration check and native fixture replay | done |
+| 4 | Document and example | not started |
 
 ## Module ABI
 
@@ -97,3 +98,28 @@ try {
   if (e instanceof HtHxError) console.log(e.status, e.code, e.input); // 257 invalid_input ntu
 }
 ```
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown` installed,
+the WebAssembly step builds the release module, copies it to `target/wasm/ht-hx.wasm`,
+checks declarations and replays every fixture row. Otherwise it prints `SKIPPED:`.
+`wasm/tests/check-types.mjs` compares value exports with the declarations and matches
+`Functions` (plus the inherited `call` member of `Precision`) against the loaded APIs.
+It also checks that the package is private and has no dependencies.
+
+`wasm/examples/fixture_results.rs` includes all 16 fixture files directly, calls the
+native dispatcher in both precisions and checks each fixture's success or error kind
+and input field. Its output has 10,082 `R` rows and a final `END 10082` line.
+Each tab-separated row contains `R`, precision, function number, fixture path and
+line number, comma-separated argument bits, comma-separated result bits (or `-`),
+status, and detail field (or `-`). Each bit pattern is 16 lowercase hex digits of
+an f64; f32 results are widened exactly as in the module ABI. Multi-result calls
+emit every result, even when a fixture selects only one field.
+
+`wasm/tests/replay.mjs` rejects module imports, replays those rows through `load`
+and `call`, and compares every result bit (including NaN bits), status and detail
+field. It requires the `END` count and coverage of all 37 functions in each precision,
+then compares three named members with `call`. At most 20 row differences are printed.
+Both scripts accept a module path as their first argument; replay accepts the native
+result path as its second argument. Defaults are the paths produced by the gate.
