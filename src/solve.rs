@@ -450,4 +450,20 @@ mod tests {
             assert_eq!(calls.get(), 2);
         }
     }
+
+    #[test]
+    fn mutants_negative_brackets_use_width_not_endpoint_sum() {
+        let answer = solve_monotone(|x: f64| Ok(x * x), -4.0, 0.0, Grow::No, 1.0).unwrap();
+        assert!(Float::abs(answer + 1.0) <= 2.0 * f64::EPSILON);
+        assert!(matches!(
+            solve_monotone(
+                |x: f64| Ok(if x < -f64::MIN_POSITIVE { -1.0 } else { 1.0 }),
+                -f64::MAX,
+                0.0,
+                Grow::No,
+                0.0,
+            ),
+            Err(Error::NoConvergence { .. })
+        ));
+    }
 }
