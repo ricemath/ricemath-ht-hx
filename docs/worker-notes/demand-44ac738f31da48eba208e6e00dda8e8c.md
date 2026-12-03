@@ -3,3 +3,4 @@ Read repository rules and inspect the current exports before writing failing tes
 Verify Rust reference bits, error details, POD coverage, then run the project gate.
 Keep edits within the authorized row exceptions; leave commits to the launcher.
 - 2026-12-03T14:04:59Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-44ac738f31da48eba208e6e00dda8e8c.md.
+Tests written from one direct Rust reference run; base test fails for missing Perl functions. Next: C exports and table integration.
