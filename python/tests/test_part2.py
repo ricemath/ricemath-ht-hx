@@ -1,17 +1,21 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Bit and error replays for the LMTD, shell, flow and rating bindings."""
 
-import ctypes
 import struct
 from collections import Counter
 
 import pytest
 import ricemath_ht_hx as hx
 from ricemath_ht_hx import _functions, _native
-from ricemath_ht_hx._errors import KINDS
-from ricemath_ht_hx._native import _KINDS
 
-from .test_part1 import _first, _twin, expect
+from .test_part1 import (
+    _first,
+    _twin,
+    expect,
+)
+from .test_part1 import (
+    test_error_has_status_name_reason_and_position_of_c as check_error,
+)
 
 # The gate's fixture_results example calls the Rust core and writes hexadecimal bits.
 # These are binding comparisons, not hand-written oracle fixture values.
@@ -58,22 +62,7 @@ def test_function_returns_core_bits(
     )
 
 
-@pytest.mark.parametrize("name", NAMES)
-@pytest.mark.parametrize("precision", ["f64", "f32"])
-def test_error_copies_class_status_and_detail(name: str, precision: str) -> None:
+@pytest.mark.parametrize("name", [n + s for n in NAMES for s in ("", "_f32")])
+def test_error_copies_class_status_and_detail(name: str) -> None:
     """Given invalid inputs, when the binding fails, then its exception copies that C call."""
-    twin = _twin(precision, name)
-    kinds, out_kind = _native.PROTOTYPES[f"rm_hx_{twin}"].split(">")
-    args = [0 if k in "iu" else float("nan") for k in kinds]
-    out = _KINDS[out_kind]()
-    detail = _native.ErrorDetail()
-    code = getattr(_native.load(), f"rm_hx_{twin}")(*args, ctypes.byref(out), ctypes.byref(detail))
-    expect(code != 0, "C call fails")
-    with pytest.raises(KINDS[code % 256]) as caught:
-        getattr(hx, twin)(*_arguments(name, precision, args))
-    error = caught.value
-    expect(type(error) is KINDS[code % 256], "exception class")
-    expect(error.status == code, "status")
-    expect(error.name == detail.field.decode(), "name")
-    expect(error.reason == detail.reason.decode(), "reason")
-    expect(error.position == ((code >> 8) - 1 if code >= 256 else None), "position")
+    check_error(name)
