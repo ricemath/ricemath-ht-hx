@@ -2,10 +2,8 @@
 """Bit and error replays for the LMTD, shell, flow and rating bindings."""
 
 import ctypes
-import os
 import struct
 from collections import Counter
-from pathlib import Path
 
 import pytest
 import ricemath_ht_hx as hx
@@ -13,32 +11,14 @@ from ricemath_ht_hx import _functions, _native
 from ricemath_ht_hx._errors import KINDS
 from ricemath_ht_hx._native import _KINDS
 
-from .test_part1 import Row, _numbers, _twin, expect
+from .test_part1 import _first, _twin, expect
 
 # The gate's fixture_results example calls the Rust core and writes hexadecimal bits.
 # These are binding comparisons, not hand-written oracle fixture values.
 NAMES = tuple(name for name, _params in _functions.FUNCTIONS[12:])
 
 
-def _rows() -> list[Row]:
-    """Read independent core results, keeping two valid inputs per function and precision."""
-    path = os.environ["RICEMATH_HT_HX_RESULTS"]
-    rows = []
-    seen: Counter[tuple[str, str]] = Counter()
-    for line in Path(path).read_text(encoding="ascii").splitlines():
-        fields = line.split("\t")
-        if fields[0] != "R" or not 16 <= int(fields[2]) <= 36:
-            continue
-        precision, name = fields[1], NAMES[int(fields[2]) - 16]
-        status = int(fields[6])
-        key = (precision, name)
-        if not status and seen[key] < 2:
-            rows.append((precision, name, _numbers(fields[4]), _numbers(fields[5]), status))
-            seen[key] += 1
-    return rows
-
-
-ROWS = _rows()
+ROWS = _first(2, valid=True, numbers=dict(enumerate(NAMES, 16)))
 
 
 def _arguments(name: str, precision: str, args: list[float]) -> list[float | int]:
