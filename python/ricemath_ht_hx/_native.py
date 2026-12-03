@@ -120,6 +120,7 @@ def load() -> ctypes.CDLL:
 
     Raises:
         LibraryNotFoundError: the file is missing from both places.
+
     """
     default = Path(__file__).resolve().parents[2] / "target" / "release" / _file_name()
     given = os.environ.get(ENV)

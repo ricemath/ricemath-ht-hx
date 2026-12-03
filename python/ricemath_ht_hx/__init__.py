@@ -26,5 +26,5 @@ __all__ = [
     "Rating",
     "UnknownError",
     "__version__",
-    *PUBLIC,
 ]
+__all__ += list(PUBLIC)

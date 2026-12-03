@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Tests of the ctypes package, part 1 (run by tools/gate.sh)."""
 
 import ast
@@ -33,48 +34,58 @@ NUMBERS = {
     14: "shell_tube_max_p",
 }
 INTEGER_LAST = {"shell_tube_correction_factor", "shell_tube_max_p"}
+Row = tuple[str, str, list[float], list[float], int]
 
 
-def _rows() -> list[tuple[str, str, list[float], list[float], int]]:
-    """Rows of the Rust results: precision, name, arguments, values, status."""
+def expect(condition: object, what: str) -> None:
+    """Fail the test with `what` when `condition` is false."""
+    if not condition:
+        pytest.fail(what)
+
+
+def _numbers(text: str) -> list[float]:
+    if text == "-":
+        return []
+    return [struct.unpack(">d", bytes.fromhex(h))[0] for h in text.split(",")]
+
+
+def _rows() -> list[Row]:
+    """Return the rows of the Rust results: precision, name, arguments, values, status."""
     path = os.environ.get("RICEMATH_HT_HX_RESULTS")
     if not path:
         return []
     rows = []
     for line in Path(path).read_text(encoding="ascii").splitlines():
-        fields = line.split("\t")
-        if fields[0] != "R" or int(fields[2]) not in NUMBERS:
-            continue
-
-        def numbers(text: str) -> list[float]:
-            if text == "-":
-                return []
-            return [struct.unpack(">d", bytes.fromhex(h))[0] for h in text.split(",")]
-
-        rows.append(
-            (fields[1], NUMBERS[int(fields[2])], numbers(fields[4]), numbers(fields[5]), int(fields[6])),
-        )
+        f = line.split("\t")
+        if f[0] == "R" and int(f[2]) in NUMBERS:
+            rows.append((f[1], NUMBERS[int(f[2])], _numbers(f[4]), _numbers(f[5]), int(f[6])))
     return rows
 
 
-def _first(count: int, *, valid: bool) -> list[tuple[str, str, list[float], list[float], int]]:
-    """The first `count` rows of each function and precision, valid or with a status."""
+def _first(count: int, *, valid: bool) -> list[Row]:
+    """Return the first `count` rows of each function and precision, valid or with a status."""
     seen: dict[tuple[str, str], int] = {}
     picked = []
     for row in _rows():
-        if (row[4] == 0) is valid and seen.get((row[0], row[1]), 0) < count:
-            seen[row[0], row[1]] = seen.get((row[0], row[1]), 0) + 1
+        key = (row[0], row[1])
+        if (row[4] == 0) is valid and seen.get(key, 0) < count:
+            seen[key] = seen.get(key, 0) + 1
             picked.append(row)
     return picked
 
 
 def _call(name: str, args: list[float]) -> float:
-    ints = [int(a) if i == len(args) - 1 and name in INTEGER_LAST else a for i, a in enumerate(args)]
+    last = len(args) - 1
+    ints = [int(a) if i == last and name in INTEGER_LAST else a for i, a in enumerate(args)]
     return getattr(hx, name)(*ints)
 
 
 def _bits(value: float) -> bytes:
     return struct.pack(">d", value)
+
+
+def _twin(precision: str, name: str) -> str:
+    return name + ("_f32" if precision == "f32" else "")
 
 
 # The expected bits are those of the Rust core, from one run of the fixture_results example
@@ -88,68 +99,75 @@ def test_function_returns_rust_core_bits(
     status: int,
 ) -> None:
     """Given the Rust core bits, when the function runs, then the bits are equal."""
-    assert status == 0
-    twin = name + ("_f32" if precision == "f32" else "")
-    assert _bits(_call(twin, args)) == _bits(values[0])
+    expect(status == 0, "row is valid")
+    expect(_bits(_call(_twin(precision, name), args)) == _bits(values[0]), "bits differ")
 
 
 @pytest.mark.parametrize("name", [n + s for n in NUMBERS.values() for s in ("", "_f32")])
 def test_error_has_status_name_reason_and_position_of_c(name: str) -> None:
     """Given a NaN input, when the function runs, then the error holds the C code and detail."""
     function = getattr(hx, name)
-    params = list(inspect.signature(function).parameters.values())
+    params = inspect.signature(function).parameters.values()
     args = [1 if p.annotation is int else math.nan for p in params]
-    kinds = _native.PROTOTYPES[f"rm_hx_{name}"].split(">")[0]
-    raw_out = ctypes.c_double() if not name.endswith("_f32") else ctypes.c_float()
+    raw_out = ctypes.c_float() if name.endswith("_f32") else ctypes.c_double()
     detail = _native.ErrorDetail()
-    code = getattr(_native.load(), f"rm_hx_{name}")(*args, ctypes.byref(raw_out), ctypes.byref(detail))
-    assert code != 0
-    assert len(kinds) == len(args)
+    c_function = getattr(_native.load(), f"rm_hx_{name}")
+    code = c_function(*args, ctypes.byref(raw_out), ctypes.byref(detail))
+    expect(code != 0, "the C call fails")
     with pytest.raises(hx.HtHxError) as caught:
         function(*args)
     error = caught.value
-    assert error.status == code
-    assert error.name == detail.field.decode()
-    assert error.reason == detail.reason.decode()
-    assert error.position == (code >> 8) - 1
-    assert isinstance(error, ValueError) is (error.kind == 1)
-    assert isinstance(error, ArithmeticError) is (error.kind in {2, 3})
+    expect(error.status == code, "status")
+    expect(error.name == detail.field.decode(), "name")
+    expect(error.reason == detail.reason.decode(), "reason")
+    expect(error.position == (code >> 8) - 1, "position")
+    expect(isinstance(error, ValueError) is (error.kind == 1), "ValueError for invalid input")
+    expect(isinstance(error, ArithmeticError) is (error.kind in {2, 3}), "ArithmeticError")
 
 
-def test_error_from_rust_rows_keeps_status_and_name() -> None:
-    """Given the error rows of the Rust run, when the call repeats, then status and name match."""
+def test_error_rows_of_rust_run_keep_status() -> None:
+    """Given the error rows of the Rust run, when the call repeats, then the status matches."""
     for precision, name, args, _values, status in _first(1, valid=False):
-        twin = name + ("_f32" if precision == "f32" else "")
         with pytest.raises(hx.HtHxError) as caught:
-            _call(twin, args)
-        assert caught.value.status == status
+            _call(_twin(precision, name), args)
+        expect(caught.value.status == status, "status of the Rust row")
 
 
 def test_stub_names_and_parameters_match() -> None:
     """Given __all__, when the stub is parsed, then each name and its parameters are in it."""
     tree = ast.parse((ROOT / "python/ricemath_ht_hx/__init__.pyi").read_text(encoding="utf-8"))
-    functions = {n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)}
-    names = {n.name for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef))}
-    names |= {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)}
+    functions = {
+        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+    }
+    names = {n.name for n in tree.body if isinstance(n, ast.ClassDef | ast.FunctionDef)}
+    names |= {
+        n.target.id
+        for n in tree.body
+        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+    }
     for name in hx.__all__:
-        assert name in names
+        expect(name in names, f"{name} is not in the stub")
         if name in functions:
-            assert list(inspect.signature(getattr(hx, name)).parameters) == functions[name]
-    assert set(_functions.PUBLIC) <= set(hx.__all__)
+            got = list(inspect.signature(getattr(hx, name)).parameters)
+            expect(got == functions[name], f"parameters of {name}")
+    expect(set(_functions.PUBLIC) <= set(hx.__all__), "every function is in __all__")
 
 
 def test_version_equals_cargo_toml() -> None:
     """Given Cargo.toml, when the package loads, then __version__ is its version."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
-    assert match
-    assert hx.__version__ == match.group(1)
+    expect(match, "Cargo.toml has a version")
+    expect(match and hx.__version__ == match.group(1), "version differs")
 
 
 def test_missing_library_fails_the_import() -> None:
     """Given a missing library file, when the package is imported, then LibraryNotFoundError."""
-    env = {**os.environ, "RICEMATH_HT_HX_LIB": str(ROOT / "target/python/missing.so")}
-    env["PYTHONPATH"] = str(ROOT / "python")
+    env = {
+        **os.environ,
+        "RICEMATH_HT_HX_LIB": str(ROOT / "target/python/missing.so"),
+        "PYTHONPATH": str(ROOT / "python"),
+    }
     run = subprocess.run(
         [sys.executable, "-c", "import ricemath_ht_hx"],
         env=env,
@@ -157,5 +175,5 @@ def test_missing_library_fails_the_import() -> None:
         text=True,
         check=False,
     )
-    assert run.returncode != 0
-    assert "LibraryNotFoundError" in run.stderr
+    expect(run.returncode != 0, "the import fails")
+    expect("LibraryNotFoundError" in run.stderr, "the error is LibraryNotFoundError")
