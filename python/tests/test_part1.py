@@ -75,7 +75,8 @@ def _first(count: int, *, valid: bool) -> list[Row]:
 
 def _call(name: str, args: list[float]) -> float:
     last = len(args) - 1
-    ints = [int(a) if i == last and name in INTEGER_LAST else a for i, a in enumerate(args)]
+    integer = name.removesuffix("_f32") in INTEGER_LAST
+    ints = [int(a) if i == last and integer else a for i, a in enumerate(args)]
     return getattr(hx, name)(*ints)
 
 
