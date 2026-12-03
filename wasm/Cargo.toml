@@ -6,13 +6,10 @@ rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
 description = "WebAssembly module with a plain C ABI for heat exchanger calculations. Not published."
-
 [lib]
 crate-type = ["cdylib", "rlib"]
-
 [dependencies]
 ricemath-ht-hx = { path = ".." }
 ricemath-ht-hx-capi = { path = "../capi" }
-
 [lints]
 workspace = true
