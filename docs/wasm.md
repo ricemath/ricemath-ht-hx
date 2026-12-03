@@ -3,7 +3,6 @@
 The workspace member `wasm/` (crate `ricemath-ht-hx-wasm`, not published) builds a WebAssembly module with a plain
 C ABI. It has no import and no formula: each call goes to the core functions, with the error codes of `capi/`.
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm`
-
 ## Status
 
 | Part | Content | State |
