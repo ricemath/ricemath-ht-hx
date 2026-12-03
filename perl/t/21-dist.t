@@ -5,18 +5,18 @@ use warnings;
 use autodie;
 use Archive::Tar;
 use Config;
-use Cwd qw(getcwd);
-use English qw(-no_match_vars);
+use Cwd            qw(getcwd);
+use English        qw(-no_match_vars);
 use File::Basename qw(dirname);
-use File::Copy qw(copy);
-use File::Path qw(make_path);
+use File::Copy     qw(copy);
+use File::Path     qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($RealBin);
+use FindBin    qw($RealBin);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
 
-my $make = $Config{make} || 'make';
+my $make       = $Config{make} || 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !grep { -x $_ && !-d $_ } @candidates;
 
@@ -44,10 +44,11 @@ for my $command ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'distcheck' ], [
     is( $CHILD_ERROR, 0, join q{ }, @{$command} );
 }
 my $name = 'Math-RiceMath-HtHx-' . $Math::RiceMath::HtHx::VERSION;
-my $tar = Archive::Tar->new( "$name.tar.gz", 1 );
+my $tar  = Archive::Tar->new( "$name.tar.gz", 1 );
 ok( $tar, 'distribution tarball is readable' );
 if ($tar) {
-    my @files = sort map { s{\A\Q$name\E/}{}rx } grep { !m{/\z}x } $tar->list_files;
+    my @files = sort map {s{\A\Q$name\E/}{}rx} grep { !m{/\z}x } $tar->list_files;
+
     # MakeMaker adds metadata to the archive; every source file must survive.
     for my $file (@manifest) {
         ok( scalar( grep { $_ eq $file } @files ), "tarball includes $file" );
