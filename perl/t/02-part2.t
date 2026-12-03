@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
+use Cwd qw(getcwd);
 use English qw(-no_match_vars);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
@@ -100,9 +101,21 @@ is( Math::RiceMath::HtHx::phase_change_ntu(0), 0,     'success after error' );
 {
     local $ENV{RICEMATH_HT_HX_LIB} = undef;
     delete $ENV{RICEMATH_HT_HX_LIB};
+    my $directory = getcwd();
+    chdir '/tmp';
     ok( Math::RiceMath::HtHx::FFI::load(), 'default library loads' );
+    chdir $directory;
 }
 
+for my $kind (1 .. 6) {
+    my $detail = Math::RiceMath::HtHx::FFI::Detail->new(code => $kind, set => 21,
+        expected => 7, found => 8, index => 9, expected_value => 10, found_value => 11);
+    my $typed = Math::RiceMath::HtHx::Error->from_detail($detail);
+    my @classes = qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+    isa_ok($typed, ['Math::RiceMath::HtHx::Error::' . $classes[$kind - 1]]);
+    is([$typed->expected, $typed->found, $typed->index, $typed->expected_value, $typed->found_value],
+       [7, undef, 9, undef, 11], 'only set numeric fields are exposed');
+}
 # Given optional exports, when their documentation is read, then every name occurs.
 open my $module_file, '<', $INC{'Math/RiceMath/HtHx.pm'};
 my $pod = do { local $INPUT_RECORD_SEPARATOR = undef; <$module_file> };
