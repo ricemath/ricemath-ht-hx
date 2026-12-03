@@ -457,7 +457,7 @@ mod tests {
         assert!(Float::abs(answer + 1.0) <= 2.0 * f64::EPSILON);
         assert!(matches!(
             solve_monotone(
-                |x: f64| Ok(if x < -f64::MIN_POSITIVE { -1.0 } else { 1.0 }),
+                |x: f64| Ok(if x < 0.0 { -1.0 } else { f64::MAX }),
                 -f64::MAX,
                 0.0,
                 Grow::No,
