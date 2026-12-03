@@ -23,9 +23,8 @@ my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($code) = $doc =~ /^```perl\n(.*?)^```/msx;
 is( $code, read_text($script), 'document Perl block equals example script' );
-my ($expected)
-    = $doc
-    =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\n```text\n(.*?)^```/msx;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ /\Q$marker\E\n```text\n(.*?)^```/msx;
 ok( defined $expected, 'document has marked expected output block' );
 open my $process, '-|', $EXECUTABLE_NAME, '-I', File::Spec->catdir( $root, 'perl', 'lib' ), $script;
 my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$process> };

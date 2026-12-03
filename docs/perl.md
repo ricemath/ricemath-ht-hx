@@ -180,3 +180,41 @@ as shown above. The rating inputs use degrees C and W/K; its outputs are duty
 in W, hot outlet and cold outlet in degrees C. The final call demonstrates
 catching an invalid-input object.
 
+```perl
+#!/usr/bin/env perl
+package main;
+use 5.020;
+use strict;
+use warnings;
+use Carp                 qw(croak);
+use English              qw(-no_match_vars);
+use Scalar::Util         qw(blessed);
+use Math::RiceMath::HtHx qw(
+    counterflow_effectiveness counterflow_ntu shell_tube_effectiveness
+    counterflow_lmtd rate
+);
+
+printf "counterflow effectiveness: %.6f\n", counterflow_effectiveness( 2, 0.5 );
+printf "counterflow NTU: %.6f\n",           counterflow_ntu( 0.5, 0.5 );
+printf "shell tube effectiveness: %.6f\n",  shell_tube_effectiveness( 2, 0.5, 2 );
+printf "counterflow LMTD: %.6f\n",          counterflow_lmtd( 100, 60, 20, 40 );
+my $rating = rate( 0, 100, 20, 2, 3, 4 );
+printf "rating: %.6f %.6f %.6f\n", @{$rating}{qw(duty t_hot_out t_cold_out)};
+
+my $success = eval { counterflow_effectiveness( -1, 0.5 ); 1; };
+if ( !$success ) {
+    my $error = $EVAL_ERROR;
+    croak $error if !blessed($error) || !$error->isa('Math::RiceMath::HtHx::Error::InvalidInput');
+    printf "error: %s field=%s position=%d\n", $error->kind_name, $error->field, $error->position;
+}
+```
+
+<!-- expected output of perl/examples/example.pl -->
+```text
+counterflow effectiveness: 0.774600
+counterflow NTU: 0.810930
+shell tube effectiveness: 0.752227
+counterflow LMTD: 49.326069
+rating: 118.368050 40.815975 59.456017
+error: invalid_input field=ntu position=0
+```
