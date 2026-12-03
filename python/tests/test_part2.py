@@ -18,28 +18,15 @@ from .test_part1 import _numbers, _twin, expect
 # The gate's fixture_results example calls the Rust core and writes hexadecimal bits.
 # These are binding comparisons, not hand-written oracle fixture values.
 NAMES = (
-    "log_mean_temperature_difference",
-    "counterflow_lmtd",
-    "parallel_flow_lmtd",
-    "p_and_r",
-    "mean_temperature_difference",
-    "ua_from_temperatures",
-    "shell_tube_effectiveness",
-    "shell_tube_ntu",
-    "series_counterflow_effectiveness",
-    "series_counterflow_unit_effectiveness",
-    "series_parallel_effectiveness",
-    "series_parallel_unit_effectiveness",
-    "counterflow_effectiveness",
-    "parallel_flow_effectiveness",
-    "phase_change_effectiveness",
-    "counterflow_temperatures_at",
-    "parallel_flow_temperatures_at",
-    "effectiveness",
-    "rate",
-    "ntu",
-    "size_ua",
-)
+    "log_mean_temperature_difference counterflow_lmtd parallel_flow_lmtd p_and_r "
+    "mean_temperature_difference ua_from_temperatures "
+    "shell_tube_effectiveness shell_tube_ntu "
+    "series_counterflow_effectiveness series_counterflow_unit_effectiveness "
+    "series_parallel_effectiveness series_parallel_unit_effectiveness "
+    "counterflow_effectiveness parallel_flow_effectiveness phase_change_effectiveness "
+    "counterflow_temperatures_at parallel_flow_temperatures_at effectiveness rate ntu size_ua"
+).split()
+
 Row = tuple[str, str, list[float], list[float], int]
 
 
