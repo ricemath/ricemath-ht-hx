@@ -20,7 +20,7 @@ from .test_part1 import (
 
 # The gate's fixture_results example calls the Rust core and writes hexadecimal bits.
 # These are binding comparisons, not hand-written oracle fixture values.
-NAMES = tuple(name for name, _params in _functions.FUNCTIONS[12:])
+NAMES = tuple(name for name, _params in _functions.FUNCTIONS[12:33])
 
 
 ROWS = _first(2, valid=True, numbers=dict(enumerate(NAMES, 16)))
