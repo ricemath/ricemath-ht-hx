@@ -124,6 +124,11 @@ The Perl binding `Math::RiceMath::HtHx` uses FFI::Platypus and the C library; se
 The private WebAssembly module and JavaScript wrapper expose every function in f64 and f32 and are not published.
 See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, calling rules and an example whose output the gate checks.
 
+## Python
+
+The `ricemath_ht_hx` package in `python/` uses standard-library ctypes to call the C library.
+It is not published and has no wheel. See [docs/python.md](docs/python.md) for setup, API and a checked example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these citations and read states:
