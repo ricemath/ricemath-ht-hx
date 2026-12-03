@@ -2,3 +2,4 @@ I will continue the retained Python part 2 implementation and resolve the report
 I will read the repository plan and inspect the lint baseline mechanism before changing code.
 I will preserve the existing function bindings and acceptance tests, then run focused checks and the project gate.
 Found the retained failure: macro() in tools/gen_capi.py adds an unbaselined C901 finding; combined equivalent count checks without changing generated declarations. Corrected the Python lint invocation to honour configured ignores.
+- 2026-12-03T13:30:23Z launcher: no commit for 60 s; 827 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-08a3f8ca4e5840f0ac29a38c19ba73fa.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/HtHx.pm, perl/t/00-dist.t, python/ricemath_ht_hx/__init__.pyi, tools/gate.sh, tools/gen_capi.py.
