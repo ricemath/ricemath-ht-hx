@@ -1,0 +1,4 @@
+I will document the Perl binding and add a reproducible example checked against the document.
+I will add documentation and temporary-copy distribution tests within the named task paths.
+I will preserve the existing API, fixtures, gate, and dependency list.
+I will run focused Perl checks and the declared project gate, and record results here.
