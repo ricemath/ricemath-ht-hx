@@ -8,3 +8,4 @@ Focused verification passed: Ruff check and format are clean; all 900 Python tes
 The gate passed lint-policy self-tests, C lint, JavaScript lint, baseline Python lint and shell syntax. Rust workspace tests are still compiling; no additional changes are needed so far.
 Rust workspace tests and the committed validation-report comparison passed. The gate is compiling the no_std tests; focused Python results remain clean and no fixture or lint-policy settings were changed.
 Full gate passed Rust std/no_std, docs, embedded builds, generated C header, 426 C smoke checks and C examples; Go compilation stopped with no space left on device. Checking available temporary storage before rerunning.
+The failure is a full /tmp tmpfs; the workspace filesystem has ample space. Restarted the unchanged gate with TMPDIR, GOTMPDIR and GOCACHE directed to ignored target/ directories, without deleting files or changing configuration.
