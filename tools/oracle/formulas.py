@@ -771,9 +771,9 @@ def _np_inverse_shell(tag: str, v: float, c: float) -> float | None:
     return N * np.log((E + 1) / (E - 1)) / s
 
 
-def _np_inverse_crossflow_unmixed(v: float, c: float) -> float | None:
+def _np_inverse_crossflow_unmixed(tag: str, v: float, c: float) -> float | None:
     def f(n: float) -> float:
-        return (np_eff("crossflow_unmixed", n, c) if n > 0 else 0.0) - v
+        return (np_eff(tag, n, c) if n > 0 else 0.0) - v
 
     hi = 1.0
     while f(hi) < 0 and hi < 1e6:
@@ -793,12 +793,13 @@ def np_inverse(tag: str, v: float, c: float) -> float | None:
             return -np.log(1 - v)
         if tag.startswith("shell_tube_"):
             return _np_inverse_shell(tag, v, c)
+        if tag == "crossflow_unmixed":
+            return _np_inverse_crossflow_unmixed(tag, v, c)
         handlers = {
             "counterflow": _np_inverse_counterflow,
             "parallel_flow": _np_inverse_parallel_flow,
             "crossflow_cmax_mixed": _np_inverse_crossflow_cmax_mixed,
             "crossflow_cmin_mixed": _np_inverse_crossflow_cmin_mixed,
-            "crossflow_unmixed": _np_inverse_crossflow_unmixed,
         }
         handler = handlers.get(tag)
         if handler is not None:
