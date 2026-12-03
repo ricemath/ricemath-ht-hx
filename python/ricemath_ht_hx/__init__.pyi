@@ -127,6 +127,17 @@ def size_ua(
 ) -> float: ...
 
 # Both precisions have the same Python types and keyword parameters.
+def crossflow_both_mixed_peak(cr: float) -> tuple[float, float]: ...
+def crossflow_both_mixed_ntu(effectiveness: float, cr: float) -> float: ...
+def crossflow_unmixed_effectiveness_approx(ntu: float, cr: float) -> float: ...
+def correction_factor(
+    arrangement: Arrangement, p: float, r: float, shell_passes: int = 1
+) -> float: ...
+
+crossflow_both_mixed_peak_f32 = crossflow_both_mixed_peak
+crossflow_both_mixed_ntu_f32 = crossflow_both_mixed_ntu
+crossflow_unmixed_effectiveness_approx_f32 = crossflow_unmixed_effectiveness_approx
+correction_factor_f32 = correction_factor
 log_mean_temperature_difference_f32 = log_mean_temperature_difference
 counterflow_lmtd_f32 = counterflow_lmtd
 parallel_flow_lmtd_f32 = counterflow_lmtd
