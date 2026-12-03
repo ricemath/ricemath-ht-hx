@@ -139,7 +139,15 @@ def test_stub_names_and_parameters_match() -> None:
     functions = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
+    # Precision twins in the stub reuse the same typed signature.
+    aliases = {
+        n.targets[0].id: n.value.id
+        for n in tree.body
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Name)
+    }
+    functions.update({name: functions[target] for name, target in aliases.items()})
     names = {n.name for n in tree.body if isinstance(n, ast.ClassDef | ast.FunctionDef)}
+    names |= aliases.keys()
     names |= {
         n.target.id
         for n in tree.body
