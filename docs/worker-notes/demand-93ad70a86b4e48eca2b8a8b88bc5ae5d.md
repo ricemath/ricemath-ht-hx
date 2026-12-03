@@ -16,3 +16,4 @@ The third gate run has passed all lint and is replaying the cached Rust/C test s
 Workspace-local caches resolved Go lint: staticcheck and golangci-lint report zero issues. The full gate is now running Go race tests and benchmarks before cross-builds and final WebAssembly checks.
 - 2026-12-03T10:54:22Z launcher: no commit for 61 s; 659 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-93ad70a86b4e48eca2b8a8b88bc5ae5d.md, tools/gate.sh, wasm/js/example.mjs.
 Go race tests and benchmarks passed; the gate is running the cross-platform build checks next. The documentation mismatch remains restored and the example output is unchanged.
+Cross-platform Go builds are still running without new diagnostics. Waiting for this required existing gate stage; no further source edits are needed.
