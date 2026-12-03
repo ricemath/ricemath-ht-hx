@@ -2,6 +2,7 @@ package Replay;
 use 5.020;
 use strict;
 use warnings;
+use Carp     qw(croak);
 use Exporter qw(import);
 use Math::RiceMath::HtHx ();
 our @EXPORT_OK = qw(results_path read_results bits_of call_row);
@@ -41,16 +42,17 @@ sub results_path {
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or die "cannot open $path: $!\n";
+    my @lines = <$fh>;
+    close $fh or die "cannot close $path: $!\n";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         if ( $line =~ /\AEND (\d+)\z/sx ) { $end = $1; next; }
         my ( $tag, $type, $fn, $at, $args, $expected, $status, $field ) = split /\t/sx, $line, -1;
-        die "bad line $.: $line\n" if ( $tag // q{} ) ne 'R' || !defined $field || defined $end;
+        die "bad line: $line\n" if ( $tag // q{} ) ne 'R' || !defined $field || defined $end;
         push @rows, { type => $type, fn => $fn, at => $at, args => $args, expected => $expected,
             status => $status, field => $field };
     }
-    close $fh or die "cannot close $path: $!\n";
     return ( \@rows, $end );
 }
 
@@ -77,7 +79,7 @@ sub call_row {
     my $public = $names[$fn] . ( $row->{type} eq 'f32' ? '_f32' : q{} );
     my $result = eval { Math::RiceMath::HtHx->can($public)->(@args) };
     if ( my $error = $@ ) {
-        die $error if !ref $error || !$error->can('status');
+        croak $error if !ref $error || !$error->can('status');
         my $field = $error->field;
         return ( $error->status, length $field ? $field : q{-}, q{-} );
     }

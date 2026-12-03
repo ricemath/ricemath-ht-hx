@@ -28,6 +28,8 @@ is( \@differences, [], 'every R line has equal status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
 is( scalar @{$rows}, $end, 'R count equals END' );
-my @missing = grep { !$seen{$_} } map { my $t = $_; map {"$t:$_"} 0 .. scalar( () = Replay::function_names() ) - 1 } qw(f64 f32);
-is( \@missing, [], 'every function has a line in both precisions' );
+my $count = () = Replay::function_names();
+my @wanted = ( ( map {"f64:$_"} 0 .. $count - 1 ), ( map {"f32:$_"} 0 .. $count - 1 ) );
+is( [ grep { !$seen{$_} } @wanted ], [], 'every function has a line in both precisions' );
 done_testing;
+1;
