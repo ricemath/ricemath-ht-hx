@@ -44,7 +44,7 @@ def wrapper(name: str, args: list[tuple[str, str]], help_text: str) -> str:
              f"% Usage: result = ricemath.hthx.{name}({inputs})"]
     for _, arg in args:
         unit = "dimensionless"
-        if arg.startswith("t_") or arg.startswith("dt_"):
+        if arg.startswith(("t_", "dt_")):
             unit = "temperature unit (consistent across inputs)"
         elif arg in {"c_hot", "c_cold", "ua"}:
             unit = "capacity-rate unit (for example W/K)"
@@ -103,8 +103,8 @@ def main() -> int:
         if actual != expected or path not in files:
             failed = True
             if options.check:
-                print("".join(difflib.unified_diff(actual.splitlines(True),
-                      expected.splitlines(True), fromfile=str(path), tofile="regenerated")), end="")
+                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
+                      expected.splitlines(keepends=True), fromfile=str(path), tofile="regenerated")), end="")
                 if path not in files:
                     print(f"Stale generated file: {path}")
             elif path in files:
