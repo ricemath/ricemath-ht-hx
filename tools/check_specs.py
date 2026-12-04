@@ -54,8 +54,13 @@ def keys_of(fixture_file: str) -> set[str] | None:
     }
 
 
-def check_fixture(top: dict[str, str], where: pathlib.Path, listed: list[str],
-                  fixture_functions: set[str], errors: list[str]) -> None:
+def check_fixture(
+    top: dict[str, str],
+    where: pathlib.Path,
+    listed: list[str],
+    fixture_functions: set[str],
+    errors: list[str],
+) -> None:
     """Check fixture references and collect their function names."""
     parts = top["fixture"].split()
     if len(parts) != 2:
@@ -87,9 +92,17 @@ def check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[
     return tests
 
 
-def check_status(status: str, mod: str, listed: list[str], fns: dict[str, str],
-                 tests: list[str], where: pathlib.Path, errors: list[str]) -> None:
+def check_status(
+    top: dict[str, str],
+    listed: list[str],
+    fns: dict[str, str],
+    tests: list[str],
+    *,
+    where: pathlib.Path,
+    errors: list[str],
+) -> None:
     """Check that implementation status and test files match the source."""
+    status, mod = top["status"], top["module"]
     exist = [fns.get(f) == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
@@ -100,12 +113,18 @@ def check_status(status: str, mod: str, listed: list[str], fns: dict[str, str],
             f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
         )
     elif status == "implemented":
-    
+        errors += [
+            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+        ]
 
 
-def check_specs(specs: list[pathlib.Path], fns: dict[str, str],
-                owner: dict[str, pathlib.Path], fixture_functions: set[str],
-                errors: list[str]) -> None:
+def check_specs(
+    specs: list[pathlib.Path],
+    fns: dict[str, str],
+    owner: dict[str, pathlib.Path],
+    fixture_functions: set[str],
+    errors: list[str],
+) -> None:
     """Validate each spec and record ownership in spec order."""
     for spec in specs:
         text = spec.read_text(encoding="utf-8")
@@ -131,7 +150,7 @@ def check_specs(specs: list[pathlib.Path], fns: dict[str, str],
                 errors.append(f"{where}: signatures do not name pub fn {f}")
         check_fixture(top, where, listed, fixture_functions, errors)
         tests = check_validation(text, where, errors)
-        check_status(status, mod, listed, fns, tests, where, errors)
+        check_status(top, listed, fns, tests, where=where, errors=errors)
 
 
 def main() -> None:
@@ -150,9 +169,6 @@ def main() -> None:
     fixture_functions = set()
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     check_specs(specs, fns, owner, fixture_functions, errors)
-    errors += [
-                f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
-            ]
     errors += [
         f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
     ]
