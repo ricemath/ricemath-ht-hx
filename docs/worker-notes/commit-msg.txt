@@ -1,0 +1,5 @@
+HX-MATLAB-2: split input expansion out of ricemath_hthx_call to lower complexity
+
+Not run: gate, miss_hit and Octave are not available in this session.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
