@@ -24,34 +24,43 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = {
     ".cargo/config.toml": ('[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n'),
     "tools/lint/clippy.toml": (
-        "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80"
-        "\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nal"
-        "low-expect-in-tests = true\nallow-panic-in-tests = true\nallow-inde"
-        "xing-slicing-in-tests = true\nallow-print-in-tests = true\n"
+        "cognitive-complexity-threshold = 20\n"
+        "too-many-lines-threshold = 80\n"
+        "too-many-arguments-threshold = 8\n"
+        "allow-unwrap-in-tests = true\n"
+        "allow-expect-in-tests = true\n"
+        "allow-panic-in-tests = true\n"
+        "allow-indexing-slicing-in-tests = true\n"
+        "allow-print-in-tests = true\n"
     ),
     "tools/lint/ruff.toml": (
-        'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D21'
-        '3", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY00'
-        '1", "INP001", "S101", "T201"]\n'
+        "line-length = 100\n"
+        "\n"
+        "[lint]\n"
+        'select = ["ALL"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806",'
+        ' "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
-        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,port"
-        "ability-*,readability-*,-bugprone-easily-swappable-parameters,-re"
-        "adability-identifier-length,-readability-magic-numbers,-readabili"
-        "ty-math-missing-parentheses,-readability-uppercase-literal-suffix"
-        ",-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrU"
-        "nsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'ca"
-        "pi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Th"
-        "reshold: 20\n  readability-function-size.LineThreshold: 80\n"
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,"
+        "readability-*,-bugprone-easily-swappable-parameters,"
+        "-readability-identifier-length,-readability-magic-numbers,"
+        "-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,"
+        "-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "WarningsAsErrors: '*'\n"
+        "HeaderFilterRegex: 'capi/'\n"
+        "CheckOptions:\n"
+        "  readability-function-cognitive-complexity.Threshold: 20\n"
+        "  readability-function-size.LineThreshold: 80\n"
     ),
     "tools/lint/tsconfig.lint.json": (
-        '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"'
-        'noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,"noI'
-        'mplicitReturns":true,"noFallthroughCasesInSwitch":true,"exactOpti'
-        'onalPropertyTypes":true,"noImplicitOverride":true,"target":"es202'
-        '2","lib":["es2022","dom"],"module":"nodenext","moduleResolution":'
-        '"nodenext","types":[]},\n"include":["../../wasm/js/*.js","../../wa'
-        'sm/js/*.d.ts"]}\n'
+        '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,'
+        '"noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,'
+        '"noImplicitReturns":true,"noFallthroughCasesInSwitch":true,'
+        '"exactOptionalPropertyTypes":true,"noImplicitOverride":true,'
+        '"target":"es2022","lib":["es2022","dom"],"module":"nodenext",'
+        '"moduleResolution":"nodenext","types":[]},\n'
+        '"include":["../../wasm/js/*.js","../../wasm/js/*.d.ts"]}\n'
     ),
 }
 RUST = [
