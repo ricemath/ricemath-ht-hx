@@ -114,22 +114,26 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     executable = shutil.which("ruff")
     if executable is None:
         return set()
-    # Launch through the current interpreter with fixed code and separate arguments.
-    # execv replaces that process with the resolved executable, without a shell.
+    # Fixed launcher code reads the resolved executable and argument vector as data.
+    # No repository path is interpreted as Python code or shell syntax.
     result = subprocess.run(
         [
             sys.executable,
             "-I",
             "-c",
-            "import os, sys; os.execv(sys.argv[1], sys.argv[1:])",
-            executable,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
+            "import json, os, sys; argv = json.load(sys.stdin); os.execv(argv[0], argv)",
         ],
+        input=json.dumps(
+            [
+                executable,
+                "check",
+                "--config",
+                "tools/lint/ruff.toml",
+                "--output-format",
+                "json",
+                *paths,
+            ]
+        ),
         cwd=root,
         check=False,
         capture_output=True,
