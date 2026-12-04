@@ -5,7 +5,7 @@ function test_part1()
     text = fileread(getenv('RICEMATH_HT_HX_RESULTS'));
     names = {'counterflow_effectiveness', 'log_mean_temperature_difference', ...
              'shell_tube_correction_factor'};
-    ids = [0, 16, 13];
+    ids = [28, 16, 13];
     for index = 1:numel(names)
         for precision = {'f64', 'f32'}
             pattern = sprintf('(?m)^R\t%s\t%d\t[^\n]+\t0\t[^\n]+$', ...
@@ -35,6 +35,13 @@ function test_part1()
     catch fault
         assert(strcmp(fault.identifier, 'ricemath:hthx:invalid_input'));
     end
+    rating = ricemath.hthx.rate(0, 0, [100; 120], 20, 2, 3, single(4));
+    assert(isa(rating.duty, 'single') && isequal(size(rating.t_hot_out), [2, 1]));
+    assert(isequal(sort(fieldnames(rating)), {'duty'; 't_cold_out'; 't_hot_out'}));
+    pair = ricemath.hthx.p_and_r(20, 40, 100, 80);
+    assert(isequal(size(pair), [1, 1, 2]));
+    peak = ricemath.hthx.crossflow_both_mixed_peak(0.5);
+    assert(peak.ntu > 0 && peak.effectiveness > 0);
     version = regexp(fileread('Cargo.toml'), 'version = "([^"]+)"', 'tokens', 'once');
     assert(strcmp(ricemath.hthx.version(), version{1}));
     [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
