@@ -101,3 +101,15 @@ test('only repository-file guards may skip checks', () => {
     ['no C files', 'no JavaScript files']);
   assert.doesNotMatch(gate, /^\s*(?:have(?:_go)?\(\)|(?:if|elif) .*\bhave(?:_go)?\b|if .*command -v|if .*rustup target)/m);
 });
+
+test('CI installs prerequisites and runs the regression tests before the gate', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
+  const job = workflow.split('\n  gate:')[1].split('\n  native:')[0];
+  const commands = [...job.matchAll(/- run: (.+)/g)].map((match) => match[1]);
+  assert.deepEqual(commands, [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+  assert.match(job, /go-version: '1\.26\.11'\n\s+cache: false/);
+});

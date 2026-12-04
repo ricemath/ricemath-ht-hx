@@ -240,9 +240,9 @@ for path in pathlib.Path('matlab').rglob('*.m'):
         if 'pragma Justify' in line and not re.search(r'Justify\(\w+, "[^"]+", "[^"\s][^"]*"\);', line):
             raise SystemExit(f'{path}: metric exception needs a reason')
 CHECK_MATLAB
-for tool in mh_style mh_lint mh_metric; do
-  if "$tool" --help | grep -q -- --ci; then "$tool" --single --ci matlab/; else "$tool" --single matlab/; fi
-done
+mh_style --single matlab/
+mh_lint --single matlab/
+mh_metric --single --ci matlab/
 step "MATLAB: MEX gateway C lint"
 MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
 MATLAB_SYSTEM=$(mkoctfile -p OCTINCLUDEDIR)
