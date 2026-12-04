@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import tokenize
 import tomllib
@@ -113,9 +114,14 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     executable = shutil.which("ruff")
     if executable is None:
         return set()
-    # The executable is resolved locally; paths are separate arguments without a shell.
+    # Launch through the current interpreter with fixed code and separate arguments.
+    # execv replaces that process with the resolved executable, without a shell.
     result = subprocess.run(
-        args=[
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import os, sys; os.execv(sys.argv[1], sys.argv[1:])",
             executable,
             "check",
             "--config",
