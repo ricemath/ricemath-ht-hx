@@ -16,10 +16,19 @@ setEngine(module);
 
 await test("four Excel functions equal f64 members bit for bit at edges and interior", (): void => {
   const pairs = [
-    [functions.crossflow_cmax_mixed_effectiveness, module.f64.crossflowCmaxMixedEffectiveness],
-    [functions.crossflow_cmin_mixed_effectiveness, module.f64.crossflowCminMixedEffectiveness],
-    [functions.crossflow_both_mixed_effectiveness, module.f64.crossflowBothMixedEffectiveness],
-    [functions.crossflow_cmax_mixed_ntu, module.f64.crossflowCmaxMixedNtu],
+    [
+      functions.crossflow_cmax_mixed_effectiveness,
+      module.f64.crossflowCmaxMixedEffectiveness.bind(module.f64),
+    ],
+    [
+      functions.crossflow_cmin_mixed_effectiveness,
+      module.f64.crossflowCminMixedEffectiveness.bind(module.f64),
+    ],
+    [
+      functions.crossflow_both_mixed_effectiveness,
+      module.f64.crossflowBothMixedEffectiveness.bind(module.f64),
+    ],
+    [functions.crossflow_cmax_mixed_ntu, module.f64.crossflowCmaxMixedNtu.bind(module.f64)],
   ] as const;
   for (const [excel, wrapper] of pairs) {
     for (const input of [0, 1e-8, 0.25, 0.5]) {
