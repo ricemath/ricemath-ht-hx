@@ -1,6 +1,6 @@
 function result = ricemath_hthx_call(name, varargin)
-% RICEMATH_HTHX_CALL Broadcast real numeric arrays and call the MEX gateway.
-% Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_HTHX_CALL Broadcast real numeric arrays and call the MEX gateway.
+    % Copyright (c) 2026 Kevin J. Rice
     shape = [1, 1];
     for index = 1:numel(varargin)
         value = varargin{index};
