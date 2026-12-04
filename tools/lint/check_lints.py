@@ -13,37 +13,37 @@ import tempfile
 import tokenize
 import tomllib
 from collections import Counter
-from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = {
-    '.cargo/config.toml': (
-        '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }'
-        '\n'
+    ".cargo/config.toml": ('[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n'),
+    "tools/lint/clippy.toml": (
+        "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80"
+        "\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nal"
+        "low-expect-in-tests = true\nallow-panic-in-tests = true\nallow-inde"
+        "xing-slicing-in-tests = true\nallow-print-in-tests = true\n"
     ),
-    'tools/lint/clippy.toml': (
-        'cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80'
-        '\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nal'
-        'low-expect-in-tests = true\nallow-panic-in-tests = true\nallow-inde'
-        'xing-slicing-in-tests = true\nallow-print-in-tests = true\n'
-    ),
-    'tools/lint/ruff.toml': (
+    "tools/lint/ruff.toml": (
         'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D21'
         '3", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY00'
         '1", "INP001", "S101", "T201"]\n'
     ),
-    'tools/lint/clang-tidy.yaml': (
+    "tools/lint/clang-tidy.yaml": (
         "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,port"
-        'ability-*,readability-*,-bugprone-easily-swappable-parameters,-re'
-        'adability-identifier-length,-readability-magic-numbers,-readabili'
-        'ty-math-missing-parentheses,-readability-uppercase-literal-suffix'
-        ',-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrU'
+        "ability-*,readability-*,-bugprone-easily-swappable-parameters,-re"
+        "adability-identifier-length,-readability-magic-numbers,-readabili"
+        "ty-math-missing-parentheses,-readability-uppercase-literal-suffix"
+        ",-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrU"
         "nsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'ca"
         "pi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Th"
-        'reshold: 20\n  readability-function-size.LineThreshold: 80\n'
+        "reshold: 20\n  readability-function-size.LineThreshold: 80\n"
     ),
-    'tools/lint/tsconfig.lint.json': (
+    "tools/lint/tsconfig.lint.json": (
         '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"'
         'noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,"noI'
         'mplicitReturns":true,"noFallthroughCasesInSwitch":true,"exactOpti'
@@ -115,7 +115,15 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
         return set()
     # The executable is resolved locally; paths are separate arguments without a shell.
     result = subprocess.run(
-        [executable, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *paths],
+        args=[
+            executable,
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            *paths,
+        ],
         cwd=root,
         check=False,
         capture_output=True,
@@ -146,8 +154,9 @@ def rust_exceptions(source: str, relative: str, fault: Callable[[str, str], None
     return count
 
 
-def check_configs(root: Path, read: Callable[[str], str],
-                  fault: Callable[[str, str], None]) -> None:
+def check_configs(
+    root: Path, read: Callable[[str], str], fault: Callable[[str, str], None]
+) -> None:
     """Check workspace inheritance and fixed lint configuration."""
     cargo = tomllib.loads(read("Cargo.toml"))
     group = {"level": "deny", "priority": -1}
@@ -178,7 +187,6 @@ def check_configs(root: Path, read: Callable[[str], str],
             equal = normalized(actual) == normalized(expected)
         if not equal:
             fault(path, "configuration differs from standard v1")
-
 
 
 def exception_counts(root: Path, fault: Callable[[str, str], None]) -> Counter[str]:
@@ -219,12 +227,12 @@ def exception_counts(root: Path, fault: Callable[[str, str], None]) -> Counter[s
                 marker_source,
             )
         )
-    counts = +counts
-    return counts
+    return +counts
 
 
-def check_baselines(root: Path, counts: Counter[str], read: Callable[[str], str],
-                    fault: Callable[[str, str], None]) -> None:
+def check_baselines(
+    root: Path, counts: Counter[str], read: Callable[[str], str], fault: Callable[[str, str], None]
+) -> None:
     """Compare recorded exceptions with source and unsuppressed Ruff findings."""
     baseline = {}
     for line in read("tools/lint/baseline.txt").splitlines():
