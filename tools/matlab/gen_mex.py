@@ -28,7 +28,8 @@ def adapter(name: str, args: list[tuple[str, str]], output: str) -> tuple[str, s
         code.append(f"        const int32_t status = rm_hx_{name}{suffix}({', '.join(inputs)});")
         for index in range(count):
             value = f"out.{fields[index]}" if fields else f"out[{index}]"
-            code.append(f"        v[{index}] = (double){value};")
+            cast = "(double)" if suffix else ""
+            code.append(f"        v[{index}] = {cast}{value};")
         code += ["        return status;", "    } else {" if suffix else "    }"]
     code += ["}"]
     kinds = "".join({"double": "D", "int32_t": "I", "uint32_t": "U"}[t] for t, _ in args)

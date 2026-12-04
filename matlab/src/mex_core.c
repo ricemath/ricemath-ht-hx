@@ -19,7 +19,7 @@ static double element(const mxArray *array, size_t index) {
     if (mxIsSingle(array)) { return (double)((const float *)mxGetData(array))[index]; }
     return ((const double *)mxGetData(array))[index];
 }
-static void store(mxArray *array, size_t index, double value) {
+static void store(const mxArray *array, size_t index, double value) {
     if (mxIsSingle(array)) { ((float *)mxGetData(array))[index] = (float)value; }
     else { ((double *)mxGetData(array))[index] = value; }
 }
@@ -35,7 +35,7 @@ static bool inputs(const Binding *binding, int count, const mxArray *args[]) {
         }
         if (mxGetNumberOfDimensions(args[i]) != mxGetNumberOfDimensions(args[0]) ||
             memcmp(mxGetDimensions(args[i]), mxGetDimensions(args[0]),
-                   mxGetNumberOfDimensions(args[0]) * sizeof(mwSize)) != 0) {
+                   (size_t)mxGetNumberOfDimensions(args[0]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Use wrappers to broadcast inputs");
         }
         single = single || mxIsSingle(args[i]);
@@ -54,13 +54,21 @@ static mxArray *output(const Binding *binding, const mxArray *input, bool single
         }
         return result;
     }
-    mwSize *dims = mxCalloc(rank + 1, sizeof(mwSize));
-    memcpy(dims, mxGetDimensions(input), rank * sizeof(mwSize));
-    dims[rank] = binding->outputs;
+    mwSize *dims = mxCalloc((size_t)rank + 1, sizeof(mwSize));
+    memcpy(dims, mxGetDimensions(input), (size_t)rank * sizeof(mwSize));
+    dims[rank] = (mwSize)binding->outputs;
     mxArray *result = mxCreateNumericArray(rank + (binding->outputs > 1 ? 1 : 0),
                                          dims, kind, mxREAL);
     mxFree(dims);
     return result;
+}
+static void check_integer(char kind, double value) {
+            const double low = kind == 'I' ? (double)INT32_MIN : 0.0;
+            const double high = kind == 'I' ? (double)INT32_MAX : (double)UINT32_MAX;
+            if (kind != 'D' && (!isfinite(value) || value < low ||
+                               value > high || trunc(value) != value)) {
+                mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Integer argument out of range");
+            }
 }
 static void evaluate(const Binding *binding, int count, const mxArray *args[], mxArray *result,
                      bool single) {
@@ -69,13 +77,7 @@ static void evaluate(const Binding *binding, int count, const mxArray *args[], m
         double values[7] = {0};
         for (int i = 0; i < count; ++i) {
             values[i] = element(args[i], index);
-            const char kind = binding->kinds[i];
-            const double low = kind == 'I' ? (double)INT32_MIN : 0.0;
-            const double high = kind == 'I' ? (double)INT32_MAX : (double)UINT32_MAX;
-            if (kind != 'D' && (!isfinite(values[i]) || values[i] < low ||
-                               values[i] > high || trunc(values[i]) != values[i])) {
-                mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Integer argument out of range");
-            }
+            check_integer(binding->kinds[i], values[i]);
         }
         double values_out[3] = {0};
         rm_hx_error_detail detail = {0};
@@ -105,8 +107,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     const size_t count = sizeof(bindings) / sizeof(bindings[0]);
     if (nrhs == 1 && strcmp(command, "functions") == 0) {
-        plhs[0] = mxCreateCellMatrix(count, 1);
-        for (size_t i = 0; i < count; ++i) { mxSetCell(plhs[0], i, mxCreateString(bindings[i].name)); }
+        plhs[0] = mxCreateCellMatrix((mwSize)count, 1);
+        for (size_t i = 0; i < count; ++i) { mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name)); }
         return;
     }
     for (size_t i = 0; i < count; ++i) {
