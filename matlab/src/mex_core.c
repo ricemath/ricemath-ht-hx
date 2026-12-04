@@ -46,7 +46,8 @@ static mxArray *output(const Binding *binding, const mxArray *input, bool single
     const mwSize rank = mxGetNumberOfDimensions(input);
     const mxClassID kind = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     if (binding->fields[0] != NULL) {
-        mxArray *result = mxCreateStructMatrix(1, 1, (int)binding->outputs, binding->fields);
+        const char *fields[3] = {binding->fields[0], binding->fields[1], binding->fields[2]};
+        mxArray *result = mxCreateStructMatrix(1, 1, (int)binding->outputs, fields);
         for (size_t i = 0; i < binding->outputs; ++i) {
             mxSetFieldByNumber(result, 0, (int)i,
                               mxCreateNumericArray(rank, mxGetDimensions(input), kind, mxREAL));

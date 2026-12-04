@@ -104,7 +104,8 @@ def main() -> int:
             failed = True
             if options.check:
                 print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
-                      expected.splitlines(keepends=True), fromfile=str(path), tofile="regenerated")), end="")
+                      expected.splitlines(keepends=True), fromfile=str(path),
+                      tofile="regenerated")), end="")
                 if path not in files:
                     print(f"Stale generated file: {path}")
             elif path in files:

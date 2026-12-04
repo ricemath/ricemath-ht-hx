@@ -1,6 +1,6 @@
 function test_part1()
-% TEST_PART1 Check gateway dispatch, precision, shapes, errors and wrappers.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Check gateway dispatch, precision, shapes, errors and wrappers.
+    % Copyright (c) 2026 Kevin J. Rice
     % Expected bits come from one native Rust fixture_results run, never an oracle.
     rows = strsplit(fileread(getenv('RICEMATH_HT_HX_RESULTS')), '\n');
     names = {'counterflow_effectiveness', 'log_mean_temperature_difference', ...
@@ -54,7 +54,7 @@ end
 function values = decode_hex(text)
     parts = strsplit(text, ',');
     bits = cellfun(@(x) bitor(bitshift(uint64(hex2dec(x(1:8))), 32), ...
-                             uint64(hex2dec(x(9:16)))), parts);
+                              uint64(hex2dec(x(9:16)))), parts);
     values = typecast(bits, 'double');
 end
 
