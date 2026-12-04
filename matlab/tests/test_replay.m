@@ -22,7 +22,7 @@ function test_replay()
         fields = strsplit(lines{index}, "\t");
         if strcmp(fields{1}, 'END')
             ending = str2double(fields{2});
-            continue;
+            continue
         end
         assert(strcmp(fields{1}, 'R') && numel(fields) == 8, 'bad line %d', index);
         count = count + 1;
@@ -56,7 +56,7 @@ function message = check_row(fields, name)
         kind = find(strcmp(strrep(fault.identifier, 'ricemath:hthx:', ''), kinds));
         if isempty(kind)
             message = ['unexpected error ' fault.identifier ': ' fault.message];
-            return;
+            return
         end
         found = regexp(fault.message, '^invalid input ([^:]+): ', 'tokens', 'once');
         if ~isempty(found)
