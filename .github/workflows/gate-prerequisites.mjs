@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+
+function sandbox(run) {
+  const dir = mkdtempSync(join(tmpdir(), 'hx-gate-'));
+  try { run(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+function runGate(dir, missing = '', extraEnv = {}) {
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+  for (const tool of tools.filter((name) => name !== missing)) {
+    let body = 'exit 0';
+    if (tool === 'cargo') body = 'case "$*" in "fmt --version"|"clippy --version") exit 0;; esac\necho "unexpected cargo invocation" >&2\nexit 73';
+    if (tool === 'rustup') body = 'if [ "$FAIL_RUSTUP" = 1 ]; then exit 9; fi\nprintf "%s\\n" "$TARGETS"';
+    if (tool === 'perl') body = 'case "$*" in *"$MISSING_MODULE"*) [ -z "$MISSING_MODULE" ] || exit 9;; esac';
+    if (tool === 'python3') body = '[ "$MISSING_MODULE" != pytest ]';
+    writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
+    chmodSync(join(bin, tool), 0o755);
+  }
+  return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
+    encoding: 'utf8', timeout: 5000,
+    env: { HOME: dir, PATH: bin, TARGETS: targets.join('\n'), FAIL_RUSTUP: '', MISSING_MODULE: '', ...extraEnv },
+  });
+}
+
+function failure(result, message) {
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before cargo`, () => sandbox((dir) => {
+    failure(runGate(dir, tool), `required tool ${tool} is not installed`);
+  }));
+}
+for (const target of targets) {
+  test(`missing target ${target}`, () => sandbox((dir) => {
+    failure(runGate(dir, '', { TARGETS: targets.filter((name) => name !== target).join('\n') }),
+      `required Rust target ${target} is not installed (rustup target add ${target})`);
+  }));
+}
+test('rustup failure', () => sandbox((dir) => {
+  failure(runGate(dir, '', { FAIL_RUSTUP: '1' }), 'cannot list installed Rust targets');
+}));
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
+  test(`missing module ${module}`, () => sandbox((dir) => {
+    failure(runGate(dir, '', { MISSING_MODULE: module }),
+      `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
+  }));
+}
+
+for (const [name, line, status] of [
+  ['unpinned action', '      - uses: actions/checkout@v4', 1],
+  ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', 0],
+  ['no workflows', null, 0],
+]) {
+  test(name, () => sandbox((dir) => {
+    if (line !== null) {
+      mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+      writeFileSync(join(dir, '.github/workflows/test.yml'), `${line}\n`);
+    }
+    const block = gate.match(/step "workflow actions are pinned by full commit hash"\n([\s\S]*?)(?=\nstep ")/);
+    assert.ok(block, 'gate must check action pins');
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${block[1]}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, status, result.stdout + result.stderr);
+  }));
+}
+
+test('only repository-file guards may skip checks', () => {
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.deepEqual(skips.map((line) => line.match(/SKIPPED: ([^"]+)/)?.[1]).sort(),
+    ['no C files', 'no JavaScript files']);
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|if .*command -v|if .*rustup target/);
+});
