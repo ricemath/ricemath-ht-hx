@@ -19,15 +19,7 @@ function [result, err] = ricemath_hthx_call(name, varargin)
         end
         shape(shape == 1) = dims(shape == 1);
     end
-    for index = 1:numel(varargin)
-        value = varargin{index};
-        dims = size(value);
-        dims(end + 1:numel(shape)) = 1;
-        if ~isa(value, 'single')
-            value = double(value);
-        end
-        varargin{index} = repmat(value, shape ./ max(dims, 1));
-    end
+    varargin = expand_inputs(varargin, shape);
     err = [];
     try
         result = ricemath_hthx_mex(name, varargin{:});
@@ -37,6 +29,18 @@ function [result, err] = ricemath_hthx_call(name, varargin)
             error(fault.identifier, '%s', err.message);
         end
         result = [];
+    end
+end
+
+function values = expand_inputs(values, shape)
+    for index = 1:numel(values)
+        value = values{index};
+        dims = size(value);
+        dims(end + 1:numel(shape)) = 1;
+        if ~isa(value, 'single')
+            value = double(value);
+        end
+        values{index} = repmat(value, shape ./ max(dims, 1));
     end
 end
 
