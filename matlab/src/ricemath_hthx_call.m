@@ -1,5 +1,8 @@
-function result = ricemath_hthx_call(name, varargin)
+function [result, err] = ricemath_hthx_call(name, varargin)
     % RICEMATH_HTHX_CALL Broadcast real numeric arrays and call the MEX gateway.
+    % One output: a C status throws ricemath:hthx:<kind name>.
+    % Two outputs: a C status never throws; result is [] and err is a struct with
+    % status, kind_name, field, reason and message; err is [] on success.
     % Copyright (c) 2026 Kevin J. Rice
     shape = [1, 1];
     for index = 1:numel(varargin)
@@ -25,5 +28,35 @@ function result = ricemath_hthx_call(name, varargin)
         end
         varargin{index} = repmat(value, shape ./ max(dims, 1));
     end
-    result = ricemath_hthx_mex(name, varargin{:});
+    err = [];
+    try
+        result = ricemath_hthx_mex(name, varargin{:});
+    catch fault
+        err = status_struct(fault);
+        if nargout < 2
+            error(fault.identifier, '%s', err.message);
+        end
+        result = [];
+    end
+end
+
+function err = status_struct(fault)
+    % The gateway reports "<field>: <reason>" under the identifier of the kind.
+    prefix = 'ricemath:hthx:';
+    kinds = {'invalid_input', 'no_value', 'no_convergence', 'null_pointer', 'panic', ...
+             'unknown_error'};
+    split = strfind(fault.message, ': ');
+    kind = strrep(fault.identifier, prefix, '');
+    known = strncmp(fault.identifier, prefix, numel(prefix)) && any(strcmp(kind, kinds));
+    if ~known || isempty(split) || strncmp(fault.message, 'Unknown function', 16)
+        rethrow(fault);
+    end
+    field = fault.message(1:split(1) - 1);
+    reason = fault.message(split(1) + 2:end);
+    words = strrep(kind, '_', ' ');
+    if strcmp(kind, 'invalid_input') && ~isempty(field)
+        words = [words ' ' field];
+    end
+    err = struct('status', find(strcmp(kind, kinds)), 'kind_name', kind, 'field', field, ...
+                 'reason', reason, 'message', [words ': ' reason]);
 end
