@@ -9,7 +9,7 @@ static int32_t call_counterflow_effectiveness(const double *a, bool single, doub
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_counterflow_effectiveness((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -23,7 +23,7 @@ static int32_t call_parallel_flow_effectiveness(const double *a, bool single, do
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_parallel_flow_effectiveness((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -37,7 +37,7 @@ static int32_t call_phase_change_effectiveness(const double *a, bool single, dou
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_phase_change_effectiveness((double)a[0], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -51,7 +51,7 @@ static int32_t call_counterflow_ntu(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_counterflow_ntu((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -65,7 +65,7 @@ static int32_t call_parallel_flow_ntu(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_parallel_flow_ntu((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -79,7 +79,7 @@ static int32_t call_phase_change_ntu(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_phase_change_ntu((double)a[0], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -93,7 +93,7 @@ static int32_t call_log_mean_temperature_difference(const double *a, bool single
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_log_mean_temperature_difference((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -107,7 +107,7 @@ static int32_t call_counterflow_lmtd(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_counterflow_lmtd((double)a[0], (double)a[1], (double)a[2], (double)a[3], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -121,7 +121,7 @@ static int32_t call_parallel_flow_lmtd(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_parallel_flow_lmtd((double)a[0], (double)a[1], (double)a[2], (double)a[3], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -135,7 +135,7 @@ static int32_t call_crossflow_unmixed_effectiveness(const double *a, bool single
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_unmixed_effectiveness((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -149,7 +149,7 @@ static int32_t call_crossflow_cmax_mixed_effectiveness(const double *a, bool sin
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_cmax_mixed_effectiveness((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -163,7 +163,7 @@ static int32_t call_crossflow_cmin_mixed_effectiveness(const double *a, bool sin
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_cmin_mixed_effectiveness((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -177,7 +177,7 @@ static int32_t call_crossflow_both_mixed_effectiveness(const double *a, bool sin
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_both_mixed_effectiveness((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -191,7 +191,7 @@ static int32_t call_crossflow_cmax_mixed_ntu(const double *a, bool single, doubl
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_cmax_mixed_ntu((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -205,7 +205,7 @@ static int32_t call_crossflow_cmin_mixed_ntu(const double *a, bool single, doubl
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_cmin_mixed_ntu((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -219,7 +219,7 @@ static int32_t call_crossflow_unmixed_ntu(const double *a, bool single, double *
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_unmixed_ntu((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -233,7 +233,7 @@ static int32_t call_shell_tube_effectiveness(const double *a, bool single, doubl
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_shell_tube_effectiveness((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -247,7 +247,7 @@ static int32_t call_shell_tube_ntu(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_shell_tube_ntu((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -261,7 +261,7 @@ static int32_t call_shell_tube_correction_factor(const double *a, bool single, d
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_shell_tube_correction_factor((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -275,7 +275,7 @@ static int32_t call_shell_tube_max_p(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_shell_tube_max_p((double)a[0], (uint32_t)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -289,7 +289,7 @@ static int32_t call_effectiveness(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_effectiveness((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -305,9 +305,9 @@ static int32_t call_rate(const double *a, bool single, double *v,
     } else {
         rm_hx_rating out = {0};
         const int32_t status = rm_hx_rate((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], &out, detail);
-        v[0] = (double)out.duty;
-        v[1] = (double)out.t_hot_out;
-        v[2] = (double)out.t_cold_out;
+        v[0] = out.duty;
+        v[1] = out.t_hot_out;
+        v[2] = out.t_cold_out;
         return status;
     }
 }
@@ -322,8 +322,8 @@ static int32_t call_p_and_r(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_p_and_r((double)a[0], (double)a[1], (double)a[2], (double)a[3], out, detail);
-        v[0] = (double)out[0];
-        v[1] = (double)out[1];
+        v[0] = out[0];
+        v[1] = out[1];
         return status;
     }
 }
@@ -337,7 +337,7 @@ static int32_t call_mean_temperature_difference(const double *a, bool single, do
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_mean_temperature_difference((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -351,7 +351,7 @@ static int32_t call_ua_from_temperatures(const double *a, bool single, double *v
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_ua_from_temperatures((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -365,7 +365,7 @@ static int32_t call_series_counterflow_effectiveness(const double *a, bool singl
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_series_counterflow_effectiveness((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -379,7 +379,7 @@ static int32_t call_series_counterflow_unit_effectiveness(const double *a, bool 
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_series_counterflow_unit_effectiveness((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -393,7 +393,7 @@ static int32_t call_series_parallel_effectiveness(const double *a, bool single, 
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_series_parallel_effectiveness((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -407,7 +407,7 @@ static int32_t call_series_parallel_unit_effectiveness(const double *a, bool sin
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_series_parallel_unit_effectiveness((double)a[0], (double)a[1], (uint32_t)a[2], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -422,8 +422,8 @@ static int32_t call_counterflow_temperatures_at(const double *a, bool single, do
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_counterflow_temperatures_at((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], out, detail);
-        v[0] = (double)out[0];
-        v[1] = (double)out[1];
+        v[0] = out[0];
+        v[1] = out[1];
         return status;
     }
 }
@@ -438,8 +438,8 @@ static int32_t call_parallel_flow_temperatures_at(const double *a, bool single, 
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_parallel_flow_temperatures_at((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], out, detail);
-        v[0] = (double)out[0];
-        v[1] = (double)out[1];
+        v[0] = out[0];
+        v[1] = out[1];
         return status;
     }
 }
@@ -453,7 +453,7 @@ static int32_t call_ntu(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_ntu((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -467,7 +467,7 @@ static int32_t call_size_ua(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_size_ua((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -482,8 +482,8 @@ static int32_t call_crossflow_both_mixed_peak(const double *a, bool single, doub
     } else {
         rm_hx_peak out = {0};
         const int32_t status = rm_hx_crossflow_both_mixed_peak((double)a[0], &out, detail);
-        v[0] = (double)out.ntu;
-        v[1] = (double)out.effectiveness;
+        v[0] = out.ntu;
+        v[1] = out.effectiveness;
         return status;
     }
 }
@@ -497,7 +497,7 @@ static int32_t call_crossflow_both_mixed_ntu(const double *a, bool single, doubl
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_both_mixed_ntu((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -511,7 +511,7 @@ static int32_t call_crossflow_unmixed_effectiveness_approx(const double *a, bool
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_crossflow_unmixed_effectiveness_approx((double)a[0], (double)a[1], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }
@@ -525,7 +525,7 @@ static int32_t call_correction_factor(const double *a, bool single, double *v,
     } else {
         double out[2] = {0};
         const int32_t status = rm_hx_correction_factor((int32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], out, detail);
-        v[0] = (double)out[0];
+        v[0] = out[0];
         return status;
     }
 }

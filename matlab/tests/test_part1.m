@@ -2,18 +2,17 @@ function test_part1()
     % TEST_PART1 Check gateway dispatch, precision, shapes, errors and wrappers.
     % Copyright (c) 2026 Kevin J. Rice
     % Expected bits come from one native Rust fixture_results run, never an oracle.
-    rows = strsplit(fileread(getenv('RICEMATH_HT_HX_RESULTS')), '\n');
+    text = fileread(getenv('RICEMATH_HT_HX_RESULTS'));
     names = {'counterflow_effectiveness', 'log_mean_temperature_difference', ...
              'shell_tube_correction_factor'};
     ids = [0, 16, 13];
     for index = 1:numel(names)
         for precision = {'f64', 'f32'}
-            for line = rows
-                fields = strsplit(line{1}, '\t');
-                if numel(fields) ~= 8 || ~strcmp(fields{2}, precision{1}) || ...
-                        str2double(fields{3}) ~= ids(index) || ~strcmp(fields{7}, '0')
-                    continue
-                end
+            pattern = sprintf('(?m)^R\t%s\t%d\t[^\n]+\t0\t[^\n]+$', ...
+                              precision{1}, ids(index));
+            rows = regexp(text, pattern, 'match');
+            assert(~isempty(rows));
+            fields = strsplit(rows{min(20, numel(rows))}, '\t');
                 args = num2cell(decode_hex(fields{5}));
                 expected = decode_hex(fields{6});
                 if strcmp(precision{1}, 'f32')
@@ -23,10 +22,6 @@ function test_part1()
                 actual = feval(['ricemath.hthx.' names{index}], args{:});
                 assert(strcmp(class(actual), class(expected)));
                 assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')));
-                break
-            end
-            assert(exist('actual', 'var') == 1);
-            clear actual;
         end
     end
     out = ricemath.hthx.counterflow_effectiveness([1; 2], [0, 0.5, 1]);
