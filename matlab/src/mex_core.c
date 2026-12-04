@@ -14,7 +14,6 @@ typedef struct {
     int32_t (*call)(const double *, bool, double *, rm_hx_error_detail *);
 } Binding;
 #include "ricemath_hthx_mex_table.h"
-
 static double element(const mxArray *array, size_t index) {
     if (mxIsSingle(array)) { return (double)((const float *)mxGetData(array))[index]; }
     return ((const double *)mxGetData(array))[index];
