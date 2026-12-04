@@ -96,11 +96,10 @@ def check_status(
     top: dict[str, str],
     listed: list[str],
     fns: dict[str, str],
-    tests: list[str],
     *,
     where: pathlib.Path,
     errors: list[str],
-) -> None:
+) -> bool:
     """Check that implementation status and test files match the source."""
     status, mod = top["status"], top["module"]
     exist = [fns.get(f) == mod for f in listed]
@@ -112,10 +111,9 @@ def check_status(
         errors.append(
             f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
         )
-    elif status == "implemented":
-        errors += [
-            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
-        ]
+    else:
+        return status == "implemented"
+    return False
 
 
 def check_specs(
@@ -134,7 +132,7 @@ def check_specs(
         if missing:
             errors.append(f"{where}: missing keys {missing}")
             continue
-        name, mod, status = top["name"], top["module"], top["status"]
+        name, mod = top["name"], top["module"]
         if spec.stem != name:
             errors.append(f"{where}: file name differs from name {name}")
         if mod not in MODULES:
@@ -150,7 +148,10 @@ def check_specs(
                 errors.append(f"{where}: signatures do not name pub fn {f}")
         check_fixture(top, where, listed, fixture_functions, errors)
         tests = check_validation(text, where, errors)
-        check_status(top, listed, fns, tests, where=where, errors=errors)
+        if check_status(top, listed, fns, where=where, errors=errors):
+            errors += [
+                f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+            ]
 
 
 def main() -> None:
