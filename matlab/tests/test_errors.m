@@ -26,7 +26,7 @@ function row = find_row(rows, kind)
     for index = 1:numel(rows)
         if mod(str2double(rows{index}{3}), 256) == kind
             row = rows{index};
-            return;
+            return
         end
     end
     error('test_errors:no_row', 'No fixture row of kind %d', kind);
