@@ -22,7 +22,7 @@ function runGate(dir, missing = '', extraEnv = {}) {
   symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   for (const tool of tools.filter((name) => name !== missing)) {
     let body = 'exit 0';
-    if (tool === 'cargo') body = 'case "$*" in "fmt --version"|"clippy --version") exit 0;; esac\necho "unexpected cargo invocation" >&2\nexit 73';
+    if (tool === 'cargo') body = 'case "$*" in "fmt --version"|"clippy --version") [ "$FAIL_COMPONENT" != "${1}" ]; exit $?;; esac\necho "unexpected cargo invocation" >&2\nexit 73';
     if (tool === 'rustup') body = 'if [ "$FAIL_RUSTUP" = 1 ]; then exit 9; fi\nprintf "%s\\n" "$TARGETS"';
     if (tool === 'perl') body = 'case "$*" in *"$MISSING_MODULE"*) [ -z "$MISSING_MODULE" ] || exit 9;; esac';
     if (tool === 'python3') body = '[ "$MISSING_MODULE" != pytest ]';
@@ -31,7 +31,7 @@ function runGate(dir, missing = '', extraEnv = {}) {
   }
   return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
     encoding: 'utf8', timeout: 5000,
-    env: { HOME: dir, PATH: bin, TARGETS: targets.join('\n'), FAIL_RUSTUP: '', MISSING_MODULE: '', ...extraEnv },
+    env: { HOME: dir, PATH: bin, TARGETS: targets.join('\n'), FAIL_RUSTUP: '', MISSING_MODULE: '', FAIL_COMPONENT: '', ...extraEnv },
   });
 }
 
@@ -62,6 +62,19 @@ for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
       `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
   }));
 }
+
+for (const [command, component] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+  test(`missing Rust component ${component}`, () => sandbox((dir) => {
+    failure(runGate(dir, '', { FAIL_COMPONENT: command }),
+      `required Rust component ${component} is not installed`);
+  }));
+}
+test('all prerequisites present reaches build checks', () => sandbox((dir) => {
+  const result = runGate(dir);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+}));
 
 for (const [name, line, status] of [
   ['unpinned action', '      - uses: actions/checkout@v4', 1],

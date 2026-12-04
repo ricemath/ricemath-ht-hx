@@ -39,16 +39,19 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
-python3 -I - <<'CHECK_ACTION_PINS'
-import pathlib
-import re
-for path in sorted(pathlib.Path('.github/workflows').glob('*.yml')):
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if re.match(r'^\s*(?:-\s*)?uses\s*:', line) and not re.fullmatch(
-            r'\s*(?:-\s*)?uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-fA-F]{40} # \S[^\r\n]*', line
-        ):
-            raise SystemExit(f'{path}:{number}: action must be pinned by full commit hash with a tag comment')
-CHECK_ACTION_PINS
+uses_line='^[[:space:]]*(-[[:space:]]*)?uses[[:space:]]*:'
+pinned_action='^[[:space:]]*(-[[:space:]]*)?uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-fA-F]{40} # [^[:space:]].*$'
+for workflow in .github/workflows/*.yml; do
+  [ -f "$workflow" ] || continue
+  line_number=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line_number=$((line_number + 1))
+    if [[ $line =~ $uses_line && ! $line =~ $pinned_action ]]; then
+      printf 'gate: ERROR: %s:%s: action must be pinned by full commit hash with a tag comment\n' "$workflow" "$line_number" >&2
+      exit 1
+    fi
+  done < "$workflow"
+done
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
