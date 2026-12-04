@@ -42,18 +42,6 @@ KEYS = [
 READ = {"direct", "via", "none"}
 
 
-def keys_of(fixture_file: str) -> set[str] | None:
-    """Return fixture function keys, or None for a missing file."""
-    path = ROOT / "tests" / "fixtures" / fixture_file
-    if not path.is_file():
-        return None
-    return {
-        line.split("\t", 1)[0]
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if not line.startswith("#")
-    }
-
-
 def check_fixture(
     top: dict[str, str],
     where: pathlib.Path,
@@ -66,10 +54,16 @@ def check_fixture(
     if len(parts) != 2:
         errors.append(f"{where}: fixture must be '<file> <key>'")
     else:
-        ks = keys_of(parts[0])
-        if ks is None:
+        path = ROOT / "tests" / "fixtures" / parts[0]
+        if not path.is_file():
             errors.append(f"{where}: fixture file {parts[0]} missing")
-        elif parts[1] != "all" and parts[1] not in ks:
+            return
+        ks = {
+            line.split("\t", 1)[0]
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if not line.startswith("#")
+        }
+        if parts[1] != "all" and parts[1] not in ks:
             errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
         else:
             fixture_functions.update(ks)
