@@ -13,15 +13,16 @@ function test_part1()
             rows = regexp(text, pattern, 'match');
             assert(~isempty(rows));
             fields = strsplit(rows{min(20, numel(rows))}, '\t');
-                args = num2cell(decode_hex(fields{5}));
-                expected = decode_hex(fields{6});
-                if strcmp(precision{1}, 'f32')
-                    args = cellfun(@single, args, 'UniformOutput', false);
-                    expected = single(expected);
-                end
-                actual = feval(['ricemath.hthx.' names{index}], args{:});
-                assert(strcmp(class(actual), class(expected)));
-                assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')));
+            args = num2cell(decode_hex(fields{5}));
+            expected = decode_hex(fields{6});
+            if strcmp(precision{1}, 'f32')
+                args = cellfun(@single, args, 'UniformOutput', false);
+                expected = single(expected);
+            end
+            actual = feval(['ricemath.hthx.' names{index}], args{:});
+            assert(strcmp(class(actual), class(expected)));
+            assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')), ...
+                   [names{index} ' ' precision{1} ' ' num2hex(actual) ' != ' num2hex(expected)]);
         end
     end
     out = ricemath.hthx.counterflow_effectiveness([1; 2], [0, 0.5, 1]);

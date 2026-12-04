@@ -89,7 +89,7 @@ static void evaluate(const Binding *binding, int count, const mxArray *args[], m
             mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
         }
         for (size_t i = 0; i < binding->outputs; ++i) {
-            mxArray *array = binding->fields[0] != NULL ?
+            const mxArray *array = binding->fields[0] != NULL ?
                              mxGetFieldByNumber(result, 0, (int)i) : result;
             store(array, binding->fields[0] != NULL ? index : index + i * length, values_out[i]);
         }
