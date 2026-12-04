@@ -48,8 +48,16 @@ await test("invalid inputs map to NUM and identify the argument", (): void => {
 
 await test("error factory receives mapped codes and ordinary exceptions pass through", (): void => {
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
-  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE]) {
-    const expected = status === STATUS.NO_CONVERGENCE ? "#VALUE!" : "#NUM!";
+  for (const status of [
+    STATUS.INVALID_INPUT,
+    257,
+    513,
+    STATUS.NO_VALUE,
+    STATUS.NO_CONVERGENCE,
+    STATUS.BAD_CALL,
+  ]) {
+    const expected =
+      status === STATUS.NO_CONVERGENCE || status === STATUS.BAD_CALL ? "#VALUE!" : "#NUM!";
     assert.throws(
       (): unknown =>
         call((): never => {
