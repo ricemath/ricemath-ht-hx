@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 const root = resolve(import.meta.dirname, "../..");
+const out = mkdtempSync(join(tmpdir(), "hx-dist-"));
 function command(cwd: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(cwd, "excel/tools/addin.mjs"), ...args], {
     cwd,
@@ -74,20 +75,13 @@ await test("Given metadata, when runtime is registered, then every id is associa
   assert.equal(command(root, "check-manifest").status, 0);
 });
 await test("Given wasm, when built, then every runtime resource exists", (): void => {
-  const out = mkdtempSync(join(tmpdir(), "hx-dist-"));
   const result = command(root, "build", out);
   assert.equal(result.status, 0, String(result.stderr));
-  for (const file of [
-    "excel/src/register.js",
-    "excel/src/functions.js",
-    "excel/src/engine.js",
-    "wasm/js/ht-hx.js",
-    "excel/src/ricemath_ht_hx_wasm.wasm",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-    "excel/manifest.xml",
-    "package.json",
-  ]) {
+  const files =
+    "excel/src/register.js excel/src/functions.js excel/src/engine.js wasm/js/ht-hx.js " +
+    "excel/src/ricemath_ht_hx_wasm.wasm excel/src/functions.html " +
+    "excel/generated/functions.json excel/manifest.xml package.json";
+  for (const file of files.split(" ")) {
     assert.ok(readFileSync(join(out, file)).length, file);
   }
 });
@@ -114,7 +108,7 @@ await test("Given Office ready, when wasm loads, then functions and Excel errors
       ),
   });
   try {
-    await import("../src/register.ts");
+    await import(join(out, "excel/src/register.js"));
     await ready;
     assert.equal(calls.size, 37);
     const phaseChange = calls.get("PHASE_CHANGE_EFFECTIVENESS");
