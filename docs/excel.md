@@ -24,10 +24,9 @@ integer count in [1, 4294967295]; `units` has the same positive integer range.
 Shell-and-tube means equal shells in counterflow series, each with one shell pass
 and an even number of tube passes.
 
-A matrix result spills into adjacent cells in one row. Leave those cells empty.
-The result order is NTU, effectiveness for the peak; P, R for `P_AND_R`;
-hot, cold for the temperature profiles; and duty, hot outlet, cold outlet for `RATE`.
-All other functions return one number.
+Matrix results spill into one row of empty cells: NTU, effectiveness for the peak;
+P, R for `P_AND_R`; hot, cold for profiles; duty, hot outlet, cold outlet for `RATE`.
+Other functions return one number.
 
 | Excel name | Arguments with units and ranges, in order | Rust function |
 |---|---|---|
@@ -187,16 +186,11 @@ block against its file, and verifies every metadata id appears in the table.
 
 Lint exceptions, if needed, must name a rule and give a reason on the preceding
 line: `// eslint-disable-next-line <rule> -- <reason>`.
-Keep TypeScript erasable and Prettier clean. The example can also be linted directly:
-
-```sh
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/examples/example.ts
-```
+Keep TypeScript erasable and Prettier clean.
 
 ## Example
 
-Run [excel/examples/example.ts](../excel/examples/example.ts) from the repository
-root, passing the built module path as its first argument:
+From the repository root, pass the wasm path to [the example](../excel/examples/example.ts):
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_ht_hx_wasm.wasm
