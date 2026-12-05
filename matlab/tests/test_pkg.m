@@ -1,26 +1,29 @@
-function test_pkg()
-    % TEST_PKG Build and load a package without source paths or persistent state.
+function test_pkg(work)
+    % TEST_PKG Install with isolated paths and package databases in a child Octave.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    saved_path = path();
-    saved_list = pkg('local_list');
-    saved_global = pkg('global_list');
-    [saved_prefix, saved_arch] = pkg('prefix');
-    work = tempname();
-    mkdir(work);
-    cleanup = onCleanup(@() restore(work, saved_path, saved_list, saved_global, ...
-                                    saved_prefix, saved_arch));
+    if nargin == 0
+        work = tempname();
+        mkdir(work);
+        cleanup = onCleanup(@() rmdir(work, 's'));
+        expression = ['addpath(' matlab_quote(fullfile(root, 'matlab', 'tests')) ...
+                      '); test_pkg(' matlab_quote(work) ')'];
+        command = ['env XDG_CONFIG_HOME=' shell_quote(work) ...
+                   ' octave --no-gui --no-window-system --norc --quiet --eval ' ...
+                   shell_quote(expression)];
+        [status, output] = system(command);
+        assert(status == 0, 'Isolated package test failed: %s', output);
+        return
+    end
     addpath(fullfile(root, 'matlab', 'pkg'));
-    mex_file = which('ricemath_hthx_mex');
+    mex_file = fullfile(root, 'target', 'matlab', ['ricemath_hthx_mex.' mexext()]);
     archive = build_pkg(fullfile(work, 'build'), mex_file);
     assert(exist(archive, 'file') == 2);
     pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'packages'));
     pkg('global_list', fullfile(work, 'global_packages'));
+    cleanup = onCleanup(@() uninstall());
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-           fileparts(mex_file));
-    clear ricemath_hthx_mex ricemath_hthx_call;
     pkg('load', 'ricemath-hthx');
     resolved = which('ricemath_hthx_mex');
     assert(strncmp(resolved, work, numel(work)), 'MEX must come from temporary package');
@@ -33,23 +36,19 @@ function test_pkg()
     assert(isempty(pkg('list')));
 end
 
-function restore(work, saved_path, saved_list, saved_global, saved_prefix, saved_arch)
-    try
+function uninstall()
+    if ~isempty(pkg('list', 'ricemath-hthx'))
         pkg('unload', 'ricemath-hthx');
-        if ~isempty(pkg('list', 'ricemath-hthx'))
-            pkg('uninstall', '-local', 'ricemath-hthx');
-        end
-    catch
-        % Restore the caller's package configuration even after an installation failure.
+        pkg('uninstall', '-local', 'ricemath-hthx');
     end
-    clear ricemath_hthx_mex ricemath_hthx_call;
-    pkg('prefix', saved_prefix, saved_arch);
-    pkg('local_list', saved_list);
-    pkg('global_list', saved_global);
-    path(saved_path);
-    if exist(work, 'dir') == 7
-        rmdir(work, 's');
-    end
+end
+
+function quoted = matlab_quote(value)
+    quoted = [char(39) strrep(value, char(39), [char(39) char(39)]) char(39)];
+end
+
+function quoted = shell_quote(value)
+    quoted = [char(39) strrep(value, char(39), [char(39) '"' char(39) '"' char(39)]) char(39)];
 end
 
 %!test
