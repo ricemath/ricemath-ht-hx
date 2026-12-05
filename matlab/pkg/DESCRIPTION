@@ -1,0 +1,10 @@
+Name: ricemath-hthx
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Two-stream heat exchanger calculations
+Description: MATLAB-compatible namespaced functions over the ricemath heat exchanger
+ C library, with single and double precision and caller-owned errors.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
