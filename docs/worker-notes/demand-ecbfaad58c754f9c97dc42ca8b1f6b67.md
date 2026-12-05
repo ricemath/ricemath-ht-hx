@@ -2,3 +2,4 @@ Address the post-check line budget finding in the existing Excel documentation r
 Read the plan and repository rules, then inspect the example and documentation tests.
 Reduce TypeScript size while preserving observable documentation checks.
 Run the focused Excel tests and the declared project gate.
+The reported 433 lines match the document, example, tests and README addition; simplify the example and keep its checked source block synchronized.
