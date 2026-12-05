@@ -43,7 +43,7 @@ await test("Given native rows, when replayed through Excel, then bits and mapped
       const value = fn(...args);
       const values = typeof value === "number" ? [value] : value[0];
       assert.ok(values, at);
-      assert.deepEqual(values.map(bits), numbers(output).map(bits), at);
+      assert.deepEqual(values.map(bits), output.split(","), at);
       if (typeof value !== "number") assert.equal(value.length, 1, at);
     } else {
       const kind = Number(status) & 255;
@@ -64,5 +64,25 @@ await test("Given native rows, when replayed through Excel, then bits and mapped
     replayed += 1;
   }
   assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
-  console.log(`Excel replay: ${replayed} f64 rows; unbound: ${JSON.stringify([...unbound])}`);
+  console.log(
+    `Excel replay: ${String(replayed)} f64 rows; unbound: ${JSON.stringify([...unbound])}`,
+  );
+});
+
+await test("Given invalid integer or enum inputs, when called, then Excel rejects them", (): void => {
+  for (const shell_passes of [NaN, Infinity, -1, 0.5, 4294967296]) {
+    assert.throws((): number => functions.shell_tube_max_p(1, shell_passes), /#VALUE!/);
+    assert.throws(
+      (): number => functions.shell_tube_correction_factor(0.1, 1, shell_passes),
+      /#VALUE!/,
+    );
+  }
+  assert.throws((): number => functions.shell_tube_max_p(1, 0), /#NUM!.*shell_passes/);
+  for (const arrangement of [NaN, Infinity, -1, 0.5, 7]) {
+    assert.throws((): number => functions.correction_factor(arrangement, 0, 0.1, 1), /#VALUE!/);
+    assert.throws(
+      (): number => functions.mean_temperature_difference(arrangement, 0, 100, 80, 20, 40),
+      /#VALUE!/,
+    );
+  }
 });

@@ -31,7 +31,7 @@ export function fixture(at: string, cache: Map<string, string[]>): Record<string
   const values = line.split("\t");
   assert.equal(values.length, header.split("\t").length);
   return Object.fromEntries(
-    header.split("\t").map((key, i): [string, string] => [key, values[i]!]),
+    header.split("\t").map((key, i): [string, string] => [key, values[i] ?? ""]),
   );
 }
 
