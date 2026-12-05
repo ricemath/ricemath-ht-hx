@@ -36,8 +36,8 @@ for (const [name, inputs] of Object.entries(cases)) {
     for (const input of inputs.split(";")) {
       const args = input.split(",").map(Number);
       const expected = module.f64.call(name, args);
-      const actual = fn(...args);
-      const row = typeof actual === "number" ? [actual] : actual[0];
+      const actual: number | number[][] = fn(...args);
+      const row: number[] | undefined = typeof actual === "number" ? [actual] : actual[0];
       assert.ok(row);
       const values = typeof expected === "number" ? [expected] : Object.values(expected);
       assert.deepEqual(row.map(bits), values.map(bits));
