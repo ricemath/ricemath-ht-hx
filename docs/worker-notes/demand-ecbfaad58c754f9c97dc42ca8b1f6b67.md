@@ -6,3 +6,4 @@ The reported 433 lines match the document, example, tests and README addition; s
 The simplified example preserves all seven output rows; all five documentation tests and example formatting pass. Tightened redundant prose to leave room under the total line budget.
 Example ESLint, formatting and baseline documentation tests pass; the full gate has passed prerequisite checks and is running the Rust suite.
 The gate reached Go staticcheck but its host cache was read-only; rerun with XDG_CACHE_HOME in target/cache, without repository configuration changes.
+All 43 Excel Node tests pass, including 5,086 replay rows; the row files now total 385 lines including the README bullet. Gate rerun is progressing with a writable cache.
