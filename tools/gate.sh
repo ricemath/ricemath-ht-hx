@@ -59,6 +59,54 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'CHECK_RELEASE'
+import json
+import pathlib
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: release files: {message}")
+
+
+# Read the scalar fields of the repository's CFF form, without a YAML dependency.
+def cff_scalar(value):
+    value = value.strip()
+    if value.startswith('"'):
+        return json.loads(value)
+    if value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+citation = pathlib.Path('CITATION.cff').read_text(encoding='utf-8')
+fields = {}
+for line in citation.splitlines():
+    match = re.fullmatch(r'([a-z-]+):\s*(.*)', line)
+    if match:
+        key, value = match.groups()
+        require(key not in fields, f"duplicate CFF field {key}")
+        fields[key] = cff_scalar(value)
+    owner = re.fullmatch(r'\s*(?:-\s*)?(orcid|doi|date-released):\s*(.*)', line)
+    if owner:
+        require(owner[2].strip() == '""', f"CFF {owner[1]} must be absent or empty")
+
+require(fields.get('cff-version') == '1.2.0', 'CFF version must be 1.2.0')
+require(bool(fields.get('title')), 'CFF title is required')
+require(fields.get('license') == 'MIT OR Apache-2.0', 'CFF license must be MIT OR Apache-2.0')
+metadata = json.loads(pathlib.Path('.zenodo.json').read_text(encoding='utf-8'))
+require(metadata.get('title') == fields['title'], 'titles must match')
+require(metadata.get('license') == 'MIT OR Apache-2.0', 'Zenodo license must be MIT OR Apache-2.0')
+for key in ('doi', 'publication_date'):
+    require(metadata.get(key) == '', f"Zenodo {key} must be empty")
+creators = metadata.get('creators')
+require(isinstance(creators, list) and bool(creators), 'Zenodo creators are required')
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get('orcid') == '', 'creator orcid must be empty')
+CHECK_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
