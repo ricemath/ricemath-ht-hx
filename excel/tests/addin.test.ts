@@ -4,7 +4,6 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-
 const root = resolve(import.meta.dirname, "../..");
 function command(cwd: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(cwd, "excel/tools/addin.mjs"), ...args], {
@@ -53,6 +52,8 @@ for (const [before, after] of [
   ["functions.html", "missing.html"],
   ["</OfficeApp>", "</Broken>"],
   ["0.1.0.0", "0.2.0.0"],
+  ["ricemath</ProviderName>", "rice&math</ProviderName>"],
+  ["https://localhost:3000", "http://localhost:3000"],
 ] as const) {
   await test(`Given invalid manifest ${after}, when checked, then rejected`, (): void => {
     const dir = sandbox();

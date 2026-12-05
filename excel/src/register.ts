@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/ht-hx.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (...args: number[]) => number | number[][]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const associations = {
   CROSSFLOW_CMAX_MIXED_EFFECTIVENESS: functions.crossflow_cmax_mixed_effectiveness,
   CROSSFLOW_CMIN_MIXED_EFFECTIVENESS: functions.crossflow_cmin_mixed_effectiveness,
@@ -48,7 +46,6 @@ export const associations = {
   NTU: functions.ntu,
   SIZE_UA: functions.size_ua,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_ht_hx_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Wasm fetch failed: ${String(response.status)}`);

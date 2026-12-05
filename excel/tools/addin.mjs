@@ -1,7 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-
 const root = resolve(import.meta.dirname, "../..");
 const excel = join(root, "excel");
 const read = (path) => readFileSync(join(excel, path), "utf8");
@@ -64,6 +63,7 @@ function functionsJson(check) {
 }
 // Parse the manifest's XML subset, rejecting declarations with external entities.
 function elements(xml) {
+  if (/&(?!(?:amp|lt|gt|apos|quot|#\d+|#x[\da-fA-F]+);)/.test(xml)) fail("XML invalid entity");
   const stack = [],
     nodes = [];
   let roots = 0;
@@ -118,7 +118,7 @@ function manifest(out) {
     if (node.attrs.resid && !nodes.some((n) => n.attrs.id === node.attrs.resid))
       fail(`Missing resource ${node.attrs.resid}`);
     const url = node.attrs.DefaultValue;
-    if (!url?.startsWith("https://")) continue;
+    if (node.name !== "bt:Url" && !/^https?:/.test(url ?? "")) continue;
     const parsed = new URL(url);
     const file = parsed.pathname.slice(1);
     if (parsed.origin !== "https://localhost:3000" || !files.includes(file))
