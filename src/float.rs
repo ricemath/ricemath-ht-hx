@@ -201,6 +201,25 @@ mod tests {
     }
 
     #[test]
+    fn narrowing_rounds_ties_subnormals_and_overflow() {
+        for (input, expected) in [
+            (0.0, 0_u32),
+            (-0.0, 1 << 31),
+            (1.0 + f64::from(f32::EPSILON) * 0.5, 1.0_f32.to_bits()),
+            (1.0 + f64::from(f32::EPSILON) * 1.5, 1.0_f32.to_bits() + 2),
+            (f64::from(f32::from_bits(1)) * 0.5, 0),
+            (f64::from(f32::from_bits(1)) * 1.5, 2),
+            (f64::from(f32::MIN_POSITIVE), f32::MIN_POSITIVE.to_bits()),
+            (f64::from(f32::MAX), f32::MAX.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY.to_bits()),
+        ] {
+            assert_eq!(super::narrow_f64(input).to_bits(), expected);
+        }
+        assert!(super::narrow_f64(f64::NAN).is_nan());
+    }
+
+    #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);
