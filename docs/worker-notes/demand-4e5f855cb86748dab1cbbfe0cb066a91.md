@@ -3,3 +3,5 @@ Write Node regression tests first; preserve generated metadata provenance and de
 Run focused tests and the declared project gate; record blockers and final validation here.
 Initial Node tests failed before implementation. Added deterministic JSDoc generator, manifest checks, build and shared runtime; now validating and tightening edge cases.
 Nine focused regressions and TypeScript passed. Formatting found three strict-lint issues; fixing casts and adding runtime/build coverage while the full gate runs.
+Strict Excel lint now passes. Added real wasm initialization/error mapping and build-output tests; full gate is progressing through existing language suites.
+Full gate stopped at staticcheck because its default cache is read-only. Retrying with writable XDG, Go build and lint caches; no repository gate changes.
