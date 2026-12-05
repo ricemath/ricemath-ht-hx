@@ -5,3 +5,4 @@ Run the project gate; leave git writes to the launcher.
 Added failing documentation and isolated-package tests; missing docs/builder fail as expected. Next: implement builder and example.
 Implemented example and staging builder. Package tests use a child Octave with temporary config to avoid touching user package lists.
 - 2026-12-05T00:34:12Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-8a44b2bc0edf42a391c5cd244cd079be.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
+Added complete API/build documentation and the single README bullet; focused tests now exercise package metadata and output mutation.
