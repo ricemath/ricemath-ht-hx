@@ -122,3 +122,76 @@ test('CI installs prerequisites and runs the regression tests before the gate', 
   ]);
   assert.match(job, /go-version: '1\.26\.11'\n\s+cache: false/);
 });
+
+// Given release files, when the isolated gate step runs, then invalid metadata fails.
+function checkReleaseFiles(dir) {
+  const block = gate.match(/step "release files: CITATION.cff and .zenodo.json"\n([\s\S]*?)(?=\nstep ")/);
+  assert.ok(block, 'gate must check release files');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${block[1]}`], {
+    cwd: dir, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+for (const field of ['doi', 'orcid', 'date-released']) {
+  for (const value of ['""', '"filled"', 'null']) {
+    test(`CITATION ${field}: ${value}`, () => sandbox((dir) => {
+      const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+      writeFileSync(join(dir, 'CITATION.cff'), `${citation}${field}: ${value}\n`);
+      writeFileSync(join(dir, '.zenodo.json'), readFileSync(join(root, '.zenodo.json')));
+      const result = checkReleaseFiles(dir);
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, value === '""' ? 0 : 1, result.stdout + result.stderr);
+    }));
+  }
+}
+
+for (const [name, mutate] of [
+  ['doi', (data) => { data.doi = 'filled'; }],
+  ['publication_date', (data) => { data.publication_date = 'filled'; }],
+  ['creator orcid', (data) => { data.creators[0].orcid = 'filled'; }],
+  ['second creator orcid', (data) => { data.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' }); }],
+  ['missing doi', (data) => { delete data.doi; }],
+  ['title mismatch', (data) => { data.title = 'another title'; }],
+  ['wrong license', (data) => { data.license = 'MIT'; }],
+]) {
+  test(`Zenodo rejects ${name}`, () => sandbox((dir) => {
+    writeFileSync(join(dir, 'CITATION.cff'), readFileSync(join(root, 'CITATION.cff')));
+    const metadata = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+    mutate(metadata);
+    writeFileSync(join(dir, '.zenodo.json'), JSON.stringify(metadata));
+    const result = checkReleaseFiles(dir);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  }));
+}
+
+test('real release files pass the release gate step', () => {
+  const result = checkReleaseFiles(root);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('push and pull request workflow installs Rust and runs the gate', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate\n/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.equal((workflow.match(/^  \w+:$/gm) || []).length, 1);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  const commands = [...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]);
+  assert.deepEqual(commands, [
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+  const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
+  assert.equal(actions.length, 3);
+  for (const line of actions) {
+    assert.match(line, /uses: actions\/[a-z-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+  }
+});
