@@ -49,14 +49,19 @@ function err = status_struct(fault)
     prefix = 'ricemath:hthx:';
     kinds = {'invalid_input', 'no_value', 'no_convergence', 'null_pointer', 'panic', ...
              'unknown_error'};
-    split = strfind(fault.message, ': ');
+    message = fault.message;
+    gateway = 'ricemath_hthx_mex: ';
+    if strncmp(message, gateway, numel(gateway))
+        message = message(numel(gateway) + 1:end);
+    end
+    split = strfind(message, ': ');
     kind = strrep(fault.identifier, prefix, '');
     known = strncmp(fault.identifier, prefix, numel(prefix)) && any(strcmp(kind, kinds));
-    if ~known || isempty(split) || strncmp(fault.message, 'Unknown function', 16)
+    if ~known || isempty(split) || strncmp(message, 'Unknown function', 16)
         rethrow(fault);
     end
-    field = fault.message(1:split(1) - 1);
-    reason = fault.message(split(1) + 2:end);
+    field = message(1:split(1) - 1);
+    reason = message(split(1) + 2:end);
     words = strrep(kind, '_', ' ');
     if strcmp(kind, 'invalid_input') && ~isempty(field)
         words = [words ' ' field];
