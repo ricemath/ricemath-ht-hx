@@ -4,3 +4,4 @@ Run focused Octave tests and the declared project gate; report results.
 Verified CodeGraph checkout; MATLAB files are not indexed. Existing package/tests total 243 lines; total row including docs is 487.
 Focused documentation and isolated package tests passed before edits. Shortened document prose while preserving API table, commands and checked example.
 Row reduced from 487 to 399 lines including README bullet; focused tests pass after edits. Full gate started.
+Full gate reached Go lint but staticcheck could not write its default cache in the read-only home. Rerun with writable XDG cache under target.
