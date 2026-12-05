@@ -83,9 +83,7 @@ function text = result_hex(out)
 end
 
 function value = decode_hex(text)
-    high = uint64(hex2dec(text(1:8)));
-    low = uint64(hex2dec(text(9:16)));
-    value = typecast(bitor(bitshift(high, 32), low), 'double');
+    value = hex2num(text);
 end
 
 function names = function_names()
