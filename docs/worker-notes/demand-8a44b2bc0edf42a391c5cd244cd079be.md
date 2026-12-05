@@ -6,3 +6,4 @@ Focused documentation and isolated package tests passed before edits. Shortened 
 Row reduced from 487 to 399 lines including README bullet; focused tests pass after edits. Full gate started.
 Full gate reached Go lint but staticcheck could not write its default cache in the read-only home. Rerun with writable XDG cache under target.
 Final documentation keeps all exports and required sections; row is 390 lines plus this short progress record. Writable-cache gate remains running.
+Finished: row reduced 487 to 390 lines; focused Octave tests passed, full gate exited 0 with GATE GREEN using writable XDG cache. No git writes performed.
