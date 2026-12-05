@@ -14,16 +14,38 @@ const module = await load(readFileSync(wasmPath));
 setEngine(module);
 const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 
-await test("Given part 2, when exports load, then all 21 custom functions exist", (): void => {
-  for (const name of module.functionNames.slice(0, 21))
-    assert.equal(typeof bound[name], "function", name);
+function requireBindings(bindings: typeof bound): void {
+  for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    assert.equal(typeof bindings[name], "function", `missing custom function: ${member}`);
+  }
+}
+
+await test("Given wrapper members, when exports load, then each has one custom function", (): void => {
+  requireBindings(bound);
+  assert.deepEqual(Object.keys(bound).sort(), [...module.functionNames].sort());
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match) => match[1]);
+  assert.deepEqual(ids.sort(), module.functionNames.map((name) => name.toUpperCase()).sort());
+});
+
+await test("Given a missing custom function, when coverage runs, then it names the member", (): void => {
+  for (const name of module.functionNames) {
+    const missing = Object.fromEntries(Object.entries(bound).filter(([key]) => key !== name));
+    const member = name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
+    assert.throws(
+      (): void => {
+        requireBindings(missing);
+      },
+      new RegExp(`missing custom function: ${member}\\b`),
+    );
+  }
 });
 
 await test("Given native rows, when replayed through Excel, then bits and mapped errors match", (): void => {
   assert.deepEqual(numbers("-"), []);
   const cache = new Map<string, string[]>();
   const covered = new Set<string>();
-  const unbound = new Map<string, number>();
   let replayed = 0;
   for (const row of results(resultPath)) {
     if (row[1] !== "f64") continue;
@@ -34,10 +56,7 @@ await test("Given native rows, when replayed through Excel, then bits and mapped
     const source = fixture(at, cache);
     assert.equal(source.function, name, at);
     const fn = bound[name];
-    if (!fn) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `missing custom function: ${name}`);
     const args = numbers(input);
     if (Number(status) === 0) {
       assert.equal(source.error, "-", at);
@@ -65,9 +84,7 @@ await test("Given native rows, when replayed through Excel, then bits and mapped
     replayed += 1;
   }
   assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
-  console.log(
-    `Excel replay: ${String(replayed)} f64 rows; unbound: ${JSON.stringify([...unbound])}`,
-  );
+  console.log(`Excel replay: ${String(replayed)} f64 rows; all wrapper members covered`);
 });
 
 await test("Given invalid integer or enum inputs, when called, then Excel rejects them", (): void => {
