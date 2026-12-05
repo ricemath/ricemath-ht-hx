@@ -3,3 +3,4 @@ Read the plan and repository rules, then inspect the example and documentation t
 Reduce TypeScript size while preserving observable documentation checks.
 Run the focused Excel tests and the declared project gate.
 The reported 433 lines match the document, example, tests and README addition; simplify the example and keep its checked source block synchronized.
+The simplified example preserves all seven output rows; all five documentation tests and example formatting pass. Tightened redundant prose to leave room under the total line budget.

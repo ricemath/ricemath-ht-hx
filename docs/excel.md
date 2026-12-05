@@ -2,9 +2,8 @@
 
 ## Status
 
-The Office.js add-in in `excel/` is private. Nothing is published to AppSource or npm.
-It exposes the WebAssembly wrapper through Excel custom functions in namespace `HX`.
-The XLL chain follows this Office.js chain; this checkout provides the Office.js add-in.
+The private Office.js add-in in `excel/` exposes the WebAssembly wrapper in namespace `HX`.
+Nothing is published to AppSource or npm. The XLL chain follows this Office.js chain.
 
 ## Functions
 
@@ -107,12 +106,11 @@ the mapping above applies to `HtHxError` instances.
 
 ## How it works
 
-Excel loads the shared runtime page `excel/src/functions.html`. The page loads
-Office.js and the ES module `register.js`, compiled from `excel/src/register.ts`.
-After Office is ready, it loads the local wasm bytes, calls `setEngine`, installs
-the Excel error factory, and associates every function id with its wrapper.
-The wrappers in `excel/src/functions.ts` call only the wasm module's `f64` members.
-They turn multiple results into one-row matrices and map errors for Excel.
+The shared runtime page `excel/src/functions.html` loads Office.js and `register.js`,
+compiled from `excel/src/register.ts`. After Office is ready, it loads wasm, calls
+`setEngine`, installs the Excel error factory and associates every function id.
+Wrappers in `excel/src/functions.ts` call wasm `f64` members, turn multiple results
+into one-row matrices and map errors for Excel.
 
 `excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
 from the wrappers' JSDoc; `functions-json --check` detects metadata drift.
@@ -120,11 +118,9 @@ The manifest names that metadata, the script, the page and namespace `HX`.
 The add-in build compiles erasable TypeScript and copies the runtime resources,
 JavaScript wrapper and wasm binary into the destination tree.
 
-The [WebAssembly module](wasm.md) calls the Rust calculations through the C ABI.
-The Rust core uses `libm` for transcendental operations. The add-in does not
-reimplement the heat-exchanger mathematics; results retain the Rust `f64` bits
-through the wrapper, until displayed or formatted by Excel. Use one module
-instance per thread and finish reading one result before another call.
+The [WebAssembly module](wasm.md) calls Rust through the C ABI; Rust uses `libm`
+for transcendental operations. Results retain Rust `f64` bits until Excel formats them.
+Use one module instance per thread; finish reading each result before another call.
 
 ## Build and sideload
 
@@ -151,16 +147,12 @@ Owner steps (not run by the gate in Excel):
    below shows other formulas and the order of spilled values. Adjust the formula
    argument separator for your Excel locale.
 
-The local manifest check validates the repository's manifest subset and resource
-paths. The online `office-addin-manifest validate` is a separate owner check,
-not part of the offline gate:
+The local manifest check validates the supported subset and resource paths.
+The online validator is a separate owner check, outside the offline gate:
 
 ```sh
 office-addin-manifest validate target/excel/dist/excel/manifest.xml
 ```
-
-Sideloading and the online check require the owner's host setup and are not
-proofs supplied by the Node tests. Nothing here publishes the add-in.
 
 ## Lint and tests
 
@@ -171,9 +163,8 @@ npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescri
 export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 ```
 
-`RICEMATH_JS_TOOLS` can select another host-tool prefix; the gate and ESLint
-configuration use it. These tools are development dependencies of the host setup,
-not runtime dependencies of the add-in. The gate never runs `npm install`.
+`RICEMATH_JS_TOOLS` selects an alternative host-tool prefix for the gate and ESLint.
+These are host development tools. The gate never runs `npm install`.
 
 Run `nice -n 10 tools/gate.sh` from the checkout. Its Excel steps are:
 
@@ -188,12 +179,11 @@ Run `nice -n 10 tools/gate.sh` from the checkout. Its Excel steps are:
   `RICEMATH_HT_HX_WASM` and `RICEMATH_HT_HX_RESULTS` to those paths.
 - Build the add-in into `target/excel/dist`.
 
-The last line of a successful gate is `GATE GREEN`. All checks run offline;
-Excel itself is not needed. Fixture replay checks all 37 functions in double
-precision against native results. Runtime tests check function associations and
-Excel error creation. `excel/tests/docs.test.ts` runs the example, compares each
-output line with this document (naming a changed line), compares the source block
-with the actual file, and checks that every metadata id appears in the table.
+A successful offline gate ends with `GATE GREEN`; Excel is not needed.
+Fixture replay checks all 37 double-precision functions against native results;
+runtime tests check associations and Excel errors. `excel/tests/docs.test.ts`
+compares example output line by line (naming a changed line), checks the source
+block against its file, and verifies every metadata id appears in the table.
 
 Lint exceptions, if needed, must name a rule and give a reason on the preceding
 line: `// eslint-disable-next-line <rule> -- <reason>`.
@@ -212,10 +202,8 @@ root, passing the built module path as its first argument:
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_ht_hx_wasm.wasm
 ```
 
-Five formulas cover flow, shell-and-tube, crossflow, LMTD and rating. Numeric cells
-are printed with 12 significant digits; the three `RATE` values spill across a row.
-Two further formulas show error cells with their hover messages. These printed
-values come from the wasm module; this table is an output example, not an oracle.
+Five wasm formulas cover flow, shell-and-tube, crossflow, LMTD and rating with
+12 significant digits; `RATE` spills three values. Two more show error hover messages.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
