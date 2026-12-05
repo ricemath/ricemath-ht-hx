@@ -8,3 +8,4 @@ Implemented example and staging builder. Package tests use a child Octave with t
 Added complete API/build documentation and the single README bullet; focused tests now exercise package metadata and output mutation.
 Focused tests pass. Added archive licence/export checks and rejection of checkout output before any directory creation; starting full gate.
 Full gate progressing through Rust, C and language binding checks; MATLAB source/package additions total 243 lines, below the 400-line limit.
+Reviewed scope against the checkout start: only seven requested paths plus the required worker note changed. README adds exactly one line.
