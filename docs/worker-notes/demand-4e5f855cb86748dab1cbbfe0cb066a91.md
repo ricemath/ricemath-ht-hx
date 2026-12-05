@@ -6,3 +6,4 @@ Nine focused regressions and TypeScript passed. Formatting found three strict-li
 Strict Excel lint now passes. Added real wasm initialization/error mapping and build-output tests; full gate is progressing through existing language suites.
 Full gate stopped at staticcheck because its default cache is read-only. Retrying with writable XDG, Go build and lint caches; no repository gate changes.
 Build regression now imports the emitted registration module, proving the preserved relative wrapper imports work under Node. Gate retry is building with writable caches.
+Metadata and manifest checks pass; formatting and strict lint pass. Go static analysis passed after redirecting caches; awaiting remaining full gate stages.
