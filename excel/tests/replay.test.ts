@@ -31,12 +31,16 @@ await test("Given wrapper members, when exports load, then each has one custom f
 
 await test("Given a missing custom function, when coverage runs, then it names the member", (): void => {
   for (const name of module.functionNames) {
-    const missing = { ...bound };
-    delete missing[name];
+    const missing = Object.fromEntries(Object.entries(bound).filter(([key]) => key !== name));
     const member = name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
-    assert.throws(() => requireBindings(missing), {
-      message: `missing custom function: ${member}`,
-    });
+    assert.throws(
+      (): void => {
+        requireBindings(missing);
+      },
+      {
+        message: `missing custom function: ${member}`,
+      },
+    );
   }
 });
 
