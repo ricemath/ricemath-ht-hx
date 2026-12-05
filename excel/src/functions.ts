@@ -283,3 +283,303 @@ export function mean_temperature_difference(
     ),
   );
 }
+
+/**
+ * Conductance from duty and end temperatures; both-mixed crossflow is unsupported.
+ * @customfunction UA_FROM_TEMPERATURES
+ * @param a Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.
+ * @param shell_passes Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.
+ * @param t_hot_in Temperature in one common scale, finite.
+ * @param t_hot_out Temperature in one common scale, finite.
+ * @param t_cold_in Temperature in one common scale, finite.
+ * @param t_cold_out Temperature in one common scale, finite.
+ * @param duty Heat rate, W, finite and nonnegative.
+ * @returns Conductance, W/K for duty in W and temperature intervals in K.
+ */
+export function ua_from_temperatures(
+  a: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_hot_out: number,
+  t_cold_in: number,
+  t_cold_out: number,
+  duty: number,
+): number {
+  return call(() =>
+    engine().f64.uaFromTemperatures(
+      a,
+      shell_passes,
+      t_hot_in,
+      t_hot_out,
+      t_cold_in,
+      t_cold_out,
+      duty,
+    ),
+  );
+}
+/**
+ * Effectiveness of equal shells in counterflow series, each with even tube passes.
+ * @customfunction SHELL_TUBE_EFFECTIVENESS
+ * @param ntu UA/Cmin, dimensionless, finite and nonnegative.
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @param shell_passes Shell count, dimensionless integer in [1, 4294967295].
+ * @returns Effectiveness, dimensionless.
+ */
+export function shell_tube_effectiveness(ntu: number, cr: number, shell_passes: number): number {
+  return call(() => engine().f64.shellTubeEffectiveness(ntu, cr, shell_passes));
+}
+/**
+ * Total NTU of equal shells in counterflow series from their effectiveness.
+ * @customfunction SHELL_TUBE_NTU
+ * @param effectiveness Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit for NTU.
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @param shell_passes Shell count, dimensionless integer in [1, 4294967295].
+ * @returns Total UA/Cmin, dimensionless.
+ */
+export function shell_tube_ntu(effectiveness: number, cr: number, shell_passes: number): number {
+  return call(() => engine().f64.shellTubeNtu(effectiveness, cr, shell_passes));
+}
+/**
+ * Combined effectiveness of equal units in counterflow series.
+ * @customfunction SERIES_COUNTERFLOW_EFFECTIVENESS
+ * @param unit_effectiveness Unit effectiveness, dimensionless, finite in [0, 1].
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @param units Unit count, dimensionless integer in [1, 4294967295].
+ * @returns Effectiveness, dimensionless.
+ */
+export function series_counterflow_effectiveness(
+  unit_effectiveness: number,
+  cr: number,
+  units: number,
+): number {
+  return call(() => engine().f64.seriesCounterflowEffectiveness(unit_effectiveness, cr, units));
+}
+/**
+ * Unit effectiveness from the combined effectiveness of counterflow series.
+ * @customfunction SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS
+ * @param effectiveness Combined effectiveness, dimensionless, finite in [0, 1].
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @param units Unit count, dimensionless integer in [1, 4294967295].
+ * @returns Unit effectiveness, dimensionless.
+ */
+export function series_counterflow_unit_effectiveness(
+  effectiveness: number,
+  cr: number,
+  units: number,
+): number {
+  return call(() => engine().f64.seriesCounterflowUnitEffectiveness(effectiveness, cr, units));
+}
+/**
+ * Combined effectiveness of parallel-flow series; unit effectiveness below 1/(1+cr).
+ * @customfunction SERIES_PARALLEL_EFFECTIVENESS
+ * @param unit_effectiveness Unit effectiveness, dimensionless, finite in [0, 1].
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @param units Unit count, dimensionless integer in [1, 4294967295].
+ * @returns Effectiveness, dimensionless.
+ */
+export function series_parallel_effectiveness(
+  unit_effectiveness: number,
+  cr: number,
+  units: number,
+): number {
+  return call(() => engine().f64.seriesParallelEffectiveness(unit_effectiveness, cr, units));
+}
+/**
+ * Unit effectiveness of parallel-flow series; combined effectiveness below 1/(1+cr).
+ * @customfunction SERIES_PARALLEL_UNIT_EFFECTIVENESS
+ * @param effectiveness Combined effectiveness, dimensionless, finite in [0, 1].
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @param units Unit count, dimensionless integer in [1, 4294967295].
+ * @returns Unit effectiveness, dimensionless.
+ */
+export function series_parallel_unit_effectiveness(
+  effectiveness: number,
+  cr: number,
+  units: number,
+): number {
+  return call(() => engine().f64.seriesParallelUnitEffectiveness(effectiveness, cr, units));
+}
+/**
+ * Effectiveness of streams flowing in opposite directions.
+ * @customfunction COUNTERFLOW_EFFECTIVENESS
+ * @param ntu UA/Cmin, dimensionless, finite and nonnegative.
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @returns Effectiveness, dimensionless.
+ */
+export function counterflow_effectiveness(ntu: number, cr: number): number {
+  return call(() => engine().f64.counterflowEffectiveness(ntu, cr));
+}
+/**
+ * Effectiveness of streams flowing in the same direction.
+ * @customfunction PARALLEL_FLOW_EFFECTIVENESS
+ * @param ntu UA/Cmin, dimensionless, finite and nonnegative.
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @returns Effectiveness, dimensionless.
+ */
+export function parallel_flow_effectiveness(ntu: number, cr: number): number {
+  return call(() => engine().f64.parallelFlowEffectiveness(ntu, cr));
+}
+/**
+ * Effectiveness at zero capacity ratio, with one stream changing phase.
+ * @customfunction PHASE_CHANGE_EFFECTIVENESS
+ * @param ntu UA/Cmin, dimensionless, finite and nonnegative.
+ * @returns Effectiveness, dimensionless.
+ */
+export function phase_change_effectiveness(ntu: number): number {
+  return call(() => engine().f64.phaseChangeEffectiveness(ntu));
+}
+/**
+ * Counterflow stream temperatures at an area fraction; hot inlet at least cold inlet.
+ * @customfunction COUNTERFLOW_TEMPERATURES_AT
+ * @param t_hot_in Temperature in one common scale, finite.
+ * @param t_cold_in Temperature in one common scale, finite.
+ * @param c_hot Hot capacity rate, W/K, finite and positive.
+ * @param c_cold Cold capacity rate, W/K, finite and positive.
+ * @param ua Conductance, W/K, finite and nonnegative.
+ * @param z Area fraction from the hot inlet, dimensionless, finite in [0, 1].
+ * @returns One row: hot, cold; temperatures in the input scale.
+ */
+export function counterflow_temperatures_at(
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  ua: number,
+  z: number,
+): number[][] {
+  return call(() => {
+    const { hot, cold } = engine().f64.counterflowTemperaturesAt(
+      t_hot_in,
+      t_cold_in,
+      c_hot,
+      c_cold,
+      ua,
+      z,
+    );
+    return [[hot, cold]];
+  });
+}
+/**
+ * Parallel stream temperatures at an area fraction; hot inlet at least cold inlet.
+ * @customfunction PARALLEL_FLOW_TEMPERATURES_AT
+ * @param t_hot_in Temperature in one common scale, finite.
+ * @param t_cold_in Temperature in one common scale, finite.
+ * @param c_hot Hot capacity rate, W/K, finite and positive.
+ * @param c_cold Cold capacity rate, W/K, finite and positive.
+ * @param ua Conductance, W/K, finite and nonnegative.
+ * @param z Area fraction from the hot inlet, dimensionless, finite in [0, 1].
+ * @returns One row: hot, cold; temperatures in the input scale.
+ */
+export function parallel_flow_temperatures_at(
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  ua: number,
+  z: number,
+): number[][] {
+  return call(() => {
+    const { hot, cold } = engine().f64.parallelFlowTemperaturesAt(
+      t_hot_in,
+      t_cold_in,
+      c_hot,
+      c_cold,
+      ua,
+      z,
+    );
+    return [[hot, cold]];
+  });
+}
+/**
+ * Effectiveness for the selected exchanger arrangement.
+ * @customfunction EFFECTIVENESS
+ * @param arrangement Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.
+ * @param shell_passes Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.
+ * @param ntu Total UA/Cmin, dimensionless, finite and nonnegative; unmixed crossflow at most 1e6.
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @returns Effectiveness, dimensionless.
+ */
+export function effectiveness(
+  arrangement: number,
+  shell_passes: number,
+  ntu: number,
+  cr: number,
+): number {
+  return call(() => engine().f64.effectiveness(arrangement, shell_passes, ntu, cr));
+}
+/**
+ * Duty and outlets for an arrangement; hot inlet at least cold inlet.
+ * @customfunction RATE
+ * @param arrangement Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.
+ * @param shell_passes Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.
+ * @param t_hot_in Temperature in one common scale, finite.
+ * @param t_cold_in Temperature in one common scale, finite.
+ * @param c_hot Hot capacity rate, W/K, finite and positive.
+ * @param c_cold Cold capacity rate, W/K, finite and positive.
+ * @param ua Conductance, W/K, finite and nonnegative; unmixed UA/Cmin at most 1e6.
+ * @returns One row: duty in W, t_hot_out, t_cold_out in the input temperature scale.
+ */
+export function rate(
+  arrangement: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  ua: number,
+): number[][] {
+  return call(() => {
+    const { duty, t_hot_out, t_cold_out } = engine().f64.rate(
+      arrangement,
+      shell_passes,
+      t_hot_in,
+      t_cold_in,
+      c_hot,
+      c_cold,
+      ua,
+    );
+    return [[duty, t_hot_out, t_cold_out]];
+  });
+}
+/**
+ * NTU from effectiveness; both-mixed crossflow has no inverse.
+ * @customfunction NTU
+ * @param arrangement Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.
+ * @param shell_passes Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.
+ * @param effectiveness Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit for NTU.
+ * @param cr Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].
+ * @returns UA/Cmin, dimensionless.
+ */
+export function ntu(
+  arrangement: number,
+  shell_passes: number,
+  effectiveness: number,
+  cr: number,
+): number {
+  return call(() => engine().f64.ntu(arrangement, shell_passes, effectiveness, cr));
+}
+/**
+ * Size conductance; hot inlet at least cold inlet; both-mixed crossflow unsupported.
+ * @customfunction SIZE_UA
+ * @param arrangement Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.
+ * @param shell_passes Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.
+ * @param t_hot_in Temperature in one common scale, finite.
+ * @param t_cold_in Temperature in one common scale, finite.
+ * @param c_hot Hot capacity rate, W/K, finite and positive.
+ * @param c_cold Cold capacity rate, W/K, finite and positive.
+ * @param duty Heat rate, W, finite and nonnegative; must be attainable.
+ * @returns Conductance, W/K; equal inlets require zero duty.
+ */
+export function size_ua(
+  arrangement: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  duty: number,
+): number {
+  return call(() =>
+    engine().f64.sizeUa(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty),
+  );
+}
