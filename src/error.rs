@@ -143,11 +143,7 @@ mod tests {
     };
 
     #[test]
-    #[expect(
-        clippy::cognitive_complexity,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
-    fn checks() {
+    fn ntu_checks() {
         assert_eq!(check_ntu(0.0_f64), Ok(()));
         assert_eq!(check_ntu(-0.0_f32), Ok(()));
         for bad in [-1e-300, f64::NAN, f64::INFINITY] {
@@ -156,6 +152,10 @@ mod tests {
                 Err(Error::InvalidInput { name: "ntu", .. })
             ));
         }
+    }
+
+    #[test]
+    fn ratio_and_effectiveness_checks() {
         assert_eq!(check_capacity_ratio(1.0_f64), Ok(()));
         assert_eq!(check_capacity_ratio(0.0_f32), Ok(()));
         assert!(check_capacity_ratio(1.0_f64 + f64::EPSILON).is_err());
@@ -171,6 +171,10 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn quantity_checks() {
         assert_eq!(check_shell_passes(1), Ok(()));
         assert!(check_shell_passes(0).is_err());
         assert_eq!(check_finite("t_hot_in", -273.15_f64), Ok(()));
@@ -182,6 +186,10 @@ mod tests {
             check_positive("c_hot", 0.0_f64),
             Err(Error::InvalidInput { name: "c_hot", .. })
         ));
+    }
+
+    #[test]
+    fn result_checks() {
         assert_eq!(value(0.5_f64), Ok(0.5));
         assert!(matches!(value(f64::INFINITY), Err(Error::NoValue { .. })));
         assert!(value(f32::NAN).is_err());

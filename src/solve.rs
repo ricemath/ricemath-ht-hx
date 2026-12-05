@@ -52,10 +52,6 @@ fn inside<T: Float>(a: T, b: T, target: T) -> bool {
 
 /// Returns `x` in the bracket (after growth) with `f(x) = target`, for `f` monotonic in it.
 /// The rule is in the module doc.
-#[expect(
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     f: F,
     lo: T,
@@ -63,33 +59,7 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     grow: Grow,
     target: T,
 ) -> Result<T, Error> {
-    let (mut lo, mut hi) = (lo, hi);
-    let mut f_lo = f(lo)?;
-    let mut f_hi = f(hi)?;
-    let mut steps = 0;
-    while !inside(f_lo, f_hi, target) {
-        steps += 1;
-        if grow == Grow::No || steps > GROWTH_STEPS {
-            return Err(no_value());
-        }
-        if grow == Grow::Up {
-            lo = hi;
-            f_lo = f_hi;
-            hi = hi * T::TWO;
-            if !hi.is_finite() {
-                return Err(no_value());
-            }
-            f_hi = f(hi)?;
-        } else {
-            hi = lo;
-            f_hi = f_lo;
-            lo = lo * T::HALF;
-            if lo == T::ZERO {
-                return Err(no_value());
-            }
-            f_lo = f(lo)?;
-        }
-    }
+    let (mut lo, mut hi, f_lo, f_hi) = grow_bracket(&f, lo, hi, grow, target)?;
     if f_lo == target {
         return Ok(lo);
     }
@@ -148,6 +118,44 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     Err(Error::NoConvergence {
         reason: "the bracketing solver reached its step limit",
     })
+}
+
+// Evaluate and grow the bracket in the same order as the solver's public rule.
+fn grow_bracket<T: Float, F: Fn(T) -> Result<T, Error>>(
+    f: &F,
+    lo: T,
+    hi: T,
+    grow: Grow,
+    target: T,
+) -> Result<(T, T, T, T), Error> {
+    let (mut lo, mut hi) = (lo, hi);
+    let mut f_lo = f(lo)?;
+    let mut f_hi = f(hi)?;
+    let mut steps = 0;
+    while !inside(f_lo, f_hi, target) {
+        steps += 1;
+        if grow == Grow::No || steps > GROWTH_STEPS {
+            return Err(no_value());
+        }
+        if grow == Grow::Up {
+            lo = hi;
+            f_lo = f_hi;
+            hi = hi * T::TWO;
+            if !hi.is_finite() {
+                return Err(no_value());
+            }
+            f_hi = f(hi)?;
+        } else {
+            hi = lo;
+            f_hi = f_lo;
+            lo = lo * T::HALF;
+            if lo == T::ZERO {
+                return Err(no_value());
+            }
+            f_lo = f(lo)?;
+        }
+    }
+    Ok((lo, hi, f_lo, f_hi))
 }
 
 fn no_value() -> Error {
