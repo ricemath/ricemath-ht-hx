@@ -61,6 +61,9 @@ function err = status_struct(fault)
         rethrow(fault);
     end
     field = message(1:split(1) - 1);
+    if isempty(field)
+        field = '';
+    end
     reason = message(split(1) + 2:end);
     words = strrep(kind, '_', ' ');
     if strcmp(kind, 'invalid_input') && ~isempty(field)
