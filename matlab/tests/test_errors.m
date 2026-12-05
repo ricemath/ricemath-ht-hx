@@ -51,7 +51,8 @@ function check_failure(name, args, kind_name, kind, field)
     [result, err] = ricemath_hthx_call(name, args{:});
     assert(isempty(result));
     assert(err.status == kind && strcmp(err.kind_name, kind_name));
-    assert(strcmp(err.field, strrep(field, '-', '')));
+    assert(strcmp(err.field, strrep(field, '-', '')), ...
+           'detail field "%s", native "%s" for %s', err.field, field, name);
     assert(~isempty(err.reason) && strncmp(err.message, words, numel(words)));
     assert(isempty(strfind(err.message, 'ricemath_hthx_mex: ')));
     assert(~isempty(strfind(err.message, err.reason)));
