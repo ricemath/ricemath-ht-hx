@@ -9,3 +9,5 @@ Added complete API/build documentation and the single README bullet; focused tes
 Focused tests pass. Added archive licence/export checks and rejection of checkout output before any directory creation; starting full gate.
 Full gate progressing through Rust, C and language binding checks; MATLAB source/package additions total 243 lines, below the 400-line limit.
 Reviewed scope against the checkout start: only seven requested paths plus the required worker note changed. README adds exactly one line.
+Gate Rust/std/no_std tests, rustdoc, microcontroller builds and C checks passed; gate is now checking Go bindings.
+Gate stopped at Go staticcheck: default cache is read-only. Retrying gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no source changes.
