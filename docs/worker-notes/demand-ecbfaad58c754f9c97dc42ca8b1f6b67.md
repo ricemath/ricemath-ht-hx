@@ -5,3 +5,4 @@ Read the Excel wrappers, metadata generator, runtime, tests and gate; added the 
 Confirmed the tests fail specifically on missing docs/excel.md after adding the example. Wrote all seven document sections and the 37-function table from local JSDoc metadata; started the gate to build wasm and validate the checkout.
 Type checking passed; ESLint found two void-expression shorthand callbacks in the new test. Fixed those callbacks; the gate is progressing through the Rust checks while wasm output is still pending.
 ESLint autofix corrupted the two callback expressions, so I replaced them manually with braced callbacks. The source block is now in the document; I will fill the output block from the built module and rerun focused tests.
+ESLint now passes for the example and test. Verified the README differs from the first session snapshot only by the Excel bullet; the older dependency head predates the existing MATLAB bullet and was not the checkout base.
