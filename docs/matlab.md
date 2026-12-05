@@ -1,9 +1,11 @@
 # MATLAB and Octave
 
 ## Status
+
 The unpublished `ricemath.hthx` functions call the [C library](c-api.md) through one MEX gateway; no formulas live in MATLAB. Licence: MIT OR Apache-2.0. No File Exchange upload is available. The Octave tarball contains a prebuilt MEX specific to its platform and Octave ABI; build from the same checkout as the C library.
 
 ## Build with Octave
+
 Install Octave >= 8.0.0, development tools (`mkoctfile`), Rust/Cargo, a C compiler and Python 3. Run the gate's Linux build commands from the repository root:
 
 ```sh
@@ -15,17 +17,12 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 In Octave, from the root, add the checkout paths and call a function or build a package:
 
 ```octave
-root = pwd();
-addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-        fullfile(root, 'target', 'matlab'));
-ricemath.hthx.counterflow_effectiveness(2, 0.5)
-% Optional package installation:
-addpath(fullfile(root, 'matlab', 'pkg'));
+addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath('matlab/pkg');
 out_dir = tempname();
-archive = build_pkg(out_dir, fullfile(root, 'target', 'matlab', 'ricemath_hthx_mex.mex'));
+archive = build_pkg(out_dir, fullfile(pwd(), 'target', 'matlab', 'ricemath_hthx_mex.mex'));
 pkg('install', '-local', archive);
-rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-       fullfile(root, 'target', 'matlab'));
+rmpath('matlab/src', 'matlab/generated', 'target/matlab');
 clear ricemath_hthx_mex ricemath_hthx_call;
 pkg('load', 'ricemath-hthx');
 ricemath.hthx.counterflow_effectiveness(2, 0.5)
@@ -34,6 +31,7 @@ ricemath.hthx.counterflow_effectiveness(2, 0.5)
 `build_pkg` uses Python 3 for INDEX (`tools/matlab/gen_mex.py --list`). Output must be outside the checkout; staging is cleaned on success or failure. Both licences are included, with MIT also in `COPYING`. For isolation, set `pkg('prefix', install_dir, arch_dir)` and `pkg('local_list', list_file)` to temporary locations before installing. Unload with `pkg('unload', 'ricemath-hthx')`; remove with `pkg('uninstall', '-local', 'ricemath-hthx')`.
 
 ## Build with MATLAB
+
 Build the release C static library and create `target/matlab` as above. Configure MATLAB's C compiler (`mex -setup C`), then run this Linux example from the repository root:
 
 ```octave
@@ -46,6 +44,7 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 Add the checkout paths as above. Other platforms need their native Rust library filename and linker flags. The gate has no MATLAB licence; the native build and `checkcode` are owner validation steps (D54). MATLAB uses source directories and MEX; `pkg` installation applies only to Octave.
 
 ## API
+
 Inputs are full real numeric arrays with singleton broadcasting. Any `single` input selects the `_f32` C export for the whole call; otherwise inputs convert to `double` for f64. Integer arguments also select precision and must be exact, in-range codes or unsigned counts. There are no `_f32` MATLAB names. Each numerical C export below has an `_f32` twin; final `out, detail` pointers are omitted. MATLAB uses the listed argument order. Numeric results and struct fields have the broadcast shape. Pairs append a size-two dimension (scalar inputs yield `1 x 1 x 2`).
 
 | C export | MATLAB call | Arguments in order | Result / fields |
@@ -87,26 +86,22 @@ Inputs are full real numeric arrays with singleton broadcasting. Any `single` in
 | `rm_hx_shell_tube_ntu` | `ricemath.hthx.shell_tube_ntu(...)` | `effectiveness, cr, shell_passes` | numeric array |
 | `rm_hx_size_ua` | `ricemath.hthx.size_ua(...)` | `arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty` | numeric array |
 | `rm_hx_ua_from_temperatures` | `ricemath.hthx.ua_from_temperatures(...)` | `arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty` | numeric array |
-| `rm_hx_version` | `ricemath.hthx.version(...)` | `` | version character string |
-
+| `rm_hx_version` | `ricemath.hthx.version(...)` | none | version character string |
 
 `rm_hx_error_kind` and `rm_hx_error_kind_name` appear through error fields, rather than separate MATLAB functions. `version` has no inputs or f32 variant. `crossflow_both_mixed_ntu` selects the rising branch below the peak; the unmixed approximation is separate from the exact series. See [specifications](../spec/) for domains. Arrangement codes: 0 counterflow, 1 parallel flow, 2 shell-and-tube, 3 both unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed. Dispatchers take `shell_passes` after the arrangement (0 except for shell-and-tube). Shell and series counts are unsigned integers checked by the core. Use consistent units, e.g. degrees C, W/K for capacity rates and UA, W for duty. NTU, effectiveness, Cr, P, R, F and axial position z are dimensionless. Temperature differences use the temperature scale; `size_ua` and `ua_from_temperatures` return capacity-rate units.
 
 ### Two output forms and identifiers
 
-Generated wrappers return one result and throw on a C error. Use the shared dispatcher for two outputs:
-
-```octave
-value = ricemath.hthx.counterflow_effectiveness(2, 0.5);
-[value, err] = ricemath_hthx_call('counterflow_effectiveness', -1, 0.5);
-```
+Generated wrappers return one result and throw on a C error. For two outputs use `[value, err] = ricemath_hthx_call(name, args...)`, as in the checked example below.
 
 Success gives `err = []`. A C error gives `value = []` and fields `status` (kind number, not encoded argument-position status), `kind_name`, `field`, `reason`, `message`. Errors retain no previous state; any failing array element fails the whole call without partial output. Thrown identifiers: `ricemath:hthx:invalid_input` (1), `ricemath:hthx:no_value` (2), `ricemath:hthx:no_convergence` (3), `ricemath:hthx:null_pointer` (4), `ricemath:hthx:panic` (5), `ricemath:hthx:unknown_error` (6). Messages copy C field and reason. Shape, type, argument-count, integer-range and unknown-command errors still throw with two outputs.
 
 ## Bits
+
 The gateway copies the Rust f64/f32 results through C without numerical changes; transcendental functions use `libm`. Equal precision and inputs yield native Rust result bits. Selecting f32 rounds floating inputs to C float; integer arguments remain counts and codes. Broadcasting makes independent scalar calls. Example `%.12g` formatting is for display, not an accuracy guarantee.
 
 ## Lint and tests
+
 Run `tools/gate.sh`; success ends with `GATE GREEN`. Its MATLAB steps cover:
 
 - Generated wrappers and gateway table: `python3 -I tools/matlab/gen_mex.py --check`.
@@ -116,14 +111,10 @@ Run `tools/gate.sh`; success ends with `GATE GREEN`. Its MATLAB steps cover:
 - `test_docs.m`: script equality, function coverage and output comparison, including a changed-output failure naming the line.
 - `test_pkg.m`: temporary build, isolated prefix/list/configuration in a child Octave, installed-file resolution, load, call, unload, uninstall and `onCleanup`. New tests run under one minute.
 
-Focused tests after building the MEX:
-```sh
-octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); test_docs(); test_pkg()"
-```
-
 Lint exceptions require a reason: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. Never hand-edit generated files.
 
 ## Example
+
 After setting the paths above, run `eval(fileread('matlab/examples/example.m'))` from the root. The [script](../matlab/examples/example.m) makes five typical calls across modules and handles one error; tests compare its bytes and every output line.
 
 ```matlab
