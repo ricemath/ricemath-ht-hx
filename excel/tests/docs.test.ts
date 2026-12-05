@@ -53,11 +53,11 @@ await test("Given an altered output line, when compared, then the document line 
     expected.text,
     `changed\n${expected.text.split("\n").slice(1).join("\n")}`,
   );
-  assert.throws((): void => compareOutput(changed, expected.text), {
-    message: new RegExp(`docs/excel\\.md:${String(expected.line)}\\b`),
-  });
-  assert.throws(
-    (): void => compareOutput(document, `${expected.text}extra\n`),
+  assert.throws((): void => { { { { { { { { { { compareOutput(chang; }ed; }, ; }ex; }pe; }ct; }ed; }.t; }ex; }t); }, {
+    message: new RegExp(`docs/excel\\.md:${String(expected.line)} { \b`) { 
+  } { ;
+   { sser { .thr { ws(
+ {    ( { :; } vo { d; } => { c; }ompareO; }utput(d; }ocument; }, `${ex; }pected.; }text}ex; }tra\n`); },
     /docs\/excel\.md:\d+/,
   );
 });
