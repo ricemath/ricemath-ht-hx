@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prettier prove python3 ruff rustup staticcheck tsc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function sandbox(run) {
@@ -25,13 +25,14 @@ function runGate(dir, missing = '', extraEnv = {}) {
     if (tool === 'cargo') body = 'case "$*" in "fmt --version"|"clippy --version") [ "$FAIL_COMPONENT" != "${1}" ]; exit $?;; esac\necho "unexpected cargo invocation" >&2\nexit 73';
     if (tool === 'rustup') body = 'if [ "$FAIL_RUSTUP" = 1 ]; then exit 9; fi\nprintf "%s\\n" "$TARGETS"';
     if (tool === 'perl') body = 'case "$*" in *"$MISSING_MODULE"*) [ -z "$MISSING_MODULE" ] || exit 9;; esac';
+    if (tool === 'node') body = '[ "$MISSING_MODULE" != "${@: -1}" ]';
     if (tool === 'python3') body = '[ "$MISSING_MODULE" != pytest ]';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
     chmodSync(join(bin, tool), 0o755);
   }
   return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
     encoding: 'utf8', timeout: 5000,
-    env: { HOME: dir, PATH: bin, TARGETS: targets.join('\n'), FAIL_RUSTUP: '', MISSING_MODULE: '', FAIL_COMPONENT: '', ...extraEnv },
+    env: { HOME: dir, PATH: bin, RICEMATH_JS_TOOLS: join(dir, 'js-tools'), TARGETS: targets.join('\n'), FAIL_RUSTUP: '', MISSING_MODULE: '', FAIL_COMPONENT: '', ...extraEnv },
   });
 }
 
@@ -60,6 +61,14 @@ for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
   test(`missing module ${module}`, () => sandbox((dir) => {
     failure(runGate(dir, '', { MISSING_MODULE: module }),
       `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
+  }));
+}
+
+// Given a missing Excel module, when the gate starts, then it fails before builds.
+for (const module of ['typescript', 'typescript-eslint', '@types/node']) {
+  test(`missing Node module ${module}`, () => sandbox((dir) => {
+    failure(runGate(dir, '', { MISSING_MODULE: module }),
+      `required Node module ${module} is missing`);
   }));
 }
 
