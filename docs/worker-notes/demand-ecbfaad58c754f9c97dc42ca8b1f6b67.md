@@ -6,3 +6,5 @@ Confirmed the tests fail specifically on missing docs/excel.md after adding the 
 Type checking passed; ESLint found two void-expression shorthand callbacks in the new test. Fixed those callbacks; the gate is progressing through the Rust checks while wasm output is still pending.
 ESLint autofix corrupted the two callback expressions, so I replaced them manually with braced callbacks. The source block is now in the document; I will fill the output block from the built module and rerun focused tests.
 ESLint now passes for the example and test. Verified the README differs from the first session snapshot only by the Excel bullet; the older dependency head predates the existing MATLAB bullet and was not the checkout base.
+The gate stopped in Go staticcheck because its default cache is outside the writable sandbox. I will rerun with XDG_CACHE_HOME in /tmp; no repository or service setting needs to change.
+The first README byte check used git show output, which was shortened by the environment; git diff confirms only the bullet changed. Rechecking with raw git object bytes avoids that display truncation. Gate rerun uses a writable temporary cache.
