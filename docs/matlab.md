@@ -210,8 +210,8 @@ Allowed lint exceptions include a reason, using only
 
 The script [matlab/examples/example.m](../matlab/examples/example.m) makes five
 typical calls from different modules and handles one error without throwing.
-After adding the source and MEX paths as above, run `eval(fileread(
-'matlab/examples/example.m'))` from the repository root. The test compares the
+After adding the source and MEX paths as above, run
+`eval(fileread('matlab/examples/example.m'))` from the repository root. The test compares the
 following script byte for byte and checks each output line.
 
 ```matlab
