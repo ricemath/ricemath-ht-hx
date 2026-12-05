@@ -9,13 +9,7 @@ function archive = build_pkg(out_dir, mex_file)
     cargo = fileread(fullfile(root, 'Cargo.toml'));
     core_version = regexp(cargo, 'version = "([^"]+)"', 'tokens', 'once');
     assert(strcmp(version{1}, core_version{1}), 'Package and core versions differ');
-    if exist(out_dir, 'dir') ~= 7
-        mkdir(out_dir);
-    end
-    out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ...
-           ~strncmp(out_dir, [root filesep], numel(root) + 1), ...
-           'Package output must be outside the checkout');
+    out_dir = external_output_dir(out_dir, root);
     stage = tempname(out_dir);
     mkdir(stage);
     cleanup = onCleanup(@() rmdir(stage, 's'));
@@ -47,6 +41,23 @@ function archive = build_pkg(out_dir, mex_file)
     clear close_index;
     archive = fullfile(out_dir, [name '.tar.gz']);
     tar(archive, {name}, stage);
+end
+
+function out_dir = external_output_dir(out_dir, root)
+    out_dir = make_absolute_filename(out_dir);
+    parent = out_dir;
+    while exist(parent, 'dir') ~= 7
+        parent = fileparts(parent);
+    end
+    parent = canonicalize_file_name(parent);
+    root = canonicalize_file_name(root);
+    assert(~strcmp(parent, root) && ...
+           ~strncmp(parent, [root filesep], numel(root) + 1), ...
+           'Package output must be outside the checkout');
+    if exist(out_dir, 'dir') ~= 7
+        mkdir(out_dir);
+    end
+    out_dir = canonicalize_file_name(out_dir);
 end
 
 function quoted = shell_quote(value)
