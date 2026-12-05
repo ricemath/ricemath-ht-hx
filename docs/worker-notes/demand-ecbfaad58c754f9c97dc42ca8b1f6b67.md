@@ -3,3 +3,4 @@ I will add a checked Node example and tests that keep its output and source equa
 I will change only the task's four paths and this required worker note, then run the focused tests and project gate.
 Read the Excel wrappers, metadata generator, runtime, tests and gate; added the documentation test first, which fails because the example is absent. Next I will add the example and complete function table.
 Confirmed the tests fail specifically on missing docs/excel.md after adding the example. Wrote all seven document sections and the 37-function table from local JSDoc metadata; started the gate to build wasm and validate the checkout.
+Type checking passed; ESLint found two void-expression shorthand callbacks in the new test. Fixed those callbacks; the gate is progressing through the Rust checks while wasm output is still pending.
