@@ -219,6 +219,14 @@ values come from the wasm module; this table is an output example, not an oracle
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
+Formula | Cell value(s); error hover message
+=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5) | 0.774600326439
+=HX.SHELL_TUBE_EFFECTIVENESS(2,0.5,2) | 0.752227200588
+=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS(2,0.5) | 0.732409252482
+=HX.COUNTERFLOW_LMTD(100,80,20,40) | 60.0000000000
+=HX.RATE(0,0,100,20,2,3,4) | 118.368049644 | 40.8159751780 | 59.4560165480
+=HX.COUNTERFLOW_EFFECTIVENESS(-1,0.5) | #NUM!: ntu: must be finite and at least 0
+=HX.SHELL_TUBE_MAX_P(1,0.5) | #VALUE!: an integer argument is not a whole number in range
 ```
 
 ```ts
