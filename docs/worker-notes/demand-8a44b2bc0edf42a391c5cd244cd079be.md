@@ -13,3 +13,4 @@ Gate Rust/std/no_std tests, rustdoc, microcontroller builds and C checks passed;
 Gate stopped at Go staticcheck: default cache is read-only. Retrying gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no source changes.
 All implementation and tests are written. Gate retry uses temporary caches; no changes to protected paths or gate configuration.
 Gate retry has reached Go lint with writable temporary caches; focused Octave docs/package checks and MISS_HIT checks remain green.
+Temporary caches resolved the blocker: Go lint reports zero issues and race tests pass. Waiting for cross builds and remaining binding checks.
