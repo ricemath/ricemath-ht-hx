@@ -8,3 +8,4 @@ Full gate stopped at staticcheck because its default cache is read-only. Retryin
 Build regression now imports the emitted registration module, proving the preserved relative wrapper imports work under Node. Gate retry is building with writable caches.
 Metadata and manifest checks pass; formatting and strict lint pass. Go static analysis passed after redirecting caches; awaiting remaining full gate stages.
 Strict TypeScript checks also pass for all Excel test files. Full gate remains in cross-compilation; implementation and tests are complete pending gate results.
+Wasm replay passed all 10082 fixture rows; existing Python tests passed (222). Gate has reached Perl checks; no source changes since strict lint/type verification.
