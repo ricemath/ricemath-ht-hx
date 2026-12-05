@@ -41,7 +41,7 @@ for (const [before, after] of [
   });
 }
 for (const [before, after] of [
-  [DefaultValue=HX, DefaultValue=WRONG],
+  ['DefaultValue="HX"', 'DefaultValue="WRONG"'],
   ["functions.html", "missing.html"],
   ["</OfficeApp>", "</Broken>"],
   ["0.1.0.0", "0.2.0.0"],
@@ -52,7 +52,7 @@ for (const [before, after] of [
     assert.equal(command(dir, "check-manifest").status, 1);
   });
 }
-await test("Given metadata, when runtime is registered, then every id is associated", async (): Promise<void> => {
+await test("Given metadata, when runtime is registered, then every id is associated", (): void => {
   const metadata = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };
