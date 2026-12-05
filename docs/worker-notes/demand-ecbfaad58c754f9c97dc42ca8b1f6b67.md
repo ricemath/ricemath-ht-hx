@@ -10,3 +10,4 @@ The gate stopped in Go staticcheck because its default cache is outside the writ
 The first README byte check used git show output, which was shortened by the environment; git diff confirms only the bullet changed. Rechecking with raw git object bytes avoids that display truncation. Gate rerun uses a writable temporary cache.
 Focused tests pass for the source block, function coverage, required sections and usage. The output-mutation check still fails because the output block is empty pending wasm; the rerun passed Go lint using the temporary cache. Git diff reports exactly one README insertion and zero deletions.
 Gate rerun is still active with a writable temporary cache; monitoring its output and preparing the checked example output as soon as wasm is available.
+Gate rerun is still active with a writable temporary cache; monitoring its output and preparing the checked example output as soon as wasm is available.
