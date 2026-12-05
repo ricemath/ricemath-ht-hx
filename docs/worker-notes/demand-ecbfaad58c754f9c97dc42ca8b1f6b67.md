@@ -7,3 +7,4 @@ The simplified example preserves all seven output rows; all five documentation t
 Example ESLint, formatting and baseline documentation tests pass; the full gate has passed prerequisite checks and is running the Rust suite.
 The gate reached Go staticcheck but its host cache was read-only; rerun with XDG_CACHE_HOME in target/cache, without repository configuration changes.
 All 43 Excel Node tests pass, including 5,086 replay rows; the row files now total 385 lines including the README bullet. Gate rerun is progressing with a writable cache.
+The writable-cache rerun passed Go static analysis and race tests; awaiting the remaining language checks and final Excel build.
