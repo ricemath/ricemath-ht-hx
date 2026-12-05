@@ -293,7 +293,7 @@ export function mean_temperature_difference(
  * @param t_hot_out Temperature in one common scale, finite.
  * @param t_cold_in Temperature in one common scale, finite.
  * @param t_cold_out Temperature in one common scale, finite.
- * @param duty Heat rate, W, finite and nonnegative; must be attainable.
+ * @param duty Heat rate, W, finite and nonnegative.
  * @returns Conductance, W/K for duty in W and temperature intervals in K.
  */
 export function ua_from_temperatures(
@@ -516,7 +516,7 @@ export function effectiveness(
  * @param t_cold_in Temperature in one common scale, finite.
  * @param c_hot Hot capacity rate, W/K, finite and positive.
  * @param c_cold Cold capacity rate, W/K, finite and positive.
- * @param ua Conductance, W/K, finite and nonnegative.
+ * @param ua Conductance, W/K, finite and nonnegative; unmixed UA/Cmin at most 1e6.
  * @returns One row: duty in W, t_hot_out, t_cold_out in the input temperature scale.
  */
 export function rate(

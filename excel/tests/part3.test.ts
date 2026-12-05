@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/ht-hx.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
-
 const wasmPath = process.env.RICEMATH_HT_HX_WASM;
 assert.ok(wasmPath, "RICEMATH_HT_HX_WASM must name the wasm module");
 const module = await load(readFileSync(wasmPath));
@@ -45,7 +44,6 @@ for (const [name, inputs] of Object.entries(cases)) {
     }
   });
 }
-
 await test("Given invalid module inputs, when called, then Excel errors identify fields", (): void => {
   for (const [name, args, field] of [
     ["ua_from_temperatures", [0, 0, 100, 80, 20, 40, -1], "duty"],
