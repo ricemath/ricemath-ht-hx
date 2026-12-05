@@ -248,6 +248,31 @@ mod tests {
     }
 
     #[test]
+    fn narrowing_preserves_binary32_values_and_rounds_adjacent_midpoints() {
+        for exponent in 0_u32..255 {
+            for fraction in [0, 1, 2, 0x3f_ffff, 0x7f_fffe] {
+                let bits = (exponent << 23) | fraction;
+                let left = f64::from(f32::from_bits(bits));
+                let right = f64::from(f32::from_bits(bits + 1));
+                let midpoint = (left + right) * 0.5;
+                let tie = bits + (bits & 1);
+                for (input, expected) in [
+                    (left, bits),
+                    (right, bits + 1),
+                    (f64::from_bits(midpoint.to_bits() - 1), bits),
+                    (midpoint, tie),
+                    (f64::from_bits(midpoint.to_bits() + 1), bits + 1),
+                ] {
+                    for sign in [0_u32, 1 << 31] {
+                        let input = if sign == 0 { input } else { -input };
+                        assert_eq!(super::narrow_f64(input).to_bits(), expected | sign);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);
