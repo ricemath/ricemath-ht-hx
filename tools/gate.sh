@@ -4,6 +4,8 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -22,10 +24,14 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 ruff rustup staticcheck tsc; do
+  prettier prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
+done
+for module in typescript typescript-eslint @types/node; do
+  node -e 'require("node:module").createRequire(process.argv[1] + "/package.json").resolve(process.argv[2] + "/package.json")' \
+    "$JS_TOOLS" "$module" >/dev/null 2>&1 || fail "required Node module $module is missing"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
@@ -257,30 +263,19 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_HT_HX_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
-
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node; then node excel/tools/addin.mjs functions-json --check; fi
-else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"
+  node excel/tools/addin.mjs functions-json --check
 fi
 
 step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else
-    echo "SKIPPED: @types/node is not installed; Excel test types"
-  fi
-fi
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-# Validate exceptions even when eslint is unavailable.
+# Validate the syntax of lint exceptions.
 python3 - <<'CHECK_EXCEL'
 import pathlib
 import re
@@ -293,39 +288,23 @@ for path in sorted(pathlib.Path('excel').rglob('*')):
         ):
             raise SystemExit(f'{path}:{number}: lint exception needs named rules and a reason')
 CHECK_EXCEL
-if have eslint; then
-  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-  else
-    echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
-  fi
-fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
-  if have node; then node excel/tools/addin.mjs check-manifest; fi
-else
-  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
+  node excel/tools/addin.mjs check-manifest
 fi
 
 step "Excel: custom functions under Node over the wasm module"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; Excel custom functions"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel custom functions"
-else
-  cp target/wasm/ht-hx.wasm target/wasm/ricemath_ht_hx_wasm.wasm
-  RICEMATH_HT_HX_WASM="$PWD/target/wasm/ricemath_ht_hx_wasm.wasm" \
-    RICEMATH_HT_HX_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
-    node --experimental-strip-types --test excel/tests/*.test.ts
-fi
+cp target/wasm/ht-hx.wasm target/wasm/ricemath_ht_hx_wasm.wasm
+RICEMATH_HT_HX_WASM="$PWD/target/wasm/ricemath_ht_hx_wasm.wasm" \
+  RICEMATH_HT_HX_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
-else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
+  node excel/tools/addin.mjs build target/excel/dist
 fi
 
 printf '\nGATE GREEN\n'
