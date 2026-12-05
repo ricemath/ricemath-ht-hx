@@ -79,10 +79,11 @@ await test("Given invalid integer or enum inputs, when called, then Excel reject
   }
   assert.throws((): number => functions.shell_tube_max_p(1, 0), /#NUM!.*shell_passes/);
   for (const arrangement of [NaN, Infinity, -1, 0.5, 7]) {
-    assert.throws((): number => functions.correction_factor(arrangement, 0, 0.1, 1), /#VALUE!/);
+    const error = arrangement === 7 ? /#NUM!.*arrangement/ : /#VALUE!/;
+    assert.throws((): number => functions.correction_factor(arrangement, 0, 0.1, 1), error);
     assert.throws(
       (): number => functions.mean_temperature_difference(arrangement, 0, 100, 80, 20, 40),
-      /#VALUE!/,
+      error,
     );
   }
 });
