@@ -317,7 +317,6 @@ export function ua_from_temperatures(
     ),
   );
 }
-
 /**
  * Effectiveness of equal shells in counterflow series, each with even tube passes.
  * @customfunction SHELL_TUBE_EFFECTIVENESS
@@ -329,7 +328,6 @@ export function ua_from_temperatures(
 export function shell_tube_effectiveness(ntu: number, cr: number, shell_passes: number): number {
   return call(() => engine().f64.shellTubeEffectiveness(ntu, cr, shell_passes));
 }
-
 /**
  * Total NTU of equal shells in counterflow series from their effectiveness.
  * @customfunction SHELL_TUBE_NTU
@@ -341,7 +339,6 @@ export function shell_tube_effectiveness(ntu: number, cr: number, shell_passes: 
 export function shell_tube_ntu(effectiveness: number, cr: number, shell_passes: number): number {
   return call(() => engine().f64.shellTubeNtu(effectiveness, cr, shell_passes));
 }
-
 /**
  * Combined effectiveness of equal units in counterflow series.
  * @customfunction SERIES_COUNTERFLOW_EFFECTIVENESS
@@ -357,7 +354,6 @@ export function series_counterflow_effectiveness(
 ): number {
   return call(() => engine().f64.seriesCounterflowEffectiveness(unit_effectiveness, cr, units));
 }
-
 /**
  * Unit effectiveness from the combined effectiveness of counterflow series.
  * @customfunction SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS
@@ -373,7 +369,6 @@ export function series_counterflow_unit_effectiveness(
 ): number {
   return call(() => engine().f64.seriesCounterflowUnitEffectiveness(effectiveness, cr, units));
 }
-
 /**
  * Combined effectiveness of parallel-flow series; unit effectiveness below 1/(1+cr).
  * @customfunction SERIES_PARALLEL_EFFECTIVENESS
@@ -389,7 +384,6 @@ export function series_parallel_effectiveness(
 ): number {
   return call(() => engine().f64.seriesParallelEffectiveness(unit_effectiveness, cr, units));
 }
-
 /**
  * Unit effectiveness of parallel-flow series; combined effectiveness below 1/(1+cr).
  * @customfunction SERIES_PARALLEL_UNIT_EFFECTIVENESS
@@ -405,7 +399,6 @@ export function series_parallel_unit_effectiveness(
 ): number {
   return call(() => engine().f64.seriesParallelUnitEffectiveness(effectiveness, cr, units));
 }
-
 /**
  * Effectiveness of streams flowing in opposite directions.
  * @customfunction COUNTERFLOW_EFFECTIVENESS
@@ -416,7 +409,6 @@ export function series_parallel_unit_effectiveness(
 export function counterflow_effectiveness(ntu: number, cr: number): number {
   return call(() => engine().f64.counterflowEffectiveness(ntu, cr));
 }
-
 /**
  * Effectiveness of streams flowing in the same direction.
  * @customfunction PARALLEL_FLOW_EFFECTIVENESS
@@ -427,7 +419,6 @@ export function counterflow_effectiveness(ntu: number, cr: number): number {
 export function parallel_flow_effectiveness(ntu: number, cr: number): number {
   return call(() => engine().f64.parallelFlowEffectiveness(ntu, cr));
 }
-
 /**
  * Effectiveness at zero capacity ratio, with one stream changing phase.
  * @customfunction PHASE_CHANGE_EFFECTIVENESS
@@ -437,7 +428,6 @@ export function parallel_flow_effectiveness(ntu: number, cr: number): number {
 export function phase_change_effectiveness(ntu: number): number {
   return call(() => engine().f64.phaseChangeEffectiveness(ntu));
 }
-
 /**
  * Counterflow stream temperatures at an area fraction; hot inlet at least cold inlet.
  * @customfunction COUNTERFLOW_TEMPERATURES_AT
@@ -469,7 +459,6 @@ export function counterflow_temperatures_at(
     return [[hot, cold]];
   });
 }
-
 /**
  * Parallel stream temperatures at an area fraction; hot inlet at least cold inlet.
  * @customfunction PARALLEL_FLOW_TEMPERATURES_AT
@@ -501,7 +490,6 @@ export function parallel_flow_temperatures_at(
     return [[hot, cold]];
   });
 }
-
 /**
  * Effectiveness for the selected exchanger arrangement.
  * @customfunction EFFECTIVENESS
@@ -519,7 +507,6 @@ export function effectiveness(
 ): number {
   return call(() => engine().f64.effectiveness(arrangement, shell_passes, ntu, cr));
 }
-
 /**
  * Duty and outlets for an arrangement; hot inlet at least cold inlet.
  * @customfunction RATE
@@ -554,7 +541,6 @@ export function rate(
     return [[duty, t_hot_out, t_cold_out]];
   });
 }
-
 /**
  * NTU from effectiveness; both-mixed crossflow has no inverse.
  * @customfunction NTU
@@ -572,7 +558,6 @@ export function ntu(
 ): number {
   return call(() => engine().f64.ntu(arrangement, shell_passes, effectiveness, cr));
 }
-
 /**
  * Size conductance; hot inlet at least cold inlet; both-mixed crossflow unsupported.
  * @customfunction SIZE_UA
