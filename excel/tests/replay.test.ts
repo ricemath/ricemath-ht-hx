@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { load } from "../../wasm/js/ht-hx.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+import { bits, fixture, numbers, results } from "./lib/fixtures.ts";
+
+const resultPath = process.env.RICEMATH_HT_HX_RESULTS;
+assert.ok(resultPath, "RICEMATH_HT_HX_RESULTS must name native fixture results");
+const wasmPath = process.env.RICEMATH_HT_HX_WASM;
+assert.ok(wasmPath, "RICEMATH_HT_HX_WASM must name the wasm module");
+const module = await load(readFileSync(wasmPath));
+setEngine(module);
+const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
+
+await test("Given part 2, when exports load, then all 21 custom functions exist", (): void => {
+  for (const name of module.functionNames.slice(0, 21))
+    assert.equal(typeof bound[name], "function", name);
+});
+
+await test("Given native rows, when replayed through Excel, then bits and mapped errors match", (): void => {
+  assert.deepEqual(numbers("-"), []);
+  const cache = new Map<string, string[]>();
+  const covered = new Set<string>();
+  const unbound = new Map<string, number>();
+  let replayed = 0;
+  for (const row of results(resultPath)) {
+    if (row[1] !== "f64") continue;
+    const [, , id, at, input, output, status, field] = row;
+    assert.ok(id && at && input && output && status && field);
+    const name = module.functionNames[Number(id)];
+    assert.ok(name, at);
+    const source = fixture(at, cache);
+    assert.equal(source.function, name, at);
+    const fn = bound[name];
+    if (!fn) {
+      unbound.set(name, (unbound.get(name) ?? 0) + 1);
+      continue;
+    }
+    const args = numbers(input);
+    if (Number(status) === 0) {
+      assert.equal(source.error, "-", at);
+      const value = fn(...args);
+      const values = typeof value === "number" ? [value] : value[0];
+      assert.ok(values, at);
+      assert.deepEqual(values.map(bits), output.split(","), at);
+      if (typeof value !== "number") assert.equal(value.length, 1, at);
+    } else {
+      const kind = Number(status) & 255;
+      const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+      assert.notEqual(source.error, "-", at);
+      assert.throws(
+        (): unknown => fn(...args),
+        (error: unknown): boolean => {
+          assert.ok(error instanceof Error, at);
+          assert.ok(error.message.startsWith(`${code}:`), at);
+          if (field !== "-") assert.ok(error.message.includes(`${field}:`), at);
+          return true;
+        },
+        at,
+      );
+    }
+    covered.add(name);
+    replayed += 1;
+  }
+  assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
+  console.log(
+    `Excel replay: ${String(replayed)} f64 rows; unbound: ${JSON.stringify([...unbound])}`,
+  );
+});
+
+await test("Given invalid integer or enum inputs, when called, then Excel rejects them", (): void => {
+  for (const shell_passes of [NaN, Infinity, -1, 0.5, 4294967296]) {
+    assert.throws((): number => functions.shell_tube_max_p(1, shell_passes), /#VALUE!/);
+    assert.throws(
+      (): number => functions.shell_tube_correction_factor(0.1, 1, shell_passes),
+      /#VALUE!/,
+    );
+  }
+  assert.throws((): number => functions.shell_tube_max_p(1, 0), /#NUM!.*shell_passes/);
+  for (const arrangement of [NaN, Infinity, -1, 0.5, 7]) {
+    const error = arrangement === 7 ? /#NUM!.*arrangement/ : /#VALUE!/;
+    assert.throws((): number => functions.correction_factor(arrangement, 0, 0.1, 1), error);
+    assert.throws(
+      (): number => functions.mean_temperature_difference(arrangement, 0, 100, 80, 20, 40),
+      error,
+    );
+  }
+});
