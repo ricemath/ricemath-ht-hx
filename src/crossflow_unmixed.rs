@@ -1,9 +1,3 @@
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! The effectiveness of a crossflow exchanger with both fluids unmixed, by its exact series.
 //!
 //! Row `CROSSFLOW-UNMIXED-SERIES`; validated by `tests/crossflow_unmixed.rs`
@@ -37,7 +31,7 @@
 //!
 //! Method (keep the operation order: the tolerance factors of the fixture rows were measured
 //! for it, `tools/oracle/mirror.py`). `EPS2 = T::EPSILON * T::EPSILON`; an integer `m` is
-//! used as `T::from_f64(m as f64)`:
+//! used as `T::from_f64(f64::from(m))`:
 //!
 //! ```text
 //! ntu == 0: 0.   cr == 0: -exp_m1(-ntu).
@@ -69,14 +63,24 @@ use crate::error::{Error, check_capacity_ratio, check_ntu, value};
 use crate::float::Float;
 
 /// Relative Poisson weights around the mode, with both ends below epsilon squared.
-fn window<T: Float>(z: T) -> (u64, u64, T, T) {
+fn window<T: Float>(z: T) -> (u32, u32, T, T) {
     let eps2 = T::EPSILON * T::EPSILON;
-    let mode = z.to_f64() as u64;
+    // z is finite in [0, 1e6]. Binary search its integer part using exact
+    // u32-to-f64 conversions; 20 bits cover the validated domain.
+    let mut mode = 0_u32;
+    let mut step = 1_u32 << 19;
+    while step > 0 {
+        let candidate = mode + step;
+        if f64::from(candidate) <= z.to_f64() {
+            mode = candidate;
+        }
+        step /= 2;
+    }
     let mut m = mode;
     let mut r = T::ONE;
     let mut total = T::ONE;
     loop {
-        r = r * z / T::from_f64((m + 1) as f64);
+        r = r * z / T::from_f64(f64::from(m + 1));
         m += 1;
         total = total + r;
         if r <= eps2 {
@@ -88,7 +92,7 @@ fn window<T: Float>(z: T) -> (u64, u64, T, T) {
     m = mode;
     r = T::ONE;
     while m > 0 {
-        r = r * T::from_f64(m as f64) / z;
+        r = r * T::from_f64(f64::from(m)) / z;
         m -= 1;
         total = total + r;
         if r <= eps2 {
@@ -167,16 +171,16 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
     while m > floor_n {
         if lo_x <= m && m <= hi_x {
             tx = tx + rx;
-            rx = rx * T::from_f64(m as f64) / x;
+            rx = rx * T::from_f64(f64::from(m)) / x;
         }
         if lo_y <= m && m <= hi_y {
             ty = ty + ry;
-            ry = ry * T::from_f64(m as f64) / y;
+            ry = ry * T::from_f64(f64::from(m)) / y;
         }
         s = s + (tx / tot_x) * (ty / tot_y);
         m -= 1;
     }
-    s = s + T::from_f64(floor_n as f64);
+    s = s + T::from_f64(f64::from(floor_n));
     value(s / y)
 }
 
