@@ -19,7 +19,7 @@ function test_replay()
     total = 0;
     started = tic();
     for index = 1:numel(lines)
-        fields = strsplit(lines{index}, "\t");
+        fields = strsplit(lines{index});
         if strcmp(fields{1}, 'END')
             ending = str2double(fields{2});
             continue

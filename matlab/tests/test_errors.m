@@ -53,6 +53,7 @@ function check_failure(name, args, kind_name, kind, field)
     assert(err.status == kind && strcmp(err.kind_name, kind_name));
     assert(strcmp(err.field, strrep(field, '-', '')));
     assert(~isempty(err.reason) && strncmp(err.message, words, numel(words)));
+    assert(isempty(strfind(err.message, 'ricemath_hthx_mex: ')));
     assert(~isempty(strfind(err.message, err.reason)));
     assert(isequal(sort(fieldnames(err)), {'field'; 'kind_name'; 'message'; 'reason'; 'status'}));
 end
@@ -83,3 +84,15 @@ end
 
 %!test
 %! test_errors();
+
+%!test
+%! % Given an unknown command, when two outputs are requested, then it still throws.
+%! caught = false;
+%! try
+%!   [result, err] = ricemath_hthx_call('unknown_function');
+%! catch fault
+%!   caught = true;
+%!   assert(strcmp(fault.identifier, 'ricemath:hthx:invalid_input'));
+%!   assert(~isempty(strfind(fault.message, 'Unknown function: unknown_function')));
+%! end
+%! assert(caught);
