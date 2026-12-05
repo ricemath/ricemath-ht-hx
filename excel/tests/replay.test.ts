@@ -15,7 +15,8 @@ setEngine(module);
 const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 
 await test("Given part 2, when exports load, then all 21 custom functions exist", (): void => {
-  for (const name of module.functionNames.slice(0, 21)) assert.equal(typeof bound[name], "function", name);
+  for (const name of module.functionNames.slice(0, 21))
+    assert.equal(typeof bound[name], "function", name);
 });
 
 await test("Given native rows, when replayed through Excel, then bits and mapped errors match", (): void => {
@@ -48,12 +49,16 @@ await test("Given native rows, when replayed through Excel, then bits and mapped
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
       assert.notEqual(source.error, "-", at);
-      assert.throws((): unknown => fn(...args), (error: unknown): boolean => {
-        assert.ok(error instanceof Error, at);
-        assert.ok(error.message.startsWith(`${code}:`), at);
-        if (field !== "-") assert.ok(error.message.includes(`${field}:`), at);
-        return true;
-      }, at);
+      assert.throws(
+        (): unknown => fn(...args),
+        (error: unknown): boolean => {
+          assert.ok(error instanceof Error, at);
+          assert.ok(error.message.startsWith(`${code}:`), at);
+          if (field !== "-") assert.ok(error.message.includes(`${field}:`), at);
+          return true;
+        },
+        at,
+      );
     }
     covered.add(name);
     replayed += 1;
