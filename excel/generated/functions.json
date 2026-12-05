@@ -1,0 +1,1113 @@
+{
+  "functions": [
+    {
+      "id": "CROSSFLOW_CMAX_MIXED_EFFECTIVENESS",
+      "name": "CROSSFLOW_CMAX_MIXED_EFFECTIVENESS",
+      "description": "Effectiveness of crossflow with only the larger-capacity stream mixed.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_CMIN_MIXED_EFFECTIVENESS",
+      "name": "CROSSFLOW_CMIN_MIXED_EFFECTIVENESS",
+      "description": "Effectiveness of crossflow with only the smaller-capacity stream mixed.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_EFFECTIVENESS",
+      "name": "CROSSFLOW_BOTH_MIXED_EFFECTIVENESS",
+      "description": "Effectiveness of crossflow with both streams mixed; it can fall after its maximum.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_CMAX_MIXED_NTU",
+      "name": "CROSSFLOW_CMAX_MIXED_NTU",
+      "description": "NTU of crossflow with only the larger-capacity stream mixed, from effectiveness.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Dimensionless, finite in [0, 1], below (1-exp(-cr))/cr, or 1 at cr=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_CMIN_MIXED_NTU",
+      "name": "CROSSFLOW_CMIN_MIXED_NTU",
+      "description": "NTU with the smaller-capacity stream mixed; effectiveness below 1-exp(-1/cr).",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_PEAK",
+      "name": "CROSSFLOW_BOTH_MIXED_PEAK",
+      "description": "Maximum effectiveness and its NTU for crossflow with both streams mixed.",
+      "parameters": [
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_NTU",
+      "name": "CROSSFLOW_BOTH_MIXED_NTU",
+      "description": "Lower-branch NTU for both-mixed crossflow; effectiveness strictly below the peak.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_UNMIXED_EFFECTIVENESS",
+      "name": "CROSSFLOW_UNMIXED_EFFECTIVENESS",
+      "description": "Exact effectiveness of crossflow with neither stream mixed.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite in [0, 1e6].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX",
+      "name": "CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX",
+      "description": "Approximate effectiveness of crossflow with neither stream mixed.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSFLOW_UNMIXED_NTU",
+      "name": "CROSSFLOW_UNMIXED_NTU",
+      "description": "NTU of unmixed crossflow; target below the forward value at NTU 1e6 for cr>0.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_NTU",
+      "name": "COUNTERFLOW_NTU",
+      "description": "NTU of counterflow from effectiveness strictly below 1.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_NTU",
+      "name": "PARALLEL_FLOW_NTU",
+      "description": "NTU of parallel flow from effectiveness strictly below 1/(1+cr).",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHASE_CHANGE_NTU",
+      "name": "PHASE_CHANGE_NTU",
+      "description": "NTU at zero capacity ratio from effectiveness strictly below 1.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_CORRECTION_FACTOR",
+      "name": "SHELL_TUBE_CORRECTION_FACTOR",
+      "description": "Shell-and-tube LMTD correction below the maximum P and with P R below 1.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_MAX_P",
+      "name": "SHELL_TUBE_MAX_P",
+      "description": "Largest temperature effectiveness P of shells in counterflow series.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CORRECTION_FACTOR",
+      "name": "CORRECTION_FACTOR",
+      "description": "LMTD correction for an arrangement; both-mixed crossflow is unsupported.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG_MEAN_TEMPERATURE_DIFFERENCE",
+      "name": "LOG_MEAN_TEMPERATURE_DIFFERENCE",
+      "description": "Log mean of two positive end temperature differences.",
+      "parameters": [
+        {
+          "name": "dt_a",
+          "description": "Temperature interval in one common unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_b",
+          "description": "Temperature interval in one common unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_LMTD",
+      "name": "COUNTERFLOW_LMTD",
+      "description": "Counterflow LMTD; both counterflow end differences must be finite and positive.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_LMTD",
+      "name": "PARALLEL_FLOW_LMTD",
+      "description": "Parallel-flow LMTD; both parallel end differences must be finite and positive.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "P_AND_R",
+      "name": "P_AND_R",
+      "description": "Temperature effectiveness and capacity ratio; denominators must be nonzero.",
+      "parameters": [
+        {
+          "name": "t_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_other_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_other_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_TEMPERATURE_DIFFERENCE",
+      "name": "MEAN_TEMPERATURE_DIFFERENCE",
+      "description": "Corrected mean temperature difference; both-mixed crossflow is unsupported.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UA_FROM_TEMPERATURES",
+      "name": "UA_FROM_TEMPERATURES",
+      "description": "Conductance from duty and end temperatures; both-mixed crossflow is unsupported.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duty",
+          "description": "Heat rate, W, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_EFFECTIVENESS",
+      "name": "SHELL_TUBE_EFFECTIVENESS",
+      "description": "Effectiveness of equal shells in counterflow series, each with even tube passes.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_NTU",
+      "name": "SHELL_TUBE_NTU",
+      "description": "Total NTU of equal shells in counterflow series from their effectiveness.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit for NTU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SERIES_COUNTERFLOW_EFFECTIVENESS",
+      "name": "SERIES_COUNTERFLOW_EFFECTIVENESS",
+      "description": "Combined effectiveness of equal units in counterflow series.",
+      "parameters": [
+        {
+          "name": "unit_effectiveness",
+          "description": "Unit effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS",
+      "name": "SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS",
+      "description": "Unit effectiveness from the combined effectiveness of counterflow series.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Combined effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SERIES_PARALLEL_EFFECTIVENESS",
+      "name": "SERIES_PARALLEL_EFFECTIVENESS",
+      "description": "Combined effectiveness of parallel-flow series; unit effectiveness below 1/(1+cr).",
+      "parameters": [
+        {
+          "name": "unit_effectiveness",
+          "description": "Unit effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SERIES_PARALLEL_UNIT_EFFECTIVENESS",
+      "name": "SERIES_PARALLEL_UNIT_EFFECTIVENESS",
+      "description": "Unit effectiveness of parallel-flow series; combined effectiveness below 1/(1+cr).",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Combined effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_EFFECTIVENESS",
+      "name": "COUNTERFLOW_EFFECTIVENESS",
+      "description": "Effectiveness of streams flowing in opposite directions.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_EFFECTIVENESS",
+      "name": "PARALLEL_FLOW_EFFECTIVENESS",
+      "description": "Effectiveness of streams flowing in the same direction.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHASE_CHANGE_EFFECTIVENESS",
+      "name": "PHASE_CHANGE_EFFECTIVENESS",
+      "description": "Effectiveness at zero capacity ratio, with one stream changing phase.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_TEMPERATURES_AT",
+      "name": "COUNTERFLOW_TEMPERATURES_AT",
+      "description": "Counterflow stream temperatures at an area fraction; hot inlet at least cold inlet.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Conductance, W/K, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Area fraction from the hot inlet, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_TEMPERATURES_AT",
+      "name": "PARALLEL_FLOW_TEMPERATURES_AT",
+      "description": "Parallel stream temperatures at an area fraction; hot inlet at least cold inlet.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Conductance, W/K, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Area fraction from the hot inlet, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EFFECTIVENESS",
+      "name": "EFFECTIVENESS",
+      "description": "Effectiveness for the selected exchanger arrangement.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ntu",
+          "description": "Total UA/Cmin, dimensionless, finite and nonnegative; unmixed crossflow at most 1e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RATE",
+      "name": "RATE",
+      "description": "Duty and outlets for an arrangement; hot inlet at least cold inlet.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Conductance, W/K, finite and nonnegative; unmixed UA/Cmin at most 1e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NTU",
+      "name": "NTU",
+      "description": "NTU from effectiveness; both-mixed crossflow has no inverse.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit for NTU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIZE_UA",
+      "name": "SIZE_UA",
+      "description": "Size conductance; hot inlet at least cold inlet; both-mixed crossflow unsupported.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duty",
+          "description": "Heat rate, W, finite and nonnegative; must be attainable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
