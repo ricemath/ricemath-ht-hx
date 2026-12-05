@@ -37,9 +37,7 @@ await test("Given a missing custom function, when coverage runs, then it names t
       (): void => {
         requireBindings(missing);
       },
-      {
-        message: `missing custom function: ${member}`,
-      },
+      new RegExp(`missing custom function: ${member}\\b`),
     );
   }
 });
