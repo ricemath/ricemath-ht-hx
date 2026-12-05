@@ -38,7 +38,7 @@ for (const [before, after] of [
     "@param ntu Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
     "@param ntu",
   ],
-]) {
+] as const) {
   await test(`Given missing documentation ${before}, when generated, then rejected`, (): void => {
     const dir = sandbox();
     change(dir, "src/functions.ts", before, after);
@@ -53,7 +53,7 @@ for (const [before, after] of [
   ["functions.html", "missing.html"],
   ["</OfficeApp>", "</Broken>"],
   ["0.1.0.0", "0.2.0.0"],
-]) {
+] as const) {
   await test(`Given invalid manifest ${after}, when checked, then rejected`, (): void => {
     const dir = sandbox();
     change(dir, "manifest.xml", before, after);
@@ -71,4 +71,56 @@ await test("Given metadata, when runtime is registered, then every id is associa
   assert.equal(metadata.functions.length, 37);
   assert.deepEqual(ids.sort(), metadata.functions.map(({ id }) => id).sort());
   assert.equal(command(root, "check-manifest").status, 0);
+});
+await test("Given wasm, when built, then every runtime resource exists", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "hx-dist-"));
+  const result = command(root, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/ht-hx.js",
+    "excel/src/ricemath_ht_hx_wasm.wasm",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+    "package.json",
+  ]) {
+    assert.ok(readFileSync(join(out, file)).length, file);
+  }
+});
+await test("Given Office ready, when wasm loads, then functions and Excel errors work", async (): Promise<void> => {
+  let ready: Promise<void> | undefined;
+  const calls = new Map<string, (...args: number[]) => number | number[][]>();
+  const originalFetch = globalThis.fetch;
+  Object.assign(globalThis, {
+    Office: {
+      onReady(callback: () => Promise<void>): void {
+        ready = callback();
+      },
+    },
+    CustomFunctions: {
+      associate(id: string, fn: (...args: number[]) => number | number[][]): void {
+        calls.set(id, fn);
+      },
+      Error,
+      ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+    },
+    fetch: (): Promise<Response> =>
+      Promise.resolve(
+        new Response(readFileSync(join(root, "target/wasm/ricemath_ht_hx_wasm.wasm"))),
+      ),
+  });
+  try {
+    await import("../src/register.ts");
+    await ready;
+    assert.equal(calls.size, 37);
+    const phaseChange = calls.get("PHASE_CHANGE_EFFECTIVENESS");
+    assert.ok(phaseChange);
+    assert.equal(phaseChange(0), 0);
+    assert.throws(() => phaseChange(-1), /#NUM!/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
