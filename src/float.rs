@@ -5,12 +5,6 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
-#![expect(
-    clippy::cast_lossless,
-    clippy::cast_possible_truncation,
-    trivial_numeric_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! The float trait of the crate: the operations that the relations need, for `f32` and `f64`.
 //!
 //! Design point C1 (`PLAN.md`): the trait is sealed, so only `f32` and `f64` implement it.
@@ -97,8 +91,40 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+// IEEE binary64 to binary32, round to nearest with ties to even. Integer rounding
+// makes the intentional narrowing explicit, including subnormals and overflow.
+fn narrow_f64(value: f64) -> f32 {
+    let bits = value.to_bits();
+    let sign = if bits >> 63 == 0 { 0 } else { 1_u32 << 31 };
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = match exponent {
+        0x7ff => {
+            if fraction == 0 {
+                0x7f80_0000
+            } else {
+                0x7fc0_0000 | (fraction >> 29)
+            }
+        }
+        1151.. => 0x7f80_0000,
+        897..=1150 => ((exponent - 897) << 23) + round_shift((1_u64 << 52) | fraction, 29),
+        873..=896 => round_shift((1_u64 << 52) | fraction, 926 - exponent),
+        _ => 0,
+    };
+    // All branches produce at most 31 bits (infinity on rounded overflow).
+    let magnitude = u32::try_from(magnitude).unwrap_or(0x7f80_0000);
+    f32::from_bits(sign | magnitude)
+}
+
+fn round_shift(value: u64, shift: u64) -> u64 {
+    let whole = value >> shift;
+    let remainder = value & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    whole + u64::from(remainder > halfway || (remainder == halfway && whole & 1 != 0))
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $consts:ident, $sqrt:path, $exp:path, $expm1:path, $ln:path, $ln1p:path) => {
+    ($t:ty, $bits:ty, $consts:ident, $from:expr, $sqrt:path, $exp:path, $expm1:path, $ln:path, $ln1p:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -113,11 +139,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                ($from)(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -167,6 +193,7 @@ impl_float!(
     f32,
     u32,
     f32,
+    narrow_f64,
     libm::sqrtf,
     libm::expf,
     libm::expm1f,
@@ -177,6 +204,7 @@ impl_float!(
     f64,
     u64,
     f64,
+    core::convert::identity,
     libm::sqrt,
     libm::exp,
     libm::expm1,
