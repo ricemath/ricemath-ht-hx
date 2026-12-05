@@ -12,22 +12,127 @@ const module = await load(readFileSync(wasmPath));
 setEngine(module);
 const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 const cases: [string, string, number[][]][] = [
-  ["ua_from_temperatures", "uaFromTemperatures", [[0, 0, 100, 80, 20, 40, 120], [2, 2, 100, 80, 20, 40, 0]]],
-  ["shell_tube_effectiveness", "shellTubeEffectiveness", [[0, 0, 1], [2, 1, 2]]],
-  ["shell_tube_ntu", "shellTubeNtu", [[0, 0, 1], [0.4, 1, 2]]],
-  ["series_counterflow_effectiveness", "seriesCounterflowEffectiveness", [[0, 0, 1], [1, 1, 2]]],
-  ["series_counterflow_unit_effectiveness", "seriesCounterflowUnitEffectiveness", [[0, 0, 1], [1, 1, 2]]],
-  ["series_parallel_effectiveness", "seriesParallelEffectiveness", [[0, 0, 1], [0.2, 0.5, 2]]],
-  ["series_parallel_unit_effectiveness", "seriesParallelUnitEffectiveness", [[0, 0, 1], [0.2, 0.5, 2]]],
-  ["counterflow_effectiveness", "counterflowEffectiveness", [[0, 0], [2, 1]]],
-  ["parallel_flow_effectiveness", "parallelFlowEffectiveness", [[0, 0], [2, 1]]],
+  [
+    "ua_from_temperatures",
+    "uaFromTemperatures",
+    [
+      [0, 0, 100, 80, 20, 40, 120],
+      [2, 2, 100, 80, 20, 40, 0],
+    ],
+  ],
+  [
+    "shell_tube_effectiveness",
+    "shellTubeEffectiveness",
+    [
+      [0, 0, 1],
+      [2, 1, 2],
+    ],
+  ],
+  [
+    "shell_tube_ntu",
+    "shellTubeNtu",
+    [
+      [0, 0, 1],
+      [0.4, 1, 2],
+    ],
+  ],
+  [
+    "series_counterflow_effectiveness",
+    "seriesCounterflowEffectiveness",
+    [
+      [0, 0, 1],
+      [1, 1, 2],
+    ],
+  ],
+  [
+    "series_counterflow_unit_effectiveness",
+    "seriesCounterflowUnitEffectiveness",
+    [
+      [0, 0, 1],
+      [1, 1, 2],
+    ],
+  ],
+  [
+    "series_parallel_effectiveness",
+    "seriesParallelEffectiveness",
+    [
+      [0, 0, 1],
+      [0.2, 0.5, 2],
+    ],
+  ],
+  [
+    "series_parallel_unit_effectiveness",
+    "seriesParallelUnitEffectiveness",
+    [
+      [0, 0, 1],
+      [0.2, 0.5, 2],
+    ],
+  ],
+  [
+    "counterflow_effectiveness",
+    "counterflowEffectiveness",
+    [
+      [0, 0],
+      [2, 1],
+    ],
+  ],
+  [
+    "parallel_flow_effectiveness",
+    "parallelFlowEffectiveness",
+    [
+      [0, 0],
+      [2, 1],
+    ],
+  ],
   ["phase_change_effectiveness", "phaseChangeEffectiveness", [[0], [2]]],
-  ["counterflow_temperatures_at", "counterflowTemperaturesAt", [[100, 20, 1, 1, 0, 0], [100, 20, 2, 3, 4, 1]]],
-  ["parallel_flow_temperatures_at", "parallelFlowTemperaturesAt", [[100, 20, 1, 1, 0, 0], [100, 20, 2, 3, 4, 1]]],
-  ["effectiveness", "effectiveness", [[0, 0, 0, 0], [2, 2, 2, 1]]],
-  ["rate", "rate", [[0, 0, 100, 20, 1, 1, 0], [2, 2, 100, 20, 2, 3, 4]]],
-  ["ntu", "ntu", [[0, 0, 0, 0], [2, 2, 0.4, 1]]],
-  ["size_ua", "sizeUa", [[0, 0, 100, 100, 1, 1, 0], [2, 2, 100, 20, 2, 3, 40]]],
+  [
+    "counterflow_temperatures_at",
+    "counterflowTemperaturesAt",
+    [
+      [100, 20, 1, 1, 0, 0],
+      [100, 20, 2, 3, 4, 1],
+    ],
+  ],
+  [
+    "parallel_flow_temperatures_at",
+    "parallelFlowTemperaturesAt",
+    [
+      [100, 20, 1, 1, 0, 0],
+      [100, 20, 2, 3, 4, 1],
+    ],
+  ],
+  [
+    "effectiveness",
+    "effectiveness",
+    [
+      [0, 0, 0, 0],
+      [2, 2, 2, 1],
+    ],
+  ],
+  [
+    "rate",
+    "rate",
+    [
+      [0, 0, 100, 20, 1, 1, 0],
+      [2, 2, 100, 20, 2, 3, 4],
+    ],
+  ],
+  [
+    "ntu",
+    "ntu",
+    [
+      [0, 0, 0, 0],
+      [2, 2, 0.4, 1],
+    ],
+  ],
+  [
+    "size_ua",
+    "sizeUa",
+    [
+      [0, 0, 100, 100, 1, 1, 0],
+      [2, 2, 100, 20, 2, 3, 40],
+    ],
+  ],
 ];
 
 for (const [name, member, inputs] of cases) {
