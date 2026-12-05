@@ -8,7 +8,9 @@ import { test } from "node:test";
 const root = resolve(import.meta.dirname, "../..");
 function command(cwd: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(cwd, "excel/tools/addin.mjs"), ...args], {
-    cwd, encoding: "utf8", timeout: 20000,
+    cwd,
+    encoding: "utf8",
+    timeout: 20000,
   });
 }
 function sandbox(): string {
@@ -32,12 +34,18 @@ await test("Given changed parameter text, when checked, then the function is nam
 });
 for (const [before, after] of [
   ["Effectiveness of crossflow with only the larger-capacity stream mixed.", ""],
-  ["@param ntu Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.", "@param ntu"],
+  [
+    "@param ntu Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+    "@param ntu",
+  ],
 ]) {
   await test(`Given missing documentation ${before}, when generated, then rejected`, (): void => {
     const dir = sandbox();
     change(dir, "src/functions.ts", before, after);
-    assert.match(String(command(dir, "functions-json").stderr), /crossflow_cmax_mixed_effectiveness/i);
+    assert.match(
+      String(command(dir, "functions-json").stderr),
+      /crossflow_cmax_mixed_effectiveness/i,
+    );
   });
 }
 for (const [before, after] of [
@@ -53,7 +61,9 @@ for (const [before, after] of [
   });
 }
 await test("Given metadata, when runtime is registered, then every id is associated", (): void => {
-  const metadata = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(join(root, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");

@@ -5,14 +5,21 @@ import { spawnSync } from "node:child_process";
 const root = resolve(import.meta.dirname, "../..");
 const excel = join(root, "excel");
 const read = (path) => readFileSync(join(excel, path), "utf8");
-const fail = (message) => { throw new Error(message); };
+const fail = (message) => {
+  throw new Error(message);
+};
 function shape(type) {
   if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type)) fail(`Unsupported type: ${type}`);
-  return { type: type.replaceAll("[]", ""), dimensionality: type.endsWith("[][]") ? "matrix" : "scalar" };
+  return {
+    type: type.replaceAll("[]", ""),
+    dimensionality: type.endsWith("[][]") ? "matrix" : "scalar",
+  };
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(excel, "src")).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(join(excel, "src"))
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const pattern = /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*([\w\[\]]+)/g;
     for (const [, block, symbol, args, result] of read(`src/${file}`).matchAll(pattern)) {
       const doc = block.replace(/^\s*\* ?/gm, "").trim();
@@ -20,12 +27,15 @@ function metadata() {
       if (!id) continue;
       const description = doc.split("@")[0].trim().replace(/\s+/g, " ");
       if (!description) fail(`${symbol}: missing description`);
-      const parameters = args.split(",").filter((a) => a.trim()).map((arg) => {
-        const [name, type] = arg.trim().split(/\s*:\s*/);
-        const text = doc.match(new RegExp(`@param ${name}([^\\n]*)`))?.[1].trim();
-        if (!text) fail(`${symbol}: @param ${name} missing text`);
-        return { name, description: text, ...shape(type) };
-      });
+      const parameters = args
+        .split(",")
+        .filter((a) => a.trim())
+        .map((arg) => {
+          const [name, type] = arg.trim().split(/\s*:\s*/);
+          const text = doc.match(new RegExp(`@param ${name}([^\\n]*)`))?.[1].trim();
+          if (!text) fail(`${symbol}: @param ${name} missing text`);
+          return { name, description: text, ...shape(type) };
+        });
       if (functions.some((f) => f.id === id)) fail(`${symbol}: duplicate id ${id}`);
       functions.push({ id, name: id, description, parameters, result: shape(result) });
     }
@@ -41,7 +51,10 @@ function functionsJson(check) {
     const index = lines.findIndex((line, i) => line !== actual[i]);
     if (index !== -1 || actual.length !== lines.length) {
       const i = index === -1 ? lines.length : index;
-      const id = lines.slice(0, i + 1).reverse().find((line) => line.includes('"id":'));
+      const id = lines
+        .slice(0, i + 1)
+        .reverse()
+        .find((line) => line.includes('"id":'));
       fail(`${id ?? "functions.json"}: differs at line ${i + 1}`);
     }
   } else {
@@ -51,7 +64,8 @@ function functionsJson(check) {
 }
 // Parse the manifest's XML subset, rejecting declarations with external entities.
 function elements(xml) {
-  const stack = [], nodes = [];
+  const stack = [],
+    nodes = [];
   let roots = 0;
   const tokens = xml.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
   for (const token of tokens) {
@@ -70,7 +84,11 @@ function elements(xml) {
     if (!tag) fail("XML malformed tag");
     const attrs = [...tag[2].matchAll(/([\w:.-]+)\s*=\s*(["'])(.*?)\2/g)];
     if (new Set(attrs.map((a) => a[1])).size !== attrs.length) fail("XML duplicate attribute");
-    const node = { name: tag[1], attrs: Object.fromEntries(attrs.map((a) => [a[1], a[3]])), text: "" };
+    const node = {
+      name: tag[1],
+      attrs: Object.fromEntries(attrs.map((a) => [a[1], a[3]])),
+      text: "",
+    };
     if (!stack.length && ++roots !== 1) fail("XML multiple roots");
     nodes.push(node);
     if (!tag[3]) stack.push(node);
@@ -81,20 +99,33 @@ function elements(xml) {
 function manifest(out) {
   const nodes = elements(read("manifest.xml"));
   const get = (name) => nodes.find((n) => n.name === name);
-  if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(get("Id")?.text ?? "")) fail("Invalid GUID Id");
-  if (get("Version")?.text !== JSON.parse(read("package.json")).version + ".0") fail("Version mismatch");
+  if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(get("Id")?.text ?? ""))
+    fail("Invalid GUID Id");
+  if (get("Version")?.text !== JSON.parse(read("package.json")).version + ".0")
+    fail("Version mismatch");
   const ns = get("Namespace")?.attrs.resid;
-  if (!ns || !nodes.some((n) => n.name === "bt:String" && n.attrs.id === ns && n.attrs.DefaultValue === "HX")) fail("Namespace must be HX");
-  const files = ["excel/src/functions.html", "excel/src/register.js", "excel/generated/functions.json"];
+  if (
+    !ns ||
+    !nodes.some((n) => n.name === "bt:String" && n.attrs.id === ns && n.attrs.DefaultValue === "HX")
+  )
+    fail("Namespace must be HX");
+  const files = [
+    "excel/src/functions.html",
+    "excel/src/register.js",
+    "excel/generated/functions.json",
+  ];
   for (const node of nodes) {
-    if (node.attrs.resid && !nodes.some((n) => n.attrs.id === node.attrs.resid)) fail(`Missing resource ${node.attrs.resid}`);
+    if (node.attrs.resid && !nodes.some((n) => n.attrs.id === node.attrs.resid))
+      fail(`Missing resource ${node.attrs.resid}`);
     const url = node.attrs.DefaultValue;
     if (!url?.startsWith("https://")) continue;
     const parsed = new URL(url);
     const file = parsed.pathname.slice(1);
-    if (parsed.origin !== "https://localhost:3000" || !files.includes(file)) fail(`Missing build resource: ${url}`);
+    if (parsed.origin !== "https://localhost:3000" || !files.includes(file))
+      fail(`Missing build resource: ${url}`);
     const source = file.endsWith(".js") ? file.replace(/\.js$/, ".ts") : file;
-    if (!existsSync(join(root, source)) || (out && !existsSync(join(out, file)))) fail(`Missing resource: ${file}`);
+    if (!existsSync(join(root, source)) || (out && !existsSync(join(out, file))))
+      fail(`Missing resource: ${file}`);
   }
 }
 function build(destination) {
@@ -102,15 +133,21 @@ function build(destination) {
   manifest();
   functionsJson(true);
   const out = resolve(destination);
-  const compiled = spawnSync("tsc", ["-p", join(excel, "tsconfig.json"), "--rootDir", root, "--outDir", out], { stdio: "inherit" });
-  if (compiled.error || compiled.status !== 0) fail(`tsc failed: ${compiled.error?.message ?? compiled.status}`);
+  const compiled = spawnSync(
+    "tsc",
+    ["-p", join(excel, "tsconfig.json"), "--rootDir", root, "--outDir", out],
+    { stdio: "inherit" },
+  );
+  if (compiled.error || compiled.status !== 0)
+    fail(`tsc failed: ${compiled.error?.message ?? compiled.status}`);
   const copy = (source, target) => {
     mkdirSync(dirname(join(out, target)), { recursive: true });
     cpSync(join(root, source), join(out, target));
   };
   for (const file of ["ht-hx.js", "ht-hx.d.ts"]) copy(`wasm/js/${file}`, `wasm/js/${file}`);
   copy("excel/package.json", "package.json");
-  for (const file of ["src/functions.html", "generated/functions.json", "manifest.xml"]) copy(`excel/${file}`, `excel/${file}`);
+  for (const file of ["src/functions.html", "generated/functions.json", "manifest.xml"])
+    copy(`excel/${file}`, `excel/${file}`);
   const wasm = "target/wasm/ricemath_ht_hx_wasm.wasm";
   if (!existsSync(join(root, wasm))) fail(`Missing wasm module: ${wasm}`);
   copy(wasm, "excel/src/ricemath_ht_hx_wasm.wasm");
