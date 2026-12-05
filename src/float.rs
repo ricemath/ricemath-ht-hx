@@ -254,7 +254,7 @@ mod tests {
                 let bits = (exponent << 23) | fraction;
                 let left = f64::from(f32::from_bits(bits));
                 let right = f64::from(f32::from_bits(bits + 1));
-                let midpoint = (left + right) * 0.5;
+                let midpoint = left + (right - left) * 0.5;
                 let tie = bits + (bits & 1);
                 for (input, expected) in [
                     (left, bits),
