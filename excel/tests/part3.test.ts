@@ -11,135 +11,30 @@ assert.ok(wasmPath, "RICEMATH_HT_HX_WASM must name the wasm module");
 const module = await load(readFileSync(wasmPath));
 setEngine(module);
 const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
-const cases: [string, string, number[][]][] = [
-  [
-    "ua_from_temperatures",
-    "uaFromTemperatures",
-    [
-      [0, 0, 100, 80, 20, 40, 120],
-      [2, 2, 100, 80, 20, 40, 0],
-    ],
-  ],
-  [
-    "shell_tube_effectiveness",
-    "shellTubeEffectiveness",
-    [
-      [0, 0, 1],
-      [2, 1, 2],
-    ],
-  ],
-  [
-    "shell_tube_ntu",
-    "shellTubeNtu",
-    [
-      [0, 0, 1],
-      [0.4, 1, 2],
-    ],
-  ],
-  [
-    "series_counterflow_effectiveness",
-    "seriesCounterflowEffectiveness",
-    [
-      [0, 0, 1],
-      [1, 1, 2],
-    ],
-  ],
-  [
-    "series_counterflow_unit_effectiveness",
-    "seriesCounterflowUnitEffectiveness",
-    [
-      [0, 0, 1],
-      [1, 1, 2],
-    ],
-  ],
-  [
-    "series_parallel_effectiveness",
-    "seriesParallelEffectiveness",
-    [
-      [0, 0, 1],
-      [0.2, 0.5, 2],
-    ],
-  ],
-  [
-    "series_parallel_unit_effectiveness",
-    "seriesParallelUnitEffectiveness",
-    [
-      [0, 0, 1],
-      [0.2, 0.5, 2],
-    ],
-  ],
-  [
-    "counterflow_effectiveness",
-    "counterflowEffectiveness",
-    [
-      [0, 0],
-      [2, 1],
-    ],
-  ],
-  [
-    "parallel_flow_effectiveness",
-    "parallelFlowEffectiveness",
-    [
-      [0, 0],
-      [2, 1],
-    ],
-  ],
-  ["phase_change_effectiveness", "phaseChangeEffectiveness", [[0], [2]]],
-  [
-    "counterflow_temperatures_at",
-    "counterflowTemperaturesAt",
-    [
-      [100, 20, 1, 1, 0, 0],
-      [100, 20, 2, 3, 4, 1],
-    ],
-  ],
-  [
-    "parallel_flow_temperatures_at",
-    "parallelFlowTemperaturesAt",
-    [
-      [100, 20, 1, 1, 0, 0],
-      [100, 20, 2, 3, 4, 1],
-    ],
-  ],
-  [
-    "effectiveness",
-    "effectiveness",
-    [
-      [0, 0, 0, 0],
-      [2, 2, 2, 1],
-    ],
-  ],
-  [
-    "rate",
-    "rate",
-    [
-      [0, 0, 100, 20, 1, 1, 0],
-      [2, 2, 100, 20, 2, 3, 4],
-    ],
-  ],
-  [
-    "ntu",
-    "ntu",
-    [
-      [0, 0, 0, 0],
-      [2, 2, 0.4, 1],
-    ],
-  ],
-  [
-    "size_ua",
-    "sizeUa",
-    [
-      [0, 0, 100, 100, 1, 1, 0],
-      [2, 2, 100, 20, 2, 3, 40],
-    ],
-  ],
-];
-
-for (const [name, member, inputs] of cases) {
+const cases = {
+  ua_from_temperatures: "0,0,100,80,20,40,120;2,2,100,80,20,40,0",
+  shell_tube_effectiveness: "0,0,1;2,1,2",
+  shell_tube_ntu: "0,0,1;0.4,1,2",
+  series_counterflow_effectiveness: "0,0,1;1,1,2",
+  series_counterflow_unit_effectiveness: "0,0,1;1,1,2",
+  series_parallel_effectiveness: "0,0,1;0.2,0.5,2",
+  series_parallel_unit_effectiveness: "0,0,1;0.2,0.5,2",
+  counterflow_effectiveness: "0,0;2,1",
+  parallel_flow_effectiveness: "0,0;2,1",
+  phase_change_effectiveness: "0;2",
+  counterflow_temperatures_at: "100,20,1,1,0,0;100,20,2,3,4,1",
+  parallel_flow_temperatures_at: "100,20,1,1,0,0;100,20,2,3,4,1",
+  effectiveness: "0,0,0,0;2,2,2,1",
+  rate: "0,0,100,20,1,1,0;2,2,100,20,2,3,4",
+  ntu: "0,0,0,0;2,2,0.4,1",
+  size_ua: "0,0,100,100,1,1,0;2,2,100,20,2,3,40",
+};
+for (const [name, inputs] of Object.entries(cases)) {
   await test(`Given ${name}, when called at two valid inputs, then wrapper bits match`, (): void => {
     const fn = bound[name];
-    assert.ok(fn, `missing custom function: ${member}`);
-    for (const args of inputs) {
+    assert.ok(fn, `missing custom function: ${name}`);
+    for (const input of inputs.split(";")) {
+      const args = input.split(",").map(Number);
       const expected = module.f64.call(name, args);
       const actual = fn(...args);
       const row = typeof actual === "number" ? [actual] : actual[0];
