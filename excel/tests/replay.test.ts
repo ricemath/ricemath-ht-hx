@@ -34,7 +34,9 @@ await test("Given a missing custom function, when coverage runs, then it names t
     const missing = { ...bound };
     delete missing[name];
     const member = name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
-    assert.throws(() => requireBindings(missing), { message: `missing custom function: ${member}` });
+    assert.throws(() => requireBindings(missing), {
+      message: `missing custom function: ${member}`,
+    });
   }
 });
 
