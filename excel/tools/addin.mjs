@@ -42,8 +42,7 @@ function metadata() {
   return { functions };
 }
 function functionsJson(check) {
-  const data = metadata();
-  const expected = JSON.stringify(data, null, 2) + "\n";
+  const expected = JSON.stringify(metadata(), null, 2) + "\n";
   if (check) {
     const actual = read("generated/functions.json").split("\n");
     const lines = expected.split("\n");
