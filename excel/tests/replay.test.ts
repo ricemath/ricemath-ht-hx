@@ -20,6 +20,7 @@ await test("Given part 2, when exports load, then all 21 custom functions exist"
 });
 
 await test("Given native rows, when replayed through Excel, then bits and mapped errors match", (): void => {
+  assert.deepEqual(numbers("-"), []);
   const cache = new Map<string, string[]>();
   const covered = new Set<string>();
   const unbound = new Map<string, number>();

@@ -168,7 +168,7 @@ export function shell_tube_max_p(r: number, shell_passes: number): number {
 }
 
 /**
- * LMTD correction for an arrangement; both-mixed crossflow has no value.
+ * LMTD correction for an arrangement; both-mixed crossflow is unsupported.
  * @customfunction CORRECTION_FACTOR
  * @param arrangement Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.
  * @param shell_passes Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.
