@@ -8,3 +8,4 @@ Example ESLint, formatting and baseline documentation tests pass; the full gate 
 The gate reached Go staticcheck but its host cache was read-only; rerun with XDG_CACHE_HOME in target/cache, without repository configuration changes.
 All 43 Excel Node tests pass, including 5,086 replay rows; the row files now total 385 lines including the README bullet. Gate rerun is progressing with a writable cache.
 The writable-cache rerun passed Go static analysis and race tests; awaiting the remaining language checks and final Excel build.
+The gate passed MATLAB replay (10,082 rows, zero differences) and reached final Excel metadata, type, lint and build checks.
