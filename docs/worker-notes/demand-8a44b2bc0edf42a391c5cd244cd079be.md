@@ -14,3 +14,5 @@ Gate stopped at Go staticcheck: default cache is read-only. Retrying gate with X
 All implementation and tests are written. Gate retry uses temporary caches; no changes to protected paths or gate configuration.
 Gate retry has reached Go lint with writable temporary caches; focused Octave docs/package checks and MISS_HIT checks remain green.
 Temporary caches resolved the blocker: Go lint reports zero issues and race tests pass. Waiting for cross builds and remaining binding checks.
+Cross builds passed; WebAssembly matched 10082 fixture rows and Python passed 222 tests. Gate continues through Perl and MATLAB.
+DONE: full tools/gate.sh exited 0 with final line GATE GREEN using temporary XDG and golangci caches. Octave replay: 10082 rows, zero differences. Documentation/package tests and all lint checks passed; MATLAB native build/checkcode remain documented owner steps. Launcher handles commits.
