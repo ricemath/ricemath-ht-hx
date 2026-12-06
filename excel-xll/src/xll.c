@@ -51,7 +51,7 @@ static int bind_md(void) {
     if (proc == NULL) {
         return 0;
     }
-    memcpy(&g_md, &proc, sizeof g_md);
+    memcpy((void *)&g_md, (const void *)&proc, sizeof g_md);
     return 1;
 }
 static int excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **opers) {
@@ -145,7 +145,7 @@ __declspec(dllexport) int __stdcall xlAutoOpen(void) {
     size_t count = sizeof g_rows / sizeof g_rows[0];
     memset(&name, 0, sizeof name);
     g_id_count = 0;
-    if (bind_md() == 0 || count > xll_reg_max) {
+    if (bind_md() == 0) {
         return 0;
     }
     if (excel12v(xlGetName, &name, 0, NULL) != xlretSuccess) {
@@ -210,7 +210,6 @@ static int checked_uint(double value) {
 }
 static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
     static _Thread_local XLOPER12 cells[3];
-    size_t i;
     int32_t kind = rm_hx_error_kind(status);
     memset(&g_result, 0, sizeof g_result);
     if (status != RM_HX_OK) {
@@ -219,7 +218,7 @@ static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
     } else if (count == 1) {
         g_result.xltype = xltypeNum; g_result.val.num = values[0];
     } else {
-        for (i = 0; i < count; ++i) { memset(&cells[i], 0, sizeof cells[i]); cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+        for (size_t i = 0; i < count; ++i) { memset(&cells[i], 0, sizeof cells[i]); cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
         g_result.xltype = xltypeMulti; g_result.val.array.lparray = cells;
         g_result.val.array.rows = 1; g_result.val.array.columns = (int32_t)count;
     }
@@ -231,7 +230,7 @@ typedef int32_t (*fn_BB)(double, double, double *, rm_hx_error_detail *);
 static XLOPER12 *call_BB(fn_BB fn, double a0, double a1) {
     double out = {0}; double values[1]; int32_t status;
     status = fn(a0, a1, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_B_peak double a0
@@ -240,7 +239,7 @@ typedef int32_t (*fn_B_peak)(double, rm_hx_peak *, rm_hx_error_detail *);
 static XLOPER12 *call_B_peak(fn_B_peak fn, double a0) {
     rm_hx_peak out = {0}; double values[2]; int32_t status;
     status = fn(a0, &out, NULL);
-    { double packed[] = {out.ntu, out.effectiveness}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out.ntu, out.effectiveness}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 2);
 }
 #define PARAMS_B double a0
@@ -249,7 +248,7 @@ typedef int32_t (*fn_B)(double, double *, rm_hx_error_detail *);
 static XLOPER12 *call_B(fn_B fn, double a0) {
     double out = {0}; double values[1]; int32_t status;
     status = fn(a0, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_BBU double a0, double a1, double a2
@@ -259,7 +258,7 @@ static XLOPER12 *call_BBU(fn_BBU fn, double a0, double a1, double a2) {
     double out = {0}; double values[1]; int32_t status;
     if (!checked_uint(a2)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
     status = fn(a0, a1, (uint32_t)a2, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_BU double a0, double a1
@@ -269,7 +268,7 @@ static XLOPER12 *call_BU(fn_BU fn, double a0, double a1) {
     double out = {0}; double values[1]; int32_t status;
     if (!checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
     status = fn(a0, (uint32_t)a1, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_IUBB double a0, double a1, double a2, double a3
@@ -279,7 +278,7 @@ static XLOPER12 *call_IUBB(fn_IUBB fn, double a0, double a1, double a2, double a
     double out = {0}; double values[1]; int32_t status;
     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_BBBB double a0, double a1, double a2, double a3
@@ -288,7 +287,7 @@ typedef int32_t (*fn_BBBB)(double, double, double, double, double *, rm_hx_error
 static XLOPER12 *call_BBBB(fn_BBBB fn, double a0, double a1, double a2, double a3) {
     double out = {0}; double values[1]; int32_t status;
     status = fn(a0, a1, a2, a3, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_BBBB_pair double a0, double a1, double a2, double a3
@@ -297,7 +296,7 @@ typedef int32_t (*fn_BBBB_pair)(double, double, double, double, double *, rm_hx_
 static XLOPER12 *call_BBBB_pair(fn_BBBB_pair fn, double a0, double a1, double a2, double a3) {
     double out[2] = {0}; double values[2]; int32_t status;
     status = fn(a0, a1, a2, a3, out, NULL);
-    { double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 2);
 }
 #define PARAMS_IUBBBB double a0, double a1, double a2, double a3, double a4, double a5
@@ -307,7 +306,7 @@ static XLOPER12 *call_IUBBBB(fn_IUBBBB fn, double a0, double a1, double a2, doub
     double out = {0}; double values[1]; int32_t status;
     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_IUBBBBB double a0, double a1, double a2, double a3, double a4, double a5, double a6
@@ -317,7 +316,7 @@ static XLOPER12 *call_IUBBBBB(fn_IUBBBBB fn, double a0, double a1, double a2, do
     double out = {0}; double values[1]; int32_t status;
     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, a6, &out, NULL);
-    { double packed[] = {out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 1);
 }
 #define PARAMS_BBBBBB_pair double a0, double a1, double a2, double a3, double a4, double a5
@@ -326,7 +325,7 @@ typedef int32_t (*fn_BBBBBB_pair)(double, double, double, double, double, double
 static XLOPER12 *call_BBBBBB_pair(fn_BBBBBB_pair fn, double a0, double a1, double a2, double a3, double a4, double a5) {
     double out[2] = {0}; double values[2]; int32_t status;
     status = fn(a0, a1, a2, a3, a4, a5, out, NULL);
-    { double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 2);
 }
 #define PARAMS_IUBBBBB_rating double a0, double a1, double a2, double a3, double a4, double a5, double a6
@@ -336,7 +335,7 @@ static XLOPER12 *call_IUBBBBB_rating(fn_IUBBBBB_rating fn, double a0, double a1,
     rm_hx_rating out = {0}; double values[3]; int32_t status;
     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, a6, &out, NULL);
-    { double packed[] = {out.duty, out.t_hot_out, out.t_cold_out}; memcpy(values, packed, sizeof values); }
+    { const double packed[] = {out.duty, out.t_hot_out, out.t_cold_out}; memcpy(values, packed, sizeof values); }
     return finish(status, values, 3);
 }
 #define XLL_UDF(name, id, shape, summary, args, ...) \
