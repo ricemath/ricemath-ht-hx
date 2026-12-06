@@ -12,3 +12,4 @@ Documentation, microcontroller builds, C smoke tests (444 checks), and C example
 Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG and Go lint caches under target/; no source fix is required.
 Cache-adjusted gate repeats the Rust tests and report comparison successfully; waiting for remaining cross-language checks. No additional source changes.
 Writable cache paths resolved Staticcheck; Go lint reports zero issues. Gate is running Go race tests and benchmarks, followed by cross builds and binding replay.
+Go race tests and one-iteration benchmarks passed. Gate continues through cross builds for five platforms; waiting for WebAssembly and remaining binding checks.
