@@ -1,4 +1,5 @@
 /* Fixture results are native-call bits, not hand-entered reference values. */
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
