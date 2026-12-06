@@ -12,3 +12,4 @@ Go static analysis reports zero issues; pure Go and cgo race tests and single-ru
 No document changes remain. The gate is still compiling Go cross targets; no failure has been reported. Waiting for the full gate result before handoff.
 Go cross builds and WebAssembly checks passed, including 10,082 fixture rows with equal native/wasm bits. The gate has advanced through Excel checks and continues to the remaining bindings; documentation validation remains green.
 The gate stopped in Wine at Excel XLL validation because its server directory under the runtime filesystem is read-only. Retrying the unchanged gate with XDG_RUNTIME_DIR in a local target folder, alongside the required temporary/cache folders.
+The retry uses only a process-local runtime-directory override, with no gate or service changes. Cached builds are progressing through the same checks; all reported checks still pass before the Wine retry.
