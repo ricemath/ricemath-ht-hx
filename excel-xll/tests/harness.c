@@ -9,6 +9,7 @@ int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
 __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
+#include "docs.c"
 static int registered, unregistered, failures;
 static HMODULE library;
 static char registered_names[64][128];
@@ -83,6 +84,7 @@ int main(int argc, char **argv) {
     if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
     failures += coverage(argv[4]);
     failures += registered != 37;
+    failures += docs_check(library, registered, registered_names);
     failures += replay(library, argv[2]);
     if (registered == 37) { failures += invalid_integer_checks(); }
     failures += !close_fn(); failures += unregistered != registered;
