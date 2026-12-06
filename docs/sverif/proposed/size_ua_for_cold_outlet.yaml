@@ -1,0 +1,38 @@
+name: size_ua_for_cold_outlet
+module: rating
+status: proposed
+row: PROPOSED-SIZE-UA-FOR-COLD-OUTLET
+functions: [size_ua_for_cold_outlet]
+signatures: |
+  pub fn size_ua_for_cold_outlet<T: Float>(arrangement: Arrangement, t_hot_in: T, t_cold_in: T, t_cold_out: T, c_hot: T, c_cold: T) -> Result<T, Error>
+summary: "Required UA for a specified cold-stream outlet rather than a duty; candidate C4."
+fixture: ../data/size_ua_for_cold_outlet.tsv size_ua_for_cold_outlet
+formula: |
+  Q=c_cold*(t_cold_out-t_cold_in); Cmin=min(c_hot,c_cold); Cr=Cmin/max(c_hot,c_cold).
+  Solve epsilon(NTU,Cr)=Q/(Cmin*(t_hot_in-t_cold_in)); UA=NTU*Cmin.
+  Prefer the equivalent normalized ratio when an intermediate Q would overflow.
+  Implementation may reuse sizing helpers; oracle solves the target-outlet balance independently.
+range_note: |
+  Unit-neutral; temperatures share one unit and UA has the capacity-rate unit.
+  Validate scalars in signature order: finite hot and cold inlets with cold<=hot;
+  finite cold outlet >= cold inlet; positive finite capacity rates.
+  InvalidInput names the original scalar; a finite target above the hot inlet gives NoValue.
+  Both-mixed is InvalidInput arrangement as in spec/sizing.yaml; shell count errors propagate.
+  Zero outlet rise gives UA=0, including equal inlets. Positive rise at equal inlets,
+  a target at an unattainable asymptote or unrepresentable UA gives NoValue.
+  Use the caller's number type; inverse conditioning controls the error bound near limits.
+citations:
+  - source: "Repository spec/rating.yaml cold-stream balance and spec/sizing.yaml inverse"
+    locator: "spec/rating.yaml formula; spec/sizing.yaml formula and range_note"
+    read: direct
+validation:
+  - route: O
+    what: "Given generated f32/f64 cases for supported arrangements, zero rise and targets near each limit, when outlet_oracle replays independent mpmath 1.3.0 (BSD-3-Clause) target-outlet roots at 70 digits, then UA and errors meet measured conditioned bounds."
+    test: tests/size_ua_for_cold_outlet.rs::outlet_oracle
+  - route: X
+    what: "Given rounded inputs, when outlet_float64 replays independent numpy 2.3.5 and scipy 1.16.3 brentq (BSD-3-Clause) roots, then finite UA agrees within the route-X bound."
+    test: tests/size_ua_for_cold_outlet.rs::outlet_float64
+  - route: P
+    what: "Given reachable targets for both capacity orderings, when outlet_properties rates with the returned UA, then cold outlet matches the target within conditioning bounds; zero rise gives zero and excessive, nonfinite or reversed targets exercise defined errors. Tests finish under one minute; no whole-board reads or Petri change."
+    test: tests/size_ua_for_cold_outlet.rs::outlet_properties
+types: [f32, f64]

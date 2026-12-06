@@ -1,0 +1,38 @@
+name: size_area
+module: rating
+status: proposed
+row: PROPOSED-SIZE-AREA
+functions: [size_area]
+signatures: |
+  pub fn size_area<T: Float>(arrangement: Arrangement, t_hot_in: T, t_cold_in: T, c_hot: T, c_cold: T, duty: T, u: T) -> Result<T, Error>
+summary: "Required heat-transfer area from a target duty and an overall coefficient U; candidate C2."
+fixture: ../data/size_area.tsv size_area
+formula: |
+  Cmin=min(c_hot,c_cold); Cr=Cmin/max(c_hot,c_cold); delta=T_hot_in-T_cold_in.
+  For positive delta, solve effectiveness(arrangement, NTU, Cr)=duty/(Cmin*delta).
+  Area=NTU*Cmin/u, evaluated without unnecessary intermediate overflow.
+  The implementation may reuse rating::size_ua; the oracle must derive its own inverse.
+range_note: |
+  Unit-neutral; U and area must use the same reference area and satisfy UA=U*Area.
+  Validate scalar arguments in signature order: finite temperatures, cold<=hot,
+  positive finite capacity rates, finite nonnegative duty, positive finite u.
+  InvalidInput names the failing scalar. Both-mixed remains InvalidInput arrangement,
+  as in spec/sizing.yaml. Shell count and reachability errors follow the sizing contract.
+  Equal inlets and zero duty give zero; positive duty there gives NoValue.
+  Zero duty otherwise gives zero. Unreachable duty or unrepresentable area gives NoValue.
+  Use the caller's number type; define safe product/division order before implementation.
+citations:
+  - source: "Repository spec/sizing.yaml formula and PLAN.md C2, independently derived UA=U*Area"
+    locator: "spec/sizing.yaml formula; PLAN.md design point C2"
+    read: direct
+validation:
+  - route: O
+    what: "Given generated f32/f64 cases including small U, large U, zero duty and asymptotes, when area_oracle replays independent mpmath 1.3.0 (BSD-3-Clause) roots at 70 digits, then outputs and named errors meet measured per-row conditioning bounds."
+    test: tests/size_area.rs::area_oracle
+  - route: X
+    what: "Given the same rounded inputs, when area_float64 replays independently derived numpy 2.3.5 and scipy 1.16.3 brentq (BSD-3-Clause) values, then finite results agree within the fixture route-X bound."
+    test: tests/size_area.rs::area_float64
+  - route: P
+    what: "Given reachable duty and positive U, when area_properties rates with U*Area, then duty is recovered within conditioning bounds and doubling U halves area; zero duty, invalid U, equal inlets and overflow exercise defined errors. All tests finish under one minute; no whole-board reads or Petri change."
+    test: tests/size_area.rs::area_properties
+types: [f32, f64]
