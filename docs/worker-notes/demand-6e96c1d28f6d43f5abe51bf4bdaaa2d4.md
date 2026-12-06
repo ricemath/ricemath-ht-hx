@@ -3,3 +3,4 @@ Fix the reported generator typing and lint findings with small changes.
 Run focused verification, then the configured gate using local temporary and cache folders.
 Keep protected implementation and fixture paths unchanged.
 Fixed tuple shapes, the dynamic return annotation, and the set-update lint; 19 focused Rust tests pass. Running strict Python checks, generator reproducibility, and the full gate next.
+Pyright, Ruff and Refurb pass. The generic venv Python selected 3.14 and could not load NumPy; using its existing Python 3.13 reproduced the committed TSV byte for byte. The gate has passed Rust, lint and no_std checks so far.
