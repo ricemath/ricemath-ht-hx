@@ -1,10 +1,15 @@
 /* Included by harness.c so the existing gate compiles and lints this check. */
+typedef struct docs_lines { char value[4][256]; } docs_lines;
 static int docs_line(FILE *file, char *line, size_t capacity) {
+    size_t length;
+    line[0] = '\0';
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0';
+    length = strcspn(line, "\r\n");
+    if (length >= capacity) { return 0; }
+    line[length] = '\0';
     return 1;
 }
-static int docs_example(HMODULE module, char lines[4][256]) {
+static int docs_example(HMODULE module, docs_lines *lines) {
     static const struct {
         const char *symbol;
         const char *formula;
@@ -24,24 +29,24 @@ static int docs_example(HMODULE module, char lines[4][256]) {
         if (result == NULL) { return 1; }
         if (i == 3) {
             if (result->xltype != xltypeErr || result->val.err != xlerrNum) { return 1; }
-            (void)snprintf(lines[i], 256, "%s | #NUM!", examples[i].formula);
+            (void)snprintf(lines->value[i], 256, "%s | #NUM!", examples[i].formula);
         } else {
             if (result->xltype != xltypeNum) { return 1; }
-            (void)snprintf(lines[i], 256, "%s | %.12g", examples[i].formula, result->val.num);
+            (void)snprintf(lines->value[i], 256, "%s | %.12g", examples[i].formula, result->val.num);
         }
-        puts(lines[i]);
+        puts(lines->value[i]);
     }
     return 0;
 }
-static int docs_output(FILE *file, char expected[4][256]) {
+static int docs_output(FILE *file, const docs_lines *expected) {
     char line[2048];
     if (!docs_line(file, line, sizeof line) || strcmp(line, "```text") != 0) {
         fprintf(stderr, "XLL docs: expected text fence after example marker\n"); return 1;
     }
     for (size_t i = 0; i < 4; ++i) {
         if (!docs_line(file, line, sizeof line)) { line[0] = '\0'; }
-        if (strcmp(line, expected[i]) != 0) {
-            fprintf(stderr, "XLL docs example line %u differs:\n  document: %s\n  harness:  %s\n", (unsigned int)i + 1, line, expected[i]);
+        if (strcmp(line, expected->value[i]) != 0) {
+            fprintf(stderr, "XLL docs example line %u differs:\n  document: %s\n  harness:  %s\n", (unsigned int)i + 1, line, expected->value[i]);
             return 1;
         }
     }
@@ -50,18 +55,18 @@ static int docs_output(FILE *file, char expected[4][256]) {
     }
     return 0;
 }
-static int docs_check(HMODULE module, int count, char names[][128]) {
+static int docs_check(HMODULE module) {
     FILE *file = fopen("docs/excel-xll.md", "r");
-    char expected[4][256];
+    docs_lines expected;
     char line[2048];
     unsigned char seen[64] = {0};
     int markers = 0; int errors = 0;
     if (file == NULL) { fprintf(stderr, "XLL docs: missing docs/excel-xll.md\n"); return 1; }
-    if (docs_example(module, expected) != 0) { (void)fclose(file); return 1; }
+    if (docs_example(module, &expected) != 0) { (void)fclose(file); return 1; }
     while (docs_line(file, line, sizeof line)) {
-        for (int i = 0; i < count; ++i) {
+        for (int i = 0; i < registered; ++i) {
             char id[128]; size_t j;
-            (void)snprintf(id, sizeof id, "| `HX.%s` |", names[i] + 4);
+            (void)snprintf(id, sizeof id, "| `HX.%s` |", registered_names[i] + 4);
             for (j = 6; id[j] != '\0'; ++j) {
                 if (id[j] >= 'a' && id[j] <= 'z') { id[j] = (char)(id[j] - 'a' + 'A'); }
             }
@@ -69,14 +74,14 @@ static int docs_check(HMODULE module, int count, char names[][128]) {
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
-            errors += docs_output(file, expected);
+            errors += docs_output(file, &expected);
         }
     }
     if (ferror(file)) { ++errors; }
     if (fclose(file) != 0) { ++errors; }
     if (markers != 1) { fprintf(stderr, "XLL docs: expected one example marker, found %d\n", markers); ++errors; }
-    for (int i = 0; i < count; ++i) {
-        if (!seen[i]) { fprintf(stderr, "XLL docs: missing registered function %s\n", names[i]); ++errors; }
+    for (int i = 0; i < registered; ++i) {
+        if (!seen[i]) { fprintf(stderr, "XLL docs: missing registered function %s\n", registered_names[i]); ++errors; }
     }
     return errors;
 }
