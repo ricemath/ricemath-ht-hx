@@ -1,0 +1,39 @@
+name: rate_from_mass_flows
+module: rating
+status: proposed
+row: PROPOSED-RATE-FROM-MASS-FLOWS
+functions: [rate_from_mass_flows]
+signatures: |
+  pub fn rate_from_mass_flows<T: Float>(arrangement: Arrangement, t_hot_in: T, t_cold_in: T, m_hot: T, cp_hot: T, m_cold: T, cp_cold: T, ua: T) -> Result<Rating<T>, Error>
+summary: "Duty and outlets from mass flow and constant specific heat on each stream; candidate C1."
+fixture: ../data/rate_from_mass_flows.tsv rate_from_mass_flows
+formula: |
+  Ch=m_hot*cp_hot; Cc=m_cold*cp_cold; Cmin=min(Ch,Cc); Cr=Cmin/max(Ch,Cc).
+  NTU=UA/Cmin; Q=epsilon(NTU,Cr)*Cmin*(T_hot_in-T_cold_in).
+  Return Rating { duty: Q, t_hot_out: T_hot_in-Q/Ch, t_cold_out: T_cold_in+Q/Cc }.
+  Implementation may delegate to rate; independent oracle derives stream balances.
+range_note: |
+  Constant cp only; no property lookup, latent heat model or variable-cp integration.
+  Unit-neutral: m*cp must have the same capacity-rate unit as UA.
+  Check all scalar inputs in signature order before computing capacities: temperatures
+  finite, cold<=hot; each m and cp finite and positive; ua finite and nonnegative.
+  InvalidInput names the original argument. A positive capacity product rounded to zero
+  or overflowing the caller's type gives NoValue; it must not be reported as bad c_hot/c_cold.
+  Arrangement and derived NTU errors otherwise propagate from rate; shell_passes=0 stays invalid.
+  Equal inlets or ua=0 give zero duty after valid capacities; unrepresentable output gives NoValue.
+  Use caller-type products and the existing rate precision policy, not a hidden f64 conversion.
+citations:
+  - source: "Repository PLAN.md C2 and spec/rating.yaml energy balance, with C=m*cp"
+    locator: "PLAN.md design point C2; spec/rating.yaml formula"
+    read: direct
+validation:
+  - route: O
+    what: "Given independently generated f32/f64 cases for every arrangement and both capacity orderings, when mass_flow_oracle replays mpmath 1.3.0 (BSD-3-Clause) balances at 70 digits, then duty, outlets and named errors meet measured fixture bounds including product rounding."
+    test: tests/rate_from_mass_flows.rs::mass_flow_oracle
+  - route: X
+    what: "Given the rounded inputs, when mass_flow_float64 replays independent numpy 2.3.5 (BSD-3-Clause) balances, then each finite duty and outlet meets the route-X bound."
+    test: tests/rate_from_mass_flows.rs::mass_flow_float64
+  - route: P
+    what: "Given valid inputs, when mass_flow_properties compares with rate using the same caller-type products, then ratings match and energy is conserved; reciprocal m/cp scaling preserves outputs for exact products. NaN in each scalar, invalid shell count, product overflow/underflow and zero-duty limits are covered. Tests finish under one minute; no whole-board reads or Petri change."
+    test: tests/rate_from_mass_flows.rs::mass_flow_properties
+types: [f32, f64]
