@@ -79,8 +79,8 @@ def main() -> None:
     today = dt.datetime.now(dt.UTC).date().isoformat()
     upstream = "given" if args.upstream_src else "none"
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {today} "
-        f"mpmath {mp.__version__} upstream {upstream}",
+        (f"# generator: tools/sverif/fresh_points.py {today} "
+         f"mpmath {mp.__version__} upstream {upstream}"),
         "function\ta1\ta2\toracle\tupstream",
     ]
     for fn, x in points():
