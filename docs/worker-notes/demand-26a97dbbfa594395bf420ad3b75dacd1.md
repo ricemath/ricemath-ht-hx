@@ -11,3 +11,4 @@ Checked the full diff against the starting base: five expansion documents plus t
 Go static analysis reports zero issues; pure Go and cgo race tests and single-run benchmarks pass. The unchanged project gate is continuing through its cross-platform and remaining binding checks.
 No document changes remain. The gate is still compiling Go cross targets; no failure has been reported. Waiting for the full gate result before handoff.
 Go cross builds and WebAssembly checks passed, including 10,082 fixture rows with equal native/wasm bits. The gate has advanced through Excel checks and continues to the remaining bindings; documentation validation remains green.
+The gate stopped in Wine at Excel XLL validation because its server directory under the runtime filesystem is read-only. Retrying the unchanged gate with XDG_RUNTIME_DIR in a local target folder, alongside the required temporary/cache folders.
