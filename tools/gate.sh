@@ -248,8 +248,8 @@ for f in excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c;
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet "$f" -- --target=x86_64-w64-windows-gnu -std=c11 $XLL_INC -isystem /usr/x86_64-w64-mingw32/include
 done
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --platform=win64 --quiet $XLL_INC excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c
-x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -shared excel-xll/src/xll.c "$XLL_LIB" -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/hx.xll
-x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC excel-xll/tests/harness.c excel-xll/tests/replay.c "$XLL_LIB" -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/harness.exe
+x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/hx.xll
+x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c "$XLL_LIB" -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/harness.exe
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/excel-xll/fixture_results.tsv
 # The harness needs no display. Avoid display socket paths tied to checkout length.
 # LoadLibrary searches beside harness.exe; a Unix absolute path is not a DLL path.
