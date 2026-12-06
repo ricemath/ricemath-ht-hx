@@ -15,3 +15,4 @@ Writable cache paths resolved Staticcheck; Go lint reports zero issues. Gate is 
 Go race tests and one-iteration benchmarks passed. Gate continues through cross builds for five platforms; waiting for WebAssembly and remaining binding checks.
 Gate remains active in Go cross builds with no reported error. All scoped Rust checks and byte-identical report comparison have passed; continuing to wait for the required full gate.
 Go cross builds passed; WebAssembly types and replay passed with 10082 fixture rows bit-equal to native results. Gate is checking Python and the remaining bindings.
+Python passed 222 tests and Perl passed 501 tests; gate reached MATLAB lint and MEX checks. Existing Perl portability warnings did not fail its tests. No scoped implementation changes remain.
