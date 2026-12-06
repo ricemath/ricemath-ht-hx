@@ -1,7 +1,4 @@
 # Only shrinks; a new exception adds its line in the same change.
-examples/validation_report.rs 2
 src/float.rs 1
 src/solve.rs 1
-tests/common/mod.rs 4
-tests/fixtures.rs 1
-tests/replay_guard.rs 2
+tests/common/mod.rs 3
