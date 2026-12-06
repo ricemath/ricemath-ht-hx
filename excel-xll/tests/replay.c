@@ -117,7 +117,7 @@ static int native_equal(unsigned long function, const double *a, const double *w
     for (size_t i = 0; i < count; ++i) { if (!same_bits(values[i], want[i])) { return 0; } }
     return 1;
 }
-static void replay_row(HMODULE module, char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
+static void replay_row(HMODULE module, const char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
         char fn_text[16]; char status_text[16];
         unsigned long function; unsigned long status;
