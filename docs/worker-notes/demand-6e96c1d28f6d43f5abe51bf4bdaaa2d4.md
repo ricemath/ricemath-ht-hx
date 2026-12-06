@@ -9,3 +9,4 @@ The report index contains every DOD statement id and a valid final grade line. P
 I consolidated the repeated InvalidInput assertions into one checked helper without removing any input case or passing test, to keep the task artifacts within the line budget. Focused tests and Clippy were rerun after this change; the gate has advanced to the remaining binding/toolchain checks.
 The final gate reached Wine but failed because its default runtime socket directory is read-only. I reran the unchanged gate with XDG_RUNTIME_DIR under target, alongside the required local temporary/cache directories; no protected source or gate file changed.
 The gate with the local runtime directory is still running; protected files remain unchanged and the focused verification tests pass.
+The gate with the local runtime directory is still running; protected files remain unchanged and the focused verification tests pass.
