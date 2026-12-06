@@ -8,3 +8,5 @@ Clippy and lint policy pass; focused fixture/replay tests pass (19 tests, each s
 Report example tests pass, including missing arguments and signed-zero preservation. Compared against dependency head: library sources, C headers, declarations, fixtures, and oracle sources are unchanged. Gate passed prerequisites, fixture integrity, lint checks, and is running workspace tests.
 Workspace tests passed and validation-report output matches the committed JSON byte-for-byte. Gate continues with no_std tests and the remaining language bindings; no implementation changes are needed.
 No_std host tests and doctests passed. Full gate is progressing to documentation, cross-target builds, and binding checks; the scoped code remains unchanged.
+Documentation, microcontroller builds, C smoke tests (444 checks), and C examples passed. Gate is running Go checks before WebAssembly and the other bindings.
+Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG and Go lint caches under target/; no source fix is required.
