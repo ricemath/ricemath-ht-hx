@@ -3,3 +3,5 @@ Will clear only remaining listed lint findings and adjust their baseline counts.
 Will preserve arithmetic order, fixtures, and public signatures.
 Will run focused lint checks and the project gate to verify behavior.
 Initial clippy passed with suppressions; removing them reproduces dead-code findings across shared-helper consumers. Next replace report indexing/panics and exact-value comparisons, and exercise shared helpers directly.
+Implemented checked report arguments, propagated I/O errors, exact bit comparisons, and direct shared-helper tests; baseline drops by six. Clippy exposed report function length after formatting; split it without changing replay order. Focused tests are running.
+Clippy and lint policy pass; focused fixture/replay tests pass (19 tests, each suite under one second). All six listed suppressions are gone; full gate and report-example edge-case tests are running.
