@@ -5,6 +5,7 @@
 #include <string.h>
 #include <inttypes.h>
 #include "xll_abi.h"
+#include "ricemath_hx.h"
 int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
@@ -70,6 +71,52 @@ static int decimal(const char *text, unsigned long *value) {
     *value = strtoul(text, &end, 10);
     return *end == '\0';
 }
+static int native_equal(unsigned long function, const double *a, const double *want, size_t count) {
+    double values[3] = {0}; int32_t status;
+    switch (function) {
+    case 0: { status = rm_hx_crossflow_cmax_mixed_effectiveness(a[0], a[1], values, NULL); break; }
+    case 1: { status = rm_hx_crossflow_cmin_mixed_effectiveness(a[0], a[1], values, NULL); break; }
+    case 2: { status = rm_hx_crossflow_both_mixed_effectiveness(a[0], a[1], values, NULL); break; }
+    case 3: { status = rm_hx_crossflow_cmax_mixed_ntu(a[0], a[1], values, NULL); break; }
+    case 4: { status = rm_hx_crossflow_cmin_mixed_ntu(a[0], a[1], values, NULL); break; }
+    case 5: { rm_hx_peak value = {0}; status = rm_hx_crossflow_both_mixed_peak(a[0], &value, NULL); values[0] = value.ntu; values[1] = value.effectiveness;  break; }
+    case 6: { status = rm_hx_crossflow_both_mixed_ntu(a[0], a[1], values, NULL); break; }
+    case 7: { status = rm_hx_crossflow_unmixed_effectiveness(a[0], a[1], values, NULL); break; }
+    case 8: { status = rm_hx_crossflow_unmixed_effectiveness_approx(a[0], a[1], values, NULL); break; }
+    case 9: { status = rm_hx_crossflow_unmixed_ntu(a[0], a[1], values, NULL); break; }
+    case 10: { status = rm_hx_counterflow_ntu(a[0], a[1], values, NULL); break; }
+    case 11: { status = rm_hx_parallel_flow_ntu(a[0], a[1], values, NULL); break; }
+    case 12: { status = rm_hx_phase_change_ntu(a[0], values, NULL); break; }
+    case 13: { status = rm_hx_shell_tube_correction_factor(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 14: { status = rm_hx_shell_tube_max_p(a[0], (uint32_t)a[1], values, NULL); break; }
+    case 15: { status = rm_hx_correction_factor((int32_t)a[0], (uint32_t)a[1], a[2], a[3], values, NULL); break; }
+    case 16: { status = rm_hx_log_mean_temperature_difference(a[0], a[1], values, NULL); break; }
+    case 17: { status = rm_hx_counterflow_lmtd(a[0], a[1], a[2], a[3], values, NULL); break; }
+    case 18: { status = rm_hx_parallel_flow_lmtd(a[0], a[1], a[2], a[3], values, NULL); break; }
+    case 19: { status = rm_hx_p_and_r(a[0], a[1], a[2], a[3], values, NULL); break; }
+    case 20: { status = rm_hx_mean_temperature_difference((int32_t)a[0], (uint32_t)a[1], a[2], a[3], a[4], a[5], values, NULL); break; }
+    case 21: { status = rm_hx_ua_from_temperatures((int32_t)a[0], (uint32_t)a[1], a[2], a[3], a[4], a[5], a[6], values, NULL); break; }
+    case 22: { status = rm_hx_shell_tube_effectiveness(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 23: { status = rm_hx_shell_tube_ntu(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 24: { status = rm_hx_series_counterflow_effectiveness(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 25: { status = rm_hx_series_counterflow_unit_effectiveness(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 26: { status = rm_hx_series_parallel_effectiveness(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 27: { status = rm_hx_series_parallel_unit_effectiveness(a[0], a[1], (uint32_t)a[2], values, NULL); break; }
+    case 28: { status = rm_hx_counterflow_effectiveness(a[0], a[1], values, NULL); break; }
+    case 29: { status = rm_hx_parallel_flow_effectiveness(a[0], a[1], values, NULL); break; }
+    case 30: { status = rm_hx_phase_change_effectiveness(a[0], values, NULL); break; }
+    case 31: { status = rm_hx_counterflow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5], values, NULL); break; }
+    case 32: { status = rm_hx_parallel_flow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5], values, NULL); break; }
+    case 33: { status = rm_hx_effectiveness((int32_t)a[0], (uint32_t)a[1], a[2], a[3], values, NULL); break; }
+    case 34: { rm_hx_rating value = {0}; status = rm_hx_rate((int32_t)a[0], (uint32_t)a[1], a[2], a[3], a[4], a[5], a[6], &value, NULL); values[0] = value.duty; values[1] = value.t_hot_out; values[2] = value.t_cold_out;  break; }
+    case 35: { status = rm_hx_ntu((int32_t)a[0], (uint32_t)a[1], a[2], a[3], values, NULL); break; }
+    case 36: { status = rm_hx_size_ua((int32_t)a[0], (uint32_t)a[1], a[2], a[3], a[4], a[5], a[6], values, NULL); break; }
+    default: return 0;
+    }
+    if (status != RM_HX_OK) { return 0; }
+    for (size_t i = 0; i < count; ++i) { if (!same_bits(values[i], want[i])) { return 0; } }
+    return 1;
+}
 static void replay_row(HMODULE module, char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
         char fn_text[16]; char status_text[16];
@@ -87,7 +134,7 @@ static void replay_row(HMODULE module, char *line, unsigned long *total, unsigne
         proc = GetProcAddress(module, symbol);
         if (proc == NULL) { ++*skipped; return; }
         ++*replayed;
-        if (!equal_result(invoke(proc, argc, a), want, count, (int)status)) {
+        if (!equal_result(invoke(proc, argc, a), want, count, (int)status) || (status == 0 && !native_equal(function, a, want, count))) {
             if (*differences < 10) { fprintf(stderr, "%s: %s differs\n", at, symbol); }
             ++*differences;
         } else if (status == 0) { seen[function] = 1; }
