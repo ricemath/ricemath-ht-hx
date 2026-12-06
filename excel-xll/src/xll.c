@@ -126,7 +126,7 @@ static int register_row(XLOPER12 *module, const xll_row *row, double *id_out) {
     list[8] = &ops[6];
     list[9] = &ops[7];
     for (slot = 8; slot < xll_slots; ++slot) { list[slot + 2] = &ops[slot]; }
-    rc = excel12v(xlfRegister, &result, (int)strlen(row->type_text) + 7, list);
+    rc = excel12v(xlfRegister, &result, (int)strlen(row->type_text) + 8, list);
     if (rc != xlretSuccess || (result.xltype & xltypeMask) != xltypeNum) {
         return 0;
     }
@@ -227,116 +227,62 @@ static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
 #define PARAMS_BB double a0, double a1
 #define ARGS_BB a0, a1
 typedef int32_t (*fn_BB)(double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_BB(fn_BB fn, double a0, double a1) {
-    double out = {0}; double values[1]; int32_t status;
-    status = fn(a0, a1, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_BB(fn_BB fn, double a0, double a1) {     double out = {0}; double values[1]; int32_t status;     status = fn(a0, a1, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_B_peak double a0
 #define ARGS_B_peak a0
 typedef int32_t (*fn_B_peak)(double, rm_hx_peak *, rm_hx_error_detail *);
-static XLOPER12 *call_B_peak(fn_B_peak fn, double a0) {
-    rm_hx_peak out = {0}; double values[2]; int32_t status;
-    status = fn(a0, &out, NULL);
-    { const double packed[] = {out.ntu, out.effectiveness}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 2);
+static XLOPER12 *call_B_peak(fn_B_peak fn, double a0) {     rm_hx_peak out = {0}; double values[2]; int32_t status;     status = fn(a0, &out, NULL);     { const double packed[] = {out.ntu, out.effectiveness}; memcpy(values, packed, sizeof values); }     return finish(status, values, 2);
 }
 #define PARAMS_B double a0
 #define ARGS_B a0
 typedef int32_t (*fn_B)(double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_B(fn_B fn, double a0) {
-    double out = {0}; double values[1]; int32_t status;
-    status = fn(a0, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_B(fn_B fn, double a0) {     double out = {0}; double values[1]; int32_t status;     status = fn(a0, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_BBU double a0, double a1, double a2
 #define ARGS_BBU a0, a1, a2
 typedef int32_t (*fn_BBU)(double, double, uint32_t, double *, rm_hx_error_detail *);
-static XLOPER12 *call_BBU(fn_BBU fn, double a0, double a1, double a2) {
-    double out = {0}; double values[1]; int32_t status;
-    if (!checked_uint(a2)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
-    status = fn(a0, a1, (uint32_t)a2, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_BBU(fn_BBU fn, double a0, double a1, double a2) {     double out = {0}; double values[1]; int32_t status;     if (!checked_uint(a2)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }     status = fn(a0, a1, (uint32_t)a2, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_BU double a0, double a1
 #define ARGS_BU a0, a1
 typedef int32_t (*fn_BU)(double, uint32_t, double *, rm_hx_error_detail *);
-static XLOPER12 *call_BU(fn_BU fn, double a0, double a1) {
-    double out = {0}; double values[1]; int32_t status;
-    if (!checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
-    status = fn(a0, (uint32_t)a1, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_BU(fn_BU fn, double a0, double a1) {     double out = {0}; double values[1]; int32_t status;     if (!checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }     status = fn(a0, (uint32_t)a1, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_IUBB double a0, double a1, double a2, double a3
 #define ARGS_IUBB a0, a1, a2, a3
 typedef int32_t (*fn_IUBB)(int32_t, uint32_t, double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_IUBB(fn_IUBB fn, double a0, double a1, double a2, double a3) {
-    double out = {0}; double values[1]; int32_t status;
-    if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
-    status = fn((int32_t)a0, (uint32_t)a1, a2, a3, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_IUBB(fn_IUBB fn, double a0, double a1, double a2, double a3) {     double out = {0}; double values[1]; int32_t status;     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_BBBB double a0, double a1, double a2, double a3
 #define ARGS_BBBB a0, a1, a2, a3
 typedef int32_t (*fn_BBBB)(double, double, double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_BBBB(fn_BBBB fn, double a0, double a1, double a2, double a3) {
-    double out = {0}; double values[1]; int32_t status;
-    status = fn(a0, a1, a2, a3, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_BBBB(fn_BBBB fn, double a0, double a1, double a2, double a3) {     double out = {0}; double values[1]; int32_t status;     status = fn(a0, a1, a2, a3, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_BBBB_pair double a0, double a1, double a2, double a3
 #define ARGS_BBBB_pair a0, a1, a2, a3
 typedef int32_t (*fn_BBBB_pair)(double, double, double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_BBBB_pair(fn_BBBB_pair fn, double a0, double a1, double a2, double a3) {
-    double out[2] = {0}; double values[2]; int32_t status;
-    status = fn(a0, a1, a2, a3, out, NULL);
-    { const double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 2);
+static XLOPER12 *call_BBBB_pair(fn_BBBB_pair fn, double a0, double a1, double a2, double a3) {     double out[2] = {0}; double values[2]; int32_t status;     status = fn(a0, a1, a2, a3, out, NULL);     { const double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }     return finish(status, values, 2);
 }
 #define PARAMS_IUBBBB double a0, double a1, double a2, double a3, double a4, double a5
 #define ARGS_IUBBBB a0, a1, a2, a3, a4, a5
 typedef int32_t (*fn_IUBBBB)(int32_t, uint32_t, double, double, double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_IUBBBB(fn_IUBBBB fn, double a0, double a1, double a2, double a3, double a4, double a5) {
-    double out = {0}; double values[1]; int32_t status;
-    if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
-    status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_IUBBBB(fn_IUBBBB fn, double a0, double a1, double a2, double a3, double a4, double a5) {     double out = {0}; double values[1]; int32_t status;     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_IUBBBBB double a0, double a1, double a2, double a3, double a4, double a5, double a6
 #define ARGS_IUBBBBB a0, a1, a2, a3, a4, a5, a6
 typedef int32_t (*fn_IUBBBBB)(int32_t, uint32_t, double, double, double, double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_IUBBBBB(fn_IUBBBBB fn, double a0, double a1, double a2, double a3, double a4, double a5, double a6) {
-    double out = {0}; double values[1]; int32_t status;
-    if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
-    status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, a6, &out, NULL);
-    { const double packed[] = {out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 1);
+static XLOPER12 *call_IUBBBBB(fn_IUBBBBB fn, double a0, double a1, double a2, double a3, double a4, double a5, double a6) {     double out = {0}; double values[1]; int32_t status;     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, a6, &out, NULL);     { const double packed[] = {out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 1);
 }
 #define PARAMS_BBBBBB_pair double a0, double a1, double a2, double a3, double a4, double a5
 #define ARGS_BBBBBB_pair a0, a1, a2, a3, a4, a5
 typedef int32_t (*fn_BBBBBB_pair)(double, double, double, double, double, double, double *, rm_hx_error_detail *);
-static XLOPER12 *call_BBBBBB_pair(fn_BBBBBB_pair fn, double a0, double a1, double a2, double a3, double a4, double a5) {
-    double out[2] = {0}; double values[2]; int32_t status;
-    status = fn(a0, a1, a2, a3, a4, a5, out, NULL);
-    { const double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 2);
+static XLOPER12 *call_BBBBBB_pair(fn_BBBBBB_pair fn, double a0, double a1, double a2, double a3, double a4, double a5) {     double out[2] = {0}; double values[2]; int32_t status;     status = fn(a0, a1, a2, a3, a4, a5, out, NULL);     { const double packed[] = {out[0], out[1]}; memcpy(values, packed, sizeof values); }     return finish(status, values, 2);
 }
 #define PARAMS_IUBBBBB_rating double a0, double a1, double a2, double a3, double a4, double a5, double a6
 #define ARGS_IUBBBBB_rating a0, a1, a2, a3, a4, a5, a6
 typedef int32_t (*fn_IUBBBBB_rating)(int32_t, uint32_t, double, double, double, double, double, rm_hx_rating *, rm_hx_error_detail *);
-static XLOPER12 *call_IUBBBBB_rating(fn_IUBBBBB_rating fn, double a0, double a1, double a2, double a3, double a4, double a5, double a6) {
-    rm_hx_rating out = {0}; double values[3]; int32_t status;
-    if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
-    status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, a6, &out, NULL);
-    { const double packed[] = {out.duty, out.t_hot_out, out.t_cold_out}; memcpy(values, packed, sizeof values); }
-    return finish(status, values, 3);
+static XLOPER12 *call_IUBBBBB_rating(fn_IUBBBBB_rating fn, double a0, double a1, double a2, double a3, double a4, double a5, double a6) {     rm_hx_rating out = {0}; double values[3]; int32_t status;     if ((!checked_uint(a0) || a0 > 6.0) || !checked_uint(a1)) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }     status = fn((int32_t)a0, (uint32_t)a1, a2, a3, a4, a5, a6, &out, NULL);     { const double packed[] = {out.duty, out.t_hot_out, out.t_cold_out}; memcpy(values, packed, sizeof values); }     return finish(status, values, 3);
 }
 #define XLL_UDF(name, id, shape, summary, args, ...) \
     __declspec(dllexport) XLOPER12 *__stdcall xll_##name(PARAMS_##shape); \

@@ -6,46 +6,19 @@
 #include <inttypes.h>
 #include "xll_abi.h"
 int replay(HMODULE module, const char *path);
+int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
 static const char *const names[] = {
-    "crossflow_cmax_mixed_effectiveness",
-    "crossflow_cmin_mixed_effectiveness",
-    "crossflow_both_mixed_effectiveness",
-    "crossflow_cmax_mixed_ntu",
-    "crossflow_cmin_mixed_ntu",
-    "crossflow_both_mixed_peak",
-    "crossflow_both_mixed_ntu",
-    "crossflow_unmixed_effectiveness",
-    "crossflow_unmixed_effectiveness_approx",
-    "crossflow_unmixed_ntu",
-    "counterflow_ntu",
-    "parallel_flow_ntu",
-    "phase_change_ntu",
-    "shell_tube_correction_factor",
-    "shell_tube_max_p",
-    "correction_factor",
-    "log_mean_temperature_difference",
-    "counterflow_lmtd",
-    "parallel_flow_lmtd",
-    "p_and_r",
-    "mean_temperature_difference",
-    "ua_from_temperatures",
-    "shell_tube_effectiveness",
-    "shell_tube_ntu",
-    "series_counterflow_effectiveness",
-    "series_counterflow_unit_effectiveness",
-    "series_parallel_effectiveness",
-    "series_parallel_unit_effectiveness",
-    "counterflow_effectiveness",
-    "parallel_flow_effectiveness",
-    "phase_change_effectiveness",
-    "counterflow_temperatures_at",
-    "parallel_flow_temperatures_at",
-    "effectiveness",
-    "rate",
-    "ntu",
-    "size_ua",
-};
+"crossflow_cmax_mixed_effectiveness", "crossflow_cmin_mixed_effectiveness", "crossflow_both_mixed_effectiveness", "crossflow_cmax_mixed_ntu", 
+"crossflow_cmin_mixed_ntu", "crossflow_both_mixed_peak", "crossflow_both_mixed_ntu", "crossflow_unmixed_effectiveness", 
+"crossflow_unmixed_effectiveness_approx", "crossflow_unmixed_ntu", "counterflow_ntu", "parallel_flow_ntu", 
+"phase_change_ntu", "shell_tube_correction_factor", "shell_tube_max_p", "correction_factor", 
+"log_mean_temperature_difference", "counterflow_lmtd", "parallel_flow_lmtd", "p_and_r", 
+"mean_temperature_difference", "ua_from_temperatures", "shell_tube_effectiveness", "shell_tube_ntu", 
+"series_counterflow_effectiveness", "series_counterflow_unit_effectiveness", "series_parallel_effectiveness", "series_parallel_unit_effectiveness", 
+"counterflow_effectiveness", "parallel_flow_effectiveness", "phase_change_effectiveness", "counterflow_temperatures_at", 
+"parallel_flow_temperatures_at", "effectiveness", "rate", "ntu", 
+"size_ua", };
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a) {
     switch (count) {
     case 1: { XLOPER12 *(__stdcall *fn)(double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0]); }
@@ -71,50 +44,64 @@ static int decode(char *text, double *values, size_t *count) {
     }
     return *count != 0;
 }
-static int equal_result(const XLOPER12 *got, const double *want, size_t count, int status) {
+static int same_bits(double a, double b) {
+    uint64_t x; uint64_t y;
+    memcpy(&x, &a, sizeof x); memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+int equal_result(const XLOPER12 *got, const double *want, size_t count, int status) {
     size_t i;
     if (got == NULL) { return 0; }
     if (status != 0) {
         int kind = status % 256;
         return got->xltype == xltypeErr && got->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue);
     }
-    if (count == 1) { return got->xltype == xltypeNum && memcmp(&got->val.num, want, sizeof(double)) == 0; }
+    if (count == 1) { return got->xltype == xltypeNum && same_bits(got->val.num, want[0]); }
     if (got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != (int32_t)count || got->val.array.lparray == NULL) { return 0; }
     for (i = 0; i < count; ++i) {
         const XLOPER12 *cell = &got->val.array.lparray[i];
-        if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &want[i], sizeof(double)) != 0) { return 0; }
+        if (cell->xltype != xltypeNum || !same_bits(cell->val.num, want[i])) { return 0; }
     }
     return count != 0;
+}
+static int decimal(const char *text, unsigned long *value) {
+    char *end = NULL;
+    if (*text == '\0' || strspn(text, "0123456789") != strlen(text) || strlen(text) > 10) { return 0; }
+    *value = strtoul(text, &end, 10);
+    return *end == '\0';
+}
+static void replay_row(HMODULE module, char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
+        char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
+        char fn_text[16]; char status_text[16];
+        unsigned long function; unsigned long status;
+        double a[8]; double want[8];
+        size_t argc = 0; size_t count = 0;
+        FARPROC proc;
+        char symbol[128];
+        if (sscanf(line, "END %15s %c", fn_text, &extra) == 1 && !*ended) { *ended = decimal(fn_text, end); return; }
+        if (*ended || sscanf(line, "R\t%7s\t%15s\t%255s\t%511s\t%255s\t%15s\t%63s %c", precision, fn_text, at, inputs, outputs, status_text, field, &extra) != 7 || !decimal(fn_text, &function) || !decimal(status_text, &status) || status > 2147483647 || function >= 37) { ++*differences; return; }
+        ++*total;
+        if (strcmp(precision, "f32") == 0) { return; }
+        if (strcmp(precision, "f64") != 0 || !decode(inputs, a, &argc) || !decode(outputs, want, &count)) { ++*differences; return; }
+        (void)snprintf(symbol, sizeof symbol, "xll_%s", names[function]);
+        proc = GetProcAddress(module, symbol);
+        if (proc == NULL) { ++*skipped; return; }
+        ++*replayed;
+        if (!equal_result(invoke(proc, argc, a), want, count, (int)status)) {
+            if (*differences < 10) { fprintf(stderr, "%s: %s differs\n", at, symbol); }
+            ++*differences;
+        } else if (status == 0) { seen[function] = 1; }
 }
 int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     char line[2048];
-    unsigned long total = 0, replayed = 0, skipped = 0, differences = 0, end = 0;
+    unsigned long total = 0; unsigned long replayed = 0; unsigned long skipped = 0; unsigned long differences = 0; unsigned long end = 0;
     unsigned char seen[37] = {0};
     int ended = 0;
     size_t i;
     if (file == NULL) { fprintf(stderr, "missing results: %s\n", path); return 1; }
     while (fgets(line, sizeof line, file) != NULL) {
-        char precision[8], at[256], inputs[512], outputs[256], field[64], extra;
-        unsigned int function;
-        int status;
-        double a[8], want[8];
-        size_t argc = 0, count = 0;
-        FARPROC proc;
-        char symbol[128];
-        if (sscanf(line, "END %lu %c", &end, &extra) == 1 && !ended) { ended = 1; continue; }
-        if (ended || sscanf(line, "R\t%7s\t%u\t%255s\t%511s\t%255s\t%d\t%63s %c", precision, &function, at, inputs, outputs, &status, field, &extra) != 7 || function >= 37) { ++differences; continue; }
-        ++total;
-        if (strcmp(precision, "f32") == 0) { continue; }
-        if (strcmp(precision, "f64") != 0 || !decode(inputs, a, &argc) || !decode(outputs, want, &count)) { ++differences; continue; }
-        (void)snprintf(symbol, sizeof symbol, "xll_%s", names[function]);
-        proc = GetProcAddress(module, symbol);
-        if (proc == NULL) { ++skipped; continue; }
-        ++replayed;
-        if (!equal_result(invoke(proc, argc, a), want, count, status)) {
-            if (differences < 10) { fprintf(stderr, "%s: %s differs\n", at, symbol); }
-            ++differences;
-        } else if (status == 0) { seen[function] = 1; }
+        replay_row(module, line, &total, &replayed, &skipped, &differences, &end, &ended, seen);
     }
     if (ferror(file)) { ++differences; }
     if (fclose(file) != 0 || !ended || end != total) { ++differences; }
