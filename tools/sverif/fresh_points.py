@@ -8,7 +8,6 @@ import importlib
 import struct
 import sys
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -58,7 +57,7 @@ def points() -> list[tuple[str, tuple[float, float]]]:
     return out
 
 
-def oracle(fn: str, x: tuple[float, float]) -> Any:
+def oracle(fn: str, x: tuple[float, float]) -> object:
     """Route O value of one point."""
     if fn == "log_mean_temperature_difference":
         return fm.lmtd(mp.mpf(x[0]), mp.mpf(x[1]))
