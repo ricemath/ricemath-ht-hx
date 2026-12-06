@@ -1,5 +1,26 @@
 # ricemath-ht-hx
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-06 17:32:55 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 77
+Commits to the 500 close: 423
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 77 | 1 | 2 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Rust heat exchanger calculations for engineers and scientists: effectiveness-NTU, log mean temperature difference (LMTD), shell-and-tube correction factors, heat duty and outlet temperatures.
 
 ## What you can compute
