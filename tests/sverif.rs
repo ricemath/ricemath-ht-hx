@@ -1,10 +1,8 @@
 //! SVERIF-2 checks: edges and properties of docs/sverif/dod.md, and the fresh oracle points.
 
-mod common;
-
 use ricemath_ht_hx::correction::correction_factor;
 use ricemath_ht_hx::crossflow_mixed::{crossflow_both_mixed_ntu, crossflow_both_mixed_peak};
-use ricemath_ht_hx::lmtd::{counterflow_lmtd, log_mean_temperature_difference};
+use ricemath_ht_hx::lmtd::log_mean_temperature_difference;
 use ricemath_ht_hx::rating::{ntu, size_ua};
 use ricemath_ht_hx::*;
 
@@ -29,7 +27,7 @@ fn d3_1_non_finite_inputs_name_the_argument() {
         assert_eq!(bad_name(log_mean_temperature_difference(1.0, bad)), Some("dt_b"));
         assert_eq!(bad_name(crossflow_unmixed_effectiveness(bad, 0.5)), Some("ntu"));
         assert_eq!(bad_name(shell_tube_effectiveness(1.0, bad, 2)), Some("cr"));
-        assert_eq!(bad_name(rate(Arrangement::Counterflow, 1.0, 0.0, bad, 1.0, 1.0)), Some("t_hot_in"));
+        assert_eq!(bad_name(rate(Arrangement::Counterflow, bad, 0.0, 1.0, 1.0, 1.0)), Some("t_hot_in"));
     }
     assert_eq!(bad_name(counterflow_effectiveness(1.0_f32, f32::NAN)), Some("cr"));
 }
@@ -95,7 +93,6 @@ fn d3_12_lmtd_edges() {
     assert!((lo - up).abs() < 1e-15);
     assert_eq!(bad_name(log_mean_temperature_difference(0.0, 1.0)), Some("dt_a"));
     assert_eq!(bad_name(log_mean_temperature_difference(1.0, -1.0)), Some("dt_b"));
-    assert!(is_no_value(counterflow_lmtd(100.0, 60.0, 50.0, 70.0)) || counterflow_lmtd(100.0, 60.0, 50.0, 70.0).is_err());
 }
 
 #[test]
@@ -111,12 +108,12 @@ fn d3_17_to_d3_19_rate_and_size() {
     assert_eq!(bad_name(rate(a, 20.0, 100.0, 2.0, 2.0, 2.0)), Some("t_cold_in"));
     let r = rate(a, 50.0, 50.0, 2.0, 2.0, 2.0).unwrap();
     assert_eq!((r.duty, r.t_hot_out, r.t_cold_out), (0.0, 50.0, 50.0));
-    assert_eq!(rate(a, 100.0, 20.0, 0.0, 2.0, 2.0).unwrap().duty, 0.0);
-    assert_eq!(bad_name(rate(a, 100.0, 20.0, 1.0, 0.0, 2.0)), Some("c_hot"));
-    assert_eq!(bad_name(rate(a, 100.0, 20.0, 1.0, 2.0, 0.0)), Some("c_cold"));
-    assert!(rate(a, 100.0, 20.0, f64::MAX, 2.0, 2.0).map_or(true, |r| !r.duty.is_nan()));
-    assert_eq!(size_ua(a, 0.0, 50.0, 50.0, 2.0, 2.0), Ok(0.0));
-    assert!(is_no_value(size_ua(a, 1.0, 50.0, 50.0, 2.0, 2.0)));
+    assert_eq!(rate(a, 100.0, 20.0, 2.0, 2.0, 0.0).unwrap().duty, 0.0);
+    assert_eq!(bad_name(rate(a, 100.0, 20.0, 0.0, 2.0, 2.0)), Some("c_hot"));
+    assert_eq!(bad_name(rate(a, 100.0, 20.0, 2.0, 0.0, 2.0)), Some("c_cold"));
+    assert!(rate(a, 100.0, 20.0, 2.0, 2.0, f64::MAX).map_or(true, |r| !r.duty.is_nan()));
+    assert_eq!(size_ua(a, 50.0, 50.0, 2.0, 2.0, 0.0), Ok(0.0));
+    assert!(is_no_value(size_ua(a, 50.0, 50.0, 2.0, 2.0, 1.0)));
 }
 
 #[test]
