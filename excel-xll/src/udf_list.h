@@ -1,21 +1,41 @@
-/* XLL_UDF(c_function, excel_id, shape, summary, arg, arg_help, arg2, arg2_help).
- * Help texts match excel/src/functions.ts, including units. */
+/* XLL_UDF(C function, Excel id, shape, summary, argument names, argument help). */
 #ifndef XLL_UDF
 #error "define XLL_UDF before including udf_list.h"
 #endif
-XLL_UDF(crossflow_cmax_mixed_effectiveness, CROSSFLOW_CMAX_MIXED_EFFECTIVENESS, BB, \
-    "Effectiveness of crossflow with only the larger-capacity stream mixed.", "ntu", \
-    "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.", "cr", \
-    "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].")
-XLL_UDF(crossflow_cmin_mixed_effectiveness, CROSSFLOW_CMIN_MIXED_EFFECTIVENESS, BB, \
-    "Effectiveness of crossflow with only the smaller-capacity stream mixed.", "ntu", \
-    "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.", "cr", \
-    "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].")
-XLL_UDF(crossflow_both_mixed_effectiveness, CROSSFLOW_BOTH_MIXED_EFFECTIVENESS, BB, \
-    "Effectiveness of crossflow with both streams mixed; it can fall after its maximum.", "ntu", \
-    "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.", "cr", \
-    "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].")
-XLL_UDF(crossflow_cmax_mixed_ntu, CROSSFLOW_CMAX_MIXED_NTU, BB, \
-    "NTU of crossflow with only the larger-capacity stream mixed, from effectiveness.", \
-    "effectiveness", "Dimensionless, finite in [0, 1], below (1-exp(-cr))/cr, or 1 at cr=0.", \
-    "cr", "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].")
+XLL_UDF(crossflow_cmax_mixed_effectiveness, CROSSFLOW_CMAX_MIXED_EFFECTIVENESS, BB, "Crossflow cmax mixed effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_cmin_mixed_effectiveness, CROSSFLOW_CMIN_MIXED_EFFECTIVENESS, BB, "Crossflow cmin mixed effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_both_mixed_effectiveness, CROSSFLOW_BOTH_MIXED_EFFECTIVENESS, BB, "Crossflow both mixed effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_cmax_mixed_ntu, CROSSFLOW_CMAX_MIXED_NTU, BB, "Crossflow cmax mixed ntu (dimensionless).", "effectiveness,cr", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_cmin_mixed_ntu, CROSSFLOW_CMIN_MIXED_NTU, BB, "Crossflow cmin mixed ntu (dimensionless).", "effectiveness,cr", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_both_mixed_peak, CROSSFLOW_BOTH_MIXED_PEAK, B_peak, "Both-mixed peak NTU and effectiveness (dimensionless).", "cr", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_both_mixed_ntu, CROSSFLOW_BOTH_MIXED_NTU, BB, "Both-mixed rising-branch NTU (dimensionless).", "effectiveness,cr", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_unmixed_effectiveness, CROSSFLOW_UNMIXED_EFFECTIVENESS, BB, "Crossflow unmixed effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_unmixed_effectiveness_approx, CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX, BB, "Approximate unmixed effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(crossflow_unmixed_ntu, CROSSFLOW_UNMIXED_NTU, BB, "Crossflow unmixed ntu (dimensionless).", "effectiveness,cr", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(counterflow_ntu, COUNTERFLOW_NTU, BB, "Counterflow NTU (dimensionless).", "effectiveness,cr", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(parallel_flow_ntu, PARALLEL_FLOW_NTU, BB, "Parallel-flow NTU (dimensionless).", "effectiveness,cr", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(phase_change_ntu, PHASE_CHANGE_NTU, B, "Phase-change NTU (dimensionless).", "effectiveness", "Dimensionless.")
+XLL_UDF(shell_tube_correction_factor, SHELL_TUBE_CORRECTION_FACTOR, BBU, "Shell tube correction factor (dimensionless).", "p,r,shell_passes", "Dimensionless.", "Dimensionless.", "Integer shell count.")
+XLL_UDF(shell_tube_max_p, SHELL_TUBE_MAX_P, BU, "Shell tube max p (dimensionless).", "r,shell_passes", "Dimensionless.", "Integer shell count.")
+XLL_UDF(correction_factor, CORRECTION_FACTOR, IUBB, "Correction factor by arrangement (dimensionless).", "arrangement,shell_passes,p,r", "Arrangement code 0..6.", "Integer shell count.", "Dimensionless.", "Dimensionless.")
+XLL_UDF(log_mean_temperature_difference, LOG_MEAN_TEMPERATURE_DIFFERENCE, BB, "Log mean temperature difference in the input temperature unit.", "dt_a,dt_b", "Temperature; one consistent unit.", "Temperature; one consistent unit.")
+XLL_UDF(counterflow_lmtd, COUNTERFLOW_LMTD, BBBB, "Counterflow LMTD in the input temperature unit.", "t_hot_in,t_hot_out,t_cold_in,t_cold_out", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.")
+XLL_UDF(parallel_flow_lmtd, PARALLEL_FLOW_LMTD, BBBB, "Parallel-flow LMTD in the input temperature unit.", "t_hot_in,t_hot_out,t_cold_in,t_cold_out", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.")
+XLL_UDF(p_and_r, P_AND_R, BBBB_pair, "P and R of the temperatures; `out` holds two values, P then R (dimensionless).", "t_in,t_out,t_other_in,t_other_out", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.")
+XLL_UDF(mean_temperature_difference, MEAN_TEMPERATURE_DIFFERENCE, IUBBBB, "Mean temperature difference by arrangement code, in the input temperature unit.", "arrangement,shell_passes,t_hot_in,t_hot_out,t_cold_in,t_cold_out", "Arrangement code 0..6.", "Integer shell count.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.")
+XLL_UDF(ua_from_temperatures, UA_FROM_TEMPERATURES, IUBBBBB, "UA from the four temperatures and the duty, by arrangement code.", "arrangement,shell_passes,t_hot_in,t_hot_out,t_cold_in,t_cold_out,duty", "Arrangement code 0..6.", "Integer shell count.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Heat duty; W or consistent units.")
+XLL_UDF(shell_tube_effectiveness, SHELL_TUBE_EFFECTIVENESS, BBU, "Shell tube effectiveness (dimensionless).", "ntu,cr,shell_passes", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].", "Integer shell count.")
+XLL_UDF(shell_tube_ntu, SHELL_TUBE_NTU, BBU, "Shell tube ntu (dimensionless).", "effectiveness,cr,shell_passes", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].", "Integer shell count.")
+XLL_UDF(series_counterflow_effectiveness, SERIES_COUNTERFLOW_EFFECTIVENESS, BBU, "Effectiveness of counterflow units in series (dimensionless).", "unit_effectiveness,cr,units", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].", "Integer unit count.")
+XLL_UDF(series_counterflow_unit_effectiveness, SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS, BBU, "Unit effectiveness of counterflow units in series (dimensionless).", "effectiveness,cr,units", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].", "Integer unit count.")
+XLL_UDF(series_parallel_effectiveness, SERIES_PARALLEL_EFFECTIVENESS, BBU, "Effectiveness of parallel-flow units in series (dimensionless).", "unit_effectiveness,cr,units", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].", "Integer unit count.")
+XLL_UDF(series_parallel_unit_effectiveness, SERIES_PARALLEL_UNIT_EFFECTIVENESS, BBU, "Unit effectiveness of parallel-flow units in series (dimensionless).", "effectiveness,cr,units", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].", "Integer unit count.")
+XLL_UDF(counterflow_effectiveness, COUNTERFLOW_EFFECTIVENESS, BB, "Counterflow effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(parallel_flow_effectiveness, PARALLEL_FLOW_EFFECTIVENESS, BB, "Parallel-flow effectiveness (dimensionless).", "ntu,cr", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(phase_change_effectiveness, PHASE_CHANGE_EFFECTIVENESS, B, "Phase-change effectiveness (dimensionless).", "ntu", "UA/Cmin; dimensionless.")
+XLL_UDF(counterflow_temperatures_at, COUNTERFLOW_TEMPERATURES_AT, BBBBBB_pair, "Counterflow temperatures at position z; `out` holds two values, hot then cold.", "t_hot_in,t_cold_in,c_hot,c_cold,ua,z", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Hot capacity rate; W/K or consistent units.", "Cold capacity rate; W/K or consistent units.", "Conductance; W/K or consistent units.", "Position fraction; dimensionless in [0,1].")
+XLL_UDF(parallel_flow_temperatures_at, PARALLEL_FLOW_TEMPERATURES_AT, BBBBBB_pair, "Parallel-flow temperatures at position z; `out` holds two values, hot then cold.", "t_hot_in,t_cold_in,c_hot,c_cold,ua,z", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Hot capacity rate; W/K or consistent units.", "Cold capacity rate; W/K or consistent units.", "Conductance; W/K or consistent units.", "Position fraction; dimensionless in [0,1].")
+XLL_UDF(effectiveness, EFFECTIVENESS, IUBB, "Effectiveness by arrangement code (dimensionless).", "arrangement,shell_passes,ntu,cr", "Arrangement code 0..6.", "Integer shell count.", "UA/Cmin; dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(rate, RATE, IUBBBBB_rating, "Duty in capacity-rate times temperature units; outlets in inlet temperature units.", "arrangement,shell_passes,t_hot_in,t_cold_in,c_hot,c_cold,ua", "Arrangement code 0..6.", "Integer shell count.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Hot capacity rate; W/K or consistent units.", "Cold capacity rate; W/K or consistent units.", "Conductance; W/K or consistent units.")
+XLL_UDF(ntu, NTU, IUBB, "NTU by arrangement code (dimensionless).", "arrangement,shell_passes,effectiveness,cr", "Arrangement code 0..6.", "Integer shell count.", "Dimensionless.", "Cmin/Cmax; dimensionless in [0,1].")
+XLL_UDF(size_ua, SIZE_UA, IUBBBBB, "UA that gives the duty, by arrangement code, in capacity-rate units.", "arrangement,shell_passes,t_hot_in,t_cold_in,c_hot,c_cold,duty", "Arrangement code 0..6.", "Integer shell count.", "Temperature; one consistent unit.", "Temperature; one consistent unit.", "Hot capacity rate; W/K or consistent units.", "Cold capacity rate; W/K or consistent units.", "Heat duty; W or consistent units.")
