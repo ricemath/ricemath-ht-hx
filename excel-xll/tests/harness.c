@@ -13,7 +13,7 @@ static int registered, unregistered, failures;
 static HMODULE library;
 static char registered_names[64][128];
 /* The gate compiles the document checks as part of this translation unit. */
-#include <../tests/docs.c>
+#include "docs.c"
 static int text(const XLOPER12 *op, char *dest, size_t cap) {
     size_t i; size_t n;
     if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL) { return 0; }
