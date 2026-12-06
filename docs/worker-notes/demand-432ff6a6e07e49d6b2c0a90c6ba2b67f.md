@@ -16,3 +16,5 @@ Go race tests and one-iteration benchmarks passed. Gate continues through cross 
 Gate remains active in Go cross builds with no reported error. All scoped Rust checks and byte-identical report comparison have passed; continuing to wait for the required full gate.
 Go cross builds passed; WebAssembly types and replay passed with 10082 fixture rows bit-equal to native results. Gate is checking Python and the remaining bindings.
 Python passed 222 tests and Perl passed 501 tests; gate reached MATLAB lint and MEX checks. Existing Perl portability warnings did not fail its tests. No scoped implementation changes remain.
+Octave replay passed 10082 lines with zero differences. Gate reached Excel strict TypeScript, ESLint, and formatting checks; waiting for final replay and GATE GREEN.
+Completed: full cache-adjusted tools/gate.sh exited 0 with last line GATE GREEN, including Excel replay. Six baseline exceptions removed; arithmetic, public APIs, generated fixtures, and report bytes preserved. Final diff checks are clean.
