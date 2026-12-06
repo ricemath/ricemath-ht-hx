@@ -4,3 +4,4 @@ Source and licence gaps will be recorded explicitly without fetching outside mat
 Validation will check the document shape and run the project gate with local temporary and cache folders.
 - 2026-12-06T21:34:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-26a97dbbfa594395bf420ad3b75dacd1.md.
 Read the plan, provenance, done bar and representative specs; existing module APIs exceed the root re-exports and several older scope exclusions. Next: draft new convenience forms and explicitly defer source-dependent correlations.
+Wrote 14 candidates and four draft specs, avoiding functions already implemented. External inventory and direct textbook checks are marked skipped because network and unapproved sources are unavailable; next validate shape and run the gate.
