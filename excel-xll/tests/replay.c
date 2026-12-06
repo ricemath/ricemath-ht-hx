@@ -9,6 +9,7 @@
 int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
+static const unsigned char arities[] = {2,2,2,2,2,1,2,2,2,2,2,2,1,3,2,4,2,4,4,4,6,7,3,3,3,3,3,3,2,2,1,6,6,4,7,4,7};
 static const char *const names[] = {
 "crossflow_cmax_mixed_effectiveness", "crossflow_cmin_mixed_effectiveness", "crossflow_both_mixed_effectiveness", "crossflow_cmax_mixed_ntu", 
 "crossflow_cmin_mixed_ntu", "crossflow_both_mixed_peak", "crossflow_both_mixed_ntu", "crossflow_unmixed_effectiveness", 
@@ -73,6 +74,7 @@ static int decimal(const char *text, unsigned long *value) {
 }
 static int native_equal(unsigned long function, const double *a, const double *want, size_t count) {
     double values[3] = {0}; int32_t status;
+    if (count == 0 || count > 3) { return 0; }
     switch (function) {
     case 0: { status = rm_hx_crossflow_cmax_mixed_effectiveness(a[0], a[1], values, NULL); break; }
     case 1: { status = rm_hx_crossflow_cmin_mixed_effectiveness(a[0], a[1], values, NULL); break; }
@@ -121,7 +123,7 @@ static void replay_row(HMODULE module, const char *line, unsigned long *total, u
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
         char fn_text[16]; char status_text[16];
         unsigned long function; unsigned long status;
-        double a[8]; double want[8];
+        double a[8] = {0}; double want[8] = {0};
         size_t argc = 0; size_t count = 0;
         FARPROC proc;
         char symbol[128];
@@ -129,7 +131,7 @@ static void replay_row(HMODULE module, const char *line, unsigned long *total, u
         if (*ended || sscanf(line, "R\t%7s\t%15s\t%255s\t%511s\t%255s\t%15s\t%63s %c", precision, fn_text, at, inputs, outputs, status_text, field, &extra) != 7 || !decimal(fn_text, &function) || !decimal(status_text, &status) || status > 2147483647 || function >= 37) { ++*differences; return; }
         ++*total;
         if (strcmp(precision, "f32") == 0) { return; }
-        if (strcmp(precision, "f64") != 0 || !decode(inputs, a, &argc) || !decode(outputs, want, &count)) { ++*differences; return; }
+        if (strcmp(precision, "f64") != 0 || !decode(inputs, a, &argc) || !decode(outputs, want, &count) || argc != arities[function]) { ++*differences; return; }
         (void)snprintf(symbol, sizeof symbol, "xll_%s", names[function]);
         proc = GetProcAddress(module, symbol);
         if (proc == NULL) { ++*skipped; return; }
