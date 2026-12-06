@@ -26,6 +26,8 @@ Each statement id is listed below. A grouped SKIPPED result applies to every id 
 
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST; oracle source and fixture digests unchanged. |
 
+Gate result: `tools/gate.sh` exits 1 during the Excel XLL Wine harness, after Rust, C, Go and wasm checks pass (wasm: 10082 fixture rows with equal bits). Wine reports `wineserver: mkdir <runtime socket directory>: Read-only file system` (path redacted). Repeating with a workspace-local XDG_RUNTIME_DIR has the same result; private mount namespaces are unavailable. D7.10 is SKIPPED because this environment cannot run the Wine harness; no GATE GREEN result is claimed.
+
 ## Findings
 F1, grade B: the grouped SKIPPED statements lack a complete independent audit. Some required sources are unavailable; the fresh-point and binding inventories also remain incomplete. The proof is the 38-point/seven-function generator and the limited test inventory above, versus the counts and functions in D2/D5. This is an audit limitation, not evidence of a wrong function. Follow-up SVERIF-FIX-1-RERUN-CHECKS retains the unfinished checks.
 The retained gate failure was `cargo fmt --all --check` on the fresh-file path. After formatting, Clippy reported `needless_pass_by_value` twice, `items_after_statements` and `assert_is_empty`; Ruff reported import, date, deterministic-input and layout issues. All are corrected without library, binding, spec, fixture or shared-helper changes.
