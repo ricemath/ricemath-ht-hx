@@ -43,7 +43,7 @@ def fixture_rows() -> set[tuple[str, float, float]]:
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
             if not line.startswith(("#", "function")):
                 cols = line.split("\t")
-                if cols[3] != "-":
+                if cols[0] in {*TAGS, "log_mean_temperature_difference"} and cols[3] != "-":
                     for kind in ("f", "d"):
                         seen.add(input_key(cols[0], float(cols[2]), float(cols[3]), kind))
     return seen
@@ -81,12 +81,14 @@ def main() -> None:
     lines = [
         (f"# generator: tools/sverif/fresh_points.py {today} "
          f"mpmath {mp.__version__} upstream {upstream}"),
-        "function\ta1\ta2\toracle\tupstream",
+        "function\ta1\ta2\toracle\toracle_f32\tupstream",
     ]
     for fn, x in points():
         if any(input_key(fn, *x, kind) in seen for kind in ("f", "d")):
             continue
-        lines.append(f"{fn}\t{x[0]!r}\t{x[1]!r}\t{mp.nstr(oracle(fn, x), 17)}\t-")
+        x32 = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in x)
+        o, o32 = (mp.nstr(oracle(fn, a), 17) for a in (x, x32))
+        lines.append(f"{fn}\t{x[0]!r}\t{x[1]!r}\t{o}\t{o32}\t-")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(lines) + "\n")
 
