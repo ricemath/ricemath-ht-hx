@@ -18,8 +18,8 @@ range_note: |
   InvalidInput names ntu_this or r. R=0 uses the phase-change limit for the other stream.
   NTU_this=0 returns zero after validating scalar inputs and shell count.
   Derived NTU above the unmixed series ceiling gives InvalidInput ntu, as in the existing API.
-  For other arrangements, avoid unnecessary NTU product overflow through stable algebra;
-  if a finite result cannot be resolved within the supported range, return NoValue.
+  For other arrangements, a mapped NTU that overflows the caller type gives NoValue.
+  This deliberately bounds the conversion API even when a limiting P could be finite.
   Use the caller's number type; tiny 1/R and finite-overflow branches need mirror validation.
   Existing arrangement input errors propagate; this is a forward function even for both-mixed.
 citations:
