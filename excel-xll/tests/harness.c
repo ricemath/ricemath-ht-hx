@@ -12,23 +12,16 @@ static int registered, unregistered, failures;
 static HMODULE library;
 static char registered_names[64][128];
 static int text(const XLOPER12 *op, char *dest, size_t cap) {
-    size_t i, n;
+    size_t i; size_t n;
     if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL) { return 0; }
     n = op->val.str[0];
     if (n >= cap) { return 0; }
     for (i = 0; i < n; ++i) { dest[i] = (char)op->val.str[i + 1]; }
     dest[n] = '\0'; return 1;
 }
-__declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
-    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
-    memset(out, 0, sizeof *out);
-    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
-    if (fn == xlFree) { return xlretSuccess; }
-    if (fn == xlfUnregister) { ++unregistered; return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (fn == xlfRegister && count >= 10 && registered < 64) {
-        char proc[128], type[32], excel[128];
-        size_t i, n;
+static int register_check(XLOPER12 **args, XLOPER12 *out) {
+        char proc[128] = {0}; char type[32] = {0}; char excel[128] = {0};
+        size_t i; size_t n;
         if (!text(args[1], proc, sizeof proc) || !text(args[2], type, sizeof type) || !text(args[3], excel, sizeof excel)) { return xlretFailed; }
         n = strlen(type);
         if (n < 3 || type[0] != 'Q' || type[n - 1] != '$' || strspn(type + 1, "B") != n - 2 || GetProcAddress(library, proc) == NULL || strncmp(excel, "HX.", 3) != 0) { ++failures; }
@@ -37,7 +30,15 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
         for (i = 0; i < (size_t)registered; ++i) { if (strcmp(registered_names[i], proc) == 0) { ++failures; } }
         (void)snprintf(registered_names[registered], sizeof registered_names[registered], "%s", proc);
         out->xltype = xltypeNum; out->val.num = (double)++registered; return xlretSuccess;
-    }
+}
+__declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
+    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
+    memset(out, 0, sizeof *out);
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlfUnregister) { ++unregistered; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
+    if (fn == xlfRegister && count >= 10 && registered < 64) { return register_check(args, out); }
     return xlretFailed;
 }
 static int coverage(const char *path) {
@@ -46,8 +47,8 @@ static int coverage(const char *path) {
     int missing = 0;
     if (file == NULL) { return 1; }
     while (fgets(line, sizeof line, file) != NULL) {
-        char name[128], symbol[128];
-        int i, found = 0;
+        char name[128]; char symbol[128];
+        int i; int found = 0;
         if (sscanf(line, "int32_t rm_hx_%127[a-z_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         (void)snprintf(symbol, sizeof symbol, "xll_%.*s", 120, name);
         for (i = 0; i < registered; ++i) { if (strcmp(symbol, registered_names[i]) == 0) { found = 1; } }
@@ -58,7 +59,7 @@ static int coverage(const char *path) {
     return missing;
 }
 int main(int argc, char **argv) {
-    int (__stdcall *open_fn)(void), (__stdcall *close_fn)(void);
+    int (__stdcall *open_fn)(void); int (__stdcall *close_fn)(void);
     if (argc != 5) { fprintf(stderr, "usage: harness xll results fixtures header\n"); return 1; }
     library = LoadLibraryA(argv[1]);
     if (library == NULL) { fprintf(stderr, "cannot load XLL: %lu\n", GetLastError()); return 1; }
