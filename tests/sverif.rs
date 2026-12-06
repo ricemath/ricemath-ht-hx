@@ -23,13 +23,28 @@ fn d3_1_non_finite_inputs_name_the_argument() {
         assert_eq!(bad_name(counterflow_effectiveness(bad, 0.5)), Some("ntu"));
         assert_eq!(bad_name(counterflow_effectiveness(1.0, bad)), Some("cr"));
         assert_eq!(bad_name(counterflow_ntu(bad, 0.5)), Some("effectiveness"));
-        assert_eq!(bad_name(log_mean_temperature_difference(bad, 1.0)), Some("dt_a"));
-        assert_eq!(bad_name(log_mean_temperature_difference(1.0, bad)), Some("dt_b"));
-        assert_eq!(bad_name(crossflow_unmixed_effectiveness(bad, 0.5)), Some("ntu"));
+        assert_eq!(
+            bad_name(log_mean_temperature_difference(bad, 1.0)),
+            Some("dt_a")
+        );
+        assert_eq!(
+            bad_name(log_mean_temperature_difference(1.0, bad)),
+            Some("dt_b")
+        );
+        assert_eq!(
+            bad_name(crossflow_unmixed_effectiveness(bad, 0.5)),
+            Some("ntu")
+        );
         assert_eq!(bad_name(shell_tube_effectiveness(1.0, bad, 2)), Some("cr"));
-        assert_eq!(bad_name(rate(Arrangement::Counterflow, bad, 0.0, 1.0, 1.0, 1.0)), Some("t_hot_in"));
+        assert_eq!(
+            bad_name(rate(Arrangement::Counterflow, bad, 0.0, 1.0, 1.0, 1.0)),
+            Some("t_hot_in")
+        );
     }
-    assert_eq!(bad_name(counterflow_effectiveness(1.0_f32, f32::NAN)), Some("cr"));
+    assert_eq!(
+        bad_name(counterflow_effectiveness(1.0_f32, f32::NAN)),
+        Some("cr")
+    );
 }
 
 #[test]
@@ -43,7 +58,10 @@ fn d3_2_to_d3_4_ranges_and_argument_order() {
     assert!(counterflow_effectiveness(1.0, 0.0).is_ok());
     assert!(counterflow_effectiveness(1.0, 1.0).is_ok());
     assert_eq!(bad_name(counterflow_effectiveness(-1.0, 2.0)), Some("ntu"));
-    assert_eq!(bad_name(counterflow_effectiveness(f64::NAN, f64::NAN)), Some("ntu"));
+    assert_eq!(
+        bad_name(counterflow_effectiveness(f64::NAN, f64::NAN)),
+        Some("ntu")
+    );
 }
 
 #[test]
@@ -71,12 +89,18 @@ fn d3_9_crossflow_unmixed_range_end() {
     assert!(crossflow_unmixed_effectiveness(1e6, 0.5).is_ok());
     assert!(t.elapsed().as_secs_f64() < 1.0);
     let next = f64::from_bits(1e6_f64.to_bits() + 1);
-    assert_eq!(bad_name(crossflow_unmixed_effectiveness(next, 0.5)), Some("ntu"));
+    assert_eq!(
+        bad_name(crossflow_unmixed_effectiveness(next, 0.5)),
+        Some("ntu")
+    );
 }
 
 #[test]
 fn d3_10_shell_passes() {
-    assert_eq!(bad_name(shell_tube_effectiveness(1.0, 0.5, 0)), Some("shell_passes"));
+    assert_eq!(
+        bad_name(shell_tube_effectiveness(1.0, 0.5, 0)),
+        Some("shell_passes")
+    );
     let one = shell_tube_effectiveness(1.0, 0.5, 1).unwrap();
     assert!(one > 0.0 && one < 1.0);
     match shell_tube_effectiveness(1.0, 0.5, u32::MAX) {
@@ -91,26 +115,41 @@ fn d3_12_lmtd_edges() {
     let lo = log_mean_temperature_difference(1.0, 2.0).unwrap();
     let up = log_mean_temperature_difference(1.0, f64::from_bits(2.0_f64.to_bits() + 1)).unwrap();
     assert!((lo - up).abs() < 1e-15);
-    assert_eq!(bad_name(log_mean_temperature_difference(0.0, 1.0)), Some("dt_a"));
-    assert_eq!(bad_name(log_mean_temperature_difference(1.0, -1.0)), Some("dt_b"));
+    assert_eq!(
+        bad_name(log_mean_temperature_difference(0.0, 1.0)),
+        Some("dt_a")
+    );
+    assert_eq!(
+        bad_name(log_mean_temperature_difference(1.0, -1.0)),
+        Some("dt_b")
+    );
 }
 
 #[test]
 fn d3_16_both_mixed_in_dispatchers() {
     let a = Arrangement::CrossflowBothMixed;
-    assert_eq!(bad_name(correction_factor(a, 0.3, 0.5)), Some("arrangement"));
+    assert_eq!(
+        bad_name(correction_factor(a, 0.3, 0.5)),
+        Some("arrangement")
+    );
     assert_eq!(bad_name(ntu(a, 0.3, 0.5)), Some("arrangement"));
 }
 
 #[test]
 fn d3_17_to_d3_19_rate_and_size() {
     let a = Arrangement::Counterflow;
-    assert_eq!(bad_name(rate(a, 20.0, 100.0, 2.0, 2.0, 2.0)), Some("t_cold_in"));
+    assert_eq!(
+        bad_name(rate(a, 20.0, 100.0, 2.0, 2.0, 2.0)),
+        Some("t_cold_in")
+    );
     let r = rate(a, 50.0, 50.0, 2.0, 2.0, 2.0).unwrap();
     assert_eq!((r.duty, r.t_hot_out, r.t_cold_out), (0.0, 50.0, 50.0));
     assert_eq!(rate(a, 100.0, 20.0, 2.0, 2.0, 0.0).unwrap().duty, 0.0);
     assert_eq!(bad_name(rate(a, 100.0, 20.0, 0.0, 2.0, 2.0)), Some("c_hot"));
-    assert_eq!(bad_name(rate(a, 100.0, 20.0, 2.0, 0.0, 2.0)), Some("c_cold"));
+    assert_eq!(
+        bad_name(rate(a, 100.0, 20.0, 2.0, 0.0, 2.0)),
+        Some("c_cold")
+    );
     assert!(rate(a, 100.0, 20.0, 2.0, 2.0, f64::MAX).map_or(true, |r| !r.duty.is_nan()));
     assert_eq!(size_ua(a, 50.0, 50.0, 2.0, 2.0, 0.0), Ok(0.0));
     assert!(is_no_value(size_ua(a, 50.0, 50.0, 2.0, 2.0, 1.0)));
@@ -148,7 +187,10 @@ fn d4_properties_grid() {
             ];
             for (i, x) in v.iter().enumerate() {
                 assert!((0.0..=1.0).contains(x));
-                assert!(*x >= prev[i] - 1e-15, "rises: arrangement {i} n {n} cr {cr}");
+                assert!(
+                    *x >= prev[i] - 1e-15,
+                    "rises: arrangement {i} n {n} cr {cr}"
+                );
             }
             assert!(v[1] <= v[0] + 1e-15, "parallel <= counter at {n} {cr}");
             prev = v;
@@ -180,7 +222,10 @@ fn d4_15_equal_capacity_mixed_agree() {
 /// Fresh points: a missing file is a SKIPPED statement in the report, not a pass.
 #[test]
 fn fresh_points_file_header() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let Ok(text) = std::fs::read_to_string(path) else {
         return;
     };
