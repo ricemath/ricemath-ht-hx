@@ -5,7 +5,7 @@ The retained formatting failure and subsequent Clippy and Python lint failures a
 
 ## Tools and validation
 
-Python and Cargo are available. The default Python lacks the oracle packages; cached mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 run with Python 3.13 in `target/sverif-venv`. No network or download was used. `cargo public-api` is missing; the fallback is the root re-exports. `cargo llvm-cov` is available. The upstream `ht` source and printed source text remain unavailable; no upstream result is claimed.
+Python and Cargo are available. The default Python lacks the oracle packages; cached mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 run with Python 3.13 in `target/sverif-venv`. No oracle-package download was used; all numerical packages came from the local cache. `cargo public-api` is missing; the fallback is the root re-exports. `cargo llvm-cov` is installed, but `cargo llvm-cov --offline --locked -j 2 --summary-only --test sverif` could not run: llvm-tools-preview is missing and its automatic installation failed with read-only filesystem (exit 1). Coverage is SKIPPED, never correctness evidence. The upstream `ht` source and printed source text remain unavailable; no upstream result is claimed.
 
 `cargo test --offline --locked -j 2 --test sverif`: 19 passed, 0 failed, 0 ignored, 0.02 s. This includes all 15 retained tests, the added fresh replay and three shared-helper tests. `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 tests, 19 filtered out, exit 0. No C/D/F numerical finding was established, so no ignored regression test is justified.
 
