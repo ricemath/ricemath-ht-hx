@@ -61,6 +61,17 @@ static int docs_output(FILE *file, const docs_lines *expected) {
     }
     return 0;
 }
+static void docs_names(const char *line, int registered,
+                       const char registered_names[][128], unsigned char *seen) {
+    for (int i = 0; i < registered; ++i) {
+        char id[128]; size_t j;
+        (void)snprintf(id, sizeof id, "| `HX.%s` |", registered_names[i] + 4);
+        for (j = 6; id[j] != '\0'; ++j) {
+            if (id[j] >= 'a' && id[j] <= 'z') { id[j] = (char)(id[j] - 'a' + 'A'); }
+        }
+        if (strncmp(line, id, strlen(id)) == 0) { seen[i] = 1; }
+    }
+}
 int docs_check(HMODULE module, int registered, const char registered_names[][128]) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     docs_lines expected;
@@ -71,14 +82,7 @@ int docs_check(HMODULE module, int registered, const char registered_names[][128
     if (registered < 0 || registered > 64) { (void)fclose(file); return 1; }
     if (docs_example(module, &expected) != 0) { (void)fclose(file); return 1; }
     while (docs_line(file, line, sizeof line)) {
-        for (int i = 0; i < registered; ++i) {
-            char id[128]; size_t j;
-            (void)snprintf(id, sizeof id, "| `HX.%s` |", registered_names[i] + 4);
-            for (j = 6; id[j] != '\0'; ++j) {
-                if (id[j] >= 'a' && id[j] <= 'z') { id[j] = (char)(id[j] - 'a' + 'A'); }
-            }
-            if (strncmp(line, id, strlen(id)) == 0) { seen[i] = 1; }
-        }
+        docs_names(line, registered, registered_names, seen);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
             errors += docs_output(file, &expected);

@@ -8,7 +8,6 @@
 #include "docs.h"
 int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
-XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
 __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 static int registered, unregistered, failures;
 static HMODULE library;
