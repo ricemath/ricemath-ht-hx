@@ -198,7 +198,10 @@ mod tests {
         for (index, want) in args.iter().enumerate() {
             assert_eq!(argument(&args, index).unwrap().to_bits(), want.to_bits());
         }
-        assert!(matches!(argument(&args, args.len()), Err(Error::InvalidInput { name: "args", .. })));
+        assert!(matches!(
+            argument(&args, args.len()),
+            Err(Error::InvalidInput { name: "args", .. })
+        ));
         assert!(argument::<f32>(&[], 0).is_err());
     }
 }
