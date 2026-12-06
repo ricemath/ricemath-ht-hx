@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import formulas as fm  # noqa: E402  (route O, read only)
-import mpmath as mp  # noqa: E402
+import formulas as fm  # pyright: ignore[reportMissingImports]
+import mpmath as mp  # pyright: ignore[reportMissingImports]
 
 TAGS = {
     "counterflow_effectiveness": "counterflow",
@@ -46,11 +46,10 @@ def points(rng: random.Random) -> list[tuple[str, tuple[float, float]]]:
     out: list[tuple[str, tuple[float, float]]] = []
     for fn in TAGS:
         out.extend((fn, (10 ** rng.uniform(-3, 2), rng.random())) for _ in range(4))
-        out.append((fn, (1e-9, 1.0 - 2.0**-20)))
-        out.append((fn, (0.125 * (1 - 2.0**-30), 0.5)))
-        out.append((fn, (0.125 * (1 + 2.0**-30), 0.5)))
-    for a, b in ((1.0, 2.0), (1.0, 2.0 * (1 + 2.0**-52)), (3.0, 3.0 * (1 + 1e-9)), (5.0, 1.7)):
-        out.append(("log_mean_temperature_difference", (a, b)))
+        edge = ((1e-9, 1.0 - 2.0**-20), (0.125 * (1 - 2.0**-30), 0.5), (0.125 * (1 + 2.0**-30), 0.5))
+        out.extend((fn, x) for x in edge)
+    pairs = ((1.0, 2.0), (1.0, 2.0 * (1 + 2.0**-52)), (3.0, 3.0 * (1 + 1e-9)), (5.0, 1.7))
+    out.extend(("log_mean_temperature_difference", p) for p in pairs)
     return out
 
 
