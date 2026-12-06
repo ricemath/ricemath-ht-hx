@@ -12,12 +12,12 @@ func inside[T Float](a, b, target T) bool {
 	return (a <= target && target <= b) || (b <= target && target <= a)
 }
 
-func solveBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (T, T, T, T, error) {
-	fl, err := f(lo)
+func solveBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (lower, upper, fl, fh T, err error) {
+	fl, err = f(lo)
 	if err != nil {
 		return lo, hi, fl, 0, err
 	}
-	fh, err := f(hi)
+	fh, err = f(hi)
 	for steps := 0; err == nil && !inside(fl, fh, target); steps++ {
 		if grow == growNo || steps >= 2200 {
 			return lo, hi, fl, fh, &NoValueError{Reason: "no value of the branch gives the target"}
