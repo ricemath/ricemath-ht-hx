@@ -61,7 +61,7 @@ static int docs_output(FILE *file, const docs_lines *expected) {
     }
     return 0;
 }
-int docs_check(HMODULE module, int registered, char registered_names[][128]) {
+int docs_check(HMODULE module, int registered, const char registered_names[][128]) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     docs_lines expected;
     char line[2048];
