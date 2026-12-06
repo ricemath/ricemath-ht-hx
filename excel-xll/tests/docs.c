@@ -41,7 +41,7 @@ static int docs_output(FILE *file, char expected[4][256]) {
     for (size_t i = 0; i < 4; ++i) {
         if (!docs_line(file, line, sizeof line)) { line[0] = '\0'; }
         if (strcmp(line, expected[i]) != 0) {
-            fprintf(stderr, "XLL docs example line %zu differs:\n  document: %s\n  harness:  %s\n", i + 1, line, expected[i]);
+            fprintf(stderr, "XLL docs example line %u differs:\n  document: %s\n  harness:  %s\n", (unsigned int)i + 1, line, expected[i]);
             return 1;
         }
     }
@@ -50,7 +50,7 @@ static int docs_output(FILE *file, char expected[4][256]) {
     }
     return 0;
 }
-static int docs_check(HMODULE module, int count, const char names[][128]) {
+static int docs_check(HMODULE module, int count, char names[][128]) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     char expected[4][256];
     char line[2048];
