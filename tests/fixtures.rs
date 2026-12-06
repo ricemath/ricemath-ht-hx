@@ -1,7 +1,3 @@
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! Checks of the fixture files themselves: both files hold every function of the plan, the
 //! tolerance factors have their floor, and the hard cases of `PLAN.md` have rows.
 
@@ -108,12 +104,13 @@ fn the_hard_cases_have_rows() {
         let near_r = t.rows.iter().filter(|r| {
             r[f] == "shell_tube_correction_factor"
                 && r[o] != "-"
-                && opt(&r[a2]).is_some_and(|z| z != 1.0 && (z - 1.0).abs() < 1e-5)
+                && opt(&r[a2])
+                    .is_some_and(|z| z.to_bits() != 1.0_f64.to_bits() && (z - 1.0).abs() < 1e-5)
         });
         assert!(near_r.count() >= 40, "{}", t.name);
         assert!(has("log_mean_temperature_difference", "-", 1.0, 1.000_001));
         assert!(t.rows.iter().any(|r| r[f] == "counterflow_ntu"
             && r[o] != "-"
-            && opt(&r[a2]).is_some_and(|z| z == near_one)));
+            && opt(&r[a2]).is_some_and(|z| z.to_bits() == near_one.to_bits())));
     }
 }
