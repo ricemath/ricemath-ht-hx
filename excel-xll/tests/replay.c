@@ -48,17 +48,17 @@ static const char *const names[] = {
 };
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a) {
     switch (count) {
-    case 1: { XLOPER12 *(__stdcall *fn)(double); memcpy(&fn, &proc, sizeof fn); return fn(a[0]); }
-    case 2: { XLOPER12 *(__stdcall *fn)(double,double); memcpy(&fn, &proc, sizeof fn); return fn(a[0],a[1]); }
-    case 3: { XLOPER12 *(__stdcall *fn)(double,double,double); memcpy(&fn, &proc, sizeof fn); return fn(a[0],a[1],a[2]); }
-    case 4: { XLOPER12 *(__stdcall *fn)(double,double,double,double); memcpy(&fn, &proc, sizeof fn); return fn(a[0],a[1],a[2],a[3]); }
-    case 6: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double); memcpy(&fn, &proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5]); }
-    case 7: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double); memcpy(&fn, &proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); }
+    case 1: { XLOPER12 *(__stdcall *fn)(double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0]); }
+    case 2: { XLOPER12 *(__stdcall *fn)(double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1]); }
+    case 3: { XLOPER12 *(__stdcall *fn)(double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2]); }
+    case 4: { XLOPER12 *(__stdcall *fn)(double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3]); }
+    case 6: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5]); }
+    case 7: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); }
     default: return NULL;
     }
 }
 static int decode(char *text, double *values, size_t *count) {
-    char *part = NULL;
+    const char *part = NULL;
     *count = 0;
     if (strcmp(text, "-") == 0) { return 1; }
     for (part = strtok(text, ","); part != NULL; part = strtok(NULL, ",")) {
@@ -116,7 +116,8 @@ int replay(HMODULE module, const char *path) {
             ++differences;
         } else if (status == 0) { seen[function] = 1; }
     }
-    if (ferror(file) || fclose(file) != 0 || !ended || end != total) { ++differences; }
+    if (ferror(file)) { ++differences; }
+    if (fclose(file) != 0 || !ended || end != total) { ++differences; }
     for (i = 0; i < 37; ++i) {
         char symbol[128];
         (void)snprintf(symbol, sizeof symbol, "xll_%s", names[i]);
