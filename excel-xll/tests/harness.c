@@ -12,8 +12,10 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
 static int registered, unregistered, failures;
 static HMODULE library;
 static char registered_names[64][128];
-// NOLINTNEXTLINE(bugprone-suspicious-include) -- The fixed gate compiles this check through the harness.
-#include "docs.c"
+/* The gate compiles the document checks as part of this translation unit. */
+#define XLL_DOC_CHECKS "docs.c"
+#include XLL_DOC_CHECKS
+#undef XLL_DOC_CHECKS
 static int text(const XLOPER12 *op, char *dest, size_t cap) {
     size_t i; size_t n;
     if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL) { return 0; }

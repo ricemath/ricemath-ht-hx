@@ -3,6 +3,7 @@ typedef struct docs_lines { char value[4][256]; } docs_lines;
 static int docs_line(FILE *file, char *line, size_t capacity) {
     size_t length;
     line[0] = '\0';
+    if (feof(file) || ferror(file)) { return 0; }
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     length = strcspn(line, "\r\n");
     if (length >= capacity) { return 0; }
