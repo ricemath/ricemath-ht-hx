@@ -19,7 +19,7 @@ Excel session to avoid duplicate registrations.
 ## Functions
 
 Use `=HX.<ID>(...)` in a worksheet. All inputs and results use double precision
-(JavaScript numbers and Rust `f64`); there is no Excel `f32` variant.
+(C `double` and Rust `f64`); there is no Excel `f32` variant.
 The table lists arguments in worksheet order and the corresponding C function.
 All real inputs must be finite. Use consistent units: temperatures in one common
 scale (for example degrees C), temperature intervals in K, heat capacity rates
@@ -187,9 +187,9 @@ For a justified exception, use `// NOLINTNEXTLINE(<check>) -- <reason>` for
 clang-tidy, or `// cppcheck-suppress <id>` with a reason comment for cppcheck.
 Do not weaken the compiler flags. This document check needs no lint exceptions.
 
-The harness is linked from `excel-xll/tests/harness.c` and `replay.c`;
-`harness.c` includes `docs.c`, so the unchanged gate also compiles and lints
-the documentation check. The harness exports the Excel callback, loads the
+The harness is linked from separate translation units
+`excel-xll/tests/harness.c`, `docs.c` and `replay.c`. The gate compiles and lints
+each file; `docs.h` declares the documentation check shared with the harness. The harness exports the Excel callback, loads the
 XLL and verifies registration and unregistration of all 37 UDFs. It replays
 every f64 fixture result against the exported UDFs and the native C library,
 including invalid inputs; f32 rows are counted but do not have XLL exports.
