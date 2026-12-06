@@ -66,7 +66,7 @@ static int invalid_integer_checks(void) {
     FARPROC arrangement = GetProcAddress(library, "xll_effectiveness");
     int errors = 0;
     for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
-        double a[] = {1, 0.5, invalid[i]}; double b[] = {invalid[i], 1, 1, 0.5};
+        const double a[] = {1, 0.5, invalid[i]}; double b[] = {invalid[i], 1, 1, 0.5};
         errors += !equal_result(invoke(shell, 3, a), NULL, 0, 1);
         errors += !equal_result(invoke(arrangement, 4, b), NULL, 0, 1);
         b[0] = 0; b[1] = invalid[i]; errors += !equal_result(invoke(arrangement, 4, b), NULL, 0, 1);
