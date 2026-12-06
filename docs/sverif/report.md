@@ -4,7 +4,6 @@ Base commit: 11b3c5e63760bf7c5b6e7787765ff9f7d853b774. Date: 2026-12-06.
 The retained formatting failure and subsequent Clippy and Python lint failures are repaired. The audit remains limited as recorded below; a passing gate does not certify every DOD statement.
 
 ## Tools and validation
-
 Python and Cargo are available. The default Python lacks the oracle packages; cached mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 run with Python 3.13 in `target/sverif-venv`. No oracle-package download was used; all numerical packages came from the local cache. `cargo public-api` is missing; the fallback is the root re-exports. `cargo llvm-cov` is installed, but `cargo llvm-cov --offline --locked -j 2 --summary-only --test sverif` could not run: llvm-tools-preview is missing and its automatic installation failed with read-only filesystem (exit 1). Coverage is SKIPPED, never correctness evidence. The upstream `ht` source and printed source text remain unavailable; no upstream result is claimed.
 
 `cargo test --offline --locked -j 2 --test sverif`: 19 passed, 0 failed, 0 ignored, 0.02 s. This includes all 15 retained tests, the added fresh replay and three shared-helper tests. `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 tests, 19 filtered out, exit 0. No C/D/F numerical finding was established, so no ignored regression test is justified.
@@ -12,7 +11,6 @@ Python and Cargo are available. The default Python lacks the oracle packages; ca
 The generator emitted 38 fresh input pairs for six effectiveness functions and the log mean, with independently calculated references for f64 inputs and f32-rounded inputs. The replay uses `tests/common/mod.rs` bounds (16, 32 or 128 eps times oracle magnitude). Its header test now fails on a missing file. Both float roundings are checked against fixture inputs by the generator. Other public functions and the larger DOD grids remain unverified by fresh points.
 
 ## Statements
-
 Each statement id is listed below. A grouped SKIPPED result applies to every id in that group; partial checks in its evidence do not establish the full statement.
 
 | ids | result | evidence |
@@ -29,7 +27,6 @@ Each statement id is listed below. A grouped SKIPPED result applies to every id 
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST; oracle source and fixture digests unchanged. |
 
 ## Findings
-
 F1, grade B: the grouped SKIPPED statements lack a complete independent audit. Some required sources are unavailable; the fresh-point and binding inventories also remain incomplete. The proof is the 38-point/seven-function generator and the limited test inventory above, versus the counts and functions in D2/D5. This is an audit limitation, not evidence of a wrong function. Follow-up SVERIF-FIX-1-RERUN-CHECKS retains the unfinished checks.
 
 The retained gate failure was `cargo fmt --all --check` on the fresh-file path. After formatting, Clippy reported `needless_pass_by_value` twice, `items_after_statements` and `assert_is_empty`; Ruff reported import, date, deterministic-input and layout issues. All are corrected without library, binding, spec, fixture or shared-helper changes.

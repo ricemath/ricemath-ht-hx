@@ -1,10 +1,4 @@
-"""Fresh oracle points for SVERIF-2 (a fixture generator like tools/oracle/).
-
-Draws inputs per public function that are not in tests/fixtures/ and writes
-tests/sverif/generated/fresh_points.tsv with the route O value (17 significant digits).
-With `--upstream-src PATH` the upstream column is meant for route X; this version writes `-`
-there. Run: python3 -I tools/sverif/fresh_points.py
-"""
+"""Generate SVERIF oracle samples; upstream comparison is not implemented."""
 
 from __future__ import annotations
 
