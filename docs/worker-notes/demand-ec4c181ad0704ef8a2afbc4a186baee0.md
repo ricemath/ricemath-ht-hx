@@ -29,3 +29,4 @@ wrote dod.md (131 statements); running gate
 - 2026-12-06T20:58:24Z launcher: no commit for 60 s; 1745 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-ec4c181ad0704ef8a2afbc4a186baee0.md.
 - 2026-12-06T20:59:25Z launcher: no commit for 60 s; 1807 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-ec4c181ad0704ef8a2afbc4a186baee0.md.
 - 2026-12-06T21:00:28Z launcher: no commit for 61 s; 1869 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-ec4c181ad0704ef8a2afbc4a186baee0.md.
+gate green (run with tmp folders outside the checkout; in-checkout folders break the Octave step). done.
