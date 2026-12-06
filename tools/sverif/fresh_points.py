@@ -9,16 +9,17 @@ there. Run: python3 -I tools/sverif/fresh_points.py
 from __future__ import annotations
 
 import argparse
-import datetime
-import random
+import datetime as dt
+import importlib
+import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import formulas as fm  # pyright: ignore[reportMissingImports]
-import mpmath as mp  # pyright: ignore[reportMissingImports]
+fm = importlib.import_module("formulas")
+mp = importlib.import_module("mpmath")
 
 TAGS = {
     "counterflow_effectiveness": "counterflow",
@@ -30,23 +31,31 @@ TAGS = {
 }
 
 
-def fixture_rows() -> set[tuple[str, ...]]:
+def input_key(fn: str, a: float, b: float, kind: str) -> tuple[str, float, float]:
+    """Round the input pair to the indicated binary float type."""
+    return (fn, *(struct.unpack(kind, struct.pack(kind, v))[0] for v in (a, b)))
+
+
+def fixture_rows() -> set[tuple[str, float, float]]:
     """Every fixture row of values.tsv and values_f32.tsv: function, variant, a1, a2."""
     seen = set()
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
-            if not line.startswith("#"):
+            if not line.startswith(("#", "function")):
                 cols = line.split("\t")
-                seen.add((cols[0], cols[2], cols[3]))
+                if cols[3] != "-":
+                    for kind in ("f", "d"):
+                        seen.add(input_key(cols[0], float(cols[2]), float(cols[3]), kind))
     return seen
 
 
-def points(rng: random.Random) -> list[tuple[str, tuple[float, float]]]:
-    """Inputs: main range, near a range end, each side of a regime change (NTU 1/8)."""
+def points() -> list[tuple[str, tuple[float, float]]]:
+    """Draw main-range and edge inputs on each side of NTU 1/8."""
     out: list[tuple[str, tuple[float, float]]] = []
     for fn in TAGS:
-        out.extend((fn, (10 ** rng.uniform(-3, 2), rng.random())) for _ in range(4))
-        edge = ((1e-9, 1.0 - 2.0**-20), (0.125 * (1 - 2.0**-30), 0.5), (0.125 * (1 + 2.0**-30), 0.5))
+        out.extend((fn, p) for p in ((0.03125, 0.37), (1.375, 0.61), (73.25, 0.83)))
+        edge = ((1e-9, 1.0 - 2.0**-20),
+                (0.125 * (1 - 2.0**-20), 0.5), (0.125 * (1 + 2.0**-20), 0.5))
         out.extend((fn, x) for x in edge)
     pairs = ((1.0, 2.0), (1.0, 2.0 * (1 + 2.0**-52)), (3.0, 3.0 * (1 + 1e-9)), (5.0, 1.7))
     out.extend(("log_mean_temperature_difference", p) for p in pairs)
@@ -66,18 +75,19 @@ def main() -> None:
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
     args = ap.parse_args()
-    rng = random.Random(20261206)
     seen = fixture_rows()
-    today = datetime.date.today().isoformat()
+    today = dt.datetime.now(dt.UTC).date().isoformat()
     upstream = "given" if args.upstream_src else "none"
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream {upstream}",
+        f"# generator: tools/sverif/fresh_points.py {today} "
+        f"mpmath {mp.__version__} upstream {upstream}",
         "function\ta1\ta2\toracle\tupstream",
     ]
-    for fn, x in points(rng):
-        if (fn, repr(x[0]), repr(x[1])) in seen:
+    for fn, x in points():
+        if any(input_key(fn, *x, kind) in seen for kind in ("f", "d")):
             continue
         lines.append(f"{fn}\t{x[0]!r}\t{x[1]!r}\t{mp.nstr(oracle(fn, x), 17)}\t-")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(lines) + "\n")
 
 
