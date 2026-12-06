@@ -9,3 +9,4 @@ The initial inline Node check counted a prose “when” outside validation and 
 The gate has passed the default Rust tests and fixture replays and is testing no_std. Tightened the proposed normalization overflow contract to a deterministic NoValue for overflowing mapped NTU; no source, fixture or implementation file changed.
 Checked the full diff against the starting base: five expansion documents plus the explicitly required worker note, with no implementation changes or whitespace errors. Rust default/no_std/doc tests and C smoke/build checks have passed; the gate is checking Go tooling.
 Go static analysis reports zero issues; pure Go and cgo race tests and single-run benchmarks pass. The unchanged project gate is continuing through its cross-platform and remaining binding checks.
+No document changes remain. The gate is still compiling Go cross targets; no failure has been reported. Waiting for the full gate result before handoff.
