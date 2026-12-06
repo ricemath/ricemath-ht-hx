@@ -1,0 +1,75 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ricemath_hx.h"
+#include "xll_abi.h"
+int replay(HMODULE module, const char *path);
+XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
+__declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
+static int registered, unregistered, failures;
+static HMODULE library;
+static char registered_names[64][128];
+static int text(const XLOPER12 *op, char *dest, size_t cap) {
+    size_t i, n;
+    if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL) { return 0; }
+    n = op->val.str[0];
+    if (n >= cap) { return 0; }
+    for (i = 0; i < n; ++i) { dest[i] = (char)op->val.str[i + 1]; }
+    dest[n] = '\0'; return 1;
+}
+__declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
+    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
+    memset(out, 0, sizeof *out);
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlfUnregister) { ++unregistered; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
+    if (fn == xlfRegister && count >= 10 && registered < 64) {
+        char proc[128], type[32], excel[128];
+        size_t i, n;
+        if (!text(args[1], proc, sizeof proc) || !text(args[2], type, sizeof type) || !text(args[3], excel, sizeof excel)) { return xlretFailed; }
+        n = strlen(type);
+        if (n < 3 || type[0] != 'Q' || type[n - 1] != '$' || strspn(type + 1, "B") != n - 2 || GetProcAddress(library, proc) == NULL || strncmp(excel, "HX.", 3) != 0) { ++failures; }
+        for (i = 3; excel[i] != '\0'; ++i) { if (excel[i] >= 'A' && excel[i] <= 'Z') { excel[i] = (char)(excel[i] + 'a' - 'A'); } }
+        if (strcmp(proc + 4, excel + 3) != 0) { ++failures; }
+        for (i = 0; i < (size_t)registered; ++i) { if (strcmp(registered_names[i], proc) == 0) { ++failures; } }
+        (void)snprintf(registered_names[registered], sizeof registered_names[registered], "%s", proc);
+        out->xltype = xltypeNum; out->val.num = (double)++registered; return xlretSuccess;
+    }
+    return xlretFailed;
+}
+static int coverage(const char *path) {
+    FILE *file = fopen(path, "r");
+    char line[1024];
+    int missing = 0;
+    if (file == NULL) { return 1; }
+    while (fgets(line, sizeof line, file) != NULL) {
+        char name[128], symbol[128];
+        int i, found = 0;
+        if (sscanf(line, "int32_t rm_hx_%127[a-z_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        (void)snprintf(symbol, sizeof symbol, "xll_%.*s", 120, name);
+        for (i = 0; i < registered; ++i) { if (strcmp(symbol, registered_names[i]) == 0) { found = 1; } }
+        if (!found) { fprintf(stderr, "missing UDF: rm_hx_%s\n", name); ++missing; }
+    }
+    if (ferror(file)) { ++missing; }
+    if (fclose(file) != 0) { ++missing; }
+    return missing;
+}
+int main(int argc, char **argv) {
+    int (__stdcall *open_fn)(void), (__stdcall *close_fn)(void);
+    if (argc != 5) { fprintf(stderr, "usage: harness xll results fixtures header\n"); return 1; }
+    library = LoadLibraryA(argv[1]);
+    if (library == NULL) { fprintf(stderr, "cannot load XLL: %lu\n", GetLastError()); return 1; }
+    open_fn = (int (__stdcall *)(void))GetProcAddress(library, "xlAutoOpen");
+    close_fn = (int (__stdcall *)(void))GetProcAddress(library, "xlAutoClose");
+    if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
+    failures += coverage(argv[4]);
+    failures += registered != 37;
+    failures += replay(library, argv[2]);
+    failures += !close_fn(); failures += unregistered != registered;
+    if (!FreeLibrary(library)) { ++failures; }
+    printf("XLL registration: %d rows; %d failures\n", registered, failures);
+    return failures != 0;
+}
