@@ -65,7 +65,7 @@ fn replay_rejects_the_textbook_counterflow_form() {
     common::replay::<f64, _>("counterflow_effectiveness", |_, a| {
         let (n, c) = (a[0], a[1]);
         counterflow_effectiveness(n, c)?;
-        if c == 1.0 {
+        if c.to_bits() == 1.0_f64.to_bits() {
             return Ok(n / (1.0 + n));
         }
         let e = (-n * (1.0 - c)).exp();
@@ -161,7 +161,10 @@ fn f32_arguments_are_f32_values() {
         let i = t.col(c);
         for r in &t.rows {
             if let Some(v) = opt(&r[i]) {
-                assert!(v.is_nan() || f64::from(v as f32) == v, "{c} {v}");
+                assert!(
+                    v.is_nan() || f64::from(<f32 as Float>::from_f64(v)).to_bits() == v.to_bits(),
+                    "{c} {v}"
+                );
             }
         }
     }
