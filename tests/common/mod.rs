@@ -23,8 +23,7 @@
 //! `|v, a| shell_tube_effectiveness(a[0], a[1], common::passes(v))`,
 //! `|v, a| rate(common::arrangement(v), a[0], a[1], a[2], a[3], a[4]).map(|r| common::field(v, r))`.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
+//! Shared helpers have direct tests so each consumer checks their parsing and bounds.
 
 use std::collections::HashMap;
 use std::fs;
@@ -272,9 +271,56 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
+#[cfg(test)]
 pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
         k * eps::<T>() * b.to_f64().abs(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn variant_helpers_select_arrangements_and_rating_fields() {
+        assert_eq!(passes("4"), 4);
+        for (tag, want) in [
+            ("counterflow", Arrangement::Counterflow),
+            ("parallel_flow", Arrangement::ParallelFlow),
+            ("shell_tube_2", Arrangement::ShellTube { shell_passes: 2 }),
+            ("crossflow_unmixed", Arrangement::CrossflowUnmixed),
+            ("crossflow_cmax_mixed", Arrangement::CrossflowCmaxMixed),
+            ("crossflow_cmin_mixed", Arrangement::CrossflowCminMixed),
+            ("crossflow_both_mixed", Arrangement::CrossflowBothMixed),
+        ] {
+            assert_eq!(arrangement(tag), want);
+        }
+        let rating = Rating {
+            duty: 1.0_f64,
+            t_hot_out: 2.0,
+            t_cold_out: 3.0,
+        };
+        for (tag, want) in [("duty", 1.0_f64), ("t_hot_out", 2.0), ("t_cold_out", 3.0)] {
+            assert_eq!(
+                field(&format!("counterflow/{tag}"), rating).to_bits(),
+                want.to_bits()
+            );
+        }
+    }
+
+    #[test]
+    fn relative_bounds_include_the_boundary_and_reject_nan() {
+        assert!(close(1.0_f64 + f64::EPSILON, 1.0, 1.0));
+        assert!(!close(1.0_f64 + 2.0 * f64::EPSILON, 1.0, 1.0));
+        assert!(close(1.0_f32 + f32::EPSILON, 1.0, 1.0));
+        assert!(!close(f64::NAN, 1.0, 1.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "no rows of missing_function")]
+    fn replay_rejects_a_missing_function() {
+        replay::<f64, _>("missing_function", |_, _| Ok(0.0));
+    }
 }

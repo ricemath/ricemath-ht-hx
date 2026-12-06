@@ -10,6 +10,7 @@ mod common;
 
 use std::env;
 use std::fs;
+use std::io;
 use std::path::Path;
 
 use ricemath_ht_hx::{Error, Float};
@@ -43,82 +44,119 @@ fn push<T: Float>(lines: &mut Vec<String>, name: &str, f: impl Fn(&str, &[T]) ->
     ));
 }
 
+/// Gets a fixture argument, reporting a malformed row through the replay helper.
+fn argument<T: Float>(args: &[T], index: usize) -> Result<T, Error> {
+    args.get(index).copied().ok_or(Error::InvalidInput {
+        name: "args",
+        reason: "missing fixture argument",
+    })
+}
+
 /// Module order of `src/lib.rs`, and within each module the source order of its functions.
 fn collect(lines: &mut Vec<String>) {
     both!(lines, "shell_tube_correction_factor", |v, a| {
-        ricemath_ht_hx::shell_tube_correction_factor(a[0], a[1], common::passes(v))
+        ricemath_ht_hx::shell_tube_correction_factor(
+            argument(a, 0)?,
+            argument(a, 1)?,
+            common::passes(v),
+        )
     });
     both!(lines, "shell_tube_max_p", |v, a| {
-        ricemath_ht_hx::shell_tube_max_p(a[0], common::passes(v))
+        ricemath_ht_hx::shell_tube_max_p(argument(a, 0)?, common::passes(v))
     });
     both!(lines, "crossflow_unmixed_ntu", |_, a| {
-        ricemath_ht_hx::crossflow_unmixed_ntu(a[0], a[1])
+        ricemath_ht_hx::crossflow_unmixed_ntu(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "crossflow_cmax_mixed_effectiveness", |_, a| {
-        ricemath_ht_hx::crossflow_cmax_mixed_effectiveness(a[0], a[1])
+        ricemath_ht_hx::crossflow_cmax_mixed_effectiveness(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "crossflow_cmin_mixed_effectiveness", |_, a| {
-        ricemath_ht_hx::crossflow_cmin_mixed_effectiveness(a[0], a[1])
+        ricemath_ht_hx::crossflow_cmin_mixed_effectiveness(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "crossflow_both_mixed_effectiveness", |_, a| {
-        ricemath_ht_hx::crossflow_both_mixed_effectiveness(a[0], a[1])
+        ricemath_ht_hx::crossflow_both_mixed_effectiveness(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "crossflow_cmax_mixed_ntu", |_, a| {
-        ricemath_ht_hx::crossflow_cmax_mixed_ntu(a[0], a[1])
+        ricemath_ht_hx::crossflow_cmax_mixed_ntu(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "crossflow_cmin_mixed_ntu", |_, a| {
-        ricemath_ht_hx::crossflow_cmin_mixed_ntu(a[0], a[1])
+        ricemath_ht_hx::crossflow_cmin_mixed_ntu(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "crossflow_unmixed_effectiveness", |_, a| {
-        ricemath_ht_hx::crossflow_unmixed_effectiveness(a[0], a[1])
+        ricemath_ht_hx::crossflow_unmixed_effectiveness(argument(a, 0)?, argument(a, 1)?)
     });
+    collect_flow_and_rating(lines);
+}
+
+/// Continues in source order with flow, LMTD, rating and shell-and-tube functions.
+fn collect_flow_and_rating(lines: &mut Vec<String>) {
     both!(lines, "counterflow_effectiveness", |_, a| {
-        ricemath_ht_hx::counterflow_effectiveness(a[0], a[1])
+        ricemath_ht_hx::counterflow_effectiveness(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "parallel_flow_effectiveness", |_, a| {
-        ricemath_ht_hx::parallel_flow_effectiveness(a[0], a[1])
+        ricemath_ht_hx::parallel_flow_effectiveness(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "phase_change_effectiveness", |_, a| {
-        ricemath_ht_hx::phase_change_effectiveness(a[0])
+        ricemath_ht_hx::phase_change_effectiveness(argument(a, 0)?)
     });
     both!(lines, "counterflow_ntu", |_, a| {
-        ricemath_ht_hx::counterflow_ntu(a[0], a[1])
+        ricemath_ht_hx::counterflow_ntu(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "parallel_flow_ntu", |_, a| {
-        ricemath_ht_hx::parallel_flow_ntu(a[0], a[1])
+        ricemath_ht_hx::parallel_flow_ntu(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "phase_change_ntu", |_, a| {
-        ricemath_ht_hx::phase_change_ntu(a[0])
+        ricemath_ht_hx::phase_change_ntu(argument(a, 0)?)
     });
     both!(lines, "log_mean_temperature_difference", |_, a| {
-        ricemath_ht_hx::log_mean_temperature_difference(a[0], a[1])
+        ricemath_ht_hx::log_mean_temperature_difference(argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "counterflow_lmtd", |_, a| {
-        ricemath_ht_hx::counterflow_lmtd(a[0], a[1], a[2], a[3])
+        ricemath_ht_hx::counterflow_lmtd(
+            argument(a, 0)?,
+            argument(a, 1)?,
+            argument(a, 2)?,
+            argument(a, 3)?,
+        )
     });
     both!(lines, "parallel_flow_lmtd", |_, a| {
-        ricemath_ht_hx::parallel_flow_lmtd(a[0], a[1], a[2], a[3])
+        ricemath_ht_hx::parallel_flow_lmtd(
+            argument(a, 0)?,
+            argument(a, 1)?,
+            argument(a, 2)?,
+            argument(a, 3)?,
+        )
     });
     both!(lines, "effectiveness", |v, a| {
-        ricemath_ht_hx::effectiveness(common::arrangement(v), a[0], a[1])
+        ricemath_ht_hx::effectiveness(common::arrangement(v), argument(a, 0)?, argument(a, 1)?)
     });
     both!(lines, "rate", |v, a| {
-        ricemath_ht_hx::rate(common::arrangement(v), a[0], a[1], a[2], a[3], a[4])
-            .map(|r| common::field(v, r))
+        ricemath_ht_hx::rate(
+            common::arrangement(v),
+            argument(a, 0)?,
+            argument(a, 1)?,
+            argument(a, 2)?,
+            argument(a, 3)?,
+            argument(a, 4)?,
+        )
+        .map(|r| common::field(v, r))
     });
     both!(lines, "shell_tube_effectiveness", |v, a| {
-        ricemath_ht_hx::shell_tube_effectiveness(a[0], a[1], common::passes(v))
+        ricemath_ht_hx::shell_tube_effectiveness(
+            argument(a, 0)?,
+            argument(a, 1)?,
+            common::passes(v),
+        )
     });
     both!(lines, "shell_tube_ntu", |v, a| {
-        ricemath_ht_hx::shell_tube_ntu(a[0], a[1], common::passes(v))
+        ricemath_ht_hx::shell_tube_ntu(argument(a, 0)?, argument(a, 1)?, common::passes(v))
     });
 }
 
-fn write_report(path: &str, lines: &[String]) {
+fn write_report(path: &str, lines: &[String]) -> io::Result<()> {
     if let Some(parent) = Path::new(path).parent() {
         if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent)
-                .unwrap_or_else(|err| panic!("mkdir {}: {err}", parent.display()));
+            fs::create_dir_all(parent)?;
         }
     }
     let mut text = String::from("[\n");
@@ -130,15 +168,15 @@ fn write_report(path: &str, lines: &[String]) {
         text.push('\n');
     }
     text.push_str("]\n");
-    fs::write(path, text).unwrap_or_else(|err| panic!("write {path}: {err}"));
+    fs::write(path, text)
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut args = env::args();
     let _program = args.next();
     let path = args
         .next()
-        .unwrap_or_else(|| panic!("usage: validation_report <output.json>"));
+        .ok_or("usage: validation_report <output.json>")?;
     let mut lines = Vec::new();
     collect(&mut lines);
     assert_eq!(
@@ -146,5 +184,21 @@ fn main() {
         44,
         "one entry for each of the 22 functions and both float types"
     );
-    write_report(&path, &lines);
+    write_report(&path, &lines)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixture_argument_lookup_returns_values_or_input_errors() {
+        let args = [0.0_f64, -0.0, f64::INFINITY];
+        for (index, want) in args.iter().enumerate() {
+            assert_eq!(argument(&args, index).unwrap().to_bits(), want.to_bits());
+        }
+        assert!(matches!(argument(&args, args.len()), Err(Error::InvalidInput { name: "args", .. })));
+        assert!(argument::<f32>(&[], 0).is_err());
+    }
 }
