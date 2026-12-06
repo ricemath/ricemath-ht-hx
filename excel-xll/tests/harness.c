@@ -12,8 +12,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
 static int registered, unregistered, failures;
 static HMODULE library;
 static char registered_names[64][128];
-/* The gate compiles the document checks as part of this translation unit. */
-#include "docs.c"
+#include "docs.h"
 static int text(const XLOPER12 *op, char *dest, size_t cap) {
     size_t i; size_t n;
     if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL) { return 0; }
@@ -85,7 +84,7 @@ int main(int argc, char **argv) {
     if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
     failures += coverage(argv[4]);
     failures += registered != 37;
-    failures += docs_check(library);
+    failures += docs_check(library, registered, registered_names);
     failures += replay(library, argv[2]);
     if (registered == 37) { failures += invalid_integer_checks(); }
     failures += !close_fn(); failures += unregistered != registered;

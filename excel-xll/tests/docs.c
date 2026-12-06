@@ -1,4 +1,9 @@
-/* Included by harness.c so the existing gate compiles and lints this check. */
+/* Checked documentation examples use the exported XLL functions. */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "docs.h"
 typedef struct docs_lines { char value[4][256]; } docs_lines;
 static int docs_line(FILE *file, char *line, size_t capacity) {
     size_t length;
@@ -56,13 +61,14 @@ static int docs_output(FILE *file, const docs_lines *expected) {
     }
     return 0;
 }
-static int docs_check(HMODULE module) {
+int docs_check(HMODULE module, int registered, char registered_names[][128]) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     docs_lines expected;
     char line[2048];
     unsigned char seen[64] = {0};
     int markers = 0; int errors = 0;
     if (file == NULL) { fprintf(stderr, "XLL docs: missing docs/excel-xll.md\n"); return 1; }
+    if (registered < 0 || registered > 64) { (void)fclose(file); return 1; }
     if (docs_example(module, &expected) != 0) { (void)fclose(file); return 1; }
     while (docs_line(file, line, sizeof line)) {
         for (int i = 0; i < registered; ++i) {
