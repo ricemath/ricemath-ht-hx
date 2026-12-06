@@ -8,6 +8,7 @@ import importlib
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -28,7 +29,7 @@ TAGS = {
 def input_key(fn: str, a: float, b: float, kind: str) -> tuple[str, float, float]:
     """Round the input pair to the indicated binary float type."""
     with fm.np.errstate(over="ignore"):
-        return (fn, *(float(fm.np.float32(v)) if kind == "f" else v for v in (a, b)))
+        return (fn, float(fm.np.float32(a)), float(fm.np.float32(b))) if kind == "f" else (fn, a, b)
 
 
 def fixture_rows() -> set[tuple[str, float, float]]:
@@ -39,8 +40,8 @@ def fixture_rows() -> set[tuple[str, float, float]]:
             if not line.startswith(("#", "function")):
                 cols = line.split("\t")
                 if cols[0] in {*TAGS, "log_mean_temperature_difference"} and cols[3] != "-":
-                    for kind in ("f", "d"):
-                        seen.add(input_key(cols[0], float(cols[2]), float(cols[3]), kind))
+                    seen.update(input_key(cols[0], float(cols[2]), float(cols[3]), kind)
+                                for kind in ("f", "d"))
     return seen
 
 
@@ -57,7 +58,7 @@ def points() -> list[tuple[str, tuple[float, float]]]:
     return out
 
 
-def oracle(fn: str, x: tuple[float, float]) -> mp.mpf:
+def oracle(fn: str, x: tuple[float, float]) -> Any:
     """Route O value of one point."""
     if fn == "log_mean_temperature_difference":
         return fm.lmtd(mp.mpf(x[0]), mp.mpf(x[1]))
@@ -81,7 +82,8 @@ def main() -> None:
     for fn, x in points():
         if any(input_key(fn, *x, kind) in seen for kind in ("f", "d")):
             continue
-        x32 = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in x)
+        x32 = (struct.unpack("f", struct.pack("f", x[0]))[0],
+               struct.unpack("f", struct.pack("f", x[1]))[0])
         o, o32 = (mp.nstr(oracle(fn, a), 17) for a in (x, x32))
         lines.append(f"{fn}\t{x[0]!r}\t{x[1]!r}\t{o}\t{o32}\t-")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
