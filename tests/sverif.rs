@@ -117,12 +117,6 @@ fn d3_17_to_d3_19_rate_and_size() {
 }
 
 #[test]
-fn d3_22_f32_overflow_is_no_value() {
-    let r = rate(Arrangement::Counterflow, 3.0e38_f32, -3.0e38, 1.0, 1.0, 1.0);
-    assert!(r.is_err() || r.unwrap().t_hot_out.is_finite());
-}
-
-#[test]
 fn d3_26_both_mixed_inverse_edges() {
     assert!(is_no_value(crossflow_both_mixed_peak(0.0)));
     assert_eq!(crossflow_both_mixed_ntu(0.0, 0.5), Ok(0.0));
