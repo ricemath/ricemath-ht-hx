@@ -7,3 +7,4 @@ Implemented checked report arguments, propagated I/O errors, exact bit compariso
 Clippy and lint policy pass; focused fixture/replay tests pass (19 tests, each suite under one second). All six listed suppressions are gone; full gate and report-example edge-case tests are running.
 Report example tests pass, including missing arguments and signed-zero preservation. Compared against dependency head: library sources, C headers, declarations, fixtures, and oracle sources are unchanged. Gate passed prerequisites, fixture integrity, lint checks, and is running workspace tests.
 Workspace tests passed and validation-report output matches the committed JSON byte-for-byte. Gate continues with no_std tests and the remaining language bindings; no implementation changes are needed.
+No_std host tests and doctests passed. Full gate is progressing to documentation, cross-target builds, and binding checks; the scoped code remains unchanged.
