@@ -33,7 +33,8 @@ TAGS = {
 
 def input_key(fn: str, a: float, b: float, kind: str) -> tuple[str, float, float]:
     """Round the input pair to the indicated binary float type."""
-    return (fn, *(struct.unpack(kind, struct.pack(kind, v))[0] for v in (a, b)))
+    with fm.np.errstate(over="ignore"):
+        return (fn, *(float(fm.np.float32(v)) if kind == "f" else v for v in (a, b)))
 
 
 def fixture_rows() -> set[tuple[str, float, float]]:
