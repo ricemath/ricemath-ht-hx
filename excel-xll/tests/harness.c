@@ -62,8 +62,8 @@ int main(int argc, char **argv) {
     if (argc != 5) { fprintf(stderr, "usage: harness xll results fixtures header\n"); return 1; }
     library = LoadLibraryA(argv[1]);
     if (library == NULL) { fprintf(stderr, "cannot load XLL: %lu\n", GetLastError()); return 1; }
-    open_fn = (int (__stdcall *)(void))GetProcAddress(library, "xlAutoOpen");
-    close_fn = (int (__stdcall *)(void))GetProcAddress(library, "xlAutoClose");
+    { FARPROC proc = GetProcAddress(library, "xlAutoOpen"); memcpy(&open_fn, &proc, sizeof open_fn); }
+    { FARPROC proc = GetProcAddress(library, "xlAutoClose"); memcpy(&close_fn, &proc, sizeof close_fn); }
     if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
     failures += coverage(argv[4]);
     failures += registered != 37;
