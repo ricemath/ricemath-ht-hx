@@ -1,5 +1,7 @@
 //! SVERIF-2 checks: edges and properties of docs/sverif/dod.md, and the fresh oracle points.
 
+mod common;
+
 use ricemath_ht_hx::correction::correction_factor;
 use ricemath_ht_hx::crossflow_mixed::{crossflow_both_mixed_ntu, crossflow_both_mixed_peak};
 use ricemath_ht_hx::lmtd::log_mean_temperature_difference;
@@ -222,17 +224,49 @@ fn d4_15_equal_capacity_mixed_agree() {
     }
 }
 
-/// Fresh points: a missing file is a SKIPPED statement in the report, not a pass.
+/// Require the generated points; a missing file must fail the check.
 #[test]
 fn fresh_points_file_header() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
     );
-    let Ok(text) = std::fs::read_to_string(path) else {
-        return;
-    };
+    let text = std::fs::read_to_string(path).expect("generate fresh_points.tsv first");
     let first = text.lines().next().unwrap_or("");
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(first.contains("mpmath"));
+}
+
+#[test]
+fn fresh_points_replay() {
+    type Call<T> = fn(T, T) -> Result<T, Error>;
+    macro_rules! calls {
+        ($($f:ident),+ $(,)?) => {
+            [$( (stringify!($f), $f::<f64> as Call<f64>, $f::<f32> as Call<f32>) ),+]
+        };
+    }
+    let functions = calls!(counterflow_effectiveness, parallel_flow_effectiveness,
+        crossflow_unmixed_effectiveness, crossflow_cmax_mixed_effectiveness,
+        crossflow_cmin_mixed_effectiveness, crossflow_both_mixed_effectiveness,
+        log_mean_temperature_difference);
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    for (name, double, single) in functions {
+        let rows: Vec<_> = table.rows.iter().filter(|r| r[0] == name).collect();
+        assert!(!rows.is_empty(), "no fresh points for {name}");
+        let k = match name {
+            "crossflow_unmixed_effectiveness" => 128.0,
+            "crossflow_both_mixed_effectiveness" => 32.0,
+            _ => 16.0,
+        };
+        for row in rows {
+            let (a, b) = (common::num(&row[1]), common::num(&row[2]));
+            let o = common::num(&row[3]);
+            let o32 = common::num(&row[4]);
+            assert!(common::within((double(a, b).unwrap() - o).abs(),
+                k * common::eps::<f64>() * o.abs()), "f64: {row:?}");
+            assert!(common::within((f64::from(single(f32::from_f64(a),
+                f32::from_f64(b)).unwrap()) - o32).abs(),
+                k * common::eps::<f32>() * o32.abs()), "f32: {row:?}");
+        }
+    }
 }
