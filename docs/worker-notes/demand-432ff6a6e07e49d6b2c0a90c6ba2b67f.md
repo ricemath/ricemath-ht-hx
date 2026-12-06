@@ -13,3 +13,4 @@ Gate stopped at Staticcheck because its default cache is read-only in this sandb
 Cache-adjusted gate repeats the Rust tests and report comparison successfully; waiting for remaining cross-language checks. No additional source changes.
 Writable cache paths resolved Staticcheck; Go lint reports zero issues. Gate is running Go race tests and benchmarks, followed by cross builds and binding replay.
 Go race tests and one-iteration benchmarks passed. Gate continues through cross builds for five platforms; waiting for WebAssembly and remaining binding checks.
+Gate remains active in Go cross builds with no reported error. All scoped Rust checks and byte-identical report comparison have passed; continuing to wait for the required full gate.
