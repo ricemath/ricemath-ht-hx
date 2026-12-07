@@ -38,6 +38,7 @@ require_target wasm32-unknown-unknown
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -313,6 +314,26 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: wheel build, install and replay"
+mkdir -p target/wheels target/wheel-test
+PYTHONDONTWRITEBYTECODE=1 CARGO_BUILD_JOBS=2 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmhthx-0.1.0-py3-none-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmhthx-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
+case "${WHEELS[0]}" in *-any.whl) fail "the wheel is not a platform wheel: ${WHEELS[0]}" ;; esac
+python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmhthx/_lib/' || fail "the wheel holds no pyrmhthx/_lib/"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+(
+  unset RICEMATH_HT_HX_LIB PYTHONPATH
+  cd target/wheel-test
+  export PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_RESULTS="$OLDPWD/target/python/fixture_results.tsv"
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pathlib, pyrmhthx, pyrmhthx._native as n
+p = pathlib.Path(pyrmhthx.__file__).resolve()
+assert "wheel-venv" in p.parts, p
+assert (p.parent / "_lib" / n._file_name()).is_file(), p'
+  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
+)
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

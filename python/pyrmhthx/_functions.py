@@ -7,8 +7,8 @@ import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from ricemath_ht_hx._errors import check
-from ricemath_ht_hx._native import _KINDS, PROTOTYPES, ErrorDetail, load
+from pyrmhthx._errors import check
+from pyrmhthx._native import _KINDS, PROTOTYPES, ErrorDetail, load
 
 
 class Arrangement(enum.IntEnum):
@@ -114,7 +114,7 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
         return out.value
 
     call.__name__ = call.__qualname__ = name + suffix
-    call.__module__ = "ricemath_ht_hx"
+    call.__module__ = "pyrmhthx"
     call.__doc__ = f"Call `{c_name}` and return the result; raise `HtHxError` on a C error."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call

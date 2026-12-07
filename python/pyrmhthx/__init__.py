@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings of the ricemath-ht-hx C library."""
 
-from ricemath_ht_hx._errors import (
+from pyrmhthx._errors import (
     HtHxError,
     InvalidInputError,
     NoConvergenceError,
@@ -10,8 +10,8 @@ from ricemath_ht_hx._errors import (
     PanicError,
     UnknownError,
 )
-from ricemath_ht_hx._functions import PUBLIC, Arrangement, Rating
-from ricemath_ht_hx._native import LibraryNotFoundError, load
+from pyrmhthx._functions import PUBLIC, Arrangement, Rating
+from pyrmhthx._native import LibraryNotFoundError, load
 
 globals().update(PUBLIC)
 __version__ = load().rm_hx_version().decode()
