@@ -219,7 +219,7 @@ libraries and compares both outputs with this block.
 counterflow effectiveness: 0.774600326439436
 counterflow NTU: 2
 shell tube effectiveness: 0.752227200587695
-crossflow unmixed effectiveness: 0.732409252482148
+crossflow unmixed effectiveness: 0.732409252482147
 counterflow LMTD: 60
 shell tube correction factor: 0.938659599694142
 rating: 110.568446559678 44.7157767201609 56.8561488532261

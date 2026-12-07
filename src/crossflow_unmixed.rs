@@ -30,8 +30,10 @@
 //! weights, so `P` is exact also where it is small (a small NTU).
 //!
 //! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `EPS2 = T::EPSILON * T::EPSILON`; an integer `m` is
-//! used as `T::from_f64(f64::from(m))`:
+//! for it, `tools/oracle/mirror.py`). Both float types evaluate it in `f64` and round the
+//! result; `EPS2 = f64::EPSILON * f64::EPSILON`; an integer `m` is used as `f64::from(m)`.
+//! Where `eps` is above one half it is replaced by the complement form of `series` (no
+//! cancellation, so the result is at most 1 and rises with NTU):
 //!
 //! ```text
 //! ntu == 0: 0.   cr == 0: -exp_m1(-ntu).
@@ -39,10 +41,10 @@
 //! window(z) for z = x and z = y (no allocation; returns lo, hi, r_hi, total):
 //!     m0 = floor(z) as an integer (z.to_f64() as u64)
 //!     up:   r = 1, m = m0, total = 1;
-//!           loop { r = r * z / (m + 1); m += 1; total = total + r; if r <= EPS2 { break } }
+//!           loop { r = r * z / (m + 1); m += 1; total += r; if r <= EPS2 { break } }
 //!           hi = m, r_hi = r
 //!     down: r = 1, m = m0;
-//!           while m > 0 { r = r * m / z; m -= 1; total = total + r; if r <= EPS2 { break } }
+//!           while m > 0 { r = r * m / z; m -= 1; total += r; if r <= EPS2 { break } }
 //!           lo = m
 //! (lo_x, hi_x, rx, tot_x) = window(x);  (lo_y, hi_y, ry, tot_y) = window(y)
 //! top = max(hi_x, hi_y);  floor_n = min(lo_x, lo_y);  tx = 0, ty = 0, s = 0
@@ -63,26 +65,26 @@ use crate::error::{Error, check_capacity_ratio, check_ntu, value};
 use crate::float::Float;
 
 /// Relative Poisson weights around the mode, with both ends below epsilon squared.
-fn window<T: Float>(z: T) -> (u32, u32, T, T) {
-    let eps2 = T::EPSILON * T::EPSILON;
+fn window(z: f64) -> (u32, u32, f64, f64) {
+    let eps2 = f64::EPSILON * f64::EPSILON;
     // z is finite in [0, 1e6]. Binary search its integer part using exact
     // u32-to-f64 conversions; 20 bits cover the validated domain.
     let mut mode = 0_u32;
     let mut step = 1_u32 << 19;
     while step > 0 {
         let candidate = mode + step;
-        if f64::from(candidate) <= z.to_f64() {
+        if f64::from(candidate) <= z {
             mode = candidate;
         }
         step /= 2;
     }
     let mut m = mode;
-    let mut r = T::ONE;
-    let mut total = T::ONE;
+    let mut r = 1.0;
+    let mut total = 1.0;
     loop {
-        r = r * z / T::from_f64(f64::from(m + 1));
+        r = r * z / f64::from(m + 1);
         m += 1;
-        total = total + r;
+        total += r;
         if r <= eps2 {
             break;
         }
@@ -90,11 +92,11 @@ fn window<T: Float>(z: T) -> (u32, u32, T, T) {
     let hi = m;
     let r_hi = r;
     m = mode;
-    r = T::ONE;
+    r = 1.0;
     while m > 0 {
-        r = r * T::from_f64(f64::from(m)) / z;
+        r = r * f64::from(m) / z;
         m -= 1;
-        total = total + r;
+        total += r;
         if r <= eps2 {
             break;
         }
@@ -166,30 +168,68 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
     if cr < T::EPSILON {
         return value(-(-ntu).exp_m1());
     }
-    let x = ntu;
-    let y = cr * ntu;
-    let (lo_x, hi_x, mut rx, tot_x) = window(x);
-    let (lo_y, hi_y, mut ry, tot_y) = window(y);
+    value(T::from_f64(series(ntu.to_f64(), cr.to_f64())))
+}
+
+/// The exact series in `f64` for `ntu` in `(0, 1e6]` and `cr` in `(0, 1]`.
+///
+/// Both float types use this `f64` path, so the `f32` result is the rounded `f64` value
+/// (design statement D4.27). Where the direct sum is above one half, the result is
+/// `1 - c / y` with the complement `c = sum over n of Pr[Y > n] * Pr[X <= n]`
+/// (`sum over n of Pr[Y > n]` is `y`). It is computed as `sum over j of Pr[X = j] * G(j)`
+/// with `G(j) = sum over n >= j of Pr[Y > n]`: every term is positive, so the result near 1
+/// is accurate, at most 1 and does not fall as NTU rises (statements D4.1, D4.2, D4.3).
+fn series(x: f64, cr: f64) -> f64 {
+    let y = cr * x;
+    let (lo_x, hi_x, x_top_weight, tot_x) = window(x);
+    let (lo_y, hi_y, y_top_weight, tot_y) = window(y);
     let top = hi_x.max(hi_y);
     let floor_n = lo_x.min(lo_y);
-    let mut tx = T::ZERO;
-    let mut ty = T::ZERO;
-    let mut s = T::ZERO;
+    let (mut rx, mut ry) = (x_top_weight, y_top_weight);
+    let mut tx = 0.0;
+    let mut ty = 0.0;
+    let mut s = 0.0;
     let mut m = top;
     while m > floor_n {
         if lo_x <= m && m <= hi_x {
-            tx = tx + rx;
-            rx = rx * T::from_f64(f64::from(m)) / x;
+            tx += rx;
+            rx = rx * f64::from(m) / x;
         }
         if lo_y <= m && m <= hi_y {
-            ty = ty + ry;
-            ry = ry * T::from_f64(f64::from(m)) / y;
+            ty += ry;
+            ry = ry * f64::from(m) / y;
         }
-        s = s + (tx / tot_x) * (ty / tot_y);
+        s += (tx / tot_x) * (ty / tot_y);
         m -= 1;
     }
-    s = s + T::from_f64(f64::from(floor_n));
-    value(s / y)
+    s += f64::from(floor_n);
+    let direct = s / y;
+    if direct <= 0.5 {
+        return direct;
+    }
+    // Complement: m runs from top down to lo_x; g holds G(m) before the update at m.
+    let (mut rx, mut ry) = (x_top_weight, y_top_weight);
+    let mut ty = 0.0;
+    let mut g = 0.0;
+    let mut c = 0.0;
+    let mut m = top;
+    loop {
+        if lo_x <= m && m <= hi_x {
+            c += (rx / tot_x) * g;
+            rx = rx * f64::from(m) / x;
+        }
+        if m <= lo_x {
+            break;
+        }
+        if lo_y <= m && m <= hi_y {
+            ty += ry;
+            ry = ry * f64::from(m) / y;
+        }
+        // Pr[Y > m - 1] is the weight at m and above; below the window of y it is 1.
+        g += if m < lo_y { 1.0 } else { ty / tot_y };
+        m -= 1;
+    }
+    1.0 - c / y
 }
 
 /// Approximate effectiveness for crossflow with both streams unmixed.
@@ -237,14 +277,16 @@ pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result
     if ntu == T::ZERO {
         return value(T::ZERO);
     }
-    let inner = if cr == T::ZERO {
-        -ntu
+    // Evaluated in f64 for both float types (statement D4.27).
+    let (n, c) = (ntu.to_f64(), cr.to_f64());
+    let inner = if c == 0.0 {
+        -n
     } else {
-        let p22 = (T::from_f64(0.22) * ntu.ln()).exp();
-        let p78 = (T::from_f64(0.78) * ntu.ln()).exp();
-        p22 * (-(cr * p78)).exp_m1() / cr
+        let p22 = Float::exp(0.22 * Float::ln(n));
+        let p78 = Float::exp(0.78 * Float::ln(n));
+        p22 * Float::exp_m1(-(c * p78)) / c
     };
-    value(-inner.exp_m1())
+    value(T::from_f64(-Float::exp_m1(inner)))
 }
 
 #[cfg(test)]

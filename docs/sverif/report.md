@@ -57,7 +57,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.4 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (two bad arguments, the first is named). |
 | D3.5 | yes | `d3_5_d3_6_cr_one_branch_and_continuity`, `d3_5_counterflow_cr_one_is_exact_form`. |
 | D3.6 | yes | `d3_5_d3_6_cr_one_branch_and_continuity`. |
-| D3.7 | no | `d3_7_d3_8_inverse_limits_every_arrangement` passes at the limits of the closed forms; the corrected Cmin-mixed limit 1 - exp(-1/Cr) passes in `f7_cmin_mixed_limit_is_one_as_stated` (finding F7 closed by row HX-SVERIF-FIX-R3-4), but crossflow unmixed exceeds 1 at large NTU (finding F3). |
+| D3.7 | yes | `d3_7_d3_8_inverse_limits_every_arrangement` passes at the limits of the closed forms; the corrected Cmin-mixed limit 1 - exp(-1/Cr) passes in `f7_cmin_mixed_limit_is_one_as_stated` (finding F7 closed by row HX-SVERIF-FIX-R3-4); crossflow unmixed stays at most 1 at large NTU (F3 closed by row HX-SVERIF-FIX-R3-1). |
 | D3.8 | yes | `d3_7_d3_8_inverse_limits_every_arrangement`, `d3_7_d3_8_inverse_limits`. |
 | D3.9 | yes | `d3_9_crossflow_unmixed_range_end` (1e6 accepted, next float rejected, time below 1 s). |
 | D3.10 | yes | `d3_10_d3_11_shell_passes_and_one_shell_form`, `d3_10_shell_passes` (0 rejected, u32::MAX finite or NoValue). |
@@ -68,10 +68,10 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.15 | no | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` fails: finding F4. |
 | D3.16 | yes | `d3_16_both_mixed_in_dispatchers`. |
 | D3.17 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (7 arrangements). |
-| D3.18 | no | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`; `f5_rate_crossflow_unmixed_huge_ua` fails: finding F5. |
+| D3.18 | yes | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`. Crossflow unmixed: by owner decision (2026-12-07), `rate` keeps InvalidInput ntu above the NTU cap 1e6, as the generated fixture row `rate crossflow_unmixed/duty args=[100.0, 20.0, 2.0, 1.0, 3000000.0]` and `tests/rating.rs` `derived_ntu_and_result_overflow_are_reported` expect; `f5_rate_crossflow_unmixed_huge_ua` checks this exception, the same one that D3.21 makes for the effectiveness. F5 is closed. |
 | D3.19 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (6 arrangements; both mixed has no size_ua, D3.16). |
 | D3.20 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (smallest subnormal and smallest normal in each argument). |
-| D3.21 | no | `d3_21_largest_finite_inputs` passes except crossflow unmixed `rate` with ua = MAX: finding F5. |
+| D3.21 | yes | `d3_21_largest_finite_inputs` passes; crossflow unmixed gives InvalidInput ntu above the NTU cap 1e6, in the effectiveness and in `rate` with ua = MAX (owner decision 2026-12-07, F5 closed, see D3.18). |
 | D3.22 | yes | `d3_22_f32_overflow_is_no_value`. |
 | D3.23 | yes | `d3_23_f32_small_ntu_and_cr_near_one`. |
 | D3.24 | SKIPPED | `d3_24_d3_25_error_variants` reaches InvalidInput and NoValue from public calls. NoConvergence is only constructed; no public call that reaches it was found, and unreachability is not proven. |
@@ -79,9 +79,9 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.26 | yes | `d3_26_d3_27_d3_28_more_edges`, `d3_26_both_mixed_inverse_edges`. |
 | D3.27 | yes | Cr = 1e-6 is checked in `d3_26_d3_27_d3_28_more_edges`; Cr = 1e-300, 5e-324 and 2.2250738585072014e-308 in `f6_subnormal_cr_equals_cr_zero` (finding F6 closed in row HX-SVERIF-FIX-R3-3: a Cr below EPSILON uses the Cr = 0 form). |
 | D3.28 | yes | `d3_26_d3_27_d3_28_more_edges` (z = 0, z = 1 against `rate`, z out of range and NaN). |
-| D4.1 | no | `d4_1_effectiveness_in_unit_interval` (10000 points per function, f64 and f32) passes except crossflow unmixed above 1: finding F3. |
-| D4.2 | no | `d4_2_to_d4_8_effectiveness_grid` (200 NTU per Cr, 11 Cr) passes; crossflow unmixed is excluded above NTU 50, where it falls: finding F3. |
-| D4.3 | no | `d4_2_to_d4_8_effectiveness_grid` passes with crossflow unmixed above NTU 50 excluded; there it rises with Cr: finding F8. |
+| D4.1 | yes | `d4_1_effectiveness_in_unit_interval` (10000 points per function, f64 and f32) and `f3_crossflow_unmixed_effectiveness_at_most_one` pass (F3 closed by row HX-SVERIF-FIX-R3-1). |
+| D4.2 | yes | `d4_2_to_d4_8_effectiveness_grid` (200 NTU per Cr, 11 Cr) passes; crossflow unmixed above NTU 50 is checked by `f3_crossflow_unmixed_effectiveness_at_most_one` (NTU 1e2 to 1e6; F3 closed by row HX-SVERIF-FIX-R3-1). |
+| D4.3 | yes | `d4_2_to_d4_8_effectiveness_grid` passes; crossflow unmixed above NTU 50 is checked by the D4.3 rows of `f8_crossflow_unmixed_four_eps` (F8 closed by row HX-SVERIF-FIX-R3-1). |
 | D4.4 | yes | `d4_2_to_d4_8_effectiveness_grid` (20 NTU, 7 arrangements, within 2 eps). |
 | D4.5 | yes | `d4_2_to_d4_8_effectiveness_grid` (parallel flow <= counterflow on the grid). |
 | D4.6 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): shell-tube N=1 and crossflow unmixed have no fixed order. `f10_shell_one_above_crossflow_unmixed` passes on the D4.6 grid (2200 points), 0 failed rows. |
@@ -103,9 +103,9 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D4.22 | yes | `d4_20_d4_21_d4_22_lmtd_identities` (20 cases). |
 | D4.23 | yes | `d4_23_d4_24_profile_and_crossflow_bounds` (101 z, 4 cases). |
 | D4.24 | yes | `d4_23_d4_24_profile_and_crossflow_bounds` (NTU to 16, 11 Cr). |
-| D4.25 | no | `d4_25_d4_26_scale_and_swap` passes for 6 arrangements (100 cases); crossflow unmixed misses 4 eps: finding F8. |
+| D4.25 | yes | `d4_25_d4_26_scale_and_swap` passes for 6 arrangements (100 cases); crossflow unmixed passes in the D4.25 rows of `f8_crossflow_unmixed_four_eps` (F8 closed by row HX-SVERIF-FIX-R3-1). |
 | D4.26 | yes | `d4_25_d4_26_scale_and_swap` (20 cases; counterflow, parallel flow, crossflow unmixed, both mixed; temperatures mirrored). |
-| D4.27 | no | `d4_27_f32_agrees_with_f64` passes for the other forward functions and every inverse (condition bound); crossflow unmixed and its approximation miss 4 f32 eps: finding F8. |
+| D4.27 | yes | `d4_27_f32_agrees_with_f64` passes for the other forward functions and every inverse (condition bound); crossflow unmixed and its approximation pass in the D4.27 rows of `f8_crossflow_unmixed_four_eps` (both evaluate in f64 for f32; F8 closed by row HX-SVERIF-FIX-R3-1). |
 | D5.1 | yes | capi/include/ricemath_hx.h declares 77 `rm_hx_*(` functions, of which 37 end in `_f32(`: one f64 and one f32 entry per spec function, plus the version and error helpers. `d5_binding_inventory_matches_report`: C exposes 37/37 spec functions, none missing (see "D5 binding inventory"). |
 | D5.2 | yes | Header lines 23 to 29 define OK 0, INVALID_INPUT 1, NO_VALUE 2, NO_CONVERGENCE 3, NULL_POINTER 4, PANIC 5, UNKNOWN_ERROR 6. The C tests (capi/tests) name all 6 error variants (inventory line `c`); the gate runs them. |
 | D5.3 | SKIPPED | Header lines 30 to 36 define the arrangement codes 0 to 6 in the order of `Arrangement`. A per-code call against Rust is not recorded in this row. |
@@ -202,8 +202,10 @@ Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offli
 - F10, grade C, still open: same output, `F10: 12 failed rows`.
 - F11, grade C, opened in recheck 2 (documentation); closed by fix row HX-SVERIF-FIX-R3-5 (D1.9, D6.1, D6.2, D6.4 and D6.7 are yes; `cargo test --offline --locked -j 2 --test sverif`: 63 passed, 0 failed, 9 ignored). No function body changed.
 
-Row HX-SVERIF-FIX-R3-4 (statement text, 2026-12-07): the D3.7, D4.6, D4.7, D4.17 and D4.20 statements of docs/sverif/dod.md now state the limit, ordering and bounds that the textbook forms satisfy. The tests `f7_cmin_mixed_limit_is_one_as_stated`, `f9_lmtd_identity_and_second_law_strict` and `f10_shell_one_above_crossflow_unmixed` check the corrected statements, have no `#[ignore]`, and pass (`cargo test --offline --test sverif -- --include-ignored f7_ f9_ f10_`: 3 passed). F7, F9 and F10 are closed. D3.7 stays no for finding F3 only. spec/crossflow_mixed.yaml range_note still gives 1 as the Cmin-mixed largest effectiveness; that file is outside this row.
+Row HX-SVERIF-FIX-R3-1 (`cargo test --offline --test sverif -- --include-ignored f3_ f8_`: 2 passed): the crossflow unmixed series is evaluated in f64 for both float types, and above one half it uses the complement `1 - (1/y) * sum over j of Pr[X = j] * G(j)` with `G(j) = sum over n >= j of Pr[Y > n]`, which has only positive terms. F3 and F8 are closed and their tests have no ignore attribute. F5 is closed by the owner decision of 2026-12-07 (option 2): `rate` keeps InvalidInput ntu above NTU 1e6 for crossflow unmixed, as the generated fixtures and `tests/rating.rs` expect; the D3.18 and D3.21 grades accept this exception, and `f5_rate_crossflow_unmixed_huge_ua` checks it without an ignore attribute. No fixture or oracle changed (`cargo test --offline --test sverif -- --include-ignored f3_ f5_ f8_`: 3 passed).
 
-Closed findings (before row HX-SVERIF-FIX-R3-4): none. The lowest grade of the open findings is D (F3). The follow-up rows are in docs/sverif/followups.md.
+Row HX-SVERIF-FIX-R3-4 (statement text, 2026-12-07): the D3.7, D4.6, D4.7, D4.17 and D4.20 statements of docs/sverif/dod.md now state the limit, ordering and bounds that the textbook forms satisfy. The tests `f7_cmin_mixed_limit_is_one_as_stated`, `f9_lmtd_identity_and_second_law_strict` and `f10_shell_one_above_crossflow_unmixed` check the corrected statements, have no `#[ignore]`, and pass (`cargo test --offline --test sverif -- --include-ignored f7_ f9_ f10_`: 3 passed). F7, F9 and F10 are closed. D3.7 is yes because row HX-SVERIF-FIX-R3-1 closes F3. spec/crossflow_mixed.yaml range_note still gives 1 as the Cmin-mixed largest effectiveness; that file is outside this row.
+
+Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1); F7, F9, F10 (row HX-SVERIF-FIX-R3-4); F11 (row HX-SVERIF-FIX-R3-5). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
