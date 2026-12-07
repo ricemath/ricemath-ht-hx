@@ -349,7 +349,7 @@ def route_s(fn: str, variant: str, x: tuple[Mpf, ...]) -> Mpf | None:
 
 
 def digits_120(fn: str, x: tuple[Mpf, ...]) -> Mpf | None:
-    """The textbook both-mixed form and (a - b) / ln(a / b), evaluated at 120 digits."""
+    """Evaluate the textbook both-mixed form and (a - b) / ln(a / b) at 120 digits."""
     if fn == "crossflow_both_mixed_effectiveness":
         return fm.both_mixed_eff_s(*x)
     pairs = {
