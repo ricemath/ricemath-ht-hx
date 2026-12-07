@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 17:32:55 UTC
+Updated: 2026-12-06 23:36:42 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 77
-Commits to the 500 close: 423
+Commits main..dev-001: 82
+Commits to the 500 close: 418
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 77 | 1 | 2 | 0 |
+| 85 | 0 | 0 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `HX-SVERIF-2-CHECK`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
