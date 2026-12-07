@@ -3,20 +3,22 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 05:57:02 UTC
+Updated: 2026-12-07 12:07:38 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 84
-Commits to the 500 close: 416
+Commits main..dev-001: 94
+Commits to the 500 close: 406
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 87 | 0 | 0 | 0 |
+| 97 | 0 | 2 | 3 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `HX-SVERIF-FIX-R3-3-SUBNORMAL-CR`
+- `HX-SVERIF-FIX-R3-4-STATEMENT-TEXT`
+- `HX-SVERIF-FIX-R3-5-DOCUMENTATION-GAPS`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
@@ -32,6 +34,9 @@ Rust heat exchanger calculations for engineers and scientists: effectiveness-NTU
 - [Compute log mean temperature difference](docs/guide/log-mean-temperature-difference.md) from end differences or four end temperatures.
 - [Compute the shell-and-tube LMTD correction factor](docs/guide/shell-and-tube-lmtd-correction-factor.md) from P and R.
 - [Compute heat duty and outlet temperatures](docs/guide/heat-exchanger-duty-and-outlet-temperatures.md) from inlet conditions and UA.
+
+Plate heat exchangers: plate correlations (Nusselt number and friction factor of chevron plates) are absent from release 0.1.
+A plate exchanger in counterflow uses `counterflow_effectiveness` and `counterflow_ntu`; a plate exchanger in parallel flow uses `parallel_flow_effectiveness` and `parallel_flow_ntu`.
 
 Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a calculation, or read the [API source](src/lib.rs).
 
@@ -114,6 +119,7 @@ For rating, inlet temperatures must be finite with hot >= cold, capacity rates m
 See [the specifications](spec/) for each function's domain and [the error type](src/error.rs) for error details.
 
 The sealed `Float` trait supports `f32` and `f64`. Choose the type with an input suffix such as `1.0_f32` or `1.0_f64`.
+Each function doc states its f32 rule. Most functions compute in the caller's number type; `crossflow_cmin_mixed_ntu` (and `ntu` and `size_ua` for `CminMixed`) computes in `f64` near `Cr * w = 1` and rounds once to `f32`.
 All transcendental math uses `libm`. The library allocates nothing and forbids unsafe code.
 To use `no_std`, disable the default `std` feature on the dependency:
 
