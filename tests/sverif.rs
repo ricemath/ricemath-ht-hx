@@ -1327,6 +1327,23 @@ fn f9_lmtd_identity_and_second_law_strict() {
     common::finish("F9", &bad);
 }
 
+/// Finding F10 (grade C, statement text): D4.6 orders shell-tube N = 1 above crossflow unmixed;
+/// on the D4.2 grid the 1-2 shell is below crossflow unmixed at most points with Cr > 0.
+#[test]
+#[ignore = "finding F10 of docs/sverif/report.md: shell-tube N = 1 is below crossflow unmixed (D4.6)"]
+fn f10_shell_one_above_crossflow_unmixed() {
+    let mut below = Vec::new();
+    for cr in [0.25, 0.5, 1.0] {
+        for n in [0.5, 1.0, 2.0, 4.0] {
+            let (s, x) = (shell_tube_effectiveness(n, cr, 1).unwrap(), crossflow_unmixed_effectiveness(n, cr).unwrap());
+            if s < x {
+                below.push(format!("ntu {n} cr {cr}: shell {s} crossflow {x}"));
+            }
+        }
+    }
+    common::finish("F10", &below);
+}
+
 /// Finding F8 (grade C): crossflow unmixed effectiveness (exact and approximation) misses the
 /// 4-eps clauses: f32 against f64 (D4.27), scale invariance (D4.25), and it is not monotonic
 /// in Cr above NTU 50 (D4.3).
