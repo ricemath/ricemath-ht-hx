@@ -200,7 +200,10 @@ fn fresh_points_file_header() {
     let first = text.lines().next().unwrap_or("");
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(first.contains("mpmath"));
-    assert!(first.contains(" numpy ") && first.contains(" scipy "), "{first}");
+    assert!(
+        first.contains(" numpy ") && first.contains(" scipy "),
+        "{first}"
+    );
 }
 
 /// The rows of one optional column (`-` is none) in f64, with the arguments and the
@@ -211,7 +214,13 @@ fn fresh_column(t: &common::Table, column: &str) -> Vec<(String, String, Vec<f64
         .filter_map(|r| {
             common::opt(&r[t.col(column)]).map(|v| {
                 let a: Vec<f64> = common::args(t, r);
-                (r[0].clone(), r[1].clone(), a, common::num(&r[t.col("oracle")]), v)
+                (
+                    r[0].clone(),
+                    r[1].clone(),
+                    a,
+                    common::num(&r[t.col("oracle")]),
+                    v,
+                )
             })
         })
         .collect()
@@ -238,11 +247,16 @@ fn fresh_points_route_x() {
             continue;
         }
         if !common::within((v - x).abs(), bound) {
-            failures.push(format!("{name} {variant} {a:?}: got {v} route X {x} bound {bound:e}"));
+            failures.push(format!(
+                "{name} {variant} {a:?}: got {v} route X {x} bound {bound:e}"
+            ));
         }
     }
     common::finish("fresh_points.tsv route X", &failures);
-    assert!(route_x_cancels <= 4, "{route_x_cancels} route X rows cancel at Cr near 1");
+    assert!(
+        route_x_cancels <= 4,
+        "{route_x_cancels} route X rows cancel at Cr near 1"
+    );
     let count = |f: &str| rows.iter().filter(|r| r.0 == f).count();
     for (f, _) in &FRESH_FUNCTIONS[..7] {
         assert!(count(f) >= 20, "{f}: {} route X rows", count(f));
@@ -257,7 +271,7 @@ fn fresh_points_route_x() {
 }
 
 /// D2.3: route S (the 1-2 shell matrix exponential, N shells as one linear system, and a
-/// Newton root of it for the NTU) agrees with shell_tube_effectiveness and shell_tube_ntu
+/// Newton root of it for the NTU) agrees with `shell_tube_effectiveness` and `shell_tube_ntu`
 /// for N = 1, 2, 3, 5, 8 within the route O bound.
 #[test]
 fn fresh_points_route_s_shells() {
@@ -268,7 +282,9 @@ fn fresh_points_route_s_shells() {
         let v = fresh_call(name, variant, a).unwrap();
         let bound = fresh_bound::<f64>(name, variant, a, *s);
         if !common::within((v - s).abs(), bound) {
-            failures.push(format!("{name} {variant} {a:?}: got {v} route S {s} bound {bound:e}"));
+            failures.push(format!(
+                "{name} {variant} {a:?}: got {v} route S {s} bound {bound:e}"
+            ));
         }
     }
     common::finish("fresh_points.tsv route S", &failures);
@@ -292,7 +308,9 @@ fn fresh_points_120_digits() {
         let v = fresh_call(name, variant, a).unwrap();
         let bound = fresh_bound::<f64>(name, variant, a, *h);
         if !common::within((v - h).abs(), bound) {
-            failures.push(format!("{name} {variant} {a:?}: got {v} 120 digits {h} bound {bound:e}"));
+            failures.push(format!(
+                "{name} {variant} {a:?}: got {v} 120 digits {h} bound {bound:e}"
+            ));
         }
     }
     common::finish("fresh_points.tsv 120 digits", &failures);
