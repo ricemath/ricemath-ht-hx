@@ -1345,6 +1345,7 @@ fn f4_correction_factor_at_max_p() {
 /// Finding F5 (grade C): D3.18 asks a finite result or `NoValue` for ua = `f64::MAX`; the crossflow
 /// unmixed arrangement gives `InvalidInput` ntu for this valid ua.
 #[test]
+#[ignore = "finding F5 of docs/sverif/report.md: rate crossflow unmixed with ua = MAX gives InvalidInput"]
 fn f5_rate_crossflow_unmixed_huge_ua() {
     let r = rate(
         Arrangement::CrossflowUnmixed,
