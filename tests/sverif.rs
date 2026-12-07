@@ -419,7 +419,7 @@ fn fresh_points_cover_every_function() {
     }
 }
 
-/// D2.13: correction_factor for ShellTube equals shell_tube_correction_factor, bit for bit,
+/// D2.13: `correction_factor` for `ShellTube` equals `shell_tube_correction_factor`, bit for bit,
 /// at every fresh (p, r) of either function.
 #[test]
 fn fresh_points_shell_tube_correction_dispatch_is_bit_equal() {
@@ -436,7 +436,8 @@ fn fresh_points_shell_tube_correction_dispatch_is_bit_equal() {
         let via = correction_factor(arr, a[0], a[1]);
         let own = shell_tube_correction_factor(a[0], a[1], n);
         assert_eq!(via.map(f64::to_bits), own.map(f64::to_bits), "{r:?}");
-        let (p32, r32) = (a[0] as f32, a[1] as f32);
+        let a32: Vec<f32> = common::args(&t, r);
+        let (p32, r32) = (a32[0], a32[1]);
         let via32 = correction_factor(arr, p32, r32);
         let own32 = shell_tube_correction_factor(p32, r32, n);
         assert_eq!(via32.map(f32::to_bits), own32.map(f32::to_bits), "{r:?}");
@@ -489,7 +490,8 @@ fn fresh_points_approximation_grid_within_0_04() {
         );
         let got = crossflow_unmixed_effectiveness_approx(a[0], a[1]).unwrap();
         let err = (got - common::num(&r[t.col("oracle")])).abs();
-        let got32 = crossflow_unmixed_effectiveness_approx(a[0] as f32, a[1] as f32).unwrap();
+        let a32: Vec<f32> = common::args(&t, r);
+        let got32 = crossflow_unmixed_effectiveness_approx(a32[0], a32[1]).unwrap();
         let err32 = (f64::from(got32) - common::num(&r[t.col("oracle_f32")])).abs();
         assert!(err <= 0.04 && err32 <= 0.04, "{r:?}: {err} {err32}");
         worst = worst.max(err).max(err32);
