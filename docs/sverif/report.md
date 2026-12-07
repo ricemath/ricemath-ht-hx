@@ -51,7 +51,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D2.17 | yes | Fix row HX-SVERIF-FIX-R2-2: 5 size_ua points per arrangement for 7 arrangements pass the replay against `UA = ntu(duty/(Cmin dT), Cmin/Cmax) Cmin` (route O); the 5 both-mixed points give `InvalidInput` arrangement, as spec/sizing.yaml says. |
 | D2.19 | yes | Fix row HX-SVERIF-FIX-R2-2: the generator adds route S (`profile_s`: `mpmath.quad` of the stream ODE, the counterflow inlet difference found from Tc(1) = Tc,in). 5 cases per function (one with Ch = Cc) at z = 0.1, 0.5, 0.9, both streams: 60 rows. `fresh_points_profiles_cover_cases_and_z` checks the cases and z values; the replay checks every row in f64 and f32 within 16 eps times the largest input or output. |
 | D2.20 | yes | Fix row HX-SVERIF-FIX-R2-2: 200-point grid (NTU = 2.5 k, k = 1 to 20; Cr = j/9, j = 0 to 9) against the exact series (route O `cu_eff`). `fresh_points_approximation_grid_within_0_04`: largest absolute error 3.57e-2 (f64 and f32), within 0.04. The "equals the formula of the spec" clause is not checked at the grid points; tests/crossflow_approximation.rs replays the fixture whose route O is the spec formula. |
-| D3.1 | no | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` pass (NaN, +inf, -inf in each float argument of 37 public functions); `f2_series_unit_effectiveness_argument_name` passes: finding F2 closed by row HX-SVERIF-FIX-R3-2-SERIES-AND-CORRECTION. |
+| D3.1 | yes | Recheck 3: `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` pass (NaN, +inf, -inf in each float argument of 37 public functions); `f2_series_unit_effectiveness_argument_name` passes without `#[ignore]`: finding F2 closed by row HX-SVERIF-FIX-R3-2-SERIES-AND-CORRECTION. |
 | D3.2 | yes | `d3_2_d3_3_every_ntu_and_cr_function`, `d3_2_to_d3_4_ranges_and_argument_order`. |
 | D3.3 | yes | `d3_2_d3_3_every_ntu_and_cr_function` (cr = -1e-300, 1 + 2^-52, 2 rejected; 0 and 1 accepted). |
 | D3.4 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (two bad arguments, the first is named). |
@@ -133,15 +133,16 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D6.5 | yes | Each `pub fn` doc has `# Errors` naming the variant and the argument (same test; sample read of lmtd.rs: `InvalidInput` names the first nonfinite temperature, `NoValue` gives the reason). Exhaustive match with D3 not done. |
 | D6.6 | SKIPPED | README and binding guide lists not compared in this row. |
 | D6.7 | yes | Fix row HX-SVERIF-FIX-R3-5 corrected PLAN.md lines 34 to 37: the both-mixed inverse is `crossflow_both_mixed_peak` and `crossflow_both_mixed_ntu` (spec/both_mixed_inverse.yaml), and the dispatcher `rating::ntu` rejects both fluids mixed. Test `d6_1_d6_7_root_and_both_mixed_sentences_match_code`. |
-| D6.8 | SKIPPED | docs/validation-report.json counts not recounted in this row (the gate compares the file). |
+| D6.8 | yes | Recheck 3: docs/validation-report.json has 44 entries, 22 functions in f64 and f32. Each f64 `rows` value equals the count of `cut -f1 tests/fixtures/values.tsv \| sort \| uniq -c` for that function (for example shell_tube_effectiveness 440, rate 236, crossflow_unmixed_ntu 61); the f32 `rows` values add up to 3017, the row count in the header of tests/fixtures/values_f32.tsv, and the f64 values add up to 3107, the header count of values.tsv. |
 | D6.9 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no `/home/` or `/data/` path in src, capi/src, wasm/src. docs, go and python not scanned. |
 | D6.10 | yes | Each of the 16 specs has a `citations` entry with a source (`grep "  - source:" spec/*.yaml`); numpy and scipy are cited in the specs that use route X. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: files match tests/fixtures/MANIFEST. |
 | D7.2, D7.3 | SKIPPED | The assert sample and the tolerance audit against C9 are not done in this row. |
 | D7.4 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no ignore attribute without a reason in tests/*.rs. |
 | D7.5 | yes | D7.9 scratch run: every changed function is called by a test file that fails; `d3_1_*` and the per-module test files hold the error-path tests. Not graded for each of the 37 functions. |
-| D7.6, D7.7 | SKIPPED | Fixture row counts per function not recounted in this row. |
-| D7.8 | SKIPPED | No mutation tool run here; tests/mutants_2_crossflow_mixed.rs and tests/mutants_4_correction.rs exist, the docs/mutants summary was not read. |
+| D7.6 | SKIPPED | Recheck 3: `cut -f1 tests/fixtures/values.tsv \| sort \| uniq -c` gives rows for all 22 functions (from 17 rows for phase_change_ntu to 440 for shell_tube_effectiveness); values_f32.tsv also holds the 22 functions (35 distinct first fields = 22 names + the same 13 header and comment lines). The clause "with the grids of C10 (error rows for every argument)" was not compared with PLAN.md C10 argument by argument. Missing tool: a C10 grid checker; the counts are not evidence for the grids. |
+| D7.7 | yes | Recheck 3: the header line `# rows not written` gives `inverse rows within 1024 eps of the largest effectiveness: 25` in values.tsv and `73` in values_f32.tsv, as the statement says; `d3_7_d3_8_inverse_limits_every_arrangement` checks the inverses at those limits with new points and passes. |
+| D7.8 | yes | Recheck 3: docs/mutants holds 3 summaries. 1-solve.md: cargo-mutants 27.1.0, 114 tested, 109 caught, 2 missed, both listed as equivalent (src/solve.rs, crate-private, not a scope function). 2-crossflow-mixed.md: 41 not caught before, 39 killed, 2 equivalent; both survivors are in the scope function `crossflow_both_mixed_effectiveness` (src/crossflow_mixed.rs:198, `<` to `<=` and `<` to `==` at the NTU 1/8 switch, same bits on both branches). 4-correction.md: 1 not caught, 1 killed, 0 equivalent. The survivors in a scope function are the 2 crossflow_both_mixed_effectiveness mutants named here. The summaries cover src/solve.rs, src/crossflow_mixed.rs and src/correction.rs only. |
 | D7.9 | yes | Scratch copy: `git archive -o target/sverif-scratch/base.tar HEAD`, extracted under target/sverif-scratch (ignored; the base is not changed). Bodies replaced by a constant after the input checks in 5 functions: counterflow_effectiveness (`value(T::ZERO)`), parallel_flow_lmtd (`value(T::ZERO)`), p_and_r (`Ok([T::ZERO, T::ONE])`), mean_temperature_difference (`value(T::ZERO)`), series_parallel_effectiveness (`value(unit_effectiveness)`). Command: `cargo test --offline -j 2 --no-fail-fast --manifest-path target/sverif-scratch/Cargo.toml -p ricemath-ht-hx --tests`. Output (summary lines): lib 2 failed; correction_any 2 failed; crossflow_unmixed 2 failed; doc_examples 3 failed; flow 5 failed; flow_inverse 1 failed; flow_profiles 1 failed; lmtd 2 failed (replay_f64, replay_f32); mean_difference 3 failed; rating 3 failed; series_units 2 failed (0 passed); sizing 1 failed; sverif 5 failed. Each of the 5 functions makes at least one test of its own file fail. |
 | D7.10 | yes | `tools/gate.sh` exits 0, last line `GATE GREEN` (see Gate result). |
 
@@ -208,6 +209,30 @@ Row HX-SVERIF-FIX-R3-4 (statement text, 2026-12-07): the D3.7, D4.6, D4.7, D4.17
 
 Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1); F7, F9, F10 (row HX-SVERIF-FIX-R3-4); F11 (row HX-SVERIF-FIX-R3-5). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
 
-SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
+Grade of recheck 2: D, 2026-12-07, base e4f642af972455386dbb7b1f784a49eac5132525.
 
 Row HX-SVERIF-FIX-R3-6: D5.3, D5.7, D5.8, D5.9 and D5.13 are now yes (evidence in the table; inventory lines `wasm` and `go-cgo` recomputed by `d5_binding_inventory_matches_report`). D5.4, D5.5, D5.12, D5.14 to D5.19 and D3.24 stay SKIPPED, each with the missing tool named. No src/ line changed. F1 stays open for these SKIPPED statements.
+
+## Recheck 3
+Row HX-SVERIF-4-RECHECK-3, after the fix rows HX-SVERIF-FIX-R3-1 to HX-SVERIF-FIX-R3-6. Base commit: 680530c4ad112875643dbb06aea4d08589a89725. Date: 2026-12-07.
+
+Tests: tests/sverif.rs has no `#[ignore]` left (the fix rows removed each one). `cargo test --offline --locked -j 2 --test sverif`: 72 passed, 0 failed, 0 ignored, 1.15 s (debug build). The finding tests `f2_series_unit_effectiveness_argument_name`, `f3_crossflow_unmixed_effectiveness_at_most_one`, `f4_correction_factor_at_max_p`, `f5_rate_crossflow_unmixed_huge_ua`, `f6_subnormal_cr_equals_cr_zero`, `f7_cmin_mixed_limit_is_one_as_stated`, `f8_crossflow_unmixed_four_eps`, `f9_lmtd_identity_and_second_law_strict` and `f10_shell_one_above_crossflow_unmixed` are in the 72 and pass.
+
+Tools: `python3 -I -c 'import mpmath, numpy, scipy'` succeeds (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3), so no statement is SKIPPED for a missing Python module. The upstream `ht` source is still not in the repository. No fresh point was added: no statement checked again in this row needs an oracle value.
+
+Status of each finding:
+- F2, grade C: closed (row HX-SVERIF-FIX-R3-2; `f2_series_unit_effectiveness_argument_name` passes, no ignore attribute).
+- F3, grade D: closed (row HX-SVERIF-FIX-R3-1; `f3_crossflow_unmixed_effectiveness_at_most_one` passes).
+- F4, grade C: closed (row HX-SVERIF-FIX-R3-2; `f4_correction_factor_at_max_p` passes).
+- F5, grade C: closed (owner decision 2026-12-07; `f5_rate_crossflow_unmixed_huge_ua` passes).
+- F6, grade C: closed (row HX-SVERIF-FIX-R3-3; `f6_subnormal_cr_equals_cr_zero` passes).
+- F7, F9, F10, grade C: closed (row HX-SVERIF-FIX-R3-4; corrected statements, the three tests pass).
+- F8, grade C: closed (row HX-SVERIF-FIX-R3-1; `f8_crossflow_unmixed_four_eps` passes).
+- F11, grade C: closed (row HX-SVERIF-FIX-R3-5; `d1_9_readme_says_plate_correlations_are_absent`, `d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation` and `d6_1_d6_7_root_and_both_mixed_sentences_match_code` pass).
+- F1, grade B: still open. Checked again in this row: D3.1 (yes), D6.8 (yes), D7.7 (yes), D7.8 (yes); D7.6 counted, but its C10 grid clause stays SKIPPED. Still SKIPPED, each with its reason in the table: D1.8 (upstream source), D3.24 (reachability of NoConvergence), D5.4, D5.5 (C harness), D5.12, D5.17, D7.3 (tolerance reread against C9), D5.14, D5.18, D5.19 (cross-surface harness and 100-point generator), D5.15, D5.16 (Python stub and status checks), D6.6 (binding guide lists), D7.2 (assert sample), D7.6 (C10 grids). No check showed a wrong value, so F1 has no ignored test.
+
+Gate (recheck 3): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. It ran with the default TMPDIR and XDG_CACHE_HOME, because the permission check of this session refused the environment-prefixed form.
+
+Closed findings: F2 to F11. Open findings: F1 (grade B). The lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 680530c4ad112875643dbb06aea4d08589a89725
