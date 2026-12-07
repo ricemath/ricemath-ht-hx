@@ -33,6 +33,9 @@ Rust heat exchanger calculations for engineers and scientists: effectiveness-NTU
 - [Compute the shell-and-tube LMTD correction factor](docs/guide/shell-and-tube-lmtd-correction-factor.md) from P and R.
 - [Compute heat duty and outlet temperatures](docs/guide/heat-exchanger-duty-and-outlet-temperatures.md) from inlet conditions and UA.
 
+Plate heat exchangers: plate correlations (Nusselt number and friction factor of chevron plates) are absent from release 0.1.
+A plate exchanger in counterflow uses `counterflow_effectiveness` and `counterflow_ntu`; a plate exchanger in parallel flow uses `parallel_flow_effectiveness` and `parallel_flow_ntu`.
+
 Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a calculation, or read the [API source](src/lib.rs).
 
 ## Install and compute a counterflow exchanger
@@ -114,6 +117,7 @@ For rating, inlet temperatures must be finite with hot >= cold, capacity rates m
 See [the specifications](spec/) for each function's domain and [the error type](src/error.rs) for error details.
 
 The sealed `Float` trait supports `f32` and `f64`. Choose the type with an input suffix such as `1.0_f32` or `1.0_f64`.
+Each function doc states its f32 rule. Most functions compute in the caller's number type; `crossflow_cmin_mixed_ntu` (and `ntu` and `size_ua` for `CminMixed`) computes in `f64` near `Cr * w = 1` and rounds once to `f32`.
 All transcendental math uses `libm`. The library allocates nothing and forbids unsafe code.
 To use `no_std`, disable the default `std` feature on the dependency:
 
