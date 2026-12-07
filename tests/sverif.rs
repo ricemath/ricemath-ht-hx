@@ -746,6 +746,7 @@ fn ok<U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
 
 const NC: &[&str] = &["ntu", "cr"];
 const EC: &[&str] = &["effectiveness", "cr"];
+const UEC: &[&str] = &["unit_effectiveness", "cr"];
 const TT: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
 const RA: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
 const RZ: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
@@ -857,13 +858,13 @@ fn cases_temperature<T: Float>() -> Vec<Case<T>> {
         c("correction_factor", &[0.3, 0.5], &["p", "r"], |a| {
             ok(correction_factor(S1, a[0], a[1]))
         }),
-        c("series_counterflow_effectiveness", ECA, EC, |a| {
+        c("series_counterflow_effectiveness", ECA, UEC, |a| {
             ok(series_counterflow_effectiveness(a[0], a[1], 3))
         }),
         c("series_counterflow_unit_effectiveness", ECA, EC, |a| {
             ok(series_counterflow_unit_effectiveness(a[0], a[1], 3))
         }),
-        c("series_parallel_effectiveness", ECA, EC, |a| {
+        c("series_parallel_effectiveness", ECA, UEC, |a| {
             ok(series_parallel_effectiveness(a[0], a[1], 3))
         }),
         c("series_parallel_unit_effectiveness", &[0.3, 0.5], EC, |a| {
