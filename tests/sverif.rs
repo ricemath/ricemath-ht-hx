@@ -200,6 +200,109 @@ fn fresh_points_file_header() {
     let first = text.lines().next().unwrap_or("");
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(first.contains("mpmath"));
+    assert!(first.contains(" numpy ") && first.contains(" scipy "), "{first}");
+}
+
+/// The rows of one optional column (`-` is none) in f64, with the arguments and the
+/// route O oracle: (function, variant, arguments, oracle, column value).
+fn fresh_column(t: &common::Table, column: &str) -> Vec<(String, String, Vec<f64>, f64, f64)> {
+    t.rows
+        .iter()
+        .filter_map(|r| {
+            common::opt(&r[t.col(column)]).map(|v| {
+                let a: Vec<f64> = common::args(t, r);
+                (r[0].clone(), r[1].clone(), a, common::num(&r[t.col("oracle")]), v)
+            })
+        })
+        .collect()
+}
+
+/// D2.4, D2.5, D2.21: route X (numpy float64 textbook forms, `scipy.special.gammainc` and
+/// `scipy.optimize.brentq`) agrees with the f64 result within 1e-6 relative of the scale
+/// (`|oracle|` plus the root condition for an NTU row).
+#[test]
+fn fresh_points_route_x() {
+    let t = fresh_table();
+    let rows = fresh_column(&t, "route_x");
+    let mut failures = Vec::new();
+    for (name, variant, a, o, x) in &rows {
+        let v = fresh_call(name, variant, a).unwrap();
+        let bound = 1e-6 * (o.abs() + root_condition(name, variant, a, *o));
+        if !common::within((v - x).abs(), bound) {
+            failures.push(format!("{name} {variant} {a:?}: got {v} route X {x} bound {bound:e}"));
+        }
+    }
+    common::finish("fresh_points.tsv route X", &failures);
+    let count = |f: &str| rows.iter().filter(|r| r.0 == f).count();
+    for (f, _) in &FRESH_FUNCTIONS[..7] {
+        assert!(count(f) >= 20, "{f}: {} route X rows", count(f));
+    }
+    assert!(count("crossflow_unmixed_ntu") >= 10);
+    assert!(count("shell_tube_effectiveness") >= 20);
+    let top = rows
+        .iter()
+        .filter(|r| r.0 == "crossflow_unmixed_effectiveness")
+        .fold(0.0_f64, |m, r| m.max(r.2[0]));
+    assert_eq!(top, 1e6, "D2.4: crossflow unmixed NTU up to 1e6");
+}
+
+/// D2.3: route S (the 1-2 shell matrix exponential, N shells as one linear system, and a
+/// Newton root of it for the NTU) agrees with shell_tube_effectiveness and shell_tube_ntu
+/// for N = 1, 2, 3, 5, 8 within the route O bound.
+#[test]
+fn fresh_points_route_s_shells() {
+    let t = fresh_table();
+    let rows = fresh_column(&t, "route_s");
+    let mut failures = Vec::new();
+    for (name, variant, a, _, s) in &rows {
+        let v = fresh_call(name, variant, a).unwrap();
+        let bound = fresh_bound::<f64>(name, variant, a, *s);
+        if !common::within((v - s).abs(), bound) {
+            failures.push(format!("{name} {variant} {a:?}: got {v} route S {s} bound {bound:e}"));
+        }
+    }
+    common::finish("fresh_points.tsv route S", &failures);
+    for f in ["shell_tube_effectiveness", "shell_tube_ntu"] {
+        for n in ["1", "2", "3", "5", "8"] {
+            let have = rows.iter().filter(|r| r.0 == f && r.1 == n).count();
+            assert!(have >= 4, "{f} N = {n}: {have} route S rows");
+        }
+    }
+}
+
+/// D2.7, D2.9: the textbook both-mixed form and `(a - b) / ln(a / b)` at 120 digits agree
+/// with the f64 results within the route O bound, at 20 rows per function, with the branch
+/// points (NTU < 1/8; a/b within 1e-9 of 1 and at most 2).
+#[test]
+fn fresh_points_120_digits() {
+    let t = fresh_table();
+    let rows = fresh_column(&t, "oracle_120");
+    let mut failures = Vec::new();
+    for (name, variant, a, _, h) in &rows {
+        let v = fresh_call(name, variant, a).unwrap();
+        let bound = fresh_bound::<f64>(name, variant, a, *h);
+        if !common::within((v - h).abs(), bound) {
+            failures.push(format!("{name} {variant} {a:?}: got {v} 120 digits {h} bound {bound:e}"));
+        }
+    }
+    common::finish("fresh_points.tsv 120 digits", &failures);
+    for f in [
+        "crossflow_both_mixed_effectiveness",
+        "log_mean_temperature_difference",
+        "counterflow_lmtd",
+        "parallel_flow_lmtd",
+    ] {
+        let have = rows.iter().filter(|r| r.0 == f).count();
+        assert!(have >= 20, "{f}: {have} rows at 120 digits");
+    }
+    let small = |r: &&(String, String, Vec<f64>, f64, f64)| {
+        r.0 == "crossflow_both_mixed_effectiveness" && r.2[0] < 0.125
+    };
+    assert!(rows.iter().filter(small).count() >= 4);
+    let ratio = |r: &&(String, String, Vec<f64>, f64, f64)| {
+        r.0 == "log_mean_temperature_difference" && r.2[0] / r.2[1] - 1.0 <= 1e-9
+    };
+    assert!(rows.iter().filter(ratio).count() >= 3);
 }
 
 /// Every public function of the crate root and its modules, with the number of fresh rows
