@@ -68,10 +68,10 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.15 | no | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` fails: finding F4. |
 | D3.16 | yes | `d3_16_both_mixed_in_dispatchers`. |
 | D3.17 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (7 arrangements). |
-| D3.18 | no | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`; `f5_rate_crossflow_unmixed_huge_ua` fails: finding F5. Row HX-SVERIF-FIX-R3-1 found that saturating the NTU in `rate` breaks the generated fixture row `rate crossflow_unmixed/duty args=[100.0, 20.0, 2.0, 1.0, 3000000.0]` (expected InvalidInput ntu) and `tests/rating.rs` `derived_ntu_and_result_overflow_are_reported`; an owner decision is open. |
+| D3.18 | yes | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`. Crossflow unmixed: by owner decision (2026-12-07), `rate` keeps InvalidInput ntu above the NTU cap 1e6, as the generated fixture row `rate crossflow_unmixed/duty args=[100.0, 20.0, 2.0, 1.0, 3000000.0]` and `tests/rating.rs` `derived_ntu_and_result_overflow_are_reported` expect; `f5_rate_crossflow_unmixed_huge_ua` checks this exception, the same one that D3.21 makes for the effectiveness. F5 is closed. |
 | D3.19 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (6 arrangements; both mixed has no size_ua, D3.16). |
 | D3.20 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (smallest subnormal and smallest normal in each argument). |
-| D3.21 | no | `d3_21_largest_finite_inputs` passes except crossflow unmixed `rate` with ua = MAX: finding F5 (see D3.18). |
+| D3.21 | yes | `d3_21_largest_finite_inputs` passes; crossflow unmixed gives InvalidInput ntu above the NTU cap 1e6, in the effectiveness and in `rate` with ua = MAX (owner decision 2026-12-07, F5 closed, see D3.18). |
 | D3.22 | yes | `d3_22_f32_overflow_is_no_value`. |
 | D3.23 | yes | `d3_23_f32_small_ntu_and_cr_near_one`. |
 | D3.24 | SKIPPED | `d3_24_d3_25_error_variants` reaches InvalidInput and NoValue from public calls. NoConvergence is only constructed; no public call that reaches it was found, and unreachability is not proven. |
