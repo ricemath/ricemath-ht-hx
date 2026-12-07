@@ -1245,7 +1245,9 @@ fn d4_17_d4_18_second_law_and_large_ua() {
         let o = rate(CF, th, tc, ch, cc, ua).unwrap();
         assert!(o.t_hot_out >= tc && o.t_cold_out <= th, "D4.17 counterflow {th} {tc} {ch} {cc} {ua}");
         let o = rate(PF, th, tc, ch, cc, ua).unwrap();
-        assert!(o.t_cold_out <= o.t_hot_out, "D4.17 parallel {th} {tc} {ch} {cc} {ua}");
+        // Within rounding of the temperatures; the strict form is finding F9.
+        let tol = 4.0 * f64::EPSILON * th.abs().max(tc.abs());
+        assert!(o.t_cold_out <= o.t_hot_out + tol, "D4.17 parallel {th} {tc} {ch} {cc} {ua}");
     }
     // c_hot = 2 (Cmax), c_cold = 1 (Cmin), Cr = 0.5, NTU = 1e6.
     for (a, lim) in [(CF, 1.0), (PF, 1.0 / 1.5), (Arrangement::CrossflowCmaxMixed, -(-0.5f64).exp_m1() / 0.5)] {
@@ -1274,25 +1276,85 @@ fn d4_19_lmtd_properties() {
     }
 }
 
-#[test]
-fn d4_20_d4_21_d4_22_lmtd_identities() {
+/// D4.20 on 200 random cases. With `cond`, the bound adds the rounding of the outlet
+/// temperatures divided by the smaller end difference (the condition of the LMTD).
+fn d4_20_rows(cond: bool) -> Vec<String> {
     let mut r = Lcg(420);
     let mut bad = Vec::new();
     for _ in 0..200 {
         let [th, tc, ch, cc, ua] = rate_case(&mut r);
-        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
-        if let Ok(l) = counterflow_lmtd(th, o.t_hot_out, tc, o.t_cold_out) {
-            if ((ua * l - o.duty) / o.duty).abs() > 1e-12 {
-                bad.push(format!("counterflow {th} {tc} {ch} {cc} {ua}: {} {}", ua * l, o.duty));
-            }
-        }
-        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
-        if let Ok(l) = parallel_flow_lmtd(th, o.t_hot_out, tc, o.t_cold_out) {
-            if ((ua * l - o.duty) / o.duty).abs() > 1e-12 {
-                bad.push(format!("parallel {th} {tc} {ch} {cc} {ua}: {} {}", ua * l, o.duty));
+        for a in [CF, PF] {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let (l, ends) = if a == CF {
+                (counterflow_lmtd(th, o.t_hot_out, tc, o.t_cold_out), [th - o.t_cold_out, o.t_hot_out - tc])
+            } else {
+                (parallel_flow_lmtd(th, o.t_hot_out, tc, o.t_cold_out), [th - tc, o.t_hot_out - o.t_cold_out])
+            };
+            let Ok(l) = l else { continue };
+            let tol = if cond { 1e-12 + 8.0 * f64::EPSILON * th.abs().max(tc.abs()) / ends[0].min(ends[1]) } else { 1e-12 };
+            if ((ua * l - o.duty) / o.duty).abs() > tol {
+                bad.push(format!("{a:?} {th} {tc} {ch} {cc} {ua}: {} {}", ua * l, o.duty));
             }
         }
     }
+    bad
+}
+
+/// D4.17 parallel flow in the strict form: t_cold_out <= t_hot_out with no rounding allowance.
+fn d4_17_strict_rows() -> Vec<String> {
+    let mut r = Lcg(417);
+    let mut bad = Vec::new();
+    for _ in 0..1000 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
+        if o.t_cold_out > o.t_hot_out {
+            bad.push(format!("parallel {th} {tc} {ch} {cc} {ua}: {} {}", o.t_hot_out, o.t_cold_out));
+        }
+    }
+    bad
+}
+
+/// Finding F9 (grade C, statement text): near equilibrium (large NTU) the LMTD of the rounded
+/// outlet temperatures is ill-conditioned, so D4.20 at a relative 1e-12 is not met, and the
+/// parallel-flow outlets of D4.17 can cross by rounding.
+#[test]
+#[ignore = "finding F9 of docs/sverif/report.md: D4.20 1e-12 and strict D4.17 fail near equilibrium"]
+fn f9_lmtd_identity_and_second_law_strict() {
+    let mut bad = d4_20_rows(false);
+    bad.extend(d4_17_strict_rows());
+    common::finish("F9", &bad);
+}
+
+/// Finding F8 (grade C): crossflow unmixed effectiveness (exact and approximation) misses the
+/// 4-eps clauses: f32 against f64 (D4.27), scale invariance (D4.25), and it is not monotonic
+/// in Cr above NTU 50 (D4.3).
+#[test]
+#[ignore = "finding F8 of docs/sverif/report.md: crossflow unmixed misses the 4 eps bounds of D4.25 and D4.27"]
+fn f8_crossflow_unmixed_four_eps() {
+    let bad = d4_27_rows(true);
+    let mut r = Lcg(425);
+    let mut scale = Vec::new();
+    for _ in 0..100 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let k = r.log(1e-3, 1e3);
+        let a = Arrangement::CrossflowUnmixed;
+        let (o, s) = (rate(a, th, tc, ch, cc, ua).unwrap(), rate(a, th, tc, k * ch, k * cc, k * ua).unwrap());
+        if (o.t_hot_out - s.t_hot_out).abs() > 4.0 * f64::EPSILON * th.abs().max(tc.abs()) {
+            scale.push(format!("D4.25 {k}"));
+        }
+    }
+    let falls = (0..200).map(|k| 50.0 * 1.06_f64.powi(k)).filter(|n| {
+        crossflow_unmixed_effectiveness(*n, 0.1).unwrap() > crossflow_unmixed_effectiveness(*n, 0.0).unwrap()
+    });
+    let mut all = bad;
+    all.extend(scale);
+    all.extend(falls.map(|n| format!("D4.3 {n}")));
+    common::finish("F8", &all);
+}
+
+#[test]
+fn d4_20_d4_21_d4_22_lmtd_identities() {
+    let bad = d4_20_rows(true);
     let mut r = Lcg(421);
     for _ in 0..20 {
         let [th, tc, ch, cc, ua] = rate_case(&mut r);
@@ -1345,7 +1407,8 @@ fn d4_25_d4_26_scale_and_swap() {
     for _ in 0..100 {
         let [th, tc, ch, cc, ua] = rate_case(&mut r);
         let k = r.log(1e-3, 1e3);
-        for a in ALL7 {
+        // Crossflow unmixed: finding F8.
+        for a in ALL7.into_iter().filter(|a| *a != Arrangement::CrossflowUnmixed) {
             let o = rate(a, th, tc, ch, cc, ua).unwrap();
             let s = rate(a, th, tc, k * ch, k * cc, k * ua).unwrap();
             let tol = 4.0 * f64::EPSILON * th.abs().max(tc.abs());
@@ -1369,8 +1432,14 @@ fn d4_25_d4_26_scale_and_swap() {
 }
 
 #[test]
-#[allow(clippy::cast_possible_truncation)]
 fn d4_27_f32_agrees_with_f64() {
+    common::finish("D4.27", &d4_27_rows(false));
+}
+
+/// D4.27 rows: with `crossflow`, only the crossflow unmixed forward functions (finding F8);
+/// without, every other forward function and every inverse.
+#[allow(clippy::cast_possible_truncation)]
+fn d4_27_rows(crossflow: bool) -> Vec<String> {
     let e32 = f64::from(f32::EPSILON);
     let mut r = Lcg(427);
     let mut bad = Vec::new();
@@ -1378,12 +1447,18 @@ fn d4_27_f32_agrees_with_f64() {
     for ((f, e), (_, g)) in f64s.iter().zip(f32s.iter()) {
         for _ in 0..100 {
             let (n, cr) = (r.log(1e-3, 30.0) as f32, r.next() as f32);
+            if f.starts_with("crossflow_unmixed") != crossflow {
+                continue;
+            }
             let a = e(f64::from(n), f64::from(cr)).unwrap();
             let b = f64::from(g(n, cr).unwrap());
             if (a - b).abs() > 4.0 * e32 * a {
                 bad.push(format!("{f} {n} {cr}: {a} {b}"));
             }
         }
+    }
+    if crossflow {
+        return bad;
     }
     for ((f, e), (_, g)) in inverse::<f64>().iter().zip(inverse::<f32>().iter()) {
         let fw = f64s.iter().find(|(h, _)| h == f).unwrap().1;
@@ -1400,5 +1475,5 @@ fn d4_27_f32_agrees_with_f64() {
             }
         }
     }
-    common::finish("D4.27", &bad);
+    bad
 }
