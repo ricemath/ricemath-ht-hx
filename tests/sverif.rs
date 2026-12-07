@@ -760,3 +760,269 @@ fn d5_binding_inventory_matches_report() {
         missing.join("\n")
     );
 }
+
+// ---- D1, D6, D7: scope, documentation and test meaning (source text checks) ----
+
+fn repo_file(rel: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+fn rs_files(dir: &str) -> Vec<(String, String)> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(dir);
+    let mut out = Vec::new();
+    let Ok(entries) = std::fs::read_dir(&root) else {
+        return out;
+    };
+    let mut paths: Vec<_> = entries.filter_map(Result::ok).map(|e| e.path()).collect();
+    paths.sort();
+    for p in paths {
+        if p.extension().is_some_and(|x| x == "rs") {
+            let text = std::fs::read_to_string(&p).unwrap();
+            out.push((p.file_name().unwrap().to_string_lossy().into_owned(), text));
+        }
+    }
+    out
+}
+
+/// Removes all white space, trailing commas before `)` and the `crate::` path prefix.
+fn normalize_signature(s: &str) -> String {
+    let compact: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    compact.replace(",)", ")").replace("crate::", "")
+}
+
+/// The `pub fn` lines of src/*.rs: name, module file and the signature up to the body brace.
+fn public_fns() -> Vec<(String, String, String)> {
+    let mut out = Vec::new();
+    for (file, text) in rs_files("src") {
+        let mut rest = text.as_str();
+        while let Some(i) = rest.find("\npub fn ") {
+            let tail = &rest[i + 1..];
+            let end = tail.find('{').unwrap();
+            let sig = tail[..end].trim().to_string();
+            let name: String = sig["pub fn ".len()..]
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            out.push((name, file.clone(), sig));
+            rest = &tail[end..];
+        }
+    }
+    out
+}
+
+/// The `functions` names and the `signatures` entries of every spec/*.yaml.
+fn spec_entries() -> (Vec<String>, Vec<String>) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut names = Vec::new();
+    let mut sigs = Vec::new();
+    let mut paths: Vec<_> = std::fs::read_dir(root)
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .collect();
+    paths.sort();
+    for p in paths {
+        let text = std::fs::read_to_string(&p).unwrap();
+        let mut in_block = false;
+        for line in text.lines() {
+            if let Some(list) = line.strip_prefix("functions:") {
+                let list = list.trim().trim_start_matches('[').trim_end_matches(']');
+                names.extend(list.split(',').map(|s| s.trim().to_string()));
+                in_block = false;
+            } else if let Some(sig) = line.strip_prefix("signatures:") {
+                let sig = sig.trim();
+                if sig == "|" {
+                    in_block = true;
+                } else {
+                    let sig = sig.trim_matches('"');
+                    sigs.extend(sig.split("; pub fn").enumerate().map(|(k, s)| {
+                        if k == 0 {
+                            s.trim().to_string()
+                        } else {
+                            format!("pub fn {}", s.trim())
+                        }
+                    }));
+                }
+            } else if in_block && line.starts_with("  ") {
+                if line.trim().starts_with("pub fn") {
+                    sigs.push(line.trim().to_string());
+                }
+            } else {
+                in_block = false;
+            }
+        }
+    }
+    (names, sigs)
+}
+
+/// D1.1: the 22 functions of the PLAN.md scope are `pub fn` and are re-exported at the root.
+#[test]
+fn d1_1_scope_functions_are_root_reexports() {
+    let lib = normalize_signature(&repo_file("src/lib.rs"));
+    let fns: Vec<String> = public_fns().into_iter().map(|f| f.0).collect();
+    let scope = [
+        "counterflow_effectiveness",
+        "parallel_flow_effectiveness",
+        "phase_change_effectiveness",
+        "counterflow_ntu",
+        "parallel_flow_ntu",
+        "phase_change_ntu",
+        "shell_tube_effectiveness",
+        "shell_tube_ntu",
+        "crossflow_unmixed_effectiveness",
+        "crossflow_unmixed_ntu",
+        "crossflow_cmax_mixed_effectiveness",
+        "crossflow_cmin_mixed_effectiveness",
+        "crossflow_both_mixed_effectiveness",
+        "crossflow_cmax_mixed_ntu",
+        "crossflow_cmin_mixed_ntu",
+        "log_mean_temperature_difference",
+        "counterflow_lmtd",
+        "parallel_flow_lmtd",
+        "shell_tube_correction_factor",
+        "shell_tube_max_p",
+        "effectiveness",
+        "rate",
+    ];
+    for name in scope {
+        assert!(fns.iter().any(|f| f == name), "no pub fn {name}");
+        let listed = [",", "{", "::"].iter().any(|pre| {
+            [",", "}", ";"]
+                .iter()
+                .any(|post| lib.contains(&format!("{pre}{name}{post}")))
+        });
+        assert!(listed, "{name} is not re-exported at the root");
+    }
+}
+
+/// D1.4 to D1.7 and D1.11: the spec names and the `pub fn` names are the same set (37), and
+/// every spec signature equals the source signature (white space, trailing commas and the
+/// `crate::` prefix ignored).
+#[test]
+fn d1_4_spec_signatures_equal_public_fns() {
+    let (names, sigs) = spec_entries();
+    let fns = public_fns();
+    assert_eq!(names.len(), 37, "{names:?}");
+    assert_eq!(fns.len(), 37);
+    for (name, _, _) in &fns {
+        assert!(names.contains(name), "pub fn {name} has no spec");
+    }
+    assert_eq!(sigs.len(), 37, "{sigs:?}");
+    let mut differ = Vec::new();
+    for sig in &sigs {
+        let name: String = sig["pub fn ".len()..]
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || *c == '_')
+            .collect();
+        let (_, _, src) = fns.iter().find(|f| f.0 == name).expect("spec fn in src");
+        if normalize_signature(sig) != normalize_signature(src) {
+            differ.push(format!("spec `{sig}` / src `{src}`"));
+        }
+    }
+    assert!(differ.is_empty(), "{differ:#?}");
+}
+
+/// D1.2, D1.3, D1.12, D1.13, D1.14: exported types, sealed `Float`, dependencies, unsafe ban,
+/// version item.
+#[test]
+fn d1_types_dependencies_and_version() {
+    let lib = repo_file("src/lib.rs");
+    assert!(lib.contains("pub use arrangement::{Arrangement, Rating};"));
+    assert!(lib.contains("pub use error::Error;"));
+    assert!(lib.contains("pub use float::Float;"));
+    assert!(lib.contains("#![forbid(unsafe_code)]"));
+    assert!(lib.contains("#![cfg_attr(not(feature = \"std\"), no_std)]"));
+    assert!(lib.contains("/// The crate version, from `Cargo.toml`."));
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+    // D1.2: seven arrangements, the rating fields, the three error variants.
+    let all = [
+        Arrangement::Counterflow,
+        Arrangement::ParallelFlow,
+        Arrangement::ShellTube { shell_passes: 1 },
+        Arrangement::CrossflowUnmixed,
+        Arrangement::CrossflowCmaxMixed,
+        Arrangement::CrossflowCminMixed,
+        Arrangement::CrossflowBothMixed,
+    ];
+    assert_eq!(all.len(), 7);
+    let r: Rating<f32> = rate(Arrangement::Counterflow, 100.0_f32, 20.0, 2.0, 2.0, 2.0).unwrap();
+    let _ = (r.duty, r.t_hot_out, r.t_cold_out);
+    let arr = repo_file("src/arrangement.rs");
+    let err = repo_file("src/error.rs");
+    assert!(arr.contains("#[non_exhaustive]"));
+    assert!(err.contains("#[non_exhaustive]"));
+    for v in ["InvalidInput", "NoValue", "NoConvergence"] {
+        assert!(err.contains(v), "{v}");
+    }
+    // D1.3: sealed trait with the listed constants.
+    let float = repo_file("src/float.rs");
+    assert!(float.contains("Sealed"), "Float is not sealed");
+    for c in [
+        "ZERO",
+        "ONE",
+        "TWO",
+        "HALF",
+        "PI",
+        "NAN",
+        "EPSILON",
+        "MAX",
+        "MIN_POSITIVE",
+        "MANTISSA_DIGITS",
+    ] {
+        assert!(float.contains(&format!("const {c}")), "{c}");
+    }
+    // D1.12: libm is the only dependency, no dev-dependency, publish = false.
+    let cargo = repo_file("Cargo.toml");
+    assert!(cargo.contains("\n[dependencies]\nlibm = \"0.2\"\n\n"));
+    assert!(!cargo.contains("dev-dependencies"));
+    assert!(cargo.contains("\npublish = false\n"));
+}
+
+/// D1.10, D6.9, D7.4: no `todo!`/`unimplemented!`, no machine path, no ignore attribute without a reason.
+#[test]
+fn d1_10_d6_9_d7_4_source_hygiene() {
+    let todo = concat!("todo", "!(");
+    let unimpl = concat!("unimplemented", "!(");
+    for dir in ["src", "capi/src", "wasm/src"] {
+        for (file, text) in rs_files(dir) {
+            assert!(
+                !text.contains(todo) && !text.contains(unimpl),
+                "{dir}/{file}"
+            );
+            for bad in [concat!("/ho", "me/"), concat!("/da", "ta/")] {
+                assert!(!text.contains(bad), "{dir}/{file} names a machine path");
+            }
+        }
+    }
+    let bare = concat!("#[ig", "nore]");
+    for (file, text) in rs_files("tests") {
+        assert!(
+            !text.contains(bare),
+            "tests/{file}: an ignore attribute without a reason"
+        );
+    }
+}
+
+/// D6.1, D6.3, D6.5: every `pub fn` has a rustdoc with an example and an error section.
+#[test]
+fn d6_every_public_fn_has_example_and_errors() {
+    for (file, text) in rs_files("src") {
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.starts_with("pub fn ") {
+                continue;
+            }
+            let mut doc = Vec::new();
+            let mut j = i;
+            while j > 0 && (lines[j - 1].starts_with("///") || lines[j - 1].starts_with("#[")) {
+                j -= 1;
+                doc.push(lines[j]);
+            }
+            let doc = doc.join("\n");
+            assert!(doc.contains("# Examples"), "{file}: {line}");
+            assert!(doc.contains("# Errors"), "{file}: {line}");
+            assert!(doc.contains("```"), "{file}: {line}");
+        }
+    }
+}
