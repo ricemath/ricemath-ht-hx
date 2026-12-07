@@ -269,11 +269,11 @@ pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result
     let inner = if c == 0.0 {
         -n
     } else {
-        let p22 = (0.22 * n.ln()).exp();
-        let p78 = (0.78 * n.ln()).exp();
-        p22 * (-(c * p78)).exp_m1() / c
+        let p22 = Float::exp(0.22 * Float::ln(n));
+        let p78 = Float::exp(0.78 * Float::ln(n));
+        p22 * Float::exp_m1(-(c * p78)) / c
     };
-    value(T::from_f64(-inner.exp_m1()))
+    value(T::from_f64(-Float::exp_m1(inner)))
 }
 
 #[cfg(test)]
