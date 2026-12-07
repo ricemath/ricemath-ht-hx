@@ -307,6 +307,15 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
   WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
 )
 
+step "Python: pyo3 extension module pyrmhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+PYO3_TARGET="$PWD/target/pyo3"
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+CARGO_TARGET_DIR="$PYO3_TARGET" cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --all-targets -- -D warnings
+CARGO_TARGET_DIR="$PYO3_TARGET" cargo build --offline --locked $J --release --manifest-path "$PYO3_MANIFEST"
+test -s "$PYO3_TARGET/release/lib_native_pyo3.so" || fail "the pyo3 build made no cdylib lib_native_pyo3.so"
+export RICEMATH_HT_HX_PYO3="$PYO3_TARGET/release/lib_native_pyo3.so"
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
