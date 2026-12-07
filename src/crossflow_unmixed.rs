@@ -30,8 +30,10 @@
 //! weights, so `P` is exact also where it is small (a small NTU).
 //!
 //! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `EPS2 = T::EPSILON * T::EPSILON`; an integer `m` is
-//! used as `T::from_f64(f64::from(m))`:
+//! for it, `tools/oracle/mirror.py`). Both float types evaluate it in `f64` and round the
+//! result; `EPS2 = f64::EPSILON * f64::EPSILON`; an integer `m` is used as `f64::from(m)`.
+//! Where `eps` is above one half it is replaced by the complement form of `series` (no
+//! cancellation, so the result is at most 1 and rises with NTU):
 //!
 //! ```text
 //! ntu == 0: 0.   cr == 0: -exp_m1(-ntu).

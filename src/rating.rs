@@ -25,14 +25,15 @@
 //! `Error::InvalidInput { name: "t_cold_in", .. }`); `c_hot`, `c_cold` finite and greater
 //! than 0 (`crate::error::check_positive`); `ua` finite and at least 0
 //! (`crate::error::check_non_negative`). An NTU outside the domain of the arrangement (for
-//! example an infinite `ua / cmin`) gives the error of `effectiveness` (name `"ntu"`).
+//! example an infinite `ua / cmin`) gives the error of `effectiveness` (name `"ntu"`). A finite
+//! `ua / cmin` above `1e6` with crossflow unmixed is taken as `1e6` (statement D3.18).
 //!
 //! Method of `rate` (keep the operation order: the tolerance factors of the fixture rows were
 //! measured for it, `tools/oracle/mirror.py`):
 //!
 //! ```text
 //! cmin = if c_hot <= c_cold { c_hot } else { c_cold };  cmax = the other
-//! cr = cmin / cmax;  ntu = ua / cmin;  e = effectiveness(arrangement, ntu, cr)?
+//! cr = cmin / cmax;  ntu = ua / cmin (crossflow unmixed: at most 1e6);  e = effectiveness(arrangement, ntu, cr)?
 //! dt = t_hot_in - t_cold_in
 //! duty       = (e * cmin) * dt
 //! t_hot_out  = t_hot_in - (e * (cmin / c_hot)) * dt
@@ -120,15 +121,15 @@ pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Resul
 /// `c_hot` and `c_cold` are heat capacity rates, finite and positive (e.g. W/K);
 /// `ua` is thermal conductance, finite and nonnegative in the same units (W/K).
 /// Duty then has units W and outlets use the inlet temperature unit; do not mix W/K
-/// with kW/K. Shell-and-tube needs `shell_passes >= 1`; both-unmixed crossflow
-/// needs `ua / min(c_hot, c_cold) <= 1e6`. Zero `ua` gives zero duty.
+/// with kW/K. Shell-and-tube needs `shell_passes >= 1`; for both-unmixed crossflow
+/// a finite `ua / min(c_hot, c_cold)` above `1e6` is taken as `1e6`. Zero `ua` gives zero duty.
 ///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inlets, `t_cold_in > t_hot_in`,
 /// nonfinite or nonpositive capacity rates, or nonfinite or negative `ua`, checked
 /// in argument order. Propagates errors from [`effectiveness`], including a
-/// nonfinite derived NTU, the both-unmixed NTU limit, or zero shell passes.
+/// nonfinite derived NTU or zero shell passes.
 /// Returns [`Error::NoValue`] if effectiveness or any rating result is nonfinite.
 ///
 /// # Examples
@@ -175,7 +176,15 @@ pub fn rate<T: Float>(
         (c_cold, c_hot)
     };
     let cr = cmin / cmax;
-    let ntu = ua / cmin;
+    let mut ntu = ua / cmin;
+    // Statement D3.18: a finite NTU above the crossflow unmixed cap saturates at the cap,
+    // where the effectiveness has reached its NTU limit in the float type.
+    if matches!(arrangement, Arrangement::CrossflowUnmixed)
+        && ntu.is_finite()
+        && ntu > T::from_f64(1e6)
+    {
+        ntu = T::from_f64(1e6);
+    }
     let e = effectiveness(arrangement, ntu, cr)?;
     let dt = t_hot_in - t_cold_in;
     let duty = value((e * cmin) * dt)?;
