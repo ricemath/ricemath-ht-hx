@@ -13,3 +13,4 @@ Then run tools/gate.sh.
 - 2026-12-07T09:21:27Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0bd681893fd14aefb0d20c27ec9d8b0e.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T09:22:28Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0bd681893fd14aefb0d20c27ec9d8b0e.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T09:23:28Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0bd681893fd14aefb0d20c27ec9d8b0e.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- gate exit 0, GATE GREEN; done (launcher commits merge)
