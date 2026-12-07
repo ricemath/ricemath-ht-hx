@@ -4,7 +4,6 @@
 import importlib.util
 import os
 import sys
-
 from types import ModuleType
 
 import pytest
