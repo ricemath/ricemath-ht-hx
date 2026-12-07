@@ -183,6 +183,11 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
         read_rows()
 
 
+# The ctypes layer (inspect.Signature.bind) and the pyo3 module word these differently.
+MISSING = r"missing (a required argument|\d+ required positional arguments?)"
+TOO_MANY = r"too many positional arguments|takes (from \d+ to )?\d+ positional arguments? but \d+ (was|were) given"
+
+
 @pytest.mark.parametrize(
     "name",
     [
@@ -200,9 +205,9 @@ def test_added_bindings_check_argument_count(name: str) -> None:
     """Given wrong input lengths, when a new binding runs, then it raises TypeError."""
     function = getattr(hx, name)
     count = len(inspect.signature(function).parameters)
-    with pytest.raises(TypeError, match="missing a required argument"):
+    with pytest.raises(TypeError, match=MISSING):
         function()
-    with pytest.raises(TypeError, match="too many positional arguments"):
+    with pytest.raises(TypeError, match=TOO_MANY):
         function(*([1] * (count + 1)))
 
 

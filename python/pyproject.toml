@@ -1,7 +1,7 @@
 [build-system]
-# setuptools 77 is the first release that reads an SPDX `license` string (PEP 639).
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module pyrmhthx._native_pyo3 (python/pyo3) into an abi3 wheel.
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmhthx"
@@ -10,7 +10,7 @@ description = "Heat exchanger effectiveness-NTU, LMTD correction factor and rati
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 keywords = ["heat-exchanger", "ntu", "lmtd", "heat-transfer"]
 classifiers = [
@@ -29,9 +29,16 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-ht-hx-rust"
 
-[tool.setuptools]
-packages = ["pyrmhthx"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmhthx = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+# The wheel holds the compiled pyo3 module and the ctypes layer (the Python files of pyrmhthx/).
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmhthx._native_pyo3"
+python-source = "."
+python-packages = ["pyrmhthx"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+include = [
+    { path = "LICENSE-MIT", format = "sdist" },
+    { path = "LICENSE-APACHE", format = "sdist" },
+]
