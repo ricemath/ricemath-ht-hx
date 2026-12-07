@@ -2711,7 +2711,7 @@ fn d6_1_d6_7_root_and_both_mixed_sentences_match_code() {
         "crossflow_both_mixed_ntu",
     ];
     for name in module_only {
-        assert!(!roots.contains(name), "{name} is not at the root");
+        assert!(!words.contains(&name), "{name} is not at the root");
         assert!(
             lib.contains(&format!("`{name}`")),
             "{name} named in src/lib.rs"
