@@ -3,22 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 12:07:38 UTC
+Updated: 2026-12-07 19:03:24 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 94
-Commits to the 500 close: 406
+Commits main..dev-001: 105
+Commits to the 500 close: 395
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 97 | 0 | 2 | 3 |
+| 108 | 1 | 1 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `HX-SVERIF-FIX-R3-3-SUBNORMAL-CR`
-- `HX-SVERIF-FIX-R3-4-STATEMENT-TEXT`
-- `HX-SVERIF-FIX-R3-5-DOCUMENTATION-GAPS`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
