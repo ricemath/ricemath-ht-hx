@@ -328,11 +328,11 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
     unset RICEMATH_HT_HX_LIB PYTHONPATH
     cd target/wheel-test
     export PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_RESULTS="$OLDPWD/target/python/fixture_results.tsv"
-    ../wheel-venv/bin/python -I -c 'import pathlib, pyrmhthx, pyrmhthx._native as n
+    "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pathlib, pyrmhthx, pyrmhthx._native as n
 p = pathlib.Path(pyrmhthx.__file__).resolve()
 assert "wheel-venv" in p.parts, p
 assert (p.parent / "_lib" / n._file_name()).is_file(), p'
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
+    "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
   )
 else
   printf 'SKIPPED: setuptools or wheel is not installed\n'
