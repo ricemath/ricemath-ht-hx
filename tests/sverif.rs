@@ -992,10 +992,12 @@ fn d3_26_d3_27_d3_28_more_edges() {
             }
         }
     }
-    for (a, at) in [
-        (CF, counterflow_temperatures_at::<f64> as fn(f64, f64, f64, f64, f64, f64) -> Result<[f64; 2], Error>),
-        (PF, parallel_flow_temperatures_at),
-    ] {
+    type At = fn(f64, f64, f64, f64, f64, f64) -> Result<[f64; 2], Error>;
+    let pairs: [(Arrangement, At); 2] = [
+        (CF, counterflow_temperatures_at::<f64>),
+        (PF, parallel_flow_temperatures_at::<f64>),
+    ];
+    for (a, at) in pairs {
         let out = rate(a, 100.0, 20.0, 2.0, 1.0, 1.5).unwrap();
         assert_eq!(at(100.0, 20.0, 2.0, 1.0, 1.5, 0.0).unwrap()[0], 100.0);
         let end = at(100.0, 20.0, 2.0, 1.0, 1.5, 1.0).unwrap()[0];
