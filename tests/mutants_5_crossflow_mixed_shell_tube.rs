@@ -114,7 +114,7 @@ fn one_series_unit_returns_its_input_bits() {
 #[test]
 fn shell_tube_inverse_limit_follows_the_forward_limit() {
     for passes in [1_u32, 2, 3] {
-        for cr in [0.25_f64, 0.5, 0.8] {
+        for cr in [0.25_f64, 0.5, 0.8, 1.0] {
             let top = shell_tube_effectiveness(200.0, cr, passes).unwrap();
             let below = shell_tube_effectiveness(5.0, cr, passes).unwrap();
             assert!(no_value(&shell_tube_ntu(top + 1e-9, cr, passes)), "{cr} {passes}");
