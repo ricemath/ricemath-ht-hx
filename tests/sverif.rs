@@ -225,14 +225,24 @@ fn fresh_points_route_x() {
     let t = fresh_table();
     let rows = fresh_column(&t, "route_x");
     let mut failures = Vec::new();
+    let mut route_x_cancels = 0;
     for (name, variant, a, o, x) in &rows {
         let v = fresh_call(name, variant, a).unwrap();
         let bound = 1e-6 * (o.abs() + root_condition(name, variant, a, *o));
+        // At Cr within 1e-9 of 1 the float64 textbook forms of counterflow and shell-and-tube
+        // cancel (route X gives 0 for counterflow at NTU 3e-9). Such a row is a route X
+        // fault, not a crate fault: route O checks the crate there (`fresh_points_replay`).
+        let near_one = a.len() > 1 && (1.0 - a[1]).abs() <= 1e-9;
+        if near_one && !common::within((x - o).abs(), bound) {
+            route_x_cancels += 1;
+            continue;
+        }
         if !common::within((v - x).abs(), bound) {
             failures.push(format!("{name} {variant} {a:?}: got {v} route X {x} bound {bound:e}"));
         }
     }
     common::finish("fresh_points.tsv route X", &failures);
+    assert!(route_x_cancels <= 4, "{route_x_cancels} route X rows cancel at Cr near 1");
     let count = |f: &str| rows.iter().filter(|r| r.0 == f).count();
     for (f, _) in &FRESH_FUNCTIONS[..7] {
         assert!(count(f) >= 20, "{f}: {} route X rows", count(f));
