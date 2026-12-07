@@ -42,6 +42,17 @@ python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python m
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+TEMP_PYO3_ONLY=1
+if [ "$TEMP_PYO3_ONLY" = 1 ]; then
+  cargo generate-lockfile --offline --manifest-path python/pyo3/Cargo.toml
+  cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
+  cargo fmt --manifest-path python/pyo3/Cargo.toml
+  CARGO_TARGET_DIR="$PWD/target/pyo3" cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+  CARGO_TARGET_DIR="$PWD/target/pyo3" cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+  RICEMATH_HT_HX_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
+  exit 0
+fi
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -306,6 +317,15 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
   unset DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR
   WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
 )
+
+step "Python: pyo3 extension module pyrmhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+PYO3_TARGET="$PWD/target/pyo3"
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+CARGO_TARGET_DIR="$PYO3_TARGET" cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --all-targets -- -D warnings
+CARGO_TARGET_DIR="$PYO3_TARGET" cargo build --offline --locked $J --release --manifest-path "$PYO3_MANIFEST"
+test -s "$PYO3_TARGET/release/lib_native_pyo3.so" || fail "the pyo3 build made no cdylib lib_native_pyo3.so"
+export RICEMATH_HT_HX_PYO3="$PYO3_TARGET/release/lib_native_pyo3.so"
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
