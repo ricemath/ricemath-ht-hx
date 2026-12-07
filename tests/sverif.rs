@@ -200,6 +200,137 @@ fn fresh_points_file_header() {
     let first = text.lines().next().unwrap_or("");
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(first.contains("mpmath"));
+    assert!(
+        first.contains(" numpy ") && first.contains(" scipy "),
+        "{first}"
+    );
+}
+
+/// The rows of one optional column (`-` is none) in f64, with the arguments and the
+/// route O oracle: (function, variant, arguments, oracle, column value).
+fn fresh_column(t: &common::Table, column: &str) -> Vec<(String, String, Vec<f64>, f64, f64)> {
+    t.rows
+        .iter()
+        .filter_map(|r| {
+            common::opt(&r[t.col(column)]).map(|v| {
+                let a: Vec<f64> = common::args(t, r);
+                (
+                    r[0].clone(),
+                    r[1].clone(),
+                    a,
+                    common::num(&r[t.col("oracle")]),
+                    v,
+                )
+            })
+        })
+        .collect()
+}
+
+/// D2.4, D2.5, D2.21: route X (numpy float64 textbook forms, `scipy.special.gammainc` and
+/// `scipy.optimize.brentq`) agrees with the f64 result within 1e-6 relative of the scale
+/// (`|oracle|` plus the root condition for an NTU row).
+#[test]
+fn fresh_points_route_x() {
+    let t = fresh_table();
+    let rows = fresh_column(&t, "route_x");
+    let mut failures = Vec::new();
+    let mut route_x_cancels = 0;
+    for (name, variant, a, o, x) in &rows {
+        let v = fresh_call(name, variant, a).unwrap();
+        let bound = 1e-6 * (o.abs() + root_condition(name, variant, a, *o));
+        // At Cr within 1e-9 of 1 the float64 textbook forms of counterflow and shell-and-tube
+        // cancel (route X gives 0 for counterflow at NTU 3e-9). Such a row is a route X
+        // fault, not a crate fault: route O checks the crate there (`fresh_points_replay`).
+        let near_one = a.len() > 1 && (1.0 - a[1]).abs() <= 1e-9;
+        if near_one && !common::within((x - o).abs(), bound) {
+            route_x_cancels += 1;
+            continue;
+        }
+        if !common::within((v - x).abs(), bound) {
+            failures.push(format!(
+                "{name} {variant} {a:?}: got {v} route X {x} bound {bound:e}"
+            ));
+        }
+    }
+    common::finish("fresh_points.tsv route X", &failures);
+    assert!(
+        route_x_cancels <= 4,
+        "{route_x_cancels} route X rows cancel at Cr near 1"
+    );
+    let count = |f: &str| rows.iter().filter(|r| r.0 == f).count();
+    for (f, _) in &FRESH_FUNCTIONS[..7] {
+        assert!(count(f) >= 20, "{f}: {} route X rows", count(f));
+    }
+    assert!(count("crossflow_unmixed_ntu") >= 10);
+    assert!(count("shell_tube_effectiveness") >= 20);
+    let top = rows
+        .iter()
+        .filter(|r| r.0 == "crossflow_unmixed_effectiveness")
+        .fold(0.0_f64, |m, r| m.max(r.2[0]));
+    assert_eq!(top, 1e6, "D2.4: crossflow unmixed NTU up to 1e6");
+}
+
+/// D2.3: route S (the 1-2 shell matrix exponential, N shells as one linear system, and a
+/// Newton root of it for the NTU) agrees with `shell_tube_effectiveness` and `shell_tube_ntu`
+/// for N = 1, 2, 3, 5, 8 within the route O bound.
+#[test]
+fn fresh_points_route_s_shells() {
+    let t = fresh_table();
+    let rows = fresh_column(&t, "route_s");
+    let mut failures = Vec::new();
+    for (name, variant, a, _, s) in &rows {
+        let v = fresh_call(name, variant, a).unwrap();
+        let bound = fresh_bound::<f64>(name, variant, a, *s);
+        if !common::within((v - s).abs(), bound) {
+            failures.push(format!(
+                "{name} {variant} {a:?}: got {v} route S {s} bound {bound:e}"
+            ));
+        }
+    }
+    common::finish("fresh_points.tsv route S", &failures);
+    for f in ["shell_tube_effectiveness", "shell_tube_ntu"] {
+        for n in ["1", "2", "3", "5", "8"] {
+            let have = rows.iter().filter(|r| r.0 == f && r.1 == n).count();
+            assert!(have >= 4, "{f} N = {n}: {have} route S rows");
+        }
+    }
+}
+
+/// D2.7, D2.9: the textbook both-mixed form and `(a - b) / ln(a / b)` at 120 digits agree
+/// with the f64 results within the route O bound, at 20 rows per function, with the branch
+/// points (NTU < 1/8; a/b within 1e-9 of 1 and at most 2).
+#[test]
+fn fresh_points_120_digits() {
+    let t = fresh_table();
+    let rows = fresh_column(&t, "oracle_120");
+    let mut failures = Vec::new();
+    for (name, variant, a, _, h) in &rows {
+        let v = fresh_call(name, variant, a).unwrap();
+        let bound = fresh_bound::<f64>(name, variant, a, *h);
+        if !common::within((v - h).abs(), bound) {
+            failures.push(format!(
+                "{name} {variant} {a:?}: got {v} 120 digits {h} bound {bound:e}"
+            ));
+        }
+    }
+    common::finish("fresh_points.tsv 120 digits", &failures);
+    for f in [
+        "crossflow_both_mixed_effectiveness",
+        "log_mean_temperature_difference",
+        "counterflow_lmtd",
+        "parallel_flow_lmtd",
+    ] {
+        let have = rows.iter().filter(|r| r.0 == f).count();
+        assert!(have >= 20, "{f}: {have} rows at 120 digits");
+    }
+    let small = |r: &&(String, String, Vec<f64>, f64, f64)| {
+        r.0 == "crossflow_both_mixed_effectiveness" && r.2[0] < 0.125
+    };
+    assert!(rows.iter().filter(small).count() >= 4);
+    let ratio = |r: &&(String, String, Vec<f64>, f64, f64)| {
+        r.0 == "log_mean_temperature_difference" && r.2[0] / r.2[1] - 1.0 <= 1e-9
+    };
+    assert!(rows.iter().filter(ratio).count() >= 3);
 }
 
 /// Every public function of the crate root and its modules, with the number of fresh rows
@@ -2004,4 +2135,270 @@ fn d4_27_rows(crossflow: bool) -> Vec<String> {
         }
     }
     bad
+}
+
+// ---- D1, D6, D7: scope, documentation and test meaning (source text checks) ----
+
+fn repo_file(rel: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+fn rs_files(dir: &str) -> Vec<(String, String)> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(dir);
+    let mut out = Vec::new();
+    let Ok(entries) = std::fs::read_dir(&root) else {
+        return out;
+    };
+    let mut paths: Vec<_> = entries.filter_map(Result::ok).map(|e| e.path()).collect();
+    paths.sort();
+    for p in paths {
+        if p.extension().is_some_and(|x| x == "rs") {
+            let text = std::fs::read_to_string(&p).unwrap();
+            out.push((p.file_name().unwrap().to_string_lossy().into_owned(), text));
+        }
+    }
+    out
+}
+
+/// Removes all white space, trailing commas before `)` and the `crate::` path prefix.
+fn normalize_signature(s: &str) -> String {
+    let compact: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    compact.replace(",)", ")").replace("crate::", "")
+}
+
+/// The `pub fn` lines of src/*.rs: name, module file and the signature up to the body brace.
+fn public_fns() -> Vec<(String, String, String)> {
+    let mut out = Vec::new();
+    for (file, text) in rs_files("src") {
+        let mut rest = text.as_str();
+        while let Some(i) = rest.find("\npub fn ") {
+            let tail = &rest[i + 1..];
+            let end = tail.find('{').unwrap();
+            let sig = tail[..end].trim().to_string();
+            let name: String = sig["pub fn ".len()..]
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            out.push((name, file.clone(), sig));
+            rest = &tail[end..];
+        }
+    }
+    out
+}
+
+/// The `functions` names and the `signatures` entries of every spec/*.yaml.
+fn spec_entries() -> (Vec<String>, Vec<String>) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut names = Vec::new();
+    let mut sigs = Vec::new();
+    let mut paths: Vec<_> = std::fs::read_dir(root)
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .collect();
+    paths.sort();
+    for p in paths {
+        let text = std::fs::read_to_string(&p).unwrap();
+        let mut in_block = false;
+        for line in text.lines() {
+            if let Some(list) = line.strip_prefix("functions:") {
+                let list = list.trim().trim_start_matches('[').trim_end_matches(']');
+                names.extend(list.split(',').map(|s| s.trim().to_string()));
+                in_block = false;
+            } else if let Some(sig) = line.strip_prefix("signatures:") {
+                let sig = sig.trim();
+                if sig == "|" {
+                    in_block = true;
+                } else {
+                    let sig = sig.trim_matches('"');
+                    sigs.extend(sig.split("; pub fn").enumerate().map(|(k, s)| {
+                        if k == 0 {
+                            s.trim().to_string()
+                        } else {
+                            format!("pub fn {}", s.trim())
+                        }
+                    }));
+                }
+            } else if in_block && line.starts_with("  ") {
+                if line.trim().starts_with("pub fn") {
+                    sigs.push(line.trim().to_string());
+                }
+            } else {
+                in_block = false;
+            }
+        }
+    }
+    (names, sigs)
+}
+
+/// D1.1: the 22 functions of the PLAN.md scope are `pub fn` and are re-exported at the root.
+#[test]
+fn d1_1_scope_functions_are_root_reexports() {
+    let lib = normalize_signature(&repo_file("src/lib.rs"));
+    let fns: Vec<String> = public_fns().into_iter().map(|f| f.0).collect();
+    let scope = [
+        "counterflow_effectiveness",
+        "parallel_flow_effectiveness",
+        "phase_change_effectiveness",
+        "counterflow_ntu",
+        "parallel_flow_ntu",
+        "phase_change_ntu",
+        "shell_tube_effectiveness",
+        "shell_tube_ntu",
+        "crossflow_unmixed_effectiveness",
+        "crossflow_unmixed_ntu",
+        "crossflow_cmax_mixed_effectiveness",
+        "crossflow_cmin_mixed_effectiveness",
+        "crossflow_both_mixed_effectiveness",
+        "crossflow_cmax_mixed_ntu",
+        "crossflow_cmin_mixed_ntu",
+        "log_mean_temperature_difference",
+        "counterflow_lmtd",
+        "parallel_flow_lmtd",
+        "shell_tube_correction_factor",
+        "shell_tube_max_p",
+        "effectiveness",
+        "rate",
+    ];
+    for name in scope {
+        assert!(fns.iter().any(|f| f == name), "no pub fn {name}");
+        let listed = [",", "{", "::"].iter().any(|pre| {
+            [",", "}", ";"]
+                .iter()
+                .any(|post| lib.contains(&format!("{pre}{name}{post}")))
+        });
+        assert!(listed, "{name} is not re-exported at the root");
+    }
+}
+
+/// D1.4 to D1.7 and D1.11: the spec names and the `pub fn` names are the same set (37), and
+/// every spec signature equals the source signature (white space, trailing commas and the
+/// `crate::` prefix ignored).
+#[test]
+fn d1_4_spec_signatures_equal_public_fns() {
+    let (names, sigs) = spec_entries();
+    let fns = public_fns();
+    assert_eq!(names.len(), 37, "{names:?}");
+    assert_eq!(fns.len(), 37);
+    for (name, _, _) in &fns {
+        assert!(names.contains(name), "pub fn {name} has no spec");
+    }
+    assert_eq!(sigs.len(), 37, "{sigs:?}");
+    let mut differ = Vec::new();
+    for sig in &sigs {
+        let name: String = sig["pub fn ".len()..]
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || *c == '_')
+            .collect();
+        let (_, _, src) = fns.iter().find(|f| f.0 == name).expect("spec fn in src");
+        if normalize_signature(sig) != normalize_signature(src) {
+            differ.push(format!("spec `{sig}` / src `{src}`"));
+        }
+    }
+    assert!(differ.is_empty(), "{differ:#?}");
+}
+
+/// D1.2, D1.3, D1.12, D1.13, D1.14: exported types, sealed `Float`, dependencies, unsafe ban,
+/// version item.
+#[test]
+fn d1_types_dependencies_and_version() {
+    let lib = repo_file("src/lib.rs");
+    assert!(lib.contains("pub use arrangement::{Arrangement, Rating};"));
+    assert!(lib.contains("pub use error::Error;"));
+    assert!(lib.contains("pub use float::Float;"));
+    assert!(lib.contains("#![forbid(unsafe_code)]"));
+    assert!(lib.contains("#![cfg_attr(not(feature = \"std\"), no_std)]"));
+    assert!(lib.contains("/// The crate version, from `Cargo.toml`."));
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+    // D1.2: seven arrangements, the rating fields, the three error variants.
+    let all = [
+        Arrangement::Counterflow,
+        Arrangement::ParallelFlow,
+        Arrangement::ShellTube { shell_passes: 1 },
+        Arrangement::CrossflowUnmixed,
+        Arrangement::CrossflowCmaxMixed,
+        Arrangement::CrossflowCminMixed,
+        Arrangement::CrossflowBothMixed,
+    ];
+    assert_eq!(all.len(), 7);
+    let r: Rating<f32> = rate(Arrangement::Counterflow, 100.0_f32, 20.0, 2.0, 2.0, 2.0).unwrap();
+    let _ = (r.duty, r.t_hot_out, r.t_cold_out);
+    let arr = repo_file("src/arrangement.rs");
+    let err = repo_file("src/error.rs");
+    assert!(arr.contains("#[non_exhaustive]"));
+    assert!(err.contains("#[non_exhaustive]"));
+    for v in ["InvalidInput", "NoValue", "NoConvergence"] {
+        assert!(err.contains(v), "{v}");
+    }
+    // D1.3: sealed trait with the listed constants.
+    let float = repo_file("src/float.rs");
+    assert!(float.contains("Sealed"), "Float is not sealed");
+    for c in [
+        "ZERO",
+        "ONE",
+        "TWO",
+        "HALF",
+        "PI",
+        "NAN",
+        "EPSILON",
+        "MAX",
+        "MIN_POSITIVE",
+        "MANTISSA_DIGITS",
+    ] {
+        assert!(float.contains(&format!("const {c}")), "{c}");
+    }
+    // D1.12: libm is the only dependency, no dev-dependency, publish = false.
+    let cargo = repo_file("Cargo.toml");
+    assert!(cargo.contains("\n[dependencies]\nlibm = \"0.2\"\n\n"));
+    assert!(!cargo.contains("dev-dependencies"));
+    assert!(cargo.contains("\npublish = false\n"));
+}
+
+/// D1.10, D6.9, D7.4: no `todo!`/`unimplemented!`, no machine path, no ignore attribute without a reason.
+#[test]
+fn d1_10_d6_9_d7_4_source_hygiene() {
+    let todo = concat!("todo", "!(");
+    let unimpl = concat!("unimplemented", "!(");
+    for dir in ["src", "capi/src", "wasm/src"] {
+        for (file, text) in rs_files(dir) {
+            assert!(
+                !text.contains(todo) && !text.contains(unimpl),
+                "{dir}/{file}"
+            );
+            for bad in [concat!("/ho", "me/"), concat!("/da", "ta/")] {
+                assert!(!text.contains(bad), "{dir}/{file} names a machine path");
+            }
+        }
+    }
+    let bare = concat!("#[ig", "nore]");
+    for (file, text) in rs_files("tests") {
+        assert!(
+            !text.contains(bare),
+            "tests/{file}: an ignore attribute without a reason"
+        );
+    }
+}
+
+/// D6.1, D6.3, D6.5: every `pub fn` has a rustdoc with an example and an error section.
+#[test]
+fn d6_every_public_fn_has_example_and_errors() {
+    for (file, text) in rs_files("src") {
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.starts_with("pub fn ") {
+                continue;
+            }
+            let mut doc = Vec::new();
+            let mut j = i;
+            while j > 0 && (lines[j - 1].starts_with("///") || lines[j - 1].starts_with("#[")) {
+                j -= 1;
+                doc.push(lines[j]);
+            }
+            let doc = doc.join("\n");
+            assert!(doc.contains("# Examples"), "{file}: {line}");
+            assert!(doc.contains("# Errors"), "{file}: {line}");
+            assert!(doc.contains("```"), "{file}: {line}");
+        }
+    }
 }
