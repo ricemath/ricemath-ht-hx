@@ -35,7 +35,7 @@ fn cmin_mixed_inverse_on_an_exact_unit_product() {
     let mut found = 0;
     for _ in 0..128 {
         e = f64::from_bits(e.to_bits() + 1);
-        if -<f64 as Float>::ln_1p(-e) == 2.0 {
+        if (-<f64 as Float>::ln_1p(-e)).to_bits() == 2.0_f64.to_bits() {
             let n = cmin_ntu(e, 0.5).unwrap();
             assert!((n - 106.0 * core::f64::consts::LN_2).abs() < 1e-12, "{n}");
             assert!(cmin_fwd(n, 0.5).unwrap() >= e);
@@ -150,17 +150,24 @@ fn shell_tube_inverse_limit_follows_the_forward_limit() {
 fn narrowing_to_f32_matches_ieee_rounding() {
     let nan = <f32 as Float>::from_f64(f64::NAN);
     assert!(nan.is_nan());
-    for x in [
-        1.0_f64,
-        1.0 + f64::EPSILON,
-        -1.0,
-        -(1.0 + f64::EPSILON),
-        3.0e-39,
-        -3.0e-39,
-        1e39,
-    ] {
+    // Expected values by exact arithmetic: 1 + 2^-52 is below half an f32 ulp of 1;
+    // `sub(k)` is k * 2^-149 (an exact f32 subnormal); 2.5 and 3.5 ulps tie to even.
+    let sub = |k: u32| f64::from(f32::from_bits(k));
+    let half = sub(1) / 2.0;
+    let cases = [
+        (1.0_f64, 1.0_f32),
+        (1.0 + f64::EPSILON, 1.0),
+        (-1.0, -1.0),
+        (-(1.0 + f64::EPSILON), -1.0),
+        (sub(0x0020_abcd), f32::from_bits(0x0020_abcd)),
+        (-sub(0x0020_abcd), -f32::from_bits(0x0020_abcd)),
+        (sub(2) + half, f32::from_bits(2)),
+        (sub(3) + half, f32::from_bits(4)),
+        (1e39, f32::INFINITY),
+        (-1e39, f32::NEG_INFINITY),
+    ];
+    for (x, z) in cases {
         let y = <f32 as Float>::from_f64(x);
-        let z = x as f32;
         assert_eq!(y.to_bits(), z.to_bits(), "{x}");
     }
 }
