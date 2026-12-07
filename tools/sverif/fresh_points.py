@@ -324,6 +324,56 @@ def oracle(fn: str, variant: str, args: tuple[float, ...]) -> object:
     raise KeyError(fn)
 
 
+def route_x(fn: str, variant: str, x: tuple[float, ...]) -> float | None:
+    """Route X (numpy float64 textbook forms, scipy gammainc and brentq), or None."""
+    if fn in TAGS:
+        return fm.np_eff(TAGS[fn], *x)
+    if fn == "phase_change_effectiveness":
+        return fm.np_eff("phase_change", x[0], 0.0)
+    if fn == "shell_tube_effectiveness":
+        return fm.np_eff(shell_tag(variant), *x)
+    if fn == "crossflow_unmixed_ntu":
+        return fm.np_inverse("crossflow_unmixed", *x)
+    return None
+
+
+def route_s(fn: str, variant: str, x: tuple[Mpf, ...]) -> Mpf | None:
+    """Route S of the shell rows: the 1-2 shell matrix exponential, N shells as one system."""
+    if fn == "shell_tube_effectiveness":
+        return fm.arrangement_eff_s(shell_tag(variant), *x)
+    if fn == "shell_tube_ntu":
+        v, c = x
+        start = fm.inverse_s(shell_tag(variant), v, c)
+        return fm.newton_from(lambda n: fm.shell_eff_s(n, c, int(variant)), v, start, steps=40)
+    return None
+
+
+def digits_120(fn: str, x: tuple[Mpf, ...]) -> Mpf | None:
+    """The textbook both-mixed form and (a - b) / ln(a / b), evaluated at 120 digits."""
+    if fn == "crossflow_both_mixed_effectiveness":
+        return fm.both_mixed_eff_s(*x)
+    pairs = {
+        "log_mean_temperature_difference": lambda: (x[0], x[1]),
+        "counterflow_lmtd": lambda: (x[0] - x[3], x[1] - x[2]),
+        "parallel_flow_lmtd": lambda: (x[0] - x[2], x[1] - x[3]),
+    }
+    if fn not in pairs:
+        return None
+    with mp.workdps(120):
+        a, b = pairs[fn]()
+        r = a if a == b else (a - b) / mp.log(a / b)
+    return +r
+
+
+def text(v: object) -> str:
+    """Write an optional value: 17 significant digits, or `-`."""
+    if v is None:
+        return "-"
+    if isinstance(v, float | fm.np.floating):
+        return repr(float(v))
+    return mp.nstr(v, 17)
+
+
 def main() -> None:
     """Write the tsv."""
     ap = argparse.ArgumentParser()
@@ -335,8 +385,10 @@ def main() -> None:
     upstream = "given" if args.upstream_src else "none"
     lines = [
         (f"# generator: tools/sverif/fresh_points.py {today} "
-         f"mpmath {mp.__version__} upstream {upstream}"),
-        "function\tvariant\ta1\ta2\ta3\ta4\ta5\toracle\toracle_f32\tupstream",
+         f"mpmath {mp.__version__} numpy {fm.np.__version__} scipy {fm.scipy.__version__} "
+         f"upstream {upstream}"),
+        ("function\tvariant\ta1\ta2\ta3\ta4\ta5\toracle\toracle_f32\tupstream"
+         "\troute_x\troute_s\toracle_120"),
     ]
     for fn, variant, x in points():
         if any(key(fn, variant, x, single=single) in seen for single in (False, True)):
@@ -344,7 +396,10 @@ def main() -> None:
         x32 = tuple(f32(a) for a in x)
         o, o32 = (mp.nstr(oracle(fn, variant, a), 17) for a in (x, x32))
         cells = [repr(a) for a in x] + ["-"] * (5 - len(x))
-        lines.append("\t".join([fn, variant, *cells, o, o32, "-"]))
+        xm = tuple(mp.mpf(a) for a in x)
+        extra = [text(route_x(fn, variant, x)), text(route_s(fn, variant, xm)),
+                 text(digits_120(fn, xm))]
+        lines.append("\t".join([fn, variant, *cells, o, o32, "-", *extra]))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(lines) + "\n")
 
