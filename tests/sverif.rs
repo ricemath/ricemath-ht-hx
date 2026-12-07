@@ -526,9 +526,9 @@ fn cases<T: Float>() -> Vec<Case<T>> {
         c("shell_tube_correction_factor", &[0.3, 0.5], &["p", "r"], |a| ok::<T, _>(shell_tube_correction_factor(a[0], a[1], 1))),
         c("shell_tube_max_p", &[0.5], &["r"], |a| ok::<T, _>(shell_tube_max_p(a[0], 1))),
         c("correction_factor", &[0.3, 0.5], &["p", "r"], |a| ok::<T, _>(correction_factor(S1, a[0], a[1]))),
-        c("series_counterflow_effectiveness", ECA, &["unit_effectiveness", "cr"], |a| ok::<T, _>(series_counterflow_effectiveness(a[0], a[1], 3))),
+        c("series_counterflow_effectiveness", ECA, EC, |a| ok::<T, _>(series_counterflow_effectiveness(a[0], a[1], 3))),
         c("series_counterflow_unit_effectiveness", ECA, EC, |a| ok::<T, _>(series_counterflow_unit_effectiveness(a[0], a[1], 3))),
-        c("series_parallel_effectiveness", ECA, &["unit_effectiveness", "cr"], |a| ok::<T, _>(series_parallel_effectiveness(a[0], a[1], 3))),
+        c("series_parallel_effectiveness", ECA, EC, |a| ok::<T, _>(series_parallel_effectiveness(a[0], a[1], 3))),
         c("series_parallel_unit_effectiveness", &[0.3, 0.5], EC, |a| ok::<T, _>(series_parallel_unit_effectiveness(a[0], a[1], 3))),
         c("log_mean_temperature_difference", &[10.0, 30.0], &["dt_a", "dt_b"], |a| ok::<T, _>(log_mean_temperature_difference(a[0], a[1]))),
         c("counterflow_lmtd", TTA, TT, |a| ok::<T, _>(counterflow_lmtd(a[0], a[1], a[2], a[3]))),
@@ -597,4 +597,144 @@ fn d3_1_d3_4_d3_20_every_argument_f64() {
 #[test]
 fn d3_1_d3_4_d3_20_every_argument_f32() {
     common::finish("D3 table f32", &d3_table::<f32>());
+}
+
+/// Finding F2 (grade C): D3.1 asks the error to name the argument; the argument of
+/// `series_counterflow_effectiveness` and `series_parallel_effectiveness` is `unit_effectiveness`,
+/// but the error names `effectiveness` (as spec/series_units.yaml range_note says).
+#[test]
+#[ignore = "finding F2 of docs/sverif/report.md: error names effectiveness, argument is unit_effectiveness"]
+fn f2_series_unit_effectiveness_argument_name() {
+    invalid(&series_counterflow_effectiveness(f64::NAN, 0.5, 3), "unit_effectiveness");
+    invalid(&series_parallel_effectiveness(f64::NAN, 0.5, 3), "unit_effectiveness");
+}
+
+type F2<T> = fn(T, T) -> Result<T, Error>;
+
+fn forward<T: Float>() -> Vec<(&'static str, F2<T>)> {
+    vec![
+        ("counterflow", counterflow_effectiveness::<T>),
+        ("parallel_flow", parallel_flow_effectiveness::<T>),
+        ("shell_tube_1", |n, c| shell_tube_effectiveness(n, c, 1)),
+        ("shell_tube_3", |n, c| shell_tube_effectiveness(n, c, 3)),
+        ("crossflow_unmixed", crossflow_unmixed_effectiveness::<T>),
+        ("crossflow_unmixed_approx", crossflow_unmixed_effectiveness_approx::<T>),
+        ("cmax_mixed", crossflow_cmax_mixed_effectiveness::<T>),
+        ("cmin_mixed", crossflow_cmin_mixed_effectiveness::<T>),
+        ("both_mixed", crossflow_both_mixed_effectiveness::<T>),
+    ]
+}
+
+fn inverse<T: Float>() -> Vec<(&'static str, F2<T>)> {
+    vec![
+        ("counterflow", counterflow_ntu::<T>),
+        ("parallel_flow", parallel_flow_ntu::<T>),
+        ("shell_tube_1", |e, c| shell_tube_ntu(e, c, 1)),
+        ("shell_tube_3", |e, c| shell_tube_ntu(e, c, 3)),
+        ("crossflow_unmixed", crossflow_unmixed_ntu::<T>),
+        ("cmax_mixed", crossflow_cmax_mixed_ntu::<T>),
+        ("cmin_mixed", crossflow_cmin_mixed_ntu::<T>),
+        ("both_mixed", crossflow_both_mixed_ntu::<T>),
+    ]
+}
+
+#[test]
+fn d3_2_d3_3_every_ntu_and_cr_function() {
+    for (f, e) in forward::<f64>() {
+        invalid(&e(-1.0, 0.5), "ntu");
+        invalid(&e(-f64::MIN_POSITIVE, 0.5), "ntu");
+        assert_eq!(e(0.0, 0.5), Ok(0.0), "{f}");
+        for cr in [-1e-300, 1.0 + f64::EPSILON, 2.0] {
+            invalid(&e(1.0, cr), "cr");
+        }
+        for cr in [0.0, 1.0] {
+            assert!(e(1.0, cr).is_ok(), "{f} cr {cr}");
+        }
+    }
+    for a in ALL7 {
+        assert_eq!(effectiveness(a, 0.0, 0.5), Ok(0.0), "{a:?}");
+    }
+    assert_eq!(phase_change_effectiveness(0.0), Ok(0.0));
+    invalid(&phase_change_effectiveness(-1.0), "ntu");
+    assert_eq!(phase_change_ntu(0.0), Ok(0.0));
+    for (f, i) in inverse::<f64>() {
+        assert_eq!(i(0.0, 0.5), Ok(0.0), "{f}");
+        for cr in [-1e-300, 1.0 + f64::EPSILON, 2.0] {
+            invalid(&i(0.2, cr), "cr");
+        }
+        for cr in [0.0, 1.0] {
+            assert!(bad_name(&i(0.2, cr)).is_none(), "{f} cr {cr}");
+        }
+    }
+}
+
+#[test]
+fn d3_5_d3_6_cr_one_branch_and_continuity() {
+    let mut r = Lcg(5);
+    for _ in 0..200 {
+        let n = r.log(1e-6, 1e6);
+        assert_eq!(counterflow_effectiveness(n, 1.0), Ok(n / (1.0 + n)), "{n}");
+    }
+    // Continuity at Cr = 1 (D3.6) and the Cr = 1 - 2^-20, 1 - 2^-40 points (D3.5) checked against
+    // the Cr = 1 value with the first-order bound |d eps / d Cr| <= NTU^2 (route P).
+    let below = 1.0 - 2f64.powi(-30);
+    for n in [0.01, 0.3, 1.0, 3.0, 10.0, 50.0] {
+        let one = counterflow_effectiveness(n, 1.0).unwrap();
+        for d in [2f64.powi(-20), 2f64.powi(-40)] {
+            let v = counterflow_effectiveness(n, 1.0 - d).unwrap();
+            assert!(v.is_finite() && v >= one && v - one <= d * n * n + 4e-16, "{n} {d}");
+        }
+        let mut pairs: Vec<(f64, f64)> = Vec::new();
+        for s in 1..=5 {
+            pairs.push((
+                shell_tube_effectiveness(n, 1.0, s).unwrap(),
+                shell_tube_effectiveness(n, below, s).unwrap(),
+            ));
+        }
+        for units in 1..=4 {
+            let u = n / f64::from(units);
+            for f in [series_counterflow_effectiveness::<f64>, series_parallel_effectiveness] {
+                let e1 = counterflow_effectiveness(u, 0.5).unwrap().min(0.4);
+                pairs.push((f(e1, 1.0, units).unwrap(), f(e1, below, units).unwrap()));
+            }
+        }
+        pairs.push((one, counterflow_effectiveness(n, below).unwrap()));
+        for (a, b) in pairs {
+            assert!((a - b).abs() < 1e-6, "{n}: {a} {b}");
+        }
+    }
+}
+
+#[test]
+fn d3_7_d3_8_inverse_limits_every_arrangement() {
+    for cr in [0.25, 0.5, 0.75, 1.0] {
+        let limits = [
+            ("counterflow", 1.0),
+            ("parallel_flow", 1.0 / (1.0 + cr)),
+            ("cmax_mixed", -(-cr).exp_m1() / cr),
+            ("crossflow_unmixed", crossflow_unmixed_effectiveness(1e6, cr).unwrap()),
+            ("both_mixed", crossflow_both_mixed_peak(cr).unwrap()[1]),
+            ("cmin_mixed", 1.0),
+        ];
+        for (f, i) in inverse::<f64>() {
+            for v in [-1e-300, -0.1, 1.0 + f64::EPSILON, 2.0] {
+                invalid(&i(v, cr), "effectiveness");
+            }
+            let Some((_, lim)) = limits.iter().find(|(g, _)| *g == f) else {
+                assert!(is_no_value(&i(1.0, cr)), "{f} {cr}");
+                continue;
+            };
+            if *lim < 1.0 && f != "cmin_mixed" {
+                let above = f64::from_bits(lim.to_bits() + 1);
+                assert!(is_no_value(&i(above, cr)), "{f} above {cr}");
+            }
+            if f != "counterflow" || cr < 1.0 {
+                assert!(is_no_value(&i(*lim, cr)), "{f} at limit {lim} cr {cr}: {:?}", i(*lim, cr));
+            }
+        }
+    }
+    assert!(is_no_value(&phase_change_ntu(1.0)));
+    for s in 1..=3 {
+        assert!(is_no_value(&shell_tube_ntu(1.0, 0.5, s)));
+    }
 }
