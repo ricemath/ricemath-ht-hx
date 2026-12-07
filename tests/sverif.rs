@@ -552,7 +552,6 @@ fn fresh_points_effectiveness_dispatch_is_bit_equal() {
 
 use ricemath_ht_hx::crossflow_mixed::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu};
 use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
-use ricemath_ht_hx::flow::{counterflow_temperatures_at, parallel_flow_temperatures_at};
 use ricemath_ht_hx::lmtd::{mean_temperature_difference, p_and_r, ua_from_temperatures};
 use ricemath_ht_hx::shell_tube::{
     series_counterflow_effectiveness, series_counterflow_unit_effectiveness,
