@@ -109,6 +109,10 @@ def forward_points() -> list[Point]:
                for n in (log_uniform(u, 1e-9, 1e4) for u in weyl(200, 20)))
     for u, v in zip(weyl(400, 20), weyl(401, 20), strict=True):
         out.append(("crossflow_unmixed_effectiveness_approx", "-", (50.0 * u, round(v, 6))))
+    # D2.4: crossflow unmixed NTU up to the range end 1e6.
+    big = [1e6, *(log_uniform(u, 1e4, 1e6) for u in weyl(450, 4))]
+    out.extend(("crossflow_unmixed_effectiveness", "-", (n, round(v, 6)))
+               for n, v in zip(big, weyl(451, 5), strict=True))
     return out
 
 
