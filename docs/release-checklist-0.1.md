@@ -103,3 +103,33 @@ These points from `PLAN.md` ("Not measured or not done in the seed") are still o
 - Speed is not measured.
 
 The seed line that the stub functions have no code, and so do not meet their tolerances, is not still open: the 22 functions are implemented. The float-mirror note stays: the mirror uses the C library of the host for `exp`, `expm1`, `log1p` and `sqrt`, the crate uses `libm`, and the factor 4 covers the difference. The gate is the check that the fixture bounds hold.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list (`publish = false` stays). The earlier notes above about `tools/` in the package are replaced by this list: `tools/` and the documents are not in the package now.
+
+Output line of the gate step `crates.io package: file list and size`: `crates.io package: 68 files, archive 322639 bytes`
+
+Extra paths of the `include` list:
+
+- none (`EXTRA` of the gate step is empty). The data files of the function tests are under `tests/`.
+
+Files left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its functions, not the tests of the repository), each by a `"!/tests/<file>.rs"` entry at the end of `include`:
+
+- `tests/doc_examples.rs`: reads `docs/guide/` pages and the links of `README.md` to files outside the package.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` and reads `tools/oracle/`.
+- `tests/sverif.rs`: reads `spec/`, `PLAN.md`, `capi/`, `go/`, `python/` and the text of the source `Cargo.toml`, which `cargo package` rewrites.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: crate `ricemath-ht-hx`, Settings, Trusted Publishing: add repository `ricemath/ricemath-ht-hx-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: Settings, Environments: add the environment `crates-io` with required reviewers.
+3. Push a tag `v<version>` that equals the version of `Cargo.toml`. `.github/workflows/release.yml` runs the gate, `cargo publish --dry-run --locked`, and publishes only a version that is not on crates.io.
+
+Result of the proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line: `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s` (pass).
+- `cargo test --offline` in a copy of `package/ricemath-ht-hx-0.1.0/` outside the repository, last line: `    `--test sverif`` after `error: 4 targets failed:` (fail). 12 tests fail in 4 targets: `doc_examples` (1, a README or guide link goes to a file outside the package), `fn_docs` (5, read `tools/lint/check_fn_docs.py`), `lint_standard` (3, read `tools/lint/check_lints.py` and `tools/oracle/`), `sverif` (4, read `spec/`, `PLAN.md`, `capi/`, `go/`, `python/`, and the text of the source `Cargo.toml`, which `cargo package` rewrites). The folders to add are the folders that the package must not hold, and the `Cargo.toml` check cannot pass by an `include` entry. This row may not change tests: the owner decided (answer 2026-12-07) to leave these four files out of the package, as listed above.
+- Rerun with the four files left out: not yet run. The run that added the `"!/tests/..."` entries could not call `cargo` outside `tools/gate.sh`. The two last lines go here after the rerun.
+- The copy has no `rust-toolchain.toml`, so it builds with the default toolchain of the box.
