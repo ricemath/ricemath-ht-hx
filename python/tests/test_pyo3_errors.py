@@ -6,7 +6,6 @@ import os
 import sys
 
 import pytest
-
 from pyrmhthx import _errors
 from pyrmhthx._native import ErrorDetail
 
@@ -37,6 +36,8 @@ def native():
         pytest.skip("RICEMATH_HT_HX_PYO3 names no built pyo3 module")
     name = "pyrmhthx._native_pyo3"
     spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -45,11 +46,7 @@ def native():
 
 def detail_of(status, name=b"", reason=b""):
     """Make the C detail struct of a fault of this crate (no number is set)."""
-    detail = ErrorDetail()
-    detail.code = status
-    detail.field = name
-    detail.reason = reason
-    return detail
+    return ErrorDetail(code=status, field=name, reason=reason)
 
 
 @pytest.mark.parametrize("name", NAMES)
