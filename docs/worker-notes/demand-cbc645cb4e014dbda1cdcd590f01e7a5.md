@@ -11,3 +11,5 @@ First check: is pyo3 in the offline cargo registry (the gate is offline)?
   ran clippy, built, and ran python/tests/test_pyo3_errors.py: 30 passed. Block removed.
 - Full gate run started; the gate step "Python: pyo3 extension module" builds the cdylib and exports
   RICEMATH_HT_HX_PYO3 for the pytest step.
+- Gate run 1 failed at "lint standard v1": the `#[expect]` was a new lint exception. Replaced it with
+  an in-body extract of the list; gate run 2 started.

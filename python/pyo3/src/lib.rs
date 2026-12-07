@@ -116,11 +116,8 @@ pub fn to_py_err(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> 
 /// `"ntu"`), `no_value` or `no_convergence`; `inputs` are the argument names in C order.
 #[pyfunction]
 #[pyo3(name = "_raise_error")]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "pyo3 extracts a Python list into an owned Vec"
-)]
-fn raise_error(py: Python<'_>, variant: &str, inputs: Vec<String>) -> PyResult<()> {
+fn raise_error(py: Python<'_>, variant: &str, inputs: &Bound<'_, PyAny>) -> PyResult<()> {
+    let inputs: Vec<String> = inputs.extract()?;
     let e = match variant {
         "invalid_input" => Error::InvalidInput {
             name: "ntu",
