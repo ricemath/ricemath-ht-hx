@@ -1531,10 +1531,8 @@ fn d3_26_d3_27_d3_28_more_edges() {
     }
 }
 
-/// Finding F6 (grade C): D3.27 asks finite results equal to the Cr = 0 form for a subnormal Cr;
-/// the smallest subnormal Cr gives `NoValue`.
+/// Finding F6 (closed): D3.27 asks finite results equal to the Cr = 0 form for a subnormal Cr.
 #[test]
-#[ignore = "finding F6 of docs/sverif/report.md: subnormal Cr gives NoValue"]
 fn f6_subnormal_cr_equals_cr_zero() {
     let mut bad = Vec::new();
     let fs: [(&str, F2<f64>); 3] = [
