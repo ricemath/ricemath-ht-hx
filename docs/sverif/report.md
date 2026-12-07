@@ -65,7 +65,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.12 | yes | `d3_12_d3_13_lmtd_branch_and_cross`, `d3_12_lmtd_edges`. |
 | D3.13 | yes | `d3_12_d3_13_lmtd_branch_and_cross`. |
 | D3.14 | yes | `d3_14_both_mixed_bernoulli_switch`. |
-| D3.15 | no | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` fails: finding F4. |
+| D3.15 | yes | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` passes (row HX-SVERIF-FIX-R3-2): `shell_tube_correction_factor` returns NoValue for P at or above `shell_tube_max_p` with 2 or more shells. |
 | D3.16 | yes | `d3_16_both_mixed_in_dispatchers`. |
 | D3.17 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (7 arrangements). |
 | D3.18 | no | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`; `f5_rate_crossflow_unmixed_huge_ua` fails: finding F5. |
@@ -191,9 +191,9 @@ Each finding below has an ignored test in tests/sverif.rs. The recorded output i
 
 Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offline --locked -j 2 --test sverif -- --ignored`, 9 failed):
 - F1, grade B, still open: D5.6 closed (yes) and D1.9 checked (no, F11) in this row; the SKIPPED statements listed in "Recheck 2" remain.
-- F2, grade C, still open: same output, `left: Some("effectiveness")`, `right: Some("unit_effectiveness")`.
+- F2, grade C, still open: same output, `left: Some("effectiveness")`, `right: Some("unit_effectiveness")`. Row HX-SVERIF-FIX-R3-2 did not change the name: the generated fixture `tests/data/series_units.tsv` (rows `InvalidInput:effectiveness`, replayed by `tests/series_units.rs`) and `spec/series_units.yaml` `range_note` require `effectiveness`, and those files are outside the row scope; question filed to the owner.
 - F3, grade D, still open: same output, `ntu 100 cr 0.1: 1.000000000000001e0` and 12 more rows.
-- F4, grade C, still open: same output, 3 rows, `N 2 R 1.6 P 0.549632060545274: Ok(0.05841879119553327)`.
+- F4, grade C, closed by row HX-SVERIF-FIX-R3-2: `shell_tube_correction_factor` now returns NoValue when P is at or above `shell_tube_max_p(R, N)` for N >= 2; `f4_correction_factor_at_max_p` runs without `#[ignore]` and passes.
 - F5, grade C, still open: same output, `Err(InvalidInput { name: "ntu", reason: "must be at most 1e6" })`.
 - F6, grade C, still open: 14 rows, for example `cmax_mixed ntu 0.5 cr 5e-324: Ok(0.0), Cr = 0 gives 0.3934693402873666`.
 - F7, grade C, still open: same output, `0.8646647167633873`.
