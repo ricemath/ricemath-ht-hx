@@ -231,7 +231,7 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
+/// [`Error::InvalidInput`] for nonfinite or out-of-range `unit_effectiveness` or `cr`,
 /// or zero `units`, checked in argument order. Zero and one are accepted as limiting values.
 /// # Examples
 /// ```
@@ -294,7 +294,7 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
+/// [`Error::InvalidInput`] for nonfinite or out-of-range `unit_effectiveness` or `cr`,
 /// or zero `units`, checked in argument order. [`Error::NoValue`] at or above `1 / (1 + cr)`.
 /// # Examples
 /// ```
