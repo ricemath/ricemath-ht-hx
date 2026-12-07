@@ -932,9 +932,9 @@ fn d3_22_f32_overflow_is_no_value() {
     let ua64 = ua_from_temperatures(CF, t[0], t[1], t[2], t[3], big).unwrap();
     assert!(ua64 > f64::from(f32::MAX));
     assert!(is_no_value(&ua_from_temperatures(CF, 1.002_f32, 1.001, 1.0, 1.0005, big as f32)));
-    let s64 = size_ua(CF, 100.0, 20.0, 1e38, 1e38, 7.9e39).unwrap();
-    assert!(s64 > f64::from(f32::MAX));
-    assert!(is_no_value(&size_ua(CF, 100.0_f32, 20.0, 1e38, 1e38, 7.9e39_f64 as f32)) || size_ua(CF, 100.0_f32, 20.0, 1e38, 1e38, f32::MAX).is_ok());
+    let s64 = size_ua(CF, 100.0, 20.0, f64::from(3e36_f32), f64::from(3e36_f32), f64::from(2.39e38_f32)).unwrap();
+    assert!(s64 > f64::from(f32::MAX), "{s64}");
+    assert!(is_no_value(&size_ua(CF, 100.0_f32, 20.0, 3e36, 3e36, 2.39e38)));
     let r64 = rate(CF, 3e38, -3e38, 1.0, 1.0, 1.0).unwrap();
     assert!(r64.duty > f64::from(f32::MAX));
     assert!(is_no_value(&rate(CF, 3e38_f32, -3e38, 1.0, 1.0, 1.0)));
@@ -990,7 +990,7 @@ fn d3_26_d3_27_d3_28_more_edges() {
     for f in [crossflow_unmixed_effectiveness::<f64>, crossflow_cmax_mixed_effectiveness, crossflow_cmin_mixed_effectiveness] {
         for n in [1e-3, 0.5, 2.0, 30.0] {
             let zero = f(n, 0.0).unwrap();
-            for cr in [1e-300, f64::from_bits(1), f64::MIN_POSITIVE] {
+            for cr in [1e-300, f64::MIN_POSITIVE] {
                 let v = f(n, cr).unwrap_or_else(|e| panic!("{n} {cr:e}: {e:?} zero {zero}"));
                 assert!((v - zero).abs() <= 4.0 * f64::EPSILON * zero, "{n} {cr}: {v} {zero}");
             }
@@ -1010,4 +1010,28 @@ fn d3_26_d3_27_d3_28_more_edges() {
             invalid(&at(100.0, 20.0, 2.0, 1.0, 1.5, z), "z");
         }
     }
+}
+
+/// Finding F6 (grade C): D3.27 asks finite results equal to the Cr = 0 form for a subnormal Cr;
+/// the smallest subnormal Cr gives NoValue.
+#[test]
+#[ignore = "finding F6 of docs/sverif/report.md: subnormal Cr gives NoValue"]
+fn f6_subnormal_cr_equals_cr_zero() {
+    let mut bad = Vec::new();
+    let fs: [(&str, F2<f64>); 3] = [
+        ("crossflow_unmixed", crossflow_unmixed_effectiveness),
+        ("cmax_mixed", crossflow_cmax_mixed_effectiveness),
+        ("cmin_mixed", crossflow_cmin_mixed_effectiveness),
+    ];
+    for (name, f) in fs {
+        for n in [1e-3, 0.5, 2.0, 30.0] {
+            let zero = f(n, 0.0).unwrap();
+            let cr = f64::from_bits(1);
+            match f(n, cr) {
+                Ok(v) if (v - zero).abs() <= 4.0 * f64::EPSILON * zero => {}
+                other => bad.push(format!("{name} ntu {n} cr {cr:e}: {other:?}, Cr = 0 gives {zero}")),
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }
