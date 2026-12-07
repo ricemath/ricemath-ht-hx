@@ -11,7 +11,9 @@ fn p_exactly_one_alone_takes_the_p_guard() {
     for n in [1_u32, 2, 3] {
         for r in [0.25_f64, 0.5, 0.75] {
             assert_eq!(f(1.0_f64, r, n), Err(AT_ONE), "r={r} n={n}");
-            assert_eq!(f(1.0_f32, r as f32, n), Err(AT_ONE), "r={r} n={n}");
+        }
+        for r in [0.25_f32, 0.5, 0.75] {
+            assert_eq!(f(1.0_f32, r, n), Err(AT_ONE), "r={r} n={n}");
         }
     }
 }
@@ -22,7 +24,9 @@ fn p_times_r_at_one_alone_takes_the_p_guard() {
     for n in [1_u32, 2, 4] {
         for (p, r) in [(0.5_f64, 2.0_f64), (0.25, 4.0), (0.5, 3.0), (0.75, 2.0)] {
             assert_eq!(f(p, r, n), Err(AT_ONE), "p={p} r={r} n={n}");
-            assert_eq!(f(p as f32, r as f32, n), Err(AT_ONE), "p={p} r={r} n={n}");
+        }
+        for (p, r) in [(0.5_f32, 2.0_f32), (0.25, 4.0), (0.5, 3.0), (0.75, 2.0)] {
+            assert_eq!(f(p, r, n), Err(AT_ONE), "p={p} r={r} n={n}");
         }
     }
 }
