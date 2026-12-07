@@ -108,11 +108,18 @@ The seed line that the stub functions have no code, and so do not meet their tol
 
 `Cargo.toml` has an `include` list (`publish = false` stays). The earlier notes above about `tools/` in the package are replaced by this list: `tools/` and the documents are not in the package now.
 
-Output line of the gate step `crates.io package: file list and size`: `crates.io package: 80 files, archive 359729 bytes`
+Output line of the gate step `crates.io package: file list and size`: `crates.io package: 68 files, archive 322639 bytes`
 
 Extra paths of the `include` list:
 
-- `/docs/guide/**`: read by `tests/doc_examples.rs` (`include_str!` of the guide pages, `read_dir` of `docs/guide`, `docs/guide/index.md`). The packed test does not compile without it.
+- none (`EXTRA` of the gate step is empty). The data files of the function tests are under `tests/`.
+
+Files left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its functions, not the tests of the repository), each by a `"!/tests/<file>.rs"` entry at the end of `include`:
+
+- `tests/doc_examples.rs`: reads `docs/guide/` pages and the links of `README.md` to files outside the package.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` and reads `tools/oracle/`.
+- `tests/sverif.rs`: reads `spec/`, `PLAN.md`, `capi/`, `go/`, `python/` and the text of the source `Cargo.toml`, which `cargo package` rewrites.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -123,5 +130,6 @@ Owner steps for trusted publishing, after the first publish by hand:
 Result of the proof (run once, not a gate step):
 
 - `cargo package --allow-dirty --offline`, last line: `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s` (pass).
-- `cargo test --offline` in a copy of `package/ricemath-ht-hx-0.1.0/` outside the repository, last line: `    `--test sverif`` after `error: 4 targets failed:` (fail). 12 tests fail in 4 targets: `doc_examples` (1, a README or guide link goes to a file outside the package), `fn_docs` (5, read `tools/lint/check_fn_docs.py`), `lint_standard` (3, read `tools/lint/check_lints.py` and `tools/oracle/`), `sverif` (4, read `spec/`, `PLAN.md`, `capi/`, `go/`, `python/`, and the text of the source `Cargo.toml`, which `cargo package` rewrites). The folders to add are the folders that the package must not hold, and the `Cargo.toml` check cannot pass by an `include` entry. This row may not change tests: the owner decides (see `NEEDS_OWNER.json` of the row).
+- `cargo test --offline` in a copy of `package/ricemath-ht-hx-0.1.0/` outside the repository, last line: `    `--test sverif`` after `error: 4 targets failed:` (fail). 12 tests fail in 4 targets: `doc_examples` (1, a README or guide link goes to a file outside the package), `fn_docs` (5, read `tools/lint/check_fn_docs.py`), `lint_standard` (3, read `tools/lint/check_lints.py` and `tools/oracle/`), `sverif` (4, read `spec/`, `PLAN.md`, `capi/`, `go/`, `python/`, and the text of the source `Cargo.toml`, which `cargo package` rewrites). The folders to add are the folders that the package must not hold, and the `Cargo.toml` check cannot pass by an `include` entry. This row may not change tests: the owner decided (answer 2026-12-07) to leave these four files out of the package, as listed above.
+- Rerun with the four files left out: not yet run. The run that added the `"!/tests/..."` entries could not call `cargo` outside `tools/gate.sh`. The two last lines go here after the rerun.
 - The copy has no `rust-toolchain.toml`, so it builds with the default toolchain of the box.
