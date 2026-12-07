@@ -64,7 +64,7 @@ def log_uniform(u: float, lo: float, hi: float) -> float:
     return float(lo * (hi / lo) ** u)
 
 
-def key(fn: str, variant: str, args: tuple[float, ...], single: bool) -> tuple[object, ...]:
+def key(fn: str, variant: str, args: tuple[float, ...], *, single: bool) -> tuple[object, ...]:
     """Round a row's inputs to the indicated binary float type."""
     return (fn, variant, *(f32(a) if single else a for a in args))
 
@@ -82,7 +82,7 @@ def fixture_rows() -> set[tuple[object, ...]]:
             args = tuple(float(f[c]) for c in cols if f[c] != "-")
             for single in (False, True):
                 with fm.np.errstate(over="ignore"):
-                    seen.add(key(f[0], f[1], args, single))
+                    seen.add(key(f[0], f[1], args, single=single))
     return seen
 
 
@@ -282,18 +282,18 @@ def both_mixed_ntu(x: tuple[mp.mpf, ...]) -> mp.mpf:
 
 
 ROUTES = {
-    "crossflow_unmixed_effectiveness_approx": lambda v, x: fm.cu_eff(*x),
-    "phase_change_effectiveness": lambda v, x: fm.pc_eff(x[0]),
-    "phase_change_ntu": lambda v, x: -mp.log1p(-x[0]),
+    "crossflow_unmixed_effectiveness_approx": lambda _v, x: fm.cu_eff(*x),
+    "phase_change_effectiveness": lambda _v, x: fm.pc_eff(x[0]),
+    "phase_change_ntu": lambda _v, x: -mp.log1p(-x[0]),
     "crossflow_both_mixed_peak": lambda v, x: both_peak(x[0])[int(v)],
-    "crossflow_both_mixed_ntu": lambda v, x: both_mixed_ntu(x),
+    "crossflow_both_mixed_ntu": lambda _v, x: both_mixed_ntu(x),
     "shell_tube_effectiveness": lambda v, x: fm.shell_eff(x[0], x[1], int(v)),
     "shell_tube_ntu": lambda v, x: fm.inverse(shell_tag(v), *x),
     "shell_tube_max_p": lambda v, x: fm.max_p(x[0], int(v)),
     "shell_tube_correction_factor": lambda v, x: fm.f_factor(x[0], x[1], int(v)),
-    "log_mean_temperature_difference": lambda v, x: fm.lmtd(*x),
-    "counterflow_lmtd": lambda v, x: fm.cf_lmtd(*x),
-    "parallel_flow_lmtd": lambda v, x: fm.pf_lmtd(*x),
+    "log_mean_temperature_difference": lambda _v, x: fm.lmtd(*x),
+    "counterflow_lmtd": lambda _v, x: fm.cf_lmtd(*x),
+    "parallel_flow_lmtd": lambda _v, x: fm.pf_lmtd(*x),
     "rate": rate,
     "size_ua": size_ua,
     "p_and_r": p_and_r,
@@ -332,7 +332,7 @@ def main() -> None:
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\toracle\toracle_f32\tupstream",
     ]
     for fn, variant, x in points():
-        if any(key(fn, variant, x, single) in seen for single in (False, True)):
+        if any(key(fn, variant, x, single=single) in seen for single in (False, True)):
             continue
         x32 = tuple(f32(a) for a in x)
         o, o32 = (mp.nstr(oracle(fn, variant, a), 17) for a in (x, x32))
