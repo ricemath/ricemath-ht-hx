@@ -173,11 +173,11 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
 /// is accurate, at most 1 and does not fall as NTU rises (statements D4.1, D4.2, D4.3).
 fn series(x: f64, cr: f64) -> f64 {
     let y = cr * x;
-    let (lo_x, hi_x, rx_top, tot_x) = window(x);
-    let (lo_y, hi_y, ry_top, tot_y) = window(y);
+    let (lo_x, hi_x, x_top_weight, tot_x) = window(x);
+    let (lo_y, hi_y, y_top_weight, tot_y) = window(y);
     let top = hi_x.max(hi_y);
     let floor_n = lo_x.min(lo_y);
-    let (mut rx, mut ry) = (rx_top, ry_top);
+    let (mut rx, mut ry) = (x_top_weight, y_top_weight);
     let mut tx = 0.0;
     let mut ty = 0.0;
     let mut s = 0.0;
@@ -200,7 +200,7 @@ fn series(x: f64, cr: f64) -> f64 {
         return direct;
     }
     // Complement: m runs from top down to lo_x; g holds G(m) before the update at m.
-    let (mut rx, mut ry) = (rx_top, ry_top);
+    let (mut rx, mut ry) = (x_top_weight, y_top_weight);
     let mut ty = 0.0;
     let mut g = 0.0;
     let mut c = 0.0;
