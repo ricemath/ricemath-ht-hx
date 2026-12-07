@@ -77,7 +77,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.24 | SKIPPED | `d3_24_d3_25_error_variants` reaches InvalidInput and NoValue from public calls. NoConvergence is only constructed; no public call that reaches it was found, and unreachability is not proven. |
 | D3.25 | yes | `d3_24_d3_25_error_variants`, `d3_25_error_display_names_variant` (Display text, `core::error::Error`). |
 | D3.26 | yes | `d3_26_d3_27_d3_28_more_edges`, `d3_26_both_mixed_inverse_edges`. |
-| D3.27 | no | Cr = 1e-6 is checked in `d3_26_d3_27_d3_28_more_edges`; `f6_subnormal_cr_equals_cr_zero` fails: finding F6. |
+| D3.27 | yes | Cr = 1e-6 is checked in `d3_26_d3_27_d3_28_more_edges`; Cr = 1e-300, 5e-324 and 2.2250738585072014e-308 in `f6_subnormal_cr_equals_cr_zero` (finding F6 closed in row HX-SVERIF-FIX-R3-3: a Cr below EPSILON uses the Cr = 0 form). |
 | D3.28 | yes | `d3_26_d3_27_d3_28_more_edges` (z = 0, z = 1 against `rate`, z out of range and NaN). |
 | D4.1 | no | `d4_1_effectiveness_in_unit_interval` (10000 points per function, f64 and f32) passes except crossflow unmixed above 1: finding F3. |
 | D4.2 | no | `d4_2_to_d4_8_effectiveness_grid` (200 NTU per Cr, 11 Cr) passes; crossflow unmixed is excluded above NTU 50, where it falls: finding F3. |
@@ -181,7 +181,7 @@ Each finding below has an ignored test in tests/sverif.rs. The recorded output i
 - F3, grade D (D4.1, D4.2, D3.7): `f3_crossflow_unmixed_effectiveness_at_most_one`. Crossflow unmixed effectiveness is above 1 and falls with NTU at large NTU. Output: `ntu 100 cr 0.1: 1.000000000000001e0`, `falls at ntu 1000 cr 0.1: 9.99999999999998e-1`.
 - F4, grade C (D3.15): `f4_correction_factor_at_max_p`. At P = `shell_tube_max_p` with 2 or 3 shells, F is finite and not NoValue. Output: `N 2 R 1.6 P 0.549632060545274: Ok(0.05841879119553327)`.
 - F5, grade C (D3.18, D3.21): `f5_rate_crossflow_unmixed_huge_ua`. Output: `Err(InvalidInput { name: "ntu", reason: "must be at most 1e6" })`.
-- F6, grade C (D3.27): `f6_subnormal_cr_equals_cr_zero`. Output: `crossflow_unmixed ntu 0.001 cr 5e-324: Err(NoValue { reason: "the result is not a finite value of the type" })`.
+- F6, grade C (D3.27), closed in row HX-SVERIF-FIX-R3-3 (the test is no longer ignored): `f6_subnormal_cr_equals_cr_zero`. Output before the fix: `crossflow_unmixed ntu 0.001 cr 5e-324: Err(NoValue { reason: "the result is not a finite value of the type" })`.
 - F7, grade C, statement text (D3.7, D4.7): `f7_cmin_mixed_limit_is_one_as_stated`. The closed form tends to 1 - exp(-1/Cr). Output at NTU 1e6, Cr 0.5: `0.8646647167633873`.
 - F8, grade C (D4.3, D4.25, D4.27): `f8_crossflow_unmixed_four_eps`. Crossflow unmixed (exact and approximation) misses the 4 eps bounds. Output: `F8: 64 failed rows` (13 D4.27 rows, for example `crossflow_unmixed 1.6595031 0.7056813: 0.6401679235086497 0.6401683688163757`; 2 D4.25 rows; 49 D4.3 rows from NTU 66.9 up).
 - F9, grade C, statement text (D4.17, D4.20): `f9_lmtd_identity_and_second_law_strict`. Near equilibrium, the LMTD of rounded outlet temperatures is ill-conditioned and the parallel-flow outlets can cross by rounding. Output: `F9: 21 failed rows` (4 counterflow and 16 parallel-flow D4.20 rows, for example `ParallelFlow ...: 5.863901861910339 5.8639109931802205`; 1 strict D4.17 row).
