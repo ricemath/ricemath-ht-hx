@@ -209,6 +209,28 @@ Row HX-SVERIF-FIX-R3-4 (statement text, 2026-12-07): the D3.7, D4.6, D4.7, D4.17
 
 Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1); F7, F9, F10 (row HX-SVERIF-FIX-R3-4); F11 (row HX-SVERIF-FIX-R3-5). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
 
-SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
+Grade of recheck 2: D, 2026-12-07, base e4f642af972455386dbb7b1f784a49eac5132525.
 
 Row HX-SVERIF-FIX-R3-6: D5.3, D5.7, D5.8, D5.9 and D5.13 are now yes (evidence in the table; inventory lines `wasm` and `go-cgo` recomputed by `d5_binding_inventory_matches_report`). D5.4, D5.5, D5.12, D5.14 to D5.19 and D3.24 stay SKIPPED, each with the missing tool named. No src/ line changed. F1 stays open for these SKIPPED statements.
+
+## Recheck 3
+Row HX-SVERIF-4-RECHECK-3, after the fix rows HX-SVERIF-FIX-R3-1 to HX-SVERIF-FIX-R3-6. Base commit: 680530c4ad112875643dbb06aea4d08589a89725. Date: 2026-12-07.
+
+Tests: tests/sverif.rs has no `#[ignore]` left (the fix rows removed each one). `cargo test --offline --locked -j 2 --test sverif`: 72 passed, 0 failed, 0 ignored, 1.15 s (debug build). The finding tests `f2_series_unit_effectiveness_argument_name`, `f3_crossflow_unmixed_effectiveness_at_most_one`, `f4_correction_factor_at_max_p`, `f5_rate_crossflow_unmixed_huge_ua`, `f6_subnormal_cr_equals_cr_zero`, `f7_cmin_mixed_limit_is_one_as_stated`, `f8_crossflow_unmixed_four_eps`, `f9_lmtd_identity_and_second_law_strict` and `f10_shell_one_above_crossflow_unmixed` are in the 72 and pass.
+
+Tools: `python3 -I -c 'import mpmath, numpy, scipy'` succeeds (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3), so no statement is SKIPPED for a missing Python module. The upstream `ht` source is still not in the repository. No fresh point was added: no statement checked again in this row needs an oracle value.
+
+Status of each finding:
+- F2, grade C: closed (row HX-SVERIF-FIX-R3-2; `f2_series_unit_effectiveness_argument_name` passes, no ignore attribute).
+- F3, grade D: closed (row HX-SVERIF-FIX-R3-1; `f3_crossflow_unmixed_effectiveness_at_most_one` passes).
+- F4, grade C: closed (row HX-SVERIF-FIX-R3-2; `f4_correction_factor_at_max_p` passes).
+- F5, grade C: closed (owner decision 2026-12-07; `f5_rate_crossflow_unmixed_huge_ua` passes).
+- F6, grade C: closed (row HX-SVERIF-FIX-R3-3; `f6_subnormal_cr_equals_cr_zero` passes).
+- F7, F9, F10, grade C: closed (row HX-SVERIF-FIX-R3-4; corrected statements, the three tests pass).
+- F8, grade C: closed (row HX-SVERIF-FIX-R3-1; `f8_crossflow_unmixed_four_eps` passes).
+- F11, grade C: closed (row HX-SVERIF-FIX-R3-5; `d1_9_readme_says_plate_correlations_are_absent`, `d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation` and `d6_1_d6_7_root_and_both_mixed_sentences_match_code` pass).
+- F1, grade B: still open. Checked again in this row: D3.1 (yes), D6.8 (yes), D7.7 (yes), D7.8 (yes); D7.6 counted, but its C10 grid clause stays SKIPPED. Still SKIPPED, each with its reason in the table: D1.8 (upstream source), D3.24 (reachability of NoConvergence), D5.4, D5.5 (C harness), D5.12, D5.17, D7.3 (tolerance reread against C9), D5.14, D5.18, D5.19 (cross-surface harness and 100-point generator), D5.15, D5.16 (Python stub and status checks), D6.6 (binding guide lists), D7.2 (assert sample), D7.6 (C10 grids). No check showed a wrong value, so F1 has no ignored test.
+
+Closed findings: F2 to F11. Open findings: F1 (grade B). The lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-07 680530c4ad112875643dbb06aea4d08589a89725
