@@ -989,11 +989,10 @@ fn d3_1_d3_4_d3_20_every_argument_f32() {
     common::finish("D3 table f32", &d3_table::<f32>());
 }
 
-/// Finding F2 (grade C): D3.1 asks the error to name the argument; the argument of
+/// Finding F2 (fixed): D3.1 asks the error to name the argument; the argument of
 /// `series_counterflow_effectiveness` and `series_parallel_effectiveness` is `unit_effectiveness`,
-/// but the error names `effectiveness` (as `spec/series_units.yaml` `range_note` says).
+/// and the error names `unit_effectiveness`.
 #[test]
-#[ignore = "finding F2 of docs/sverif/report.md: error names effectiveness, argument is unit_effectiveness"]
 fn f2_series_unit_effectiveness_argument_name() {
     invalid(
         &series_counterflow_effectiveness(f64::NAN, 0.5, 3),
@@ -1325,8 +1324,8 @@ fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
     }
 }
 
-/// Finding F4 (grade C): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
-/// `shell_tube_max_p` returns gives a finite F.
+/// Finding F4 (fixed): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
+/// `shell_tube_max_p` returns now gives `NoValue`.
 #[test]
 fn f4_correction_factor_at_max_p() {
     let mut finite = Vec::new();

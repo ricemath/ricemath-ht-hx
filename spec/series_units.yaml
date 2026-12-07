@@ -7,7 +7,7 @@ signatures: "pub fn series_counterflow_effectiveness<T: Float>(unit_effectivenes
 summary: "Combined and unit effectiveness of N equal units in counterflow or parallel-flow series"
 fixture: ../data/series_units.tsv series_counterflow_effectiveness
 formula: "Counterflow: (q^N-1)/(q^N-Cr), q=(1-e1 Cr)/(1-e1); Cr=1: N e1/(1+(N-1)e1). Parallel: (1-(1-e1(1+Cr))^N)/(1+Cr). Inverses take the Nth root. Stable evaluation uses exp_m1 and ln_1p."
-range_note: "Check effectiveness and cr finite in [0,1], then units>=1; InvalidInput names effectiveness, cr, units. Parallel inputs at or above 1/(1+Cr) give NoValue. Counterflow accepts zero and one. N=1 returns input after validation."
+range_note: "Check effectiveness and cr finite in [0,1], then units>=1; InvalidInput names unit_effectiveness (series_counterflow_effectiveness, series_parallel_effectiveness) or effectiveness (the two unit functions), then cr, units. Parallel inputs at or above 1/(1+Cr) give NoValue. Counterflow accepts zero and one. N=1 returns input after validation."
 citations:
   - source: "Equal-unit effectiveness relations; no source text read"
     locator: missing
