@@ -4,8 +4,8 @@
 import struct
 from collections import Counter
 
-import pytest
 import pyrmhthx as hx
+import pytest
 from pyrmhthx import _functions
 
 from .test_part1 import (

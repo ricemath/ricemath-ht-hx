@@ -8,8 +8,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
 import pyrmhthx as hx
+import pytest
 
 # Rust FUNCTION_NAMES order; integer positions refer to the emitted argument list.
 # Arrangement dispatchers move shell_passes from position 1 to the Python last argument.

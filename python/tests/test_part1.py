@@ -12,8 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmhthx as hx
+import pytest
 from pyrmhthx import _functions, _native
 from pyrmhthx._errors import KINDS
 from pyrmhthx._native import _KINDS
