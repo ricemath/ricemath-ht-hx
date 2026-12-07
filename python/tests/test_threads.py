@@ -5,7 +5,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
 
-import ricemath_ht_hx as hx
+import pyrmhthx as hx
 
 from .test_replay import FUNCTIONS, Row, read_rows
 

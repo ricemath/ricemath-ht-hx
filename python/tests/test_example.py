@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_ht_hx as hx
+import pyrmhthx as hx
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -5,8 +5,8 @@ import struct
 from collections import Counter
 
 import pytest
-import ricemath_ht_hx as hx
-from ricemath_ht_hx import _functions
+import pyrmhthx as hx
+from pyrmhthx import _functions
 
 from .test_part1 import (
     _call,

@@ -2,7 +2,7 @@
 
 ## Status
 
-The private `ricemath_ht_hx` package lives in [python/](../python/).
+The private `pyrmhthx` package lives in [python/](../python/).
 It is not published and has no wheel. Its runtime uses only the Python standard
 library. Development checks use ruff and plain pytest, as run by the gate.
 
@@ -40,7 +40,7 @@ Use a C library built from the same revision as the Python package.
 ## API
 
 ```python
-import ricemath_ht_hx as hx
+import pyrmhthx as hx
 
 eps = hx.counterflow_effectiveness(2.0, 0.5)
 rated = hx.rate(hx.Arrangement.COUNTERFLOW, 100.0, 20.0, 2.0, 3.0, 4.0)

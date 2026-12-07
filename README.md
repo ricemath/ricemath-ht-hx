@@ -156,7 +156,7 @@ See [docs/wasm.md](docs/wasm.md) for build commands, Node usage, calling rules a
 
 ## Python
 
-The `ricemath_ht_hx` package in `python/` uses standard-library ctypes to call the C library.
+The `pyrmhthx` package in `python/` uses standard-library ctypes to call the C library.
 It is not published and has no wheel. See [docs/python.md](docs/python.md) for setup, API and a checked example.
 
 ## Citations and licence
