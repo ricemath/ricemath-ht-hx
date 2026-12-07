@@ -33,8 +33,8 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
 2. The both-mixed crossflow effectiveness is not monotonic in NTU (for `Cr > 0` it has a maximum, near NTU = 3 to 5
    for `Cr` from 0.25 to 1; checked in the seed session with mpmath). An NTU from an effectiveness is ambiguous there, so
    the inverse is in two functions (spec/both_mixed_inverse.yaml): `crossflow_both_mixed_peak` gives the peak, and
-   `crossflow_both_mixed_ntu` gives the NTU on the rising branch, up to the peak. The inverse dispatcher over the
-   arrangements is `rating::ntu`.
+   `crossflow_both_mixed_ntu` gives the lower NTU on the rising branch, below the peak. The inverse dispatcher over
+   the arrangements, `rating::ntu`, rejects both fluids mixed.
 3. The P-R-NTU relations are in 0.1 through the correction factor (`P`, `R` with `R` above 1 allowed) and
    the largest `P`. A separate `P` from NTU and `R` above 1 is not a function of its own: for `R <= 1`,
    `P` is the effectiveness; for `R > 1`, `P = eps / R` at `NTU_this = NTU R` (written in the docs of the
