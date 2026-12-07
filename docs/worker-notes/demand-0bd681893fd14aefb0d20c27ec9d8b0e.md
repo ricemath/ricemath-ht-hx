@@ -4,3 +4,4 @@ Fix gate: lint baseline exception count for tests/sverif.rs differs; reduce exce
 Then run tools/gate.sh.
 - resolved report conflicts; removed #![expect] block (10 lint exceptions not in baseline); fixing clippy next
 - fixing 29 clippy lints by code changes (no new exceptions)
+- clippy clean; running tests + lint
