@@ -1685,11 +1685,15 @@ fn d4_2_to_d4_8_effectiveness_grid() {
 
 /// Finding F7 (closed by the corrected statement text): D4.7 and D3.7 give the Cmin-mixed
 /// limit as 1 - exp(-1/Cr) for Cr > 0 and 1 at Cr = 0, the limit of the closed form
-/// 1 - exp(-(1 - exp(-Cr NTU)) / Cr). The inverse gives NoValue above that limit.
+/// 1 - exp(-(1 - exp(-Cr NTU)) / Cr). The inverse gives `NoValue` above that limit.
 #[test]
 fn f7_cmin_mixed_limit_is_one_as_stated() {
     for cr in [0.0, 0.3, 0.5, 0.9, 1.0] {
-        let lim: f64 = if cr == 0.0 { 1.0 } else { -(-1.0 / cr).exp_m1() };
+        let lim: f64 = if cr == 0.0 {
+            1.0
+        } else {
+            -(-1.0 / cr).exp_m1()
+        };
         let v = crossflow_cmin_mixed_effectiveness(1e6, cr).unwrap();
         assert!((v - lim).abs() <= 1e-12, "D4.7 cr {cr}: {v} {lim}");
         // D3.7: NoValue above the limit (at the rounded limit, b of the inverse can round below 1).
@@ -1909,23 +1913,6 @@ fn d4_20_rows(cond: bool) -> Vec<String> {
                     o.duty
                 ));
             }
-        }
-    }
-    bad
-}
-
-/// D4.17 parallel flow in the strict form: `t_cold_out` <= `t_hot_out` with no rounding allowance.
-fn d4_17_strict_rows() -> Vec<String> {
-    let mut r = Lcg(417);
-    let mut bad = Vec::new();
-    for _ in 0..1000 {
-        let [th, tc, ch, cc, ua] = rate_case(&mut r);
-        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
-        if o.t_cold_out > o.t_hot_out {
-            bad.push(format!(
-                "parallel {th} {tc} {ch} {cc} {ua}: {} {}",
-                o.t_hot_out, o.t_cold_out
-            ));
         }
     }
     bad
