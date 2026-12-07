@@ -59,6 +59,11 @@ use crate::{Arrangement, Error, Float, Rating};
 /// Shell-and-tube requires `shell_passes >= 1`; both-unmixed crossflow requires
 /// `ntu <= 1e6`. Use consistent units for `UA` and `Cmin` before forming NTU.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// Returns the arrangement function's error unchanged: [`Error::InvalidInput`]
@@ -122,6 +127,11 @@ pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Resul
 /// Duty then has units W and outlets use the inlet temperature unit; do not mix W/K
 /// with kW/K. Shell-and-tube needs `shell_passes >= 1`; both-unmixed crossflow
 /// needs `ua / min(c_hot, c_cold) <= 1e6`. Zero `ua` gives zero duty.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -210,6 +220,13 @@ pub fn rate<T: Float>(
 ///
 /// [`effectiveness`] evaluates the forward relation; [`size_ua`] sizes from duty.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); for the arrangement
+/// `CminMixed` it uses the f32 rule of `crossflow_cmin_mixed_ntu` (computes in `f64` near
+/// `Cr * w = 1` and rounds once to `f32`).
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"arrangement"` for both fluids mixed, or the error of
@@ -263,6 +280,13 @@ pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Resul
 /// # See also
 ///
 /// [`rate`] computes duty from UA; [`ntu`] supplies the dimensionless inverse.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); for the arrangement
+/// `CminMixed` it uses the f32 rule of `crossflow_cmin_mixed_ntu` (computes in `f64` near
+/// `Cr * w = 1` and rounds once to `f32`).
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///

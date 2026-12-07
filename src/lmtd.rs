@@ -78,6 +78,11 @@ fn log_mean<T: Float>(a: T, b: T) -> T {
 /// Supply differences, not absolute temperatures. Equal differences are valid;
 /// a zero or negative difference is outside this function's domain.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first invalid argument, or
@@ -118,6 +123,11 @@ pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, 
 /// `t_hot_in - t_cold_out` and `t_hot_out - t_cold_in` must be finite and positive;
 /// the result is a temperature interval in that scale (K for Celsius inputs).
 /// Do not pair the two inlet temperatures as an end difference for counterflow.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -176,6 +186,11 @@ pub fn counterflow_lmtd<T: Float>(
 /// the result is a temperature interval in that scale (K for Celsius inputs).
 /// Do not accept a zero outlet difference or a temperature cross.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] naming the first nonfinite temperature.
@@ -224,6 +239,11 @@ pub fn parallel_flow_lmtd<T: Float>(
 /// `P = (t_out - t_in) / (t_other_in - t_in)` and
 /// `R = (t_other_in - t_other_out) / (t_out - t_in)`.
 /// The other stream has `P_other = P R` and `R_other = 1 / R` when defined.
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] naming the first nonfinite temperature.
 /// Returns [`Error::NoValue`] for zero denominators, nonfinite differences or
@@ -276,6 +296,11 @@ fn check_temperatures<T: Float>(thi: T, tho: T, tci: T, tco: T) -> Result<(), Er
 /// Supply hot inlet, hot outlet, cold inlet and cold outlet in one temperature
 /// unit. The result is a temperature interval. Uses the cold stream P and R,
 /// [`crate::correction::correction_factor`], and [`counterflow_lmtd`].
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite temperature, naming the first
 /// in argument order. Propagates errors from [`p_and_r`], the correction factor
@@ -308,6 +333,11 @@ pub fn mean_temperature_difference<T: Float>(
 /// Supply temperatures in one unit and finite, nonnegative duty in a consistent
 /// heat-rate unit. Returns duty divided by [`mean_temperature_difference`],
 /// for example W/K for duty in W and temperature intervals in K.
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first nonfinite temperature or for
 /// nonfinite or negative `duty`. Propagates mean-temperature-difference errors,

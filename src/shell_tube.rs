@@ -79,6 +79,11 @@ use crate::float::Float;
 /// Dimensionless `cr = Cmin / Cmax` must be finite and in `[0, 1]`.
 /// `shell_passes` must be at least one: it counts shells in series, not tube passes.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite or negative `ntu`, nonfinite `cr` or `cr`
@@ -145,6 +150,11 @@ pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> R
 /// effectiveness must also be below the arrangement limit, not merely below one.
 /// `shell_passes >= 1` counts shells in series, not tube passes. The dimensionless
 /// result is total `UA / Cmin`, not NTU per shell; use consistent units for UA and Cmin.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -230,6 +240,11 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// Combine equal units into counterflow series effectiveness.
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. Zero and one are accepted as limiting values.
@@ -262,6 +277,11 @@ pub fn series_counterflow_effectiveness<T: Float>(
 /// Recover unit effectiveness from counterflow series effectiveness.
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. Zero and one are accepted as limiting values.
@@ -293,6 +313,11 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 /// Combine equal units into parallel-flow series effectiveness.
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. [`Error::NoValue`] at or above `1 / (1 + cr)`.
@@ -323,6 +348,11 @@ pub fn series_parallel_effectiveness<T: Float>(
 /// Recover unit effectiveness from parallel-flow series effectiveness.
 /// # Usage
 /// Give dimensionless effectiveness and `cr` in `[0, 1]`, and `units >= 1`.
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
 /// or zero `units`, checked in argument order. [`Error::NoValue`] at or above `1 / (1 + cr)`.
