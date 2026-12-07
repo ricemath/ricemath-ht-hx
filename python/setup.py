@@ -41,7 +41,7 @@ class BuildPyWithLibrary(build_py):
         """Build the Python files and the C library."""
         super().run()
         command = ["cargo", "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - a fixed cargo command
         source = _release_dir() / _library_name()
         if not source.is_file():
             msg = f"cargo did not make {source}"
