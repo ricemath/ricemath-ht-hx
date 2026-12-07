@@ -143,12 +143,14 @@ static void test_codes(void)
             double got = -1.0;
             float got32 = -1.0f;
             CHECK(rm_hx_effectiveness(code, 2, ntu, 0.5, &got, NULL) == 0);
-            uint64_t got_bits = 0, want_bits = 1;
+            uint64_t got_bits = 0;
+            uint64_t want_bits = 1;
             memcpy(&got_bits, &got, sizeof(got_bits));
             memcpy(&want_bits, &want[code], sizeof(want_bits));
             CHECK(got_bits == want_bits);
             CHECK(rm_hx_effectiveness_f32(code, 2, n32, 0.5f, &got32, NULL) == 0);
-            uint32_t got32_bits = 0, want32_bits = 1;
+            uint32_t got32_bits = 0;
+            uint32_t want32_bits = 1;
             memcpy(&got32_bits, &got32, sizeof(got32_bits));
             memcpy(&want32_bits, &want32[code], sizeof(want32_bits));
             CHECK(got32_bits == want32_bits);
