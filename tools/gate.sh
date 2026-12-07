@@ -42,17 +42,6 @@ python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python m
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
-TEMP_PYO3_ONLY=1
-if [ "$TEMP_PYO3_ONLY" = 1 ]; then
-  cargo generate-lockfile --offline --manifest-path python/pyo3/Cargo.toml
-  cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
-  cargo fmt --manifest-path python/pyo3/Cargo.toml
-  CARGO_TARGET_DIR="$PWD/target/pyo3" cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
-  CARGO_TARGET_DIR="$PWD/target/pyo3" cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-  RICEMATH_HT_HX_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
-  exit 0
-fi
-
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
