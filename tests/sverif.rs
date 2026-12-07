@@ -1328,7 +1328,6 @@ fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
 /// Finding F4 (grade C): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
 /// `shell_tube_max_p` returns gives a finite F.
 #[test]
-#[ignore = "finding F4 of docs/sverif/report.md: F is finite at P = shell_tube_max_p for N >= 2"]
 fn f4_correction_factor_at_max_p() {
     let mut finite = Vec::new();
     for s in [1, 2, 3] {
