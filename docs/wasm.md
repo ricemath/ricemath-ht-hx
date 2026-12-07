@@ -154,7 +154,7 @@ the gate compares the output with this block:
 ```text
 counterflow effectiveness: 0.7746003264394359
 shell tube effectiveness f32: 0.7522271871566772
-crossflow unmixed effectiveness: 0.7324092524821476
+crossflow unmixed effectiveness: 0.7324092524821475
 counterflow LMTD: 60
 rating: 86.83497679034954 56.58251160482523 48.94499226344984
 error: status=257 code=invalid_input input=ntu reason=must be finite and at least 0

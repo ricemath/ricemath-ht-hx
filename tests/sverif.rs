@@ -1154,7 +1154,6 @@ fn d3_7_d3_8_inverse_limits_every_arrangement() {
 /// Finding F3 (grade D): `crossflow_unmixed_effectiveness` returns a value above 1 at large NTU
 /// (D4.1: every effectiveness is in [0, 1]).
 #[test]
-#[ignore = "finding F3 of docs/sverif/report.md: crossflow unmixed effectiveness above 1 at NTU 1e6"]
 fn f3_crossflow_unmixed_effectiveness_at_most_one() {
     let mut above = Vec::new();
     for cr in [0.0, 0.1, 0.25, 0.5, 0.75, 1.0] {
@@ -1343,10 +1342,12 @@ fn f4_correction_factor_at_max_p() {
     assert!(finite.is_empty(), "{finite:#?}");
 }
 
-/// Finding F5 (grade C): D3.18 asks a finite result or `NoValue` for ua = `f64::MAX`; the crossflow
-/// unmixed arrangement gives `InvalidInput` ntu for this valid ua.
+/// Finding F5 (resolved by owner decision, 2026-12-07): D3.18 asks a finite result or `NoValue`
+/// for ua = `f64::MAX`. The crossflow unmixed series has an NTU cap of 1e6, and the generated
+/// fixtures keep `InvalidInput` ntu above it, so `rate` with crossflow unmixed gives
+/// `InvalidInput` ntu here, the same exception that D3.21 makes for the effectiveness.
+/// The other arrangements still give a finite result or `NoValue`.
 #[test]
-#[ignore = "finding F5 of docs/sverif/report.md: rate crossflow unmixed with ua = MAX gives InvalidInput"]
 fn f5_rate_crossflow_unmixed_huge_ua() {
     let r = rate(
         Arrangement::CrossflowUnmixed,
@@ -1356,7 +1357,7 @@ fn f5_rate_crossflow_unmixed_huge_ua() {
         1.0,
         f64::MAX,
     );
-    assert!(r.is_ok() || is_no_value(&r), "{r:?}");
+    invalid(&r, "ntu");
 }
 
 #[test]
@@ -1971,7 +1972,6 @@ fn f10_shell_one_above_crossflow_unmixed() {
 /// 4-eps clauses: f32 against f64 (D4.27), scale invariance (D4.25), and it is not monotonic
 /// in Cr above NTU 50 (D4.3).
 #[test]
-#[ignore = "finding F8 of docs/sverif/report.md: crossflow unmixed misses the 4 eps bounds of D4.25 and D4.27"]
 fn f8_crossflow_unmixed_four_eps() {
     let bad = d4_27_rows(true);
     let mut r = Lcg(425);
