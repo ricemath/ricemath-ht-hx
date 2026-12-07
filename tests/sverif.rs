@@ -552,9 +552,11 @@ fn d1_1_scope_functions_are_root_reexports() {
     ];
     for name in scope {
         assert!(fns.iter().any(|f| f == name), "no pub fn {name}");
-        let listed = [",", "{", "::"]
-            .iter()
-            .any(|pre| [",", "}", ";"].iter().any(|post| lib.contains(&format!("{pre}{name}{post}"))));
+        let listed = [",", "{", "::"].iter().any(|pre| {
+            [",", "}", ";"]
+                .iter()
+                .any(|post| lib.contains(&format!("{pre}{name}{post}")))
+        });
         assert!(listed, "{name} is not re-exported at the root");
     }
 }
@@ -622,7 +624,15 @@ fn d1_types_dependencies_and_version() {
     let float = repo_file("src/float.rs");
     assert!(float.contains("Sealed"), "Float is not sealed");
     for c in [
-        "ZERO", "ONE", "TWO", "HALF", "PI", "NAN", "EPSILON", "MAX", "MIN_POSITIVE",
+        "ZERO",
+        "ONE",
+        "TWO",
+        "HALF",
+        "PI",
+        "NAN",
+        "EPSILON",
+        "MAX",
+        "MIN_POSITIVE",
         "MANTISSA_DIGITS",
     ] {
         assert!(float.contains(&format!("const {c}")), "{c}");
@@ -641,7 +651,10 @@ fn d1_10_d6_9_d7_4_source_hygiene() {
     let unimpl = concat!("unimplemented", "!(");
     for dir in ["src", "capi/src", "wasm/src"] {
         for (file, text) in rs_files(dir) {
-            assert!(!text.contains(todo) && !text.contains(unimpl), "{dir}/{file}");
+            assert!(
+                !text.contains(todo) && !text.contains(unimpl),
+                "{dir}/{file}"
+            );
             for bad in [concat!("/ho", "me/"), concat!("/da", "ta/")] {
                 assert!(!text.contains(bad), "{dir}/{file} names a machine path");
             }
@@ -649,7 +662,10 @@ fn d1_10_d6_9_d7_4_source_hygiene() {
     }
     let bare = concat!("#[ig", "nore]");
     for (file, text) in rs_files("tests") {
-        assert!(!text.contains(bare), "tests/{file}: an ignore attribute without a reason");
+        assert!(
+            !text.contains(bare),
+            "tests/{file}: an ignore attribute without a reason"
+        );
     }
 }
 
