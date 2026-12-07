@@ -52,6 +52,11 @@ use crate::float::Float;
 /// Effectiveness must be below 1 for finite NTU; `cr = 1` is valid.
 /// Do not use the parallel-flow inverse for counterflow.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
@@ -99,6 +104,11 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 /// Keep effectiveness below `1 / (1 + cr)` for finite NTU, even though the input
 /// check accepts values up to 1. Use consistent units in the defining ratios.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
@@ -143,6 +153,11 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 /// `effectiveness = Q / (Cmin (Th,in - Tc,in))` is dimensionless and finite in
 /// `[0, 1]`; the returned `NTU = UA / Cmin` has no unit. Keep effectiveness
 /// below 1 for finite NTU; zero effectiveness gives zero NTU.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
