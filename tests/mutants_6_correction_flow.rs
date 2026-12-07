@@ -34,8 +34,14 @@ fn counterflow_with_larger_hot_capacity_keeps_the_energy_balance() {
         let [h0, c0] = counterflow_temperatures_at(th, tc, ch, cc, ua, 0.0).unwrap();
         let [_, c1] = counterflow_temperatures_at(th, tc, ch, cc, ua, 1.0).unwrap();
         let tol = 1e-12 * th;
-        assert!((h0 - th).abs() <= tol, "h(0)={h0} case={th},{tc},{ch},{cc},{ua}");
-        assert!((c1 - tc).abs() <= tol, "c(1)={c1} case={th},{tc},{ch},{cc},{ua}");
+        assert!(
+            (h0 - th).abs() <= tol,
+            "h(0)={h0} case={th},{tc},{ch},{cc},{ua}"
+        );
+        assert!(
+            (c1 - tc).abs() <= tol,
+            "c(1)={c1} case={th},{tc},{ch},{cc},{ua}"
+        );
         for z in [0.0_f64, 0.25, 0.5, 0.75, 1.0] {
             let [hz, cz] = counterflow_temperatures_at(th, tc, ch, cc, ua, z).unwrap();
             let lost = ch * (h0 - hz);
@@ -58,6 +64,9 @@ fn counterflow_with_larger_hot_capacity_keeps_the_energy_balance_f32() {
         let [hz, cz] = counterflow_temperatures_at(th, tc, ch, cc, ua, z).unwrap();
         let lost = ch * (h0 - hz);
         let gained = cc * (c0 - cz);
-        assert!((lost - gained).abs() <= 1e-4 * ch * th, "z={z} lost={lost} gained={gained}");
+        assert!(
+            (lost - gained).abs() <= 1e-4 * ch * th,
+            "z={z} lost={lost} gained={gained}"
+        );
     }
 }
