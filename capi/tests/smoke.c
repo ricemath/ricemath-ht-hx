@@ -114,6 +114,44 @@ static void test_detail(void)
         CHECK(((const unsigned char *)&detail)[i] == 0);
     }
 }
+/* D5.3: each arrangement code 0 to 6 gives the value of its Rust `Arrangement` variant, that is
+ * the same bits as the function of that variant; code 7 is invalid input at field "arrangement". */
+static void test_codes(void)
+{
+    static const double ntus[] = {0.25, 1.0, 3.0};
+    rm_hx_error_detail detail;
+    for (size_t i = 0; i < sizeof(ntus) / sizeof(ntus[0]); ++i) {
+        double want[7] = {0};
+        double ntu = ntus[i];
+        CHECK(rm_hx_counterflow_effectiveness(ntu, 0.5, &want[RM_HX_ARRANGEMENT_COUNTERFLOW], NULL) == 0);
+        CHECK(rm_hx_parallel_flow_effectiveness(ntu, 0.5, &want[RM_HX_ARRANGEMENT_PARALLEL_FLOW], NULL) == 0);
+        CHECK(rm_hx_shell_tube_effectiveness(ntu, 0.5, 2, &want[RM_HX_ARRANGEMENT_SHELL_TUBE], NULL) == 0);
+        CHECK(rm_hx_crossflow_unmixed_effectiveness(ntu, 0.5, &want[RM_HX_ARRANGEMENT_CROSSFLOW_UNMIXED], NULL) == 0);
+        CHECK(rm_hx_crossflow_cmax_mixed_effectiveness(ntu, 0.5, &want[RM_HX_ARRANGEMENT_CROSSFLOW_CMAX_MIXED], NULL) == 0);
+        CHECK(rm_hx_crossflow_cmin_mixed_effectiveness(ntu, 0.5, &want[RM_HX_ARRANGEMENT_CROSSFLOW_CMIN_MIXED], NULL) == 0);
+        CHECK(rm_hx_crossflow_both_mixed_effectiveness(ntu, 0.5, &want[RM_HX_ARRANGEMENT_CROSSFLOW_BOTH_MIXED], NULL) == 0);
+        float want32[7] = {0};
+        float n32 = (float)ntu;
+        CHECK(rm_hx_counterflow_effectiveness_f32(n32, 0.5f, &want32[RM_HX_ARRANGEMENT_COUNTERFLOW], NULL) == 0);
+        CHECK(rm_hx_parallel_flow_effectiveness_f32(n32, 0.5f, &want32[RM_HX_ARRANGEMENT_PARALLEL_FLOW], NULL) == 0);
+        CHECK(rm_hx_shell_tube_effectiveness_f32(n32, 0.5f, 2, &want32[RM_HX_ARRANGEMENT_SHELL_TUBE], NULL) == 0);
+        CHECK(rm_hx_crossflow_unmixed_effectiveness_f32(n32, 0.5f, &want32[RM_HX_ARRANGEMENT_CROSSFLOW_UNMIXED], NULL) == 0);
+        CHECK(rm_hx_crossflow_cmax_mixed_effectiveness_f32(n32, 0.5f, &want32[RM_HX_ARRANGEMENT_CROSSFLOW_CMAX_MIXED], NULL) == 0);
+        CHECK(rm_hx_crossflow_cmin_mixed_effectiveness_f32(n32, 0.5f, &want32[RM_HX_ARRANGEMENT_CROSSFLOW_CMIN_MIXED], NULL) == 0);
+        CHECK(rm_hx_crossflow_both_mixed_effectiveness_f32(n32, 0.5f, &want32[RM_HX_ARRANGEMENT_CROSSFLOW_BOTH_MIXED], NULL) == 0);
+        for (int32_t code = 0; code < 7; ++code) {
+            double got = -1.0;
+            float got32 = -1.0f;
+            CHECK(rm_hx_effectiveness(code, 2, ntu, 0.5, &got, NULL) == 0);
+            CHECK(memcmp(&got, &want[code], sizeof(got)) == 0);
+            CHECK(rm_hx_effectiveness_f32(code, 2, n32, 0.5f, &got32, NULL) == 0);
+            CHECK(memcmp(&got32, &want32[code], sizeof(got32)) == 0);
+        }
+    }
+    double unused = 0.0;
+    CHECK(rm_hx_effectiveness(7, 2, 1.0, 0.5, &unused, &detail) == 257);
+    CHECK(strcmp(detail.field, "arrangement") == 0);
+}
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
@@ -123,6 +161,7 @@ int main(void)
     test();
     test_f32();
     test_detail();
+    test_codes();
     CHECK(rm_hx_error_kind(257) == 1);
     CHECK(strcmp(rm_hx_error_kind_name(257), "invalid_input") == 0);
     for (int32_t code = 0; code < 7; ++code) {
