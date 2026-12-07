@@ -231,6 +231,8 @@ Status of each finding:
 - F11, grade C: closed (row HX-SVERIF-FIX-R3-5; `d1_9_readme_says_plate_correlations_are_absent`, `d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation` and `d6_1_d6_7_root_and_both_mixed_sentences_match_code` pass).
 - F1, grade B: still open. Checked again in this row: D3.1 (yes), D6.8 (yes), D7.7 (yes), D7.8 (yes); D7.6 counted, but its C10 grid clause stays SKIPPED. Still SKIPPED, each with its reason in the table: D1.8 (upstream source), D3.24 (reachability of NoConvergence), D5.4, D5.5 (C harness), D5.12, D5.17, D7.3 (tolerance reread against C9), D5.14, D5.18, D5.19 (cross-surface harness and 100-point generator), D5.15, D5.16 (Python stub and status checks), D6.6 (binding guide lists), D7.2 (assert sample), D7.6 (C10 grids). No check showed a wrong value, so F1 has no ignored test.
 
+Gate (recheck 3): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. It ran with the default TMPDIR and XDG_CACHE_HOME, because the permission check of this session refused the environment-prefixed form.
+
 Closed findings: F2 to F11. Open findings: F1 (grade B). The lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 680530c4ad112875643dbb06aea4d08589a89725
