@@ -185,7 +185,7 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
 
 # The ctypes layer (inspect.Signature.bind) and the pyo3 module word these differently.
 MISSING = r"missing (a required argument|\d+ required positional arguments?)"
-TOO_MANY = r"too many positional arguments|takes \d+ positional arguments? but \d+ (was|were) given"
+TOO_MANY = r"too many positional arguments|takes (from \d+ to )?\d+ positional arguments? but \d+ (was|were) given"
 
 
 @pytest.mark.parametrize(
