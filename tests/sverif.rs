@@ -746,6 +746,7 @@ fn ok<U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
 
 const NC: &[&str] = &["ntu", "cr"];
 const EC: &[&str] = &["effectiveness", "cr"];
+const UEC: &[&str] = &["unit_effectiveness", "cr"];
 const TT: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
 const RA: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
 const RZ: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
@@ -857,13 +858,13 @@ fn cases_temperature<T: Float>() -> Vec<Case<T>> {
         c("correction_factor", &[0.3, 0.5], &["p", "r"], |a| {
             ok(correction_factor(S1, a[0], a[1]))
         }),
-        c("series_counterflow_effectiveness", ECA, EC, |a| {
+        c("series_counterflow_effectiveness", ECA, UEC, |a| {
             ok(series_counterflow_effectiveness(a[0], a[1], 3))
         }),
         c("series_counterflow_unit_effectiveness", ECA, EC, |a| {
             ok(series_counterflow_unit_effectiveness(a[0], a[1], 3))
         }),
-        c("series_parallel_effectiveness", ECA, EC, |a| {
+        c("series_parallel_effectiveness", ECA, UEC, |a| {
             ok(series_parallel_effectiveness(a[0], a[1], 3))
         }),
         c("series_parallel_unit_effectiveness", &[0.3, 0.5], EC, |a| {
@@ -989,11 +990,10 @@ fn d3_1_d3_4_d3_20_every_argument_f32() {
     common::finish("D3 table f32", &d3_table::<f32>());
 }
 
-/// Finding F2 (grade C): D3.1 asks the error to name the argument; the argument of
+/// Finding F2 (fixed): D3.1 asks the error to name the argument; the argument of
 /// `series_counterflow_effectiveness` and `series_parallel_effectiveness` is `unit_effectiveness`,
-/// but the error names `effectiveness` (as `spec/series_units.yaml` `range_note` says).
+/// and the error names `unit_effectiveness`.
 #[test]
-#[ignore = "finding F2 of docs/sverif/report.md: error names effectiveness, argument is unit_effectiveness"]
 fn f2_series_unit_effectiveness_argument_name() {
     invalid(
         &series_counterflow_effectiveness(f64::NAN, 0.5, 3),
@@ -1324,10 +1324,9 @@ fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
     }
 }
 
-/// Finding F4 (grade C): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
-/// `shell_tube_max_p` returns gives a finite F.
+/// Finding F4 (fixed): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
+/// `shell_tube_max_p` returns now gives `NoValue`.
 #[test]
-#[ignore = "finding F4 of docs/sverif/report.md: F is finite at P = shell_tube_max_p for N >= 2"]
 fn f4_correction_factor_at_max_p() {
     let mut finite = Vec::new();
     for s in [1, 2, 3] {

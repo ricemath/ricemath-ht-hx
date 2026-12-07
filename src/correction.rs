@@ -145,6 +145,11 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
             reason: "P is at or above 1, or P times R is at or above 1",
         });
     }
+    if shell_passes > 1 && p >= shell_tube_max_p(r, shell_passes)? {
+        return Err(Error::NoValue {
+            reason: "P is at or above the largest P of this R and shell count",
+        });
+    }
     let p1 = p_of_one_shell(p, r, shell_passes);
     let s = (T::ONE + r * r).sqrt();
     let lo = T::TWO - p1 * (r + T::ONE + s);

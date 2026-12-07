@@ -51,7 +51,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D2.17 | yes | Fix row HX-SVERIF-FIX-R2-2: 5 size_ua points per arrangement for 7 arrangements pass the replay against `UA = ntu(duty/(Cmin dT), Cmin/Cmax) Cmin` (route O); the 5 both-mixed points give `InvalidInput` arrangement, as spec/sizing.yaml says. |
 | D2.19 | yes | Fix row HX-SVERIF-FIX-R2-2: the generator adds route S (`profile_s`: `mpmath.quad` of the stream ODE, the counterflow inlet difference found from Tc(1) = Tc,in). 5 cases per function (one with Ch = Cc) at z = 0.1, 0.5, 0.9, both streams: 60 rows. `fresh_points_profiles_cover_cases_and_z` checks the cases and z values; the replay checks every row in f64 and f32 within 16 eps times the largest input or output. |
 | D2.20 | yes | Fix row HX-SVERIF-FIX-R2-2: 200-point grid (NTU = 2.5 k, k = 1 to 20; Cr = j/9, j = 0 to 9) against the exact series (route O `cu_eff`). `fresh_points_approximation_grid_within_0_04`: largest absolute error 3.57e-2 (f64 and f32), within 0.04. The "equals the formula of the spec" clause is not checked at the grid points; tests/crossflow_approximation.rs replays the fixture whose route O is the spec formula. |
-| D3.1 | no | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` pass (NaN, +inf, -inf in each float argument of 37 public functions); `f2_series_unit_effectiveness_argument_name` fails: finding F2. |
+| D3.1 | no | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` pass (NaN, +inf, -inf in each float argument of 37 public functions); `f2_series_unit_effectiveness_argument_name` passes: finding F2 closed by row HX-SVERIF-FIX-R3-2-SERIES-AND-CORRECTION. |
 | D3.2 | yes | `d3_2_d3_3_every_ntu_and_cr_function`, `d3_2_to_d3_4_ranges_and_argument_order`. |
 | D3.3 | yes | `d3_2_d3_3_every_ntu_and_cr_function` (cr = -1e-300, 1 + 2^-52, 2 rejected; 0 and 1 accepted). |
 | D3.4 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (two bad arguments, the first is named). |
@@ -65,7 +65,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.12 | yes | `d3_12_d3_13_lmtd_branch_and_cross`, `d3_12_lmtd_edges`. |
 | D3.13 | yes | `d3_12_d3_13_lmtd_branch_and_cross`. |
 | D3.14 | yes | `d3_14_both_mixed_bernoulli_switch`. |
-| D3.15 | no | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` fails: finding F4. |
+| D3.15 | yes | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` passes (row HX-SVERIF-FIX-R3-2): `shell_tube_correction_factor` returns NoValue for P at or above `shell_tube_max_p` with 2 or more shells. |
 | D3.16 | yes | `d3_16_both_mixed_in_dispatchers`. |
 | D3.17 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (7 arrangements). |
 | D3.18 | yes | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`. Crossflow unmixed: by owner decision (2026-12-07), `rate` keeps InvalidInput ntu above the NTU cap 1e6, as the generated fixture row `rate crossflow_unmixed/duty args=[100.0, 20.0, 2.0, 1.0, 3000000.0]` and `tests/rating.rs` `derived_ntu_and_result_overflow_are_reported` expect; `f5_rate_crossflow_unmixed_huge_ua` checks this exception, the same one that D3.21 makes for the effectiveness. F5 is closed. |
@@ -191,9 +191,9 @@ Each finding below has an ignored test in tests/sverif.rs. The recorded output i
 
 Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offline --locked -j 2 --test sverif -- --ignored`, 9 failed):
 - F1, grade B, still open: D5.6 closed (yes) and D1.9 checked (no, F11) in this row; the SKIPPED statements listed in "Recheck 2" remain.
-- F2, grade C, still open: same output, `left: Some("effectiveness")`, `right: Some("unit_effectiveness")`.
+- F2, grade C, closed by row HX-SVERIF-FIX-R3-2-SERIES-AND-CORRECTION: `series_counterflow_effectiveness` and `series_parallel_effectiveness` now name `unit_effectiveness` in InvalidInput. `tools/oracle/gen_series_units.py` emits `InvalidInput:unit_effectiveness` for these two functions, `tests/data/series_units.tsv` and `tests/data/series_units_f32.tsv` were regenerated with it, and `spec/series_units.yaml` `range_note` names the argument. `f2_series_unit_effectiveness_argument_name` runs without `#[ignore]` and passes.
 - F3, grade D, still open: same output, `ntu 100 cr 0.1: 1.000000000000001e0` and 12 more rows.
-- F4, grade C, still open: same output, 3 rows, `N 2 R 1.6 P 0.549632060545274: Ok(0.05841879119553327)`.
+- F4, grade C, closed by row HX-SVERIF-FIX-R3-2: `shell_tube_correction_factor` now returns NoValue when P is at or above `shell_tube_max_p(R, N)` for N >= 2; `f4_correction_factor_at_max_p` runs without `#[ignore]` and passes.
 - F5, grade C, still open: same output, `Err(InvalidInput { name: "ntu", reason: "must be at most 1e6" })`.
 - F6, grade C, still open: 14 rows, for example `cmax_mixed ntu 0.5 cr 5e-324: Ok(0.0), Cr = 0 gives 0.3934693402873666`.
 - F7, grade C, still open: same output, `0.8646647167633873`.

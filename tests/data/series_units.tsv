@@ -1,4 +1,4 @@
-# gen_series_units.py v1.0; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 70 dps; O: textbook power relations; X: float64 forward and brentq inverse; scale=abs(o), or 1 at zero; k=2^j >= 4 times maximum mirror error/eps/scale per function and type; bound=k eps scale; X bound adds abs(x-o).
+# gen_series_units.py v1.0; 2026-12-07; Python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; 70 dps; O: textbook power relations; X: float64 forward and brentq inverse; scale=abs(o), or 1 at zero; k=2^j >= 4 times maximum mirror error/eps/scale per function and type; bound=k eps scale; X bound adds abs(x-o).
 function	arrangement	a1	a2	a3	a4	a5	a6	error	o	scale	k	x
 series_counterflow_effectiveness	cf	0.0	0.0	1	-	-	-	-	0.0	1.0	8	0.0
 series_counterflow_effectiveness	cf	1e-06	0.0	1	-	-	-	-	1e-06	1e-06	8	1e-06
@@ -45,7 +45,7 @@ series_counterflow_effectiveness	cf	1e-06	0.5	2	-	-	-	-	1.999998500001e-06	1.999
 series_counterflow_effectiveness	cf	0.01	0.5	2	-	-	-	-	0.01985099254962748	0.01985099254962748	8	0.019850992549627484
 series_counterflow_effectiveness	cf	0.25	0.5	2	-	-	-	-	0.41935483870967744	0.41935483870967744	8	0.41935483870967744
 series_counterflow_effectiveness	cf	0.49	0.5	2	-	-	-	-	0.7044150235808853	0.7044150235808853	8	0.7044150235808851
-series_counterflow_effectiveness	cf	0.75	0.5	2	-	-	-	-	0.9130434782608695	0.9130434782608695	8	0.9130434782608696
+series_counterflow_effectiveness	cf	0.75	0.5	2	-	-	-	-	0.9130434782608695	0.9130434782608695	8	0.9130434782608695
 series_counterflow_effectiveness	cf	0.99	0.5	2	-	-	-	-	0.999803902343367	0.999803902343367	8	0.999803902343367
 series_counterflow_effectiveness	cf	1.0	0.5	2	-	-	-	-	1.0	1.0	8	1.0
 series_counterflow_effectiveness	cf	0.0	0.9999990463256836	2	-	-	-	-	0.0	1.0	8	0.0
@@ -171,7 +171,7 @@ series_counterflow_effectiveness	cf	1.0	0.0	32	-	-	-	-	1.0	1.0	8	1.0
 series_counterflow_effectiveness	cf	0.0	0.5	32	-	-	-	-	0.0	1.0	8	0.0
 series_counterflow_effectiveness	cf	1e-06	0.5	32	-	-	-	-	3.1999256016615625e-05	3.1999256016615625e-05	8	3.1999256016615625e-05
 series_counterflow_effectiveness	cf	0.01	0.5	32	-	-	-	-	0.25918351393208694	0.25918351393208694	8	0.259183513932087
-series_counterflow_effectiveness	cf	0.25	0.5	32	-	-	-	-	0.9963839006366864	0.9963839006366864	8	0.9963839006366865
+series_counterflow_effectiveness	cf	0.25	0.5	32	-	-	-	-	0.9963839006366864	0.9963839006366864	8	0.9963839006366862
 series_counterflow_effectiveness	cf	0.49	0.5	32	-	-	-	-	0.9999982343120459	0.9999982343120459	8	0.9999982343120458
 series_counterflow_effectiveness	cf	0.75	0.5	32	-	-	-	-	0.9999999999999077	0.9999999999999077	8	0.9999999999999079
 series_counterflow_effectiveness	cf	0.99	0.5	32	-	-	-	-	1.0	1.0	8	1.0
@@ -193,9 +193,9 @@ series_counterflow_effectiveness	cf	0.75	1.0	32	-	-	-	-	0.9896907216494846	0.989
 series_counterflow_effectiveness	cf	0.99	1.0	32	-	-	-	-	0.9996844430419691	0.9996844430419691	8	0.9996844430419691
 series_counterflow_effectiveness	cf	1.0	1.0	32	-	-	-	-	1.0	1.0	8	1.0
 series_counterflow_effectiveness	cf	0.2	0.5	0	-	-	-	InvalidInput:units	-	-	-	-
-series_counterflow_effectiveness	cf	1.2	0.5	2	-	-	-	InvalidInput:effectiveness	-	-	-	-
+series_counterflow_effectiveness	cf	1.2	0.5	2	-	-	-	InvalidInput:unit_effectiveness	-	-	-	-
 series_counterflow_effectiveness	cf	0.2	-1.0	2	-	-	-	InvalidInput:cr	-	-	-	-
-series_counterflow_effectiveness	cf	nan	0.5	0	-	-	-	InvalidInput:effectiveness	-	-	-	-
+series_counterflow_effectiveness	cf	nan	0.5	0	-	-	-	InvalidInput:unit_effectiveness	-	-	-	-
 series_counterflow_effectiveness	cf	0.2	inf	0	-	-	-	InvalidInput:cr	-	-	-	-
 series_counterflow_unit_effectiveness	cf	0.0	0.0	1	-	-	-	-	0.0	1.0	32	0.0
 series_counterflow_unit_effectiveness	cf	1e-06	0.0	1	-	-	-	-	1e-06	1e-06	32	1e-06
@@ -265,7 +265,7 @@ series_counterflow_unit_effectiveness	cf	0.0	0.0	3	-	-	-	-	0.0	1.0	32	0.0
 series_counterflow_unit_effectiveness	cf	1e-06	0.0	3	-	-	-	-	3.3333344444450614e-07	3.3333344444450614e-07	32	3.3333344444450614e-07
 series_counterflow_unit_effectiveness	cf	0.01	0.0	3	-	-	-	-	0.0033445065874036363	0.0033445065874036363	32	0.0033445065874036367
 series_counterflow_unit_effectiveness	cf	0.25	0.0	3	-	-	-	-	0.09143970358393017	0.09143970358393017	32	0.09143970358393017
-series_counterflow_unit_effectiveness	cf	0.49	0.0	3	-	-	-	-	0.2010430259545987	0.2010430259545987	32	0.2010430259545988
+series_counterflow_unit_effectiveness	cf	0.49	0.0	3	-	-	-	-	0.2010430259545987	0.2010430259545987	32	0.2010430259545986
 series_counterflow_unit_effectiveness	cf	0.75	0.0	3	-	-	-	-	0.3700394750525634	0.3700394750525634	32	0.37003947505256335
 series_counterflow_unit_effectiveness	cf	0.99	0.0	3	-	-	-	-	0.7845565309968116	0.7845565309968116	32	0.7845565309968118
 series_counterflow_unit_effectiveness	cf	1.0	0.0	3	-	-	-	-	1.0	1.0	32	1.0
@@ -304,7 +304,7 @@ series_counterflow_unit_effectiveness	cf	1.0	0.0	4	-	-	-	-	1.0	1.0	32	1.0
 series_counterflow_unit_effectiveness	cf	0.0	0.5	4	-	-	-	-	0.0	1.0	32	0.0
 series_counterflow_unit_effectiveness	cf	1e-06	0.5	4	-	-	-	-	2.5000014062508397e-07	2.5000014062508397e-07	32	2.5000014062508397e-07
 series_counterflow_unit_effectiveness	cf	0.01	0.5	4	-	-	-	-	0.0025141470245714876	0.0025141470245714876	32	0.0025141470245714868
-series_counterflow_unit_effectiveness	cf	0.25	0.5	4	-	-	-	-	0.07285483977265068	0.07285483977265068	32	0.07285483977265068
+series_counterflow_unit_effectiveness	cf	0.25	0.5	4	-	-	-	-	0.07285483977265068	0.07285483977265068	32	0.0728548397726507
 series_counterflow_unit_effectiveness	cf	0.49	0.5	4	-	-	-	-	0.17087784337933523	0.17087784337933523	32	0.17087784337933531
 series_counterflow_unit_effectiveness	cf	0.75	0.5	4	-	-	-	-	0.3398759806399066	0.3398759806399066	32	0.3398759806399066
 series_counterflow_unit_effectiveness	cf	0.99	0.5	4	-	-	-	-	0.7691353368749045	0.7691353368749045	32	0.7691353368749048
@@ -337,7 +337,7 @@ series_counterflow_unit_effectiveness	cf	0.0	0.5	8	-	-	-	-	0.0	1.0	32	0.0
 series_counterflow_unit_effectiveness	cf	1e-06	0.5	8	-	-	-	-	1.250000820313064e-07	1.250000820313064e-07	32	1.250000820313064e-07
 series_counterflow_unit_effectiveness	cf	0.01	0.5	8	-	-	-	-	0.0012582599307149364	0.0012582599307149364	32	0.0012582599307149366
 series_counterflow_unit_effectiveness	cf	0.25	0.5	8	-	-	-	-	0.03745396957466254	0.03745396957466254	32	0.03745396957466254
-series_counterflow_unit_effectiveness	cf	0.49	0.5	8	-	-	-	-	0.09133972452251167	0.09133972452251167	32	0.09133972452251164
+series_counterflow_unit_effectiveness	cf	0.49	0.5	8	-	-	-	-	0.09133972452251167	0.09133972452251167	32	0.0913397245225117
 series_counterflow_unit_effectiveness	cf	0.75	0.5	8	-	-	-	-	0.19530494809943955	0.19530494809943955	32	0.19530494809943957
 series_counterflow_unit_effectiveness	cf	0.99	0.5	8	-	-	-	-	0.5585842203469522	0.5585842203469522	32	0.5585842203469517
 series_counterflow_unit_effectiveness	cf	1.0	0.5	8	-	-	-	-	1.0	1.0	32	1.0
@@ -362,14 +362,14 @@ series_counterflow_unit_effectiveness	cf	1e-06	0.0	32	-	-	-	-	3.125001513672868e
 series_counterflow_unit_effectiveness	cf	0.01	0.0	32	-	-	-	-	0.0003140236796617447	0.0003140236796617447	32	0.0003140236796617447
 series_counterflow_unit_effectiveness	cf	0.25	0.0	32	-	-	-	-	0.008949774958272375	0.008949774958272375	32	0.008949774958272377
 series_counterflow_unit_effectiveness	cf	0.49	0.0	32	-	-	-	-	0.020822178692881207	0.020822178692881207	32	0.020822178692881218
-series_counterflow_unit_effectiveness	cf	0.75	0.0	32	-	-	-	-	0.042396719301426355	0.042396719301426355	32	0.042396719301426355
+series_counterflow_unit_effectiveness	cf	0.75	0.0	32	-	-	-	-	0.042396719301426355	0.042396719301426355	32	0.04239671930142635
 series_counterflow_unit_effectiveness	cf	0.99	0.0	32	-	-	-	-	0.13403567663993463	0.13403567663993463	32	0.13403567663993457
 series_counterflow_unit_effectiveness	cf	1.0	0.0	32	-	-	-	-	1.0	1.0	32	1.0
 series_counterflow_unit_effectiveness	cf	0.0	0.5	32	-	-	-	-	0.0	1.0	32	0.0
 series_counterflow_unit_effectiveness	cf	1e-06	0.5	32	-	-	-	-	3.125002270509527e-08	3.125002270509527e-08	32	3.1250022705095265e-08
 series_counterflow_unit_effectiveness	cf	0.01	0.5	32	-	-	-	-	0.0003147877901573248	0.0003147877901573248	32	0.0003147877901573247
-series_counterflow_unit_effectiveness	cf	0.25	0.5	32	-	-	-	-	0.009565282051433881	0.009565282051433881	32	0.009565282051433881
-series_counterflow_unit_effectiveness	cf	0.49	0.5	32	-	-	-	-	0.02407614181923314	0.02407614181923314	32	0.024076141819233142
+series_counterflow_unit_effectiveness	cf	0.25	0.5	32	-	-	-	-	0.009565282051433881	0.009565282051433881	32	0.00956528205143388
+series_counterflow_unit_effectiveness	cf	0.49	0.5	32	-	-	-	-	0.02407614181923314	0.02407614181923314	32	0.02407614181923314
 series_counterflow_unit_effectiveness	cf	0.75	0.5	32	-	-	-	-	0.05490613868797079	0.05490613868797079	32	0.05490613868797081
 series_counterflow_unit_effectiveness	cf	0.99	0.5	32	-	-	-	-	0.20683873206269843	0.20683873206269843	32	0.20683873206269818
 series_counterflow_unit_effectiveness	cf	1.0	0.5	32	-	-	-	-	1.0	1.0	32	1.0
@@ -429,7 +429,7 @@ series_parallel_effectiveness	pf	1.0	1.0	1	-	-	-	NoValue	-	-	-	-
 series_parallel_effectiveness	pf	0.0	0.0	2	-	-	-	-	0.0	1.0	8	0.0
 series_parallel_effectiveness	pf	1e-06	0.0	2	-	-	-	-	1.999999e-06	1.999999e-06	8	1.999999e-06
 series_parallel_effectiveness	pf	0.01	0.0	2	-	-	-	-	0.0199	0.0199	8	0.0199
-series_parallel_effectiveness	pf	0.25	0.0	2	-	-	-	-	0.4375	0.4375	8	0.43749999999999994
+series_parallel_effectiveness	pf	0.25	0.0	2	-	-	-	-	0.4375	0.4375	8	0.4375
 series_parallel_effectiveness	pf	0.49	0.0	2	-	-	-	-	0.7399	0.7399	8	0.7399
 series_parallel_effectiveness	pf	0.75	0.0	2	-	-	-	-	0.9375	0.9375	8	0.9375
 series_parallel_effectiveness	pf	0.99	0.0	2	-	-	-	-	0.9999	0.9999	8	0.9999
@@ -516,7 +516,7 @@ series_parallel_effectiveness	pf	0.99	0.9999990463256836	4	-	-	-	NoValue	-	-	-	-
 series_parallel_effectiveness	pf	1.0	0.9999990463256836	4	-	-	-	NoValue	-	-	-	-
 series_parallel_effectiveness	pf	0.0	1.0	4	-	-	-	-	0.0	1.0	8	0.0
 series_parallel_effectiveness	pf	1e-06	1.0	4	-	-	-	-	3.999988000016e-06	3.999988000016e-06	8	3.999988000015999e-06
-series_parallel_effectiveness	pf	0.01	1.0	4	-	-	-	-	0.038815920000000004	0.038815920000000004	8	0.03881592
+series_parallel_effectiveness	pf	0.01	1.0	4	-	-	-	-	0.038815920000000004	0.038815920000000004	8	0.038815920000000004
 series_parallel_effectiveness	pf	0.25	1.0	4	-	-	-	-	0.46875	0.46875	8	0.46875
 series_parallel_effectiveness	pf	0.49	1.0	4	-	-	-	-	0.49999992	0.49999992	8	0.49999992
 series_parallel_effectiveness	pf	0.75	1.0	4	-	-	-	NoValue	-	-	-	-
@@ -587,9 +587,9 @@ series_parallel_effectiveness	pf	0.75	1.0	32	-	-	-	NoValue	-	-	-	-
 series_parallel_effectiveness	pf	0.99	1.0	32	-	-	-	NoValue	-	-	-	-
 series_parallel_effectiveness	pf	1.0	1.0	32	-	-	-	NoValue	-	-	-	-
 series_parallel_effectiveness	pf	0.2	0.5	0	-	-	-	InvalidInput:units	-	-	-	-
-series_parallel_effectiveness	pf	1.2	0.5	2	-	-	-	InvalidInput:effectiveness	-	-	-	-
+series_parallel_effectiveness	pf	1.2	0.5	2	-	-	-	InvalidInput:unit_effectiveness	-	-	-	-
 series_parallel_effectiveness	pf	0.2	-1.0	2	-	-	-	InvalidInput:cr	-	-	-	-
-series_parallel_effectiveness	pf	nan	0.5	0	-	-	-	InvalidInput:effectiveness	-	-	-	-
+series_parallel_effectiveness	pf	nan	0.5	0	-	-	-	InvalidInput:unit_effectiveness	-	-	-	-
 series_parallel_effectiveness	pf	0.2	inf	0	-	-	-	InvalidInput:cr	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	0.0	1	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.0	1	-	-	-	-	1e-06	1e-06	4	1e-06
@@ -635,7 +635,7 @@ series_parallel_unit_effectiveness	pf	0.0	0.5	2	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.5	2	-	-	-	-	5.000001875001406e-07	5.000001875001406e-07	4	5.000001875001407e-07
 series_parallel_unit_effectiveness	pf	0.01	0.5	2	-	-	-	-	0.005018891957359738	0.005018891957359738	4	0.005018891957359738
 series_parallel_unit_effectiveness	pf	0.25	0.5	2	-	-	-	-	0.13962038997193676	0.13962038997193676	4	0.13962038997193676
-series_parallel_unit_effectiveness	pf	0.49	0.5	2	-	-	-	-	0.32347899530043334	0.32347899530043334	4	0.32347899530043334
+series_parallel_unit_effectiveness	pf	0.49	0.5	2	-	-	-	-	0.32347899530043334	0.32347899530043334	4	0.32347899530043317
 series_parallel_unit_effectiveness	pf	0.75	0.5	2	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.99	0.5	2	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	1.0	0.5	2	-	-	-	NoValue	-	-	-	-
@@ -658,16 +658,16 @@ series_parallel_unit_effectiveness	pf	1.0	1.0	2	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	0.0	3	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.0	3	-	-	-	-	3.3333344444450614e-07	3.3333344444450614e-07	4	3.333334444445062e-07
 series_parallel_unit_effectiveness	pf	0.01	0.0	3	-	-	-	-	0.0033445065874036363	0.0033445065874036363	4	0.0033445065874036363
-series_parallel_unit_effectiveness	pf	0.25	0.0	3	-	-	-	-	0.09143970358393017	0.09143970358393017	4	0.09143970358393018
+series_parallel_unit_effectiveness	pf	0.25	0.0	3	-	-	-	-	0.09143970358393017	0.09143970358393017	4	0.09143970358393017
 series_parallel_unit_effectiveness	pf	0.49	0.0	3	-	-	-	-	0.2010430259545987	0.2010430259545987	4	0.20104302595459872
-series_parallel_unit_effectiveness	pf	0.75	0.0	3	-	-	-	-	0.3700394750525634	0.3700394750525634	4	0.37003947505256346
+series_parallel_unit_effectiveness	pf	0.75	0.0	3	-	-	-	-	0.3700394750525634	0.3700394750525634	4	0.3700394750525634
 series_parallel_unit_effectiveness	pf	0.99	0.0	3	-	-	-	-	0.7845565309968116	0.7845565309968116	4	0.7845565309968118
 series_parallel_unit_effectiveness	pf	1.0	0.0	3	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	0.5	3	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.5	3	-	-	-	-	3.333335000001389e-07	3.333335000001389e-07	4	3.333335000001389e-07
-series_parallel_unit_effectiveness	pf	0.01	0.5	3	-	-	-	-	0.003350140293235988	0.003350140293235988	4	0.003350140293235988
+series_parallel_unit_effectiveness	pf	0.01	0.5	3	-	-	-	-	0.003350140293235988	0.003350140293235988	4	0.0033501402932359877
 series_parallel_unit_effectiveness	pf	0.25	0.5	3	-	-	-	-	0.096674684441101	0.096674684441101	4	0.09667468444110097
-series_parallel_unit_effectiveness	pf	0.49	0.5	3	-	-	-	-	0.2384561140958421	0.2384561140958421	4	0.23845611409584208
+series_parallel_unit_effectiveness	pf	0.49	0.5	3	-	-	-	-	0.2384561140958421	0.2384561140958421	4	0.2384561140958422
 series_parallel_unit_effectiveness	pf	0.75	0.5	3	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.99	0.5	3	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	1.0	0.5	3	-	-	-	NoValue	-	-	-	-
@@ -681,7 +681,7 @@ series_parallel_unit_effectiveness	pf	0.99	0.9999990463256836	3	-	-	-	NoValue	-	
 series_parallel_unit_effectiveness	pf	1.0	0.9999990463256836	3	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	1.0	3	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	1.0	3	-	-	-	-	3.3333355555580244e-07	3.3333355555580244e-07	4	3.3333355555580244e-07
-series_parallel_unit_effectiveness	pf	0.01	1.0	3	-	-	-	-	0.003355805810365667	0.003355805810365667	4	0.0033558058103656673
+series_parallel_unit_effectiveness	pf	0.01	1.0	3	-	-	-	-	0.003355805810365667	0.003355805810365667	4	0.003355805810365667
 series_parallel_unit_effectiveness	pf	0.25	1.0	3	-	-	-	-	0.10314973700795013	0.10314973700795013	4	0.10314973700795013
 series_parallel_unit_effectiveness	pf	0.49	1.0	3	-	-	-	-	0.36427911917025463	0.36427911917025463	4	0.36427911917025463
 series_parallel_unit_effectiveness	pf	0.75	1.0	3	-	-	-	NoValue	-	-	-	-
@@ -692,14 +692,14 @@ series_parallel_unit_effectiveness	pf	1e-06	0.0	4	-	-	-	-	2.5000009375005467e-07
 series_parallel_unit_effectiveness	pf	0.01	0.0	4	-	-	-	-	0.0025094300663188952	0.0025094300663188952	4	0.0025094300663188952
 series_parallel_unit_effectiveness	pf	0.25	0.0	4	-	-	-	-	0.0693951408979004	0.0693951408979004	4	0.06939514089790039
 series_parallel_unit_effectiveness	pf	0.49	0.0	4	-	-	-	-	0.15493027337722895	0.15493027337722895	4	0.15493027337722895
-series_parallel_unit_effectiveness	pf	0.75	0.0	4	-	-	-	-	0.2928932188134525	0.2928932188134525	4	0.29289321881345237
+series_parallel_unit_effectiveness	pf	0.75	0.0	4	-	-	-	-	0.2928932188134525	0.2928932188134525	4	0.2928932188134524
 series_parallel_unit_effectiveness	pf	0.99	0.0	4	-	-	-	-	0.683772233983162	0.683772233983162	4	0.683772233983162
 series_parallel_unit_effectiveness	pf	1.0	0.0	4	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	0.5	4	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.5	4	-	-	-	-	2.5000014062512304e-07	2.5000014062512304e-07	4	2.5000014062512304e-07
 series_parallel_unit_effectiveness	pf	0.01	0.5	4	-	-	-	-	0.002514186830242894	0.002514186830242894	4	0.0025141868302428943
 series_parallel_unit_effectiveness	pf	0.25	0.5	4	-	-	-	-	0.07390686332035906	0.07390686332035906	4	0.07390686332035909
-series_parallel_unit_effectiveness	pf	0.49	0.5	4	-	-	-	-	0.18834482845433684	0.18834482845433684	4	0.18834482845433678
+series_parallel_unit_effectiveness	pf	0.49	0.5	4	-	-	-	-	0.18834482845433684	0.18834482845433684	4	0.18834482845433687
 series_parallel_unit_effectiveness	pf	0.75	0.5	4	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.99	0.5	4	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	1.0	0.5	4	-	-	-	NoValue	-	-	-	-
@@ -730,8 +730,8 @@ series_parallel_unit_effectiveness	pf	1.0	0.0	8	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	0.5	8	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.5	8	-	-	-	-	1.250000820313269e-07	1.250000820313269e-07	4	1.250000820313269e-07
 series_parallel_unit_effectiveness	pf	0.01	0.5	8	-	-	-	-	0.0012582808681788657	0.0012582808681788657	4	0.0012582808681788657
-series_parallel_unit_effectiveness	pf	0.25	0.5	8	-	-	-	-	0.03803863497314464	0.03803863497314464	4	0.038038634973144636
-series_parallel_unit_effectiveness	pf	0.49	0.5	8	-	-	-	-	0.1019709738595703	0.1019709738595703	4	0.10197097385957031
+series_parallel_unit_effectiveness	pf	0.25	0.5	8	-	-	-	-	0.03803863497314464	0.03803863497314464	4	0.03803863497314465
+series_parallel_unit_effectiveness	pf	0.49	0.5	8	-	-	-	-	0.1019709738595703	0.1019709738595703	4	0.10197097385957028
 series_parallel_unit_effectiveness	pf	0.75	0.5	8	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.99	0.5	8	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	1.0	0.5	8	-	-	-	NoValue	-	-	-	-
@@ -756,14 +756,14 @@ series_parallel_unit_effectiveness	pf	1e-06	0.0	32	-	-	-	-	3.125001513672868e-08
 series_parallel_unit_effectiveness	pf	0.01	0.0	32	-	-	-	-	0.0003140236796617447	0.0003140236796617447	4	0.0003140236796617447
 series_parallel_unit_effectiveness	pf	0.25	0.0	32	-	-	-	-	0.008949774958272375	0.008949774958272375	4	0.008949774958272377
 series_parallel_unit_effectiveness	pf	0.49	0.0	32	-	-	-	-	0.020822178692881207	0.020822178692881207	4	0.020822178692881207
-series_parallel_unit_effectiveness	pf	0.75	0.0	32	-	-	-	-	0.042396719301426355	0.042396719301426355	4	0.042396719301426355
+series_parallel_unit_effectiveness	pf	0.75	0.0	32	-	-	-	-	0.042396719301426355	0.042396719301426355	4	0.04239671930142634
 series_parallel_unit_effectiveness	pf	0.99	0.0	32	-	-	-	-	0.13403567663993463	0.13403567663993463	4	0.13403567663993465
 series_parallel_unit_effectiveness	pf	1.0	0.0	32	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.0	0.5	32	-	-	-	-	0.0	1.0	4	0.0
 series_parallel_unit_effectiveness	pf	1e-06	0.5	32	-	-	-	-	3.125002270510047e-08	3.125002270510047e-08	4	3.125002270510047e-08
 series_parallel_unit_effectiveness	pf	0.01	0.5	32	-	-	-	-	0.0003147931099454161	0.0003147931099454161	4	0.00031479310994541606
 series_parallel_unit_effectiveness	pf	0.25	0.5	32	-	-	-	-	0.009720184379973762	0.009720184379973762	4	0.009720184379973762
-series_parallel_unit_effectiveness	pf	0.49	0.5	32	-	-	-	-	0.027100951820372664	0.027100951820372664	4	0.027100951820372664
+series_parallel_unit_effectiveness	pf	0.49	0.5	32	-	-	-	-	0.027100951820372664	0.027100951820372664	4	0.027100951820372674
 series_parallel_unit_effectiveness	pf	0.75	0.5	32	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	0.99	0.5	32	-	-	-	NoValue	-	-	-	-
 series_parallel_unit_effectiveness	pf	1.0	0.5	32	-	-	-	NoValue	-	-	-	-

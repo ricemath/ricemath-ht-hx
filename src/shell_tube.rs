@@ -246,7 +246,7 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
+/// [`Error::InvalidInput`] for nonfinite or out-of-range `unit_effectiveness` or `cr`,
 /// or zero `units`, checked in argument order. Zero and one are accepted as limiting values.
 /// # Examples
 /// ```
@@ -260,7 +260,7 @@ pub fn series_counterflow_effectiveness<T: Float>(
     cr: T,
     units: u32,
 ) -> Result<T, Error> {
-    check_series(unit_effectiveness, cr, units)?;
+    check_series("unit_effectiveness", unit_effectiveness, cr, units)?;
     if units == 1 || unit_effectiveness == T::ZERO || unit_effectiveness == T::ONE {
         return value(unit_effectiveness);
     }
@@ -297,7 +297,7 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
     cr: T,
     units: u32,
 ) -> Result<T, Error> {
-    check_series(effectiveness, cr, units)?;
+    check_series("effectiveness", effectiveness, cr, units)?;
     if units == 1 || effectiveness == T::ZERO || effectiveness == T::ONE {
         return value(effectiveness);
     }
@@ -319,7 +319,7 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 /// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or out-of-range effectiveness or `cr`,
+/// [`Error::InvalidInput`] for nonfinite or out-of-range `unit_effectiveness` or `cr`,
 /// or zero `units`, checked in argument order. [`Error::NoValue`] at or above `1 / (1 + cr)`.
 /// # Examples
 /// ```
@@ -333,7 +333,7 @@ pub fn series_parallel_effectiveness<T: Float>(
     cr: T,
     units: u32,
 ) -> Result<T, Error> {
-    check_series(unit_effectiveness, cr, units)?;
+    check_series("unit_effectiveness", unit_effectiveness, cr, units)?;
     let s = T::ONE + cr;
     if unit_effectiveness >= T::ONE / s {
         return Err(above_largest());
@@ -368,7 +368,7 @@ pub fn series_parallel_unit_effectiveness<T: Float>(
     cr: T,
     units: u32,
 ) -> Result<T, Error> {
-    check_series(effectiveness, cr, units)?;
+    check_series("effectiveness", effectiveness, cr, units)?;
     let s = T::ONE + cr;
     if effectiveness >= T::ONE / s {
         return Err(above_largest());
@@ -380,8 +380,18 @@ pub fn series_parallel_unit_effectiveness<T: Float>(
     value(-((-effectiveness * s).ln_1p() / n).exp_m1() / s)
 }
 
-fn check_series<T: Float>(effectiveness: T, cr: T, units: u32) -> Result<(), Error> {
-    check_effectiveness(effectiveness)?;
+fn check_series<T: Float>(
+    name: &'static str,
+    effectiveness: T,
+    cr: T,
+    units: u32,
+) -> Result<(), Error> {
+    if check_effectiveness(effectiveness).is_err() {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite, at least 0 and at most 1",
+        });
+    }
     check_capacity_ratio(cr)?;
     if units == 0 {
         return Err(Error::InvalidInput {
