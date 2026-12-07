@@ -68,10 +68,10 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.15 | no | `d3_15_correction_factor_edges` passes for P = 0, P R >= 1, R = 0 and the R = 1 branch; `f4_correction_factor_at_max_p` fails: finding F4. |
 | D3.16 | yes | `d3_16_both_mixed_in_dispatchers`. |
 | D3.17 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (7 arrangements). |
-| D3.18 | yes | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`; crossflow unmixed passes in `f5_rate_crossflow_unmixed_huge_ua` (`rate` takes a finite NTU above 1e6 as 1e6; F5 closed by row HX-SVERIF-FIX-R3-1). |
+| D3.18 | no | Six arrangements pass in `d3_17_d3_18_d3_19_rate_and_size_every_arrangement`; `f5_rate_crossflow_unmixed_huge_ua` fails: finding F5. Row HX-SVERIF-FIX-R3-1 found that saturating the NTU in `rate` breaks the generated fixture row `rate crossflow_unmixed/duty args=[100.0, 20.0, 2.0, 1.0, 3000000.0]` (expected InvalidInput ntu) and `tests/rating.rs` `derived_ntu_and_result_overflow_are_reported`; an owner decision is open. |
 | D3.19 | yes | `d3_17_d3_18_d3_19_rate_and_size_every_arrangement` (6 arrangements; both mixed has no size_ua, D3.16). |
 | D3.20 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (smallest subnormal and smallest normal in each argument). |
-| D3.21 | yes | `d3_21_largest_finite_inputs` and `f5_rate_crossflow_unmixed_huge_ua` pass (F5 closed by row HX-SVERIF-FIX-R3-1). |
+| D3.21 | no | `d3_21_largest_finite_inputs` passes except crossflow unmixed `rate` with ua = MAX: finding F5 (see D3.18). |
 | D3.22 | yes | `d3_22_f32_overflow_is_no_value`. |
 | D3.23 | yes | `d3_23_f32_small_ntu_and_cr_near_one`. |
 | D3.24 | SKIPPED | `d3_24_d3_25_error_variants` reaches InvalidInput and NoValue from public calls. NoConvergence is only constructed; no public call that reaches it was found, and unreachability is not proven. |
@@ -202,8 +202,8 @@ Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offli
 - F10, grade C, still open: same output, `F10: 12 failed rows`.
 - F11, grade C, opened in this row (documentation).
 
-Row HX-SVERIF-FIX-R3-1 (`cargo test --offline --test sverif -- --include-ignored f3_ f5_ f8_`: 3 passed): the crossflow unmixed series is evaluated in f64 for both float types, and above one half it uses the complement `1 - (1/y) * sum over j of Pr[X = j] * G(j)` with `G(j) = sum over n >= j of Pr[Y > n]`, which has only positive terms; `rate` with crossflow unmixed takes a finite NTU above 1e6 as 1e6. F3, F5 and F8 are closed and their tests have no ignore attribute.
+Row HX-SVERIF-FIX-R3-1 (`cargo test --offline --test sverif -- --include-ignored f3_ f8_`: 2 passed): the crossflow unmixed series is evaluated in f64 for both float types, and above one half it uses the complement `1 - (1/y) * sum over j of Pr[X = j] * G(j)` with `G(j) = sum over n >= j of Pr[Y > n]`, which has only positive terms. F3 and F8 are closed and their tests have no ignore attribute. F5 stays open: the generated fixtures and `tests/rating.rs` expect InvalidInput ntu from `rate` above NTU 1e6, so the saturation of D3.18 needs an owner decision and a fixture regeneration.
 
-Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
+Closed findings: F3, F8 (row HX-SVERIF-FIX-R3-1). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
