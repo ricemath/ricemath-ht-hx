@@ -6,3 +6,4 @@ fix src/correction.rs bound check, un-ignore tests in tests/sverif.rs, run gate.
 - renamed, regenerated fixtures (mpmath 1.3.0 locally), un-ignored f2; running tests
 - report updated; running gate
 - gate failed on D3 table names; fixed table, rerunning gate
+- 2026-12-07T12:14:45Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ac76b557f4fa40dfa43fed8eb0ae48e5.md, spec/series_units.yaml, src/shell_tube.rs, tests/data/series_units.tsv, tests/data/series_units_f32.tsv, tests/sverif.rs, tools/oracle/gen_series_units.py.
