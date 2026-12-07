@@ -242,51 +242,52 @@ const FRESH_FUNCTIONS: [(&str, usize); 33] = [
 
 /// Calls the function of one fresh row in type `T`.
 fn fresh_call<T: Float>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
-    use ricemath_ht_hx::{
-        correction as co, crossflow_mixed as cm, crossflow_unmixed as cu, flow as fl,
-        flow_inverse as fi, lmtd as lm, rating as ra, shell_tube as st,
+    use ricemath_ht_hx::crossflow_mixed::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu};
+    use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
+    use ricemath_ht_hx::lmtd::{mean_temperature_difference, p_and_r, ua_from_temperatures};
+    use ricemath_ht_hx::shell_tube::{
+        series_counterflow_effectiveness, series_counterflow_unit_effectiveness,
+        series_parallel_effectiveness, series_parallel_unit_effectiveness,
     };
     let n = || variant.parse::<u32>().unwrap();
     let arr = || common::arrangement(variant);
     match name {
-        "counterflow_effectiveness" => fl::counterflow_effectiveness(a[0], a[1]),
-        "parallel_flow_effectiveness" => fl::parallel_flow_effectiveness(a[0], a[1]),
-        "phase_change_effectiveness" => fl::phase_change_effectiveness(a[0]),
-        "crossflow_unmixed_effectiveness" => cu::crossflow_unmixed_effectiveness(a[0], a[1]),
+        "counterflow_effectiveness" => counterflow_effectiveness(a[0], a[1]),
+        "parallel_flow_effectiveness" => parallel_flow_effectiveness(a[0], a[1]),
+        "phase_change_effectiveness" => phase_change_effectiveness(a[0]),
+        "crossflow_unmixed_effectiveness" => crossflow_unmixed_effectiveness(a[0], a[1]),
         "crossflow_unmixed_effectiveness_approx" => {
-            cu::crossflow_unmixed_effectiveness_approx(a[0], a[1])
+            crossflow_unmixed_effectiveness_approx(a[0], a[1])
         }
-        "crossflow_cmax_mixed_effectiveness" => cm::crossflow_cmax_mixed_effectiveness(a[0], a[1]),
-        "crossflow_cmin_mixed_effectiveness" => cm::crossflow_cmin_mixed_effectiveness(a[0], a[1]),
-        "crossflow_both_mixed_effectiveness" => cm::crossflow_both_mixed_effectiveness(a[0], a[1]),
-        "counterflow_ntu" => fi::counterflow_ntu(a[0], a[1]),
-        "parallel_flow_ntu" => fi::parallel_flow_ntu(a[0], a[1]),
-        "phase_change_ntu" => fi::phase_change_ntu(a[0]),
+        "crossflow_cmax_mixed_effectiveness" => crossflow_cmax_mixed_effectiveness(a[0], a[1]),
+        "crossflow_cmin_mixed_effectiveness" => crossflow_cmin_mixed_effectiveness(a[0], a[1]),
+        "crossflow_both_mixed_effectiveness" => crossflow_both_mixed_effectiveness(a[0], a[1]),
+        "counterflow_ntu" => counterflow_ntu(a[0], a[1]),
+        "parallel_flow_ntu" => parallel_flow_ntu(a[0], a[1]),
+        "phase_change_ntu" => phase_change_ntu(a[0]),
         "crossflow_unmixed_ntu" => crossflow_unmixed_ntu(a[0], a[1]),
-        "crossflow_cmax_mixed_ntu" => cm::crossflow_cmax_mixed_ntu(a[0], a[1]),
-        "crossflow_cmin_mixed_ntu" => cm::crossflow_cmin_mixed_ntu(a[0], a[1]),
-        "crossflow_both_mixed_peak" => cm::crossflow_both_mixed_peak(a[0]).map(|p| p[n() as usize]),
-        "crossflow_both_mixed_ntu" => cm::crossflow_both_mixed_ntu(a[0], a[1]),
-        "shell_tube_effectiveness" => st::shell_tube_effectiveness(a[0], a[1], n()),
-        "shell_tube_ntu" => st::shell_tube_ntu(a[0], a[1], n()),
-        "shell_tube_max_p" => co::shell_tube_max_p(a[0], n()),
-        "shell_tube_correction_factor" => co::shell_tube_correction_factor(a[0], a[1], n()),
-        "series_counterflow_effectiveness" => st::series_counterflow_effectiveness(a[0], a[1], n()),
+        "crossflow_cmax_mixed_ntu" => crossflow_cmax_mixed_ntu(a[0], a[1]),
+        "crossflow_cmin_mixed_ntu" => crossflow_cmin_mixed_ntu(a[0], a[1]),
+        "crossflow_both_mixed_peak" => crossflow_both_mixed_peak(a[0]).map(|p| p[n() as usize]),
+        "crossflow_both_mixed_ntu" => crossflow_both_mixed_ntu(a[0], a[1]),
+        "shell_tube_effectiveness" => shell_tube_effectiveness(a[0], a[1], n()),
+        "shell_tube_ntu" => shell_tube_ntu(a[0], a[1], n()),
+        "shell_tube_max_p" => shell_tube_max_p(a[0], n()),
+        "shell_tube_correction_factor" => shell_tube_correction_factor(a[0], a[1], n()),
+        "series_counterflow_effectiveness" => series_counterflow_effectiveness(a[0], a[1], n()),
         "series_counterflow_unit_effectiveness" => {
-            st::series_counterflow_unit_effectiveness(a[0], a[1], n())
+            series_counterflow_unit_effectiveness(a[0], a[1], n())
         }
-        "series_parallel_effectiveness" => st::series_parallel_effectiveness(a[0], a[1], n()),
-        "series_parallel_unit_effectiveness" => {
-            st::series_parallel_unit_effectiveness(a[0], a[1], n())
-        }
+        "series_parallel_effectiveness" => series_parallel_effectiveness(a[0], a[1], n()),
+        "series_parallel_unit_effectiveness" => series_parallel_unit_effectiveness(a[0], a[1], n()),
         "log_mean_temperature_difference" => log_mean_temperature_difference(a[0], a[1]),
-        "counterflow_lmtd" => lm::counterflow_lmtd(a[0], a[1], a[2], a[3]),
-        "parallel_flow_lmtd" => lm::parallel_flow_lmtd(a[0], a[1], a[2], a[3]),
-        "rate" => ra::rate(arr(), a[0], a[1], a[2], a[3], a[4]).map(|r| common::field(variant, r)),
+        "counterflow_lmtd" => counterflow_lmtd(a[0], a[1], a[2], a[3]),
+        "parallel_flow_lmtd" => parallel_flow_lmtd(a[0], a[1], a[2], a[3]),
+        "rate" => rate(arr(), a[0], a[1], a[2], a[3], a[4]).map(|r| common::field(variant, r)),
         "size_ua" => size_ua(arr(), a[0], a[1], a[2], a[3], a[4]),
-        "p_and_r" => lm::p_and_r(a[0], a[1], a[2], a[3]).map(|p| p[n() as usize]),
-        "mean_temperature_difference" => lm::mean_temperature_difference(arr(), a[0], a[1], a[2], a[3]),
-        "ua_from_temperatures" => lm::ua_from_temperatures(arr(), a[0], a[1], a[2], a[3], a[4]),
+        "p_and_r" => p_and_r(a[0], a[1], a[2], a[3]).map(|p| p[n() as usize]),
+        "mean_temperature_difference" => mean_temperature_difference(arr(), a[0], a[1], a[2], a[3]),
+        "ua_from_temperatures" => ua_from_temperatures(arr(), a[0], a[1], a[2], a[3], a[4]),
         "correction_factor" => correction_factor(arr(), a[0], a[1]),
         other => panic!("no fresh call for {other}"),
     }
@@ -295,7 +296,7 @@ fn fresh_call<T: Float>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> 
 /// The documented bound of one fresh row: `k eps scale`, or an absolute 0.04 for the
 /// approximation (D2.20). Rows whose result depends on differences of temperatures use the
 /// largest input magnitude as the scale.
-fn fresh_bound<T: Float>(name: &str, a: &[f64], o: f64) -> f64 {
+fn fresh_bound<T: Float>(name: &str, variant: &str, a: &[f64], o: f64) -> f64 {
     if name == "crossflow_unmixed_effectiveness_approx" {
         return 0.04;
     }
@@ -305,13 +306,34 @@ fn fresh_bound<T: Float>(name: &str, a: &[f64], o: f64) -> f64 {
         _ => 16.0,
     };
     let scale = match name {
-        "rate" | "size_ua" | "p_and_r" | "mean_temperature_difference" | "ua_from_temperatures"
-        | "counterflow_lmtd" | "parallel_flow_lmtd" => {
-            a.iter().fold(o.abs(), |m, x| m.max(x.abs()))
-        }
-        _ => o.abs(),
+        "rate"
+        | "size_ua"
+        | "p_and_r"
+        | "mean_temperature_difference"
+        | "ua_from_temperatures"
+        | "counterflow_lmtd"
+        | "parallel_flow_lmtd" => a.iter().fold(o.abs(), |m, x| m.max(x.abs())),
+        _ => o.abs() + root_condition(name, variant, a, o),
     };
     k * common::eps::<T>() * scale
+}
+
+/// The condition term of an NTU root (spec/flow_inverse.yaml: "the scale holds the condition
+/// of the root"): `|e| / |dE/dN|` at the oracle NTU, by a central difference of the f64
+/// forward function; 0 for a function that is not an NTU root.
+fn root_condition(name: &str, variant: &str, a: &[f64], o: f64) -> f64 {
+    let Some(stem) = name.strip_suffix("_ntu") else {
+        return 0.0;
+    };
+    let forward = format!("{stem}_effectiveness");
+    let h = 1e-6 * o.max(1e-300);
+    let at = |n: f64| {
+        let mut x = a.to_vec();
+        x[0] = n;
+        fresh_call(&forward, variant, &x).unwrap()
+    };
+    let slope = (at(o + h) - at(o - h)) / (2.0 * h);
+    a[0].abs() / slope.abs()
 }
 
 fn fresh_table() -> common::Table {
@@ -327,9 +349,12 @@ fn fresh_failures<T: Float>(t: &common::Table, oracle: &str) -> Vec<String> {
         match fresh_call(&r[0], &r[1], &a) {
             Ok(v) => {
                 let err = (v.to_f64() - o).abs();
-                let bound = fresh_bound::<T>(&r[0], &wide, o);
+                let bound = fresh_bound::<T>(&r[0], &r[1], &wide, o);
                 if !common::within(err, bound) {
-                    failures.push(format!("{r:?}: got {} err {err:e} bound {bound:e}", v.to_f64()));
+                    failures.push(format!(
+                        "{r:?}: got {} err {err:e} bound {bound:e}",
+                        v.to_f64()
+                    ));
                 }
             }
             Err(e) => failures.push(format!("{r:?}: {e}")),
@@ -364,7 +389,10 @@ fn fresh_points_replay() {
 #[test]
 fn fresh_points_replay_f32() {
     let t = fresh_table();
-    common::finish("fresh_points.tsv f32", &fresh_failures::<f32>(&t, "oracle_f32"));
+    common::finish(
+        "fresh_points.tsv f32",
+        &fresh_failures::<f32>(&t, "oracle_f32"),
+    );
 }
 
 /// D2.15: the dispatcher equals the dedicated function, bit for bit, at the fresh inputs.
