@@ -1681,13 +1681,26 @@ fn d4_2_to_d4_8_effectiveness_grid() {
     }
 }
 
-/// Finding F7 (grade C, statement text): D4.7 (and D3.7) give the Cmin-mixed limit as 1; the
-/// closed form 1 - exp(-(1 - exp(-Cr NTU)) / Cr) tends to 1 - exp(-1/Cr), below 1 for Cr > 0.
+/// Finding F7 (closed by the corrected statement text): D4.7 and D3.7 give the Cmin-mixed
+/// limit as 1 - exp(-1/Cr) for Cr > 0 and 1 at Cr = 0, the limit of the closed form
+/// 1 - exp(-(1 - exp(-Cr NTU)) / Cr). The inverse gives `NoValue` above that limit.
 #[test]
-#[ignore = "finding F7 of docs/sverif/report.md: D4.7 Cmin-mixed limit 1 is not met for Cr > 0"]
 fn f7_cmin_mixed_limit_is_one_as_stated() {
-    let v = crossflow_cmin_mixed_effectiveness(1e6, 0.5).unwrap();
-    assert!((v - 1.0).abs() < 1e-6, "{v}");
+    for cr in [0.0, 0.3, 0.5, 0.9, 1.0] {
+        let lim: f64 = if cr == 0.0 {
+            1.0
+        } else {
+            -(-1.0 / cr).exp_m1()
+        };
+        let v = crossflow_cmin_mixed_effectiveness(1e6, cr).unwrap();
+        assert!((v - lim).abs() <= 1e-12, "D4.7 cr {cr}: {v} {lim}");
+        // D3.7: NoValue above the limit (at the rounded limit, b of the inverse can round below 1).
+        let above = f64::from_bits(lim.to_bits() + 1);
+        assert!(
+            cr == 0.0 || is_no_value(&crossflow_cmin_mixed_ntu(above, cr)),
+            "D3.7 cr {cr} above {lim}"
+        );
+    }
 }
 
 fn cond_tol(e: F2<f64>, n: f64, cr: f64, v: f64) -> f64 {
@@ -1903,52 +1916,55 @@ fn d4_20_rows(cond: bool) -> Vec<String> {
     bad
 }
 
-/// D4.17 parallel flow in the strict form: `t_cold_out` <= `t_hot_out` with no rounding allowance.
-fn d4_17_strict_rows() -> Vec<String> {
+/// Finding F9 (closed by the corrected statement text): near equilibrium (large NTU) the
+/// LMTD of the rounded outlet temperatures is ill-conditioned and the parallel-flow outlets
+/// can cross by rounding. The corrected D4.20 bound adds 8 eps max(|Th,in|, |Tc,in|) divided
+/// by the smaller end difference; the corrected D4.17 allows 4 eps max(|Th,in|, |Tc,in|).
+#[test]
+fn f9_lmtd_identity_and_second_law_strict() {
+    let mut bad = d4_20_rows(true);
     let mut r = Lcg(417);
-    let mut bad = Vec::new();
     for _ in 0..1000 {
         let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let tol = 4.0 * f64::EPSILON * th.abs().max(tc.abs());
+        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
+        if o.t_hot_out < tc - tol || o.t_cold_out > th + tol {
+            bad.push(format!("counterflow {th} {tc} {ch} {cc} {ua}"));
+        }
         let o = rate(PF, th, tc, ch, cc, ua).unwrap();
-        if o.t_cold_out > o.t_hot_out {
+        if o.t_cold_out > o.t_hot_out + tol {
             bad.push(format!(
                 "parallel {th} {tc} {ch} {cc} {ua}: {} {}",
                 o.t_hot_out, o.t_cold_out
             ));
         }
     }
-    bad
-}
-
-/// Finding F9 (grade C, statement text): near equilibrium (large NTU) the LMTD of the rounded
-/// outlet temperatures is ill-conditioned, so D4.20 at a relative 1e-12 is not met, and the
-/// parallel-flow outlets of D4.17 can cross by rounding.
-#[test]
-#[ignore = "finding F9 of docs/sverif/report.md: D4.20 1e-12 and strict D4.17 fail near equilibrium"]
-fn f9_lmtd_identity_and_second_law_strict() {
-    let mut bad = d4_20_rows(false);
-    bad.extend(d4_17_strict_rows());
     common::finish("F9", &bad);
 }
 
-/// Finding F10 (grade C, statement text): D4.6 orders shell-tube N = 1 above crossflow unmixed;
-/// on the D4.2 grid the 1-2 shell is below crossflow unmixed at most points with Cr > 0.
+/// Finding F10 (closed by the corrected statement text): D4.6 orders counterflow >= shell-tube
+/// N = 1 >= parallel flow and counterflow >= crossflow unmixed >= parallel flow; shell-tube
+/// N = 1 and crossflow unmixed have no fixed order. Checked on the D4.6 grid (Cr 0 to 1 by
+/// 0.1, 200 NTU points from 1e-3); counterflow against crossflow unmixed only up to NTU 50,
+/// above which finding F8 applies.
 #[test]
-#[ignore = "finding F10 of docs/sverif/report.md: shell-tube N = 1 is below crossflow unmixed (D4.6)"]
 fn f10_shell_one_above_crossflow_unmixed() {
-    let mut below = Vec::new();
-    for cr in [0.25, 0.5, 1.0] {
-        for n in [0.5, 1.0, 2.0, 4.0] {
-            let (s, x) = (
-                shell_tube_effectiveness(n, cr, 1).unwrap(),
-                crossflow_unmixed_effectiveness(n, cr).unwrap(),
-            );
-            if s < x {
-                below.push(format!("ntu {n} cr {cr}: shell {s} crossflow {x}"));
+    let mut bad = Vec::new();
+    for ci in 0..=10 {
+        let cr = f64::from(ci) / 10.0;
+        for k in 0..200 {
+            let n = 1e-3 * 1.06_f64.powi(k);
+            let c = counterflow_effectiveness(n, cr).unwrap();
+            let p = parallel_flow_effectiveness(n, cr).unwrap();
+            let s = shell_tube_effectiveness(n, cr, 1).unwrap();
+            let x = crossflow_unmixed_effectiveness(n, cr).unwrap();
+            let t = 1e-15;
+            if !(p <= s + t && s <= c + t && p <= x + t && (n > 50.0 || x <= c + t)) {
+                bad.push(format!("ntu {n} cr {cr}: cf {c} pf {p} shell {s} xf {x}"));
             }
         }
     }
-    common::finish("F10", &below);
+    common::finish("F10", &bad);
 }
 
 /// Finding F8 (grade C): crossflow unmixed effectiveness (exact and approximation) misses the
