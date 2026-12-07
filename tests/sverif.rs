@@ -425,3 +425,176 @@ fn fresh_points_effectiveness_dispatch_is_bit_equal() {
     }
     assert!(checked >= 70, "{checked}");
 }
+
+// ---------------------------------------------------------------------------------------------
+// Clause audit of D3 and D4 (row HX-SVERIF-FIX-R2-3). Reference values are computed here from
+// the closed forms (route P) or from the f64 result; no value is typed from an oracle.
+// ---------------------------------------------------------------------------------------------
+
+use ricemath_ht_hx::crossflow_mixed::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu};
+use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
+use ricemath_ht_hx::flow::{counterflow_temperatures_at, parallel_flow_temperatures_at};
+use ricemath_ht_hx::lmtd::{mean_temperature_difference, p_and_r, ua_from_temperatures};
+use ricemath_ht_hx::shell_tube::{
+    series_counterflow_effectiveness, series_counterflow_unit_effectiveness,
+    series_parallel_effectiveness, series_parallel_unit_effectiveness,
+};
+
+const CF: Arrangement = Arrangement::Counterflow;
+const PF: Arrangement = Arrangement::ParallelFlow;
+const S1: Arrangement = Arrangement::ShellTube { shell_passes: 1 };
+const ALL7: [Arrangement; 7] = [
+    CF,
+    PF,
+    S1,
+    Arrangement::CrossflowUnmixed,
+    Arrangement::CrossflowCmaxMixed,
+    Arrangement::CrossflowCminMixed,
+    Arrangement::CrossflowBothMixed,
+];
+
+/// A small deterministic generator (64-bit LCG) for the property runs.
+struct Lcg(u64);
+impl Lcg {
+    fn next(&mut self) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn range(&mut self, lo: f64, hi: f64) -> f64 {
+        lo + (hi - lo) * self.next()
+    }
+    fn log(&mut self, lo: f64, hi: f64) -> f64 {
+        (lo.ln() + (hi.ln() - lo.ln()) * self.next()).exp()
+    }
+}
+
+type Call<T> = fn(&[T]) -> Result<f64, Error>;
+
+/// One public function with float inputs: name, valid arguments, argument names, call.
+struct Case<T> {
+    func: &'static str,
+    args: &'static [f64],
+    names: &'static [&'static str],
+    call: Call<T>,
+}
+
+fn ok<T: Float, U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
+    r.map(Float::to_f64)
+}
+
+#[allow(clippy::too_many_lines)]
+fn cases<T: Float>() -> Vec<Case<T>> {
+    const NC: &[&str] = &["ntu", "cr"];
+    const EC: &[&str] = &["effectiveness", "cr"];
+    const TT: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
+    const RA: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
+    const RZ: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
+    const NCA: &[f64] = &[1.2, 0.5];
+    const ECA: &[f64] = &[0.4, 0.5];
+    const TTA: &[f64] = &[100.0, 60.0, 20.0, 50.0];
+    const RAA: &[f64] = &[100.0, 20.0, 2.0, 1.0, 1.5];
+    let c = |func, args, names, call| Case::<T> {
+        func,
+        args,
+        names,
+        call,
+    };
+    vec![
+        c("counterflow_effectiveness", NCA, NC, |a| ok::<T, _>(counterflow_effectiveness(a[0], a[1]))),
+        c("parallel_flow_effectiveness", NCA, NC, |a| ok::<T, _>(parallel_flow_effectiveness(a[0], a[1]))),
+        c("phase_change_effectiveness", &[1.2], &["ntu"], |a| ok::<T, _>(phase_change_effectiveness(a[0]))),
+        c("crossflow_unmixed_effectiveness", NCA, NC, |a| ok::<T, _>(crossflow_unmixed_effectiveness(a[0], a[1]))),
+        c("crossflow_unmixed_effectiveness_approx", NCA, NC, |a| ok::<T, _>(crossflow_unmixed_effectiveness_approx(a[0], a[1]))),
+        c("crossflow_cmax_mixed_effectiveness", NCA, NC, |a| ok::<T, _>(crossflow_cmax_mixed_effectiveness(a[0], a[1]))),
+        c("crossflow_cmin_mixed_effectiveness", NCA, NC, |a| ok::<T, _>(crossflow_cmin_mixed_effectiveness(a[0], a[1]))),
+        c("crossflow_both_mixed_effectiveness", NCA, NC, |a| ok::<T, _>(crossflow_both_mixed_effectiveness(a[0], a[1]))),
+        c("shell_tube_effectiveness", NCA, NC, |a| ok::<T, _>(shell_tube_effectiveness(a[0], a[1], 2))),
+        c("effectiveness", NCA, NC, |a| ok::<T, _>(effectiveness(CF, a[0], a[1]))),
+        c("counterflow_ntu", ECA, EC, |a| ok::<T, _>(counterflow_ntu(a[0], a[1]))),
+        c("parallel_flow_ntu", ECA, EC, |a| ok::<T, _>(parallel_flow_ntu(a[0], a[1]))),
+        c("phase_change_ntu", &[0.4], &["effectiveness"], |a| ok::<T, _>(phase_change_ntu(a[0]))),
+        c("crossflow_unmixed_ntu", ECA, EC, |a| ok::<T, _>(crossflow_unmixed_ntu(a[0], a[1]))),
+        c("crossflow_cmax_mixed_ntu", ECA, EC, |a| ok::<T, _>(crossflow_cmax_mixed_ntu(a[0], a[1]))),
+        c("crossflow_cmin_mixed_ntu", ECA, EC, |a| ok::<T, _>(crossflow_cmin_mixed_ntu(a[0], a[1]))),
+        c("crossflow_both_mixed_ntu", &[0.3, 0.5], EC, |a| ok::<T, _>(crossflow_both_mixed_ntu(a[0], a[1]))),
+        c("crossflow_both_mixed_peak", &[0.5], &["cr"], |a| crossflow_both_mixed_peak(a[0]).map(|p| p[1].to_f64())),
+        c("shell_tube_ntu", ECA, EC, |a| ok::<T, _>(shell_tube_ntu(a[0], a[1], 2))),
+        c("ntu", ECA, EC, |a| ok::<T, _>(ntu(CF, a[0], a[1]))),
+        c("shell_tube_correction_factor", &[0.3, 0.5], &["p", "r"], |a| ok::<T, _>(shell_tube_correction_factor(a[0], a[1], 1))),
+        c("shell_tube_max_p", &[0.5], &["r"], |a| ok::<T, _>(shell_tube_max_p(a[0], 1))),
+        c("correction_factor", &[0.3, 0.5], &["p", "r"], |a| ok::<T, _>(correction_factor(S1, a[0], a[1]))),
+        c("series_counterflow_effectiveness", ECA, &["unit_effectiveness", "cr"], |a| ok::<T, _>(series_counterflow_effectiveness(a[0], a[1], 3))),
+        c("series_counterflow_unit_effectiveness", ECA, EC, |a| ok::<T, _>(series_counterflow_unit_effectiveness(a[0], a[1], 3))),
+        c("series_parallel_effectiveness", ECA, &["unit_effectiveness", "cr"], |a| ok::<T, _>(series_parallel_effectiveness(a[0], a[1], 3))),
+        c("series_parallel_unit_effectiveness", &[0.3, 0.5], EC, |a| ok::<T, _>(series_parallel_unit_effectiveness(a[0], a[1], 3))),
+        c("log_mean_temperature_difference", &[10.0, 30.0], &["dt_a", "dt_b"], |a| ok::<T, _>(log_mean_temperature_difference(a[0], a[1]))),
+        c("counterflow_lmtd", TTA, TT, |a| ok::<T, _>(counterflow_lmtd(a[0], a[1], a[2], a[3]))),
+        c("parallel_flow_lmtd", &[100.0, 60.0, 20.0, 50.0], TT, |a| ok::<T, _>(parallel_flow_lmtd(a[0], a[1], a[2], a[3]))),
+        c("p_and_r", TTA, &["t_in", "t_out", "t_other_in", "t_other_out"], |a| p_and_r(a[0], a[1], a[2], a[3]).map(|p| p[0].to_f64())),
+        c("mean_temperature_difference", TTA, TT, |a| ok::<T, _>(mean_temperature_difference(CF, a[0], a[1], a[2], a[3]))),
+        c("ua_from_temperatures", &[100.0, 60.0, 20.0, 50.0, 80.0], &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out", "duty"], |a| ok::<T, _>(ua_from_temperatures(CF, a[0], a[1], a[2], a[3], a[4]))),
+        c("rate", RAA, RA, |a| rate(CF, a[0], a[1], a[2], a[3], a[4]).map(|r| r.duty.to_f64())),
+        c("size_ua", &[100.0, 20.0, 2.0, 1.0, 50.0], &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"], |a| ok::<T, _>(size_ua(CF, a[0], a[1], a[2], a[3], a[4]))),
+        c("counterflow_temperatures_at", &[100.0, 20.0, 2.0, 1.0, 1.5, 0.5], RZ, |a| counterflow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5]).map(|t| t[0].to_f64())),
+        c("parallel_flow_temperatures_at", &[100.0, 20.0, 2.0, 1.0, 1.5, 0.5], RZ, |a| parallel_flow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5]).map(|t| t[0].to_f64())),
+    ]
+}
+
+fn run_case<T: Float>(c: &Case<T>, args: &[f64]) -> Result<f64, Error> {
+    let a: Vec<T> = args.iter().map(|x| T::from_f64(*x)).collect();
+    (c.call)(&a)
+}
+
+/// D3.1, D3.4 and D3.20 for one float type: every argument of every function.
+fn d3_table<T: Float>() -> Vec<String> {
+    let mut bad = Vec::new();
+    for c in cases::<T>() {
+        match run_case(&c, c.args) {
+            Ok(v) if v.is_finite() => {}
+            other => bad.push(format!("{} valid args: {other:?}", c.func)),
+        }
+        for i in 0..c.args.len() {
+            for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a = c.args.to_vec();
+                a[i] = x;
+                let r = run_case(&c, &a);
+                if bad_name(&r) != Some(c.names[i]) {
+                    bad.push(format!("D3.1 {} {} = {x}: {r:?}", c.func, c.names[i]));
+                }
+                for j in i + 1..c.args.len() {
+                    a[j] = f64::NAN;
+                    let r = run_case(&c, &a);
+                    if bad_name(&r) != Some(c.names[i]) {
+                        bad.push(format!("D3.4 {} {} and {}: {r:?}", c.func, c.names[i], c.names[j]));
+                    }
+                    a[j] = c.args[j];
+                }
+            }
+            let tiny = T::from_f64(f64::from_bits(1)).to_f64();
+            let tiny = if tiny == 0.0 { f64::from(f32::from_bits(1)) } else { tiny };
+            for x in [tiny, f64::MIN_POSITIVE] {
+                let mut a = c.args.to_vec();
+                a[i] = x;
+                if let Ok(v) = run_case(&c, &a) {
+                    if !v.is_finite() {
+                        bad.push(format!("D3.20 {} {} = {x:e}: {v}", c.func, c.names[i]));
+                    }
+                }
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn d3_1_d3_4_d3_20_every_argument_f64() {
+    common::finish("D3 table f64", &d3_table::<f64>());
+}
+
+#[test]
+fn d3_1_d3_4_d3_20_every_argument_f32() {
+    common::finish("D3 table f32", &d3_table::<f32>());
+}
