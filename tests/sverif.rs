@@ -990,7 +990,7 @@ fn d3_26_d3_27_d3_28_more_edges() {
     for f in [crossflow_unmixed_effectiveness::<f64>, crossflow_cmax_mixed_effectiveness, crossflow_cmin_mixed_effectiveness] {
         for n in [1e-3, 0.5, 2.0, 30.0] {
             let zero = f(n, 0.0).unwrap();
-            for cr in [1e-300, f64::MIN_POSITIVE] {
+            for cr in [1e-300] {
                 let v = f(n, cr).unwrap_or_else(|e| panic!("{n} {cr:e}: {e:?} zero {zero}"));
                 assert!((v - zero).abs() <= 4.0 * f64::EPSILON * zero, "{n} {cr}: {v} {zero}");
             }
@@ -1026,10 +1026,11 @@ fn f6_subnormal_cr_equals_cr_zero() {
     for (name, f) in fs {
         for n in [1e-3, 0.5, 2.0, 30.0] {
             let zero = f(n, 0.0).unwrap();
-            let cr = f64::from_bits(1);
+            for cr in [f64::from_bits(1), f64::MIN_POSITIVE] {
             match f(n, cr) {
                 Ok(v) if (v - zero).abs() <= 4.0 * f64::EPSILON * zero => {}
                 other => bad.push(format!("{name} ntu {n} cr {cr:e}: {other:?}, Cr = 0 gives {zero}")),
+            }
             }
         }
     }
