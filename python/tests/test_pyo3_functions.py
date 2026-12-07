@@ -38,7 +38,7 @@ def _load(path: str) -> ModuleType:
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """The built pyo3 module; skip when the gate built none."""
+    """Return the built pyo3 module; skip when the gate built none."""
     path = os.environ.get("RICEMATH_HT_HX_PYO3")
     if not path:
         pytest.skip("RICEMATH_HT_HX_PYO3 names no built pyo3 module")
@@ -51,7 +51,7 @@ def _shape(function: Callable[..., object]) -> list[tuple[str, object]]:
 
 
 def _outcome(function: Callable[..., object], args: list[object]) -> object:
-    """The result of a call, or the class name and status of the error that it raises."""
+    """Return the result of a call, or the class name and status of its error."""
     try:
         return ("value", function(*args))
     except Exception as e:  # noqa: BLE001 - the class is the result compared
