@@ -4,6 +4,17 @@ Recheck 1 (row HX-SVERIF-4-RECHECK-1), after the fix row HX-SVERIF-FIX-1-RERUN-C
 Base commit: d252f2d6d9298e61818b71dded6cf70988cc5173. Date: 2026-12-07.
 The first check (base 11b3c5e63760bf7c5b6e7787765ff9f7d853b774, 2026-12-06) graded B with one open finding, F1.
 
+## Recheck 2
+Row HX-SVERIF-4-RECHECK-2, after the fix rows HX-SVERIF-FIX-R2-1 to HX-SVERIF-FIX-R2-5. Base commit: e4f642af972455386dbb7b1f784a49eac5132525. Date: 2026-12-07.
+
+`python3 -I -c 'import mpmath, numpy, scipy'` succeeds (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3), so no statement is SKIPPED for a missing Python tool. `cargo public-api`, a mutation tool, the upstream `ht` source and the printed source text are still not available.
+
+`cargo test --offline --locked -j 2 --test sverif`: 60 passed, 0 failed, 9 ignored, 3.38 s (debug build). `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 passed, 9 failed, 0.10 s. No fix row changed src/, so every finding test F2 to F10 still fails with the output recorded under Findings, and keeps its `#[ignore]`. No finding is closed by this recheck.
+
+Statements checked again in this row: D1.9 (now no, documentation gap, finding F11) and D5.6 (now yes). The other SKIPPED statements need a tool that is not available (D1.8: upstream source; D7.8: mutation tool) or a cross table or per-call harness that this row may not add in its file set (D3.24, D5.3, D5.4, D5.5, D5.7, D5.9, D5.12, D5.14 to D5.19, D6.6, D6.8, D7.2, D7.3, D7.6, D7.7); they stay SKIPPED with the reason in the table and are part of F1.
+
+Gate (recheck 2): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. It ran with the default TMPDIR and XDG_CACHE_HOME, because the environment-prefixed form was not permitted in this session.
+
 ## Tools and validation
 `python3 -I -c 'import mpmath'` succeeds on this recheck: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 load with the default Python 3 and `-I`. `python3 -I tools/sverif/fresh_points.py --out <temporary file>` followed by `cmp` with `tests/sverif/generated/fresh_points.tsv` reproduces the committed TSV byte for byte (header `mpmath 1.3.0 upstream none`). `cargo public-api` and llvm-tools-preview are still not available here; coverage is SKIPPED and is never correctness evidence. The upstream `ht` source and the printed source text (Shah and Sekulic) are still not available; no upstream result is claimed.
 
@@ -26,7 +37,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D1.2, D1.3 | yes | `d1_types_dependencies_and_version`: `pub use` of Arrangement, Rating, Error, Float; the 7 variants are built; Rating fields duty, t_hot_out, t_cold_out are read; `#[non_exhaustive]` on Arrangement and Error; InvalidInput, NoValue, NoConvergence; `Sealed` and the 10 constants in src/float.rs. The external-impl compile-fail check of D1.3 is not run (no compile-fail harness); the seal is checked by text only. |
 | D1.4, D1.5, D1.6, D1.7 | yes | `d1_4_spec_signatures_equal_public_fns`: 37 spec names equal the 37 `pub fn` of src/, and each of the 37 spec signatures equals the source signature (white space, trailing commas and `crate::` ignored). D1.5 to D1.7 functions exist on their module path (shell_tube, flow, lmtd, correction, rating, crossflow_unmixed, crossflow_mixed). They are not re-exported at the root: see the D6.1 gap. |
 | D1.8 | SKIPPED | Upstream `ht` module index not available (no download). |
-| D1.9 | SKIPPED | Not checked in this row (README "plate" text not read). |
+| D1.9 | no (doc gap) | Recheck 2: a case-insensitive search for "plate" over the repository finds it only in PLAN.md, tools/gen_capi.py and docs/sverif/; README.md, src/ and the other docs do not say that plate correlations are absent or that a plate exchanger uses the counterflow or parallel-flow functions. Finding F11. |
 | D1.10 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no `todo!(` or `unimplemented!(` in src, capi/src, wasm/src. Module docs contain no "stub" (grep). |
 | D1.12 | yes | `d1_types_dependencies_and_version`: `[dependencies]` is `libm = "0.2"` only, no dev-dependencies, `publish = false`. |
 | D1.13 | yes | Same test: `#![forbid(unsafe_code)]` and `#![cfg_attr(not(feature = "std"), no_std)]` in src/lib.rs. The no-default-features build is run by the gate. |
@@ -100,7 +111,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D5.3 | SKIPPED | Header lines 30 to 36 define the arrangement codes 0 to 6 in the order of `Arrangement`. A per-code call against Rust is not recorded in this row. |
 | D5.4 | SKIPPED | `RM_HX_DETAIL_EXPECTED` is 1 (header line 37) and capi/tests/smoke.c calls `rm_hx_error_detail`; the argument-name check per function is not recorded in this row. |
 | D5.5 | SKIPPED | capi/tests/replay.rs replays values.tsv (3107 rows) and values_f32.tsv for the 22 fixture functions and passes in the gate; that is a Rust harness over the C ABI, not a C program. |
-| D5.6 | SKIPPED | capi/tests/smoke.c and capi/tests/threads.rs call `rm_hx_version`; equality with Cargo.toml was not read in this row. |
+| D5.6 | yes | Recheck 2: capi/src/lib.rs lines 231 to 236 build the `rm_hx_version` string from `ricemath_ht_hx::VERSION`; the unit test at capi/src/lib.rs lines 1029 and 1030 calls `rm_hx_version` and asserts that its bytes equal `ricemath_ht_hx::VERSION` (run by the gate); `d1_types_dependencies_and_version` asserts `VERSION == CARGO_PKG_VERSION`, and Cargo.toml line 3 is `version = "0.1.0"`. |
 | D5.7 | SKIPPED | wasm exposes 37/37 spec functions (inventory line `wasm`); the `function_count` value and the count of 11 exports are not called in this row. |
 | D5.8 | no | Inventory line `wasm`: the wasm tests do not name and do not replay 11 functions (correction_factor, counterflow_temperatures_at, crossflow_both_mixed_ntu, crossflow_unmixed_effectiveness_approx, ntu, parallel_flow_temperatures_at, the 4 series functions, size_ua) and do not name the error variants nullpointer and panic. |
 | D5.9 | SKIPPED | wasm/tests/replay.mjs replays the fixture rows and their status codes in the gate; per-row tolerance was not reread in this row. |
@@ -176,6 +187,21 @@ Each finding below has an ignored test in tests/sverif.rs. The recorded output i
 - F9, grade C, statement text (D4.17, D4.20): `f9_lmtd_identity_and_second_law_strict`. Near equilibrium, the LMTD of rounded outlet temperatures is ill-conditioned and the parallel-flow outlets can cross by rounding. Output: `F9: 21 failed rows` (4 counterflow and 16 parallel-flow D4.20 rows, for example `ParallelFlow ...: 5.863901861910339 5.8639109931802205`; 1 strict D4.17 row).
 - F10, grade C, statement text (D4.6): `f10_shell_one_above_crossflow_unmixed`. Output: `F10: 12 failed rows`, for example `ntu 1 cr 0.25: shell 0.5841079256577804 crossflow 0.5880113263793367`.
 
-F3 is grade D. This row does not change the grade line below; the next recheck row grades the report.
+- F11, grade C, documentation (D1.9, D6.1, D6.2, D6.4, D6.7): the documentation gaps named under row HX-SVERIF-FIX-R2-5 above, plus D1.9 (no document says that plate correlations are absent and that a plate exchanger uses the counterflow or parallel-flow functions). No code value is wrong, so there is no ignored test; the evidence is the search commands in the statement table.
 
-SVERIF: B 2026-12-07 d252f2d6d9298e61818b71dded6cf70988cc5173
+Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offline --locked -j 2 --test sverif -- --ignored`, 9 failed):
+- F1, grade B, still open: D5.6 closed (yes) and D1.9 checked (no, F11) in this row; the SKIPPED statements listed in "Recheck 2" remain.
+- F2, grade C, still open: same output, `left: Some("effectiveness")`, `right: Some("unit_effectiveness")`.
+- F3, grade D, still open: same output, `ntu 100 cr 0.1: 1.000000000000001e0` and 12 more rows.
+- F4, grade C, still open: same output, 3 rows, `N 2 R 1.6 P 0.549632060545274: Ok(0.05841879119553327)`.
+- F5, grade C, still open: same output, `Err(InvalidInput { name: "ntu", reason: "must be at most 1e6" })`.
+- F6, grade C, still open: 14 rows, for example `cmax_mixed ntu 0.5 cr 5e-324: Ok(0.0), Cr = 0 gives 0.3934693402873666`.
+- F7, grade C, still open: same output, `0.8646647167633873`.
+- F8, grade C, still open: same output, `F8: 64 failed rows`.
+- F9, grade C, still open: same output, `F9: 21 failed rows`.
+- F10, grade C, still open: same output, `F10: 12 failed rows`.
+- F11, grade C, opened in this row (documentation).
+
+Closed findings: none. The lowest grade of the open findings is D (F3). The follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
