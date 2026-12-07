@@ -70,27 +70,27 @@ macro_rules! counted {
 
 /// Functions of an arrangement code, floats and an optional last `shell_passes` (default 1).
 macro_rules! arranged {
-    ($core:path, $out:ident, $f64:ident, $f32:ident, $($arg:ident),+) => {
-        arranged!(@one $core, $out, $f64, f64, $($arg),+);
-        arranged!(@one $core, $out, $f32, f32, $($arg),+);
+    ($core:path, $out:ident, $code:ident, $f64:ident, $f32:ident, $($arg:ident),+) => {
+        arranged!(@one $core, $out, $code, $f64, f64, $($arg),+);
+        arranged!(@one $core, $out, $code, $f32, f32, $($arg),+);
     };
-    (@one $core:path, value, $name:ident, $t:ty, $($arg:ident),+) => {
+    (@one $core:path, value, $code:ident, $name:ident, $t:ty, $($arg:ident),+) => {
         #[doc = concat!("`", stringify!($core), "` in `", stringify!($t), "` by arrangement code.")]
         #[pyfunction]
-        #[pyo3(signature = (arrangement, $($arg,)+ shell_passes = 1))]
-        fn $name(py: Python<'_>, arrangement: i32, $($arg: $t,)+ shell_passes: u32) -> PyResult<$t> {
+        #[pyo3(signature = ($code, $($arg,)+ shell_passes = 1))]
+        fn $name(py: Python<'_>, $code: i32, $($arg: $t,)+ shell_passes: u32) -> PyResult<$t> {
             run(py, &["arrangement", "shell_passes", $(stringify!($arg)),+], || {
-                $core(arrangement_of(arrangement, shell_passes)?, $($arg),+)
+                $core(arrangement_of($code, shell_passes)?, $($arg),+)
             })
         }
     };
-    (@one $core:path, rating, $name:ident, $t:ty, $($arg:ident),+) => {
+    (@one $core:path, rating, $code:ident, $name:ident, $t:ty, $($arg:ident),+) => {
         #[doc = concat!("`", stringify!($core), "` in `", stringify!($t), "` by arrangement code, as a `Rating`.")]
         #[pyfunction]
-        #[pyo3(signature = (arrangement, $($arg,)+ shell_passes = 1))]
-        fn $name(py: Python<'_>, arrangement: i32, $($arg: $t,)+ shell_passes: u32) -> PyResult<Py<PyAny>> {
+        #[pyo3(signature = ($code, $($arg,)+ shell_passes = 1))]
+        fn $name(py: Python<'_>, $code: i32, $($arg: $t,)+ shell_passes: u32) -> PyResult<Py<PyAny>> {
             let r = run(py, &["arrangement", "shell_passes", $(stringify!($arg)),+], || {
-                $core(arrangement_of(arrangement, shell_passes)?, $($arg),+)
+                $core(arrangement_of($code, shell_passes)?, $($arg),+)
             })?;
             rating(py, r)
         }
@@ -132,9 +132,9 @@ plain!(ricemath_ht_hx::lmtd::parallel_flow_lmtd, value, parallel_flow_lmtd, para
 #[rustfmt::skip]
 plain!(ricemath_ht_hx::lmtd::p_and_r, pair, p_and_r, p_and_r_f32, t_in, t_out, t_other_in, t_other_out);
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::lmtd::mean_temperature_difference, value, mean_temperature_difference, mean_temperature_difference_f32, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
+arranged!(ricemath_ht_hx::lmtd::mean_temperature_difference, value, a, mean_temperature_difference, mean_temperature_difference_f32, t_hot_in, t_hot_out, t_cold_in, t_cold_out);
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::lmtd::ua_from_temperatures, value, ua_from_temperatures, ua_from_temperatures_f32, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty);
+arranged!(ricemath_ht_hx::lmtd::ua_from_temperatures, value, a, ua_from_temperatures, ua_from_temperatures_f32, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty);
 
 // crossflow_unmixed
 #[rustfmt::skip]
@@ -182,17 +182,17 @@ counted!(ricemath_ht_hx::correction::shell_tube_correction_factor, shell_passes,
 #[rustfmt::skip]
 counted!(ricemath_ht_hx::correction::shell_tube_max_p, shell_passes, shell_tube_max_p, shell_tube_max_p_f32, r);
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::correction::correction_factor, value, correction_factor, correction_factor_f32, p, r);
+arranged!(ricemath_ht_hx::correction::correction_factor, value, arrangement, correction_factor, correction_factor_f32, p, r);
 
 // rating
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::rating::effectiveness, value, effectiveness, effectiveness_f32, ntu, cr);
+arranged!(ricemath_ht_hx::rating::effectiveness, value, arrangement, effectiveness, effectiveness_f32, ntu, cr);
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::rating::ntu, value, ntu, ntu_f32, effectiveness, cr);
+arranged!(ricemath_ht_hx::rating::ntu, value, arrangement, ntu, ntu_f32, effectiveness, cr);
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::rating::rate, rating, rate, rate_f32, t_hot_in, t_cold_in, c_hot, c_cold, ua);
+arranged!(ricemath_ht_hx::rating::rate, rating, arrangement, rate, rate_f32, t_hot_in, t_cold_in, c_hot, c_cold, ua);
 #[rustfmt::skip]
-arranged!(ricemath_ht_hx::rating::size_ua, value, size_ua, size_ua_f32, t_hot_in, t_cold_in, c_hot, c_cold, duty);
+arranged!(ricemath_ht_hx::rating::size_ua, value, arrangement, size_ua, size_ua_f32, t_hot_in, t_cold_in, c_hot, c_cold, duty);
 
 /// Adds each named function, in its `f64` and `f32` forms, to the module.
 macro_rules! add {
