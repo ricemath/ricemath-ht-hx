@@ -318,7 +318,7 @@ fn fresh_bound<T: Float>(name: &str, variant: &str, a: &[f64], o: f64) -> f64 {
     k * common::eps::<T>() * scale
 }
 
-/// The condition term of an NTU root (spec/flow_inverse.yaml: "the scale holds the condition
+/// The condition term of an NTU root (`spec/flow_inverse.yaml`: "the scale holds the condition
 /// of the root"): `|e| / |dE/dN|` at the oracle NTU, by a central difference of the f64
 /// forward function; 0 for a function that is not an NTU root.
 fn root_condition(name: &str, variant: &str, a: &[f64], o: f64) -> f64 {
