@@ -4,6 +4,7 @@
 import importlib.util
 import os
 import sys
+from types import ModuleType
 
 import pytest
 from pyrmhthx import _errors
@@ -29,7 +30,7 @@ CASES = (
 
 
 @pytest.fixture(scope="module")
-def native():
+def native() -> ModuleType:
     """Load the built module under the name pyrmhthx._native_pyo3."""
     path = os.environ.get("RICEMATH_HT_HX_PYO3")
     if not path:
@@ -44,13 +45,13 @@ def native():
     return module
 
 
-def detail_of(status, name=b"", reason=b""):
+def detail_of(status: int, name: bytes = b"", reason: bytes = b"") -> ErrorDetail:
     """Make the C detail struct of a fault of this crate (no number is set)."""
     return ErrorDetail(code=status, field=name, reason=reason)
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_class_names_and_bases(native, name):
+def test_class_names_and_bases(native: ModuleType, name: str) -> None:
     """Each class has the same name, base names and builtin bases."""
     ours, theirs = getattr(native, name), getattr(_errors, name)
     assert ours.__name__ == theirs.__name__
@@ -63,7 +64,7 @@ def test_class_names_and_bases(native, name):
         assert issubclass(ours, base) == issubclass(theirs, base)
 
 
-def test_status_numbers(native):
+def test_status_numbers(native: ModuleType) -> None:
     """The kind numbers of the classes and the positioned limit are equal."""
     assert native.POSITIONED == _errors.POSITIONED
     assert {k: v.__name__ for k, v in native.KINDS.items()} == {
@@ -72,7 +73,7 @@ def test_status_numbers(native):
 
 
 @pytest.mark.parametrize("status", [1, 2, 3, 4, 5, 6, 7, 1 + 256, 2 + 768])
-def test_fields(native, status):
+def test_fields(native: ModuleType, status: int) -> None:
     """An instance has the same fields with the same values for the same fault."""
     ours = native.HtHxError(status, "ntu", "must be finite")
     theirs = _errors.HtHxError(status, detail_of(status, b"ntu", b"must be finite"))
@@ -81,10 +82,12 @@ def test_fields(native, status):
 
 
 @pytest.mark.parametrize(("variant", "inputs", "status"), CASES)
-def test_rust_error_raises_ctypes_class(native, variant, inputs, status):
+def test_rust_error_raises_ctypes_class(
+    native: ModuleType, variant: str, inputs: list[str], status: int
+) -> None:
     """A Rust error raises the class that the ctypes layer raises for the same C status."""
     with pytest.raises(native.HtHxError) as ours:
-        native._raise_error(variant, inputs)
+        vars(native)["_raise_error"](variant, inputs)
     assert ours.value.status == status
     with pytest.raises(_errors.HtHxError) as theirs:
         _errors.check(status, detail_of(status))
@@ -93,7 +96,7 @@ def test_rust_error_raises_ctypes_class(native, variant, inputs, status):
 
 
 @pytest.mark.parametrize("status", range(1, 8))
-def test_kind_table_matches_check(native, status):
+def test_kind_table_matches_check(native: ModuleType, status: int) -> None:
     """For every kind the class lookup of the module equals the class of `check`."""
     ours = native.KINDS.get(status & 255, native.UnknownError)
     with pytest.raises(_errors.HtHxError) as theirs:
@@ -101,7 +104,7 @@ def test_kind_table_matches_check(native, status):
     assert ours.__name__ == type(theirs.value).__name__
 
 
-def test_unknown_variant(native):
+def test_unknown_variant(native: ModuleType) -> None:
     """The test hook refuses a variant that it does not know."""
     with pytest.raises(ValueError, match="unknown variant"):
-        native._raise_error("other", [])
+        vars(native)["_raise_error"]("other", [])

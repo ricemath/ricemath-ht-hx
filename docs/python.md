@@ -222,3 +222,13 @@ rating: 110.568446559678 44.7157767201609 56.8561488532261
 counterflow effectiveness f32: 0.7746
 error: code=257 kind=1 name=invalid_input position=0 field=ntu reason=must be finite and at least 0
 ```
+
+## The pyo3 module `pyrmhthx._native_pyo3`
+
+`python/pyo3` builds the extension module `pyrmhthx._native_pyo3` (pyo3, abi3). It has every public
+function of the ctypes layer, grouped by source module, in the `f64` form and the `_f32` form, with the
+same parameter names, order and defaults. A C error status raises the same exception class as the
+ctypes layer. The math runs with the GIL released. No public function takes a slice, so no function
+reads a buffer. `import pyrmhthx` uses the pyo3 module when it is importable, else the ctypes layer.
+`python/tests/test_pyo3_functions.py` checks the names, signatures, results, error classes, stubs and
+the import choice.

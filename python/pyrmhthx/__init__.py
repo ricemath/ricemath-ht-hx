@@ -1,20 +1,37 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Pure-Python ctypes bindings of the ricemath-ht-hx C library."""
+"""Bindings of ricemath-ht-hx: the pyo3 module when present, else ctypes over the C library."""
 
-from pyrmhthx._errors import (
-    HtHxError,
-    InvalidInputError,
-    NoConvergenceError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
-from pyrmhthx._functions import PUBLIC, Arrangement, Rating
+from pyrmhthx._functions import PUBLIC as _CTYPES_PUBLIC
 from pyrmhthx._native import LibraryNotFoundError, load
 
-globals().update(PUBLIC)
-__version__ = load().rm_hx_version().decode()
+_CLASSES = (
+    "Arrangement",
+    "HtHxError",
+    "InvalidInputError",
+    "NoConvergenceError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "Rating",
+    "UnknownError",
+)
+
+try:
+    from pyrmhthx import _native_pyo3 as _backend
+except ImportError:
+    from pyrmhthx import _errors, _functions
+
+    _backend = None
+    globals().update({name: getattr(_errors, name, None) for name in _CLASSES})
+    globals().update({"Arrangement": _functions.Arrangement, "Rating": _functions.Rating})
+    globals().update(_CTYPES_PUBLIC)
+    __version__ = load().rm_hx_version().decode()
+else:
+    globals().update({name: getattr(_backend, name) for name in _CLASSES})
+    globals().update({name: getattr(_backend, name) for name in _CTYPES_PUBLIC})
+    __version__ = _backend.__version__
+
+# A literal list, so type checkers read it; a test compares it to the backends.
 __all__ = [
     "Arrangement",
     "HtHxError",
@@ -27,5 +44,78 @@ __all__ = [
     "Rating",
     "UnknownError",
     "__version__",
+    "correction_factor",
+    "correction_factor_f32",
+    "counterflow_effectiveness",
+    "counterflow_effectiveness_f32",
+    "counterflow_lmtd",
+    "counterflow_lmtd_f32",
+    "counterflow_ntu",
+    "counterflow_ntu_f32",
+    "counterflow_temperatures_at",
+    "counterflow_temperatures_at_f32",
+    "crossflow_both_mixed_effectiveness",
+    "crossflow_both_mixed_effectiveness_f32",
+    "crossflow_both_mixed_ntu",
+    "crossflow_both_mixed_ntu_f32",
+    "crossflow_both_mixed_peak",
+    "crossflow_both_mixed_peak_f32",
+    "crossflow_cmax_mixed_effectiveness",
+    "crossflow_cmax_mixed_effectiveness_f32",
+    "crossflow_cmax_mixed_ntu",
+    "crossflow_cmax_mixed_ntu_f32",
+    "crossflow_cmin_mixed_effectiveness",
+    "crossflow_cmin_mixed_effectiveness_f32",
+    "crossflow_cmin_mixed_ntu",
+    "crossflow_cmin_mixed_ntu_f32",
+    "crossflow_unmixed_effectiveness",
+    "crossflow_unmixed_effectiveness_approx",
+    "crossflow_unmixed_effectiveness_approx_f32",
+    "crossflow_unmixed_effectiveness_f32",
+    "crossflow_unmixed_ntu",
+    "crossflow_unmixed_ntu_f32",
+    "effectiveness",
+    "effectiveness_f32",
+    "log_mean_temperature_difference",
+    "log_mean_temperature_difference_f32",
+    "mean_temperature_difference",
+    "mean_temperature_difference_f32",
+    "ntu",
+    "ntu_f32",
+    "p_and_r",
+    "p_and_r_f32",
+    "parallel_flow_effectiveness",
+    "parallel_flow_effectiveness_f32",
+    "parallel_flow_lmtd",
+    "parallel_flow_lmtd_f32",
+    "parallel_flow_ntu",
+    "parallel_flow_ntu_f32",
+    "parallel_flow_temperatures_at",
+    "parallel_flow_temperatures_at_f32",
+    "phase_change_effectiveness",
+    "phase_change_effectiveness_f32",
+    "phase_change_ntu",
+    "phase_change_ntu_f32",
+    "rate",
+    "rate_f32",
+    "series_counterflow_effectiveness",
+    "series_counterflow_effectiveness_f32",
+    "series_counterflow_unit_effectiveness",
+    "series_counterflow_unit_effectiveness_f32",
+    "series_parallel_effectiveness",
+    "series_parallel_effectiveness_f32",
+    "series_parallel_unit_effectiveness",
+    "series_parallel_unit_effectiveness_f32",
+    "shell_tube_correction_factor",
+    "shell_tube_correction_factor_f32",
+    "shell_tube_effectiveness",
+    "shell_tube_effectiveness_f32",
+    "shell_tube_max_p",
+    "shell_tube_max_p_f32",
+    "shell_tube_ntu",
+    "shell_tube_ntu_f32",
+    "size_ua",
+    "size_ua_f32",
+    "ua_from_temperatures",
+    "ua_from_temperatures_f32",
 ]
-__all__ += list(PUBLIC)

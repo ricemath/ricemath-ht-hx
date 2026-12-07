@@ -5,6 +5,8 @@
 //! (`ricemath_ht_hx_capi::error_code`), and the class of the kind of that code, so the module
 //! raises the class that the ctypes layer raises for the same C status.
 
+mod functions;
+
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -14,6 +16,9 @@ use ricemath_ht_hx_capi::{error_code, rm_hx_error_kind};
 /// The Python source of the exception classes; `__name__` is the module name, so each class has
 /// `__module__ == "pyrmhthx._native_pyo3"`.
 const CLASSES: &core::ffi::CStr = cr#"
+import enum
+from dataclasses import dataclass
+
 POSITIONED = 256  # the lowest status that names an input
 _FIELDS = ("expected", "found", "index", "expected_value", "found_value")
 _KIND_NAMES = {
@@ -67,6 +72,27 @@ class UnknownError(HtHxError):
     """An unrecognized core error."""
 
 
+class Arrangement(enum.IntEnum):
+    """Arrangement codes of the C library."""
+
+    COUNTERFLOW = 0
+    PARALLEL_FLOW = 1
+    SHELL_TUBE = 2
+    CROSSFLOW_UNMIXED = 3
+    CROSSFLOW_CMAX_MIXED = 4
+    CROSSFLOW_CMIN_MIXED = 5
+    CROSSFLOW_BOTH_MIXED = 6
+
+
+@dataclass(frozen=True)
+class Rating:
+    """Heat duty and outlet temperatures (result of the rating functions)."""
+
+    duty: float
+    t_hot_out: float
+    t_cold_out: float
+
+
 KINDS = {
     1: InvalidInputError,
     2: NoValueError,
@@ -77,7 +103,9 @@ KINDS = {
 "#;
 
 /// The names that the module exports from [`CLASSES`].
-const EXPORTS: [&str; 9] = [
+const EXPORTS: [&str; 11] = [
+    "Arrangement",
+    "Rating",
     "POSITIONED",
     "HtHxError",
     "InvalidInputError",
@@ -149,5 +177,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         }
     }
     m.add_function(wrap_pyfunction!(raise_error, m)?)?;
+    m.add("__version__", ricemath_ht_hx::VERSION)?;
+    functions::register(m)?;
     Ok(())
 }
