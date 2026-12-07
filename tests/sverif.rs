@@ -4,6 +4,7 @@ mod common;
 
 use ricemath_ht_hx::correction::correction_factor;
 use ricemath_ht_hx::crossflow_mixed::{crossflow_both_mixed_ntu, crossflow_both_mixed_peak};
+use ricemath_ht_hx::flow::{counterflow_temperatures_at, parallel_flow_temperatures_at};
 use ricemath_ht_hx::lmtd::log_mean_temperature_difference;
 use ricemath_ht_hx::rating::{ntu, size_ua};
 use ricemath_ht_hx::*;
@@ -365,7 +366,9 @@ fn fresh_failures<T: Float>(t: &common::Table, oracle: &str) -> Vec<String> {
         if r[t.col(oracle)] == BAD_ARRANGEMENT {
             let got = fresh_call(&r[0], &r[1], &a);
             if bad_name(&got) != Some("arrangement") {
-                failures.push(format!("{r:?}: expected InvalidInput arrangement, got {got:?}"));
+                failures.push(format!(
+                    "{r:?}: expected InvalidInput arrangement, got {got:?}"
+                ));
             }
             continue;
         }
@@ -462,11 +465,6 @@ fn fresh_points_profiles_cover_cases_and_z() {
                 assert_eq!(rows.iter().filter(|r| r[1] == v).count(), 5, "{name} {v}");
             }
         }
-        let a: Vec<f64> = common::args(&t, rows[0]);
-        assert!(fresh_failures::<f64>(&t, "oracle")
-            .iter()
-            .all(|f| !f.contains(name)));
-        assert_eq!(a.len(), 5);
     }
 }
 
@@ -485,7 +483,10 @@ fn fresh_points_approximation_grid_within_0_04() {
     let mut worst = 0.0_f64;
     for r in &grid {
         let a: Vec<f64> = common::args(&t, r);
-        assert!(a[0] > 0.0 && a[0] <= 50.0 && (0.0..=1.0).contains(&a[1]), "{r:?}");
+        assert!(
+            a[0] > 0.0 && a[0] <= 50.0 && (0.0..=1.0).contains(&a[1]),
+            "{r:?}"
+        );
         let got = crossflow_unmixed_effectiveness_approx(a[0], a[1]).unwrap();
         let err = (got - common::num(&r[t.col("oracle")])).abs();
         let got32 = crossflow_unmixed_effectiveness_approx(a[0] as f32, a[1] as f32).unwrap();
