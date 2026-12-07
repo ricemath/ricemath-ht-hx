@@ -1689,7 +1689,7 @@ fn d4_2_to_d4_8_effectiveness_grid() {
 #[test]
 fn f7_cmin_mixed_limit_is_one_as_stated() {
     for cr in [0.0, 0.3, 0.5, 0.9, 1.0] {
-        let lim = if cr == 0.0 { 1.0 } else { -(-1.0 / cr).exp_m1() };
+        let lim: f64 = if cr == 0.0 { 1.0 } else { -(-1.0 / cr).exp_m1() };
         let v = crossflow_cmin_mixed_effectiveness(1e6, cr).unwrap();
         assert!((v - lim).abs() <= 1e-12, "D4.7 cr {cr}: {v} {lim}");
         // D3.7: NoValue above the limit (at the rounded limit, b of the inverse can round below 1).
