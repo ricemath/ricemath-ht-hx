@@ -16,3 +16,4 @@ First check: is pyo3 in the offline cargo registry (the gate is offline)?
 - Gate run 2 failed in tests/sverif.rs d5_binding_inventory_matches_report: the new python test now
   tests the error variants, so the python inventory line in docs/sverif/report.md changed to
   "untested error variants: []". Updated that one line; gate run 3 started.
+- 2026-12-07T20:02:42Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: Cargo.toml, docs/sverif/report.md, docs/worker-notes/demand-cbc645cb4e014dbda1cdcd590f01e7a5.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/test_pyo3_errors.py, tools/gate.sh.
