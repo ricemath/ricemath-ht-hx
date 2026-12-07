@@ -108,7 +108,7 @@ The seed line that the stub functions have no code, and so do not meet their tol
 
 `Cargo.toml` has an `include` list (`publish = false` stays). The earlier notes above about `tools/` in the package are replaced by this list: `tools/` and the documents (except `docs/guide/`) are not in the package now.
 
-Output line of the gate step `crates.io package: file list and size`: GATE_LINE
+Output line of the gate step `crates.io package: file list and size`: `crates.io package: 80 files, archive 359729 bytes`
 
 Extra paths of the `include` list:
 
