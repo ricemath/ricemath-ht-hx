@@ -55,7 +55,7 @@ def record(kind: int, args: tuple[float, float, int], dtype: type) -> list[str]:
     x, cr, n = args
     error = "-"
     if not np.isfinite(x) or not 0 <= x <= 1:
-        error = "InvalidInput:effectiveness"
+        error = "InvalidInput:" + ("effectiveness" if kind % 2 else "unit_effectiveness")
     elif not np.isfinite(cr) or not 0 <= cr <= 1:
         error = "InvalidInput:cr"
     elif n == 0:
