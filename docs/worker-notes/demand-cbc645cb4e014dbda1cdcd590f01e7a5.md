@@ -13,3 +13,6 @@ First check: is pyo3 in the offline cargo registry (the gate is offline)?
   RICEMATH_HT_HX_PYO3 for the pytest step.
 - Gate run 1 failed at "lint standard v1": the `#[expect]` was a new lint exception. Replaced it with
   an in-body extract of the list; gate run 2 started.
+- Gate run 2 failed in tests/sverif.rs d5_binding_inventory_matches_report: the new python test now
+  tests the error variants, so the python inventory line in docs/sverif/report.md changed to
+  "untested error variants: []". Updated that one line; gate run 3 started.

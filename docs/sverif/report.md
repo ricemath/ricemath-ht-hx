@@ -159,7 +159,7 @@ D5-inventory go: exposed 37/37; not exposed: []; untested functions: []; error v
 
 D5-inventory go-cgo: exposed 37/37; not exposed: []; untested functions: []; error variants exposed: [invalidinput, novalue, noconvergence, unknown]; untested error variants: []
 
-D5-inventory python: exposed 37/37; not exposed: []; untested functions: []; error variants exposed: [invalidinput, novalue, noconvergence, nullpointer, panic, unknown]; untested error variants: [invalidinput, novalue, noconvergence, nullpointer, panic]
+D5-inventory python: exposed 37/37; not exposed: []; untested functions: []; error variants exposed: [invalidinput, novalue, noconvergence, nullpointer, panic, unknown]; untested error variants: []
 
 D5-inventory perl: exposed 37/37; not exposed: []; untested functions: []; error variants exposed: [invalidinput, novalue, noconvergence, nullpointer, panic, unknown]; untested error variants: []
 
