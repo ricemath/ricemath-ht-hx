@@ -1,6 +1,0 @@
-HX-MUTANTS-5: clear clippy findings in the new mutant tests
-
-Compare the ln_1p result by bits, and take the expected f32 narrowing
-results from exact arithmetic in place of an `as f32` cast.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
