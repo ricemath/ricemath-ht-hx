@@ -76,8 +76,11 @@ def fixture_rows() -> set[tuple[object, ...]]:
     """Every input of values.tsv and values_f32.tsv in both roundings."""
     seen: set[tuple[object, ...]] = set()
     for name in ("values.tsv", "values_f32.tsv"):
-        lines = [x for x in (ROOT / "tests" / "fixtures" / name).read_text().splitlines()
-                 if not x.startswith("#")]
+        lines = [
+            x
+            for x in (ROOT / "tests" / "fixtures" / name).read_text().splitlines()
+            if not x.startswith("#")
+        ]
         head = lines[0].split("\t")
         cols = [head.index(c) for c in ("a1", "a2", "a3", "a4", "a5") if c in head]
         for line in lines[1:]:
@@ -103,14 +106,24 @@ def forward_points() -> list[Point]:
         crs = cr_values(i, 20)
         ns = [log_uniform(u, 1e-9, 1e4) for u in weyl(100 + i, 20)]
         out.extend((fn, "-", (n, c)) for n, c in zip(ns, crs, strict=True))
-    out.extend(("crossflow_both_mixed_effectiveness", "-", (0.125 * u, 0.5))
-               for u in weyl(300, 4))
-    out.extend(("phase_change_effectiveness", "-", (n,))
-               for n in (log_uniform(u, 1e-9, 1e4) for u in weyl(200, 20)))
+    out.extend(("crossflow_both_mixed_effectiveness", "-", (0.125 * u, 0.5)) for u in weyl(300, 4))
+    out.extend(
+        ("phase_change_effectiveness", "-", (n,))
+        for n in (log_uniform(u, 1e-9, 1e4) for u in weyl(200, 20))
+    )
     for u, v in zip(weyl(400, 20), weyl(401, 20), strict=True):
         out.append(("crossflow_unmixed_effectiveness_approx", "-", (50.0 * u, round(v, 6))))
-    out.extend(("crossflow_unmixed_effectiveness_approx", "grid", (2.5 * i, round(j / 9, 6)))
-               for i in range(1, 21) for j in range(10))
+    # D2.4: crossflow unmixed NTU up to the range end 1e6.
+    big = [1e6, *(log_uniform(u, 1e4, 1e6) for u in weyl(450, 4))]
+    out.extend(
+        ("crossflow_unmixed_effectiveness", "-", (n, round(v, 6)))
+        for n, v in zip(big, weyl(451, 5), strict=True)
+    )
+    out.extend(
+        ("crossflow_unmixed_effectiveness_approx", "grid", (2.5 * i, round(j / 9, 6)))
+        for i in range(1, 21)
+        for j in range(10)
+    )
     return out
 
 
@@ -123,8 +136,10 @@ def inverse_points() -> list[Point]:
         for n, c in zip(ns, crs, strict=True):
             e = f32(float(fm.arrangement_eff(tag, mp.mpf(n), mp.mpf(c))))
             out.append((fn, "-", (e, c)))
-    out.extend(("phase_change_ntu", "-", (f32(-math.expm1(-n)),))
-               for n in (log_uniform(u, 1e-3, 5.0) for u in weyl(600, 20)))
+    out.extend(
+        ("phase_change_ntu", "-", (f32(-math.expm1(-n)),))
+        for n in (log_uniform(u, 1e-3, 5.0) for u in weyl(600, 20))
+    )
     for i, c in enumerate(round(u, 6) for u in weyl(700, 10)):
         out.extend(("crossflow_both_mixed_peak", str(j), (c,)) for j in (0, 1))
         n = 0.3 + 0.1 * i
@@ -144,15 +159,21 @@ def shell_points() -> list[Point]:
             e = f32(float(fm.shell_eff(mp.mpf(min(n, 5.0)), mp.mpf(c), big_n)))
             out.append(("shell_tube_ntu", str(big_n), (e, c)))
     for i, big_n in enumerate((1, 2, 3)):
-        out.extend(("shell_tube_max_p", str(big_n), (r,))
-                   for r in (round(4.0 * u, 6) for u in weyl(900 + i, 4)))
+        out.extend(
+            ("shell_tube_max_p", str(big_n), (r,))
+            for r in (round(4.0 * u, 6) for u in weyl(900 + i, 4))
+        )
     rs = [1.0 + 5e-10, 2.5, 0.37, 1.6, 0.81]
     for i, big_n in enumerate(SHELLS[:4]):
         for r, u in zip(rs, weyl(1000 + i, 5), strict=True):
             p = round((0.2 + 0.7 * u) * float(fm.max_p(mp.mpf(r), big_n)), 6)
             out.append(("shell_tube_correction_factor", str(big_n), (p, r)))
-    series = ("series_counterflow_effectiveness", "series_counterflow_unit_effectiveness",
-              "series_parallel_effectiveness", "series_parallel_unit_effectiveness")
+    series = (
+        "series_counterflow_effectiveness",
+        "series_counterflow_unit_effectiveness",
+        "series_parallel_effectiveness",
+        "series_parallel_unit_effectiveness",
+    )
     for i, fn in enumerate(series):
         for k, (u, v) in enumerate(zip(weyl(1100 + i, 10), weyl(1200 + i, 10), strict=True)):
             c = round(v, 6)
@@ -187,8 +208,10 @@ def rating_points() -> list[Point]:
             thi, tci = round(150.0 + 100.0 * u, 3), round(10.0 + 40.0 * v, 3)
             ch, cc = round(1.0 + 4.0 * v, 3), round(1.0 + 4.0 * u, 3)
             ua = round(0.2 + 3.0 * u * min(ch, cc), 3)
-            out.extend(("rate", f"{tag}/{f}", (thi, tci, ch, cc, ua))
-                       for f in ("duty", "t_hot_out", "t_cold_out"))
+            out.extend(
+                ("rate", f"{tag}/{f}", (thi, tci, ch, cc, ua))
+                for f in ("duty", "t_hot_out", "t_cold_out")
+            )
             r = fm.rate(tag, *(mp.mpf(x) for x in (thi, tci, ch, cc, ua)))
             duty = round(float(r["duty"]), 3)
             out.append(("size_ua", tag, (thi, tci, ch, cc, duty)))
@@ -229,8 +252,14 @@ def profile_points() -> list[Point]:
 
 def points() -> list[Point]:
     """Return every fresh input."""
-    return [*forward_points(), *inverse_points(), *shell_points(), *lmtd_points(),
-            *rating_points(), *profile_points()]
+    return [
+        *forward_points(),
+        *inverse_points(),
+        *shell_points(),
+        *lmtd_points(),
+        *rating_points(),
+        *profile_points(),
+    ]
 
 
 def profile_s(fn: str, variant: str, x: tuple[Mpf, ...]) -> Mpf:
@@ -375,6 +404,56 @@ def oracle(fn: str, variant: str, args: tuple[float, ...]) -> object:
     raise KeyError(fn)
 
 
+def route_x(fn: str, variant: str, x: tuple[float, ...]) -> float | None:
+    """Route X (numpy float64 textbook forms, scipy gammainc and brentq), or None."""
+    if fn in TAGS:
+        return fm.np_eff(TAGS[fn], *x)
+    if fn == "phase_change_effectiveness":
+        return fm.np_eff("phase_change", x[0], 0.0)
+    if fn == "shell_tube_effectiveness":
+        return fm.np_eff(shell_tag(variant), *x)
+    if fn == "crossflow_unmixed_ntu":
+        return fm.np_inverse("crossflow_unmixed", *x)
+    return None
+
+
+def route_s(fn: str, variant: str, x: tuple[Mpf, ...]) -> Mpf | None:
+    """Route S of the shell rows: the 1-2 shell matrix exponential, N shells as one system."""
+    if fn == "shell_tube_effectiveness":
+        return fm.arrangement_eff_s(shell_tag(variant), *x)
+    if fn == "shell_tube_ntu":
+        v, c = x
+        start = fm.inverse_s(shell_tag(variant), v, c)
+        return fm.newton_from(lambda n: fm.shell_eff_s(n, c, int(variant)), v, start, steps=40)
+    return None
+
+
+def digits_120(fn: str, x: tuple[Mpf, ...]) -> Mpf | None:
+    """Evaluate the textbook both-mixed form and (a - b) / ln(a / b) at 120 digits."""
+    if fn == "crossflow_both_mixed_effectiveness":
+        return fm.both_mixed_eff_s(*x)
+    pairs = {
+        "log_mean_temperature_difference": lambda: (x[0], x[1]),
+        "counterflow_lmtd": lambda: (x[0] - x[3], x[1] - x[2]),
+        "parallel_flow_lmtd": lambda: (x[0] - x[2], x[1] - x[3]),
+    }
+    if fn not in pairs:
+        return None
+    with mp.workdps(120):
+        a, b = pairs[fn]()
+        r = a if a == b else (a - b) / mp.log(a / b)
+    return +r
+
+
+def text(v: object) -> str:
+    """Write an optional value: 17 significant digits, or `-`."""
+    if v is None:
+        return "-"
+    if isinstance(v, float | fm.np.floating):
+        return repr(float(v))
+    return mp.nstr(v, 17)
+
+
 def main() -> None:
     """Write the tsv."""
     ap = argparse.ArgumentParser()
@@ -385,9 +464,15 @@ def main() -> None:
     today = dt.datetime.now(dt.UTC).date().isoformat()
     upstream = "given" if args.upstream_src else "none"
     lines = [
-        (f"# generator: tools/sverif/fresh_points.py {today} "
-         f"mpmath {mp.__version__} upstream {upstream}"),
-        "function\tvariant\ta1\ta2\ta3\ta4\ta5\toracle\toracle_f32\tupstream",
+        (
+            f"# generator: tools/sverif/fresh_points.py {today} "
+            f"mpmath {mp.__version__} numpy {fm.np.__version__} scipy {fm.scipy.__version__} "
+            f"upstream {upstream}"
+        ),
+        (
+            "function\tvariant\ta1\ta2\ta3\ta4\ta5\toracle\toracle_f32\tupstream"
+            "\troute_x\troute_s\toracle_120"
+        ),
     ]
     for fn, variant, x in points():
         if any(key(fn, variant, x, single=single) in seen for single in (False, True)):
@@ -397,7 +482,13 @@ def main() -> None:
                   for v in (oracle(fn, variant, x),
                             oracle(fn, single_variant(fn, variant), x32)))
         cells = [repr(a) for a in x] + ["-"] * (5 - len(x))
-        lines.append("\t".join([fn, variant, *cells, o, o32, "-"]))
+        xm = tuple(mp.mpf(a) for a in x)
+        extra = [
+            text(route_x(fn, variant, x)),
+            text(route_s(fn, variant, xm)),
+            text(digits_120(fn, xm)),
+        ]
+        lines.append("\t".join([fn, variant, *cells, o, o32, "-", *extra]))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(lines) + "\n")
 
