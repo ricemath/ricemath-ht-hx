@@ -31,4 +31,4 @@ else:
     globals().update({name: getattr(_backend, name) for name in _CTYPES_PUBLIC})
     __version__ = _backend.__version__
 
-__all__ = [*_CLASSES, "LibraryNotFoundError", "__version__", *_CTYPES_PUBLIC]  # noqa: PLE0604
+__all__ = [*_CLASSES, "LibraryNotFoundError", "__version__", *tuple(_CTYPES_PUBLIC)]

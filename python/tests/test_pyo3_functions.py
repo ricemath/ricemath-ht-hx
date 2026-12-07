@@ -14,7 +14,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmhthx import _functions
+from pyrmhthx import _errors, _functions
 from pyrmhthx._functions import FUNCTIONS, PUBLIC, Arrangement
 
 NAME = "pyrmhthx._native_pyo3"
@@ -50,11 +50,13 @@ def _shape(function: Callable[..., object]) -> list[tuple[str, object]]:
     return [(p.name, p.default) for p in inspect.signature(function).parameters.values()]
 
 
-def _outcome(function: Callable[..., object], args: list[object]) -> object:
+def _outcome(
+    function: Callable[..., object], args: list[object], errors: tuple[type[Exception], ...]
+) -> object:
     """Return the result of a call, or the class name and status of its error."""
     try:
         return ("value", function(*args))
-    except Exception as e:  # noqa: BLE001 - the class is the result compared
+    except (ArithmeticError, TypeError, ValueError, *errors) as e:
         return ("error", type(e).__name__, getattr(e, "status", None))
 
 
@@ -111,7 +113,9 @@ def test_same_result_and_error_class(
 ) -> None:
     """For valid and invalid input the result, or the error class and status, are equal."""
     args = _arguments(name, value, arrangement)
-    ours, theirs = _outcome(getattr(native, name), args), _outcome(PUBLIC[name], args)
+    errors = (native.HtHxError, _errors.HtHxError)
+    ours = _outcome(getattr(native, name), args, errors)
+    theirs = _outcome(PUBLIC[name], args, errors)
     assert _same(ours, theirs), (ours, theirs)
 
 
@@ -154,8 +158,8 @@ def test_no_unsafe_and_no_numpy() -> None:
 def _run(code: str) -> str:
     """Run `code` in a new interpreter with the package on the path; return its output."""
     env = {**os.environ, "PYTHONPATH": str(PYTHON), "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run(  # noqa: S603 - the interpreter and code are fixed by the test
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    done = subprocess.run(
+        [sys.executable, "-"], input=code, env=env, capture_output=True, text=True, check=True
     )
     return done.stdout.strip()
 

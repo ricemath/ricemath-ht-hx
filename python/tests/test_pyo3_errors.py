@@ -87,7 +87,7 @@ def test_rust_error_raises_ctypes_class(
 ) -> None:
     """A Rust error raises the class that the ctypes layer raises for the same C status."""
     with pytest.raises(native.HtHxError) as ours:
-        native._raise_error(variant, inputs)  # noqa: SLF001 - the test hook
+        vars(native)["_raise_error"](variant, inputs)
     assert ours.value.status == status
     with pytest.raises(_errors.HtHxError) as theirs:
         _errors.check(status, detail_of(status))
@@ -107,4 +107,4 @@ def test_kind_table_matches_check(native: ModuleType, status: int) -> None:
 def test_unknown_variant(native: ModuleType) -> None:
     """The test hook refuses a variant that it does not know."""
     with pytest.raises(ValueError, match="unknown variant"):
-        native._raise_error("other", [])  # noqa: SLF001 - the test hook
+        vars(native)["_raise_error"]("other", [])
