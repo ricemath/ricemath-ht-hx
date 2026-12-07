@@ -9,12 +9,15 @@ import math
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
 fm = importlib.import_module("formulas")
 mp = importlib.import_module("mpmath")
+# mpmath loads at run time, so its mpf class is not a static type here.
+Mpf = Any
 
 TAGS = {
     "counterflow_effectiveness": "counterflow",
@@ -210,7 +213,7 @@ def points() -> list[Point]:
             *rating_points()]
 
 
-def both_peak(c: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def both_peak(c: Mpf) -> tuple[Mpf, Mpf]:
     """Maximize the both-mixed effectiveness over NTU by golden-section search."""
     lo, hi = mp.mpf(0), mp.mpf(60)
     g = (mp.sqrt(5) - 1) / 2
@@ -229,13 +232,13 @@ def shell_tag(variant: str) -> str:
     return f"shell_tube_{variant}"
 
 
-def cf_ratio(tag: str, p: mp.mpf, r: mp.mpf) -> mp.mpf:
+def cf_ratio(tag: str, p: Mpf, r: Mpf) -> Mpf:
     """Return NTU_counterflow / NTU_arrangement with the R > 1 swap."""
     v, c = (p, r) if r <= 1 else (p * r, 1 / r)
     return fm.inverse("counterflow", v, c) / fm.inverse(tag, v, c)
 
 
-def series_value(fn: str, e: mp.mpf, c: mp.mpf, n: int) -> mp.mpf:
+def series_value(fn: str, e: Mpf, c: Mpf, n: int) -> Mpf:
     """Return the series-unit forms of spec/series_units.yaml."""
     if fn == "series_counterflow_effectiveness":
         q = (1 - e * c) / (1 - e)
@@ -248,7 +251,7 @@ def series_value(fn: str, e: mp.mpf, c: mp.mpf, n: int) -> mp.mpf:
     return (1 - (1 - e * (1 + c)) ** (mp.mpf(1) / n)) / (1 + c)
 
 
-def mean_td(tag: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+def mean_td(tag: str, x: tuple[Mpf, ...]) -> Mpf:
     """Return the correction factor times the counterflow LMTD."""
     thi, tho, tci, tco = x
     p = (tco - tci) / (thi - tci)
@@ -256,26 +259,26 @@ def mean_td(tag: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
     return cf_ratio(tag, p, r) * fm.cf_lmtd(thi, tho, tci, tco)
 
 
-def size_ua(variant: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+def size_ua(variant: str, x: tuple[Mpf, ...]) -> Mpf:
     """Route O value of size_ua."""
     thi, tci, ch, cc, duty = x
     cmin, cmax = min(ch, cc), max(ch, cc)
     return fm.inverse(variant, duty / (cmin * (thi - tci)), cmin / cmax) * cmin
 
 
-def p_and_r(variant: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+def p_and_r(variant: str, x: tuple[Mpf, ...]) -> Mpf:
     """Route O value of p_and_r."""
     t_in, t_out, o_in, o_out = x
     return ((t_out - t_in) / (o_in - t_in), (o_in - o_out) / (t_out - t_in))[int(variant)]
 
 
-def rate(variant: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+def rate(variant: str, x: tuple[Mpf, ...]) -> Mpf:
     """Route O value of rate."""
     tag, field = variant.split("/")
     return fm.rate(tag, *x)[field]
 
 
-def both_mixed_ntu(x: tuple[mp.mpf, ...]) -> mp.mpf:
+def both_mixed_ntu(x: tuple[Mpf, ...]) -> Mpf:
     """Route O value of crossflow_both_mixed_ntu."""
     peak = both_peak(x[1])[0]
     return fm.invert_rising(lambda n: fm.both_mixed_eff(n, x[1]), x[0], peak)
