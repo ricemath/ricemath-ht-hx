@@ -131,7 +131,6 @@ fn narrowing_to_f32_matches_ieee_rounding() {
     assert!(nan.is_nan());
     for x in [1.0_f64, 1.0 + f64::EPSILON, -1.0, -(1.0 + f64::EPSILON), 3.0e-39, -3.0e-39, 1e39] {
         let y = <f32 as Float>::from_f64(x);
-        #[allow(clippy::cast_possible_truncation)]
         let z = x as f32;
         assert_eq!(y.to_bits(), z.to_bits(), "{x}");
     }
