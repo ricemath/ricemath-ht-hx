@@ -1,4 +1,4 @@
-Not caught before this row: 40. Killed by this row: 23 (of the 40 run so far in a filtered run). Listed as equivalent: 7. Not killed and not shown equivalent: 10.
+Not caught before this row: 40. Killed by this row: not yet measured (filtered run partial: 18 of the 40 still missed so far, 22 not yet reported). Listed as equivalent: 7.
 
 # Mutants of row HX-MUTANTS-5
 
