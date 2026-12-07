@@ -5,3 +5,4 @@ Run the gate, find the failing step, fix it in the test code only, run the gate 
 
 - start: running tools/gate.sh to find the failing step.
 - gate fails at `cargo fmt --check` on tests/mutants_5_crossflow_mixed_shell_tube.rs (5 hunks); rustfmt run was refused, so I applied the 5 hunks by hand with Edit. Next: commit, run the gate again.
+- gate then failed at clippy (float_cmp, cast_possible_truncation) in the same file. Fixed without an `allow`: compare bits, and replace `x as f32` with expected f32 values from exact arithmetic (subnormal multiples and ties to even). Next: gate.
