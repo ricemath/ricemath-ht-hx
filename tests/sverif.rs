@@ -1200,3 +1200,204 @@ fn d4_10_to_d4_14_correction_and_shells() {
         }
     }
 }
+
+/// Random rate case: inlets, capacity rates and ua with NTU in [1e-3, 20].
+fn rate_case(r: &mut Lcg) -> [f64; 5] {
+    let (tc, th) = (r.range01(-50.0, 50.0), r.range01(60.0, 200.0));
+    let (ch, cc) = (r.log(0.1, 10.0), r.log(0.1, 10.0));
+    [th, tc, ch, cc, r.log(1e-3, 20.0) * ch.min(cc)]
+}
+
+fn d4_16_energy<T: Float>(eps: f64) -> Vec<String> {
+    let mut r = Lcg(416);
+    let mut bad = Vec::new();
+    for _ in 0..1000 {
+        let c = rate_case(&mut r);
+        let t: Vec<T> = c.iter().map(|x| T::from_f64(*x)).collect();
+        for a in ALL7 {
+            let o = rate(a, t[0], t[1], t[2], t[3], t[4]).unwrap();
+            let (d, th, tc) = (o.duty.to_f64(), o.t_hot_out.to_f64(), o.t_cold_out.to_f64());
+            let (ch, cc) = (t[2].to_f64(), t[3].to_f64());
+            // Rounding of an outlet temperature is relative to the temperature, not to its change.
+            let scale = d + ch.max(cc) * t[0].to_f64().abs().max(t[1].to_f64().abs());
+            let hot = ch * (t[0].to_f64() - th);
+            let cold = cc * (tc - t[1].to_f64());
+            if (hot - d).abs() > 4.0 * eps * scale || (cold - d).abs() > 4.0 * eps * scale {
+                bad.push(format!("{a:?} {c:?}: duty {d} hot {hot} cold {cold}"));
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn d4_16_energy_balance_f64_f32() {
+    common::finish("D4.16 f64", &d4_16_energy::<f64>(f64::EPSILON));
+    common::finish("D4.16 f32", &d4_16_energy::<f32>(f64::from(f32::EPSILON)));
+}
+
+#[test]
+fn d4_17_d4_18_second_law_and_large_ua() {
+    let mut r = Lcg(417);
+    for _ in 0..1000 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
+        assert!(o.t_hot_out >= tc && o.t_cold_out <= th, "D4.17 counterflow {th} {tc} {ch} {cc} {ua}");
+        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
+        assert!(o.t_cold_out <= o.t_hot_out, "D4.17 parallel {th} {tc} {ch} {cc} {ua}");
+    }
+    // c_hot = 2 (Cmax), c_cold = 1 (Cmin), Cr = 0.5, NTU = 1e6.
+    for (a, lim) in [(CF, 1.0), (PF, 1.0 / 1.5), (Arrangement::CrossflowCmaxMixed, -(-0.5f64).exp_m1() / 0.5)] {
+        let o = rate(a, 100.0, 20.0, 2.0, 1.0, 1e6).unwrap();
+        let eps = o.duty / 80.0;
+        assert!((eps - lim).abs() < 1e-9, "D4.18 {a:?} {eps} {lim}");
+        let o = rate(a, 100.0, 20.0, 2.0, 1.0, 0.0).unwrap();
+        assert!(o.duty == 0.0, "D4.18 ua 0");
+    }
+}
+
+#[test]
+fn d4_19_lmtd_properties() {
+    let mut r = Lcg(419);
+    for _ in 0..1000 {
+        let (a, b) = (r.log(1e-3, 1e3), r.log(1e-3, 1e3));
+        let l = log_mean_temperature_difference(a, b).unwrap();
+        let tol = 4.0 * f64::EPSILON * l;
+        assert!((l - log_mean_temperature_difference(b, a).unwrap()).abs() <= tol, "D4.19 symmetry {a} {b}");
+        assert!(l >= a.min(b) - tol && l <= a.max(b) + tol, "D4.19 between {a} {b} {l}");
+        assert!(l <= (a + b) / 2.0 + tol, "D4.19 mean {a} {b} {l}");
+        for k in [128.0, 3.7] {
+            let s = log_mean_temperature_difference(k * a, k * b).unwrap();
+            assert!((s - k * l).abs() <= 2.0 * k * tol, "D4.19 scale {a} {b} {k}");
+        }
+    }
+}
+
+#[test]
+fn d4_20_d4_21_d4_22_lmtd_identities() {
+    let mut r = Lcg(420);
+    let mut bad = Vec::new();
+    for _ in 0..200 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
+        if let Ok(l) = counterflow_lmtd(th, o.t_hot_out, tc, o.t_cold_out) {
+            if ((ua * l - o.duty) / o.duty).abs() > 1e-12 {
+                bad.push(format!("counterflow {th} {tc} {ch} {cc} {ua}: {} {}", ua * l, o.duty));
+            }
+        }
+        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
+        if let Ok(l) = parallel_flow_lmtd(th, o.t_hot_out, tc, o.t_cold_out) {
+            if ((ua * l - o.duty) / o.duty).abs() > 1e-12 {
+                bad.push(format!("parallel {th} {tc} {ch} {cc} {ua}: {} {}", ua * l, o.duty));
+            }
+        }
+    }
+    let mut r = Lcg(421);
+    for _ in 0..20 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let ua = ua.min(3.0 * ch.min(cc));
+        for a in ALL7.into_iter().filter(|a| *a != Arrangement::CrossflowBothMixed) {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let u1 = ua_from_temperatures(a, th, o.t_hot_out, tc, o.t_cold_out, o.duty).unwrap();
+            let u2 = size_ua(a, th, tc, ch, cc, o.duty).unwrap();
+            assert!((u1 - u2).abs() <= 1e-8 * u2, "D4.21 {a:?} {u1} {u2}");
+        }
+        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
+        let [ph, rh] = p_and_r(th, o.t_hot_out, tc, o.t_cold_out).unwrap();
+        let [pc, rc] = p_and_r(tc, o.t_cold_out, th, o.t_hot_out).unwrap();
+        assert!((pc * rc - ph).abs() <= 1e-12 * ph, "D4.22 P {ph} {pc} {rc}");
+        assert!((rh * rc - 1.0).abs() <= 1e-12, "D4.22 R {rh} {rc}");
+    }
+    common::finish("D4.20", &bad);
+}
+
+#[test]
+fn d4_23_d4_24_profile_and_crossflow_bounds() {
+    for (ch, cc, ua) in [(2.0, 1.0, 1.5), (1.0, 2.0, 4.0), (1.0, 1.0, 3.0), (5.0, 0.5, 0.1)] {
+        let mut prev = f64::INFINITY;
+        for i in 0..=100 {
+            let z = f64::from(i) / 100.0;
+            let [h, c] = counterflow_temperatures_at(100.0, 20.0, ch, cc, ua, z).unwrap();
+            assert!(h <= prev && h > c, "D4.23 {ch} {cc} {ua} {z}: {h} {c}");
+            prev = h;
+        }
+    }
+    for ci in 0..=10 {
+        let cr = f64::from(ci) / 10.0;
+        let mut prev = 0.0;
+        for k in 0..200 {
+            let n = 1e-3 * 1.05_f64.powi(k);
+            let x = crossflow_unmixed_effectiveness(n, cr).unwrap();
+            let lo = parallel_flow_effectiveness(n, cr).unwrap();
+            let hi = counterflow_effectiveness(n, cr).unwrap();
+            assert!(x >= lo - 1e-15 && x <= hi + 1e-15, "D4.24 {n} {cr}");
+            let ap = crossflow_unmixed_effectiveness_approx(n, cr).unwrap();
+            assert!((0.0..=1.0).contains(&ap) && ap >= prev - 1e-15, "D4.24 approx {n} {cr}");
+            prev = ap;
+        }
+    }
+}
+
+#[test]
+fn d4_25_d4_26_scale_and_swap() {
+    let mut r = Lcg(425);
+    for _ in 0..100 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let k = r.log(1e-3, 1e3);
+        for a in ALL7 {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let s = rate(a, th, tc, k * ch, k * cc, k * ua).unwrap();
+            let tol = 4.0 * f64::EPSILON * th.abs().max(tc.abs());
+            let d = (o.t_hot_out - s.t_hot_out).abs().max((o.t_cold_out - s.t_cold_out).abs());
+            assert!(d <= tol, "D4.25 {a:?} {k}: {d}");
+        }
+    }
+    // Exchange the streams by mirroring the temperatures (T to -T): the cold stream becomes hot.
+    let sym = [CF, PF, Arrangement::CrossflowUnmixed, Arrangement::CrossflowBothMixed];
+    let mut r = Lcg(426);
+    for _ in 0..20 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        for a in sym {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let m = rate(a, -tc, -th, cc, ch, ua).unwrap();
+            let tol = 1e-12 * th.abs().max(tc.abs());
+            let d = (m.t_hot_out + o.t_cold_out).abs().max((m.t_cold_out + o.t_hot_out).abs());
+            assert!(d <= tol, "D4.26 {a:?}: {d}");
+        }
+    }
+}
+
+#[test]
+#[allow(clippy::cast_possible_truncation)]
+fn d4_27_f32_agrees_with_f64() {
+    let e32 = f64::from(f32::EPSILON);
+    let mut r = Lcg(427);
+    let mut bad = Vec::new();
+    let (f64s, f32s) = (forward::<f64>(), forward::<f32>());
+    for ((f, e), (_, g)) in f64s.iter().zip(f32s.iter()) {
+        for _ in 0..100 {
+            let (n, cr) = (r.log(1e-3, 30.0) as f32, r.next() as f32);
+            let a = e(f64::from(n), f64::from(cr)).unwrap();
+            let b = f64::from(g(n, cr).unwrap());
+            if (a - b).abs() > 4.0 * e32 * a {
+                bad.push(format!("{f} {n} {cr}: {a} {b}"));
+            }
+        }
+    }
+    for ((f, e), (_, g)) in inverse::<f64>().iter().zip(inverse::<f32>().iter()) {
+        let fw = f64s.iter().find(|(h, _)| h == f).unwrap().1;
+        for _ in 0..100 {
+            let cr = r.next() as f32;
+            let top = if *f == "both_mixed" { crossflow_both_mixed_peak(f64::from(cr)).map_or(10.0, |p| p[0]) } else { 10.0 };
+            let v = fw(r.log(1e-3, top * 0.9), f64::from(cr)).unwrap() as f32;
+            let a = e(f64::from(v), f64::from(cr)).unwrap();
+            let b = f64::from(g(v, cr).unwrap());
+            let h = 1e-6 * a;
+            let slope = (fw(a + h, f64::from(cr)).unwrap() - fw(a - h, f64::from(cr)).unwrap()) / (2.0 * h);
+            if (a - b).abs() > 4.0 * e32 * (a + f64::from(v) / slope.abs()) {
+                bad.push(format!("inverse {f} {v} {cr}: {a} {b}"));
+            }
+        }
+    }
+    common::finish("D4.27", &bad);
+}
