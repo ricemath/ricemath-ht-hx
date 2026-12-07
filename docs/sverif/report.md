@@ -57,7 +57,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.4 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (two bad arguments, the first is named). |
 | D3.5 | yes | `d3_5_d3_6_cr_one_branch_and_continuity`, `d3_5_counterflow_cr_one_is_exact_form`. |
 | D3.6 | yes | `d3_5_d3_6_cr_one_branch_and_continuity`. |
-| D3.7 | no | `d3_7_d3_8_inverse_limits_every_arrangement` passes at the limits of the closed forms; the Cmin-mixed limit 1 of the statement is not met (finding F7) and crossflow unmixed exceeds 1 at large NTU (finding F3). |
+| D3.7 | no | `d3_7_d3_8_inverse_limits_every_arrangement` passes at the limits of the closed forms; the corrected Cmin-mixed limit 1 - exp(-1/Cr) passes in `f7_cmin_mixed_limit_is_one_as_stated` (finding F7 closed by row HX-SVERIF-FIX-R3-4), but crossflow unmixed exceeds 1 at large NTU (finding F3). |
 | D3.8 | yes | `d3_7_d3_8_inverse_limits_every_arrangement`, `d3_7_d3_8_inverse_limits`. |
 | D3.9 | yes | `d3_9_crossflow_unmixed_range_end` (1e6 accepted, next float rejected, time below 1 s). |
 | D3.10 | yes | `d3_10_d3_11_shell_passes_and_one_shell_form`, `d3_10_shell_passes` (0 rejected, u32::MAX finite or NoValue). |
@@ -84,8 +84,8 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D4.3 | no | `d4_2_to_d4_8_effectiveness_grid` passes with crossflow unmixed above NTU 50 excluded; there it rises with Cr: finding F8. |
 | D4.4 | yes | `d4_2_to_d4_8_effectiveness_grid` (20 NTU, 7 arrangements, within 2 eps). |
 | D4.5 | yes | `d4_2_to_d4_8_effectiveness_grid` (parallel flow <= counterflow on the grid). |
-| D4.6 | no | `d4_2_to_d4_8_effectiveness_grid` prints `D4.6 shell 1 < crossflow unmixed at 2000 grid points`; `f10_shell_one_above_crossflow_unmixed` fails: finding F10. The other orderings hold. |
-| D4.7 | no | `d4_2_to_d4_8_effectiveness_grid` passes against the closed-form limits; the Cmin-mixed limit 1 of the statement fails: finding F7. |
+| D4.6 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): shell-tube N=1 and crossflow unmixed have no fixed order. `f10_shell_one_above_crossflow_unmixed` passes on the D4.6 grid (2200 points), 0 failed rows. |
+| D4.7 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): Cmin-mixed limit 1 - exp(-1/Cr). `d4_2_to_d4_8_effectiveness_grid` and `f7_cmin_mixed_limit_is_one_as_stated` pass. |
 | D4.8 | yes | `d4_2_to_d4_8_effectiveness_grid` (NTU 1e-8, 1e-12; approximation within 1e-3). |
 | D4.9 | yes | `d4_9_round_trip_every_inverse` (100 points per inverse, condition bound), `d4_9_round_trip_counterflow`. |
 | D4.10 | yes | `d4_10_to_d4_14_correction_and_shells`. |
@@ -95,10 +95,10 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D4.14 | yes | `d4_10_to_d4_14_correction_and_shells`. |
 | D4.15 | yes | `d4_15_equal_capacity_mixed_agree`. |
 | D4.16 | yes | `d4_16_energy_balance_f64_f32` (1000 cases, 7 arrangements, f64 and f32). The 4 eps bound is relative to duty + max(c) max(abs(T)), because an outlet temperature is rounded relative to its own size. |
-| D4.17 | no | `d4_17_d4_18_second_law_and_large_ua` passes within 4 eps of the temperatures; in the strict form parallel flow has t_cold_out > t_hot_out at 1 of 1000 cases: finding F9. |
+| D4.17 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): bound within 4 eps of the temperatures. `d4_17_d4_18_second_law_and_large_ua` and `f9_lmtd_identity_and_second_law_strict` pass, 0 of 1000 cases fail. |
 | D4.18 | yes | `d4_17_d4_18_second_law_and_large_ua` (ua = 1e6 Cmin, Cr = 0.5: counterflow, parallel flow, Cmax mixed; ua = 0). |
 | D4.19 | yes | `d4_19_lmtd_properties` (1000 points). |
-| D4.20 | no | `d4_20_d4_21_d4_22_lmtd_identities` passes with the condition bound of the LMTD; at the stated relative 1e-12, 20 of 400 cases fail: finding F9. |
+| D4.20 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): relative 1e-12 plus the condition bound of the LMTD. `d4_20_d4_21_d4_22_lmtd_identities` and `f9_lmtd_identity_and_second_law_strict` pass, 0 of 400 cases fail. |
 | D4.21 | yes | `d4_20_d4_21_d4_22_lmtd_identities` (20 cases, 6 arrangements, relative 1e-8). |
 | D4.22 | yes | `d4_20_d4_21_d4_22_lmtd_identities` (20 cases). |
 | D4.23 | yes | `d4_23_d4_24_profile_and_crossflow_bounds` (101 z, 4 cases). |
@@ -202,6 +202,8 @@ Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offli
 - F10, grade C, still open: same output, `F10: 12 failed rows`.
 - F11, grade C, opened in this row (documentation).
 
-Closed findings: none. The lowest grade of the open findings is D (F3). The follow-up rows are in docs/sverif/followups.md.
+Row HX-SVERIF-FIX-R3-4 (statement text, 2026-12-07): the D3.7, D4.6, D4.7, D4.17 and D4.20 statements of docs/sverif/dod.md now state the limit, ordering and bounds that the textbook forms satisfy. The tests `f7_cmin_mixed_limit_is_one_as_stated`, `f9_lmtd_identity_and_second_law_strict` and `f10_shell_one_above_crossflow_unmixed` check the corrected statements, have no `#[ignore]`, and pass (`cargo test --offline --test sverif -- --include-ignored f7_ f9_ f10_`: 3 passed). F7, F9 and F10 are closed. D3.7 stays no for finding F3 only. spec/crossflow_mixed.yaml range_note still gives 1 as the Cmin-mixed largest effectiveness; that file is outside this row.
+
+Closed findings (before row HX-SVERIF-FIX-R3-4): none. The lowest grade of the open findings is D (F3). The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
