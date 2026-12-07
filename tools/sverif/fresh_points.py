@@ -109,6 +109,8 @@ def forward_points() -> list[Point]:
                for n in (log_uniform(u, 1e-9, 1e4) for u in weyl(200, 20)))
     for u, v in zip(weyl(400, 20), weyl(401, 20), strict=True):
         out.append(("crossflow_unmixed_effectiveness_approx", "-", (50.0 * u, round(v, 6))))
+    out.extend(("crossflow_unmixed_effectiveness_approx", "grid", (2.5 * i, round(j / 9, 6)))
+               for i in range(1, 21) for j in range(10))
     return out
 
 
@@ -187,17 +189,17 @@ def rating_points() -> list[Point]:
             ua = round(0.2 + 3.0 * u * min(ch, cc), 3)
             out.extend(("rate", f"{tag}/{f}", (thi, tci, ch, cc, ua))
                        for f in ("duty", "t_hot_out", "t_cold_out"))
-            if tag == "crossflow_both_mixed":
-                continue
             r = fm.rate(tag, *(mp.mpf(x) for x in (thi, tci, ch, cc, ua)))
             duty = round(float(r["duty"]), 3)
             out.append(("size_ua", tag, (thi, tci, ch, cc, duty)))
+            if tag == "crossflow_both_mixed":
+                continue
             tho = round(float(r["t_hot_out"]), 3)
             tco = round(float(r["t_cold_out"]), 3)
             out.append(("mean_temperature_difference", tag, (thi, tho, tci, tco)))
             out.append(("ua_from_temperatures", tag, (thi, tho, tci, tco, duty)))
             out.extend(("p_and_r", str(j), (tci, tco, thi, tho)) for j in (0, 1))
-    for i, tag in enumerate(ARRANGEMENTS[:-1]):
+    for i, tag in enumerate(ARRANGEMENTS):
         for k, u in enumerate(weyl(1700 + i, 10)):
             r = (0.1 + 0.85 * u) if k % 2 == 0 else (1.2 + 2.0 * u)
             cr = r if r <= 1 else 1.0 / r
@@ -207,10 +209,58 @@ def rating_points() -> list[Point]:
     return out
 
 
+PROFILES = ("counterflow_temperatures_at", "parallel_flow_temperatures_at")
+PROFILE_Z = ("0.1", "0.5", "0.9")
+BAD_ARRANGEMENT = "InvalidInput:arrangement"
+
+
+def profile_points() -> list[Point]:
+    """Return 5 cases per profile function at z = 0.1, 0.5, 0.9; variant is z/field."""
+    out: list[Point] = []
+    for i, fn in enumerate(PROFILES):
+        for k, (u, v) in enumerate(zip(weyl(1800 + i, 5), weyl(1900 + i, 5), strict=True)):
+            thi, tci = round(120.0 + 150.0 * u, 3), round(5.0 + 60.0 * v, 3)
+            ch = round(0.5 + 4.0 * v, 3)
+            cc = ch if k == 0 else round(0.5 + 4.0 * u, 3)
+            ua = round(0.1 + 6.0 * u * v + 0.2 * k, 3)
+            out.extend((fn, f"{z}/{j}", (thi, tci, ch, cc, ua)) for z in PROFILE_Z for j in (0, 1))
+    return out
+
+
 def points() -> list[Point]:
     """Return every fresh input."""
     return [*forward_points(), *inverse_points(), *shell_points(), *lmtd_points(),
-            *rating_points()]
+            *rating_points(), *profile_points()]
+
+
+def profile_s(fn: str, variant: str, x: tuple[Mpf, ...]) -> Mpf:
+    """Route S: integrate the stream ODE with mpmath.quad (no closed form of the crate).
+
+    The difference d = Th - Tc obeys d' = -s d along z with s = UA (1/Ch + 1/Cc) for
+    parallel flow and s = UA (1/Ch - 1/Cc) for counterflow (the cold stream enters at z = 1),
+    so d(z) = d0 exp(-s z) and Th(z) = Th,in - (UA/Ch) d0 quad(exp(-s t), 0, z).
+    Counterflow finds d0 from Tc(1) = Tc,in.
+    """
+    thi, tci, ch, cc, ua = x
+    z_text, field = variant.split("/")
+    z = mp.mpf(z_text)
+    parallel = fn == "parallel_flow_temperatures_at"
+    s = ua * (1 / ch + 1 / cc) if parallel else ua * (1 / ch - 1 / cc)
+    area = mp.quad(lambda t: mp.exp(-s * t), [0, z])
+    if parallel:
+        d0 = thi - tci
+    else:
+        d0 = (thi - tci) / (1 + ua / cc * mp.quad(lambda t: mp.exp(-s * t), [0, 1]))
+    th = thi - ua / ch * d0 * area
+    return th if field == "0" else th - d0 * mp.exp(-s * z)
+
+
+def single_variant(fn: str, variant: str) -> str:
+    """Return the variant with z rounded to binary32 for a profile row."""
+    if fn not in PROFILES:
+        return variant
+    z, field = variant.split("/")
+    return f"{f32(float(z))!r}/{field}"
 
 
 def both_peak(c: Mpf) -> tuple[Mpf, Mpf]:
@@ -259,8 +309,10 @@ def mean_td(tag: str, x: tuple[Mpf, ...]) -> Mpf:
     return cf_ratio(tag, p, r) * fm.cf_lmtd(thi, tho, tci, tco)
 
 
-def size_ua(variant: str, x: tuple[Mpf, ...]) -> Mpf:
-    """Route O value of size_ua."""
+def size_ua(variant: str, x: tuple[Mpf, ...]) -> Mpf | str:
+    """Route O value of size_ua (both-mixed: the spec error)."""
+    if variant == "crossflow_both_mixed":
+        return BAD_ARRANGEMENT
     thi, tci, ch, cc, duty = x
     cmin, cmax = min(ch, cc), max(ch, cc)
     return fm.inverse(variant, duty / (cmin * (thi - tci)), cmin / cmax) * cmin
@@ -302,7 +354,9 @@ ROUTES = {
     "p_and_r": p_and_r,
     "mean_temperature_difference": mean_td,
     "ua_from_temperatures": lambda v, x: x[4] / mean_td(v, x[:4]),
-    "correction_factor": lambda v, x: cf_ratio(v, *x),
+    "correction_factor": lambda v, x: BAD_ARRANGEMENT if v == "crossflow_both_mixed" else cf_ratio(v, *x),
+    "counterflow_temperatures_at": lambda v, x: profile_s("counterflow_temperatures_at", v, x),
+    "parallel_flow_temperatures_at": lambda v, x: profile_s("parallel_flow_temperatures_at", v, x),
 }
 
 
@@ -338,7 +392,9 @@ def main() -> None:
         if any(key(fn, variant, x, single=single) in seen for single in (False, True)):
             continue
         x32 = tuple(f32(a) for a in x)
-        o, o32 = (mp.nstr(oracle(fn, variant, a), 17) for a in (x, x32))
+        o, o32 = (v if isinstance(v, str) else mp.nstr(v, 17)
+                  for v in (oracle(fn, variant, x),
+                            oracle(fn, single_variant(fn, variant), x32)))
         cells = [repr(a) for a in x] + ["-"] * (5 - len(x))
         lines.append("\t".join([fn, variant, *cells, o, o32, "-"]))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
