@@ -1,4 +1,17 @@
 //! SVERIF-2 checks: edges and properties of docs/sverif/dod.md, and the fresh oracle points.
+#![expect(
+    clippy::doc_markdown,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    clippy::nonminimal_bool,
+    clippy::manual_midpoint,
+    clippy::explicit_iter_loop,
+    clippy::items_after_statements,
+    clippy::extra_unused_type_parameters,
+    reason = "audit tests: long table-driven checks, f64 to f32 casts of test points, statement text in docs"
+)]
 
 mod common;
 
@@ -485,7 +498,6 @@ fn ok<T: Float, U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
     r.map(Float::to_f64)
 }
 
-#[allow(clippy::too_many_lines)]
 fn cases<T: Float>() -> Vec<Case<T>> {
     const NC: &[&str] = &["ntu", "cr"];
     const EC: &[&str] = &["effectiveness", "cr"];
@@ -1790,7 +1802,6 @@ fn d4_27_f32_agrees_with_f64() {
 
 /// D4.27 rows: with `crossflow`, only the crossflow unmixed forward functions (finding F8);
 /// without, every other forward function and every inverse.
-#[allow(clippy::cast_possible_truncation)]
 fn d4_27_rows(crossflow: bool) -> Vec<String> {
     let e32 = f64::from(f32::EPSILON);
     let mut r = Lcg(427);
