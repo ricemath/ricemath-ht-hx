@@ -77,3 +77,17 @@ fn input_checks_precede_zero_limits_and_follow_argument_order() {
     assert_eq!(crossflow_unmixed_effectiveness(0.0_f64, 1.0), Ok(0.0));
     assert_eq!(crossflow_unmixed_effectiveness(0.0_f32, 1.0), Ok(0.0));
 }
+
+#[test]
+fn tmp_print_bits() {
+    for (a, b, c, e) in [(1.0_f64, 0.5_f64, 1.0_f32, 0.5_f32), (2.0, 0.75, 2.0, 0.75)] {
+        let d = crossflow_unmixed_effectiveness(a, b).unwrap();
+        let s = crossflow_unmixed_effectiveness(c, e).unwrap();
+        println!("EFF {a} {b} {:016x} {:08x}", d.to_bits(), s.to_bits());
+    }
+    for (a, b, c, e) in [(0.2_f64, 0.5_f64, 0.2_f32, 0.5_f32), (0.4, 0.75, 0.4, 0.75)] {
+        let d = ricemath_ht_hx::crossflow_unmixed_ntu(a, b).unwrap();
+        let s = ricemath_ht_hx::crossflow_unmixed_ntu(c, e).unwrap();
+        println!("NTU {a} {b} {:016x} {:08x}", d.to_bits(), s.to_bits());
+    }
+}
