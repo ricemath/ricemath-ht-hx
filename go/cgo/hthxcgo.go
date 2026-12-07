@@ -11,6 +11,11 @@ typedef struct { rm_hx_rating value; rm_hx_error_detail detail; } result;
 #define SCALAR(name, suffix, T, args) { T out = 0; r.detail.code = rm_hx_##name##suffix args; r.value.duty = out; }
 #define CASE(id, name, args) case id: if (single) SCALAR(name, _f32, float, args) else SCALAR(name, , double, args) break;
 #define RATE(suffix, T) { T out = {0}; r.detail.code = rm_hx_rate##suffix((int32_t)a[0], shells, a[1], a[2], a[3], a[4], a[5], &out, &r.detail); r.value.duty = out.duty; r.value.t_hot_out = out.t_hot_out; r.value.t_cold_out = out.t_cold_out; }
+#define PAIR(name, suffix, T, args) { T out[2] = {0, 0}; r.detail.code = rm_hx_##name##suffix args; r.value.duty = out[0]; r.value.t_hot_out = out[1]; }
+#define CASE2(id, name, args) case id: if (single) PAIR(name, _f32, float, args) else PAIR(name, , double, args) break;
+#define PEAK(suffix, T) { T out = {0}; r.detail.code = rm_hx_crossflow_both_mixed_peak##suffix(a[0], &out, &r.detail); r.value.duty = out.ntu; r.value.t_hot_out = out.effectiveness; }
+// Test hook: a detail record that holds only a status code, with no call.
+static void status_only(int32_t code, rm_hx_error_detail *d) { rm_hx_error_detail z = {0}; *d = z; d->code = code; }
 #define RATING() if (single) RATE(_f32, rm_hx_rating_f32) else RATE(, rm_hx_rating)
 static result invoke(int op, int single, uint32_t shells, const double *a) { result r = {0}; switch (op) {
 CASE(0, counterflow_effectiveness, (a[0], a[1], &out, &r.detail)) CASE(1, parallel_flow_effectiveness, (a[0], a[1], &out, &r.detail)) CASE(2, phase_change_effectiveness, (a[0], &out, &r.detail))
@@ -21,6 +26,15 @@ CASE(12, crossflow_both_mixed_effectiveness, (a[0], a[1], &out, &r.detail)) CASE
 CASE(15, crossflow_unmixed_ntu, (a[0], a[1], &out, &r.detail)) CASE(16, shell_tube_effectiveness, (a[0], a[1], shells, &out, &r.detail)) CASE(17, shell_tube_ntu, (a[0], a[1], shells, &out, &r.detail))
 CASE(18, shell_tube_correction_factor, (a[0], a[1], shells, &out, &r.detail)) CASE(19, shell_tube_max_p, (a[0], shells, &out, &r.detail)) CASE(20, effectiveness, ((int32_t)a[0], shells, a[1], a[2], &out, &r.detail))
 case 21: RATING(); break;
+CASE(22, crossflow_both_mixed_ntu, (a[0], a[1], &out, &r.detail)) CASE(23, crossflow_unmixed_effectiveness_approx, (a[0], a[1], &out, &r.detail))
+CASE(24, correction_factor, ((int32_t)a[0], shells, a[1], a[2], &out, &r.detail)) CASE(25, mean_temperature_difference, ((int32_t)a[0], shells, a[1], a[2], a[3], a[4], &out, &r.detail))
+CASE(26, ua_from_temperatures, ((int32_t)a[0], shells, a[1], a[2], a[3], a[4], a[5], &out, &r.detail)) CASE(27, ntu, ((int32_t)a[0], shells, a[1], a[2], &out, &r.detail))
+CASE(28, size_ua, ((int32_t)a[0], shells, a[1], a[2], a[3], a[4], a[5], &out, &r.detail))
+CASE(29, series_counterflow_effectiveness, (a[0], a[1], shells, &out, &r.detail)) CASE(30, series_counterflow_unit_effectiveness, (a[0], a[1], shells, &out, &r.detail))
+CASE(31, series_parallel_effectiveness, (a[0], a[1], shells, &out, &r.detail)) CASE(32, series_parallel_unit_effectiveness, (a[0], a[1], shells, &out, &r.detail))
+CASE2(33, p_and_r, (a[0], a[1], a[2], a[3], out, &r.detail)) CASE2(34, counterflow_temperatures_at, (a[0], a[1], a[2], a[3], a[4], a[5], out, &r.detail))
+CASE2(35, parallel_flow_temperatures_at, (a[0], a[1], a[2], a[3], a[4], a[5], out, &r.detail))
+case 36: if (single) PEAK(_f32, rm_hx_peak_f32) else PEAK(, rm_hx_peak) break;
  default: r.detail.code = RM_HX_UNKNOWN_ERROR; } return r; }
 */
 import "C"
@@ -48,7 +62,7 @@ func statusError(d *C.rm_hx_error_detail) error {
 }
 
 func invoke[T hthx.Float](op int, shells uint32, values ...T) C.result {
-	var args [6]C.double
+	var args [8]C.double
 	for i, v := range values {
 		args[i] = C.double(v)
 	}
@@ -67,6 +81,18 @@ func calc[T hthx.Float](op int, shells uint32, values ...T) (T, error) {
 func rated[T hthx.Float](op int, shells uint32, values ...T) (hthx.Rating[T], error) {
 	r := invoke(op, shells, values...)
 	return hthx.Rating[T]{Duty: T(r.value.duty), THotOut: T(r.value.t_hot_out), TColdOut: T(r.value.t_cold_out)}, statusError(&r.detail)
+}
+
+func pair[T hthx.Float](op int, shells uint32, values ...T) ([2]T, error) {
+	r := invoke(op, shells, values...)
+	return [2]T{T(r.value.duty), T(r.value.t_hot_out)}, statusError(&r.detail)
+}
+
+// statusOf returns the Go error of a bare C status code (test hook).
+func statusOf(code int32) error {
+	var d C.rm_hx_error_detail
+	C.status_only(C.int32_t(code), &d)
+	return statusError(&d)
 }
 
 // Version returns the Rust C library version.
@@ -216,4 +242,154 @@ func Rate(a hthx.Arrangement, hi, ci, ch, cc, ua float64) (hthx.Rating[float64],
 // RateF32 calls Rust rate_f32.
 func RateF32(a hthx.Arrangement, hi, ci, ch, cc, ua float32) (hthx.Rating[float32], error) {
 	return rated(21, a.ShellPasses, float32(a.Kind), hi, ci, ch, cc, ua)
+}
+
+// CrossflowBothMixedNtu calls Rust crossflow_both_mixed_ntu.
+func CrossflowBothMixedNtu(e, c float64) (float64, error) {
+	return calc(22, 0, e, c)
+}
+
+// CrossflowBothMixedNtuF32 calls Rust crossflow_both_mixed_ntu_f32.
+func CrossflowBothMixedNtuF32(e, c float32) (float32, error) {
+	return calc(22, 0, e, c)
+}
+
+// CrossflowUnmixedEffectivenessApprox calls Rust crossflow_unmixed_effectiveness_approx.
+func CrossflowUnmixedEffectivenessApprox(n, c float64) (float64, error) {
+	return calc(23, 0, n, c)
+}
+
+// CrossflowUnmixedEffectivenessApproxF32 calls Rust crossflow_unmixed_effectiveness_approx_f32.
+func CrossflowUnmixedEffectivenessApproxF32(n, c float32) (float32, error) {
+	return calc(23, 0, n, c)
+}
+
+// CorrectionFactor calls Rust correction_factor.
+func CorrectionFactor(a hthx.Arrangement, p, r float64) (float64, error) {
+	return calc(24, a.ShellPasses, float64(a.Kind), p, r)
+}
+
+// CorrectionFactorF32 calls Rust correction_factor_f32.
+func CorrectionFactorF32(a hthx.Arrangement, p, r float32) (float32, error) {
+	return calc(24, a.ShellPasses, float32(a.Kind), p, r)
+}
+
+// MeanTemperatureDifference calls Rust mean_temperature_difference.
+func MeanTemperatureDifference(a hthx.Arrangement, hi, ho, ci, co float64) (float64, error) {
+	return calc(25, a.ShellPasses, float64(a.Kind), hi, ho, ci, co)
+}
+
+// MeanTemperatureDifferenceF32 calls Rust mean_temperature_difference_f32.
+func MeanTemperatureDifferenceF32(a hthx.Arrangement, hi, ho, ci, co float32) (float32, error) {
+	return calc(25, a.ShellPasses, float32(a.Kind), hi, ho, ci, co)
+}
+
+// UaFromTemperatures calls Rust ua_from_temperatures.
+func UaFromTemperatures(a hthx.Arrangement, hi, ho, ci, co, duty float64) (float64, error) {
+	return calc(26, a.ShellPasses, float64(a.Kind), hi, ho, ci, co, duty)
+}
+
+// UaFromTemperaturesF32 calls Rust ua_from_temperatures_f32.
+func UaFromTemperaturesF32(a hthx.Arrangement, hi, ho, ci, co, duty float32) (float32, error) {
+	return calc(26, a.ShellPasses, float32(a.Kind), hi, ho, ci, co, duty)
+}
+
+// Ntu calls Rust ntu.
+func Ntu(a hthx.Arrangement, e, c float64) (float64, error) {
+	return calc(27, a.ShellPasses, float64(a.Kind), e, c)
+}
+
+// NtuF32 calls Rust ntu_f32.
+func NtuF32(a hthx.Arrangement, e, c float32) (float32, error) {
+	return calc(27, a.ShellPasses, float32(a.Kind), e, c)
+}
+
+// SizeUa calls Rust size_ua.
+func SizeUa(a hthx.Arrangement, hi, ci, ch, cc, duty float64) (float64, error) {
+	return calc(28, a.ShellPasses, float64(a.Kind), hi, ci, ch, cc, duty)
+}
+
+// SizeUaF32 calls Rust size_ua_f32.
+func SizeUaF32(a hthx.Arrangement, hi, ci, ch, cc, duty float32) (float32, error) {
+	return calc(28, a.ShellPasses, float32(a.Kind), hi, ci, ch, cc, duty)
+}
+
+// SeriesCounterflowEffectiveness calls Rust series_counterflow_effectiveness.
+func SeriesCounterflowEffectiveness(e, c float64, units uint32) (float64, error) {
+	return calc(29, units, e, c)
+}
+
+// SeriesCounterflowEffectivenessF32 calls Rust series_counterflow_effectiveness_f32.
+func SeriesCounterflowEffectivenessF32(e, c float32, units uint32) (float32, error) {
+	return calc(29, units, e, c)
+}
+
+// SeriesCounterflowUnitEffectiveness calls Rust series_counterflow_unit_effectiveness.
+func SeriesCounterflowUnitEffectiveness(e, c float64, units uint32) (float64, error) {
+	return calc(30, units, e, c)
+}
+
+// SeriesCounterflowUnitEffectivenessF32 calls Rust series_counterflow_unit_effectiveness_f32.
+func SeriesCounterflowUnitEffectivenessF32(e, c float32, units uint32) (float32, error) {
+	return calc(30, units, e, c)
+}
+
+// SeriesParallelEffectiveness calls Rust series_parallel_effectiveness.
+func SeriesParallelEffectiveness(e, c float64, units uint32) (float64, error) {
+	return calc(31, units, e, c)
+}
+
+// SeriesParallelEffectivenessF32 calls Rust series_parallel_effectiveness_f32.
+func SeriesParallelEffectivenessF32(e, c float32, units uint32) (float32, error) {
+	return calc(31, units, e, c)
+}
+
+// SeriesParallelUnitEffectiveness calls Rust series_parallel_unit_effectiveness.
+func SeriesParallelUnitEffectiveness(e, c float64, units uint32) (float64, error) {
+	return calc(32, units, e, c)
+}
+
+// SeriesParallelUnitEffectivenessF32 calls Rust series_parallel_unit_effectiveness_f32.
+func SeriesParallelUnitEffectivenessF32(e, c float32, units uint32) (float32, error) {
+	return calc(32, units, e, c)
+}
+
+// PAndR calls Rust p_and_r.
+func PAndR(ti, to, oi, oo float64) ([2]float64, error) {
+	return pair(33, 0, ti, to, oi, oo)
+}
+
+// PAndRF32 calls Rust p_and_r_f32.
+func PAndRF32(ti, to, oi, oo float32) ([2]float32, error) {
+	return pair(33, 0, ti, to, oi, oo)
+}
+
+// CounterflowTemperaturesAt calls Rust counterflow_temperatures_at.
+func CounterflowTemperaturesAt(hi, ci, ch, cc, ua, z float64) ([2]float64, error) {
+	return pair(34, 0, hi, ci, ch, cc, ua, z)
+}
+
+// CounterflowTemperaturesAtF32 calls Rust counterflow_temperatures_at_f32.
+func CounterflowTemperaturesAtF32(hi, ci, ch, cc, ua, z float32) ([2]float32, error) {
+	return pair(34, 0, hi, ci, ch, cc, ua, z)
+}
+
+// ParallelFlowTemperaturesAt calls Rust parallel_flow_temperatures_at.
+func ParallelFlowTemperaturesAt(hi, ci, ch, cc, ua, z float64) ([2]float64, error) {
+	return pair(35, 0, hi, ci, ch, cc, ua, z)
+}
+
+// ParallelFlowTemperaturesAtF32 calls Rust parallel_flow_temperatures_at_f32.
+func ParallelFlowTemperaturesAtF32(hi, ci, ch, cc, ua, z float32) ([2]float32, error) {
+	return pair(35, 0, hi, ci, ch, cc, ua, z)
+}
+
+// CrossflowBothMixedPeak calls Rust crossflow_both_mixed_peak.
+func CrossflowBothMixedPeak(c float64) ([2]float64, error) {
+	return pair(36, 0, c)
+}
+
+// CrossflowBothMixedPeakF32 calls Rust crossflow_both_mixed_peak_f32.
+func CrossflowBothMixedPeakF32(c float32) ([2]float32, error) {
+	return pair(36, 0, c)
 }
