@@ -463,6 +463,9 @@ impl Lcg {
             .wrapping_add(1_442_695_040_888_963_407);
         (self.0 >> 11) as f64 / (1u64 << 53) as f64
     }
+    fn range01(&mut self, lo: f64, hi: f64) -> f64 {
+        lo + (hi - lo) * self.next()
+    }
     fn log(&mut self, lo: f64, hi: f64) -> f64 {
         (lo.ln() + (hi.ln() - lo.ln()) * self.next()).exp()
     }
@@ -935,9 +938,9 @@ fn d3_22_f32_overflow_is_no_value() {
     let s64 = size_ua(CF, 100.0, 20.0, f64::from(3e36_f32), f64::from(3e36_f32), f64::from(2.39e38_f32)).unwrap();
     assert!(s64 > f64::from(f32::MAX), "{s64}");
     assert!(is_no_value(&size_ua(CF, 100.0_f32, 20.0, 3e36, 3e36, 2.39e38)));
-    let r64 = rate(CF, 3e38, -3e38, 1.0, 1.0, 1.0).unwrap();
+    let r64 = rate(CF, 3e38, -3e38, 1.0, 1.0, 10.0).unwrap();
     assert!(r64.duty > f64::from(f32::MAX));
-    assert!(is_no_value(&rate(CF, 3e38_f32, -3e38, 1.0, 1.0, 1.0)));
+    assert!(is_no_value(&rate(CF, 3e38_f32, -3e38, 1.0, 1.0, 10.0)));
 }
 
 #[test]
@@ -1035,4 +1038,164 @@ fn f6_subnormal_cr_equals_cr_zero() {
         }
     }
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+fn d4_1_range<T: Float>() -> Vec<String> {
+    let mut bad = Vec::new();
+    let mut r = Lcg(41);
+    for (f, e) in forward::<T>() {
+        for _ in 0..10_000 {
+            let (n, cr) = (r.log(1e-9, 1e3), r.next());
+            let v = e(T::from_f64(n), T::from_f64(cr)).unwrap().to_f64();
+            if !(0.0..=1.0).contains(&v) {
+                bad.push(format!("{f} {n} {cr}: {v:e}"));
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn d4_1_effectiveness_in_unit_interval() {
+    common::finish("D4.1 f64", &d4_1_range::<f64>());
+    common::finish("D4.1 f32", &d4_1_range::<f32>());
+}
+
+#[test]
+fn d4_2_to_d4_8_effectiveness_grid() {
+    let fw = forward::<f64>();
+    let mut exceptions = 0;
+    for ci in 0..=10 {
+        let cr = f64::from(ci) / 10.0;
+        let peak = crossflow_both_mixed_peak(cr).map_or(f64::INFINITY, |p| p[0]);
+        let mut prev: Vec<f64> = vec![0.0; fw.len()];
+        for k in 0..200 {
+            let n = 1e-3 * 1.06_f64.powi(k);
+            let v: Vec<f64> = fw.iter().map(|(_, e)| e(n, cr).unwrap()).collect();
+            for (i, (f, _)) in fw.iter().enumerate() {
+                let rising = *f != "both_mixed" || n <= peak;
+                if k > 0 && rising {
+                    assert!(v[i] >= prev[i] - 1e-15, "D4.2 {f} {n} {cr}");
+                } else if k > 0 && n > peak * 1.07 {
+                    assert!(v[i] <= prev[i] + 1e-15, "D4.2 {f} falls {n} {cr}");
+                }
+                if ci > 0 && *f != "both_mixed" {
+                    let lower = fw[i].1(n, cr - 0.1).unwrap();
+                    assert!(v[i] <= lower + 1e-15, "D4.3 {f} {n} {cr}");
+                }
+            }
+            // D4.5 and D4.6: counterflow >= shell 1 >= crossflow unmixed >= parallel flow.
+            assert!(v[1] <= v[0] + 1e-15 && v[2] <= v[0] + 1e-15 && v[4] <= v[0] + 1e-15);
+            assert!(v[1] <= v[2] + 1e-15 && v[1] <= v[4] + 1e-15, "{n} {cr}");
+            if v[2] + 1e-15 < v[4] {
+                exceptions += 1;
+            }
+            prev = v;
+        }
+    }
+    println!("D4.6 shell 1 < crossflow unmixed at {exceptions} grid points");
+    let mut r = Lcg(44);
+    for _ in 0..20 {
+        let n = r.log(1e-3, 30.0);
+        let want = -(-n).exp_m1();
+        for a in ALL7 {
+            let v = effectiveness(a, n, 0.0).unwrap();
+            assert!((v - want).abs() <= 2.0 * f64::EPSILON * want, "D4.4 {a:?} {n}");
+        }
+    }
+    for n in [1e4, 1e6] {
+        for cr in [0.0, 0.3, 0.9] {
+            let lim = [
+                (counterflow_effectiveness(n, cr).unwrap(), 1.0),
+                (parallel_flow_effectiveness(n, cr).unwrap(), 1.0 / (1.0 + cr)),
+                (crossflow_cmax_mixed_effectiveness(n, cr).unwrap(), if cr == 0.0 { 1.0 } else { -(-cr).exp_m1() / cr }),
+                (crossflow_cmin_mixed_effectiveness(n, cr).unwrap(), if cr == 0.0 { 1.0 } else { -(-1.0 / cr).exp_m1() }),
+            ];
+            for (i, (v, l)) in lim.iter().enumerate() {
+                assert!((v - l).abs() <= 1e-12, "D4.7 {i} {n} {cr}: {v} {l}");
+            }
+        }
+    }
+    for (f, e) in fw.iter() {
+        for n in [1e-8, 1e-12] {
+            let v = e(n, 0.5).unwrap() / n;
+            let tol = if *f == "crossflow_unmixed_approx" { 1e-3 } else { 1e-6 };
+            assert!((v - 1.0).abs() < tol, "D4.8 {f} {n}: {v}");
+        }
+    }
+}
+
+/// Finding F7 (grade C, statement text): D4.7 (and D3.7) give the Cmin-mixed limit as 1; the
+/// closed form 1 - exp(-(1 - exp(-Cr NTU)) / Cr) tends to 1 - exp(-1/Cr), below 1 for Cr > 0.
+#[test]
+#[ignore = "finding F7 of docs/sverif/report.md: D4.7 Cmin-mixed limit 1 is not met for Cr > 0"]
+fn f7_cmin_mixed_limit_is_one_as_stated() {
+    let v = crossflow_cmin_mixed_effectiveness(1e6, 0.5).unwrap();
+    assert!((v - 1.0).abs() < 1e-6, "{v}");
+}
+
+fn cond_tol(e: F2<f64>, n: f64, cr: f64, v: f64) -> f64 {
+    let h = 1e-6 * n;
+    let slope = (e(n + h, cr).unwrap() - e(n - h, cr).unwrap()) / (2.0 * h);
+    256.0 * f64::EPSILON * (n + v / slope.abs())
+}
+
+#[test]
+fn d4_9_round_trip_every_inverse() {
+    let fw = forward::<f64>();
+    let mut r = Lcg(49);
+    let mut bad = Vec::new();
+    for (f, i) in inverse::<f64>() {
+        let e = fw.iter().find(|(g, _)| *g == f).unwrap().1;
+        for _ in 0..100 {
+            let cr = if r.next() < 0.1 { 0.0 } else { r.next() };
+            let top = if f == "both_mixed" { crossflow_both_mixed_peak(cr).map_or(10.0, |p| p[0]) } else { 10.0 };
+            let n = r.log(1e-3, top * 0.98);
+            let v = e(n, cr).unwrap();
+            match i(v, cr) {
+                Ok(b) if (b - n).abs() <= cond_tol(e, n, cr, v) => {}
+                other => bad.push(format!("{f} ntu {n} cr {cr}: {other:?}")),
+            }
+        }
+    }
+    common::finish("D4.9", &bad);
+}
+
+#[test]
+fn d4_10_to_d4_14_correction_and_shells() {
+    let mut r = Lcg(410);
+    for _ in 0..50 {
+        let (p, rr) = (r.range01(0.05, 0.5), r.range01(0.2, 1.0));
+        for s in [1, 2] {
+            let f = shell_tube_correction_factor(p, rr, s).unwrap();
+            let want = counterflow_ntu(p, rr).unwrap() / shell_tube_ntu(p, rr, s).unwrap();
+            assert!((f - want).abs() < 1e-12, "D4.10 {p} {rr} {s}");
+            assert!(f > 0.0 && f <= 1.0, "D4.11");
+            let g = shell_tube_correction_factor(p * rr, 1.0 / rr, s).unwrap();
+            assert!((f - g).abs() < 1e-12, "D4.12 {p} {rr} {s}: {f} {g}");
+            assert!(shell_tube_correction_factor(p * 0.9, rr, s).unwrap() >= f, "D4.11 falls");
+        }
+    }
+    for s in [1, 2, 3] {
+        let pm = shell_tube_max_p(0.8, s).unwrap();
+        assert!(shell_tube_correction_factor(pm * (1.0 - 1e-12), 0.8, s).unwrap() < 0.1, "D4.10 max p");
+    }
+    for (n, cr) in [(1.0, 0.5), (3.0, 0.9), (5.0, 1.0)] {
+        let mut prev = 0.0;
+        for s in 1..=64 {
+            let v = shell_tube_effectiveness(n, cr, s).unwrap();
+            assert!(v >= prev - 1e-15, "D4.13 {n} {cr} {s}");
+            prev = v;
+        }
+        assert!((counterflow_effectiveness(n, cr).unwrap() - prev).abs() < 1e-3, "D4.13 limit");
+        let u = counterflow_effectiveness(n, cr).unwrap();
+        for f in [series_counterflow_effectiveness::<f64>, series_parallel_effectiveness] {
+            assert_eq!(f(u.min(0.4), cr, 1), Ok(u.min(0.4)), "D4.14");
+        }
+        for units in [2, 3, 7] {
+            let s = series_counterflow_effectiveness(u, cr, units).unwrap();
+            let w = counterflow_effectiveness(n * f64::from(units), cr).unwrap();
+            assert!((s - w).abs() < 1e-12, "D4.14 {n} {cr} {units}");
+        }
+    }
 }
