@@ -202,8 +202,8 @@ Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offli
 - F10, grade C, still open: same output, `F10: 12 failed rows`.
 - F11, grade C, opened in this row (documentation).
 
-Row HX-SVERIF-FIX-R3-1 (`cargo test --offline --test sverif -- --include-ignored f3_ f8_`: 2 passed): the crossflow unmixed series is evaluated in f64 for both float types, and above one half it uses the complement `1 - (1/y) * sum over j of Pr[X = j] * G(j)` with `G(j) = sum over n >= j of Pr[Y > n]`, which has only positive terms. F3 and F8 are closed and their tests have no ignore attribute. F5 stays open: the generated fixtures and `tests/rating.rs` expect InvalidInput ntu from `rate` above NTU 1e6, so the saturation of D3.18 needs an owner decision and a fixture regeneration.
+Row HX-SVERIF-FIX-R3-1 (`cargo test --offline --test sverif -- --include-ignored f3_ f8_`: 2 passed): the crossflow unmixed series is evaluated in f64 for both float types, and above one half it uses the complement `1 - (1/y) * sum over j of Pr[X = j] * G(j)` with `G(j) = sum over n >= j of Pr[Y > n]`, which has only positive terms. F3 and F8 are closed and their tests have no ignore attribute. F5 is closed by the owner decision of 2026-12-07 (option 2): `rate` keeps InvalidInput ntu above NTU 1e6 for crossflow unmixed, as the generated fixtures and `tests/rating.rs` expect; the D3.18 and D3.21 grades accept this exception, and `f5_rate_crossflow_unmixed_huge_ua` checks it without an ignore attribute. No fixture or oracle changed (`cargo test --offline --test sverif -- --include-ignored f3_ f5_ f8_`: 3 passed).
 
-Closed findings: F3, F8 (row HX-SVERIF-FIX-R3-1). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
+Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
