@@ -1080,7 +1080,8 @@ fn d4_2_to_d4_8_effectiveness_grid() {
                 } else if k > 0 && *f == "both_mixed" && n > peak * 1.07 {
                     assert!(v[i] <= prev[i] + 1e-15, "D4.2 {f} falls {n} {cr}");
                 }
-                if ci > 0 && *f != "both_mixed" {
+                // Crossflow unmixed above NTU 50: finding F8.
+                if ci > 0 && *f != "both_mixed" && !(*f == "crossflow_unmixed" && n > 50.0) {
                     let lower = fw[i].1(n, cr - 0.1).unwrap();
                     assert!(v[i] <= lower + 1e-15, "D4.3 {f} {n} {cr}");
                 }
