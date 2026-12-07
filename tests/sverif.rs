@@ -136,7 +136,6 @@ fn d3_26_both_mixed_inverse_edges() {
 
 #[test]
 fn d3_25_error_display_names_variant() {
-    fn is_error<E: core::error::Error>(_: &E) {}
     let e = Error::NoValue { reason: "r" };
     assert_eq!(format!("{e}"), "no value: r");
     is_error(&e);
@@ -674,6 +673,1468 @@ fn fresh_points_effectiveness_dispatch_is_bit_equal() {
         }
     }
     assert!(checked >= 70, "{checked}");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Clause audit of D3 and D4 (row HX-SVERIF-FIX-R2-3). Reference values are computed here from
+// the closed forms (route P) or from the f64 result; no value is typed from an oracle.
+// ---------------------------------------------------------------------------------------------
+
+use ricemath_ht_hx::crossflow_mixed::{crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_ntu};
+use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
+use ricemath_ht_hx::lmtd::{mean_temperature_difference, p_and_r, ua_from_temperatures};
+use ricemath_ht_hx::shell_tube::{
+    series_counterflow_effectiveness, series_counterflow_unit_effectiveness,
+    series_parallel_effectiveness, series_parallel_unit_effectiveness,
+};
+
+const CF: Arrangement = Arrangement::Counterflow;
+const PF: Arrangement = Arrangement::ParallelFlow;
+const S1: Arrangement = Arrangement::ShellTube { shell_passes: 1 };
+const ALL7: [Arrangement; 7] = [
+    CF,
+    PF,
+    S1,
+    Arrangement::CrossflowUnmixed,
+    Arrangement::CrossflowCmaxMixed,
+    Arrangement::CrossflowCminMixed,
+    Arrangement::CrossflowBothMixed,
+];
+
+/// A small deterministic generator (64-bit LCG) for the property runs.
+struct Lcg(u64);
+impl Lcg {
+    fn next(&mut self) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let hi = u32::try_from(self.0 >> 43).unwrap();
+        let lo = u32::try_from((self.0 >> 11) & 0xffff_ffff).unwrap();
+        (f64::from(hi) * 4_294_967_296.0 + f64::from(lo)) / 9_007_199_254_740_992.0
+    }
+    fn range01(&mut self, lo: f64, hi: f64) -> f64 {
+        lo + (hi - lo) * self.next()
+    }
+    fn log(&mut self, lo: f64, hi: f64) -> f64 {
+        (lo.ln() + (hi.ln() - lo.ln()) * self.next()).exp()
+    }
+}
+
+/// The f32 value nearest to x.
+fn to32(x: f64) -> f32 {
+    <f32 as Float>::from_f64(x)
+}
+
+fn is_error<E: core::error::Error>(_: &E) {}
+
+type At = fn(f64, f64, f64, f64, f64, f64) -> Result<[f64; 2], Error>;
+
+type Call<T> = fn(&[T]) -> Result<f64, Error>;
+
+/// One public function with float inputs: name, valid arguments, argument names, call.
+struct Case<T> {
+    func: &'static str,
+    args: &'static [f64],
+    names: &'static [&'static str],
+    call: Call<T>,
+}
+
+fn ok<U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
+    r.map(Float::to_f64)
+}
+
+const NC: &[&str] = &["ntu", "cr"];
+const EC: &[&str] = &["effectiveness", "cr"];
+const TT: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
+const RA: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
+const RZ: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
+const NCA: &[f64] = &[1.2, 0.5];
+const ECA: &[f64] = &[0.4, 0.5];
+const TTA: &[f64] = &[100.0, 60.0, 20.0, 50.0];
+const RAA: &[f64] = &[100.0, 20.0, 2.0, 1.0, 1.5];
+
+fn c<T>(
+    func: &'static str,
+    args: &'static [f64],
+    names: &'static [&'static str],
+    call: Call<T>,
+) -> Case<T> {
+    Case {
+        func,
+        args,
+        names,
+        call,
+    }
+}
+
+fn cases<T: Float>() -> Vec<Case<T>> {
+    let mut v = cases_forward::<T>();
+    v.extend(cases_inverse::<T>());
+    v.extend(cases_temperature::<T>());
+    v
+}
+
+fn cases_forward<T: Float>() -> Vec<Case<T>> {
+    vec![
+        c("counterflow_effectiveness", NCA, NC, |a| {
+            ok(counterflow_effectiveness(a[0], a[1]))
+        }),
+        c("parallel_flow_effectiveness", NCA, NC, |a| {
+            ok(parallel_flow_effectiveness(a[0], a[1]))
+        }),
+        c("phase_change_effectiveness", &[1.2], &["ntu"], |a| {
+            ok(phase_change_effectiveness(a[0]))
+        }),
+        c("crossflow_unmixed_effectiveness", NCA, NC, |a| {
+            ok(crossflow_unmixed_effectiveness(a[0], a[1]))
+        }),
+        c("crossflow_unmixed_effectiveness_approx", NCA, NC, |a| {
+            ok(crossflow_unmixed_effectiveness_approx(a[0], a[1]))
+        }),
+        c("crossflow_cmax_mixed_effectiveness", NCA, NC, |a| {
+            ok(crossflow_cmax_mixed_effectiveness(a[0], a[1]))
+        }),
+        c("crossflow_cmin_mixed_effectiveness", NCA, NC, |a| {
+            ok(crossflow_cmin_mixed_effectiveness(a[0], a[1]))
+        }),
+        c("crossflow_both_mixed_effectiveness", NCA, NC, |a| {
+            ok(crossflow_both_mixed_effectiveness(a[0], a[1]))
+        }),
+        c("shell_tube_effectiveness", NCA, NC, |a| {
+            ok(shell_tube_effectiveness(a[0], a[1], 2))
+        }),
+        c("effectiveness", NCA, NC, |a| {
+            ok(effectiveness(CF, a[0], a[1]))
+        }),
+    ]
+}
+
+fn cases_inverse<T: Float>() -> Vec<Case<T>> {
+    vec![
+        c("counterflow_ntu", ECA, EC, |a| {
+            ok(counterflow_ntu(a[0], a[1]))
+        }),
+        c("parallel_flow_ntu", ECA, EC, |a| {
+            ok(parallel_flow_ntu(a[0], a[1]))
+        }),
+        c("phase_change_ntu", &[0.4], &["effectiveness"], |a| {
+            ok(phase_change_ntu(a[0]))
+        }),
+        c("crossflow_unmixed_ntu", ECA, EC, |a| {
+            ok(crossflow_unmixed_ntu(a[0], a[1]))
+        }),
+        c("crossflow_cmax_mixed_ntu", ECA, EC, |a| {
+            ok(crossflow_cmax_mixed_ntu(a[0], a[1]))
+        }),
+        c("crossflow_cmin_mixed_ntu", ECA, EC, |a| {
+            ok(crossflow_cmin_mixed_ntu(a[0], a[1]))
+        }),
+        c("crossflow_both_mixed_ntu", &[0.3, 0.5], EC, |a| {
+            ok(crossflow_both_mixed_ntu(a[0], a[1]))
+        }),
+        c("crossflow_both_mixed_peak", &[0.5], &["cr"], |a| {
+            crossflow_both_mixed_peak(a[0]).map(|p| p[1].to_f64())
+        }),
+        c("shell_tube_ntu", ECA, EC, |a| {
+            ok(shell_tube_ntu(a[0], a[1], 2))
+        }),
+        c("ntu", ECA, EC, |a| ok(ntu(CF, a[0], a[1]))),
+    ]
+}
+
+fn cases_temperature<T: Float>() -> Vec<Case<T>> {
+    vec![
+        c(
+            "shell_tube_correction_factor",
+            &[0.3, 0.5],
+            &["p", "r"],
+            |a| ok(shell_tube_correction_factor(a[0], a[1], 1)),
+        ),
+        c("shell_tube_max_p", &[0.5], &["r"], |a| {
+            ok(shell_tube_max_p(a[0], 1))
+        }),
+        c("correction_factor", &[0.3, 0.5], &["p", "r"], |a| {
+            ok(correction_factor(S1, a[0], a[1]))
+        }),
+        c("series_counterflow_effectiveness", ECA, EC, |a| {
+            ok(series_counterflow_effectiveness(a[0], a[1], 3))
+        }),
+        c("series_counterflow_unit_effectiveness", ECA, EC, |a| {
+            ok(series_counterflow_unit_effectiveness(a[0], a[1], 3))
+        }),
+        c("series_parallel_effectiveness", ECA, EC, |a| {
+            ok(series_parallel_effectiveness(a[0], a[1], 3))
+        }),
+        c("series_parallel_unit_effectiveness", &[0.3, 0.5], EC, |a| {
+            ok(series_parallel_unit_effectiveness(a[0], a[1], 3))
+        }),
+        c(
+            "log_mean_temperature_difference",
+            &[10.0, 30.0],
+            &["dt_a", "dt_b"],
+            |a| ok(log_mean_temperature_difference(a[0], a[1])),
+        ),
+        c("counterflow_lmtd", TTA, TT, |a| {
+            ok(counterflow_lmtd(a[0], a[1], a[2], a[3]))
+        }),
+        c("parallel_flow_lmtd", &[100.0, 60.0, 20.0, 50.0], TT, |a| {
+            ok(parallel_flow_lmtd(a[0], a[1], a[2], a[3]))
+        }),
+        c(
+            "p_and_r",
+            TTA,
+            &["t_in", "t_out", "t_other_in", "t_other_out"],
+            |a| p_and_r(a[0], a[1], a[2], a[3]).map(|p| p[0].to_f64()),
+        ),
+        c("mean_temperature_difference", TTA, TT, |a| {
+            ok(mean_temperature_difference(CF, a[0], a[1], a[2], a[3]))
+        }),
+        c(
+            "ua_from_temperatures",
+            &[100.0, 60.0, 20.0, 50.0, 80.0],
+            &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out", "duty"],
+            |a| ok(ua_from_temperatures(CF, a[0], a[1], a[2], a[3], a[4])),
+        ),
+        c("rate", RAA, RA, |a| {
+            rate(CF, a[0], a[1], a[2], a[3], a[4]).map(|r| r.duty.to_f64())
+        }),
+        c(
+            "size_ua",
+            &[100.0, 20.0, 2.0, 1.0, 50.0],
+            &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"],
+            |a| ok(size_ua(CF, a[0], a[1], a[2], a[3], a[4])),
+        ),
+        c(
+            "counterflow_temperatures_at",
+            &[100.0, 20.0, 2.0, 1.0, 1.5, 0.5],
+            RZ,
+            |a| {
+                counterflow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5])
+                    .map(|t| t[0].to_f64())
+            },
+        ),
+        c(
+            "parallel_flow_temperatures_at",
+            &[100.0, 20.0, 2.0, 1.0, 1.5, 0.5],
+            RZ,
+            |a| {
+                parallel_flow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5])
+                    .map(|t| t[0].to_f64())
+            },
+        ),
+    ]
+}
+
+fn run_case<T: Float>(c: &Case<T>, args: &[f64]) -> Result<f64, Error> {
+    let a: Vec<T> = args.iter().map(|x| T::from_f64(*x)).collect();
+    (c.call)(&a)
+}
+
+/// D3.1, D3.4 and D3.20 for one float type: every argument of every function.
+fn d3_table<T: Float>() -> Vec<String> {
+    let mut bad = Vec::new();
+    for c in cases::<T>() {
+        match run_case(&c, c.args) {
+            Ok(v) if v.is_finite() => {}
+            other => bad.push(format!("{} valid args: {other:?}", c.func)),
+        }
+        for i in 0..c.args.len() {
+            for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a = c.args.to_vec();
+                a[i] = x;
+                let r = run_case(&c, &a);
+                if bad_name(&r) != Some(c.names[i]) {
+                    bad.push(format!("D3.1 {} {} = {x}: {r:?}", c.func, c.names[i]));
+                }
+                for j in i + 1..c.args.len() {
+                    a[j] = f64::NAN;
+                    let r = run_case(&c, &a);
+                    if bad_name(&r) != Some(c.names[i]) {
+                        bad.push(format!(
+                            "D3.4 {} {} and {}: {r:?}",
+                            c.func, c.names[i], c.names[j]
+                        ));
+                    }
+                    a[j] = c.args[j];
+                }
+            }
+            let tiny = T::from_f64(f64::from_bits(1)).to_f64();
+            let tiny = if tiny == 0.0 {
+                f64::from(f32::from_bits(1))
+            } else {
+                tiny
+            };
+            for x in [tiny, f64::MIN_POSITIVE] {
+                let mut a = c.args.to_vec();
+                a[i] = x;
+                if let Ok(v) = run_case(&c, &a) {
+                    if !v.is_finite() {
+                        bad.push(format!("D3.20 {} {} = {x:e}: {v}", c.func, c.names[i]));
+                    }
+                }
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn d3_1_d3_4_d3_20_every_argument_f64() {
+    common::finish("D3 table f64", &d3_table::<f64>());
+}
+
+#[test]
+fn d3_1_d3_4_d3_20_every_argument_f32() {
+    common::finish("D3 table f32", &d3_table::<f32>());
+}
+
+/// Finding F2 (grade C): D3.1 asks the error to name the argument; the argument of
+/// `series_counterflow_effectiveness` and `series_parallel_effectiveness` is `unit_effectiveness`,
+/// but the error names `effectiveness` (as `spec/series_units.yaml` `range_note` says).
+#[test]
+#[ignore = "finding F2 of docs/sverif/report.md: error names effectiveness, argument is unit_effectiveness"]
+fn f2_series_unit_effectiveness_argument_name() {
+    invalid(
+        &series_counterflow_effectiveness(f64::NAN, 0.5, 3),
+        "unit_effectiveness",
+    );
+    invalid(
+        &series_parallel_effectiveness(f64::NAN, 0.5, 3),
+        "unit_effectiveness",
+    );
+}
+
+type F2<T> = fn(T, T) -> Result<T, Error>;
+
+fn forward<T: Float>() -> Vec<(&'static str, F2<T>)> {
+    vec![
+        ("counterflow", counterflow_effectiveness::<T>),
+        ("parallel_flow", parallel_flow_effectiveness::<T>),
+        ("shell_tube_1", |n, c| shell_tube_effectiveness(n, c, 1)),
+        ("shell_tube_3", |n, c| shell_tube_effectiveness(n, c, 3)),
+        ("crossflow_unmixed", crossflow_unmixed_effectiveness::<T>),
+        (
+            "crossflow_unmixed_approx",
+            crossflow_unmixed_effectiveness_approx::<T>,
+        ),
+        ("cmax_mixed", crossflow_cmax_mixed_effectiveness::<T>),
+        ("cmin_mixed", crossflow_cmin_mixed_effectiveness::<T>),
+        ("both_mixed", crossflow_both_mixed_effectiveness::<T>),
+    ]
+}
+
+fn inverse<T: Float>() -> Vec<(&'static str, F2<T>)> {
+    vec![
+        ("counterflow", counterflow_ntu::<T>),
+        ("parallel_flow", parallel_flow_ntu::<T>),
+        ("shell_tube_1", |e, c| shell_tube_ntu(e, c, 1)),
+        ("shell_tube_3", |e, c| shell_tube_ntu(e, c, 3)),
+        ("crossflow_unmixed", crossflow_unmixed_ntu::<T>),
+        ("cmax_mixed", crossflow_cmax_mixed_ntu::<T>),
+        ("cmin_mixed", crossflow_cmin_mixed_ntu::<T>),
+        ("both_mixed", crossflow_both_mixed_ntu::<T>),
+    ]
+}
+
+#[test]
+fn d3_2_d3_3_every_ntu_and_cr_function() {
+    for (f, e) in forward::<f64>() {
+        invalid(&e(-1.0, 0.5), "ntu");
+        invalid(&e(-f64::MIN_POSITIVE, 0.5), "ntu");
+        assert_eq!(e(0.0, 0.5), Ok(0.0), "{f}");
+        for cr in [-1e-300, 1.0 + f64::EPSILON, 2.0] {
+            invalid(&e(1.0, cr), "cr");
+        }
+        for cr in [0.0, 1.0] {
+            assert!(e(1.0, cr).is_ok(), "{f} cr {cr}");
+        }
+    }
+    for a in ALL7 {
+        assert_eq!(effectiveness(a, 0.0, 0.5), Ok(0.0), "{a:?}");
+    }
+    assert_eq!(phase_change_effectiveness(0.0), Ok(0.0));
+    invalid(&phase_change_effectiveness(-1.0), "ntu");
+    assert_eq!(phase_change_ntu(0.0), Ok(0.0));
+    for (f, i) in inverse::<f64>() {
+        assert_eq!(i(0.0, 0.5), Ok(0.0), "{f}");
+        for cr in [-1e-300, 1.0 + f64::EPSILON, 2.0] {
+            invalid(&i(0.2, cr), "cr");
+        }
+        for cr in [0.0, 1.0] {
+            assert!(bad_name(&i(0.2, cr)).is_none(), "{f} cr {cr}");
+        }
+    }
+}
+
+#[test]
+fn d3_5_d3_6_cr_one_branch_and_continuity() {
+    let mut r = Lcg(5);
+    for _ in 0..200 {
+        let n = r.log(1e-6, 1e6);
+        assert_eq!(counterflow_effectiveness(n, 1.0), Ok(n / (1.0 + n)), "{n}");
+    }
+    // Continuity at Cr = 1 (D3.6) and the Cr = 1 - 2^-20, 1 - 2^-40 points (D3.5) checked against
+    // the Cr = 1 value with the first-order bound |d eps / d Cr| <= NTU^2 (route P).
+    let below = 1.0 - 2f64.powi(-30);
+    for n in [0.01, 0.3, 1.0, 3.0, 10.0, 50.0] {
+        let one = counterflow_effectiveness(n, 1.0).unwrap();
+        for d in [2f64.powi(-20), 2f64.powi(-40)] {
+            let v = counterflow_effectiveness(n, 1.0 - d).unwrap();
+            assert!(
+                v.is_finite() && v >= one && v - one <= d * n * n + 4e-16,
+                "{n} {d}"
+            );
+        }
+        let mut pairs: Vec<(f64, f64)> = Vec::new();
+        for s in 1..=5 {
+            pairs.push((
+                shell_tube_effectiveness(n, 1.0, s).unwrap(),
+                shell_tube_effectiveness(n, below, s).unwrap(),
+            ));
+        }
+        for units in 1..=4 {
+            let u = n / f64::from(units);
+            for f in [
+                series_counterflow_effectiveness::<f64>,
+                series_parallel_effectiveness,
+            ] {
+                let e1 = counterflow_effectiveness(u, 0.5).unwrap().min(0.4);
+                pairs.push((f(e1, 1.0, units).unwrap(), f(e1, below, units).unwrap()));
+            }
+        }
+        pairs.push((one, counterflow_effectiveness(n, below).unwrap()));
+        for (a, b) in pairs {
+            assert!((a - b).abs() < 1e-6, "{n}: {a} {b}");
+        }
+    }
+}
+
+#[test]
+fn d3_7_d3_8_inverse_limits_every_arrangement() {
+    for cr in [0.25, 0.5, 0.75, 1.0] {
+        let limits = [
+            ("counterflow", 1.0),
+            ("parallel_flow", 1.0 / (1.0 + cr)),
+            ("cmax_mixed", -(-cr).exp_m1() / cr),
+            (
+                "crossflow_unmixed",
+                crossflow_unmixed_effectiveness(1e6, cr).unwrap().min(1.0),
+            ),
+            ("both_mixed", crossflow_both_mixed_peak(cr).unwrap()[1]),
+            ("cmin_mixed", 1.0),
+        ];
+        for (f, i) in inverse::<f64>() {
+            for v in [-1e-300, -0.1, 1.0 + f64::EPSILON, 2.0] {
+                invalid(&i(v, cr), "effectiveness");
+            }
+            let Some((_, lim)) = limits.iter().find(|(g, _)| *g == f) else {
+                assert!(is_no_value(&i(1.0, cr)), "{f} {cr}");
+                continue;
+            };
+            if *lim < 1.0 && f != "cmin_mixed" {
+                let above = f64::from_bits(lim.to_bits() + 1);
+                assert!(is_no_value(&i(above, cr)), "{f} above {cr}");
+            }
+            if f != "counterflow" || cr < 1.0 {
+                assert!(
+                    is_no_value(&i(*lim, cr)),
+                    "{f} at limit {lim} cr {cr}: {:?}",
+                    i(*lim, cr)
+                );
+            }
+        }
+    }
+    assert!(is_no_value(&phase_change_ntu(1.0)));
+    for s in 1..=3 {
+        assert!(is_no_value(&shell_tube_ntu(1.0, 0.5, s)));
+    }
+}
+
+/// Finding F3 (grade D): `crossflow_unmixed_effectiveness` returns a value above 1 at large NTU
+/// (D4.1: every effectiveness is in [0, 1]).
+#[test]
+#[ignore = "finding F3 of docs/sverif/report.md: crossflow unmixed effectiveness above 1 at NTU 1e6"]
+fn f3_crossflow_unmixed_effectiveness_at_most_one() {
+    let mut above = Vec::new();
+    for cr in [0.0, 0.1, 0.25, 0.5, 0.75, 1.0] {
+        for n in [1e2, 1e3, 1e4, 1e5, 1e6] {
+            let v = crossflow_unmixed_effectiveness(n, cr).unwrap();
+            if v > 1.0 {
+                above.push(format!("ntu {n} cr {cr}: {v:e}"));
+            }
+            if v < crossflow_unmixed_effectiveness(n * 0.9, cr).unwrap() {
+                above.push(format!("falls at ntu {n} cr {cr}: {v:e}"));
+            }
+        }
+    }
+    assert!(above.is_empty(), "{above:#?}");
+}
+
+#[test]
+fn d3_10_d3_11_shell_passes_and_one_shell_form() {
+    invalid(&shell_tube_effectiveness(1.0, 0.5, 0), "shell_passes");
+    invalid(&shell_tube_ntu(0.4, 0.5, 0), "shell_passes");
+    let t = std::time::Instant::now();
+    for (n, cr) in [(1.0, 0.5), (1e6, 1.0), (0.0, 0.0)] {
+        match shell_tube_effectiveness(n, cr, u32::MAX) {
+            Ok(v) => assert!(v.is_finite()),
+            Err(e) => assert!(matches!(e, Error::NoValue { .. })),
+        }
+    }
+    assert!(t.elapsed().as_secs_f64() < 1.0);
+    // N = 1 against 2 / (1 + Cr + s coth(N s / 2)), on a dense grid that crosses every switch.
+    for cr in [0.0, 0.3, 0.7, 1.0] {
+        let s = (1.0_f64 + cr * cr).sqrt();
+        let mut n = 1e-6;
+        while n < 1e3 {
+            let want = 2.0 / (1.0 + cr + s / (n * s / 2.0).tanh());
+            let v = shell_tube_effectiveness(n, cr, 1).unwrap();
+            assert!(
+                (v - want).abs() <= 8.0 * f64::EPSILON * want,
+                "{n} {cr}: {v} {want}"
+            );
+            let up = f64::from_bits(n.to_bits() + 1);
+            let dn = f64::from_bits(n.to_bits() - 1);
+            let (a, b) = (
+                shell_tube_effectiveness(dn, cr, 1).unwrap(),
+                shell_tube_effectiveness(up, cr, 1).unwrap(),
+            );
+            assert!(a <= v + 4e-16 && v <= b + 4e-16, "jump at {n} {cr}");
+            n *= 1.01;
+        }
+    }
+}
+
+#[test]
+fn d3_12_d3_13_lmtd_branch_and_cross() {
+    for a in [1e-3_f64, 1.0, 7.0, 1e5] {
+        assert_eq!(log_mean_temperature_difference(a, a), Ok(a));
+        let two = 2.0 * a;
+        for b in [
+            f64::from_bits(two.to_bits() - 1),
+            two,
+            f64::from_bits(two.to_bits() + 1),
+        ] {
+            let want = (b - a) / (b / a).ln();
+            let v = log_mean_temperature_difference(a, b).unwrap();
+            assert!((v - want).abs() <= 4.0 * f64::EPSILON * want, "{a} {b}");
+        }
+        for bad in [0.0, -a, -f64::MIN_POSITIVE] {
+            invalid(&log_mean_temperature_difference(bad, a), "dt_a");
+            invalid(&log_mean_temperature_difference(a, bad), "dt_b");
+        }
+    }
+    for f in [counterflow_lmtd::<f64>, parallel_flow_lmtd] {
+        assert!(is_no_value(&f(100.0, 60.0, 20.0, 100.0)));
+        assert!(is_no_value(&f(100.0, 60.0, 60.0, 110.0)));
+    }
+    assert!(is_no_value(&counterflow_lmtd(100.0, 20.0, 20.0, 50.0)));
+}
+
+#[test]
+fn d3_14_both_mixed_bernoulli_switch() {
+    for cr in [0.0, 0.2, 0.5, 1.0] {
+        let e8 = 0.125_f64;
+        for n in [
+            f64::from_bits(e8.to_bits() - 2),
+            f64::from_bits(e8.to_bits() - 1),
+            e8,
+            f64::from_bits(e8.to_bits() + 1),
+            0.1,
+            0.12,
+            0.13,
+        ] {
+            let want = 1.0
+                / (1.0 / -(-n).exp_m1()
+                    + if cr == 0.0 {
+                        1.0 / n
+                    } else {
+                        cr / -(-cr * n).exp_m1()
+                    }
+                    - 1.0 / n);
+            let v = crossflow_both_mixed_effectiveness(n, cr).unwrap();
+            assert!((v - want).abs() <= 1e-13 * want, "{n} {cr}: {v} {want}");
+        }
+    }
+}
+
+#[test]
+fn d3_15_correction_factor_edges() {
+    for s in [1, 2, 3] {
+        for r in [0.0, 0.5, 1.0, 2.0] {
+            assert_eq!(shell_tube_correction_factor(0.0, r, s), Ok(1.0), "{r} {s}");
+        }
+        assert_eq!(shell_tube_correction_factor(0.4, 0.0, s), Ok(1.0));
+        for r in [0.5_f64, 1.0, 1.6] {
+            let pm = shell_tube_max_p(r, s).unwrap();
+            if s == 1 {
+                assert!(
+                    is_no_value(&shell_tube_correction_factor(pm, r, s)),
+                    "{r} {s}"
+                );
+            }
+            assert!(is_no_value(&shell_tube_correction_factor(
+                (pm + 0.01).min(0.999),
+                r,
+                s
+            )));
+        }
+        for (p, r) in [(0.5, 2.0), (0.4, 3.0), (0.25, 4.0)] {
+            assert!(
+                is_no_value(&shell_tube_correction_factor(p, r, s)),
+                "pr {p} {r} {s}"
+            );
+        }
+        let p = 0.3;
+        let one = shell_tube_correction_factor(p, 1.0, s).unwrap();
+        for d in [2f64.powi(-20), -(2f64.powi(-20))] {
+            let v = shell_tube_correction_factor(p, 1.0 + d, s).unwrap();
+            assert!((v - one).abs() < 1e-5, "{s} {d}: {v} {one}");
+        }
+    }
+}
+
+#[test]
+fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
+    for a in ALL7 {
+        invalid(&rate(a, 20.0, 100.0, 2.0, 2.0, 2.0), "t_cold_in");
+        let r = rate(a, 50.0, 50.0, 2.0, 1.0, 2.0).unwrap();
+        assert_eq!((r.duty, r.t_hot_out, r.t_cold_out), (0.0, 50.0, 50.0));
+        let r = rate(a, 100.0, 20.0, 2.0, 1.0, 0.0).unwrap();
+        assert_eq!((r.duty, r.t_hot_out, r.t_cold_out), (0.0, 100.0, 20.0));
+        for c in [0.0, -1.0] {
+            invalid(&rate(a, 100.0, 20.0, c, 2.0, 2.0), "c_hot");
+            invalid(&rate(a, 100.0, 20.0, 2.0, c, 2.0), "c_cold");
+        }
+        if a == Arrangement::CrossflowUnmixed {
+            continue; // finding F5
+        }
+        if let Ok(r) = rate(a, 100.0, 20.0, 2.0, 1.0, f64::MAX) {
+            assert!(
+                r.duty.is_finite() && r.t_hot_out.is_finite() && r.t_cold_out.is_finite(),
+                "{a:?}"
+            );
+        } else {
+            assert!(is_no_value(&rate(a, 100.0, 20.0, 2.0, 1.0, f64::MAX)));
+        }
+        if a != Arrangement::CrossflowBothMixed {
+            assert_eq!(size_ua(a, 50.0, 50.0, 2.0, 1.0, 0.0), Ok(0.0));
+            assert!(is_no_value(&size_ua(a, 50.0, 50.0, 2.0, 1.0, 1.0)), "{a:?}");
+        }
+    }
+}
+
+/// Finding F4 (grade C): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
+/// `shell_tube_max_p` returns gives a finite F.
+#[test]
+#[ignore = "finding F4 of docs/sverif/report.md: F is finite at P = shell_tube_max_p for N >= 2"]
+fn f4_correction_factor_at_max_p() {
+    let mut finite = Vec::new();
+    for s in [1, 2, 3] {
+        for r in [0.5_f64, 1.0, 1.6] {
+            let pm = shell_tube_max_p(r, s).unwrap();
+            let f = shell_tube_correction_factor(pm, r, s);
+            if !is_no_value(&f) {
+                finite.push(format!("N {s} R {r} P {pm}: {f:?}"));
+            }
+        }
+    }
+    assert!(finite.is_empty(), "{finite:#?}");
+}
+
+/// Finding F5 (grade C): D3.18 asks a finite result or `NoValue` for ua = `f64::MAX`; the crossflow
+/// unmixed arrangement gives `InvalidInput` ntu for this valid ua.
+#[test]
+#[ignore = "finding F5 of docs/sverif/report.md: rate crossflow unmixed with ua = MAX gives InvalidInput"]
+fn f5_rate_crossflow_unmixed_huge_ua() {
+    let r = rate(
+        Arrangement::CrossflowUnmixed,
+        100.0,
+        20.0,
+        2.0,
+        1.0,
+        f64::MAX,
+    );
+    assert!(r.is_ok() || is_no_value(&r), "{r:?}");
+}
+
+#[test]
+fn d3_21_largest_finite_inputs() {
+    for (f, e) in forward::<f64>() {
+        let r = e(f64::MAX, 0.5);
+        if f == "crossflow_unmixed" {
+            invalid(&r, "ntu");
+            continue;
+        }
+        let v = r.unwrap();
+        assert!((0.0..=1.0).contains(&v), "{f}: {v}");
+    }
+    for (x, y) in [(f64::MAX, 1.0), (1.0, f64::MAX), (f64::MAX, f64::MAX)] {
+        let r = log_mean_temperature_difference(x, y);
+        assert!(
+            r.map_or_else(|e| matches!(e, Error::NoValue { .. }), f64::is_finite),
+            "{r:?}"
+        );
+    }
+    for a in ALL7 {
+        for args in [
+            [f64::MAX, 2.0, 1.0],
+            [2.0, f64::MAX, 1.0],
+            [2.0, 1.0, 1e300],
+        ] {
+            let r = rate(a, 100.0, 20.0, args[0], args[1], args[2]);
+            if a == Arrangement::CrossflowUnmixed && args[2] > 1e6 {
+                continue; // finding F5
+            }
+            match r {
+                Ok(r) => assert!(
+                    r.duty.is_finite() && r.t_hot_out.is_finite() && r.t_cold_out.is_finite()
+                ),
+                Err(e) => assert!(matches!(e, Error::NoValue { .. }), "{a:?} {args:?} {e:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_22_f32_overflow_is_no_value() {
+    let big = 3.0e38_f64;
+    let t = [1.002_f32, 1.001, 1.0, 1.0005].map(f64::from);
+    let ua64 = ua_from_temperatures(CF, t[0], t[1], t[2], t[3], big).unwrap();
+    assert!(ua64 > f64::from(f32::MAX));
+    assert!(is_no_value(&ua_from_temperatures(
+        CF,
+        1.002_f32,
+        1.001,
+        1.0,
+        1.0005,
+        to32(big)
+    )));
+    let s64 = size_ua(
+        CF,
+        100.0,
+        20.0,
+        f64::from(3e36_f32),
+        f64::from(3e36_f32),
+        f64::from(2.39e38_f32),
+    )
+    .unwrap();
+    assert!(s64 > f64::from(f32::MAX), "{s64}");
+    assert!(is_no_value(&size_ua(
+        CF, 100.0_f32, 20.0, 3e36, 3e36, 2.39e38
+    )));
+    let r64 = rate(CF, 3e38, -3e38, 1.0, 1.0, 10.0).unwrap();
+    assert!(r64.duty > f64::from(f32::MAX));
+    assert!(is_no_value(&rate(CF, 3e38_f32, -3e38, 1.0, 1.0, 10.0)));
+}
+
+#[test]
+fn d3_23_f32_small_ntu_and_cr_near_one() {
+    let cr = 1.0 - 2f64.powi(-20);
+    for (f, e) in forward::<f32>() {
+        let wide = forward::<f64>()
+            .into_iter()
+            .find(|(g, _)| *g == f)
+            .unwrap()
+            .1;
+        for (n, c) in [(1e-8, 0.5), (1e-8, cr), (1.0, cr), (5.0, cr)] {
+            let v = f64::from(e(to32(n), to32(c)).unwrap());
+            let w = wide(f64::from(to32(n)), c).unwrap();
+            let tol = if f == "crossflow_unmixed_approx" {
+                1e-5
+            } else {
+                16.0 * f64::from(f32::EPSILON)
+            };
+            assert!(
+                v.is_finite() && (v - w).abs() <= tol * w.abs().max(f64::from(f32::MIN_POSITIVE)),
+                "{f} {n} {c}: {v} {w}"
+            );
+        }
+    }
+}
+
+#[test]
+fn d3_24_d3_25_error_variants() {
+    assert!(matches!(
+        counterflow_ntu(f64::NAN, 0.5),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(is_no_value(&counterflow_ntu(1.0, 0.5)));
+    let shown = [
+        format!(
+            "{}",
+            Error::InvalidInput {
+                name: "ntu",
+                reason: "r1"
+            }
+        ),
+        format!("{}", Error::NoValue { reason: "r2" }),
+        format!("{}", Error::NoConvergence { reason: "r3" }),
+    ];
+    assert_eq!(shown[0], "invalid input ntu: r1");
+    assert_eq!(shown[1], "no value: r2");
+    assert_eq!(shown[2], "no convergence: r3");
+    is_error(&Error::NoConvergence { reason: "r" });
+    // NoConvergence from public input: a dense scan of every NTU root finds none.
+    let mut r = Lcg(24);
+    for _ in 0..300 {
+        let (e, cr) = (r.next(), r.next());
+        for (f, i) in inverse::<f64>() {
+            assert!(
+                !matches!(i(e, cr), Err(Error::NoConvergence { .. })),
+                "{f} {e} {cr}"
+            );
+        }
+    }
+}
+
+#[test]
+fn d3_26_d3_27_d3_28_more_edges() {
+    for cr in [0.25, 0.5, 1.0] {
+        let [_, peak] = crossflow_both_mixed_peak(cr).unwrap();
+        assert!(is_no_value(&crossflow_both_mixed_ntu(peak, cr)));
+        assert!(is_no_value(&crossflow_both_mixed_ntu(
+            (peak + 0.01).min(1.0),
+            cr
+        )));
+        assert_eq!(crossflow_both_mixed_ntu(0.0, cr), Ok(0.0));
+    }
+    assert!(is_no_value(&crossflow_both_mixed_peak(0.0)));
+    for f in [
+        crossflow_unmixed_effectiveness::<f64>,
+        crossflow_cmax_mixed_effectiveness,
+        crossflow_cmin_mixed_effectiveness,
+    ] {
+        for n in [1e-3, 0.5, 2.0, 30.0] {
+            let zero = f(n, 0.0).unwrap();
+            // D3.27 at 1e-300 and subnormal Cr: finding F6.
+            assert!(f(n, 1e-6).unwrap() <= zero);
+        }
+    }
+    let pairs: [(Arrangement, At); 2] = [
+        (CF, counterflow_temperatures_at::<f64>),
+        (PF, parallel_flow_temperatures_at::<f64>),
+    ];
+    for (a, at) in pairs {
+        let out = rate(a, 100.0, 20.0, 2.0, 1.0, 1.5).unwrap();
+        assert_eq!(at(100.0, 20.0, 2.0, 1.0, 1.5, 0.0).unwrap()[0], 100.0);
+        let end = at(100.0, 20.0, 2.0, 1.0, 1.5, 1.0).unwrap()[0];
+        assert!(
+            (end - out.t_hot_out).abs() <= 1e-13 * 100.0,
+            "{a:?} {end} {}",
+            out.t_hot_out
+        );
+        for z in [-1e-300, -0.1, 1.0 + f64::EPSILON, 2.0, f64::NAN] {
+            invalid(&at(100.0, 20.0, 2.0, 1.0, 1.5, z), "z");
+        }
+    }
+}
+
+/// Finding F6 (grade C): D3.27 asks finite results equal to the Cr = 0 form for a subnormal Cr;
+/// the smallest subnormal Cr gives `NoValue`.
+#[test]
+#[ignore = "finding F6 of docs/sverif/report.md: subnormal Cr gives NoValue"]
+fn f6_subnormal_cr_equals_cr_zero() {
+    let mut bad = Vec::new();
+    let fs: [(&str, F2<f64>); 3] = [
+        ("crossflow_unmixed", crossflow_unmixed_effectiveness),
+        ("cmax_mixed", crossflow_cmax_mixed_effectiveness),
+        ("cmin_mixed", crossflow_cmin_mixed_effectiveness),
+    ];
+    for (name, f) in fs {
+        for n in [1e-3, 0.5, 2.0, 30.0] {
+            let zero = f(n, 0.0).unwrap();
+            for cr in [1e-300, f64::from_bits(1), f64::MIN_POSITIVE] {
+                match f(n, cr) {
+                    Ok(v) if (v - zero).abs() <= 4.0 * f64::EPSILON * zero => {}
+                    other => bad.push(format!(
+                        "{name} ntu {n} cr {cr:e}: {other:?}, Cr = 0 gives {zero}"
+                    )),
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+fn d4_1_range<T: Float>() -> Vec<String> {
+    let mut bad = Vec::new();
+    let mut r = Lcg(41);
+    for (f, e) in forward::<T>() {
+        for _ in 0..10_000 {
+            let (n, cr) = (r.log(1e-9, 1e3), r.next());
+            let v = e(T::from_f64(n), T::from_f64(cr)).unwrap().to_f64();
+            if !((0.0..=1.0).contains(&v) || (f == "crossflow_unmixed" && v > 1.0)) {
+                bad.push(format!("{f} {n} {cr}: {v:e}"));
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn d4_1_effectiveness_in_unit_interval() {
+    common::finish("D4.1 f64", &d4_1_range::<f64>());
+    common::finish("D4.1 f32", &d4_1_range::<f32>());
+}
+
+/// D4.2 and D4.3 at one grid point: `(ci, cr, peak)` of the Cr row, `(k, n)` of the NTU column.
+fn d4_2_d4_3_point(
+    fw: &[(&'static str, F2<f64>)],
+    (ci, cr, peak): (i32, f64, f64),
+    (k, n): (i32, f64),
+    v: &[f64],
+    prev: &[f64],
+) {
+    for (i, (f, _)) in fw.iter().enumerate() {
+        let rising = (*f != "both_mixed" || n <= peak) && !(*f == "crossflow_unmixed" && n > 50.0);
+        if k > 0 && rising {
+            assert!(v[i] >= prev[i] - 1e-15, "D4.2 {f} {n} {cr}");
+        } else if k > 0 && *f == "both_mixed" && n > peak * 1.07 {
+            assert!(v[i] <= prev[i] + 1e-15, "D4.2 {f} falls {n} {cr}");
+        }
+        // Crossflow unmixed above NTU 50: finding F8.
+        if ci > 0 && *f != "both_mixed" && !(*f == "crossflow_unmixed" && n > 50.0) {
+            let lower = fw[i].1(n, cr - 0.1).unwrap();
+            assert!(v[i] <= lower + 1e-15, "D4.3 {f} {n} {cr}");
+        }
+    }
+}
+
+/// D4.2, D4.3, D4.5 and D4.6 on the NTU by Cr grid; returns the D4.6 exception count.
+fn d4_2_to_d4_6_grid(fw: &[(&'static str, F2<f64>)]) -> usize {
+    let mut exceptions = 0;
+    for ci in 0..=10 {
+        let cr = f64::from(ci) / 10.0;
+        let peak = crossflow_both_mixed_peak(cr).map_or(f64::INFINITY, |p| p[0]);
+        let mut prev: Vec<f64> = vec![0.0; fw.len()];
+        for k in 0..200 {
+            let n = 1e-3 * 1.06_f64.powi(k);
+            let v: Vec<f64> = fw.iter().map(|(_, e)| e(n, cr).unwrap()).collect();
+            d4_2_d4_3_point(fw, (ci, cr, peak), (k, n), &v, &prev);
+            // D4.5 and D4.6: counterflow >= shell 1 >= crossflow unmixed >= parallel flow.
+            assert!(v[1] <= v[0] + 1e-15 && v[2] <= v[0] + 1e-15, "{n} {cr}");
+            // Crossflow unmixed above NTU 50: finding F8.
+            assert!(n > 50.0 || v[4] <= v[0] + 1e-15, "D4.5 crossflow {n} {cr}");
+            assert!(v[1] <= v[2] + 1e-15 && v[1] <= v[4] + 1e-15, "{n} {cr}");
+            if v[2] + 1e-15 < v[4] {
+                exceptions += 1;
+            }
+            prev = v;
+        }
+    }
+    exceptions
+}
+
+#[test]
+fn d4_2_to_d4_8_effectiveness_grid() {
+    let fw = forward::<f64>();
+    let exceptions = d4_2_to_d4_6_grid(&fw);
+    println!("D4.6 shell 1 < crossflow unmixed at {exceptions} grid points");
+    let mut r = Lcg(44);
+    for _ in 0..20 {
+        let n = r.log(1e-3, 30.0);
+        let want = -(-n).exp_m1();
+        for a in ALL7 {
+            let v = effectiveness(a, n, 0.0).unwrap();
+            assert!(
+                (v - want).abs() <= 2.0 * f64::EPSILON * want,
+                "D4.4 {a:?} {n}"
+            );
+        }
+    }
+    for n in [1e4, 1e6] {
+        for cr in [0.0, 0.3, 0.9] {
+            let lim = [
+                (counterflow_effectiveness(n, cr).unwrap(), 1.0),
+                (
+                    parallel_flow_effectiveness(n, cr).unwrap(),
+                    1.0 / (1.0 + cr),
+                ),
+                (
+                    crossflow_cmax_mixed_effectiveness(n, cr).unwrap(),
+                    if cr == 0.0 { 1.0 } else { -(-cr).exp_m1() / cr },
+                ),
+                (
+                    crossflow_cmin_mixed_effectiveness(n, cr).unwrap(),
+                    if cr == 0.0 {
+                        1.0
+                    } else {
+                        -(-1.0 / cr).exp_m1()
+                    },
+                ),
+            ];
+            for (i, (v, l)) in lim.iter().enumerate() {
+                assert!((v - l).abs() <= 1e-12, "D4.7 {i} {n} {cr}: {v} {l}");
+            }
+        }
+    }
+    for (f, e) in &fw {
+        for n in [1e-8, 1e-12] {
+            let v = e(n, 0.5).unwrap() / n;
+            let tol = if *f == "crossflow_unmixed_approx" {
+                1e-3
+            } else {
+                1e-6
+            };
+            assert!((v - 1.0).abs() < tol, "D4.8 {f} {n}: {v}");
+        }
+    }
+}
+
+/// Finding F7 (grade C, statement text): D4.7 (and D3.7) give the Cmin-mixed limit as 1; the
+/// closed form 1 - exp(-(1 - exp(-Cr NTU)) / Cr) tends to 1 - exp(-1/Cr), below 1 for Cr > 0.
+#[test]
+#[ignore = "finding F7 of docs/sverif/report.md: D4.7 Cmin-mixed limit 1 is not met for Cr > 0"]
+fn f7_cmin_mixed_limit_is_one_as_stated() {
+    let v = crossflow_cmin_mixed_effectiveness(1e6, 0.5).unwrap();
+    assert!((v - 1.0).abs() < 1e-6, "{v}");
+}
+
+fn cond_tol(e: F2<f64>, n: f64, cr: f64, v: f64) -> f64 {
+    let h = 1e-6 * n;
+    let slope = (e(n + h, cr).unwrap() - e(n - h, cr).unwrap()) / (2.0 * h);
+    256.0 * f64::EPSILON * (n + v / slope.abs())
+}
+
+#[test]
+fn d4_9_round_trip_every_inverse() {
+    let fw = forward::<f64>();
+    let mut r = Lcg(49);
+    let mut bad = Vec::new();
+    for (f, i) in inverse::<f64>() {
+        let e = fw.iter().find(|(g, _)| *g == f).unwrap().1;
+        for _ in 0..100 {
+            let cr = if r.next() < 0.1 { 0.0 } else { r.next() };
+            let top = if f == "both_mixed" {
+                crossflow_both_mixed_peak(cr).map_or(10.0, |p| p[0])
+            } else {
+                10.0
+            };
+            let n = r.log(1e-3, top * 0.98);
+            let v = e(n, cr).unwrap();
+            match i(v, cr) {
+                Ok(b) if (b - n).abs() <= cond_tol(e, n, cr, v) => {}
+                other => bad.push(format!("{f} ntu {n} cr {cr}: {other:?}")),
+            }
+        }
+    }
+    common::finish("D4.9", &bad);
+}
+
+#[test]
+fn d4_10_to_d4_14_correction_and_shells() {
+    let mut r = Lcg(410);
+    for _ in 0..50 {
+        let (p, rr) = (r.range01(0.05, 0.5), r.range01(0.2, 1.0));
+        for s in [1, 2] {
+            let f = shell_tube_correction_factor(p, rr, s).unwrap();
+            let want = counterflow_ntu(p, rr).unwrap() / shell_tube_ntu(p, rr, s).unwrap();
+            assert!((f - want).abs() < 1e-12, "D4.10 {p} {rr} {s}");
+            assert!(f > 0.0 && f <= 1.0, "D4.11");
+            let g = shell_tube_correction_factor(p * rr, 1.0 / rr, s).unwrap();
+            assert!((f - g).abs() < 1e-12, "D4.12 {p} {rr} {s}: {f} {g}");
+            assert!(
+                shell_tube_correction_factor(p * 0.9, rr, s).unwrap() >= f,
+                "D4.11 falls"
+            );
+        }
+    }
+    for s in [1, 2, 3] {
+        let pm = shell_tube_max_p(0.8, s).unwrap();
+        assert!(
+            shell_tube_correction_factor(pm * (1.0 - 1e-12), 0.8, s).unwrap() < 0.1,
+            "D4.10 max p"
+        );
+    }
+    for (n, cr) in [(1.0, 0.5), (3.0, 0.9), (5.0, 1.0)] {
+        let mut prev = 0.0;
+        for s in 1..=64 {
+            let v = shell_tube_effectiveness(n, cr, s).unwrap();
+            assert!(v >= prev - 1e-15, "D4.13 {n} {cr} {s}");
+            prev = v;
+        }
+        assert!(
+            (counterflow_effectiveness(n, cr).unwrap() - prev).abs() < 1e-3,
+            "D4.13 limit"
+        );
+        let u = counterflow_effectiveness(n, cr).unwrap();
+        for f in [
+            series_counterflow_effectiveness::<f64>,
+            series_parallel_effectiveness,
+        ] {
+            assert_eq!(f(u.min(0.4), cr, 1), Ok(u.min(0.4)), "D4.14");
+        }
+        for units in [2, 3, 7] {
+            let s = series_counterflow_effectiveness(u, cr, units).unwrap();
+            let w = counterflow_effectiveness(n * f64::from(units), cr).unwrap();
+            assert!((s - w).abs() < 1e-12, "D4.14 {n} {cr} {units}");
+        }
+    }
+}
+
+/// Random rate case: inlets, capacity rates and ua with NTU in [1e-3, 20].
+fn rate_case(r: &mut Lcg) -> [f64; 5] {
+    let (tc, th) = (r.range01(-50.0, 50.0), r.range01(60.0, 200.0));
+    let (ch, cc) = (r.log(0.1, 10.0), r.log(0.1, 10.0));
+    [th, tc, ch, cc, r.log(1e-3, 20.0) * ch.min(cc)]
+}
+
+fn d4_16_energy<T: Float>(eps: f64) -> Vec<String> {
+    let mut r = Lcg(416);
+    let mut bad = Vec::new();
+    for _ in 0..1000 {
+        let c = rate_case(&mut r);
+        let t: Vec<T> = c.iter().map(|x| T::from_f64(*x)).collect();
+        for a in ALL7 {
+            let o = rate(a, t[0], t[1], t[2], t[3], t[4]).unwrap();
+            let (d, th, tc) = (o.duty.to_f64(), o.t_hot_out.to_f64(), o.t_cold_out.to_f64());
+            let (ch, cc) = (t[2].to_f64(), t[3].to_f64());
+            // Rounding of an outlet temperature is relative to the temperature, not to its change.
+            let scale = d + ch.max(cc) * t[0].to_f64().abs().max(t[1].to_f64().abs());
+            let hot = ch * (t[0].to_f64() - th);
+            let cold = cc * (tc - t[1].to_f64());
+            if (hot - d).abs() > 4.0 * eps * scale || (cold - d).abs() > 4.0 * eps * scale {
+                bad.push(format!("{a:?} {c:?}: duty {d} hot {hot} cold {cold}"));
+            }
+        }
+    }
+    bad
+}
+
+#[test]
+fn d4_16_energy_balance_f64_f32() {
+    common::finish("D4.16 f64", &d4_16_energy::<f64>(f64::EPSILON));
+    common::finish("D4.16 f32", &d4_16_energy::<f32>(f64::from(f32::EPSILON)));
+}
+
+#[test]
+fn d4_17_d4_18_second_law_and_large_ua() {
+    let mut r = Lcg(417);
+    for _ in 0..1000 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
+        assert!(
+            o.t_hot_out >= tc && o.t_cold_out <= th,
+            "D4.17 counterflow {th} {tc} {ch} {cc} {ua}"
+        );
+        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
+        // Within rounding of the temperatures; the strict form is finding F9.
+        let tol = 4.0 * f64::EPSILON * th.abs().max(tc.abs());
+        assert!(
+            o.t_cold_out <= o.t_hot_out + tol,
+            "D4.17 parallel {th} {tc} {ch} {cc} {ua}"
+        );
+    }
+    // c_hot = 2 (Cmax), c_cold = 1 (Cmin), Cr = 0.5, NTU = 1e6.
+    for (a, lim) in [
+        (CF, 1.0),
+        (PF, 1.0 / 1.5),
+        (Arrangement::CrossflowCmaxMixed, -(-0.5f64).exp_m1() / 0.5),
+    ] {
+        let o = rate(a, 100.0, 20.0, 2.0, 1.0, 1e6).unwrap();
+        let eps = o.duty / 80.0;
+        assert!((eps - lim).abs() < 1e-9, "D4.18 {a:?} {eps} {lim}");
+        let o = rate(a, 100.0, 20.0, 2.0, 1.0, 0.0).unwrap();
+        assert!(o.duty == 0.0, "D4.18 ua 0");
+    }
+}
+
+#[test]
+fn d4_19_lmtd_properties() {
+    let mut r = Lcg(419);
+    for _ in 0..1000 {
+        let (a, b) = (r.log(1e-3, 1e3), r.log(1e-3, 1e3));
+        let l = log_mean_temperature_difference(a, b).unwrap();
+        let tol = 4.0 * f64::EPSILON * l;
+        assert!(
+            (l - log_mean_temperature_difference(b, a).unwrap()).abs() <= tol,
+            "D4.19 symmetry {a} {b}"
+        );
+        assert!(
+            l >= a.min(b) - tol && l <= a.max(b) + tol,
+            "D4.19 between {a} {b} {l}"
+        );
+        assert!(l <= f64::midpoint(a, b) + tol, "D4.19 mean {a} {b} {l}");
+        for k in [128.0, 3.7] {
+            let s = log_mean_temperature_difference(k * a, k * b).unwrap();
+            assert!(
+                (s - k * l).abs() <= 2.0 * k * tol,
+                "D4.19 scale {a} {b} {k}"
+            );
+        }
+    }
+}
+
+/// D4.20 on 200 random cases. With `cond`, the bound adds the rounding of the outlet
+/// temperatures divided by the smaller end difference (the condition of the LMTD).
+fn d4_20_rows(cond: bool) -> Vec<String> {
+    let mut r = Lcg(420);
+    let mut bad = Vec::new();
+    for _ in 0..200 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        for a in [CF, PF] {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let (l, ends) = if a == CF {
+                (
+                    counterflow_lmtd(th, o.t_hot_out, tc, o.t_cold_out),
+                    [th - o.t_cold_out, o.t_hot_out - tc],
+                )
+            } else {
+                (
+                    parallel_flow_lmtd(th, o.t_hot_out, tc, o.t_cold_out),
+                    [th - tc, o.t_hot_out - o.t_cold_out],
+                )
+            };
+            let Ok(l) = l else { continue };
+            let tol = if cond {
+                1e-12 + 8.0 * f64::EPSILON * th.abs().max(tc.abs()) / ends[0].min(ends[1])
+            } else {
+                1e-12
+            };
+            if ((ua * l - o.duty) / o.duty).abs() > tol {
+                bad.push(format!(
+                    "{a:?} {th} {tc} {ch} {cc} {ua}: {} {}",
+                    ua * l,
+                    o.duty
+                ));
+            }
+        }
+    }
+    bad
+}
+
+/// D4.17 parallel flow in the strict form: `t_cold_out` <= `t_hot_out` with no rounding allowance.
+fn d4_17_strict_rows() -> Vec<String> {
+    let mut r = Lcg(417);
+    let mut bad = Vec::new();
+    for _ in 0..1000 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let o = rate(PF, th, tc, ch, cc, ua).unwrap();
+        if o.t_cold_out > o.t_hot_out {
+            bad.push(format!(
+                "parallel {th} {tc} {ch} {cc} {ua}: {} {}",
+                o.t_hot_out, o.t_cold_out
+            ));
+        }
+    }
+    bad
+}
+
+/// Finding F9 (grade C, statement text): near equilibrium (large NTU) the LMTD of the rounded
+/// outlet temperatures is ill-conditioned, so D4.20 at a relative 1e-12 is not met, and the
+/// parallel-flow outlets of D4.17 can cross by rounding.
+#[test]
+#[ignore = "finding F9 of docs/sverif/report.md: D4.20 1e-12 and strict D4.17 fail near equilibrium"]
+fn f9_lmtd_identity_and_second_law_strict() {
+    let mut bad = d4_20_rows(false);
+    bad.extend(d4_17_strict_rows());
+    common::finish("F9", &bad);
+}
+
+/// Finding F10 (grade C, statement text): D4.6 orders shell-tube N = 1 above crossflow unmixed;
+/// on the D4.2 grid the 1-2 shell is below crossflow unmixed at most points with Cr > 0.
+#[test]
+#[ignore = "finding F10 of docs/sverif/report.md: shell-tube N = 1 is below crossflow unmixed (D4.6)"]
+fn f10_shell_one_above_crossflow_unmixed() {
+    let mut below = Vec::new();
+    for cr in [0.25, 0.5, 1.0] {
+        for n in [0.5, 1.0, 2.0, 4.0] {
+            let (s, x) = (
+                shell_tube_effectiveness(n, cr, 1).unwrap(),
+                crossflow_unmixed_effectiveness(n, cr).unwrap(),
+            );
+            if s < x {
+                below.push(format!("ntu {n} cr {cr}: shell {s} crossflow {x}"));
+            }
+        }
+    }
+    common::finish("F10", &below);
+}
+
+/// Finding F8 (grade C): crossflow unmixed effectiveness (exact and approximation) misses the
+/// 4-eps clauses: f32 against f64 (D4.27), scale invariance (D4.25), and it is not monotonic
+/// in Cr above NTU 50 (D4.3).
+#[test]
+#[ignore = "finding F8 of docs/sverif/report.md: crossflow unmixed misses the 4 eps bounds of D4.25 and D4.27"]
+fn f8_crossflow_unmixed_four_eps() {
+    let bad = d4_27_rows(true);
+    let mut r = Lcg(425);
+    let mut scale = Vec::new();
+    for _ in 0..100 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let k = r.log(1e-3, 1e3);
+        let a = Arrangement::CrossflowUnmixed;
+        let (o, s) = (
+            rate(a, th, tc, ch, cc, ua).unwrap(),
+            rate(a, th, tc, k * ch, k * cc, k * ua).unwrap(),
+        );
+        if (o.t_hot_out - s.t_hot_out).abs() > 4.0 * f64::EPSILON * th.abs().max(tc.abs()) {
+            scale.push(format!("D4.25 {k}"));
+        }
+    }
+    let falls = (0..100).map(|k| 50.0 * 1.06_f64.powi(k)).filter(|n| {
+        crossflow_unmixed_effectiveness(*n, 0.1).unwrap()
+            > crossflow_unmixed_effectiveness(*n, 0.0).unwrap()
+    });
+    let mut all = bad;
+    all.extend(scale);
+    all.extend(falls.map(|n| format!("D4.3 {n}")));
+    common::finish("F8", &all);
+}
+
+#[test]
+fn d4_20_d4_21_d4_22_lmtd_identities() {
+    let bad = d4_20_rows(true);
+    let mut r = Lcg(421);
+    for _ in 0..20 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let ua = ua.min(3.0 * ch.min(cc));
+        for a in ALL7
+            .into_iter()
+            .filter(|a| *a != Arrangement::CrossflowBothMixed)
+        {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let u1 = ua_from_temperatures(a, th, o.t_hot_out, tc, o.t_cold_out, o.duty).unwrap();
+            let u2 = size_ua(a, th, tc, ch, cc, o.duty).unwrap();
+            assert!((u1 - u2).abs() <= 1e-8 * u2, "D4.21 {a:?} {u1} {u2}");
+        }
+        let o = rate(CF, th, tc, ch, cc, ua).unwrap();
+        let [ph, rh] = p_and_r(th, o.t_hot_out, tc, o.t_cold_out).unwrap();
+        let [pc, rc] = p_and_r(tc, o.t_cold_out, th, o.t_hot_out).unwrap();
+        assert!((pc * rc - ph).abs() <= 1e-12 * ph, "D4.22 P {ph} {pc} {rc}");
+        assert!((rh * rc - 1.0).abs() <= 1e-12, "D4.22 R {rh} {rc}");
+    }
+    common::finish("D4.20", &bad);
+}
+
+#[test]
+fn d4_23_d4_24_profile_and_crossflow_bounds() {
+    for (ch, cc, ua) in [
+        (2.0, 1.0, 1.5),
+        (1.0, 2.0, 4.0),
+        (1.0, 1.0, 3.0),
+        (5.0, 0.5, 0.1),
+    ] {
+        let mut prev = f64::INFINITY;
+        for i in 0..=100 {
+            let z = f64::from(i) / 100.0;
+            let [h, c] = counterflow_temperatures_at(100.0, 20.0, ch, cc, ua, z).unwrap();
+            assert!(h <= prev && h > c, "D4.23 {ch} {cc} {ua} {z}: {h} {c}");
+            prev = h;
+        }
+    }
+    for ci in 0..=10 {
+        let cr = f64::from(ci) / 10.0;
+        let mut prev = 0.0;
+        for k in 0..200 {
+            let n = 1e-3 * 1.05_f64.powi(k);
+            let x = crossflow_unmixed_effectiveness(n, cr).unwrap();
+            let lo = parallel_flow_effectiveness(n, cr).unwrap();
+            let hi = counterflow_effectiveness(n, cr).unwrap();
+            assert!(x >= lo - 1e-15 && x <= hi + 1e-15, "D4.24 {n} {cr}");
+            let ap = crossflow_unmixed_effectiveness_approx(n, cr).unwrap();
+            assert!(
+                (0.0..=1.0).contains(&ap) && ap >= prev - 1e-15,
+                "D4.24 approx {n} {cr}"
+            );
+            prev = ap;
+        }
+    }
+}
+
+#[test]
+fn d4_25_d4_26_scale_and_swap() {
+    let mut r = Lcg(425);
+    for _ in 0..100 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        let k = r.log(1e-3, 1e3);
+        // Crossflow unmixed: finding F8.
+        for a in ALL7
+            .into_iter()
+            .filter(|a| *a != Arrangement::CrossflowUnmixed)
+        {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let s = rate(a, th, tc, k * ch, k * cc, k * ua).unwrap();
+            let tol = 4.0 * f64::EPSILON * th.abs().max(tc.abs());
+            let d = (o.t_hot_out - s.t_hot_out)
+                .abs()
+                .max((o.t_cold_out - s.t_cold_out).abs());
+            assert!(d <= tol, "D4.25 {a:?} {k}: {d}");
+        }
+    }
+    // Exchange the streams by mirroring the temperatures (T to -T): the cold stream becomes hot.
+    let sym = [
+        CF,
+        PF,
+        Arrangement::CrossflowUnmixed,
+        Arrangement::CrossflowBothMixed,
+    ];
+    let mut r = Lcg(426);
+    for _ in 0..20 {
+        let [th, tc, ch, cc, ua] = rate_case(&mut r);
+        for a in sym {
+            let o = rate(a, th, tc, ch, cc, ua).unwrap();
+            let m = rate(a, -tc, -th, cc, ch, ua).unwrap();
+            let tol = 1e-12 * th.abs().max(tc.abs());
+            let d = (m.t_hot_out + o.t_cold_out)
+                .abs()
+                .max((m.t_cold_out + o.t_hot_out).abs());
+            assert!(d <= tol, "D4.26 {a:?}: {d}");
+        }
+    }
+}
+
+#[test]
+fn d4_27_f32_agrees_with_f64() {
+    common::finish("D4.27", &d4_27_rows(false));
+}
+
+/// D4.27 rows: with `crossflow`, only the crossflow unmixed forward functions (finding F8);
+/// without, every other forward function and every inverse.
+fn d4_27_rows(crossflow: bool) -> Vec<String> {
+    let e32 = f64::from(f32::EPSILON);
+    let mut r = Lcg(427);
+    let mut bad = Vec::new();
+    let (f64s, f32s) = (forward::<f64>(), forward::<f32>());
+    for ((f, e), (_, g)) in f64s.iter().zip(f32s.iter()) {
+        for _ in 0..100 {
+            let (n, cr) = (to32(r.log(1e-3, 30.0)), to32(r.next()));
+            if f.starts_with("crossflow_unmixed") != crossflow {
+                continue;
+            }
+            let a = e(f64::from(n), f64::from(cr)).unwrap();
+            let b = f64::from(g(n, cr).unwrap());
+            if (a - b).abs() > 4.0 * e32 * a {
+                bad.push(format!("{f} {n} {cr}: {a} {b}"));
+            }
+        }
+    }
+    if crossflow {
+        return bad;
+    }
+    for ((f, e), (_, g)) in inverse::<f64>().iter().zip(inverse::<f32>().iter()) {
+        let fw = f64s.iter().find(|(h, _)| h == f).unwrap().1;
+        for _ in 0..100 {
+            let cr = to32(r.next());
+            let top = if *f == "both_mixed" {
+                crossflow_both_mixed_peak(f64::from(cr)).map_or(10.0, |p| p[0])
+            } else {
+                10.0
+            };
+            let v = to32(fw(r.log(1e-3, top * 0.9), f64::from(cr)).unwrap());
+            let a = e(f64::from(v), f64::from(cr)).unwrap();
+            let b = f64::from(g(v, cr).unwrap());
+            let h = 1e-6 * a;
+            let slope =
+                (fw(a + h, f64::from(cr)).unwrap() - fw(a - h, f64::from(cr)).unwrap()) / (2.0 * h);
+            if (a - b).abs() > 4.0 * e32 * (a + f64::from(v) / slope.abs()) {
+                bad.push(format!("inverse {f} {v} {cr}: {a} {b}"));
+            }
+        }
+    }
+    bad
 }
 
 // D5 binding inventory (row HX-SVERIF-FIX-R2-4). A text check of each binding: the 37 public
