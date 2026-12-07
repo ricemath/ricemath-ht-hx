@@ -199,12 +199,16 @@ func TestNoFixtureFunctions(t *testing.T) {
 	if len(cases) != 15 {
 		t.Fatalf("%d functions, want 15", len(cases))
 	}
+	if values := compareCases(t, cases); values < 100 {
+		t.Errorf("only %d value calls", values)
+	}
+}
+
+// compareCases calls each Go, cgo and cgo f32 triple, checks that they agree, and gives the
+// number of calls that returned a value.
+func compareCases(t *testing.T, cases map[string][][3]result) int {
+	t.Helper()
 	values := 0
-	defer func() {
-		if values < 100 {
-			t.Errorf("only %d value calls", values)
-		}
-	}()
 	for name, list := range cases {
 		for i, c := range list {
 			x, ex := c[0]()
@@ -224,6 +228,7 @@ func TestNoFixtureFunctions(t *testing.T) {
 			}
 		}
 	}
+	return values
 }
 
 // Given each C status kind, when cgo maps it, then it gives the Go error of that kind.
