@@ -30,7 +30,7 @@ fn rating<T: for<'py> IntoPyObject<'py>>(py: Python<'_>, r: Rating<T>) -> PyResu
 
 /// Functions of floats that return one float, or a pair as a tuple.
 macro_rules! plain {
-    ($core:path, $out:ty, $f64:ident, $f32:ident, $($arg:ident),+) => {
+    ($core:path, $out:ident, $f64:ident, $f32:ident, $($arg:ident),+) => {
         plain!(@one $core, $out, $f64, f64, $($arg),+);
         plain!(@one $core, $out, $f32, f32, $($arg),+);
     };
