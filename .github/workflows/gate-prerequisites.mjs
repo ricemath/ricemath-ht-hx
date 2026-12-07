@@ -248,7 +248,7 @@ test('release workflow publishes from a tag with trusted publishing only', () =>
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
   assert.match(workflow, /^permissions:\n {2}contents: read$/m);
   assert.doesNotMatch(workflow, /secrets\./);
-  const jobs = workflow.split(/^ {2}(?=[\w-]+:$)/m).slice(1);
+  const jobs = workflow.split(/^jobs:$/m)[1].split(/^ {2}(?=[\w-]+:$)/m).slice(1);
   assert.deepEqual(jobs.map((job) => job.split(':')[0]), ['check', 'publish-crate']);
   const [check, publish] = jobs;
   assert.doesNotMatch(check, /id-token/);
