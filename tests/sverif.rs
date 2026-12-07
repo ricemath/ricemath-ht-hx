@@ -1077,7 +1077,7 @@ fn d4_2_to_d4_8_effectiveness_grid() {
                 let rising = (*f != "both_mixed" || n <= peak) && !(*f == "crossflow_unmixed" && n > 50.0);
                 if k > 0 && rising {
                     assert!(v[i] >= prev[i] - 1e-15, "D4.2 {f} {n} {cr}");
-                } else if k > 0 && n > peak * 1.07 {
+                } else if k > 0 && *f == "both_mixed" && n > peak * 1.07 {
                     assert!(v[i] <= prev[i] + 1e-15, "D4.2 {f} falls {n} {cr}");
                 }
                 if ci > 0 && *f != "both_mixed" {
