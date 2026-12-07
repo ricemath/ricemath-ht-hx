@@ -2632,3 +2632,109 @@ fn d6_every_public_fn_has_example_and_errors() {
         }
     }
 }
+
+#[test]
+fn d1_9_readme_says_plate_correlations_are_absent() {
+    let readme = std::fs::read_to_string("README.md").unwrap();
+    let line = readme
+        .lines()
+        .find(|l| l.to_lowercase().contains("plate correlations"))
+        .expect("README.md names plate correlations");
+    assert!(line.contains("absent"), "{line}");
+    let plate: Vec<&str> = readme
+        .lines()
+        .filter(|l| l.to_lowercase().contains("plate exchanger"))
+        .collect();
+    let text = plate.join("\n");
+    for name in [
+        "counterflow_effectiveness",
+        "counterflow_ntu",
+        "parallel_flow_effectiveness",
+        "parallel_flow_ntu",
+    ] {
+        assert!(text.contains(name), "README.md plate line names {name}");
+    }
+}
+
+#[test]
+fn d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation() {
+    let mut count = 0;
+    for (file, text) in rs_files("src") {
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.starts_with("pub fn ") {
+                continue;
+            }
+            let mut j = i;
+            while j > 0 && (lines[j - 1].starts_with("///") || lines[j - 1].starts_with("#[")) {
+                j -= 1;
+            }
+            let doc = lines[j..i].join("\n");
+            assert!(doc.contains("/// f32 rule: "), "{file}: {line}");
+            assert!(doc.contains("caller's number type"), "{file}: {line}");
+            assert!(doc.contains("/// Citation: "), "{file}: {line}");
+            assert!(doc.contains("locator: missing"), "{file}: {line}");
+            let read = ["read: direct", "read: via", "read: none"];
+            assert!(read.iter().any(|r| doc.contains(r)), "{file}: {line}");
+            if line.contains("fn crossflow_cmin_mixed_ntu") {
+                assert!(doc.contains("rounds once to `f32`"), "{file}: {line}");
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 37);
+}
+
+#[test]
+fn d6_1_d6_7_root_and_both_mixed_sentences_match_code() {
+    let lib = std::fs::read_to_string("src/lib.rs").unwrap();
+    assert!(!lib.contains("Each public function is re-exported at the crate root"));
+    let roots = lib
+        .lines()
+        .skip_while(|l| !l.starts_with("// Every public function, at the crate root"))
+        .take_while(|l| !l.starts_with("/// The crate version"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let names: Vec<String> = rs_files("src")
+        .iter()
+        .flat_map(|(_, t)| {
+            t.lines()
+                .filter_map(|l| l.strip_prefix("pub fn "))
+                .map(|l| l.split(['<', '(']).next().unwrap().to_string())
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let words: Vec<&str> = roots
+        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .collect();
+    let rooted = names.iter().filter(|n| words.contains(&n.as_str())).count();
+    let total = names.len();
+    assert!(
+        lib.contains(&format!("The {rooted} functions")),
+        "root count {rooted}"
+    );
+    assert!(lib.contains(&format!("The other {} functions", total - rooted)));
+    let module_only = [
+        "p_and_r",
+        "mean_temperature_difference",
+        "ua_from_temperatures",
+        "correction_factor",
+        "size_ua",
+        "crossflow_unmixed_effectiveness_approx",
+        "crossflow_both_mixed_peak",
+        "crossflow_both_mixed_ntu",
+    ];
+    for name in module_only {
+        assert!(!words.contains(&name), "{name} is not at the root");
+        assert!(
+            lib.contains(&format!("`{name}`")),
+            "{name} named in src/lib.rs"
+        );
+    }
+    let plan = std::fs::read_to_string("PLAN.md").unwrap();
+    assert!(!plan.contains("Release 0.1 has no inverse for it"));
+    assert!(plan.contains("`crossflow_both_mixed_peak` gives the peak"));
+    assert!(plan.contains("`crossflow_both_mixed_ntu` gives the lower NTU"));
+    assert!(std::path::Path::new("spec/both_mixed_inverse.yaml").exists());
+    assert!(crossflow_both_mixed_ntu(0.5_f64, 0.5).is_ok());
+}

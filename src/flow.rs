@@ -40,6 +40,11 @@ use crate::rating::rate;
 /// Use the same units for `UA` and capacity rates; do not supply `Cmax / Cmin`.
 /// Equal capacity rates (`cr = 1`) and `ntu = 0` are valid.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ntu"` or `"cr"` for an input outside its domain.
@@ -86,6 +91,11 @@ pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
 /// Use consistent units for `UA` and capacity rates; the effectiveness limit is
 /// `1 / (1 + cr)`, so do not assume it approaches 1 for positive `cr`.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ntu"` or `"cr"` for an input outside its domain.
@@ -126,6 +136,11 @@ pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> 
 /// The input and returned effectiveness are dimensionless; use consistent units
 /// for `UA` and `Cmin`. Zero NTU gives zero effectiveness; do not use this
 /// relation for a nonzero capacity rate ratio.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -168,6 +183,11 @@ fn phi<T: Float>(s: T) -> T {
 ///
 /// Use for inside temperatures (pinch, wall checks) after [`crate::rating::rate`] rates the
 /// outlets. Use one unit system for temperatures and capacity rates; `z` has no unit.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -233,6 +253,11 @@ pub fn counterflow_temperatures_at<T: Float>(
 /// # Usage
 ///
 /// As [`counterflow_temperatures_at`], for streams flowing in the same direction.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
