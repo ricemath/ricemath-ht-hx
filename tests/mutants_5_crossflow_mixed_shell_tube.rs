@@ -50,12 +50,18 @@ fn cmin_mixed_inverse_on_an_exact_unit_product() {
 fn both_mixed_peak_matches_oracle_to_a_few_ulps() {
     let text = include_str!("data/both_mixed_inverse.tsv");
     let mut seen = 0;
-    for line in text.lines().filter(|l| l.starts_with("crossflow_both_mixed_peak\tntu")) {
+    for line in text
+        .lines()
+        .filter(|l| l.starts_with("crossflow_both_mixed_peak\tntu"))
+    {
         let r: Vec<&str> = line.split('\t').collect();
         let cr: f64 = r[2].parse().unwrap();
         let o: f64 = r[8].parse().unwrap();
         let [n, e] = peak(cr).unwrap();
-        assert!((n - o).abs() <= 8.0 * f64::EPSILON * o, "cr={cr} n={n} o={o}");
+        assert!(
+            (n - o).abs() <= 8.0 * f64::EPSILON * o,
+            "cr={cr} n={n} o={o}"
+        );
         assert!(e > 0.0 && e < 1.0);
         seen += 1;
     }
@@ -101,10 +107,22 @@ fn one_series_unit_returns_its_input_bits() {
     for i in 1..200 {
         let e = f64::from(i) / 401.0;
         for cr in [0.1_f64, 0.37, 0.5, 0.83, 1.0] {
-            assert_eq!(series_counterflow_effectiveness(e, cr, 1).unwrap(), e, "{e} {cr}");
-            assert_eq!(series_counterflow_unit_effectiveness(e, cr, 1).unwrap(), e, "{e} {cr}");
+            assert_eq!(
+                series_counterflow_effectiveness(e, cr, 1).unwrap(),
+                e,
+                "{e} {cr}"
+            );
+            assert_eq!(
+                series_counterflow_unit_effectiveness(e, cr, 1).unwrap(),
+                e,
+                "{e} {cr}"
+            );
             if e < 1.0 / (1.0 + cr) {
-                assert_eq!(series_parallel_unit_effectiveness(e, cr, 1).unwrap(), e, "{e} {cr}");
+                assert_eq!(
+                    series_parallel_unit_effectiveness(e, cr, 1).unwrap(),
+                    e,
+                    "{e} {cr}"
+                );
             }
         }
     }
@@ -117,7 +135,10 @@ fn shell_tube_inverse_limit_follows_the_forward_limit() {
         for cr in [0.25_f64, 0.5, 0.8, 1.0] {
             let top = shell_tube_effectiveness(200.0, cr, passes).unwrap();
             let below = shell_tube_effectiveness(5.0, cr, passes).unwrap();
-            assert!(no_value(&shell_tube_ntu(top + 1e-9, cr, passes)), "{cr} {passes}");
+            assert!(
+                no_value(&shell_tube_ntu(top + 1e-9, cr, passes)),
+                "{cr} {passes}"
+            );
             let n = shell_tube_ntu(below, cr, passes).unwrap();
             assert!((n - 5.0).abs() < 1e-9, "{cr} {passes} {n}");
         }
@@ -129,7 +150,15 @@ fn shell_tube_inverse_limit_follows_the_forward_limit() {
 fn narrowing_to_f32_matches_ieee_rounding() {
     let nan = <f32 as Float>::from_f64(f64::NAN);
     assert!(nan.is_nan());
-    for x in [1.0_f64, 1.0 + f64::EPSILON, -1.0, -(1.0 + f64::EPSILON), 3.0e-39, -3.0e-39, 1e39] {
+    for x in [
+        1.0_f64,
+        1.0 + f64::EPSILON,
+        -1.0,
+        -(1.0 + f64::EPSILON),
+        3.0e-39,
+        -3.0e-39,
+        1e39,
+    ] {
         let y = <f32 as Float>::from_f64(x);
         let z = x as f32;
         assert_eq!(y.to_bits(), z.to_bits(), "{x}");
