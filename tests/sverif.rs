@@ -430,7 +430,11 @@ fn fresh_points_effectiveness_dispatch_is_bit_equal() {
 // functions of spec/ and the error variants, as the binding source exposes them and as its tests
 // name them or replay them from tests/fixtures/values.tsv. It changes no binding file.
 
-type D5Binding = (&'static str, &'static [&'static str], &'static [&'static str]);
+type D5Binding = (
+    &'static str,
+    &'static [&'static str],
+    &'static [&'static str],
+);
 
 const D5_BINDINGS: [D5Binding; 9] = [
     ("c", &["capi/include/ricemath_hx.h"], &["capi/tests"]),
@@ -440,10 +444,18 @@ const D5_BINDINGS: [D5Binding; 9] = [
         &["wasm/tests", "wasm/examples"],
     ),
     ("go", &["go/*.go"], &["go/*_test.go"]),
-    ("go-cgo", &["go/cgo/hthxcgo.go"], &["go/cgo/hthxcgo_test.go"]),
+    (
+        "go-cgo",
+        &["go/cgo/hthxcgo.go"],
+        &["go/cgo/hthxcgo_test.go"],
+    ),
     ("python", &["python/ricemath_ht_hx"], &["python/tests"]),
     ("perl", &["perl/lib"], &["perl/t"]),
-    ("matlab", &["matlab/generated", "matlab/src"], &["matlab/tests"]),
+    (
+        "matlab",
+        &["matlab/generated", "matlab/src"],
+        &["matlab/tests"],
+    ),
     ("excel", &["excel/src", "excel/generated"], &["excel/tests"]),
     ("excel-xll", &["excel-xll/src"], &["excel-xll/tests"]),
 ];
@@ -489,7 +501,8 @@ fn d5_text(paths: &[&str]) -> String {
                 .filter(|f| {
                     let n = f.file_name().unwrap().to_string_lossy().into_owned();
                     let test = n.ends_with("_test.go");
-                    n.ends_with(".go") && (test == (pat == "_test.go"))
+                    let go = f.extension().is_some_and(|x| x == "go");
+                    go && (test == (pat == "_test.go"))
                 })
                 .collect();
             files.sort();
@@ -580,15 +593,13 @@ fn d5_inventory() -> Vec<String> {
             .iter()
             .filter(|f| {
                 let named = test_tok.contains(&key(f));
-                let replayed =
-                    replays && fixture.contains(f.as_str()) && src_tok.contains(&key(f));
+                let replayed = replays && fixture.contains(f.as_str()) && src_tok.contains(&key(f));
                 !(named || replayed)
             })
             .map(String::as_str)
             .collect();
-        let has = |tok: &std::collections::BTreeSet<String>, e: &str| {
-            tok.iter().any(|t| t.contains(e))
-        };
+        let has =
+            |tok: &std::collections::BTreeSet<String>, e: &str| tok.iter().any(|t| t.contains(e));
         let err_src: Vec<&str> = D5_ERRORS
             .iter()
             .copied()
