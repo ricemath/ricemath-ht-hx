@@ -4,6 +4,7 @@ mod common;
 
 use ricemath_ht_hx::correction::correction_factor;
 use ricemath_ht_hx::crossflow_mixed::{crossflow_both_mixed_ntu, crossflow_both_mixed_peak};
+use ricemath_ht_hx::flow::{counterflow_temperatures_at, parallel_flow_temperatures_at};
 use ricemath_ht_hx::lmtd::log_mean_temperature_difference;
 use ricemath_ht_hx::rating::{ntu, size_ua};
 use ricemath_ht_hx::*;
@@ -335,7 +336,7 @@ fn fresh_points_120_digits() {
 
 /// Every public function of the crate root and its modules, with the number of fresh rows
 /// that docs/sverif/dod.md D2 asks for (the generator writes at least this many).
-const FRESH_FUNCTIONS: [(&str, usize); 33] = [
+const FRESH_FUNCTIONS: [(&str, usize); 35] = [
     ("counterflow_effectiveness", 20),
     ("parallel_flow_effectiveness", 20),
     ("phase_change_effectiveness", 20),
@@ -343,7 +344,7 @@ const FRESH_FUNCTIONS: [(&str, usize); 33] = [
     ("crossflow_cmax_mixed_effectiveness", 20),
     ("crossflow_cmin_mixed_effectiveness", 20),
     ("crossflow_both_mixed_effectiveness", 20),
-    ("crossflow_unmixed_effectiveness_approx", 20),
+    ("crossflow_unmixed_effectiveness_approx", 220),
     ("counterflow_ntu", 20),
     ("parallel_flow_ntu", 20),
     ("phase_change_ntu", 20),
@@ -364,12 +365,17 @@ const FRESH_FUNCTIONS: [(&str, usize); 33] = [
     ("counterflow_lmtd", 20),
     ("parallel_flow_lmtd", 20),
     ("rate", 105),
-    ("size_ua", 30),
+    ("size_ua", 35),
     ("p_and_r", 20),
     ("mean_temperature_difference", 30),
     ("ua_from_temperatures", 30),
-    ("correction_factor", 60),
+    ("correction_factor", 70),
+    ("counterflow_temperatures_at", 30),
+    ("parallel_flow_temperatures_at", 30),
 ];
+
+/// The oracle cell of a row whose spec result is `InvalidInput` for the argument `arrangement`.
+const BAD_ARRANGEMENT: &str = "InvalidInput:arrangement";
 
 /// Calls the function of one fresh row in type `T`.
 fn fresh_call<T: Float>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
@@ -420,6 +426,16 @@ fn fresh_call<T: Float>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> 
         "mean_temperature_difference" => mean_temperature_difference(arr(), a[0], a[1], a[2], a[3]),
         "ua_from_temperatures" => ua_from_temperatures(arr(), a[0], a[1], a[2], a[3], a[4]),
         "correction_factor" => correction_factor(arr(), a[0], a[1]),
+        "counterflow_temperatures_at" | "parallel_flow_temperatures_at" => {
+            let (z, field) = variant.split_once('/').unwrap();
+            let z = T::from_f64(z.parse::<f64>().unwrap());
+            let at = if name == "parallel_flow_temperatures_at" {
+                parallel_flow_temperatures_at(a[0], a[1], a[2], a[3], a[4], z)
+            } else {
+                counterflow_temperatures_at(a[0], a[1], a[2], a[3], a[4], z)
+            };
+            at.map(|t| t[field.parse::<usize>().unwrap()])
+        }
         other => panic!("no fresh call for {other}"),
     }
 }
@@ -443,7 +459,9 @@ fn fresh_bound<T: Float>(name: &str, variant: &str, a: &[f64], o: f64) -> f64 {
         | "mean_temperature_difference"
         | "ua_from_temperatures"
         | "counterflow_lmtd"
-        | "parallel_flow_lmtd" => a.iter().fold(o.abs(), |m, x| m.max(x.abs())),
+        | "parallel_flow_lmtd"
+        | "counterflow_temperatures_at"
+        | "parallel_flow_temperatures_at" => a.iter().fold(o.abs(), |m, x| m.max(x.abs())),
         _ => o.abs() + root_condition(name, variant, a, o),
     };
     k * common::eps::<T>() * scale
@@ -476,6 +494,15 @@ fn fresh_failures<T: Float>(t: &common::Table, oracle: &str) -> Vec<String> {
     for r in &t.rows {
         let a: Vec<T> = common::args(t, r);
         let wide: Vec<f64> = a.iter().map(|x| x.to_f64()).collect();
+        if r[t.col(oracle)] == BAD_ARRANGEMENT {
+            let got = fresh_call(&r[0], &r[1], &a);
+            if bad_name(&got) != Some("arrangement") {
+                failures.push(format!(
+                    "{r:?}: expected InvalidInput arrangement, got {got:?}"
+                ));
+            }
+            continue;
+        }
         let o = common::num(&r[t.col(oracle)]);
         match fresh_call(&r[0], &r[1], &a) {
             Ok(v) => {
@@ -509,6 +536,98 @@ fn fresh_points_cover_every_function() {
         .collect();
     shells.dedup();
     assert_eq!(shells, ["1", "2", "3", "5", "8"]);
+    for name in ["correction_factor", "size_ua"] {
+        let mut tags: Vec<&str> = t
+            .rows
+            .iter()
+            .filter(|r| r[0] == name)
+            .map(|r| r[1].as_str())
+            .collect();
+        tags.sort_unstable();
+        tags.dedup();
+        assert_eq!(tags.len(), 7, "{name}: arrangements {tags:?}");
+        assert!(tags.contains(&"crossflow_both_mixed"), "{name}: {tags:?}");
+    }
+}
+
+/// D2.13: `correction_factor` for `ShellTube` equals `shell_tube_correction_factor`, bit for bit,
+/// at every fresh (p, r) of either function.
+#[test]
+fn fresh_points_shell_tube_correction_dispatch_is_bit_equal() {
+    let t = fresh_table();
+    let mut checked = 0;
+    for r in &t.rows {
+        let n: u32 = match (r[0].as_str(), r[1].strip_prefix("shell_tube_")) {
+            ("correction_factor", Some(n)) => n.parse().unwrap(),
+            ("shell_tube_correction_factor", _) => r[1].parse().unwrap(),
+            _ => continue,
+        };
+        let a: Vec<f64> = common::args(&t, r);
+        let arr = Arrangement::ShellTube { shell_passes: n };
+        let via = correction_factor(arr, a[0], a[1]);
+        let own = shell_tube_correction_factor(a[0], a[1], n);
+        assert_eq!(via.map(f64::to_bits), own.map(f64::to_bits), "{r:?}");
+        let a32: Vec<f32> = common::args(&t, r);
+        let (p32, r32) = (a32[0], a32[1]);
+        let via32 = correction_factor(arr, p32, r32);
+        let own32 = shell_tube_correction_factor(p32, r32, n);
+        assert_eq!(via32.map(f32::to_bits), own32.map(f32::to_bits), "{r:?}");
+        checked += 1;
+    }
+    assert!(checked >= 30, "{checked}");
+}
+
+/// D2.19: each profile function has 5 cases at z = 0.1, 0.5, 0.9 (both streams); the replay
+/// checks them against the route S integral (`mpmath.quad`) of the generator.
+#[test]
+fn fresh_points_profiles_cover_cases_and_z() {
+    let t = fresh_table();
+    for name in [
+        "counterflow_temperatures_at",
+        "parallel_flow_temperatures_at",
+    ] {
+        let rows: Vec<&Vec<String>> = t.rows.iter().filter(|r| r[0] == name).collect();
+        let mut cases: Vec<String> = rows.iter().map(|r| r[2..7].join(" ")).collect();
+        cases.sort_unstable();
+        cases.dedup();
+        assert_eq!(cases.len(), 5, "{name}");
+        for z in ["0.1", "0.5", "0.9"] {
+            for field in ["0", "1"] {
+                let v = format!("{z}/{field}");
+                assert_eq!(rows.iter().filter(|r| r[1] == v).count(), 5, "{name} {v}");
+            }
+        }
+    }
+}
+
+/// D2.20: the 200-point grid (NTU <= 50, Cr in [0, 1]) stays within absolute 0.04 of the
+/// exact series in f64 and f32.
+#[test]
+fn fresh_points_approximation_grid_within_0_04() {
+    use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
+    let t = fresh_table();
+    let grid: Vec<&Vec<String>> = t
+        .rows
+        .iter()
+        .filter(|r| r[0] == "crossflow_unmixed_effectiveness_approx" && r[1] == "grid")
+        .collect();
+    assert_eq!(grid.len(), 200);
+    let mut worst = 0.0_f64;
+    for r in &grid {
+        let a: Vec<f64> = common::args(&t, r);
+        assert!(
+            a[0] > 0.0 && a[0] <= 50.0 && (0.0..=1.0).contains(&a[1]),
+            "{r:?}"
+        );
+        let got = crossflow_unmixed_effectiveness_approx(a[0], a[1]).unwrap();
+        let err = (got - common::num(&r[t.col("oracle")])).abs();
+        let a32: Vec<f32> = common::args(&t, r);
+        let got32 = crossflow_unmixed_effectiveness_approx(a32[0], a32[1]).unwrap();
+        let err32 = (f64::from(got32) - common::num(&r[t.col("oracle_f32")])).abs();
+        assert!(err <= 0.04 && err32 <= 0.04, "{r:?}: {err} {err32}");
+        worst = worst.max(err).max(err32);
+    }
+    eprintln!("approximation grid: largest absolute error {worst:e}");
 }
 
 #[test]
