@@ -103,6 +103,11 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 /// stream's capacity rate: finite and nonnegative; `shell_passes >= 1`.
 /// Do not confuse `r` with `Cmin / Cmax`: it may exceed 1. Keep `p` below its limit.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"`, `"r"` or `"shell_passes"` for an input outside its domain.
@@ -180,6 +185,11 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
 /// For positive `r`, evaluate `F` below it. `r` may exceed 1; do not invert it alone
 /// without also changing which stream defines `P`.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r"` or `"shell_passes"` for an input outside its domain.
@@ -227,6 +237,11 @@ pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
 /// gives 1, and [`Arrangement::ShellTube`] is [`shell_tube_correction_factor`].
 ///
 /// `p` is finite and in `[0, 1]`. `r` is finite and at least 0.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///

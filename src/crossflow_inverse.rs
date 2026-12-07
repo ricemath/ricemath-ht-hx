@@ -51,6 +51,11 @@ use crate::solve::{Grow, solve_monotone};
 /// value at NTU `1e6`; prefer `f64` when resolving targets close to that limit.
 /// Choose the mixed-stream functions instead if either stream mixes transversely.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"effectiveness"` or `"cr"` for an input outside its
