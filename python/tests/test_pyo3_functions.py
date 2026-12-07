@@ -202,3 +202,18 @@ def test_stubs_match_module(native: ModuleType) -> None:
         defaults += [ast.literal_eval(d) for d in args.defaults]
         stub = [(a.arg, d) for a, d in zip(args.args, defaults, strict=True)]
         assert stub == _shape(getattr(native, name)), name
+
+
+def test_all_lists_every_public_name() -> None:
+    """The literal `__all__` of the package names each class and each public function."""
+    tree = ast.parse((PYTHON / "pyrmhthx" / "__init__.py").read_text())
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
+        ):
+            names = set(ast.literal_eval(node.value))
+    extra = {"LibraryNotFoundError", "__version__", "Arrangement", "Rating", "HtHxError"}
+    errors = {"InvalidInputError", "NoConvergenceError", "NoValueError"}
+    errors |= {"NullPointerError", "PanicError", "UnknownError"}
+    assert names == set(PUBLIC) | extra | errors
