@@ -199,6 +199,12 @@ func TestNoFixtureFunctions(t *testing.T) {
 	if len(cases) != 15 {
 		t.Fatalf("%d functions, want 15", len(cases))
 	}
+	values := 0
+	defer func() {
+		if values < 100 {
+			t.Errorf("only %d value calls", values)
+		}
+	}()
 	for name, list := range cases {
 		for i, c := range list {
 			x, ex := c[0]()
@@ -207,6 +213,9 @@ func TestNoFixtureFunctions(t *testing.T) {
 			if reflect.TypeOf(ex) != reflect.TypeOf(ey) || reflect.TypeOf(ex) != reflect.TypeOf(ez) {
 				t.Errorf("%s %d: Go %v cgo %v cgo f32 %v", name, i, ex, ey, ez)
 				continue
+			}
+			if ex == nil {
+				values++
 			}
 			for j := range x {
 				if ex == nil && (!near(x[j], y[j], 1e-12) || !near(x[j], z[j], 1e-4)) {
