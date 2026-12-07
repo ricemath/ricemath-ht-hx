@@ -136,7 +136,6 @@ fn d3_26_both_mixed_inverse_edges() {
 
 #[test]
 fn d3_25_error_display_names_variant() {
-    fn is_error<E: core::error::Error>(_: &E) {}
     let e = Error::NoValue { reason: "r" };
     assert_eq!(format!("{e}"), "no value: r");
     is_error(&e);
@@ -579,7 +578,9 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        let hi = u32::try_from(self.0 >> 43).unwrap();
+        let lo = u32::try_from((self.0 >> 11) & 0xffff_ffff).unwrap();
+        (f64::from(hi) * 4_294_967_296.0 + f64::from(lo)) / 9_007_199_254_740_992.0
     }
     fn range01(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.next()
@@ -588,6 +589,15 @@ impl Lcg {
         (lo.ln() + (hi.ln() - lo.ln()) * self.next()).exp()
     }
 }
+
+/// The f32 value nearest to x.
+fn to32(x: f64) -> f32 {
+    <f32 as Float>::from_f64(x)
+}
+
+fn is_error<E: core::error::Error>(_: &E) {}
+
+type At = fn(f64, f64, f64, f64, f64, f64) -> Result<[f64; 2], Error>;
 
 type Call<T> = fn(&[T]) -> Result<f64, Error>;
 
@@ -599,120 +609,146 @@ struct Case<T> {
     call: Call<T>,
 }
 
-fn ok<T: Float, U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
+fn ok<U: Float>(r: Result<U, Error>) -> Result<f64, Error> {
     r.map(Float::to_f64)
 }
 
-fn cases<T: Float>() -> Vec<Case<T>> {
-    const NC: &[&str] = &["ntu", "cr"];
-    const EC: &[&str] = &["effectiveness", "cr"];
-    const TT: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
-    const RA: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
-    const RZ: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
-    const NCA: &[f64] = &[1.2, 0.5];
-    const ECA: &[f64] = &[0.4, 0.5];
-    const TTA: &[f64] = &[100.0, 60.0, 20.0, 50.0];
-    const RAA: &[f64] = &[100.0, 20.0, 2.0, 1.0, 1.5];
-    let c = |func, args, names, call| Case::<T> {
+const NC: &[&str] = &["ntu", "cr"];
+const EC: &[&str] = &["effectiveness", "cr"];
+const TT: &[&str] = &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"];
+const RA: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"];
+const RZ: &[&str] = &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"];
+const NCA: &[f64] = &[1.2, 0.5];
+const ECA: &[f64] = &[0.4, 0.5];
+const TTA: &[f64] = &[100.0, 60.0, 20.0, 50.0];
+const RAA: &[f64] = &[100.0, 20.0, 2.0, 1.0, 1.5];
+
+fn c<T>(
+    func: &'static str,
+    args: &'static [f64],
+    names: &'static [&'static str],
+    call: Call<T>,
+) -> Case<T> {
+    Case {
         func,
         args,
         names,
         call,
-    };
+    }
+}
+
+fn cases<T: Float>() -> Vec<Case<T>> {
+    let mut v = cases_forward::<T>();
+    v.extend(cases_inverse::<T>());
+    v.extend(cases_temperature::<T>());
+    v
+}
+
+fn cases_forward<T: Float>() -> Vec<Case<T>> {
     vec![
         c("counterflow_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(counterflow_effectiveness(a[0], a[1]))
+            ok(counterflow_effectiveness(a[0], a[1]))
         }),
         c("parallel_flow_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(parallel_flow_effectiveness(a[0], a[1]))
+            ok(parallel_flow_effectiveness(a[0], a[1]))
         }),
         c("phase_change_effectiveness", &[1.2], &["ntu"], |a| {
-            ok::<T, _>(phase_change_effectiveness(a[0]))
+            ok(phase_change_effectiveness(a[0]))
         }),
         c("crossflow_unmixed_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(crossflow_unmixed_effectiveness(a[0], a[1]))
+            ok(crossflow_unmixed_effectiveness(a[0], a[1]))
         }),
         c("crossflow_unmixed_effectiveness_approx", NCA, NC, |a| {
-            ok::<T, _>(crossflow_unmixed_effectiveness_approx(a[0], a[1]))
+            ok(crossflow_unmixed_effectiveness_approx(a[0], a[1]))
         }),
         c("crossflow_cmax_mixed_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(crossflow_cmax_mixed_effectiveness(a[0], a[1]))
+            ok(crossflow_cmax_mixed_effectiveness(a[0], a[1]))
         }),
         c("crossflow_cmin_mixed_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(crossflow_cmin_mixed_effectiveness(a[0], a[1]))
+            ok(crossflow_cmin_mixed_effectiveness(a[0], a[1]))
         }),
         c("crossflow_both_mixed_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(crossflow_both_mixed_effectiveness(a[0], a[1]))
+            ok(crossflow_both_mixed_effectiveness(a[0], a[1]))
         }),
         c("shell_tube_effectiveness", NCA, NC, |a| {
-            ok::<T, _>(shell_tube_effectiveness(a[0], a[1], 2))
+            ok(shell_tube_effectiveness(a[0], a[1], 2))
         }),
         c("effectiveness", NCA, NC, |a| {
-            ok::<T, _>(effectiveness(CF, a[0], a[1]))
+            ok(effectiveness(CF, a[0], a[1]))
         }),
+    ]
+}
+
+fn cases_inverse<T: Float>() -> Vec<Case<T>> {
+    vec![
         c("counterflow_ntu", ECA, EC, |a| {
-            ok::<T, _>(counterflow_ntu(a[0], a[1]))
+            ok(counterflow_ntu(a[0], a[1]))
         }),
         c("parallel_flow_ntu", ECA, EC, |a| {
-            ok::<T, _>(parallel_flow_ntu(a[0], a[1]))
+            ok(parallel_flow_ntu(a[0], a[1]))
         }),
         c("phase_change_ntu", &[0.4], &["effectiveness"], |a| {
-            ok::<T, _>(phase_change_ntu(a[0]))
+            ok(phase_change_ntu(a[0]))
         }),
         c("crossflow_unmixed_ntu", ECA, EC, |a| {
-            ok::<T, _>(crossflow_unmixed_ntu(a[0], a[1]))
+            ok(crossflow_unmixed_ntu(a[0], a[1]))
         }),
         c("crossflow_cmax_mixed_ntu", ECA, EC, |a| {
-            ok::<T, _>(crossflow_cmax_mixed_ntu(a[0], a[1]))
+            ok(crossflow_cmax_mixed_ntu(a[0], a[1]))
         }),
         c("crossflow_cmin_mixed_ntu", ECA, EC, |a| {
-            ok::<T, _>(crossflow_cmin_mixed_ntu(a[0], a[1]))
+            ok(crossflow_cmin_mixed_ntu(a[0], a[1]))
         }),
         c("crossflow_both_mixed_ntu", &[0.3, 0.5], EC, |a| {
-            ok::<T, _>(crossflow_both_mixed_ntu(a[0], a[1]))
+            ok(crossflow_both_mixed_ntu(a[0], a[1]))
         }),
         c("crossflow_both_mixed_peak", &[0.5], &["cr"], |a| {
             crossflow_both_mixed_peak(a[0]).map(|p| p[1].to_f64())
         }),
         c("shell_tube_ntu", ECA, EC, |a| {
-            ok::<T, _>(shell_tube_ntu(a[0], a[1], 2))
+            ok(shell_tube_ntu(a[0], a[1], 2))
         }),
-        c("ntu", ECA, EC, |a| ok::<T, _>(ntu(CF, a[0], a[1]))),
+        c("ntu", ECA, EC, |a| ok(ntu(CF, a[0], a[1]))),
+    ]
+}
+
+fn cases_temperature<T: Float>() -> Vec<Case<T>> {
+    vec![
         c(
             "shell_tube_correction_factor",
             &[0.3, 0.5],
             &["p", "r"],
-            |a| ok::<T, _>(shell_tube_correction_factor(a[0], a[1], 1)),
+            |a| ok(shell_tube_correction_factor(a[0], a[1], 1)),
         ),
         c("shell_tube_max_p", &[0.5], &["r"], |a| {
-            ok::<T, _>(shell_tube_max_p(a[0], 1))
+            ok(shell_tube_max_p(a[0], 1))
         }),
         c("correction_factor", &[0.3, 0.5], &["p", "r"], |a| {
-            ok::<T, _>(correction_factor(S1, a[0], a[1]))
+            ok(correction_factor(S1, a[0], a[1]))
         }),
         c("series_counterflow_effectiveness", ECA, EC, |a| {
-            ok::<T, _>(series_counterflow_effectiveness(a[0], a[1], 3))
+            ok(series_counterflow_effectiveness(a[0], a[1], 3))
         }),
         c("series_counterflow_unit_effectiveness", ECA, EC, |a| {
-            ok::<T, _>(series_counterflow_unit_effectiveness(a[0], a[1], 3))
+            ok(series_counterflow_unit_effectiveness(a[0], a[1], 3))
         }),
         c("series_parallel_effectiveness", ECA, EC, |a| {
-            ok::<T, _>(series_parallel_effectiveness(a[0], a[1], 3))
+            ok(series_parallel_effectiveness(a[0], a[1], 3))
         }),
         c("series_parallel_unit_effectiveness", &[0.3, 0.5], EC, |a| {
-            ok::<T, _>(series_parallel_unit_effectiveness(a[0], a[1], 3))
+            ok(series_parallel_unit_effectiveness(a[0], a[1], 3))
         }),
         c(
             "log_mean_temperature_difference",
             &[10.0, 30.0],
             &["dt_a", "dt_b"],
-            |a| ok::<T, _>(log_mean_temperature_difference(a[0], a[1])),
+            |a| ok(log_mean_temperature_difference(a[0], a[1])),
         ),
         c("counterflow_lmtd", TTA, TT, |a| {
-            ok::<T, _>(counterflow_lmtd(a[0], a[1], a[2], a[3]))
+            ok(counterflow_lmtd(a[0], a[1], a[2], a[3]))
         }),
         c("parallel_flow_lmtd", &[100.0, 60.0, 20.0, 50.0], TT, |a| {
-            ok::<T, _>(parallel_flow_lmtd(a[0], a[1], a[2], a[3]))
+            ok(parallel_flow_lmtd(a[0], a[1], a[2], a[3]))
         }),
         c(
             "p_and_r",
@@ -721,13 +757,13 @@ fn cases<T: Float>() -> Vec<Case<T>> {
             |a| p_and_r(a[0], a[1], a[2], a[3]).map(|p| p[0].to_f64()),
         ),
         c("mean_temperature_difference", TTA, TT, |a| {
-            ok::<T, _>(mean_temperature_difference(CF, a[0], a[1], a[2], a[3]))
+            ok(mean_temperature_difference(CF, a[0], a[1], a[2], a[3]))
         }),
         c(
             "ua_from_temperatures",
             &[100.0, 60.0, 20.0, 50.0, 80.0],
             &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out", "duty"],
-            |a| ok::<T, _>(ua_from_temperatures(CF, a[0], a[1], a[2], a[3], a[4])),
+            |a| ok(ua_from_temperatures(CF, a[0], a[1], a[2], a[3], a[4])),
         ),
         c("rate", RAA, RA, |a| {
             rate(CF, a[0], a[1], a[2], a[3], a[4]).map(|r| r.duty.to_f64())
@@ -736,7 +772,7 @@ fn cases<T: Float>() -> Vec<Case<T>> {
             "size_ua",
             &[100.0, 20.0, 2.0, 1.0, 50.0],
             &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"],
-            |a| ok::<T, _>(size_ua(CF, a[0], a[1], a[2], a[3], a[4])),
+            |a| ok(size_ua(CF, a[0], a[1], a[2], a[3], a[4])),
         ),
         c(
             "counterflow_temperatures_at",
@@ -824,7 +860,7 @@ fn d3_1_d3_4_d3_20_every_argument_f32() {
 
 /// Finding F2 (grade C): D3.1 asks the error to name the argument; the argument of
 /// `series_counterflow_effectiveness` and `series_parallel_effectiveness` is `unit_effectiveness`,
-/// but the error names `effectiveness` (as spec/series_units.yaml range_note says).
+/// but the error names `effectiveness` (as `spec/series_units.yaml` `range_note` says).
 #[test]
 #[ignore = "finding F2 of docs/sverif/report.md: error names effectiveness, argument is unit_effectiveness"]
 fn f2_series_unit_effectiveness_argument_name() {
@@ -984,7 +1020,7 @@ fn d3_7_d3_8_inverse_limits_every_arrangement() {
     }
 }
 
-/// Finding F3 (grade D): crossflow_unmixed_effectiveness returns a value above 1 at large NTU
+/// Finding F3 (grade D): `crossflow_unmixed_effectiveness` returns a value above 1 at large NTU
 /// (D4.1: every effectiveness is in [0, 1]).
 #[test]
 #[ignore = "finding F3 of docs/sverif/report.md: crossflow unmixed effectiveness above 1 at NTU 1e6"]
@@ -1158,7 +1194,7 @@ fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
     }
 }
 
-/// Finding F4 (grade C): D3.15 asks NoValue at the largest P; with 2 or 3 shells the P that
+/// Finding F4 (grade C): D3.15 asks `NoValue` at the largest P; with 2 or 3 shells the P that
 /// `shell_tube_max_p` returns gives a finite F.
 #[test]
 #[ignore = "finding F4 of docs/sverif/report.md: F is finite at P = shell_tube_max_p for N >= 2"]
@@ -1176,8 +1212,8 @@ fn f4_correction_factor_at_max_p() {
     assert!(finite.is_empty(), "{finite:#?}");
 }
 
-/// Finding F5 (grade C): D3.18 asks a finite result or NoValue for ua = f64::MAX; the crossflow
-/// unmixed arrangement gives InvalidInput ntu for this valid ua.
+/// Finding F5 (grade C): D3.18 asks a finite result or `NoValue` for ua = `f64::MAX`; the crossflow
+/// unmixed arrangement gives `InvalidInput` ntu for this valid ua.
 #[test]
 #[ignore = "finding F5 of docs/sverif/report.md: rate crossflow unmixed with ua = MAX gives InvalidInput"]
 fn f5_rate_crossflow_unmixed_huge_ua() {
@@ -1237,7 +1273,12 @@ fn d3_22_f32_overflow_is_no_value() {
     let ua64 = ua_from_temperatures(CF, t[0], t[1], t[2], t[3], big).unwrap();
     assert!(ua64 > f64::from(f32::MAX));
     assert!(is_no_value(&ua_from_temperatures(
-        CF, 1.002_f32, 1.001, 1.0, 1.0005, big as f32
+        CF,
+        1.002_f32,
+        1.001,
+        1.0,
+        1.0005,
+        to32(big)
     )));
     let s64 = size_ua(
         CF,
@@ -1267,8 +1308,8 @@ fn d3_23_f32_small_ntu_and_cr_near_one() {
             .unwrap()
             .1;
         for (n, c) in [(1e-8, 0.5), (1e-8, cr), (1.0, cr), (5.0, cr)] {
-            let v = f64::from(e(n as f32, c as f32).unwrap());
-            let w = wide(f64::from(n as f32), c).unwrap();
+            let v = f64::from(e(to32(n), to32(c)).unwrap());
+            let w = wide(f64::from(to32(n)), c).unwrap();
             let tol = if f == "crossflow_unmixed_approx" {
                 1e-5
             } else {
@@ -1303,7 +1344,6 @@ fn d3_24_d3_25_error_variants() {
     assert_eq!(shown[0], "invalid input ntu: r1");
     assert_eq!(shown[1], "no value: r2");
     assert_eq!(shown[2], "no convergence: r3");
-    fn is_error<E: core::error::Error>(_: &E) {}
     is_error(&Error::NoConvergence { reason: "r" });
     // NoConvergence from public input: a dense scan of every NTU root finds none.
     let mut r = Lcg(24);
@@ -1341,7 +1381,6 @@ fn d3_26_d3_27_d3_28_more_edges() {
             assert!(f(n, 1e-6).unwrap() <= zero);
         }
     }
-    type At = fn(f64, f64, f64, f64, f64, f64) -> Result<[f64; 2], Error>;
     let pairs: [(Arrangement, At); 2] = [
         (CF, counterflow_temperatures_at::<f64>),
         (PF, parallel_flow_temperatures_at::<f64>),
@@ -1362,7 +1401,7 @@ fn d3_26_d3_27_d3_28_more_edges() {
 }
 
 /// Finding F6 (grade C): D3.27 asks finite results equal to the Cr = 0 form for a subnormal Cr;
-/// the smallest subnormal Cr gives NoValue.
+/// the smallest subnormal Cr gives `NoValue`.
 #[test]
 #[ignore = "finding F6 of docs/sverif/report.md: subnormal Cr gives NoValue"]
 fn f6_subnormal_cr_equals_cr_zero() {
@@ -1395,7 +1434,7 @@ fn d4_1_range<T: Float>() -> Vec<String> {
         for _ in 0..10_000 {
             let (n, cr) = (r.log(1e-9, 1e3), r.next());
             let v = e(T::from_f64(n), T::from_f64(cr)).unwrap().to_f64();
-            if !(0.0..=1.0).contains(&v) && !(f == "crossflow_unmixed" && v > 1.0) {
+            if !((0.0..=1.0).contains(&v) || (f == "crossflow_unmixed" && v > 1.0)) {
                 bad.push(format!("{f} {n} {cr}: {v:e}"));
             }
         }
@@ -1409,9 +1448,31 @@ fn d4_1_effectiveness_in_unit_interval() {
     common::finish("D4.1 f32", &d4_1_range::<f32>());
 }
 
-#[test]
-fn d4_2_to_d4_8_effectiveness_grid() {
-    let fw = forward::<f64>();
+/// D4.2 and D4.3 at one grid point: `(ci, cr, peak)` of the Cr row, `(k, n)` of the NTU column.
+fn d4_2_d4_3_point(
+    fw: &[(&'static str, F2<f64>)],
+    (ci, cr, peak): (i32, f64, f64),
+    (k, n): (i32, f64),
+    v: &[f64],
+    prev: &[f64],
+) {
+    for (i, (f, _)) in fw.iter().enumerate() {
+        let rising = (*f != "both_mixed" || n <= peak) && !(*f == "crossflow_unmixed" && n > 50.0);
+        if k > 0 && rising {
+            assert!(v[i] >= prev[i] - 1e-15, "D4.2 {f} {n} {cr}");
+        } else if k > 0 && *f == "both_mixed" && n > peak * 1.07 {
+            assert!(v[i] <= prev[i] + 1e-15, "D4.2 {f} falls {n} {cr}");
+        }
+        // Crossflow unmixed above NTU 50: finding F8.
+        if ci > 0 && *f != "both_mixed" && !(*f == "crossflow_unmixed" && n > 50.0) {
+            let lower = fw[i].1(n, cr - 0.1).unwrap();
+            assert!(v[i] <= lower + 1e-15, "D4.3 {f} {n} {cr}");
+        }
+    }
+}
+
+/// D4.2, D4.3, D4.5 and D4.6 on the NTU by Cr grid; returns the D4.6 exception count.
+fn d4_2_to_d4_6_grid(fw: &[(&'static str, F2<f64>)]) -> usize {
     let mut exceptions = 0;
     for ci in 0..=10 {
         let cr = f64::from(ci) / 10.0;
@@ -1420,20 +1481,7 @@ fn d4_2_to_d4_8_effectiveness_grid() {
         for k in 0..200 {
             let n = 1e-3 * 1.06_f64.powi(k);
             let v: Vec<f64> = fw.iter().map(|(_, e)| e(n, cr).unwrap()).collect();
-            for (i, (f, _)) in fw.iter().enumerate() {
-                let rising =
-                    (*f != "both_mixed" || n <= peak) && !(*f == "crossflow_unmixed" && n > 50.0);
-                if k > 0 && rising {
-                    assert!(v[i] >= prev[i] - 1e-15, "D4.2 {f} {n} {cr}");
-                } else if k > 0 && *f == "both_mixed" && n > peak * 1.07 {
-                    assert!(v[i] <= prev[i] + 1e-15, "D4.2 {f} falls {n} {cr}");
-                }
-                // Crossflow unmixed above NTU 50: finding F8.
-                if ci > 0 && *f != "both_mixed" && !(*f == "crossflow_unmixed" && n > 50.0) {
-                    let lower = fw[i].1(n, cr - 0.1).unwrap();
-                    assert!(v[i] <= lower + 1e-15, "D4.3 {f} {n} {cr}");
-                }
-            }
+            d4_2_d4_3_point(fw, (ci, cr, peak), (k, n), &v, &prev);
             // D4.5 and D4.6: counterflow >= shell 1 >= crossflow unmixed >= parallel flow.
             assert!(v[1] <= v[0] + 1e-15 && v[2] <= v[0] + 1e-15, "{n} {cr}");
             // Crossflow unmixed above NTU 50: finding F8.
@@ -1445,6 +1493,13 @@ fn d4_2_to_d4_8_effectiveness_grid() {
             prev = v;
         }
     }
+    exceptions
+}
+
+#[test]
+fn d4_2_to_d4_8_effectiveness_grid() {
+    let fw = forward::<f64>();
+    let exceptions = d4_2_to_d4_6_grid(&fw);
     println!("D4.6 shell 1 < crossflow unmixed at {exceptions} grid points");
     let mut r = Lcg(44);
     for _ in 0..20 {
@@ -1484,7 +1539,7 @@ fn d4_2_to_d4_8_effectiveness_grid() {
             }
         }
     }
-    for (f, e) in fw.iter() {
+    for (f, e) in &fw {
         for n in [1e-8, 1e-12] {
             let v = e(n, 0.5).unwrap() / n;
             let tol = if *f == "crossflow_unmixed_approx" {
@@ -1670,7 +1725,7 @@ fn d4_19_lmtd_properties() {
             l >= a.min(b) - tol && l <= a.max(b) + tol,
             "D4.19 between {a} {b} {l}"
         );
-        assert!(l <= (a + b) / 2.0 + tol, "D4.19 mean {a} {b} {l}");
+        assert!(l <= f64::midpoint(a, b) + tol, "D4.19 mean {a} {b} {l}");
         for k in [128.0, 3.7] {
             let s = log_mean_temperature_difference(k * a, k * b).unwrap();
             assert!(
@@ -1719,7 +1774,7 @@ fn d4_20_rows(cond: bool) -> Vec<String> {
     bad
 }
 
-/// D4.17 parallel flow in the strict form: t_cold_out <= t_hot_out with no rounding allowance.
+/// D4.17 parallel flow in the strict form: `t_cold_out` <= `t_hot_out` with no rounding allowance.
 fn d4_17_strict_rows() -> Vec<String> {
     let mut r = Lcg(417);
     let mut bad = Vec::new();
@@ -1914,7 +1969,7 @@ fn d4_27_rows(crossflow: bool) -> Vec<String> {
     let (f64s, f32s) = (forward::<f64>(), forward::<f32>());
     for ((f, e), (_, g)) in f64s.iter().zip(f32s.iter()) {
         for _ in 0..100 {
-            let (n, cr) = (r.log(1e-3, 30.0) as f32, r.next() as f32);
+            let (n, cr) = (to32(r.log(1e-3, 30.0)), to32(r.next()));
             if f.starts_with("crossflow_unmixed") != crossflow {
                 continue;
             }
@@ -1931,13 +1986,13 @@ fn d4_27_rows(crossflow: bool) -> Vec<String> {
     for ((f, e), (_, g)) in inverse::<f64>().iter().zip(inverse::<f32>().iter()) {
         let fw = f64s.iter().find(|(h, _)| h == f).unwrap().1;
         for _ in 0..100 {
-            let cr = r.next() as f32;
+            let cr = to32(r.next());
             let top = if *f == "both_mixed" {
                 crossflow_both_mixed_peak(f64::from(cr)).map_or(10.0, |p| p[0])
             } else {
                 10.0
             };
-            let v = fw(r.log(1e-3, top * 0.9), f64::from(cr)).unwrap() as f32;
+            let v = to32(fw(r.log(1e-3, top * 0.9), f64::from(cr)).unwrap());
             let a = e(f64::from(v), f64::from(cr)).unwrap();
             let b = f64::from(g(v, cr).unwrap());
             let h = 1e-6 * a;
