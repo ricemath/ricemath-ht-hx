@@ -1,6 +1,0 @@
-HX-PYTHON-PYO3-PYRMHTHX-1: fix lint findings in test_pyo3_errors.py
-
-Sort imports (ruff I001), guard the module spec and loader against None
-(pyright), and build ErrorDetail with keyword arguments (vulture).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
