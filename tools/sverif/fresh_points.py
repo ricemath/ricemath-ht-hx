@@ -256,56 +256,64 @@ def mean_td(tag: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
     return cf_ratio(tag, p, r) * fm.cf_lmtd(thi, tho, tci, tco)
 
 
-def oracle(fn: str, variant: str, args: tuple[float, ...]) -> object:  # noqa: C901, PLR0911, PLR0912
+def size_ua(variant: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+    """Route O value of size_ua."""
+    thi, tci, ch, cc, duty = x
+    cmin, cmax = min(ch, cc), max(ch, cc)
+    return fm.inverse(variant, duty / (cmin * (thi - tci)), cmin / cmax) * cmin
+
+
+def p_and_r(variant: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+    """Route O value of p_and_r."""
+    t_in, t_out, o_in, o_out = x
+    return ((t_out - t_in) / (o_in - t_in), (o_in - o_out) / (t_out - t_in))[int(variant)]
+
+
+def rate(variant: str, x: tuple[mp.mpf, ...]) -> mp.mpf:
+    """Route O value of rate."""
+    tag, field = variant.split("/")
+    return fm.rate(tag, *x)[field]
+
+
+def both_mixed_ntu(x: tuple[mp.mpf, ...]) -> mp.mpf:
+    """Route O value of crossflow_both_mixed_ntu."""
+    peak = both_peak(x[1])[0]
+    return fm.invert_rising(lambda n: fm.both_mixed_eff(n, x[1]), x[0], peak)
+
+
+ROUTES = {
+    "crossflow_unmixed_effectiveness_approx": lambda v, x: fm.cu_eff(*x),
+    "phase_change_effectiveness": lambda v, x: fm.pc_eff(x[0]),
+    "phase_change_ntu": lambda v, x: -mp.log1p(-x[0]),
+    "crossflow_both_mixed_peak": lambda v, x: both_peak(x[0])[int(v)],
+    "crossflow_both_mixed_ntu": lambda v, x: both_mixed_ntu(x),
+    "shell_tube_effectiveness": lambda v, x: fm.shell_eff(x[0], x[1], int(v)),
+    "shell_tube_ntu": lambda v, x: fm.inverse(shell_tag(v), *x),
+    "shell_tube_max_p": lambda v, x: fm.max_p(x[0], int(v)),
+    "shell_tube_correction_factor": lambda v, x: fm.f_factor(x[0], x[1], int(v)),
+    "log_mean_temperature_difference": lambda v, x: fm.lmtd(*x),
+    "counterflow_lmtd": lambda v, x: fm.cf_lmtd(*x),
+    "parallel_flow_lmtd": lambda v, x: fm.pf_lmtd(*x),
+    "rate": rate,
+    "size_ua": size_ua,
+    "p_and_r": p_and_r,
+    "mean_temperature_difference": mean_td,
+    "ua_from_temperatures": lambda v, x: x[4] / mean_td(v, x[:4]),
+    "correction_factor": lambda v, x: cf_ratio(v, *x),
+}
+
+
+def oracle(fn: str, variant: str, args: tuple[float, ...]) -> object:
     """Route O value of one point."""
     x = tuple(mp.mpf(a) for a in args)
     if fn in TAGS:
         return fm.arrangement_eff(TAGS[fn], *x)
-    if fn == "crossflow_unmixed_effectiveness_approx":
-        return fm.cu_eff(*x)
-    if fn == "phase_change_effectiveness":
-        return fm.pc_eff(x[0])
     if fn in INVERSE_TAGS:
         return fm.inverse(INVERSE_TAGS[fn], *x)
-    if fn == "phase_change_ntu":
-        return -mp.log1p(-x[0])
-    if fn == "crossflow_both_mixed_peak":
-        return both_peak(x[0])[int(variant)]
-    if fn == "crossflow_both_mixed_ntu":
-        peak = both_peak(x[1])[0]
-        return fm.invert_rising(lambda n: fm.both_mixed_eff(n, x[1]), x[0], peak)
-    if fn == "shell_tube_effectiveness":
-        return fm.shell_eff(x[0], x[1], int(variant))
-    if fn == "shell_tube_ntu":
-        return fm.inverse(shell_tag(variant), *x)
-    if fn == "shell_tube_max_p":
-        return fm.max_p(x[0], int(variant))
-    if fn == "shell_tube_correction_factor":
-        return fm.f_factor(x[0], x[1], int(variant))
+    if fn in ROUTES:
+        return ROUTES[fn](variant, x)
     if fn.startswith("series_"):
         return series_value(fn, x[0], x[1], int(variant))
-    if fn == "log_mean_temperature_difference":
-        return fm.lmtd(*x)
-    if fn == "counterflow_lmtd":
-        return fm.cf_lmtd(*x)
-    if fn == "parallel_flow_lmtd":
-        return fm.pf_lmtd(*x)
-    if fn == "rate":
-        tag, field = variant.split("/")
-        return fm.rate(tag, *x)[field]
-    if fn == "size_ua":
-        thi, tci, ch, cc, duty = x
-        cmin, cmax = min(ch, cc), max(ch, cc)
-        return fm.inverse(variant, duty / (cmin * (thi - tci)), cmin / cmax) * cmin
-    if fn == "p_and_r":
-        t_in, t_out, o_in, o_out = x
-        return ((t_out - t_in) / (o_in - t_in), (o_in - o_out) / (t_out - t_in))[int(variant)]
-    if fn == "mean_temperature_difference":
-        return mean_td(variant, x)
-    if fn == "ua_from_temperatures":
-        return x[4] / mean_td(variant, x[:4])
-    if fn == "correction_factor":
-        return cf_ratio(variant, *x)
     raise KeyError(fn)
 
 
