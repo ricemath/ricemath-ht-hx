@@ -10,3 +10,4 @@ rewrite followups.md, run the gate. No code fixes in src/.
 - rechecked D6.8, D7.7, D7.8 (yes), D7.6 counts (grid clause still SKIPPED). F1 open -> grade B.
 - report.md updated (Recheck 3, last line SVERIF: B); followups.md rewritten with 6 R4 rows.
 - gate runs with plain `bash tools/gate.sh`; the env-prefixed form was refused by the permission check.
+- 2026-12-07T13:03:11Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-e5d4a909e9b14ad0b38eac44b521f34b.md.
