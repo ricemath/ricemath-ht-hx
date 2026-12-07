@@ -1,5 +1,5 @@
 //! Boundary tests aimed at mutants of `src/correction.rs`.
-use ricemath_ht_hx::{shell_tube_correction_factor as f, Error};
+use ricemath_ht_hx::{Error, shell_tube_correction_factor as f};
 
 const AT_ONE: Error = Error::NoValue {
     reason: "P is at or above 1, or P times R is at or above 1",
