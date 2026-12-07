@@ -185,6 +185,21 @@ Each finding below has an ignored test in tests/sverif.rs. The recorded output i
 - F9, grade C, statement text (D4.17, D4.20): `f9_lmtd_identity_and_second_law_strict`. Near equilibrium, the LMTD of rounded outlet temperatures is ill-conditioned and the parallel-flow outlets can cross by rounding. Output: `F9: 21 failed rows` (4 counterflow and 16 parallel-flow D4.20 rows, for example `ParallelFlow ...: 5.863901861910339 5.8639109931802205`; 1 strict D4.17 row).
 - F10, grade C, statement text (D4.6): `f10_shell_one_above_crossflow_unmixed`. Output: `F10: 12 failed rows`, for example `ntu 1 cr 0.25: shell 0.5841079256577804 crossflow 0.5880113263793367`.
 
-F3 is grade D. This row does not change the grade line below; the next recheck row grades the report.
+- F11, grade C, documentation (D1.9, D6.1, D6.2, D6.4, D6.7): the documentation gaps named under row HX-SVERIF-FIX-R2-5 above, plus D1.9 (no document says that plate correlations are absent and that a plate exchanger uses the counterflow or parallel-flow functions). No code value is wrong, so there is no ignored test; the evidence is the search commands in the statement table.
 
-SVERIF: B 2026-12-07 d252f2d6d9298e61818b71dded6cf70988cc5173
+Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offline --locked -j 2 --test sverif -- --ignored`, 9 failed):
+- F1, grade B, still open: D5.6 closed (yes) and D1.9 checked (no, F11) in this row; the SKIPPED statements listed in "Recheck 2" remain.
+- F2, grade C, still open: same output, `left: Some("effectiveness")`, `right: Some("unit_effectiveness")`.
+- F3, grade D, still open: same output, `ntu 100 cr 0.1: 1.000000000000001e0` and 12 more rows.
+- F4, grade C, still open: same output, 3 rows, `N 2 R 1.6 P 0.549632060545274: Ok(0.05841879119553327)`.
+- F5, grade C, still open: same output, `Err(InvalidInput { name: "ntu", reason: "must be at most 1e6" })`.
+- F6, grade C, still open: 14 rows, for example `cmax_mixed ntu 0.5 cr 5e-324: Ok(0.0), Cr = 0 gives 0.3934693402873666`.
+- F7, grade C, still open: same output, `0.8646647167633873`.
+- F8, grade C, still open: same output, `F8: 64 failed rows`.
+- F9, grade C, still open: same output, `F9: 21 failed rows`.
+- F10, grade C, still open: same output, `F10: 12 failed rows`.
+- F11, grade C, opened in this row (documentation).
+
+Closed findings: none. The lowest grade of the open findings is D (F3). The follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525
