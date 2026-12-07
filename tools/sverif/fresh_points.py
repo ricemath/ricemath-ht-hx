@@ -354,7 +354,8 @@ ROUTES = {
     "p_and_r": p_and_r,
     "mean_temperature_difference": mean_td,
     "ua_from_temperatures": lambda v, x: x[4] / mean_td(v, x[:4]),
-    "correction_factor": lambda v, x: BAD_ARRANGEMENT if v == "crossflow_both_mixed" else cf_ratio(v, *x),
+    "correction_factor": lambda v, x: (BAD_ARRANGEMENT if v == "crossflow_both_mixed"
+                                       else cf_ratio(v, *x)),
     "counterflow_temperatures_at": lambda v, x: profile_s("counterflow_temperatures_at", v, x),
     "parallel_flow_temperatures_at": lambda v, x: profile_s("parallel_flow_temperatures_at", v, x),
 }
