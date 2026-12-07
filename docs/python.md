@@ -2,8 +2,9 @@
 
 ## Status
 
-The `pyrmhthx` package lives in [python/](../python/). Its platform wheels hold the
-C library in `pyrmhthx/_lib/`. Its runtime uses only the Python standard
+The `pyrmhthx` package lives in [python/](../python/). The wheel uses the compiled pyo3
+module `pyrmhthx._native_pyo3`: maturin builds it from `python/pyo3` and packs it with the
+ctypes layer (the Python files of `pyrmhthx/`). Its runtime uses only the Python standard
 library. Development checks use ruff and plain pytest, as run by the gate.
 
 ## Install
@@ -16,21 +17,31 @@ pip install pyrmhthx
 import pyrmhthx
 ```
 
-The wheel is `py3-none-<platform>`: one wheel serves every Python 3.10 or later on its
-platform. The library search order is `RICEMATH_HT_HX_LIB`, then `_lib/` next to
-`_native.py` (an installed wheel), then the checkout's `target/release/`.
+The wheel is `cp311-abi3-<platform>`: one wheel serves every CPython 3.11 or later on its
+platform. In an installed wheel, `import pyrmhthx` uses the compiled pyo3 module
+`pyrmhthx._native_pyo3`; the ctypes layer is the fallback when that module cannot be
+imported (for example the source tree on `PYTHONPATH`). The ctypes layer searches for the
+C library in `RICEMATH_HT_HX_LIB`, then `_lib/` next to `_native.py`, then the checkout's
+`target/release/`; the wheel holds no C library.
 `.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64; manylinux and
-musllinux), macOS (x86_64, arm64) and Windows (AMD64) wheels and runs the replay test
-on each; it publishes nothing. To build a wheel locally:
+musllinux), macOS (x86_64, arm64) and Windows (AMD64) wheels with maturin-action and runs
+the replay test through the pyo3 module on each; it publishes nothing and reads no secret.
+`python/pyproject.toml` sets the maturin build backend with `bindings = "pyo3"`,
+`module-name = "pyrmhthx._native_pyo3"` and the pyo3 feature `abi3-py311`. To build a
+wheel locally:
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cd python && maturin build --release --offline --locked -j 2 --out ../target/wheels
 ```
+
+The gate builds this wheel, installs it in a fresh virtual environment, checks that
+`pyrmhthx._native_pyo3` is the compiled module in use and replays
+`python/tests/test_replay.py` (f64 and f32, equal bits).
 
 ## Why ctypes
 
 The package calls the existing [C library](c-api.md) through `ctypes.CDLL`.
-It has no formulas, compiled Python extension or numerical dependency of its own.
+The ctypes layer has no formulas, compiled Python extension or numerical dependency of its own.
 The C boundary calls the Rust core; Python copies its values and error details.
 Build the shared C library once and use the Python source package directly.
 
