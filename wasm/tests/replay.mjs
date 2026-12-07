@@ -12,6 +12,7 @@ const number = (s) => { assert.match(s, /^[0-9a-f]{16}$/); view.setBigUint64(0, 
 const values = (x) => typeof x === 'number' ? [x] : Object.values(x);
 let count = 0, end, differences = 0;
 const seen = new Set();
+const seenStatus = new Set();
 const difference = (at, error) => {
   if (differences < 20) console.error(`${at}: ${error.message}`);
   differences += 1;
@@ -40,6 +41,7 @@ for (const line of readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.
       code = e.status;
       input = e.input || '-';
     }
+    seenStatus.add(code % 256);
     assert.equal(code, Number(status), 'status');
     assert.equal(input, field, 'detail field');
     assert.equal(got.join(',') || '-', expected, 'result bits');
