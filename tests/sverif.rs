@@ -2173,7 +2173,7 @@ const D5_BINDINGS: [D5Binding; 9] = [
         &["go/cgo/hthxcgo.go"],
         &["go/cgo/hthxcgo_test.go"],
     ),
-    ("python", &["python/ricemath_ht_hx"], &["python/tests"]),
+    ("python", &["python/pyrmhthx"], &["python/tests"]),
     ("perl", &["perl/lib"], &["perl/t"]),
     (
         "matlab",
