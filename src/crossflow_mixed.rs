@@ -95,7 +95,9 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
     let a = -(-ntu).exp_m1();
-    if cr == T::ZERO {
+    // Cr below EPSILON (zero and subnormal included): the first term in Cr is -Cr a^2 / 2,
+    // below one rounding of a, and `Cr * a` would underflow (F6, D3.27).
+    if cr < T::EPSILON {
         return value(a);
     }
     value(-(-(cr * a)).exp_m1() / cr)
@@ -137,7 +139,9 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
-    if cr == T::ZERO {
+    // Cr below EPSILON (zero and subnormal included): the first term in Cr is
+    // -Cr NTU^2 exp(-NTU) / 2, at most about Cr / 3 relative to the Cr = 0 value (F6, D3.27).
+    if cr < T::EPSILON {
         return value(-(-ntu).exp_m1());
     }
     let b = -(-(cr * ntu)).exp_m1();

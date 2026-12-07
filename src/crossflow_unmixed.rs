@@ -155,7 +155,10 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
     if ntu == T::ZERO {
         return value(T::ZERO);
     }
-    if cr == T::ZERO {
+    // Cr below EPSILON (zero and subnormal included): the first term in Cr of the series is
+    // -Cr NTU^2 exp(-NTU) / 2, at most about Cr / 3 relative to the Cr = 0 value, so the
+    // Cr = 0 form is within one rounding there and `Cr * NTU` does not underflow (F6, D3.27).
+    if cr < T::EPSILON {
         return value(-(-ntu).exp_m1());
     }
     let x = ntu;
