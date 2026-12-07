@@ -31,9 +31,9 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D6.1, D6.2, D6.3, D6.4, D6.5, D6.6, D6.7, D6.8, D6.9, D6.10 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py`: rustdoc sections OK. Units, range, citation and f32-policy review not done. PLAN.md says no both-mixed inverse, while spec/both_mixed_inverse.yaml exists (documentation discrepancy, not a code failure). |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: files match tests/fixtures/MANIFEST. |
 | D7.2, D7.3, D7.4, D7.5, D7.6, D7.7, D7.8, D7.9 | SKIPPED | Mutation and scratch-body checks and the semantic test audit are not done in this row. |
-| D7.10 | yes | `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME exits 0, last line `GATE GREEN` (see Gate result). |
+| D7.10 | yes | `tools/gate.sh` exits 0, last line `GATE GREEN` (see Gate result). |
 
-Gate result: GATE_RESULT_PLACEHOLDER
+Gate result: `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (Rust, C, Go, wasm, Excel XLL and the other steps). This run used the default TMPDIR and XDG_CACHE_HOME, because the environment-prefixed form of the command was not permitted in this session. The Wine failure of the first check did not occur again.
 
 ## Findings
 F1, grade B, still open: the audit is not complete. Closed part: D2.1, D2.2, D2.6, D2.8, D2.10, D2.11, D2.12, D2.14, D2.15, D2.16, D2.18, D2.22 and D7.10 are now yes (evidence in the table). Open part: route S and route X, 120-digit runs, the both-mixed arrangement in correction_factor and size_ua, profile functions, the 200-point approximation grid (D2), the D3 and D4 clause audit, the binding inventory (D5), the documentation review (D6) and the mutation checks (D7). No check showed a wrong value; this is an audit limitation, not a code fault, so there is no ignored failing test. The follow-up rows are in docs/sverif/followups.md.
