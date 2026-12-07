@@ -13,6 +13,8 @@ Row HX-SVERIF-4-RECHECK-2, after the fix rows HX-SVERIF-FIX-R2-1 to HX-SVERIF-FI
 
 Statements checked again in this row: D1.9 (now no, documentation gap, finding F11) and D5.6 (now yes). The other SKIPPED statements need a tool that is not available (D1.8: upstream source; D7.8: mutation tool) or a cross table or per-call harness that this row may not add in its file set (D3.24, D5.3, D5.4, D5.5, D5.7, D5.9, D5.12, D5.14 to D5.19, D6.6, D6.8, D7.2, D7.3, D7.6, D7.7); they stay SKIPPED with the reason in the table and are part of F1.
 
+Gate (recheck 2): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. It ran with the default TMPDIR and XDG_CACHE_HOME, because the environment-prefixed form was not permitted in this session.
+
 ## Tools and validation
 `python3 -I -c 'import mpmath'` succeeds on this recheck: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 load with the default Python 3 and `-I`. `python3 -I tools/sverif/fresh_points.py --out <temporary file>` followed by `cmp` with `tests/sverif/generated/fresh_points.tsv` reproduces the committed TSV byte for byte (header `mpmath 1.3.0 upstream none`). `cargo public-api` and llvm-tools-preview are still not available here; coverage is SKIPPED and is never correctness evidence. The upstream `ht` source and the printed source text (Shah and Sekulic) are still not available; no upstream result is claimed.
 
