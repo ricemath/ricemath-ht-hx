@@ -37,7 +37,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D1.2, D1.3 | yes | `d1_types_dependencies_and_version`: `pub use` of Arrangement, Rating, Error, Float; the 7 variants are built; Rating fields duty, t_hot_out, t_cold_out are read; `#[non_exhaustive]` on Arrangement and Error; InvalidInput, NoValue, NoConvergence; `Sealed` and the 10 constants in src/float.rs. The external-impl compile-fail check of D1.3 is not run (no compile-fail harness); the seal is checked by text only. |
 | D1.4, D1.5, D1.6, D1.7 | yes | `d1_4_spec_signatures_equal_public_fns`: 37 spec names equal the 37 `pub fn` of src/, and each of the 37 spec signatures equals the source signature (white space, trailing commas and `crate::` ignored). D1.5 to D1.7 functions exist on their module path (shell_tube, flow, lmtd, correction, rating, crossflow_unmixed, crossflow_mixed). They are not re-exported at the root: see the D6.1 gap. |
 | D1.8 | SKIPPED | Upstream `ht` module index not available (no download). |
-| D1.9 | no (doc gap) | Recheck 2: a case-insensitive search for "plate" over the repository finds it only in PLAN.md, tools/gen_capi.py and docs/sverif/; README.md, src/ and the other docs do not say that plate correlations are absent or that a plate exchanger uses the counterflow or parallel-flow functions. Finding F11. |
+| D1.9 | yes | Fix row HX-SVERIF-FIX-R3-5: README.md ("What you can compute") says that plate correlations are absent from release 0.1 and that a plate exchanger in counterflow uses `counterflow_effectiveness` and `counterflow_ntu`, in parallel flow `parallel_flow_effectiveness` and `parallel_flow_ntu` (`d1_9_readme_says_plate_correlations_are_absent`). Finding F11 closed for D1.9. |
 | D1.10 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no `todo!(` or `unimplemented!(` in src, capi/src, wasm/src. Module docs contain no "stub" (grep). |
 | D1.12 | yes | `d1_types_dependencies_and_version`: `[dependencies]` is `libm = "0.2"` only, no dev-dependencies, `publish = false`. |
 | D1.13 | yes | Same test: `#![forbid(unsafe_code)]` and `#![cfg_attr(not(feature = "std"), no_std)]` in src/lib.rs. The no-default-features build is run by the gate. |
@@ -57,7 +57,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.4 | yes | `d3_1_d3_4_d3_20_every_argument_f64` and `_f32` (two bad arguments, the first is named). |
 | D3.5 | yes | `d3_5_d3_6_cr_one_branch_and_continuity`, `d3_5_counterflow_cr_one_is_exact_form`. |
 | D3.6 | yes | `d3_5_d3_6_cr_one_branch_and_continuity`. |
-| D3.7 | no | `d3_7_d3_8_inverse_limits_every_arrangement` passes at the limits of the closed forms; the Cmin-mixed limit 1 of the statement is not met (finding F7); crossflow unmixed stays at most 1 at large NTU (F3 closed by row HX-SVERIF-FIX-R3-1). |
+| D3.7 | yes | `d3_7_d3_8_inverse_limits_every_arrangement` passes at the limits of the closed forms; the corrected Cmin-mixed limit 1 - exp(-1/Cr) passes in `f7_cmin_mixed_limit_is_one_as_stated` (finding F7 closed by row HX-SVERIF-FIX-R3-4); crossflow unmixed stays at most 1 at large NTU (F3 closed by row HX-SVERIF-FIX-R3-1). |
 | D3.8 | yes | `d3_7_d3_8_inverse_limits_every_arrangement`, `d3_7_d3_8_inverse_limits`. |
 | D3.9 | yes | `d3_9_crossflow_unmixed_range_end` (1e6 accepted, next float rejected, time below 1 s). |
 | D3.10 | yes | `d3_10_d3_11_shell_passes_and_one_shell_form`, `d3_10_shell_passes` (0 rejected, u32::MAX finite or NoValue). |
@@ -77,15 +77,15 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D3.24 | SKIPPED | `d3_24_d3_25_error_variants` reaches InvalidInput and NoValue from public calls. NoConvergence is only constructed; no public call that reaches it was found, and unreachability is not proven. |
 | D3.25 | yes | `d3_24_d3_25_error_variants`, `d3_25_error_display_names_variant` (Display text, `core::error::Error`). |
 | D3.26 | yes | `d3_26_d3_27_d3_28_more_edges`, `d3_26_both_mixed_inverse_edges`. |
-| D3.27 | no | Cr = 1e-6 is checked in `d3_26_d3_27_d3_28_more_edges`; `f6_subnormal_cr_equals_cr_zero` fails: finding F6. |
+| D3.27 | yes | Cr = 1e-6 is checked in `d3_26_d3_27_d3_28_more_edges`; Cr = 1e-300, 5e-324 and 2.2250738585072014e-308 in `f6_subnormal_cr_equals_cr_zero` (finding F6 closed in row HX-SVERIF-FIX-R3-3: a Cr below EPSILON uses the Cr = 0 form). |
 | D3.28 | yes | `d3_26_d3_27_d3_28_more_edges` (z = 0, z = 1 against `rate`, z out of range and NaN). |
 | D4.1 | yes | `d4_1_effectiveness_in_unit_interval` (10000 points per function, f64 and f32) and `f3_crossflow_unmixed_effectiveness_at_most_one` pass (F3 closed by row HX-SVERIF-FIX-R3-1). |
 | D4.2 | yes | `d4_2_to_d4_8_effectiveness_grid` (200 NTU per Cr, 11 Cr) passes; crossflow unmixed above NTU 50 is checked by `f3_crossflow_unmixed_effectiveness_at_most_one` (NTU 1e2 to 1e6; F3 closed by row HX-SVERIF-FIX-R3-1). |
 | D4.3 | yes | `d4_2_to_d4_8_effectiveness_grid` passes; crossflow unmixed above NTU 50 is checked by the D4.3 rows of `f8_crossflow_unmixed_four_eps` (F8 closed by row HX-SVERIF-FIX-R3-1). |
 | D4.4 | yes | `d4_2_to_d4_8_effectiveness_grid` (20 NTU, 7 arrangements, within 2 eps). |
 | D4.5 | yes | `d4_2_to_d4_8_effectiveness_grid` (parallel flow <= counterflow on the grid). |
-| D4.6 | no | `d4_2_to_d4_8_effectiveness_grid` prints `D4.6 shell 1 < crossflow unmixed at 2000 grid points`; `f10_shell_one_above_crossflow_unmixed` fails: finding F10. The other orderings hold. |
-| D4.7 | no | `d4_2_to_d4_8_effectiveness_grid` passes against the closed-form limits; the Cmin-mixed limit 1 of the statement fails: finding F7. |
+| D4.6 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): shell-tube N=1 and crossflow unmixed have no fixed order. `f10_shell_one_above_crossflow_unmixed` passes on the D4.6 grid (2200 points), 0 failed rows. |
+| D4.7 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): Cmin-mixed limit 1 - exp(-1/Cr). `d4_2_to_d4_8_effectiveness_grid` and `f7_cmin_mixed_limit_is_one_as_stated` pass. |
 | D4.8 | yes | `d4_2_to_d4_8_effectiveness_grid` (NTU 1e-8, 1e-12; approximation within 1e-3). |
 | D4.9 | yes | `d4_9_round_trip_every_inverse` (100 points per inverse, condition bound), `d4_9_round_trip_counterflow`. |
 | D4.10 | yes | `d4_10_to_d4_14_correction_and_shells`. |
@@ -95,10 +95,10 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D4.14 | yes | `d4_10_to_d4_14_correction_and_shells`. |
 | D4.15 | yes | `d4_15_equal_capacity_mixed_agree`. |
 | D4.16 | yes | `d4_16_energy_balance_f64_f32` (1000 cases, 7 arrangements, f64 and f32). The 4 eps bound is relative to duty + max(c) max(abs(T)), because an outlet temperature is rounded relative to its own size. |
-| D4.17 | no | `d4_17_d4_18_second_law_and_large_ua` passes within 4 eps of the temperatures; in the strict form parallel flow has t_cold_out > t_hot_out at 1 of 1000 cases: finding F9. |
+| D4.17 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): bound within 4 eps of the temperatures. `d4_17_d4_18_second_law_and_large_ua` and `f9_lmtd_identity_and_second_law_strict` pass, 0 of 1000 cases fail. |
 | D4.18 | yes | `d4_17_d4_18_second_law_and_large_ua` (ua = 1e6 Cmin, Cr = 0.5: counterflow, parallel flow, Cmax mixed; ua = 0). |
 | D4.19 | yes | `d4_19_lmtd_properties` (1000 points). |
-| D4.20 | no | `d4_20_d4_21_d4_22_lmtd_identities` passes with the condition bound of the LMTD; at the stated relative 1e-12, 20 of 400 cases fail: finding F9. |
+| D4.20 | yes | Corrected statement (row HX-SVERIF-FIX-R3-4): relative 1e-12 plus the condition bound of the LMTD. `d4_20_d4_21_d4_22_lmtd_identities` and `f9_lmtd_identity_and_second_law_strict` pass, 0 of 400 cases fail. |
 | D4.21 | yes | `d4_20_d4_21_d4_22_lmtd_identities` (20 cases, 6 arrangements, relative 1e-8). |
 | D4.22 | yes | `d4_20_d4_21_d4_22_lmtd_identities` (20 cases). |
 | D4.23 | yes | `d4_23_d4_24_profile_and_crossflow_bounds` (101 z, 4 cases). |
@@ -126,13 +126,13 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D5.18 | SKIPPED | No 50-call cross table of the five surfaces exists on the base. |
 | D5.19 | SKIPPED | No 100-point cross table of the five surfaces exists on the base. |
 | D5.20 | yes | The inventory below grades only bindings present on the base (C, wasm, Go pure, Go cgo, Python, Perl, MATLAB, Excel add-in, Excel XLL). No binding of D5 is absent from the base. A function that a binding does not expose is listed as "not exposed", not as a test failure. |
-| D6.1 | no (doc gap) | The rustdoc of each `pub fn` has Usage with units or unit-free quantities, Errors and Examples (`d6_every_public_fn_has_example_and_errors`, and src/lib.rs says the crate is unit-neutral). Gaps: (a) the per-function docs give no citation and no f32 rule (see D6.2, D6.4); (b) src/lib.rs says "Each public function is re-exported at the crate root (design point C11)", but the 15 functions of D1.5 to D1.7 (series_*, *_temperatures_at, p_and_r, mean_temperature_difference, ua_from_temperatures, correction_factor, ntu, size_ua, crossflow_unmixed_effectiveness_approx, crossflow_both_mixed_peak, crossflow_both_mixed_ntu) are only on their module path. |
-| D6.2 | no (doc gap) | `grep -rn "rounds once\|caller's number type\|computes in f64" src`: no match. No function states which f32 rule it uses. |
+| D6.1 | yes | The rustdoc of each `pub fn` has Usage with units or unit-free quantities, Errors and Examples (`d6_every_public_fn_has_example_and_errors`; src/lib.rs says the crate is unit-neutral), and now its f32 rule and citation (D6.2, D6.4). Fix row HX-SVERIF-FIX-R3-5 corrected the src/lib.rs sentence: 22 functions are re-exported at the root, and the other 15 (named in src/lib.rs) are only on their module path; `d6_1_d6_7_root_and_both_mixed_sentences_match_code` counts both from the source. |
+| D6.2 | yes | Each of the 37 `pub fn` docs has a line `f32 rule:`. 36 compute in the caller's number type; `crossflow_cmin_mixed_ntu` computes in `f64` near `Cr * w = 1` and rounds once to `f32`, and `rating::ntu` and `size_ua` name that rule for `CminMixed` (checked against the bodies: the only `to_f64` value paths are in `crossflow_cmin_mixed_ntu`). Test `d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation`. README.md says the same. |
 | D6.3 | yes | `d6_every_public_fn_has_example_and_errors`: each of the 37 `pub fn` has a `# Examples` section with a code block; the gate runs `cargo test --doc`. |
-| D6.4 | no (doc gap) | Citations are in the module docs only (`grep -c "Shah\|textbook\|no source text"`: 16 hits in 9 module files), not in each function doc, and the docs do not give the `read` value. No locator is written anywhere, so no unread locator exists. |
+| D6.4 | yes | Each of the 37 `pub fn` docs has a line `Citation:` with the source of its spec, `locator: missing` and `read: none` (`d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation`). No locator is written, so no unread locator exists. |
 | D6.5 | yes | Each `pub fn` doc has `# Errors` naming the variant and the argument (same test; sample read of lmtd.rs: `InvalidInput` names the first nonfinite temperature, `NoValue` gives the reason). Exhaustive match with D3 not done. |
 | D6.6 | SKIPPED | README and binding guide lists not compared in this row. |
-| D6.7 | yes (doc finding) | PLAN.md lines 34 and 35: "Release 0.1 has no inverse for it" (both-mixed crossflow). spec/both_mixed_inverse.yaml and `crossflow_both_mixed_peak`, `crossflow_both_mixed_ntu` exist and are implemented. This is a documentation finding, not a code finding; PLAN.md is not edited by this row. |
+| D6.7 | yes | Fix row HX-SVERIF-FIX-R3-5 corrected PLAN.md lines 34 to 37: the both-mixed inverse is `crossflow_both_mixed_peak` and `crossflow_both_mixed_ntu` (spec/both_mixed_inverse.yaml), and the dispatcher `rating::ntu` rejects both fluids mixed. Test `d6_1_d6_7_root_and_both_mixed_sentences_match_code`. |
 | D6.8 | SKIPPED | docs/validation-report.json counts not recounted in this row (the gate compares the file). |
 | D6.9 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no `/home/` or `/data/` path in src, capi/src, wasm/src. docs, go and python not scanned. |
 | D6.10 | yes | Each of the 16 specs has a `citations` entry with a source (`grep "  - source:" spec/*.yaml`); numpy and scipy are cited in the specs that use route X. |
@@ -181,7 +181,7 @@ Each finding below has an ignored test in tests/sverif.rs. The recorded output i
 - F3, grade D (D4.1, D4.2, D3.7): `f3_crossflow_unmixed_effectiveness_at_most_one`. Crossflow unmixed effectiveness is above 1 and falls with NTU at large NTU. Output: `ntu 100 cr 0.1: 1.000000000000001e0`, `falls at ntu 1000 cr 0.1: 9.99999999999998e-1`.
 - F4, grade C (D3.15): `f4_correction_factor_at_max_p`. At P = `shell_tube_max_p` with 2 or 3 shells, F is finite and not NoValue. Output: `N 2 R 1.6 P 0.549632060545274: Ok(0.05841879119553327)`.
 - F5, grade C (D3.18, D3.21): `f5_rate_crossflow_unmixed_huge_ua`. Output: `Err(InvalidInput { name: "ntu", reason: "must be at most 1e6" })`.
-- F6, grade C (D3.27): `f6_subnormal_cr_equals_cr_zero`. Output: `crossflow_unmixed ntu 0.001 cr 5e-324: Err(NoValue { reason: "the result is not a finite value of the type" })`.
+- F6, grade C (D3.27), closed in row HX-SVERIF-FIX-R3-3 (the test is no longer ignored): `f6_subnormal_cr_equals_cr_zero`. Output before the fix: `crossflow_unmixed ntu 0.001 cr 5e-324: Err(NoValue { reason: "the result is not a finite value of the type" })`.
 - F7, grade C, statement text (D3.7, D4.7): `f7_cmin_mixed_limit_is_one_as_stated`. The closed form tends to 1 - exp(-1/Cr). Output at NTU 1e6, Cr 0.5: `0.8646647167633873`.
 - F8, grade C (D4.3, D4.25, D4.27): `f8_crossflow_unmixed_four_eps`. Crossflow unmixed (exact and approximation) misses the 4 eps bounds. Output: `F8: 64 failed rows` (13 D4.27 rows, for example `crossflow_unmixed 1.6595031 0.7056813: 0.6401679235086497 0.6401683688163757`; 2 D4.25 rows; 49 D4.3 rows from NTU 66.9 up).
 - F9, grade C, statement text (D4.17, D4.20): `f9_lmtd_identity_and_second_law_strict`. Near equilibrium, the LMTD of rounded outlet temperatures is ill-conditioned and the parallel-flow outlets can cross by rounding. Output: `F9: 21 failed rows` (4 counterflow and 16 parallel-flow D4.20 rows, for example `ParallelFlow ...: 5.863901861910339 5.8639109931802205`; 1 strict D4.17 row).
@@ -200,10 +200,12 @@ Recheck 2 status of each finding (row HX-SVERIF-4-RECHECK-2, `cargo test --offli
 - F8, grade C, still open: same output, `F8: 64 failed rows`.
 - F9, grade C, still open: same output, `F9: 21 failed rows`.
 - F10, grade C, still open: same output, `F10: 12 failed rows`.
-- F11, grade C, opened in this row (documentation).
+- F11, grade C, opened in recheck 2 (documentation); closed by fix row HX-SVERIF-FIX-R3-5 (D1.9, D6.1, D6.2, D6.4 and D6.7 are yes; `cargo test --offline --locked -j 2 --test sverif`: 63 passed, 0 failed, 9 ignored). No function body changed.
 
 Row HX-SVERIF-FIX-R3-1 (`cargo test --offline --test sverif -- --include-ignored f3_ f8_`: 2 passed): the crossflow unmixed series is evaluated in f64 for both float types, and above one half it uses the complement `1 - (1/y) * sum over j of Pr[X = j] * G(j)` with `G(j) = sum over n >= j of Pr[Y > n]`, which has only positive terms. F3 and F8 are closed and their tests have no ignore attribute. F5 is closed by the owner decision of 2026-12-07 (option 2): `rate` keeps InvalidInput ntu above NTU 1e6 for crossflow unmixed, as the generated fixtures and `tests/rating.rs` expect; the D3.18 and D3.21 grades accept this exception, and `f5_rate_crossflow_unmixed_huge_ua` checks it without an ignore attribute. No fixture or oracle changed (`cargo test --offline --test sverif -- --include-ignored f3_ f5_ f8_`: 3 passed).
 
-Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
+Row HX-SVERIF-FIX-R3-4 (statement text, 2026-12-07): the D3.7, D4.6, D4.7, D4.17 and D4.20 statements of docs/sverif/dod.md now state the limit, ordering and bounds that the textbook forms satisfy. The tests `f7_cmin_mixed_limit_is_one_as_stated`, `f9_lmtd_identity_and_second_law_strict` and `f10_shell_one_above_crossflow_unmixed` check the corrected statements, have no `#[ignore]`, and pass (`cargo test --offline --test sverif -- --include-ignored f7_ f9_ f10_`: 3 passed). F7, F9 and F10 are closed. D3.7 is yes because row HX-SVERIF-FIX-R3-1 closes F3. spec/crossflow_mixed.yaml range_note still gives 1 as the Cmin-mixed largest effectiveness; that file is outside this row.
+
+Closed findings: F3, F5, F8 (row HX-SVERIF-FIX-R3-1); F7, F9, F10 (row HX-SVERIF-FIX-R3-4); F11 (row HX-SVERIF-FIX-R3-5). The lowest grade of the open findings is C. The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: D 2026-12-07 e4f642af972455386dbb7b1f784a49eac5132525

@@ -72,6 +72,11 @@ use crate::solve::{Grow, solve_monotone};
 /// Use consistent units for `UA` and capacity rates; identify the mixed stream
 /// by capacity rate, not by which stream is hot.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `ntu` or `cr`, checked in that order.
@@ -95,7 +100,9 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
     let a = -(-ntu).exp_m1();
-    if cr == T::ZERO {
+    // Cr below EPSILON (zero and subnormal included): the first term in Cr is -Cr a^2 / 2,
+    // below one rounding of a, and `Cr * a` would underflow (F6, D3.27).
+    if cr < T::EPSILON {
         return value(a);
     }
     value(-(-(cr * a)).exp_m1() / cr)
@@ -114,6 +121,11 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// `[0, 1]`. Both inputs and the returned effectiveness have no unit.
 /// Use consistent units for `UA` and capacity rates; identify the mixed stream
 /// by capacity rate, not by which stream is hot.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -137,7 +149,9 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
-    if cr == T::ZERO {
+    // Cr below EPSILON (zero and subnormal included): the first term in Cr is
+    // -Cr NTU^2 exp(-NTU) / 2, at most about Cr / 3 relative to the Cr = 0 value (F6, D3.27).
+    if cr < T::EPSILON {
         return value(-(-ntu).exp_m1());
     }
     let b = -(-(cr * ntu)).exp_m1();
@@ -161,6 +175,11 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// Use consistent units for `UA` and capacity rates; identify the mixed stream
 /// by capacity rate, not by which stream is hot.
 /// For positive `cr`, effectiveness has a maximum and does not always rise with NTU.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -226,6 +245,11 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// at `cr = 0` it must be below 1. Do not swap the mixed stream or assume every
 /// effectiveness below 1 is attainable.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `effectiveness` or `cr`, checked in that order.
@@ -277,6 +301,12 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 /// For positive `cr`, effectiveness must be below `1 - exp(-1 / cr)`;
 /// at `cr = 0` it must be below 1. Do not swap the mixed stream or assume every
 /// effectiveness below 1 is attainable.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`). For `f32`, when `Cr * w`
+/// rounds to 1, it computes in `f64` and rounds once to `f32`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
@@ -369,6 +399,11 @@ fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
 /// Supply the dimensionless capacity ratio `cr = Cmin / Cmax` in `(0, 1]`.
 /// The returned pair locates the maximum before effectiveness decreases with NTU.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 /// Invalid `cr`: [`Error::InvalidInput`]; zero `cr`: [`Error::NoValue`].
 ///
@@ -418,6 +453,11 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
 ///
 /// Supply dimensionless effectiveness and `cr = Cmin / Cmax`. For positive `cr`,
 /// effectiveness must be below the peak; the result selects the lower NTU solution.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] at/above the peak.

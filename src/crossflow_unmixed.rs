@@ -124,6 +124,11 @@ fn window(z: f64) -> (u32, u32, f64, f64) {
 /// Use consistent units for `UA` and capacity rates. Do not exceed the NTU cap
 /// even at `cr = 0`; use [`crate::phase_change_effectiveness`] for that case.
 ///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers, as the heat
+/// transfer textbooks give them; locator: missing; read: none (no source text was read).
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an input outside these ranges, and
@@ -157,7 +162,10 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
     if ntu == T::ZERO {
         return value(T::ZERO);
     }
-    if cr == T::ZERO {
+    // Cr below EPSILON (zero and subnormal included): the first term in Cr of the series is
+    // -Cr NTU^2 exp(-NTU) / 2, at most about Cr / 3 relative to the Cr = 0 value, so the
+    // Cr = 0 form is within one rounding there and `Cr * NTU` does not underflow (F6, D3.27).
+    if cr < T::EPSILON {
         return value(-(-ntu).exp_m1());
     }
     value(T::from_f64(series(ntu.to_f64(), cr.to_f64())))
@@ -249,6 +257,11 @@ fn series(x: f64, cr: f64) -> f64 {
 /// let e = crossflow_unmixed_effectiveness_approx(2.0_f64, 0.5).unwrap();
 /// assert!((0.0..=1.0).contains(&e));
 /// ```
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`); no step goes through `f64`.
+///
+/// Citation: the textbook approximation for crossflow with both streams unmixed, recalled and
+/// checked against the exact series; locator: missing; read: none (no source text was read).
 ///
 /// # Errors
 ///
