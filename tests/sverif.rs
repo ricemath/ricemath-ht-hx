@@ -2696,7 +2696,7 @@ fn d6_1_d6_7_root_and_both_mixed_sentences_match_code() {
     let rooted = names.iter().filter(|n| words.contains(&n.as_str())).count();
     let total = names.len();
     assert!(
-        lib.contains(&format!("The {} functions", rooted)),
+        lib.contains(&format!("The {rooted} functions")),
         "root count {rooted}"
     );
     assert!(lib.contains(&format!("The other {} functions", total - rooted)));
