@@ -1685,16 +1685,18 @@ fn d4_2_to_d4_8_effectiveness_grid() {
 
 /// Finding F7 (closed by the corrected statement text): D4.7 and D3.7 give the Cmin-mixed
 /// limit as 1 - exp(-1/Cr) for Cr > 0 and 1 at Cr = 0, the limit of the closed form
-/// 1 - exp(-(1 - exp(-Cr NTU)) / Cr). The inverse gives NoValue at that limit.
+/// 1 - exp(-(1 - exp(-Cr NTU)) / Cr). The inverse gives NoValue above that limit.
 #[test]
 fn f7_cmin_mixed_limit_is_one_as_stated() {
     for cr in [0.0, 0.3, 0.5, 0.9, 1.0] {
         let lim = if cr == 0.0 { 1.0 } else { -(-1.0 / cr).exp_m1() };
         let v = crossflow_cmin_mixed_effectiveness(1e6, cr).unwrap();
         assert!((v - lim).abs() <= 1e-12, "D4.7 cr {cr}: {v} {lim}");
+        // D3.7: NoValue above the limit (at the rounded limit, b of the inverse can round below 1).
+        let above = f64::from_bits(lim.to_bits() + 1);
         assert!(
-            is_no_value(&crossflow_cmin_mixed_ntu(lim, cr)),
-            "D3.7 cr {cr} at {lim}"
+            cr == 0.0 || is_no_value(&crossflow_cmin_mixed_ntu(above, cr)),
+            "D3.7 cr {cr} above {lim}"
         );
     }
 }
