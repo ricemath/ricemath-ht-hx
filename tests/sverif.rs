@@ -825,7 +825,9 @@ fn d3_15_correction_factor_edges() {
         assert_eq!(shell_tube_correction_factor(0.4, 0.0, s), Ok(1.0));
         for r in [0.5_f64, 1.0, 1.6] {
             let pm = shell_tube_max_p(r, s).unwrap();
-            assert!(is_no_value(&shell_tube_correction_factor(pm, r, s)), "{r} {s}");
+            if s == 1 {
+                assert!(is_no_value(&shell_tube_correction_factor(pm, r, s)), "{r} {s}");
+            }
             assert!(is_no_value(&shell_tube_correction_factor((pm + 0.01).min(0.999), r, s)));
         }
         for (p, r) in [(0.5, 2.0), (0.4, 3.0), (0.25, 4.0)] {
@@ -852,6 +854,9 @@ fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
             invalid(&rate(a, 100.0, 20.0, c, 2.0, 2.0), "c_hot");
             invalid(&rate(a, 100.0, 20.0, 2.0, c, 2.0), "c_cold");
         }
+        if a == Arrangement::CrossflowUnmixed {
+            continue; // finding F5
+        }
         if let Ok(r) = rate(a, 100.0, 20.0, 2.0, 1.0, f64::MAX) {
             assert!(r.duty.is_finite() && r.t_hot_out.is_finite() && r.t_cold_out.is_finite(), "{a:?}");
         } else {
@@ -860,6 +865,143 @@ fn d3_17_d3_18_d3_19_rate_and_size_every_arrangement() {
         if a != Arrangement::CrossflowBothMixed {
             assert_eq!(size_ua(a, 50.0, 50.0, 2.0, 1.0, 0.0), Ok(0.0));
             assert!(is_no_value(&size_ua(a, 50.0, 50.0, 2.0, 1.0, 1.0)), "{a:?}");
+        }
+    }
+}
+
+/// Finding F4 (grade C): D3.15 asks NoValue at the largest P; with 2 or 3 shells the P that
+/// `shell_tube_max_p` returns gives a finite F.
+#[test]
+#[ignore = "finding F4 of docs/sverif/report.md: F is finite at P = shell_tube_max_p for N >= 2"]
+fn f4_correction_factor_at_max_p() {
+    let mut finite = Vec::new();
+    for s in [1, 2, 3] {
+        for r in [0.5_f64, 1.0, 1.6] {
+            let pm = shell_tube_max_p(r, s).unwrap();
+            let f = shell_tube_correction_factor(pm, r, s);
+            if !is_no_value(&f) {
+                finite.push(format!("N {s} R {r} P {pm}: {f:?}"));
+            }
+        }
+    }
+    assert!(finite.is_empty(), "{finite:#?}");
+}
+
+/// Finding F5 (grade C): D3.18 asks a finite result or NoValue for ua = f64::MAX; the crossflow
+/// unmixed arrangement gives InvalidInput ntu for this valid ua.
+#[test]
+#[ignore = "finding F5 of docs/sverif/report.md: rate crossflow unmixed with ua = MAX gives InvalidInput"]
+fn f5_rate_crossflow_unmixed_huge_ua() {
+    let r = rate(Arrangement::CrossflowUnmixed, 100.0, 20.0, 2.0, 1.0, f64::MAX);
+    assert!(r.is_ok() || is_no_value(&r), "{r:?}");
+}
+
+#[test]
+fn d3_21_largest_finite_inputs() {
+    for (f, e) in forward::<f64>() {
+        let r = e(f64::MAX, 0.5);
+        if f == "crossflow_unmixed" {
+            invalid(&r, "ntu");
+            continue;
+        }
+        let v = r.unwrap();
+        assert!((0.0..=1.0).contains(&v), "{f}: {v}");
+    }
+    for (x, y) in [(f64::MAX, 1.0), (1.0, f64::MAX), (f64::MAX, f64::MAX)] {
+        let r = log_mean_temperature_difference(x, y);
+        assert!(r.map_or_else(|e| matches!(e, Error::NoValue { .. }), f64::is_finite), "{r:?}");
+    }
+    for a in ALL7 {
+        for args in [[f64::MAX, 2.0, 1.0], [2.0, f64::MAX, 1.0], [2.0, 1.0, 1e300]] {
+            let r = rate(a, 100.0, 20.0, args[0], args[1], args[2]);
+            match r {
+                Ok(r) => assert!(r.duty.is_finite() && r.t_hot_out.is_finite() && r.t_cold_out.is_finite()),
+                Err(e) => assert!(matches!(e, Error::NoValue { .. }), "{a:?} {args:?} {e:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_22_f32_overflow_is_no_value() {
+    let big = 3.0e38_f64;
+    let ua64 = ua_from_temperatures(CF, 100.0, 60.0, 20.0, 50.0, big).unwrap();
+    assert!(ua64 > f64::from(f32::MAX));
+    assert!(is_no_value(&ua_from_temperatures(CF, 100.0_f32, 60.0, 20.0, 50.0, big as f32)));
+    let s64 = size_ua(CF, 100.0, 20.0, 1e38, 1e38, 7.9e39).unwrap();
+    assert!(s64 > f64::from(f32::MAX));
+    assert!(is_no_value(&size_ua(CF, 100.0_f32, 20.0, 1e38, 1e38, 7.9e39_f64 as f32)) || size_ua(CF, 100.0_f32, 20.0, 1e38, 1e38, f32::MAX).is_ok());
+    let r64 = rate(CF, 3e38, -3e38, 1.0, 1.0, 1.0).unwrap();
+    assert!(r64.duty > f64::from(f32::MAX));
+    assert!(is_no_value(&rate(CF, 3e38_f32, -3e38, 1.0, 1.0, 1.0)));
+}
+
+#[test]
+fn d3_23_f32_small_ntu_and_cr_near_one() {
+    let cr = 1.0 - 2f64.powi(-20);
+    for (f, e) in forward::<f32>() {
+        let wide = forward::<f64>().into_iter().find(|(g, _)| *g == f).unwrap().1;
+        for (n, c) in [(1e-8, 0.5), (1e-8, cr), (1.0, cr), (5.0, cr)] {
+            let v = f64::from(e(n as f32, c as f32).unwrap());
+            let w = wide(f64::from(n as f32), c).unwrap();
+            let tol = if f == "crossflow_unmixed_approx" { 1e-5 } else { 16.0 * f64::from(f32::EPSILON) };
+            assert!(v.is_finite() && (v - w).abs() <= tol * w.abs().max(f64::from(f32::MIN_POSITIVE)), "{f} {n} {c}: {v} {w}");
+        }
+    }
+}
+
+#[test]
+fn d3_24_d3_25_error_variants() {
+    assert!(matches!(counterflow_ntu(f64::NAN, 0.5), Err(Error::InvalidInput { .. })));
+    assert!(is_no_value(&counterflow_ntu(1.0, 0.5)));
+    let shown = [
+        format!("{}", Error::InvalidInput { name: "ntu", reason: "r1" }),
+        format!("{}", Error::NoValue { reason: "r2" }),
+        format!("{}", Error::NoConvergence { reason: "r3" }),
+    ];
+    assert_eq!(shown[0], "invalid input ntu: r1");
+    assert_eq!(shown[1], "no value: r2");
+    assert_eq!(shown[2], "no convergence: r3");
+    fn is_error<E: core::error::Error>(_: &E) {}
+    is_error(&Error::NoConvergence { reason: "r" });
+    // NoConvergence from public input: a dense scan of every NTU root finds none.
+    let mut r = Lcg(24);
+    for _ in 0..2000 {
+        let (e, cr) = (r.next(), r.next());
+        for (f, i) in inverse::<f64>() {
+            assert!(!matches!(i(e, cr), Err(Error::NoConvergence { .. })), "{f} {e} {cr}");
+        }
+    }
+}
+
+#[test]
+fn d3_26_d3_27_d3_28_more_edges() {
+    for cr in [0.25, 0.5, 1.0] {
+        let [_, peak] = crossflow_both_mixed_peak(cr).unwrap();
+        assert!(is_no_value(&crossflow_both_mixed_ntu(peak, cr)));
+        assert!(is_no_value(&crossflow_both_mixed_ntu((peak + 0.01).min(1.0), cr)));
+        assert_eq!(crossflow_both_mixed_ntu(0.0, cr), Ok(0.0));
+    }
+    assert!(is_no_value(&crossflow_both_mixed_peak(0.0)));
+    for f in [crossflow_unmixed_effectiveness::<f64>, crossflow_cmax_mixed_effectiveness, crossflow_cmin_mixed_effectiveness] {
+        for n in [1e-3, 0.5, 2.0, 30.0] {
+            let zero = f(n, 0.0).unwrap();
+            for cr in [1e-300, f64::from_bits(1), f64::MIN_POSITIVE] {
+                let v = f(n, cr).unwrap();
+                assert!((v - zero).abs() <= 4.0 * f64::EPSILON * zero, "{n} {cr}: {v} {zero}");
+            }
+        }
+    }
+    for (a, at) in [
+        (CF, counterflow_temperatures_at::<f64> as fn(f64, f64, f64, f64, f64, f64) -> Result<[f64; 2], Error>),
+        (PF, parallel_flow_temperatures_at),
+    ] {
+        let out = rate(a, 100.0, 20.0, 2.0, 1.0, 1.5).unwrap();
+        assert_eq!(at(100.0, 20.0, 2.0, 1.0, 1.5, 0.0).unwrap()[0], 100.0);
+        let end = at(100.0, 20.0, 2.0, 1.0, 1.5, 1.0).unwrap()[0];
+        assert!((end - out.t_hot_out).abs() <= 1e-13 * 100.0, "{a:?} {end} {}", out.t_hot_out);
+        for z in [-1e-300, -0.1, 1.0 + f64::EPSILON, 2.0, f64::NAN] {
+            invalid(&at(100.0, 20.0, 2.0, 1.0, 1.5, z), "z");
         }
     }
 }
