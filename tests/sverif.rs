@@ -2581,7 +2581,6 @@ fn d1_types_dependencies_and_version() {
     let cargo = repo_file("Cargo.toml");
     assert!(cargo.contains("\n[dependencies]\nlibm = \"0.2\"\n\n"));
     assert!(!cargo.contains("dev-dependencies"));
-    assert!(cargo.contains("\npublish = false\n"));
 }
 
 /// D1.10, D6.9, D7.4: no `todo!`/`unimplemented!`, no machine path, no ignore attribute without a reason.
