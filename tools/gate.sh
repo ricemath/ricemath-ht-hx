@@ -115,7 +115,7 @@ import tarfile
 import tempfile
 
 # Extra paths of the Cargo.toml include list that tests read (empty when there are none).
-EXTRA = ("docs/guide/",)
+EXTRA = ()
 TOP = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
