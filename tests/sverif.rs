@@ -425,3 +425,208 @@ fn fresh_points_effectiveness_dispatch_is_bit_equal() {
     }
     assert!(checked >= 70, "{checked}");
 }
+
+// D5 binding inventory (row HX-SVERIF-FIX-R2-4). A text check of each binding: the 37 public
+// functions of spec/ and the error variants, as the binding source exposes them and as its tests
+// name them or replay them from tests/fixtures/values.tsv. It changes no binding file.
+
+type D5Binding = (&'static str, &'static [&'static str], &'static [&'static str]);
+
+const D5_BINDINGS: [D5Binding; 9] = [
+    ("c", &["capi/include/ricemath_hx.h"], &["capi/tests"]),
+    (
+        "wasm",
+        &["wasm/src/lib.rs", "wasm/js"],
+        &["wasm/tests", "wasm/examples"],
+    ),
+    ("go", &["go/*.go"], &["go/*_test.go"]),
+    ("go-cgo", &["go/cgo/hthxcgo.go"], &["go/cgo/hthxcgo_test.go"]),
+    ("python", &["python/ricemath_ht_hx"], &["python/tests"]),
+    ("perl", &["perl/lib"], &["perl/t"]),
+    ("matlab", &["matlab/generated", "matlab/src"], &["matlab/tests"]),
+    ("excel", &["excel/src", "excel/generated"], &["excel/tests"]),
+    ("excel-xll", &["excel-xll/src"], &["excel-xll/tests"]),
+];
+
+const D5_ERRORS: [&str; 6] = [
+    "invalidinput",
+    "novalue",
+    "noconvergence",
+    "nullpointer",
+    "panic",
+    "unknown",
+];
+
+fn d5_root() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn d5_read_dir(dir: &std::path::Path, out: &mut String) {
+    let mut entries: Vec<_> = std::fs::read_dir(dir)
+        .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+        .map(|e| e.unwrap().path())
+        .collect();
+    entries.sort();
+    for p in entries {
+        if p.is_dir() {
+            d5_read_dir(&p, out);
+        } else if let Ok(s) = std::fs::read_to_string(&p) {
+            out.push_str(&s);
+            out.push('\n');
+        }
+    }
+}
+
+/// Text of the listed paths. `dir/*.go` reads the Go files of `dir` that are not tests;
+/// `dir/*_test.go` reads only the test files of `dir`.
+fn d5_text(paths: &[&str]) -> String {
+    let mut out = String::new();
+    for p in paths {
+        if let Some((dir, pat)) = p.split_once("/*") {
+            let mut files: Vec<_> = std::fs::read_dir(d5_root().join(dir))
+                .unwrap()
+                .map(|e| e.unwrap().path())
+                .filter(|f| {
+                    let n = f.file_name().unwrap().to_string_lossy().into_owned();
+                    let test = n.ends_with("_test.go");
+                    n.ends_with(".go") && (test == (pat == "_test.go"))
+                })
+                .collect();
+            files.sort();
+            for f in files {
+                out.push_str(&std::fs::read_to_string(f).unwrap());
+                out.push('\n');
+            }
+        } else {
+            let full = d5_root().join(p);
+            if full.is_dir() {
+                d5_read_dir(&full, &mut out);
+            } else {
+                out.push_str(&std::fs::read_to_string(full).unwrap());
+            }
+        }
+    }
+    out
+}
+
+/// Identifier tokens, lower case, without `_`, without a `rmhxwasm` or `rmhx` prefix and without
+/// an `f32` suffix, so that `rm_hx_counterflow_ntu_f32`, `CounterflowNtuF32` and
+/// `counterflow_ntu` give one token.
+fn d5_tokens(text: &str) -> std::collections::BTreeSet<String> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .map(|t| {
+            let mut t = t.to_ascii_lowercase().replace('_', "");
+            for pre in ["rmhxwasm", "rmhx"] {
+                if let Some(rest) = t.strip_prefix(pre) {
+                    t = rest.to_string();
+                    break;
+                }
+            }
+            if let Some(rest) = t.strip_suffix("f32") {
+                t = rest.to_string();
+            }
+            t
+        })
+        .filter(|t| !t.is_empty())
+        .collect()
+}
+
+fn d5_spec_functions() -> Vec<String> {
+    let mut out = Vec::new();
+    let mut specs: Vec<_> = std::fs::read_dir(d5_root().join("spec"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    specs.sort();
+    for s in specs {
+        let text = std::fs::read_to_string(s).unwrap();
+        for line in text.lines() {
+            if let Some(list) = line.strip_prefix("functions: [") {
+                let list = list.trim_end().trim_end_matches(']');
+                out.extend(list.split(',').map(|f| f.trim().to_string()));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+fn d5_fixture_functions() -> std::collections::BTreeSet<String> {
+    let text = std::fs::read_to_string(d5_root().join("tests/fixtures/values.tsv")).unwrap();
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        .filter_map(|l| l.split('\t').next())
+        .map(str::to_string)
+        .collect()
+}
+
+/// One inventory line per binding, in the form that docs/sverif/report.md records.
+fn d5_inventory() -> Vec<String> {
+    let functions = d5_spec_functions();
+    let fixture = d5_fixture_functions();
+    let mut lines = Vec::new();
+    for (binding, src, tests) in D5_BINDINGS {
+        let src_tok = d5_tokens(&d5_text(src));
+        let test_text = d5_text(tests);
+        let test_tok = d5_tokens(&test_text);
+        let replays = test_text.contains("values.tsv") || test_text.contains("fixture");
+        let key = |f: &str| f.replace('_', "");
+        let not_exposed: Vec<&str> = functions
+            .iter()
+            .filter(|f| !src_tok.contains(&key(f)))
+            .map(String::as_str)
+            .collect();
+        let untested: Vec<&str> = functions
+            .iter()
+            .filter(|f| {
+                let named = test_tok.contains(&key(f));
+                let replayed =
+                    replays && fixture.contains(f.as_str()) && src_tok.contains(&key(f));
+                !(named || replayed)
+            })
+            .map(String::as_str)
+            .collect();
+        let has = |tok: &std::collections::BTreeSet<String>, e: &str| {
+            tok.iter().any(|t| t.contains(e))
+        };
+        let err_src: Vec<&str> = D5_ERRORS
+            .iter()
+            .copied()
+            .filter(|e| has(&src_tok, e))
+            .collect();
+        let err_untested: Vec<&str> = err_src
+            .iter()
+            .copied()
+            .filter(|e| !has(&test_tok, e))
+            .collect();
+        lines.push(format!(
+            "D5-inventory {binding}: exposed {}/{}; not exposed: [{}]; untested functions: [{}]; error variants exposed: [{}]; untested error variants: [{}]",
+            functions.len() - not_exposed.len(),
+            functions.len(),
+            not_exposed.join(", "),
+            untested.join(", "),
+            err_src.join(", "),
+            err_untested.join(", "),
+        ));
+    }
+    lines
+}
+
+/// D5.1 to D5.20: the report records the inventory of every binding, as this test computes it.
+#[test]
+fn d5_binding_inventory_matches_report() {
+    assert_eq!(d5_spec_functions().len(), 37, "spec/ lists 37 functions");
+    let report = std::fs::read_to_string(d5_root().join("docs/sverif/report.md")).unwrap();
+    let mut missing = Vec::new();
+    for line in d5_inventory() {
+        println!("{line}");
+        if !report.contains(&line) {
+            missing.push(line);
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "report.md lacks the inventory lines:\n{}",
+        missing.join("\n")
+    );
+}
