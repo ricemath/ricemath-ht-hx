@@ -91,7 +91,9 @@ Exports:
 - `STATUS`: frozen; the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NO_CONVERGENCE` 3, `NULL_POINTER` 4, `PANIC` 5,
   `UNKNOWN_ERROR` 6) and `BAD_CALL` 100.
 - `HtHxError extends Error`: `status` (C code), `code` (status name), `input` (detail field), `reason`.
-- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns a promise of exactly
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. With no argument, `load()`
+  loads the file `ht-hx.wasm` next to `ht-hx.js` (the npm package holds it; `wasm/build-npm.sh` copies it there):
+  `readFile` in Node, `fetch` in a browser. It returns a promise of exactly
   `version`, `exports`, `functionNames`, `f64` and `f32`.
 
 Each of `f64` and `f32` has `call(name, args)` and one camelCase member per function, made from one table in the
@@ -105,7 +107,7 @@ function with one result gives a number; a function with more gives a frozen obj
 ## Use from Node
 
 Use Node 22. From an ES module in the repository root, read the built bytes and pass
-those bytes to `load`; `load` does not read a path or fetch a URL:
+those bytes to `load` (in the repository, `wasm/js/` holds no `.wasm` file until `wasm/build-npm.sh` runs):
 
 ```js
 import { readFileSync } from 'node:fs';

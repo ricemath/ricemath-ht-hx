@@ -2,7 +2,6 @@
   "name": "@ricemath/ht-hx",
   "version": "0.1.0",
   "description": "JavaScript wrapper of the ht-hx WebAssembly module",
-  "private": true,
   "type": "module",
   "main": "ht-hx.js",
   "types": "ht-hx.d.ts",
@@ -11,6 +10,26 @@
       "types": "./ht-hx.d.ts",
       "default": "./ht-hx.js"
     }
+  },
+  "files": [
+    "ht-hx.js",
+    "ht-hx.d.ts",
+    "ht-hx.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-ht-hx-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

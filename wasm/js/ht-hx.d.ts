@@ -88,5 +88,8 @@ export interface Module {
   f32: Precision;
 }
 
-/** Loads the module from bytes or from a compiled module. */
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/**
+ * Loads the module from bytes or from a compiled module. With no argument it loads the ht-hx.wasm file of the
+ * package (next to ht-hx.js): readFile in Node, fetch in a browser.
+ */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
