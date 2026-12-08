@@ -5,3 +5,4 @@ Remove factory-progress block and publish-state lines. Add tests/readme_for_user
 Why: owner order 2026-12-08; crates.io shows README as crate page.
 - README rewritten, test added; running focused tests next
 - 2026-12-08T13:43:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8dad728482f1428fbb927bf1d8b7afcf.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T13:44:19Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8dad728482f1428fbb927bf1d8b7afcf.md, tests/doc_examples.rs, tests/readme_for_users.rs.
