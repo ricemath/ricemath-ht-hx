@@ -172,8 +172,9 @@ def check(text: str) -> list[str]:
 def check_runners(lines: list[str], errors: list[str]) -> None:
     """Reject a retired macOS runner name (macos-13 or macos-14) in the workflow."""
     for number, line in enumerate(lines, 1):
-        if RETIRED_RUNNER.search(line):
-            errors.append(f"line {number}: retired runner {RETIRED_RUNNER.search(line).group(0)} is not supported")
+        found = RETIRED_RUNNER.search(line)
+        if found:
+            errors.append(f"line {number}: retired runner {found.group(0)} is not supported")
 
 
 MUTATIONS = (
@@ -229,8 +230,9 @@ def main() -> int:
     retired = []
     for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if RETIRED_RUNNER.search(line):
-                retired.append(f"gate: ERROR: {path}:{number}: retired runner {RETIRED_RUNNER.search(line).group(0)}")
+            found = RETIRED_RUNNER.search(line)
+            if found:
+                retired.append(f"gate: ERROR: {path}:{number}: retired runner {found.group(0)}")
     for error in retired:
         print(error, file=sys.stderr)
     if errors or retired:
