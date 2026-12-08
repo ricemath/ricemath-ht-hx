@@ -41,4 +41,5 @@ Without the trusted publisher, the publish job fails.
 A run started by hand (`workflow_dispatch`) builds the wheels only. It publishes nothing.
 
 The gate (`tools/gate.sh`) runs `tools/check_wheels_workflow.py`. It checks the trigger, the
-job order, the `id-token` permission, the version check and the commit pins of `wheels.yml`.
+job order, the `id-token` permission, the version check and the commit pins of `wheels.yml`,
+and that the `python/pyproject.toml` version equals the root `Cargo.toml` version.
