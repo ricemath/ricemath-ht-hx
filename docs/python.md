@@ -2,14 +2,46 @@
 
 ## Status
 
-The private `ricemath_ht_hx` package lives in [python/](../python/).
-It is not published and has no wheel. Its runtime uses only the Python standard
+The `pyrmhthx` package lives in [python/](../python/). The wheel uses the compiled pyo3
+module `pyrmhthx._native_pyo3`: maturin builds it from `python/pyo3` and packs it with the
+ctypes layer (the Python files of `pyrmhthx/`). Its runtime uses only the Python standard
 library. Development checks use ruff and plain pytest, as run by the gate.
+
+## Install
+
+```sh
+pip install pyrmhthx
+```
+
+```python
+import pyrmhthx
+```
+
+The wheel is `cp311-abi3-<platform>`: one wheel serves every CPython 3.11 or later on its
+platform. In an installed wheel, `import pyrmhthx` uses the compiled pyo3 module
+`pyrmhthx._native_pyo3`; the ctypes layer is the fallback when that module cannot be
+imported (for example the source tree on `PYTHONPATH`). The ctypes layer searches for the
+C library in `RICEMATH_HT_HX_LIB`, then `_lib/` next to `_native.py`, then the checkout's
+`target/release/`; the wheel holds no C library.
+`.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64; manylinux and
+musllinux), macOS (x86_64, arm64) and Windows (AMD64) wheels with maturin-action and runs
+the replay test through the pyo3 module on each; it publishes nothing and reads no secret.
+`python/pyproject.toml` sets the maturin build backend with `bindings = "pyo3"`,
+`module-name = "pyrmhthx._native_pyo3"` and the pyo3 feature `abi3-py311`. To build a
+wheel locally:
+
+```sh
+cd python && maturin build --release --offline --locked -j 2 --out ../target/wheels
+```
+
+The gate builds this wheel, installs it in a fresh virtual environment, checks that
+`pyrmhthx._native_pyo3` is the compiled module in use and replays
+`python/tests/test_replay.py` (f64 and f32, equal bits).
 
 ## Why ctypes
 
 The package calls the existing [C library](c-api.md) through `ctypes.CDLL`.
-It has no formulas, compiled Python extension or numerical dependency of its own.
+The ctypes layer has no formulas, compiled Python extension or numerical dependency of its own.
 The C boundary calls the Rust core; Python copies its values and error details.
 Build the shared C library once and use the Python source package directly.
 
@@ -33,14 +65,14 @@ importing (this does not replace the need to put the package on the Python path)
 PYTHONPATH=python RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" python3 python/examples/example.py
 ```
 
-The library is cached after loading. If the selected file is absent, import raises
-`LibraryNotFoundError`; a supplied path takes precedence over the default.
+The library is cached after loading. If no file is found, import raises
+`LibraryNotFoundError`; a supplied path takes precedence over `_lib/` and `target/release/`.
 Use a C library built from the same revision as the Python package.
 
 ## API
 
 ```python
-import ricemath_ht_hx as hx
+import pyrmhthx as hx
 
 eps = hx.counterflow_effectiveness(2.0, 0.5)
 rated = hx.rate(hx.Arrangement.COUNTERFLOW, 100.0, 20.0, 2.0, 3.0, 4.0)
@@ -201,3 +233,13 @@ rating: 110.568446559678 44.7157767201609 56.8561488532261
 counterflow effectiveness f32: 0.7746
 error: code=257 kind=1 name=invalid_input position=0 field=ntu reason=must be finite and at least 0
 ```
+
+## The pyo3 module `pyrmhthx._native_pyo3`
+
+`python/pyo3` builds the extension module `pyrmhthx._native_pyo3` (pyo3, abi3). It has every public
+function of the ctypes layer, grouped by source module, in the `f64` form and the `_f32` form, with the
+same parameter names, order and defaults. A C error status raises the same exception class as the
+ctypes layer. The math runs with the GIL released. No public function takes a slice, so no function
+reads a buffer. `import pyrmhthx` uses the pyo3 module when it is importable, else the ctypes layer.
+`python/tests/test_pyo3_functions.py` checks the names, signatures, results, error classes, stubs and
+the import choice.

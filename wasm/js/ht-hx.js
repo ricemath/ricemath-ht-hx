@@ -141,13 +141,35 @@ function shape(/** @type {string} */ name, /** @type {number[]} */ values) {
   return Object.freeze(Object.fromEntries(fields.map((f, i) => [f, values[i]])));
 }
 
+/** File name of the module that the npm package holds next to this file. */
+const WASM_FILE = 'ht-hx.wasm';
+
 /**
- * Loads the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source The module bytes or a compiled module.
+ * Reads the packaged module: with node:fs/promises for a file URL (Node), with fetch otherwise (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Names in variables: the wrapper does not depend on the Node type declarations.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = await import(fsName);
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Loads the module. With no argument it loads the ht-hx.wasm file next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source] The module bytes or a compiled module.
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: string[], f64: any, f32: any}>}
  */
 export async function load(source) {
-  const made = await WebAssembly.instantiate(/** @type {any} */ (source), {});
+  const made = await WebAssembly.instantiate(/** @type {any} */ (source ?? (await packaged())), {});
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
   const x = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (x.memory);

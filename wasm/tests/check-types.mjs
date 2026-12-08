@@ -18,7 +18,7 @@ assert.deepEqual([...members, 'call'].sort(), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
 assert.match(declarations, /interface Precision extends Functions\s*\{\s*\/\*\*[^]*?\*\/\s*call\(/);
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, 'the package is publishable');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

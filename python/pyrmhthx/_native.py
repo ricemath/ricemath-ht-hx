@@ -11,7 +11,7 @@ ENV = "RICEMATH_HT_HX_LIB"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that are searched."""
+    """The C library is in none of the three places that are searched."""
 
 
 class Rating(ctypes.Structure):
@@ -153,15 +153,24 @@ def _file_name() -> str:
 def load() -> ctypes.CDLL:
     """Load the C library and declare its prototypes.
 
+    The search order is: the path in `RICEMATH_HT_HX_LIB`, then `_lib/` next to
+    this file (an installed wheel), then `target/release/` of the checkout.
+
     Raises:
-        LibraryNotFoundError: the file is missing from both places.
+        LibraryNotFoundError: the file is missing from all three places.
 
     """
+    bundled = Path(__file__).resolve().parent / "_lib" / _file_name()
     default = Path(__file__).resolve().parents[2] / "target" / "release" / _file_name()
     given = os.environ.get(ENV)
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}, or {default}"
+        msg = f"C library not found: {ENV}={given!r}, or {bundled}, or {default}"
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
     for name, sig in PROTOTYPES.items():

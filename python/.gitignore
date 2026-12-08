@@ -1,0 +1,3 @@
+build/
+*.egg-info/
+/pyrmhthx/_lib/

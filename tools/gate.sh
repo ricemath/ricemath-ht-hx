@@ -25,7 +25,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prettier prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
@@ -106,6 +106,54 @@ require(isinstance(creators, list) and bool(creators), 'Zenodo creators are requ
 for creator in creators:
     require(isinstance(creator, dict) and creator.get('orcid') == '', 'creator orcid must be empty')
 CHECK_RELEASE
+
+step "crates.io package: file list and size"
+python3 -I - <<'CHECK_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list that tests read (empty when there are none).
+EXTRA = ()
+TOP = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+require(result.returncode == 0, f"cargo package --list failed: {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = path in TOP or path.startswith(FOLDERS + EXTRA)
+    require(allowed, f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"archive is {size} bytes, limit {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CHECK_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -258,6 +306,15 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
   WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
 )
 
+step "Python: pyo3 extension module pyrmhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+PYO3_TARGET="$PWD/target/pyo3"
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+CARGO_TARGET_DIR="$PYO3_TARGET" cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --all-targets -- -D warnings
+CARGO_TARGET_DIR="$PYO3_TARGET" cargo build --offline --locked $J --release --manifest-path "$PYO3_MANIFEST"
+test -s "$PYO3_TARGET/release/lib_native_pyo3.so" || fail "the pyo3 build made no cdylib lib_native_pyo3.so"
+export RICEMATH_HT_HX_PYO3="$PYO3_TARGET/release/lib_native_pyo3.so"
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
@@ -265,6 +322,35 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: wheel build (maturin, pyo3 abi3), install in a fresh virtual environment and replay"
+find target/wheels -maxdepth 1 -name 'pyrmhthx-*.whl' -delete 2>/dev/null || true
+mkdir -p target/wheels target/wheel-test
+# maturin builds python/pyo3 into pyrmhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmhthx).
+(cd python && PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$PYO3_TARGET" maturin build --quiet --release --offline --locked $J \
+  --compatibility linux --out ../target/wheels)
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmhthx-0.1.0-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmhthx-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+case "${WHEELS[0]}" in *-any.whl) fail "the wheel is not a platform wheel: ${WHEELS[0]}" ;; esac
+WHEEL_FILES=$(python3 -I -m zipfile -l "${WHEELS[0]}")
+for member in pyrmhthx/_native_pyo3.abi3.so pyrmhthx/_native.py pyrmhthx/_functions.py pyrmhthx/_errors.py pyrmhthx/__init__.py; do
+  grep -qF "$member" <<<"$WHEEL_FILES" || fail "the wheel holds no $member"
+done
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+(
+  unset RICEMATH_HT_HX_LIB RICEMATH_HT_HX_PYO3 PYTHONPATH
+  cd target/wheel-test
+  export PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_RESULTS="$OLDPWD/target/python/fixture_results.tsv"
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import importlib.machinery as m, pathlib, sys, pyrmhthx
+native = sys.modules["pyrmhthx._native_pyo3"]
+assert pyrmhthx._backend is native, pyrmhthx._backend
+p = pathlib.Path(native.__file__).resolve()
+assert "wheel-venv" in p.parts, p
+assert isinstance(native.__loader__, m.ExtensionFileLoader), native.__loader__
+assert pyrmhthx.counterflow_effectiveness is native.counterflow_effectiveness'
+  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
+)
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

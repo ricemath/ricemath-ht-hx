@@ -4,9 +4,9 @@
 import struct
 from collections import Counter
 
+import pyrmhthx as hx
 import pytest
-import ricemath_ht_hx as hx
-from ricemath_ht_hx import _functions
+from pyrmhthx import _functions
 
 from .test_part1 import (
     _call,

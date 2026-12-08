@@ -2173,7 +2173,7 @@ const D5_BINDINGS: [D5Binding; 9] = [
         &["go/cgo/hthxcgo.go"],
         &["go/cgo/hthxcgo_test.go"],
     ),
-    ("python", &["python/ricemath_ht_hx"], &["python/tests"]),
+    ("python", &["python/pyrmhthx"], &["python/tests"]),
     ("perl", &["perl/lib"], &["perl/t"]),
     (
         "matlab",
@@ -2581,6 +2581,7 @@ fn d1_types_dependencies_and_version() {
     let cargo = repo_file("Cargo.toml");
     assert!(cargo.contains("\n[dependencies]\nlibm = \"0.2\"\n\n"));
     assert!(!cargo.contains("dev-dependencies"));
+    assert!(cargo.contains("\npublish = false\n"));
 }
 
 /// D1.10, D6.9, D7.4: no `todo!`/`unimplemented!`, no machine path, no ignore attribute without a reason.
