@@ -1698,3 +1698,62 @@ XLL registration: 37 rows; 0 failures
    Compiling once_cell v1.21.4
    Compiling ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
    Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhthx-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 20.43s
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (115 > 100)
+   --> python/tests/test_replay.py:188:101
+    |
+186 | # The ctypes layer (inspect.Signature.bind) and the pyo3 module word these differently.
+187 | MISSING = r"missing (a required argument|\d+ required positional arguments?)"
+188 | TOO_MANY = r"too many positional arguments|takes (from \d+ to )?\d+ positional arguments? but \d+ (was|were) given"
+    |                                                                                                     ^^^^^^^^^^^^^^^
+
+Found 1 error.
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 29%]
+........................................................................ [ 37%]
+........................................................................ [ 44%]
+........................................................................ [ 52%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 74%]
+........................................................................ [ 82%]
+........................................................................ [ 89%]
+........................................................................ [ 97%]
+...........................                                              [100%]
+963 passed in 5.34s
+
+== Python: wheel build (maturin, pyo3 abi3), install in a fresh virtual environment and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathhthx-0.1.0-cp311-abi3-linux_x86_64.whl
+................                                                         [100%]
+16 passed in 0.85s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/HtHx/Error.pm syntax OK
+perl/lib/Math/RiceMath/HtHx/FFI.pm syntax OK
+perl/lib/Math/RiceMath/HtHx.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/HtHx/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/HtHx/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/HtHx.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
