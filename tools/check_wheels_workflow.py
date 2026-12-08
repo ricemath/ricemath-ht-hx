@@ -19,6 +19,8 @@ PIN = re.compile(
 USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH_ACTION = "pypa/gh-action-pypi-publish@"
+# GitHub retired these macOS runners: a job that names one never gets a runner.
+RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
 Jobs = list[tuple[str, list[str]]]
 
 # Each rule of the publish job: a regular expression that must match, and the error text.
@@ -163,7 +165,15 @@ def check(text: str) -> list[str]:
     check_trigger(top, errors)
     check_jobs(jobs, errors)
     check_pins(lines, errors)
+    check_runners(lines, errors)
     return errors
+
+
+def check_runners(lines: list[str], errors: list[str]) -> None:
+    """Reject a retired macOS runner name (macos-13 or macos-14) in the workflow."""
+    for number, line in enumerate(lines, 1):
+        if RETIRED_RUNNER.search(line):
+            errors.append(f"line {number}: retired runner {RETIRED_RUNNER.search(line).group(0)} is not supported")
 
 
 MUTATIONS = (
@@ -183,6 +193,8 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("- os: macos-15-intel\n", "- os: macos-13\n"),
+    ("- os: macos-15\n", "- os: macos-14\n"),
 )
 
 
@@ -213,7 +225,15 @@ def main() -> int:
     errors = check(text)
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
-    if errors:
+    # Every workflow file, not only wheels.yml, must avoid the retired runners.
+    retired = []
+    for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if RETIRED_RUNNER.search(line):
+                retired.append(f"gate: ERROR: {path}:{number}: retired runner {RETIRED_RUNNER.search(line).group(0)}")
+    for error in retired:
+        print(error, file=sys.stderr)
+    if errors or retired:
         return 1
     print(f"{WORKFLOW}: trigger, jobs, permissions, version check and pins are correct")
     return 0
