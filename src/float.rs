@@ -216,6 +216,15 @@ impl_float!(
 mod tests {
     use super::Float;
 
+    /// A NaN keeps the top 23 bits of its payload; a low payload bit is dropped, not moved up.
+    #[test]
+    fn narrowing_a_nan_keeps_the_high_payload_only() {
+        let low = super::narrow_f64(f64::from_bits(0x7ff0_0000_0000_0008));
+        assert_eq!(low.to_bits(), 0x7fc0_0000);
+        let high = super::narrow_f64(f64::from_bits(0xfff0_0000_2000_0000));
+        assert_eq!(high.to_bits(), 0xffc0_0001);
+    }
+
     #[test]
     fn libm_functions_are_used() {
         assert_eq!(Float::sqrt(4.0_f64), 2.0);
