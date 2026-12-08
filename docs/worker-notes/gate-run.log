@@ -1651,3 +1651,8 @@ wasm replay: 10082 fixture rows with equal bits
     Finished `release` profile [optimized] target(s) in 3.44s
 72823 warnings generated.
 76240 warnings generated.
+75816 warnings generated.
+75823 warnings generated.
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/target/excel-xll/wine'
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
