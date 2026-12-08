@@ -450,3 +450,30 @@ public function rustdoc sections OK
 == cargo fmt --check
 
 == cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+
+== lint standard v1
+lint standard v1: ok, 5 baseline exceptions
+lint standard v1: ok, 5 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.06s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi/examples/example.c.
+1478 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi/tests/smoke.c.
+5577 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+   Compiling ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
+   Compiling ricemath-ht-hx-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/wasm)
