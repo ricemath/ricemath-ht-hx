@@ -308,4 +308,15 @@ mod tests {
         assert!(hi - lo < 300);
         assert!(r_hi > 0.0 && total > 1.0);
     }
+
+    /// The top weight of the window is below epsilon squared (the contract of `window`),
+    /// not only below epsilon.
+    #[test]
+    fn top_weight_is_below_epsilon_squared() {
+        let eps2 = f64::EPSILON * f64::EPSILON;
+        for z in [0.5_f64, 1.0, 3.0, 10.0, 100.5, 1e4] {
+            let (_, _, r_hi, _) = window(z);
+            assert!(r_hi > 0.0 && r_hi <= eps2, "z {z}: {r_hi:e}");
+        }
+    }
 }
