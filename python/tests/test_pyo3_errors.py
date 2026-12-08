@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The exception classes of pyrmhthx._native_pyo3 match those of the ctypes layer."""
+"""The exception classes of pyrmathhthx._native_pyo3 match those of the ctypes layer."""
 
 import importlib.util
 import os
@@ -7,8 +7,8 @@ import sys
 from types import ModuleType
 
 import pytest
-from pyrmhthx import _errors
-from pyrmhthx._native import ErrorDetail
+from pyrmathhthx import _errors
+from pyrmathhthx._native import ErrorDetail
 
 NAMES = (
     "HtHxError",
@@ -31,11 +31,11 @@ CASES = (
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the built module under the name pyrmhthx._native_pyo3."""
+    """Load the built module under the name pyrmathhthx._native_pyo3."""
     path = os.environ.get("RICEMATH_HT_HX_PYO3")
     if not path:
         pytest.skip("RICEMATH_HT_HX_PYO3 names no built pyo3 module")
-    name = "pyrmhthx._native_pyo3"
+    name = "pyrmathhthx._native_pyo3"
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None
@@ -55,7 +55,7 @@ def test_class_names_and_bases(native: ModuleType, name: str) -> None:
     """Each class has the same name, base names and builtin bases."""
     ours, theirs = getattr(native, name), getattr(_errors, name)
     assert ours.__name__ == theirs.__name__
-    assert ours.__module__ == "pyrmhthx._native_pyo3"
+    assert ours.__module__ == "pyrmathhthx._native_pyo3"
     assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
     for base in theirs.__bases__:
         if base.__module__ == "builtins":

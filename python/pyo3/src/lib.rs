@@ -1,7 +1,7 @@
-//! The Python extension module `pyrmhthx._native_pyo3` over `ricemath-ht-hx`.
+//! The Python extension module `pyrmathhthx._native_pyo3` over `ricemath-ht-hx`.
 //!
 //! This part holds the exception classes. They have the names, base classes, fields and status
-//! numbers of `python/pyrmhthx/_errors.py`. A core error gets the status code of the C library
+//! numbers of `python/pyrmathhthx/_errors.py`. A core error gets the status code of the C library
 //! (`ricemath_ht_hx_capi::error_code`), and the class of the kind of that code, so the module
 //! raises the class that the ctypes layer raises for the same C status.
 
@@ -14,7 +14,7 @@ use ricemath_ht_hx::Error;
 use ricemath_ht_hx_capi::{error_code, rm_hx_error_kind};
 
 /// The Python source of the exception classes; `__name__` is the module name, so each class has
-/// `__module__ == "pyrmhthx._native_pyo3"`.
+/// `__module__ == "pyrmathhthx._native_pyo3"`.
 const CLASSES: &core::ffi::CStr = cr#"
 import enum
 from dataclasses import dataclass
@@ -130,7 +130,7 @@ pub fn to_py_err(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> 
         Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
         _ => ("", ""),
     };
-    let module = py.import("pyrmhthx._native_pyo3")?;
+    let module = py.import("pyrmathhthx._native_pyo3")?;
     let kinds = module.getattr("KINDS")?;
     let class = match kinds.get_item(rm_hx_error_kind(status)) {
         Ok(class) => class,
@@ -163,13 +163,13 @@ fn raise_error(py: Python<'_>, variant: &str, inputs: &Bound<'_, PyAny>) -> PyRe
     Err(to_py_err(py, &e, &names)?)
 }
 
-/// The module `pyrmhthx._native_pyo3`.
+/// The module `pyrmathhthx._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let globals = PyDict::new(py);
-    globals.set_item("__name__", "pyrmhthx._native_pyo3")?;
+    globals.set_item("__name__", "pyrmathhthx._native_pyo3")?;
     py.run(CLASSES, Some(&globals), None)?;
     for name in EXPORTS {
         if let Some(value) = globals.get_item(name)? {

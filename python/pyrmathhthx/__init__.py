@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Bindings of ricemath-ht-hx: the pyo3 module when present, else ctypes over the C library."""
 
-from pyrmhthx._functions import PUBLIC as _CTYPES_PUBLIC
-from pyrmhthx._native import LibraryNotFoundError, load
+from pyrmathhthx._functions import PUBLIC as _CTYPES_PUBLIC
+from pyrmathhthx._native import LibraryNotFoundError, load
 
 _CLASSES = (
     "Arrangement",
@@ -17,9 +17,9 @@ _CLASSES = (
 )
 
 try:
-    from pyrmhthx import _native_pyo3 as _backend
+    from pyrmathhthx import _native_pyo3 as _backend
 except ImportError:
-    from pyrmhthx import _errors, _functions
+    from pyrmathhthx import _errors, _functions
 
     _backend = None
     globals().update({name: getattr(_errors, name, None) for name in _CLASSES})

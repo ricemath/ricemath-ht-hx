@@ -1,11 +1,11 @@
 [package]
-name = "pyrmhthx-pyo3"
+name = "pyrmathhthx-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "Python extension module pyrmhthx._native_pyo3 over ricemath-ht-hx (pyo3, abi3)."
+description = "Python extension module pyrmathhthx._native_pyo3 over ricemath-ht-hx (pyo3, abi3)."
 
 [lib]
 name = "_native_pyo3"

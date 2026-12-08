@@ -132,7 +132,7 @@ These numbers are fixture checks, not a universal accuracy bound. No comparison 
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmhthx`, in `python/`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathhthx`, in `python/`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
