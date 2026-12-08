@@ -1656,3 +1656,45 @@ wasm replay: 10082 fixture rows with equal bits
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/target/excel-xll/wine'
 error: XDG_RUNTIME_DIR is invalid or not set in the environment.
 error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5) | 0.774600326439
+=HX.SHELL_TUBE_EFFECTIVENESS(2,0.5,2) | 0.752227200588
+=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS(2,0.5) | 0.732409252482
+=HX.COUNTERFLOW_EFFECTIVENESS(-1,0.5) | #NUM!
+XLL replay: 5086 rows, 0 unregistered, 0 differences (10082 total)
+XLL registration: 37 rows; 0 failures
+
+== Python: pyo3 extension module pyrmathhthx._native_pyo3 (python/pyo3, own Cargo.lock)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling libm v0.2.16
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+    Checking once_cell v1.21.4
+    Checking ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathhthx-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.65s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libm v0.2.16
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
+   Compiling pyo3-macros v0.30.1
