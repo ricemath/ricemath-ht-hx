@@ -65,7 +65,7 @@ fn peak_ntu_is_smooth_where_the_series_meets_the_closed_form() {
     let (mut lo, mut hi) = (1e-3_f64, 0.1_f64);
     assert!(t(lo) < 0.125 && t(hi) > 0.125);
     for _ in 0..60 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if t(mid) < 0.125 {
             lo = mid;
         } else {
