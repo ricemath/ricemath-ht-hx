@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Bindings of ricemath-ht-hx: the pyo3 module when present, else ctypes over the C library."""
 
+import importlib
+
 from pyrmathhthx._functions import PUBLIC as _CTYPES_PUBLIC
 from pyrmathhthx._native import LibraryNotFoundError, load
 
@@ -17,7 +19,7 @@ _CLASSES = (
 )
 
 try:
-    from pyrmathhthx import _native_pyo3 as _backend
+    _backend = importlib.import_module("pyrmathhthx._native_pyo3")
 except ImportError:
     from pyrmathhthx import _errors, _functions
 
@@ -32,6 +34,8 @@ else:
     __version__ = _backend.__version__
 
 # A literal list, so type checkers read it; a test compares it to the backends.
+# pyright: reportUnsupportedDunderAll=false
+# The names above are bound at run time by globals().update, which pyright cannot see.
 __all__ = [
     "Arrangement",
     "HtHxError",
