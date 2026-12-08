@@ -216,6 +216,14 @@ def check_versions(cargo: str, pyproject: str) -> list[str]:
     return []
 
 
+def report_versions(cargo: str, pyproject: str) -> list[str]:
+    """Print each version error for the gate and return the errors."""
+    errors = check_versions(cargo, pyproject)
+    for error in errors:
+        print(f"gate: ERROR: {error}", file=sys.stderr)
+    return errors
+
+
 def self_test_versions(cargo: str, pyproject: str) -> list[str]:
     """Return the failures: the real versions must pass and a changed version must fail."""
     failures = []
@@ -258,10 +266,7 @@ def main() -> int:
     errors = check(text)
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
-    versions = check_versions(cargo, pyproject)
-    for error in versions:
-        print(f"gate: ERROR: {error}", file=sys.stderr)
-    errors = errors + versions
+    errors = errors + report_versions(cargo, pyproject)
     # Every workflow file, not only wheels.yml, must avoid the retired runners.
     retired = []
     for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
