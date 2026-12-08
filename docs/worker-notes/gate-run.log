@@ -1614,3 +1614,21 @@ all doctests ran in 0.70s; merged doctests compilation took 0.63s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-ht-hx-rust/go	2.425s
+ok  	github.com/ricemath/ricemath-ht-hx-rust/go/cgo	1.392s
+?   	github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-ht-hx-rust/go	0.015s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-ht-hx-rust/go/cgo
+cpu: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz
+BenchmarkCounterflowEffectivenessGo-16            	       1	      8522 ns/op
+BenchmarkCounterflowEffectivenessCgo-16           	       1	     23832 ns/op
+BenchmarkCrossflowCmaxMixedEffectivenessGo-16     	       1	      1679 ns/op
+BenchmarkCrossflowCmaxMixedEffectivenessCgo-16    	       1	      6913 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-ht-hx-rust/go/cgo	0.073s
+?   	github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
