@@ -1,0 +1,8 @@
+HX-PYPI-NAME-PYRMATH: fix post-check lint findings in the pyrmathhthx package
+
+- __init__.py: import the pyo3 backend with importlib.import_module, same ImportError path.
+- __init__.py: file-level pyright directive for reportUnsupportedDunderAll, because the
+  names are bound at run time by globals().update. __all__ stays a literal list.
+- _functions.py: noqa on public enum members and introspection attributes (vulture false positives).
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

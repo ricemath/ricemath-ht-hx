@@ -1,0 +1,5 @@
+HX-PYPI-NAME-PYRMATH: remove noqa markers from pyrmathhthx/_functions.py
+
+The lint standard forbids noqa comments; drop them and keep the type ignore.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

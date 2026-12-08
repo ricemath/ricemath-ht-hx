@@ -192,6 +192,13 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so this file does not name it; matching is case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -306,7 +313,7 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
   WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
 )
 
-step "Python: pyo3 extension module pyrmhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
+step "Python: pyo3 extension module pyrmathhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
 PYO3_MANIFEST=python/pyo3/Cargo.toml
 PYO3_TARGET="$PWD/target/pyo3"
 cargo fmt --manifest-path "$PYO3_MANIFEST" --check
@@ -324,16 +331,16 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build (maturin, pyo3 abi3), install in a fresh virtual environment and replay"
-find target/wheels -maxdepth 1 -name 'pyrmhthx-*.whl' -delete 2>/dev/null || true
+find target/wheels -maxdepth 1 -name 'pyrmathhthx-*.whl' -delete 2>/dev/null || true
 mkdir -p target/wheels target/wheel-test
-# maturin builds python/pyo3 into pyrmhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmhthx).
+# maturin builds python/pyo3 into pyrmathhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmathhthx).
 (cd python && PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$PYO3_TARGET" maturin build --quiet --release --offline --locked $J \
   --compatibility linux --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmhthx-0.1.0-cp311-abi3-*.whl' | sort)
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmhthx-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathhthx-0.1.0-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathhthx-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 case "${WHEELS[0]}" in *-any.whl) fail "the wheel is not a platform wheel: ${WHEELS[0]}" ;; esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "${WHEELS[0]}")
-for member in pyrmhthx/_native_pyo3.abi3.so pyrmhthx/_native.py pyrmhthx/_functions.py pyrmhthx/_errors.py pyrmhthx/__init__.py; do
+for member in pyrmathhthx/_native_pyo3.abi3.so pyrmathhthx/_native.py pyrmathhthx/_functions.py pyrmathhthx/_errors.py pyrmathhthx/__init__.py; do
   grep -qF "$member" <<<"$WHEEL_FILES" || fail "the wheel holds no $member"
 done
 python3 -m venv --clear --system-site-packages target/wheel-venv
@@ -342,13 +349,13 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force
   unset RICEMATH_HT_HX_LIB RICEMATH_HT_HX_PYO3 PYTHONPATH
   cd target/wheel-test
   export PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_RESULTS="$OLDPWD/target/python/fixture_results.tsv"
-  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import importlib.machinery as m, pathlib, sys, pyrmhthx
-native = sys.modules["pyrmhthx._native_pyo3"]
-assert pyrmhthx._backend is native, pyrmhthx._backend
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import importlib.machinery as m, pathlib, sys, pyrmathhthx
+native = sys.modules["pyrmathhthx._native_pyo3"]
+assert pyrmathhthx._backend is native, pyrmathhthx._backend
 p = pathlib.Path(native.__file__).resolve()
 assert "wheel-venv" in p.parts, p
 assert isinstance(native.__loader__, m.ExtensionFileLoader), native.__loader__
-assert pyrmhthx.counterflow_effectiveness is native.counterflow_effectiveness'
+assert pyrmathhthx.counterflow_effectiveness is native.counterflow_effectiveness'
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
 )
 

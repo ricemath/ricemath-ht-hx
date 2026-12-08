@@ -12,11 +12,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmhthx as hx
+import pyrmathhthx as hx
 import pytest
-from pyrmhthx import _functions, _native
-from pyrmhthx._errors import KINDS
-from pyrmhthx._native import _KINDS
+from pyrmathhthx import _functions, _native
+from pyrmathhthx._errors import KINDS
+from pyrmathhthx._native import _KINDS
 
 ROOT = Path(__file__).resolve().parents[2]
 # Function numbers of the rows of fixture_results (the Rust core run of the gate) for this row.
@@ -141,7 +141,7 @@ def test_error_rows_of_rust_run_keep_status() -> None:
 
 def test_stub_names_and_parameters_match() -> None:
     """Given __all__, when the stub is parsed, then each name and its parameters are in it."""
-    tree = ast.parse((ROOT / "python/pyrmhthx/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "python/pyrmathhthx/__init__.pyi").read_text(encoding="utf-8"))
     functions = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
@@ -186,7 +186,7 @@ def test_missing_library_fails_the_import() -> None:
         "PYTHONPATH": str(ROOT / "python"),
     }
     run = subprocess.run(
-        [sys.executable, "-c", "import pyrmhthx"],
+        [sys.executable, "-c", "import pyrmathhthx"],
         env=env,
         capture_output=True,
         text=True,

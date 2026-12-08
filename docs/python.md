@@ -1,25 +1,39 @@
 # Python package
 
-## Status
-
-The `pyrmhthx` package lives in [python/](../python/). The wheel uses the compiled pyo3
-module `pyrmhthx._native_pyo3`: maturin builds it from `python/pyo3` and packs it with the
-ctypes layer (the Python files of `pyrmhthx/`). Its runtime uses only the Python standard
-library. Development checks use ruff and plain pytest, as run by the gate.
-
 ## Install
 
+Install the package from PyPI:
+
 ```sh
-pip install pyrmhthx
+pip install pyrmathhthx
 ```
 
 ```python
-import pyrmhthx
+import pyrmathhthx
 ```
 
-The wheel is `cp311-abi3-<platform>`: one wheel serves every CPython 3.11 or later on its
-platform. In an installed wheel, `import pyrmhthx` uses the compiled pyo3 module
-`pyrmhthx._native_pyo3`; the ctypes layer is the fallback when that module cannot be
+The package supports CPython 3.11 and later. The wheel is `cp311-abi3-<platform>`: one wheel
+serves every CPython 3.11 or later on its platform. Wheels are available for Linux (x86_64,
+aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64). A wheel has no
+runtime dependency.
+
+To build a wheel from source, install Rust and maturin, then run this command from the
+repository root:
+
+```sh
+cd python && maturin build --release --offline --locked -j 2 --out ../target/wheels
+pip install ../target/wheels/pyrmathhthx-*.whl
+```
+
+## Status
+
+The `pyrmathhthx` package lives in [python/](../python/). The wheel uses the compiled pyo3
+module `pyrmathhthx._native_pyo3`: maturin builds it from `python/pyo3` and packs it with the
+ctypes layer (the Python files of `pyrmathhthx/`). Its runtime uses only the Python standard
+library. Development checks use ruff and plain pytest, as run by the gate.
+
+In an installed wheel, `import pyrmathhthx` uses the compiled pyo3 module
+`pyrmathhthx._native_pyo3`; the ctypes layer is the fallback when that module cannot be
 imported (for example the source tree on `PYTHONPATH`). The ctypes layer searches for the
 C library in `RICEMATH_HT_HX_LIB`, then `_lib/` next to `_native.py`, then the checkout's
 `target/release/`; the wheel holds no C library.
@@ -27,7 +41,7 @@ C library in `RICEMATH_HT_HX_LIB`, then `_lib/` next to `_native.py`, then the c
 musllinux), macOS (x86_64, arm64) and Windows (AMD64) wheels with maturin-action and runs
 the replay test through the pyo3 module on each; it publishes nothing and reads no secret.
 `python/pyproject.toml` sets the maturin build backend with `bindings = "pyo3"`,
-`module-name = "pyrmhthx._native_pyo3"` and the pyo3 feature `abi3-py311`. To build a
+`module-name = "pyrmathhthx._native_pyo3"` and the pyo3 feature `abi3-py311`. To build a
 wheel locally:
 
 ```sh
@@ -35,7 +49,7 @@ cd python && maturin build --release --offline --locked -j 2 --out ../target/whe
 ```
 
 The gate builds this wheel, installs it in a fresh virtual environment, checks that
-`pyrmhthx._native_pyo3` is the compiled module in use and replays
+`pyrmathhthx._native_pyo3` is the compiled module in use and replays
 `python/tests/test_replay.py` (f64 and f32, equal bits).
 
 ## Why ctypes
@@ -72,7 +86,7 @@ Use a C library built from the same revision as the Python package.
 ## API
 
 ```python
-import pyrmhthx as hx
+import pyrmathhthx as hx
 
 eps = hx.counterflow_effectiveness(2.0, 0.5)
 rated = hx.rate(hx.Arrangement.COUNTERFLOW, 100.0, 20.0, 2.0, 3.0, 4.0)
@@ -234,12 +248,12 @@ counterflow effectiveness f32: 0.7746
 error: code=257 kind=1 name=invalid_input position=0 field=ntu reason=must be finite and at least 0
 ```
 
-## The pyo3 module `pyrmhthx._native_pyo3`
+## The pyo3 module `pyrmathhthx._native_pyo3`
 
-`python/pyo3` builds the extension module `pyrmhthx._native_pyo3` (pyo3, abi3). It has every public
+`python/pyo3` builds the extension module `pyrmathhthx._native_pyo3` (pyo3, abi3). It has every public
 function of the ctypes layer, grouped by source module, in the `f64` form and the `_f32` form, with the
 same parameter names, order and defaults. A C error status raises the same exception class as the
 ctypes layer. The math runs with the GIL released. No public function takes a slice, so no function
-reads a buffer. `import pyrmhthx` uses the pyo3 module when it is importable, else the ctypes layer.
+reads a buffer. `import pyrmathhthx` uses the pyo3 module when it is importable, else the ctypes layer.
 `python/tests/test_pyo3_functions.py` checks the names, signatures, results, error classes, stubs and
 the import choice.

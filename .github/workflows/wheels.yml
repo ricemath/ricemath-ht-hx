@@ -1,6 +1,6 @@
 name: wheels
 
-# Builds the pyrmhthx platform wheels with maturin (the pyo3 module pyrmhthx._native_pyo3, abi3,
+# Builds the pyrmathhthx platform wheels with maturin (the pyo3 module pyrmathhthx._native_pyo3, abi3,
 # and the ctypes layer) and keeps them as a workflow artifact.
 # No publish step and no secret: the upload to PyPI is a separate, manual owner step.
 on:
@@ -75,7 +75,7 @@ jobs:
           export RICEMATH_HT_HX_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv"
           unset RICEMATH_HT_HX_LIB RICEMATH_HT_HX_PYO3 PYTHONPATH
           mkdir -p "$RUNNER_TEMP/wheel-test" && cd "$RUNNER_TEMP/wheel-test"
-          "$PY" -I -c 'import sys, pyrmhthx; assert pyrmhthx._backend is sys.modules["pyrmhthx._native_pyo3"]'
+          "$PY" -I -c 'import sys, pyrmathhthx; assert pyrmathhthx._backend is sys.modules["pyrmathhthx._native_pyo3"]'
           "$PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - name: Replay through the pyo3 module (musllinux container)
         if: matrix.libc == 'musllinux'
@@ -86,10 +86,10 @@ jobs:
             /tmp/wheel-venv/bin/python -m pip install pytest
             /tmp/wheel-venv/bin/python -m pip install --no-deps --no-index /io/wheelhouse/*.whl
             export RICEMATH_HT_HX_RESULTS=/io/target/python/fixture_results.tsv
-            /tmp/wheel-venv/bin/python -I -c "import sys, pyrmhthx; assert pyrmhthx._backend is sys.modules[\"pyrmhthx._native_pyo3\"]"
+            /tmp/wheel-venv/bin/python -I -c "import sys, pyrmathhthx; assert pyrmathhthx._backend is sys.modules[\"pyrmathhthx._native_pyo3\"]"
             /tmp/wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . /io/python/tests/test_replay.py'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmhthx-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.libc }}
+          name: pyrmathhthx-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.libc }}
           path: wheelhouse/*.whl
           if-no-files-found: error

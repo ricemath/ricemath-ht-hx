@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmhthx as hx
+import pyrmathhthx as hx
 
 effectiveness = hx.counterflow_effectiveness(2.0, 0.5)
 sys.stdout.write(f"counterflow effectiveness: {effectiveness:.15g}\n")
