@@ -1,9 +1,0 @@
-pyrmathhthx: version 0.1.1 in the whole tree
-
-Every package of this repository states 0.1.1: the Cargo.toml files, the own entries of both
-Cargo.lock files, python/pyproject.toml, CITATION.cff, go, perl, matlab, excel and wasm/js.
-tools/check_wheels_workflow.py now fails when python/pyproject.toml and the root Cargo.toml
-differ in version, with a self-test mutation. docs/python-release.md states that the Python
-version follows the crate and that the first PyPI release is py-v0.1.1.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
