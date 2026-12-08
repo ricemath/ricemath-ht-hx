@@ -1,0 +1,7 @@
+HX-PYTHON-README-FOR-PYPI: worker notes for the gate-fact fix run
+
+tools/gate.sh on 60e63110 ends with GATE GREEN. The 20 "failing tests"
+in the gate fact are TAP lines of the passing prerequisite tests. No
+source change is needed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
