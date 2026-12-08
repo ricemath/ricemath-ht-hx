@@ -24,6 +24,9 @@ fn both_mixed_small_ntu_is_near_its_first_terms() {
     for ntu in [1e-12_f64, 1e-8, 1e-4] {
         let e = both_mixed(ntu, 0.0).unwrap();
         let first = ntu / (1.0 + ntu / 2.0);
-        assert!((e - first).abs() <= ntu * ntu, "ntu {ntu:e}: {e:e} vs {first:e}");
+        assert!(
+            (e - first).abs() <= ntu * ntu,
+            "ntu {ntu:e}: {e:e} vs {first:e}"
+        );
     }
 }

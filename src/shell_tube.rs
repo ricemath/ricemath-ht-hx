@@ -415,7 +415,11 @@ mod tests {
             let nr = f64::from(n) * root2;
             let exact = nr / (nr + 1.0);
             let got = largest_effectiveness(1.0_f64, n);
-            let diff = if got > exact { got - exact } else { exact - got };
+            let diff = if got > exact {
+                got - exact
+            } else {
+                exact - got
+            };
             assert!(diff <= 8.0 * f64::EPSILON, "n {n}: {got} vs {exact}");
         }
     }
