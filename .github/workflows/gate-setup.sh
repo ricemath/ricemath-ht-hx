@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck libffi-platypus-perl \
-  liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy
+  octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
 rustup component add rustfmt clippy
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"

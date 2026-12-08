@@ -39,7 +39,8 @@ C library in `RICEMATH_HT_HX_LIB`, then `_lib/` next to `_native.py`, then the c
 `target/release/`; the wheel holds no C library.
 `.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64; manylinux and
 musllinux), macOS (x86_64, arm64) and Windows (AMD64) wheels with maturin-action and runs
-the replay test through the pyo3 module on each; it publishes nothing and reads no secret.
+the replay test through the pyo3 module on each. On a `py-v*` tag it publishes the wheels to PyPI by
+trusted publishing, with no token and no secret; see [python-release.md](python-release.md).
 `python/pyproject.toml` sets the maturin build backend with `bindings = "pyo3"`,
 `module-name = "pyrmathhthx._native_pyo3"` and the pyo3 feature `abi3-py311`. To build a
 wheel locally:
