@@ -1640,3 +1640,21 @@ ok  	github.com/ricemath/ricemath-ht-hx-rust/go/cgo	0.045s
 ?   	github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110190-4ee64a56efed42d59a9dfdc681fa158b/demand-1532e2807dc34199b4054c947c523e03-20261208-154015/work)
+   Compiling ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110190-4ee64a56efed42d59a9dfdc681fa158b/demand-1532e2807dc34199b4054c947c523e03-20261208-154015/work/capi)
+   Compiling ricemath-ht-hx-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110190-4ee64a56efed42d59a9dfdc681fa158b/demand-1532e2807dc34199b4054c947c523e03-20261208-154015/work/wasm)
+    Finished `release` profile [optimized] target(s) in 7.42s
+types check: 3 value exports, 37 functions
+wasm replay: 10082 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Excel XLL: Windows build, C lint, registration and fixture replay
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110190-4ee64a56efed42d59a9dfdc681fa158b/demand-1532e2807dc34199b4054c947c523e03-20261208-154015/work)
+   Compiling ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110190-4ee64a56efed42d59a9dfdc681fa158b/demand-1532e2807dc34199b4054c947c523e03-20261208-154015/work/capi)
