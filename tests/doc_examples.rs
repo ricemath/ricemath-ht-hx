@@ -281,8 +281,8 @@ fn guide_index_covers_readme_tasks_and_search_questions() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let readme = include_str!("../README.md");
-    let tasks = readme.split("## What you can compute").nth(1).unwrap();
-    let tasks = tasks.split("## Install").next().unwrap();
+    let tasks = readme.split("## What you can calculate").nth(1).unwrap();
+    let tasks = tasks.split("\n## ").next().unwrap();
     let questions = index.split("## Which function do I need?").nth(1).unwrap();
     for link in tasks.split("](docs/guide/").skip(1) {
         let page = link.split(')').next().unwrap();
