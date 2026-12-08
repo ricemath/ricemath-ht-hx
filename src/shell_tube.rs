@@ -401,3 +401,26 @@ fn check_series<T: Float>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::largest_effectiveness;
+
+    /// At `cr = 1` one shell tends to `2 / (2 + sqrt2)`, whose `e1 / (1 - e1)` is `sqrt2`, so
+    /// N shells tend to `N sqrt2 / (N sqrt2 + 1)` (exact mathematics, not the code path).
+    #[test]
+    fn supremum_at_cr_one_is_n_sqrt2_over_n_sqrt2_plus_one() {
+        let root2 = libm::sqrt(2.0_f64);
+        for n in 2_u32..=8 {
+            let nr = f64::from(n) * root2;
+            let exact = nr / (nr + 1.0);
+            let got = largest_effectiveness(1.0_f64, n);
+            let diff = if got > exact {
+                got - exact
+            } else {
+                exact - got
+            };
+            assert!(diff <= 8.0 * f64::EPSILON, "n {n}: {got} vs {exact}");
+        }
+    }
+}
