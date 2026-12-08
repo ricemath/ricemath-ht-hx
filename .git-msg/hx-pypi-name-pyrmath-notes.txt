@@ -1,0 +1,6 @@
+HX-PYPI-NAME-PYRMATH: worker notes for the rename check
+
+Records what the attempt found: no tracked file names the old Python prefix,
+and the gate step is present. The gate and refurb were refused and not run.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
