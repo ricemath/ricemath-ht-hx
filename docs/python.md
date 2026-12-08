@@ -1,13 +1,8 @@
 # Python package
 
-## Status
-
-The `pyrmathhthx` package lives in [python/](../python/). The wheel uses the compiled pyo3
-module `pyrmathhthx._native_pyo3`: maturin builds it from `python/pyo3` and packs it with the
-ctypes layer (the Python files of `pyrmathhthx/`). Its runtime uses only the Python standard
-library. Development checks use ruff and plain pytest, as run by the gate.
-
 ## Install
+
+Install the package from PyPI:
 
 ```sh
 pip install pyrmathhthx
@@ -17,8 +12,27 @@ pip install pyrmathhthx
 import pyrmathhthx
 ```
 
-The wheel is `cp311-abi3-<platform>`: one wheel serves every CPython 3.11 or later on its
-platform. In an installed wheel, `import pyrmathhthx` uses the compiled pyo3 module
+The package supports CPython 3.11 and later. The wheel is `cp311-abi3-<platform>`: one wheel
+serves every CPython 3.11 or later on its platform. Wheels are available for Linux (x86_64,
+aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64). A wheel has no
+runtime dependency.
+
+To build a wheel from source, install Rust and maturin, then run this command from the
+repository root:
+
+```sh
+cd python && maturin build --release --offline --locked -j 2 --out ../target/wheels
+pip install ../target/wheels/pyrmathhthx-*.whl
+```
+
+## Status
+
+The `pyrmathhthx` package lives in [python/](../python/). The wheel uses the compiled pyo3
+module `pyrmathhthx._native_pyo3`: maturin builds it from `python/pyo3` and packs it with the
+ctypes layer (the Python files of `pyrmathhthx/`). Its runtime uses only the Python standard
+library. Development checks use ruff and plain pytest, as run by the gate.
+
+In an installed wheel, `import pyrmathhthx` uses the compiled pyo3 module
 `pyrmathhthx._native_pyo3`; the ctypes layer is the fallback when that module cannot be
 imported (for example the source tree on `PYTHONPATH`). The ctypes layer searches for the
 C library in `RICEMATH_HT_HX_LIB`, then `_lib/` next to `_native.py`, then the checkout's
