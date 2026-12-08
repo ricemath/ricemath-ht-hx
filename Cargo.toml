@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-hx"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Heat exchanger calculations: effectiveness-NTU, counterflow, parallel flow, shell-and-tube, crossflow, LMTD correction factor, heat duty and outlet temperatures; f32/f64, no_std."
