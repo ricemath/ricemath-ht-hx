@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The functions of pyrmhthx._native_pyo3 match the public functions of the ctypes layer."""
+"""The functions of pyrmathhthx._native_pyo3 match the public functions of the ctypes layer."""
 
 import ast
 import importlib.util
@@ -14,10 +14,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmhthx import _errors, _functions
-from pyrmhthx._functions import FUNCTIONS, PUBLIC, Arrangement
+from pyrmathhthx import _errors, _functions
+from pyrmathhthx._functions import FUNCTIONS, PUBLIC, Arrangement
 
-NAME = "pyrmhthx._native_pyo3"
+NAME = "pyrmathhthx._native_pyo3"
 PYTHON = Path(__file__).resolve().parents[1]
 PYO3 = PYTHON / "pyo3"
 
@@ -170,10 +170,10 @@ def test_import_prefers_pyo3(native: ModuleType) -> None:
         "import importlib.util, sys\n"
         f"s = importlib.util.spec_from_file_location({NAME!r}, {native.__file__!r})\n"
         "m = importlib.util.module_from_spec(s); sys.modules[s.name] = m; s.loader.exec_module(m)\n"
-        "import pyrmhthx\n"
-        "from pyrmhthx._functions import PUBLIC\n"
+        "import pyrmathhthx\n"
+        "from pyrmathhthx._functions import PUBLIC\n"
         "names = [*PUBLIC, 'HtHxError', 'InvalidInputError', 'Rating', 'Arrangement']\n"
-        "print(all(getattr(pyrmhthx, n) is getattr(m, n) for n in names))\n"
+        "print(all(getattr(pyrmathhthx, n) is getattr(m, n) for n in names))\n"
     )
     assert _run(code) == "True"
 
@@ -183,18 +183,18 @@ def test_import_falls_back_to_ctypes() -> None:
     code = (
         "import sys\n"
         f"sys.modules[{NAME!r}] = None\n"
-        "import pyrmhthx\n"
-        "from pyrmhthx import _errors\n"
-        "from pyrmhthx._functions import PUBLIC\n"
-        "print(all(getattr(pyrmhthx, n).__module__ == 'pyrmhthx' for n in PUBLIC),"
-        " pyrmhthx.HtHxError is _errors.HtHxError)\n"
+        "import pyrmathhthx\n"
+        "from pyrmathhthx import _errors\n"
+        "from pyrmathhthx._functions import PUBLIC\n"
+        "print(all(getattr(pyrmathhthx, n).__module__ == 'pyrmathhthx' for n in PUBLIC),"
+        " pyrmathhthx.HtHxError is _errors.HtHxError)\n"
     )
     assert _run(code) == "True True"
 
 
 def test_stubs_match_module(native: ModuleType) -> None:
     """Each public name has a stub with the parameter names, order and defaults of the module."""
-    tree = ast.parse((PYTHON / "pyrmhthx" / "__init__.pyi").read_text())
+    tree = ast.parse((PYTHON / "pyrmathhthx" / "__init__.pyi").read_text())
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in PUBLIC:
         args = stubs[name].args
@@ -206,7 +206,7 @@ def test_stubs_match_module(native: ModuleType) -> None:
 
 def test_all_lists_every_public_name() -> None:
     """The literal `__all__` of the package names each class and each public function."""
-    tree = ast.parse((PYTHON / "pyrmhthx" / "__init__.py").read_text())
+    tree = ast.parse((PYTHON / "pyrmathhthx" / "__init__.py").read_text())
     names: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(

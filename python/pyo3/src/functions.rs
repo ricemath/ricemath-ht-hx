@@ -1,7 +1,7 @@
 //! The public functions of the ctypes package, grouped by the core module that computes them.
 //!
 //! Each function has the name, the parameter names, the parameter order and the defaults of the
-//! function of the same name in `python/pyrmhthx/_functions.py`, and an `_f32` form. A core error
+//! function of the same name in `python/pyrmathhthx/_functions.py`, and an `_f32` form. A core error
 //! raises the class that the ctypes layer raises for the same C status: the input names are the C
 //! argument names in C order, as in `capi/src/lib.rs`. The math runs with the GIL released.
 
@@ -24,7 +24,7 @@ fn run<O: Send>(
 
 /// Makes an instance of the `Rating` class of the module.
 fn rating<T: for<'py> IntoPyObject<'py>>(py: Python<'_>, r: Rating<T>) -> PyResult<Py<PyAny>> {
-    let class = py.import("pyrmhthx._native_pyo3")?.getattr("Rating")?;
+    let class = py.import("pyrmathhthx._native_pyo3")?.getattr("Rating")?;
     Ok(class.call1((r.duty, r.t_hot_out, r.t_cold_out))?.unbind())
 }
 

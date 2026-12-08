@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Exceptions that carry the status code and the detail of a failed C call."""
 
-from pyrmhthx._native import ErrorDetail, load
+from pyrmathhthx._native import ErrorDetail, load
 
 POSITIONED = 256  # the lowest status that names an input
 _BITS = (
