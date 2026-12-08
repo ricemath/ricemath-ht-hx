@@ -113,10 +113,16 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
             return (out.ntu, out.effectiveness)
         return out.value
 
-    call.__name__ = call.__qualname__ = name + suffix
-    call.__module__ = "pyrmathhthx"
-    call.__doc__ = f"Call `{c_name}` and return the result; raise `HtHxError` on a C error."
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    # Introspection attributes, set by name: same values as before, one place.
+    introspection = {
+        "__name__": name + suffix,
+        "__qualname__": name + suffix,
+        "__module__": "pyrmathhthx",
+        "__doc__": f"Call `{c_name}` and return the result; raise `HtHxError` on a C error.",
+        "__signature__": signature,
+    }
+    for attribute, value in introspection.items():
+        setattr(call, attribute, value)
     return call
 
 
