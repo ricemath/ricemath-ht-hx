@@ -9,3 +9,5 @@ Why: owner order 2026-12-08; crates.io shows README as crate page.
 - 2026-12-08T13:45:19Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8dad728482f1428fbb927bf1d8b7afcf.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T13:46:20Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8dad728482f1428fbb927bf1d8b7afcf.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T13:47:20Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8dad728482f1428fbb927bf1d8b7afcf.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- focused tests green; tools/gate.sh ends GATE GREEN
+- last: done. Note: tests/doc_examples.rs guide-index test now splits on the new heading (2 lines)
