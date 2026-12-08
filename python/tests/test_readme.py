@@ -4,6 +4,7 @@
 import contextlib
 import io
 import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,12 +28,14 @@ def example_and_output(text: str) -> tuple[str, str]:
     return code[1], output[1]
 
 
-def test_readme_example_prints_documented_output() -> None:
+def test_readme_example_prints_documented_output(tmp_path: Path) -> None:
     """Given the readme, when its example runs, then stdout equals the output block."""
     code, expected = example_and_output(readme_text())
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
     stdout = io.StringIO()
     with contextlib.redirect_stdout(stdout):
-        exec(compile(code, str(README), "exec"), {"__name__": "readme_example"})  # noqa: S102
+        runpy.run_path(str(script), run_name="readme_example")
     assert stdout.getvalue() == expected
 
 
