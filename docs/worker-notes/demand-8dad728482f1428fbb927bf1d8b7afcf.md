@@ -1,0 +1,5 @@
+# demand-8dad728482f1428fbb927bf1d8b7afcf (HX-README-FOR-RUST-USERS)
+
+Plan: rewrite README.md for crates.io users (intro, Install, Example, guides, tables, Other languages, Citations).
+Remove factory-progress block and publish-state lines. Add tests/readme_for_users.rs. Keep example copy in tests/doc_examples.rs in sync.
+Why: owner order 2026-12-08; crates.io shows README as crate page.
