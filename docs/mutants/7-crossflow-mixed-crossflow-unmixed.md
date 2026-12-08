@@ -27,8 +27,8 @@ tests run against it. Line numbers are those of the row's base.
 | src/float.rs:110 | `\|` to `^` | `fraction` is below `1 << 52`, so the two operands share no set bit and `\|` equals `^`. |
 | src/float.rs:111 | `\|` to `^` | Same as line 110: `fraction` has no bit 52. |
 | src/float.rs:116 | `\|` to `^` | `magnitude` is at most 31 bits (the comment on line 114 and `try_from` cap it below bit 31) and `sign` is only bit 31. |
-| src/solve.rs:72 | `<` to `<=` | `g_lo == 0` means `f_lo == target`, and line 62 already returned `lo` for that case. |
-| src/solve.rs:94 | `<` to `<=` | `gx == 0` means `fx == target`, and line 89 already returned `x` for that case. |
+| src/solve.rs:72 | `<` to `<=` | `g_lo == 0` means `f_lo == target`, and line 63 already returned `lo` for that case. |
+| src/solve.rs:94 | `<` to `<=` | `gx == 0` means `fx == target`, and line 90 already returned `x` for that case. |
 | src/crossflow_unmixed.rs:194 | `&&` to `\|\|` | `x >= y`, so `hi_x >= hi_y` and `m <= top = hi_x`; the only extra terms are at `m < lo_x`, where `rx` is below `EPSILON^2` and adds nothing at f64 precision. |
 | src/crossflow_unmixed.rs:217 | `&&` to `\|\|` | The loop breaks at `m <= lo_x` and starts at `top = hi_x`, so `lo_x <= m <= hi_x` holds at every test of this line. |
 | src/crossflow_mixed.rs:433 | `<` to `<=` | It differs only when the solver evaluates the derivative at `cr * n` exactly `1/8`, where the series and the closed form agree to rounding; the bisection points of `solve_monotone` do not hit it for any tested `cr`. |
