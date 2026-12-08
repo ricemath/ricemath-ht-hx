@@ -15,12 +15,12 @@ class Arrangement(enum.IntEnum):
     """Arrangement codes of the C library."""
 
     COUNTERFLOW = 0
-    PARALLEL_FLOW = 1  # noqa: public enum member, read by callers
+    PARALLEL_FLOW = 1
     SHELL_TUBE = 2
     CROSSFLOW_UNMIXED = 3
-    CROSSFLOW_CMAX_MIXED = 4  # noqa: public enum member, read by callers
-    CROSSFLOW_CMIN_MIXED = 5  # noqa: public enum member, read by callers
-    CROSSFLOW_BOTH_MIXED = 6  # noqa: public enum member, read by callers
+    CROSSFLOW_CMAX_MIXED = 4
+    CROSSFLOW_CMIN_MIXED = 5
+    CROSSFLOW_BOTH_MIXED = 6
 
 
 @dataclass(frozen=True)
@@ -113,10 +113,10 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
             return (out.ntu, out.effectiveness)
         return out.value
 
-    call.__name__ = call.__qualname__ = name + suffix  # noqa: read by introspection
+    call.__name__ = call.__qualname__ = name + suffix
     call.__module__ = "pyrmathhthx"
-    call.__doc__ = f"Call `{c_name}` and return the result; raise `HtHxError` on a C error."  # noqa: read by help()
-    call.__signature__ = signature  # type: ignore[attr-defined]  # noqa: read by inspect
+    call.__doc__ = f"Call `{c_name}` and return the result; raise `HtHxError` on a C error."
+    call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 
 
