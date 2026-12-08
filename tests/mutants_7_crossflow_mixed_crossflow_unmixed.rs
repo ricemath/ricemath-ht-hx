@@ -21,7 +21,10 @@ fn strictly_below_somewhere(f: impl Fn(f64, f64) -> f64) {
             strict += 1;
         }
     }
-    assert!(strict > 0, "cr = EPSILON gives the cr = 0 value at every NTU");
+    assert!(
+        strict > 0,
+        "cr = EPSILON gives the cr = 0 value at every NTU"
+    );
 }
 
 #[test]
@@ -38,12 +41,18 @@ fn unmixed_at_cr_epsilon_uses_the_series() {
         let ntu = f64::from(k) / 64.0;
         let at_eps = unmixed(ntu, f64::EPSILON).unwrap();
         let at_zero = unmixed(ntu, 0.0).unwrap();
-        assert!((at_eps - at_zero).abs() <= 32.0 * f64::EPSILON * at_zero, "ntu {ntu}");
+        assert!(
+            (at_eps - at_zero).abs() <= 32.0 * f64::EPSILON * at_zero,
+            "ntu {ntu}"
+        );
         if at_eps.to_bits() != at_zero.to_bits() {
             differ += 1;
         }
     }
-    assert!(differ > 0, "cr = EPSILON gives the cr = 0 bits at every NTU");
+    assert!(
+        differ > 0,
+        "cr = EPSILON gives the cr = 0 bits at every NTU"
+    );
 }
 
 /// The peak NTU is a smooth function of `cr`. Near the `cr` where `cr * NTU = 1/8` the
