@@ -1085,3 +1085,525 @@ values_f32.tsv shell_tube_ntu: Report { rows: 353, error_rows: 63, x_rows: 286, 
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.41s
+     Running unittests src/lib.rs (target/debug/build/ricemath-ht-hx/2fe7ab94da1da148/out/ricemath_ht_hx-2fe7ab94da1da148)
+
+running 31 tests
+test arrangement::tests::types ... ok
+test crossflow_mixed::mutant_tests::rounded_product_one_branches ... ok
+test crossflow_unmixed::tests::large_window_straddles_mode_and_stays_narrow ... ok
+test crossflow_unmixed::tests::small_window_reaches_zero ... ok
+test error::tests::ntu_checks ... ok
+test crossflow_mixed::mutant_tests::two_prod_is_error_free ... ok
+test error::tests::quantity_checks ... ok
+test error::tests::ratio_and_effectiveness_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test error::tests::result_checks ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_a_nan_keeps_the_high_payload_only ... ok
+test float::tests::narrowing_preserves_binary32_values_and_rounds_adjacent_midpoints ... ok
+test float::tests::narrowing_rounds_ties_subnormals_and_overflow ... ok
+test flow::tests::large_ntu_and_errors ... ok
+test solve::tests::a_step_function_stops_at_the_jump ... ok
+test solve::tests::ends_and_no_value ... ok
+test solve::tests::errors_pass_through ... ok
+test flow::tests::zero_ntu_and_zero_cr ... ok
+test solve::tests::growth ... ok
+test solve::tests::mutants_growth_budget_and_no_growth ... ok
+test solve::tests::mutants_negative_brackets_use_width_not_endpoint_sum ... ok
+test solve::tests::mutants_quadratic_trial_order ... ok
+test solve::tests::mutants_illinois_halves_the_retained_weight ... ok
+test solve::tests::mutants_refined_bracket_selects_nearest_end ... ok
+test solve::tests::mutants_refinement_limit_is_an_error ... ok
+test solve::tests::mutants_secant_rounded_to_upper_end_uses_midpoint ... ok
+test solve::tests::mutants_subnormal_midpoint_rounds_to_lower_end ... ok
+test solve::tests::mutants_tolerance_and_residual_selection ... ok
+test solve::tests::rising_and_falling ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/both_mixed_inverse.rs (target/debug/build/ricemath-ht-hx/edf16fef17fd149b/out/both_mixed_inverse-edf16fef17fd149b)
+
+running 1 test
+test replay_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/correction.rs (target/debug/build/ricemath-ht-hx/b4b4a0689338af1a/out/correction-b4b4a0689338af1a)
+
+running 10 tests
+test above_the_largest_p_and_a_p_above_one ... ok
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test f_falls_as_p_rises ... ok
+test f_is_continuous_at_r_one ... ok
+test f_is_one_at_zero_p_or_zero_r ... ok
+test f_of_the_other_stream ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/correction_any.rs (target/debug/build/ricemath-ht-hx/6f9ac4a9d05f64e6/out/correction_any-6f9ac4a9d05f64e6)
+
+running 2 tests
+test route_p ... ok
+test replay_and_route_p ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/crossflow_approximation.rs (target/debug/build/ricemath-ht-hx/feaa8fdba09aabba/out/crossflow_approximation-feaa8fdba09aabba)
+
+running 3 tests
+test route_o_and_x_f32 ... ok
+test route_o_and_x_f64 ... ok
+test route_p_limits_range_and_precision ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crossflow_inverse.rs (target/debug/build/ricemath-ht-hx/5f327049659f1d69/out/crossflow_inverse-5f327049659f1d69)
+
+running 8 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test input_checks_precede_special_cases ... ok
+test forward_inverse_round_trips ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test zero_unattainable_and_increasing ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/crossflow_mixed.rs (target/debug/build/ricemath-ht-hx/6320326456fe46bf/out/crossflow_mixed-6320326456fe46bf)
+
+running 10 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test both_mixed_small_ntu_and_series_switch ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test one_mixed_cases_agree_at_equal_capacity_rates ... ok
+test one_mixed_inverse_round_trips ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test unattainable_effectiveness_has_no_value ... ok
+test zero_capacity_ratio_matches_phase_change ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/crossflow_unmixed.rs (target/debug/build/ricemath-ht-hx/4ad3a97627945f69/out/crossflow_unmixed-4ad3a97627945f69)
+
+running 8 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test input_checks_precede_zero_limits_and_follow_argument_order ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-ht-hx/b0bb1b48d5ec5bab/out/doc_examples-b0bb1b48d5ec5bab)
+
+running 13 tests
+test effectiveness_from_ntu_block_1 ... ok
+test guide_edge_inputs_and_errors ... ok
+test guide_index_covers_readme_tasks_and_search_questions ... ok
+test guide_rust_blocks_match_runnable_test_bodies ... ok
+test heat_exchanger_duty_and_outlet_temperatures_block_1 ... ok
+test log_mean_temperature_difference_block_1 ... ok
+test ntu_from_effectiveness_block_1 ... ok
+test crossflow_effectiveness_block_1 ... ok
+test readme_indexes_every_root_function_with_units ... ok
+test readme_and_guide_links_resolve_inside_repository ... ok
+test readme_quick_start_block_1 ... ok
+test shell_and_tube_effectiveness_block_1 ... ok
+test shell_and_tube_lmtd_correction_factor_block_1 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-ht-hx/7d4ce91c8e94957d/out/fixtures-7d4ce91c8e94957d)
+
+running 6 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/flow.rs (target/debug/build/ricemath-ht-hx/e93fd9e02a63c6bc/out/flow-e93fd9e02a63c6bc)
+
+running 10 tests
+test bounds_and_order ... ok
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test counterflow_is_continuous_at_cr_one ... ok
+test f32_agrees_with_f64 ... ok
+test ntu_is_checked_before_cr ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test small_ntu_limit ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/flow_inverse.rs (target/debug/build/ricemath-ht-hx/690093bbfa881035/out/flow_inverse-690093bbfa881035)
+
+running 9 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test forward_inverse_round_trips ... ok
+test input_checks_precede_calculation ... ok
+test limits_and_continuity ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f64 ... ok
+test zero_and_phase_change_limits ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/flow_profiles.rs (target/debug/build/ricemath-ht-hx/279c4e5bc4359933/out/flow_profiles-279c4e5bc4359933)
+
+running 1 test
+test rows_route_p_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-ht-hx/84123bab7643d95d/out/fn_docs-84123bab7643d95d)
+
+running 5 tests
+test given_crate_sources_when_cli_runs_then_all_public_functions_pass ... ok
+test given_complete_docs_when_checked_then_plain_and_result_functions_pass ... ok
+test given_fenced_or_unattached_headings_when_checked_then_docs_still_fail ... ok
+test given_missing_sections_when_checked_then_each_missing_heading_is_reported ... ok
+test given_nonitems_and_restricted_functions_when_checked_then_they_are_ignored ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-ht-hx/8f6dda9fab56963c/out/lint_standard-8f6dda9fab56963c)
+
+running 3 tests
+test source_hash_refresh_preserves_and_checks_fixtures ... ok
+test source_hash_refresh_with_replacement_fixtures ... ok
+lint standard v1: ok, 5 baseline exceptions
+test lint_standard_and_rejected_mutations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+
+     Running tests/lmtd.rs (target/debug/build/ricemath-ht-hx/22ff871685d4f106/out/lmtd-22ff871685d4f106)
+
+running 11 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test equal_ends_give_the_end_difference ... ok
+test inputs_are_checked_in_argument_order_before_end_differences ... ok
+test log_mean_is_between_geometric_and_arithmetic_means ... ok
+test log_mean_is_symmetric ... ok
+test log_mean_scales_with_the_end_differences ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test temperature_cross_and_invalid_input ... ok
+test replay_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mean_difference.rs (target/debug/build/ricemath-ht-hx/f8d082b3d517c41c/out/mean_difference-f8d082b3d517c41c)
+
+running 3 tests
+test equal_capacity_temperatures ... ok
+test replay_f64_and_f32 ... ok
+test route_p_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/mutants_2_crossflow_mixed.rs (target/debug/build/ricemath-ht-hx/f62fee9444c84ffe/out/mutants_2_crossflow_mixed-f62fee9444c84ffe)
+
+running 2 tests
+test both_mixed_switch_at_one_eighth ... ok
+test peak_is_stationary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_correction.rs (target/debug/build/ricemath-ht-hx/870276b8a4792c26/out/mutants_4_correction-870276b8a4792c26)
+
+running 2 tests
+test p_exactly_one_alone_takes_the_p_guard ... ok
+test p_times_r_at_one_alone_takes_the_p_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_crossflow_mixed_shell_tube.rs (target/debug/build/ricemath-ht-hx/d71ef6fb8ea5a243/out/mutants_5_crossflow_mixed_shell_tube-d71ef6fb8ea5a243)
+
+running 9 tests
+test cmax_mixed_at_cr_epsilon_keeps_the_first_order_term ... ok
+test both_mixed_peak_matches_oracle_to_a_few_ulps ... ok
+test cmin_mixed_inverse_on_an_exact_unit_product ... ok
+test log_mean_with_ratio_past_the_largest_float ... ok
+test narrowing_to_f32_matches_ieee_rounding ... ok
+test one_series_unit_returns_its_input_bits ... ok
+test p_and_r_limits_of_p ... ok
+test parallel_flow_lmtd_rejects_a_nonpositive_inlet_difference ... ok
+test shell_tube_inverse_limit_follows_the_forward_limit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_correction_flow.rs (target/debug/build/ricemath-ht-hx/f4fdb736ce2cf1e8/out/mutants_6_correction_flow-f4fdb736ce2cf1e8)
+
+running 3 tests
+test counterflow_with_larger_hot_capacity_keeps_the_energy_balance_f32 ... ok
+test counterflow_with_larger_hot_capacity_keeps_the_energy_balance ... ok
+test one_shell_above_the_one_two_limit_gives_the_one_two_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_crossflow_mixed_crossflow_unmixed.rs (target/debug/build/ricemath-ht-hx/eaf25e48fde5059b/out/mutants_7_crossflow_mixed_crossflow_unmixed-eaf25e48fde5059b)
+
+running 6 tests
+test cmin_mixed_at_cr_epsilon_uses_the_general_form ... ok
+test log_mean_with_an_overflowing_ratio ... ok
+test p_and_r_accepts_p_exactly_zero ... ok
+test peak_ntu_is_smooth_where_the_series_meets_the_closed_form ... ok
+test two_shells_at_cr_one_below_the_supremum ... ok
+test unmixed_at_cr_epsilon_uses_the_series ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rating.rs (target/debug/build/ricemath-ht-hx/b9b8299333cea49b/out/rating-b9b8299333cea49b)
+
+running 9 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test derived_ntu_and_result_overflow_are_reported ... ok
+test energy_balance_outlet_bounds_and_limits_f32 ... ok
+test energy_balance_outlet_bounds_and_limits_f64 ... ok
+test input_checks_follow_argument_order ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-ht-hx/3a8c23f26216ba9e/out/readme_for_users-3a8c23f26216ba9e)
+
+running 5 tests
+test install_example_and_citations_are_in_order ... ok
+test first_line_is_the_crate_name ... ok
+test no_repository_work_text ... ok
+test introduction_comes_before_install ... ok
+test other_languages_follow_the_example ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-ht-hx/ef7b331987ef09ea/out/replay_guard-ef7b331987ef09ea)
+
+running 13 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test f32_arguments_are_f32_values ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+test replay_rejects_a_falling_value - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_the_textbook_counterflow_form - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test variants_parse ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/series_units.rs (target/debug/build/ricemath-ht-hx/701d3dba733741a9/out/series_units-701d3dba733741a9)
+
+running 2 tests
+test rows_and_route_p_f64 ... ok
+test rows_and_route_p_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shell_tube.rs (target/debug/build/ricemath-ht-hx/9eb99feec63c1c7f/out/shell_tube-9eb99feec63c1c7f)
+
+running 10 tests
+test checks_follow_argument_order_before_limits ... ok
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test flow_bounds_and_more_shells ... ok
+test inverse_round_trip ... ok
+test many_shells_allow_overflow_in_combination ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test zero_cr_matches_phase_change ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/sizing.rs (target/debug/build/ricemath-ht-hx/eed7e4edd7a6ddb2/out/sizing-eed7e4edd7a6ddb2)
+
+running 1 test
+test rows_and_route_p ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-ht-hx/fd31b1a95d297fb6/out/sverif-fd31b1a95d297fb6)
+
+running 72 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test d1_10_d6_9_d7_4_source_hygiene ... ok
+test d1_1_scope_functions_are_root_reexports ... ok
+test d1_4_spec_signatures_equal_public_fns ... ok
+test d1_9_readme_says_plate_correlations_are_absent ... ok
+test d1_types_dependencies_and_version ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test d3_10_shell_passes ... ok
+test d3_12_d3_13_lmtd_branch_and_cross ... ok
+test d3_12_lmtd_edges ... ok
+test d3_14_both_mixed_bernoulli_switch ... ok
+test d3_15_correction_factor_edges ... ok
+test d3_16_both_mixed_in_dispatchers ... ok
+test d3_17_d3_18_d3_19_rate_and_size_every_arrangement ... ok
+test d3_17_to_d3_19_rate_and_size ... ok
+test d3_10_d3_11_shell_passes_and_one_shell_form ... ok
+test d3_1_d3_4_d3_20_every_argument_f32 ... ok
+test d3_1_non_finite_inputs_name_the_argument ... ok
+test d3_21_largest_finite_inputs ... ok
+test d3_22_f32_overflow_is_no_value ... ok
+test d3_23_f32_small_ntu_and_cr_near_one ... ok
+test d3_1_d3_4_d3_20_every_argument_f64 ... ok
+test d3_25_error_display_names_variant ... ok
+test d3_26_both_mixed_inverse_edges ... ok
+test d3_26_d3_27_d3_28_more_edges ... ok
+test d3_2_d3_3_every_ntu_and_cr_function ... ok
+test d3_2_to_d3_4_ranges_and_argument_order ... ok
+test d3_5_counterflow_cr_one_is_exact_form ... ok
+test d3_5_d3_6_cr_one_branch_and_continuity ... ok
+test d3_7_d3_8_inverse_limits ... ok
+test d3_7_d3_8_inverse_limits_every_arrangement ... ok
+test d3_9_crossflow_unmixed_range_end ... ok
+test d4_10_to_d4_14_correction_and_shells ... ok
+test d4_15_equal_capacity_mixed_agree ... ok
+test d4_16_energy_balance_f64_f32 ... ok
+test d4_17_d4_18_second_law_and_large_ua ... ok
+test d4_19_lmtd_properties ... ok
+test d4_1_effectiveness_in_unit_interval ... ok
+test d4_20_d4_21_d4_22_lmtd_identities ... ok
+test d4_23_d4_24_profile_and_crossflow_bounds ... ok
+test d4_25_d4_26_scale_and_swap ... ok
+test d3_24_d3_25_error_variants ... ok
+test d4_2_to_d4_8_effectiveness_grid ... ok
+test d4_9_round_trip_counterflow ... ok
+test d4_27_f32_agrees_with_f64 ... ok
+test d4_properties_grid ... ok
+test d5_binding_inventory_matches_report ... ok
+test d6_1_d6_7_root_and_both_mixed_sentences_match_code ... ok
+test d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation ... ok
+test d6_every_public_fn_has_example_and_errors ... ok
+test f10_shell_one_above_crossflow_unmixed ... ok
+test f2_series_unit_effectiveness_argument_name ... ok
+test d4_9_round_trip_every_inverse ... ok
+test f4_correction_factor_at_max_p ... ok
+test f5_rate_crossflow_unmixed_huge_ua ... ok
+test f6_subnormal_cr_equals_cr_zero ... ok
+test f7_cmin_mixed_limit_is_one_as_stated ... ok
+test f8_crossflow_unmixed_four_eps ... ok
+test f9_lmtd_identity_and_second_law_strict ... ok
+test f3_crossflow_unmixed_effectiveness_at_most_one ... ok
+test fresh_points_120_digits ... ok
+test fresh_points_approximation_grid_within_0_04 ... ok
+test fresh_points_cover_every_function ... ok
+test fresh_points_file_header ... ok
+test fresh_points_profiles_cover_cases_and_z ... ok
+test fresh_points_effectiveness_dispatch_is_bit_equal ... ok
+test fresh_points_replay ... ok
+test fresh_points_route_s_shells ... ok
+test fresh_points_replay_f32 ... ok
+test fresh_points_shell_tube_correction_dispatch_is_bit_equal ... ok
+test fresh_points_route_x ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+
+   Doc-tests ricemath_ht_hx
+
+running 39 tests
+test src/correction.rs - correction::correction_factor (line 260) ... ok
+test src/correction.rs - correction::shell_tube_max_p (line 200) ... ok
+test src/correction.rs - correction::shell_tube_correction_factor (line 121) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_both_mixed_effectiveness (line 191) ... ok
+test src/crossflow_inverse.rs - crossflow_inverse::crossflow_unmixed_ntu (line 68) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_both_mixed_ntu (line 467) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_both_mixed_peak (line 412) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmax_mixed_effectiveness (line 87) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmax_mixed_ntu (line 260) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmin_mixed_ntu (line 319) ... ok
+test src/crossflow_unmixed.rs - crossflow_unmixed::crossflow_unmixed_effectiveness (line 139) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmin_mixed_effectiveness (line 137) ... ok
+test src/crossflow_unmixed.rs - crossflow_unmixed::crossflow_unmixed_effectiveness_approx (line 254) ... ok
+test src/flow.rs - flow::counterflow_effectiveness (line 56) ... ok
+test src/flow.rs - flow::counterflow_temperatures_at (line 199) ... ok
+test src/flow.rs - flow::parallel_flow_temperatures_at (line 269) ... ok
+test src/flow.rs - flow::parallel_flow_effectiveness (line 107) ... ok
+test src/flow.rs - flow::phase_change_effectiveness (line 153) ... ok
+test src/flow_inverse.rs - flow_inverse::parallel_flow_ntu (line 120) ... ok
+test src/flow_inverse.rs - flow_inverse::counterflow_ntu (line 67) ... ok
+test src/flow_inverse.rs - flow_inverse::phase_change_ntu (line 169) ... ok
+test src/lib.rs - (line 29) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/lmtd.rs - lmtd::counterflow_lmtd (line 140) ... ok
+test src/lmtd.rs - lmtd::mean_temperature_difference (line 310) ... ok
+test src/lmtd.rs - lmtd::p_and_r (line 252) ... ok
+test src/lmtd.rs - lmtd::parallel_flow_lmtd (line 202) ... ok
+test src/lmtd.rs - lmtd::log_mean_temperature_difference (line 93) ... ok
+test src/rating.rs - rating::effectiveness (line 76) ... ok
+test src/lmtd.rs - lmtd::ua_from_temperatures (line 347) ... ok
+test src/rating.rs - rating::rate (line 146) ... ok
+test src/rating.rs - rating::ntu (line 213) ... ok
+test src/rating.rs - rating::size_ua (line 273) ... ok
+test src/shell_tube.rs - shell_tube::series_counterflow_effectiveness (line 252) ... ok
+test src/shell_tube.rs - shell_tube::series_counterflow_unit_effectiveness (line 289) ... ok
+test src/shell_tube.rs - shell_tube::series_parallel_effectiveness (line 325) ... ok
+test src/shell_tube.rs - shell_tube::shell_tube_effectiveness (line 95) ... ok
+test src/shell_tube.rs - shell_tube::series_parallel_unit_effectiveness (line 360) ... ok
+test src/shell_tube.rs - shell_tube::shell_tube_ntu (line 168) ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.70s; merged doctests compilation took 0.63s
+
+== cargo doc, warnings are errors
+    Checking ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+ Documenting ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+    Checking ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
+ Documenting ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
+ Documenting ricemath-ht-hx-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/target/doc/ricemath_ht_hx/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.17s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+572 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work)
+   Compiling ricemath-ht-hx-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108578-cbbb459512bd40fbb9cda71db192e015/demand-dd88a065c822465794591ff33391baf8-20261208-083024/work/capi)
+    Finished `release` profile [optimized] target(s) in 3.19s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
