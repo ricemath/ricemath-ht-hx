@@ -29,9 +29,21 @@ fn cmin_mixed_at_cr_epsilon_uses_the_general_form() {
     strictly_below_somewhere(|n, c| cmin(n, c).unwrap());
 }
 
+/// The series at `cr = EPSILON` is within its rounding of the `cr = 0` value, but it is a
+/// separate computation: at some NTU its bits differ from the `Cr = 0` form.
 #[test]
 fn unmixed_at_cr_epsilon_uses_the_series() {
-    strictly_below_somewhere(|n, c| unmixed(n, c).unwrap());
+    let mut differ = 0;
+    for k in 1..=400 {
+        let ntu = f64::from(k) / 64.0;
+        let at_eps = unmixed(ntu, f64::EPSILON).unwrap();
+        let at_zero = unmixed(ntu, 0.0).unwrap();
+        assert!((at_eps - at_zero).abs() <= 32.0 * f64::EPSILON * at_zero, "ntu {ntu}");
+        if at_eps.to_bits() != at_zero.to_bits() {
+            differ += 1;
+        }
+    }
+    assert!(differ > 0, "cr = EPSILON gives the cr = 0 bits at every NTU");
 }
 
 /// The peak NTU is a smooth function of `cr`. Near the `cr` where `cr * NTU = 1/8` the
