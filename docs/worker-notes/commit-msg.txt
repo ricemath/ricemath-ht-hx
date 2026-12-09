@@ -1,0 +1,7 @@
+HX-NPM-README-AND-DOCS: npm page README, README test, install from npm in docs
+
+Rewrite wasm/js/README.md, add wasm/tests/readme.mjs and call it from tools/gate.sh,
+add "Install from npm" to docs/wasm.md, add npm install to README.md.
+No other file needs a byte copy of README.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
