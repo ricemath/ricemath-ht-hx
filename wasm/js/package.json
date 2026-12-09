@@ -25,9 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-ht-hx-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-ht-hx.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-ht-hx/issues"
+  },
+  "keywords": ["heat-exchanger", "ntu", "lmtd", "heat-transfer", "no-std", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   },

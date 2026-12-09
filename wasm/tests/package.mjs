@@ -53,6 +53,18 @@ test('package.json is publishable and its version is the crate version', () => {
   assert.equal(pkg.engines.node, '>=22');
 });
 
+test('package.json names the repository of the root Cargo.toml', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert.ok(repository, 'Cargo.toml has a repository field');
+  const crate = cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.ok(pkg.homepage?.startsWith(repository), 'field homepage must start with the Cargo.toml repository');
+  assert.ok(pkg.bugs?.url?.startsWith(repository), 'field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field keywords must be a non-empty list');
+  assert.equal(pkg.version, crate, 'field version must equal the Cargo.toml version');
+});
+
 test('build-npm.sh output, npm pack file list, offline install, load() and load(bytes)', async () => {
   execFileSync('bash', [join(root, 'wasm/build-npm.sh')], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
   const built = readFileSync(join(root, 'target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm'));
@@ -66,6 +78,14 @@ test('build-npm.sh output, npm pack file list, offline install, load() and load(
 
   const [packed] = JSON.parse(npm(['pack', '--json', '--pack-destination', work], js));
   assert.deepEqual(packed.files.map((/** @type {{path: string}} */ f) => f.path).sort(), FILES);
+
+  const unpacked = join(work, 'unpacked');
+  mkdirSync(unpacked);
+  execFileSync('tar', ['-xzf', join(work, packed.filename), '-C', unpacked]);
+  for (const f of packed.files) {
+    const text = readFileSync(join(unpacked, 'package', f.path), 'latin1');
+    assert.ok(!text.includes('ricemath-ht-hx-rust'), `packed file ${f.path} must not contain the text "ricemath-ht-hx-rust"`);
+  }
 
   const app = join(work, 'app');
   mkdirSync(app);
