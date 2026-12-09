@@ -832,3 +832,280 @@ test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
 test replay_rejects_the_textbook_counterflow_form - should panic ... ok
 test f32_arguments_are_f32_values ... ok
 test variants_parse ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/series_units.rs (target/debug/build/ricemath-ht-hx/287ccc39e4c4c951/out/series_units-287ccc39e4c4c951)
+
+running 2 tests
+test rows_and_route_p_f32 ... ok
+test rows_and_route_p_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/shell_tube.rs (target/debug/build/ricemath-ht-hx/ed54a26a267f567c/out/shell_tube-ed54a26a267f567c)
+
+running 10 tests
+test checks_follow_argument_order_before_limits ... ok
+test flow_bounds_and_more_shells ... ok
+test many_shells_allow_overflow_in_combination ... ok
+test zero_cr_matches_phase_change ... ok
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test inverse_round_trip ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/sizing.rs (target/debug/build/ricemath-ht-hx/ae278753891dcc9c/out/sizing-ae278753891dcc9c)
+
+running 1 test
+test rows_and_route_p ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-ht-hx/bc558c7d9745dd2d/out/sverif-bc558c7d9745dd2d)
+
+running 72 tests
+test common::tests::relative_bounds_include_the_boundary_and_reject_nan ... ok
+test d1_9_readme_says_plate_correlations_are_absent ... ok
+test d3_10_shell_passes ... ok
+test d3_12_d3_13_lmtd_branch_and_cross ... ok
+test d3_12_lmtd_edges ... ok
+test common::tests::variant_helpers_select_arrangements_and_rating_fields ... ok
+test d3_15_correction_factor_edges ... ok
+test d3_16_both_mixed_in_dispatchers ... ok
+test d3_17_d3_18_d3_19_rate_and_size_every_arrangement ... ok
+test d3_17_to_d3_19_rate_and_size ... ok
+test d3_10_d3_11_shell_passes_and_one_shell_form ... ok
+test d3_14_both_mixed_bernoulli_switch ... ok
+test d1_types_dependencies_and_version ... ok
+test d3_21_largest_finite_inputs ... ok
+test d3_22_f32_overflow_is_no_value ... ok
+test d3_1_non_finite_inputs_name_the_argument ... ok
+test d3_23_f32_small_ntu_and_cr_near_one ... ok
+test d3_25_error_display_names_variant ... ok
+test d3_26_both_mixed_inverse_edges ... ok
+test d3_26_d3_27_d3_28_more_edges ... ok
+test d1_1_scope_functions_are_root_reexports ... ok
+test d3_2_to_d3_4_ranges_and_argument_order ... ok
+test d3_5_counterflow_cr_one_is_exact_form ... ok
+test d3_5_d3_6_cr_one_branch_and_continuity ... ok
+test d3_7_d3_8_inverse_limits ... ok
+test d3_2_d3_3_every_ntu_and_cr_function ... ok
+test d3_1_d3_4_d3_20_every_argument_f32 ... ok
+test d4_10_to_d4_14_correction_and_shells ... ok
+test d4_15_equal_capacity_mixed_agree ... ok
+test d1_4_spec_signatures_equal_public_fns ... ok
+test d1_10_d6_9_d7_4_source_hygiene ... ok
+test d4_17_d4_18_second_law_and_large_ua ... ok
+test d4_19_lmtd_properties ... ok
+test d3_9_crossflow_unmixed_range_end ... ok
+test common::tests::replay_rejects_a_missing_function - should panic ... ok
+test d4_25_d4_26_scale_and_swap ... ok
+test d3_1_d3_4_d3_20_every_argument_f64 ... ok
+test d4_23_d4_24_profile_and_crossflow_bounds ... ok
+test d4_9_round_trip_counterflow ... ok
+test d3_7_d3_8_inverse_limits_every_arrangement ... ok
+test d4_properties_grid ... ok
+test d4_2_to_d4_8_effectiveness_grid ... ok
+test d6_1_d6_7_root_and_both_mixed_sentences_match_code ... ok
+test d4_16_energy_balance_f64_f32 ... ok
+test d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation ... ok
+test d6_every_public_fn_has_example_and_errors ... ok
+test f2_series_unit_effectiveness_argument_name ... ok
+test f10_shell_one_above_crossflow_unmixed ... ok
+test f4_correction_factor_at_max_p ... ok
+test f5_rate_crossflow_unmixed_huge_ua ... ok
+test f6_subnormal_cr_equals_cr_zero ... ok
+test f7_cmin_mixed_limit_is_one_as_stated ... ok
+test f8_crossflow_unmixed_four_eps ... ok
+test f9_lmtd_identity_and_second_law_strict ... ok
+test fresh_points_120_digits ... ok
+test f3_crossflow_unmixed_effectiveness_at_most_one ... ok
+test fresh_points_approximation_grid_within_0_04 ... ok
+test fresh_points_cover_every_function ... ok
+test fresh_points_file_header ... ok
+test fresh_points_profiles_cover_cases_and_z ... ok
+test d4_1_effectiveness_in_unit_interval ... ok
+test fresh_points_effectiveness_dispatch_is_bit_equal ... ok
+test fresh_points_route_s_shells ... ok
+test d4_20_d4_21_d4_22_lmtd_identities ... ok
+test fresh_points_shell_tube_correction_dispatch_is_bit_equal ... ok
+test fresh_points_route_x ... ok
+test d5_binding_inventory_matches_report ... ok
+test fresh_points_replay ... ok
+test fresh_points_replay_f32 ... ok
+test d4_9_round_trip_every_inverse ... ok
+test d4_27_f32_agrees_with_f64 ... ok
+test d3_24_d3_25_error_variants ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-ht-hx-capi/93174b1d3bba4871/out/ricemath_ht_hx_capi-93174b1d3bba4871)
+
+running 21 tests
+test tests::codes_and_arrangements ... ok
+test tests::double::errors_and_exact_values ... ok
+test tests::detail_layout ... ok
+test tests::detail_single::filled_null_and_cleared ... ok
+test tests::detail_double::filled_null_and_cleared ... ok
+test tests::double::core_bits ... ok
+test tests::rating_layout_and_conversion ... ok
+test tests::panic_fills_detail ... ok
+test tests::remaining_double::arrangement_bits_and_exact_rating ... ok
+test tests::remaining_single::arrangement_bits_and_exact_rating ... ok
+test tests::remaining_double::errors_and_details ... ok
+test tests::fault_of_cases ... ok
+test tests::single::errors_and_exact_values ... ok
+test tests::remaining_single::errors_and_details ... ok
+test tests::single::core_bits ... ok
+test tests::strings_and_version ... ok
+test tests::detail_double::threads ... ok
+test tests::detail_single::threads ... ok
+test tests::text_cut ... ok
+test tests::remaining_single::core_bits ... ok
+test tests::remaining_double::core_bits ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/replay.rs (target/debug/build/ricemath-ht-hx-capi/7c4f9d85c8fdc8aa/out/replay-7c4f9d85c8fdc8aa)
+
+running 3 tests
+test tests::input_checks ... ok
+test tests::replay_f64 ... ok
+test tests::replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/threads.rs (target/debug/build/ricemath-ht-hx-capi/d195d0594d71c373/out/threads-d195d0594d71c373)
+
+running 2 tests
+test tests::static_string_pointers ... ok
+test tests::concurrent_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-ht-hx-wasm/a808c11cfd16c87c/out/ricemath_ht_hx_wasm-a808c11cfd16c87c)
+
+running 4 tests
+test tests::exports_run_a_call_and_report_status ... ok
+test tests::wrong_count_or_number_gives_bad_call_and_no_result ... ok
+test tests::core_error_gives_the_c_code_and_field ... ok
+test tests::every_function_gives_the_core_bits_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests ricemath_ht_hx
+
+running 39 tests
+test src/correction.rs - correction::shell_tube_correction_factor (line 121) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_both_mixed_effectiveness (line 191) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmax_mixed_ntu (line 260) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmin_mixed_effectiveness (line 137) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_both_mixed_ntu (line 467) ... ok
+test src/correction.rs - correction::correction_factor (line 260) ... ok
+test src/crossflow_inverse.rs - crossflow_inverse::crossflow_unmixed_ntu (line 68) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmax_mixed_effectiveness (line 87) ... ok
+test src/correction.rs - correction::shell_tube_max_p (line 200) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_cmin_mixed_ntu (line 319) ... ok
+test src/crossflow_mixed.rs - crossflow_mixed::crossflow_both_mixed_peak (line 412) ... ok
+test src/flow.rs - flow::phase_change_effectiveness (line 153) ... ok
+test src/crossflow_unmixed.rs - crossflow_unmixed::crossflow_unmixed_effectiveness (line 139) ... ok
+test src/flow.rs - flow::parallel_flow_temperatures_at (line 269) ... ok
+test src/flow.rs - flow::parallel_flow_effectiveness (line 107) ... ok
+test src/flow.rs - flow::counterflow_temperatures_at (line 199) ... ok
+test src/flow.rs - flow::counterflow_effectiveness (line 56) ... ok
+test src/flow_inverse.rs - flow_inverse::counterflow_ntu (line 67) ... ok
+test src/flow_inverse.rs - flow_inverse::phase_change_ntu (line 169) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/lmtd.rs - lmtd::counterflow_lmtd (line 140) ... ok
+test src/crossflow_unmixed.rs - crossflow_unmixed::crossflow_unmixed_effectiveness_approx (line 254) ... ok
+test src/lmtd.rs - lmtd::log_mean_temperature_difference (line 93) ... ok
+test src/lib.rs - (line 29) ... ok
+test src/lmtd.rs - lmtd::parallel_flow_lmtd (line 202) ... ok
+test src/lmtd.rs - lmtd::ua_from_temperatures (line 347) ... ok
+test src/shell_tube.rs - shell_tube::series_counterflow_effectiveness (line 252) ... ok
+test src/flow_inverse.rs - flow_inverse::parallel_flow_ntu (line 120) ... ok
+test src/rating.rs - rating::effectiveness (line 76) ... ok
+test src/lmtd.rs - lmtd::mean_temperature_difference (line 310) ... ok
+test src/lmtd.rs - lmtd::p_and_r (line 252) ... ok
+test src/rating.rs - rating::ntu (line 213) ... ok
+test src/rating.rs - rating::size_ua (line 273) ... ok
+test src/rating.rs - rating::rate (line 146) ... ok
+test src/shell_tube.rs - shell_tube::series_parallel_effectiveness (line 325) ... ok
+test src/shell_tube.rs - shell_tube::series_counterflow_unit_effectiveness (line 289) ... ok
+test src/shell_tube.rs - shell_tube::shell_tube_effectiveness (line 95) ... ok
+test src/shell_tube.rs - shell_tube::series_parallel_unit_effectiveness (line 360) ... ok
+test src/shell_tube.rs - shell_tube::shell_tube_ntu (line 168) ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 0.75s; merged doctests compilation took 0.69s
+   Doc-tests ricemath_ht_hx_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_ht_hx_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+values.tsv shell_tube_correction_factor: Report { rows: 248, error_rows: 32, x_rows: 212, mono_steps: 0, worst: 1.527060069575163 }
+values_f32.tsv shell_tube_correction_factor: Report { rows: 248, error_rows: 32, x_rows: 212, mono_steps: 0, worst: 1.4473618435008608 }
+values.tsv shell_tube_max_p: Report { rows: 34, error_rows: 4, x_rows: 30, mono_steps: 0, worst: 0.7851757807617431 }
+values_f32.tsv shell_tube_max_p: Report { rows: 34, error_rows: 4, x_rows: 30, mono_steps: 0, worst: 0.7309633495113874 }
+values.tsv crossflow_unmixed_ntu: Report { rows: 61, error_rows: 14, x_rows: 47, mono_steps: 0, worst: 1.4839088912742988 }
+values_f32.tsv crossflow_unmixed_ntu: Report { rows: 59, error_rows: 14, x_rows: 45, mono_steps: 0, worst: 0.27931430483887504 }
+values.tsv crossflow_cmax_mixed_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 143, mono_steps: 135, worst: 1.570325528624132 }
+values_f32.tsv crossflow_cmax_mixed_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 143, mono_steps: 135, worst: 0.7095464234425329 }
+values.tsv crossflow_cmin_mixed_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 143, mono_steps: 135, worst: 0.8514957625972233 }
+values_f32.tsv crossflow_cmin_mixed_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 143, mono_steps: 135, worst: 0.8983525167287417 }
+values.tsv crossflow_both_mixed_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 134, mono_steps: 15, worst: 1.1565181427498323 }
+values_f32.tsv crossflow_both_mixed_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 134, mono_steps: 15, worst: 1.089135993828786 }
+values.tsv crossflow_cmax_mixed_ntu: Report { rows: 134, error_rows: 26, x_rows: 107, mono_steps: 0, worst: 0.6971080309436893 }
+values_f32.tsv crossflow_cmax_mixed_ntu: Report { rows: 116, error_rows: 26, x_rows: 89, mono_steps: 0, worst: 0.6291956522390448 }
+values.tsv crossflow_cmin_mixed_ntu: Report { rows: 132, error_rows: 17, x_rows: 111, mono_steps: 0, worst: 1.789634746850142 }
+values_f32.tsv crossflow_cmin_mixed_ntu: Report { rows: 124, error_rows: 19, x_rows: 104, mono_steps: 0, worst: 0.4127595082294676 }
+values.tsv crossflow_unmixed_effectiveness: Report { rows: 152, error_rows: 8, x_rows: 136, mono_steps: 105, worst: 6.196413086613923 }
+values_f32.tsv crossflow_unmixed_effectiveness: Report { rows: 152, error_rows: 8, x_rows: 136, mono_steps: 105, worst: 0.39416010762114345 }
+values.tsv counterflow_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 142, mono_steps: 135, worst: 0.9754165972387525 }
+values_f32.tsv counterflow_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 142, mono_steps: 135, worst: 1.2516890614197942 }
+values.tsv parallel_flow_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 144, mono_steps: 135, worst: 0.9999995252240141 }
+values_f32.tsv parallel_flow_effectiveness: Report { rows: 151, error_rows: 7, x_rows: 144, mono_steps: 135, worst: 0.6977920464923397 }
+values.tsv phase_change_effectiveness: Report { rows: 19, error_rows: 3, x_rows: 16, mono_steps: 15, worst: 0.0 }
+values_f32.tsv phase_change_effectiveness: Report { rows: 19, error_rows: 3, x_rows: 16, mono_steps: 15, worst: 0.331071403830337 }
+values.tsv counterflow_ntu: Report { rows: 131, error_rows: 17, x_rows: 112, mono_steps: 0, worst: 0.4352665682272609 }
+values_f32.tsv counterflow_ntu: Report { rows: 123, error_rows: 17, x_rows: 104, mono_steps: 0, worst: 0.4436535298996714 }
+values.tsv parallel_flow_ntu: Report { rows: 128, error_rows: 26, x_rows: 102, mono_steps: 0, worst: 0.49295626309977475 }
+values_f32.tsv parallel_flow_ntu: Report { rows: 115, error_rows: 29, x_rows: 86, mono_steps: 0, worst: 0.38285938195524344 }
+values.tsv phase_change_ntu: Report { rows: 17, error_rows: 5, x_rows: 12, mono_steps: 0, worst: 0.0 }
+values_f32.tsv phase_change_ntu: Report { rows: 15, error_rows: 5, x_rows: 10, mono_steps: 0, worst: 0.16203385260134412 }
+values.tsv log_mean_temperature_difference: Report { rows: 81, error_rows: 8, x_rows: 72, mono_steps: 0, worst: 0.9890516722338778 }
+values_f32.tsv log_mean_temperature_difference: Report { rows: 81, error_rows: 9, x_rows: 72, mono_steps: 0, worst: 0.8587568934875321 }
+values.tsv counterflow_lmtd: Report { rows: 22, error_rows: 14, x_rows: 8, mono_steps: 0, worst: 0.20293964840829254 }
+values_f32.tsv counterflow_lmtd: Report { rows: 22, error_rows: 14, x_rows: 8, mono_steps: 0, worst: 0.009455395649959375 }
+values.tsv parallel_flow_lmtd: Report { rows: 20, error_rows: 13, x_rows: 7, mono_steps: 0, worst: 0.053651297620317506 }
+values_f32.tsv parallel_flow_lmtd: Report { rows: 20, error_rows: 13, x_rows: 7, mono_steps: 0, worst: 0.023074953880506892 }
+values.tsv effectiveness: Report { rows: 105, error_rows: 9, x_rows: 91, mono_steps: 0, worst: 2.298287171667957 }
+values_f32.tsv effectiveness: Report { rows: 105, error_rows: 9, x_rows: 91, mono_steps: 0, worst: 1.1942284213770638 }
+values.tsv rate: Report { rows: 236, error_rows: 20, x_rows: 210, mono_steps: 0, worst: 0.7511985827144704 }
+values_f32.tsv rate: Report { rows: 236, error_rows: 20, x_rows: 210, mono_steps: 0, worst: 0.7340340320969577 }
+values.tsv shell_tube_effectiveness: Report { rows: 440, error_rows: 8, x_rows: 426, mono_steps: 405, worst: 2.2351742003113033 }
+values_f32.tsv shell_tube_effectiveness: Report { rows: 440, error_rows: 8, x_rows: 426, mono_steps: 405, worst: 1.812902012772555 }
+values.tsv shell_tube_ntu: Report { rows: 392, error_rows: 59, x_rows: 329, mono_steps: 0, worst: 0.9155044553527906 }
+values_f32.tsv shell_tube_ntu: Report { rows: 353, error_rows: 63, x_rows: 286, mono_steps: 0, worst: 0.7657561601490266 }
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work)
