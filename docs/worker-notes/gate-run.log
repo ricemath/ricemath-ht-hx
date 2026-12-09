@@ -30860,3 +30860,282 @@ replayed 10082 lines in 32.8 s; 0 differences
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then 37 functions match
+ok 1 - Given JSDoc, when metadata is checked, then 37 functions match
+  ---
+  duration_ms: 82.42211
+  type: 'test'
+  ...
+# Subtest: Given changed parameter text, when checked, then the function is named
+ok 2 - Given changed parameter text, when checked, then the function is named
+  ---
+  duration_ms: 83.084043
+  type: 'test'
+  ...
+# Subtest: Given missing documentation Effectiveness of crossflow with only the larger-capacity stream mixed., when generated, then rejected
+ok 3 - Given missing documentation Effectiveness of crossflow with only the larger-capacity stream mixed., when generated, then rejected
+  ---
+  duration_ms: 81.008488
+  type: 'test'
+  ...
+# Subtest: Given missing documentation @param ntu Number of transfer units UA/Cmin, dimensionless, finite and nonnegative., when generated, then rejected
+ok 4 - Given missing documentation @param ntu Number of transfer units UA/Cmin, dimensionless, finite and nonnegative., when generated, then rejected
+  ---
+  duration_ms: 88.543924
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest DefaultValue="WRONG", when checked, then rejected
+ok 5 - Given invalid manifest DefaultValue="WRONG", when checked, then rejected
+  ---
+  duration_ms: 96.478039
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest missing.html, when checked, then rejected
+ok 6 - Given invalid manifest missing.html, when checked, then rejected
+  ---
+  duration_ms: 81.027449
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest </Broken>, when checked, then rejected
+ok 7 - Given invalid manifest </Broken>, when checked, then rejected
+  ---
+  duration_ms: 84.069742
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest 0.2.0.0, when checked, then rejected
+ok 8 - Given invalid manifest 0.2.0.0, when checked, then rejected
+  ---
+  duration_ms: 79.890977
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest rice&math</ProviderName>, when checked, then rejected
+ok 9 - Given invalid manifest rice&math</ProviderName>, when checked, then rejected
+  ---
+  duration_ms: 88.452041
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest http://localhost:3000, when checked, then rejected
+ok 10 - Given invalid manifest http://localhost:3000, when checked, then rejected
+  ---
+  duration_ms: 84.932509
+  type: 'test'
+  ...
+# Subtest: Given metadata, when runtime is registered, then every id is associated
+ok 11 - Given metadata, when runtime is registered, then every id is associated
+  ---
+  duration_ms: 79.875122
+  type: 'test'
+  ...
+# Subtest: Given wasm, when built, then every runtime resource exists
+ok 12 - Given wasm, when built, then every runtime resource exists
+  ---
+  duration_ms: 4846.000344
+  type: 'test'
+  ...
+# Subtest: Given Office ready, when wasm loads, then functions and Excel errors work
+ok 13 - Given Office ready, when wasm loads, then functions and Excel errors work
+  ---
+  duration_ms: 114.077572
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 14 - engine requires initialization
+  ---
+  duration_ms: 2.374034
+  type: 'test'
+  ...
+# Subtest: four Excel functions equal f64 members bit for bit at edges and interior
+ok 15 - four Excel functions equal f64 members bit for bit at edges and interior
+  ---
+  duration_ms: 4.966329
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to NUM and identify the argument
+ok 16 - invalid inputs map to NUM and identify the argument
+  ---
+  duration_ms: 1.736463
+  type: 'test'
+  ...
+# Subtest: error factory receives mapped codes and ordinary exceptions pass through
+ok 17 - error factory receives mapped codes and ordinary exceptions pass through
+  ---
+  duration_ms: 2.531868
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output equals the document
+ok 18 - Given the head, when the example runs, then its output equals the document
+  ---
+  duration_ms: 234.531526
+  type: 'test'
+  ...
+# Subtest: Given an altered output line, when compared, then the document line is named
+ok 19 - Given an altered output line, when compared, then the document line is named
+  ---
+  duration_ms: 7.978499
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is identical
+ok 20 - Given the example source, when documented, then the TypeScript block is identical
+  ---
+  duration_ms: 0.667834
+  type: 'test'
+  ...
+# Subtest: Given metadata, when documentation is read, then every Excel id is in the table
+ok 21 - Given metadata, when documentation is read, then every Excel id is in the table
+  ---
+  duration_ms: 1.438755
+  type: 'test'
+  ...
+# Subtest: Given no module argument, when the example runs, then usage is reported
+ok 22 - Given no module argument, when the example runs, then usage is reported
+  ---
+  duration_ms: 3.375213
+  type: 'test'
+  ...
+# Subtest: Given ua_from_temperatures, when called at two valid inputs, then wrapper bits match
+ok 23 - Given ua_from_temperatures, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 8.065644
+  type: 'test'
+  ...
+# Subtest: Given shell_tube_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 24 - Given shell_tube_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 1.080084
+  type: 'test'
+  ...
+# Subtest: Given shell_tube_ntu, when called at two valid inputs, then wrapper bits match
+ok 25 - Given shell_tube_ntu, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.974534
+  type: 'test'
+  ...
+# Subtest: Given series_counterflow_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 26 - Given series_counterflow_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 3.451089
+  type: 'test'
+  ...
+# Subtest: Given series_counterflow_unit_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 27 - Given series_counterflow_unit_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 1.303114
+  type: 'test'
+  ...
+# Subtest: Given series_parallel_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 28 - Given series_parallel_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.787108
+  type: 'test'
+  ...
+# Subtest: Given series_parallel_unit_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 29 - Given series_parallel_unit_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.465898
+  type: 'test'
+  ...
+# Subtest: Given counterflow_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 30 - Given counterflow_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.469924
+  type: 'test'
+  ...
+# Subtest: Given parallel_flow_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 31 - Given parallel_flow_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.667226
+  type: 'test'
+  ...
+# Subtest: Given phase_change_effectiveness, when called at two valid inputs, then wrapper bits match
+ok 32 - Given phase_change_effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.438087
+  type: 'test'
+  ...
+# Subtest: Given counterflow_temperatures_at, when called at two valid inputs, then wrapper bits match
+ok 33 - Given counterflow_temperatures_at, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.931365
+  type: 'test'
+  ...
+# Subtest: Given parallel_flow_temperatures_at, when called at two valid inputs, then wrapper bits match
+ok 34 - Given parallel_flow_temperatures_at, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.498285
+  type: 'test'
+  ...
+# Subtest: Given effectiveness, when called at two valid inputs, then wrapper bits match
+ok 35 - Given effectiveness, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.343696
+  type: 'test'
+  ...
+# Subtest: Given rate, when called at two valid inputs, then wrapper bits match
+ok 36 - Given rate, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.625041
+  type: 'test'
+  ...
+# Subtest: Given ntu, when called at two valid inputs, then wrapper bits match
+ok 37 - Given ntu, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.531712
+  type: 'test'
+  ...
+# Subtest: Given size_ua, when called at two valid inputs, then wrapper bits match
+ok 38 - Given size_ua, when called at two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.466943
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel errors identify fields
+ok 39 - Given invalid module inputs, when called, then Excel errors identify fields
+  ---
+  duration_ms: 1.948119
+  type: 'test'
+  ...
+# Excel replay: 5086 f64 rows; all wrapper members covered
+# Subtest: Given wrapper members, when exports load, then each has one custom function
+ok 40 - Given wrapper members, when exports load, then each has one custom function
+  ---
+  duration_ms: 4.969819
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the member
+ok 41 - Given a missing custom function, when coverage runs, then it names the member
+  ---
+  duration_ms: 21.896391
+  type: 'test'
+  ...
+# Subtest: Given native rows, when replayed through Excel, then bits and mapped errors match
+ok 42 - Given native rows, when replayed through Excel, then bits and mapped errors match
+  ---
+  duration_ms: 1033.276228
+  type: 'test'
+  ...
+# Subtest: Given invalid integer or enum inputs, when called, then Excel rejects them
+ok 43 - Given invalid integer or enum inputs, when called, then Excel rejects them
+  ---
+  duration_ms: 6.0078
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6208.977374
+
+== Excel: add-in build
+
+GATE GREEN
