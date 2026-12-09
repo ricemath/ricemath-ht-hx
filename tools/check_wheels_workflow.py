@@ -200,6 +200,14 @@ def self_test_version(cargo: str, pyproject: str) -> list[str]:
     return []
 
 
+def report_version(cargo: str, pyproject: str) -> bool:
+    """Print the version errors; return True when there is one."""
+    errors = check_version(cargo, pyproject)
+    for error in errors:
+        print(f"gate: ERROR: {error}", file=sys.stderr)
+    return bool(errors)
+
+
 MUTATIONS = (
     ("tags: ['py-v*']", "tags: ['v*']"),
     ("tags: ['py-v*']", "tags: ['py-v*', 'v*']"),
@@ -246,7 +254,8 @@ def main() -> int:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
             return 1
-        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected, version mismatch rejected")
+        count = len(MUTATIONS) + 1
+        print(f"check_wheels_workflow self-test: {count} mutations rejected")
         return 0
     errors = check(text)
     for error in errors:
@@ -260,10 +269,7 @@ def main() -> int:
                 retired.append(f"gate: ERROR: {path}:{number}: retired runner {found.group(0)}")
     for error in retired:
         print(error, file=sys.stderr)
-    mismatch = check_version(cargo, pyproject)
-    for error in mismatch:
-        print(f"gate: ERROR: {error}", file=sys.stderr)
-    if errors or retired or mismatch:
+    if report_version(cargo, pyproject) or errors or retired:
         return 1
     print(f"{WORKFLOW}: trigger, jobs, permissions, version check and pins are correct")
     return 0
