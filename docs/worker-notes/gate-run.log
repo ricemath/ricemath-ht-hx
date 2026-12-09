@@ -30853,3 +30853,10 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 36 column 5
 
+replayed 10082 lines in 32.8 s; 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
