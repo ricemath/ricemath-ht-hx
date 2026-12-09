@@ -28,16 +28,12 @@ TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
 TAG_LINE = "tags: ['npm-v*']"
 VERSION_CHECK = "npm-v$version"
 
-Problem = tuple[int, str]
 
-
-def strip_comment(line):
-    """Return the line without a trailing comment."""
-    return re.sub(r"\s#.*$", "", line)
-
-
-def jobs_of(lines):
-    """Map each line number to its job name, and each job to its if: and environment: values."""
+def problems(text):
+    """Return (line, message) for every rule the text breaks."""
+    lines = text.splitlines()
+    found = []
+    # First pass: map each line to its job, and each job to its if: and environment: values.
     job_of = {}
     info = {}
     current = None
@@ -61,24 +57,16 @@ def jobs_of(lines):
             info[current]["if"] = line[len("    if:"):].strip()
         if line.startswith("    environment:"):
             info[current]["env"] = line[len("    environment:"):].strip()
-    return job_of, info
-
-
-def problems(text):
-    """Return (line, message) for every rule the text breaks."""
-    lines = text.splitlines()
-    found = []
-    job_of, info = jobs_of(lines)
+    # Second pass: check each line against the rules.
     tag_patterns = 0
     for number, line in enumerate(lines, 1):
-        code = strip_comment(line)
+        code = re.sub(r"\s#.*$", "", line)
         if re.match(r"^    tags:", code):
             tag_patterns += 1
             if code.strip() != TAG_LINE:
                 found.append((number, "tag pattern is not npm-v*"))
         if "npm publish" in code and "--dry-run" not in code:
-            job = job_of.get(number, "")
-            meta = info.get(job, {"if": "", "env": None})
+            meta = info.get(job_of.get(number, ""), {"if": "", "env": None})
             if TAG_GUARD not in meta["if"] or TAG_PREFIX not in meta["if"]:
                 found.append((number, "npm publish without --dry-run can run on workflow_dispatch"))
             if meta["env"] != "npm":
@@ -161,6 +149,7 @@ def self_test():
 
 
 def main(argv):
+    """Run the self-test with --self-test, else check the file (default: the npm workflow)."""
     if argv == ["--self-test"]:
         return self_test()
     path = pathlib.Path(argv[0]) if argv else WORKFLOW
