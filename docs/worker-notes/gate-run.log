@@ -1666,3 +1666,16 @@ ok  	github.com/ricemath/ricemath-ht-hx-rust/go/cgo	0.059s
 ?   	github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.07s
+types check: 3 value exports, 37 functions
+wasm replay: 10082 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Excel XLL: Windows build, C lint, registration and fixture replay
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work)
+   Compiling ricemath-ht-hx-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.92s
