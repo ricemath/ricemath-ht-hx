@@ -11,6 +11,16 @@ C ABI. It has no import and no formula: each call goes to the core functions, wi
 | 3 | Gate step, declaration check and native fixture replay | done |
 | 4 | Document and example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/ht-hx
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/ht-hx.
+The package is an ES module. It holds the `.wasm` file, and `load()` finds it.
+To build the module from source, read the next section.
+
 ## Build
 
 Run from the repository root. Installing the target is an owner step, if needed:
