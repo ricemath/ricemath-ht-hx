@@ -40,7 +40,7 @@ def check_text(name: str, text: str) -> list[str]:
     return errors
 
 
-def self_test():
+def self_test() -> int:
     """Check the bad pin, a short sha, and a correct file."""
     good_sha = "7245906fb61fa33a13554f9d5fb856fe61758086"
     bad_pin = f"      - uses: {BAD_PYPI_ACTION} # v1.14.3\n"
@@ -61,7 +61,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check every workflow file, or run the self-test with --self-test."""
     if "--self-test" in argv:
         return self_test()
     root = pathlib.Path(".github/workflows")
