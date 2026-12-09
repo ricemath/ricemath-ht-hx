@@ -68,7 +68,11 @@ func call(fn any, get func(string) string) (float64, error) {
 	}
 	out := f.Call(args)
 	if !out[1].IsNil() {
-		return 0, out[1].Interface().(error)
+		err, ok := out[1].Interface().(error)
+		if !ok {
+			panic("second result is not an error")
+		}
+		return 0, err
 	}
 	if out[0].Kind() == reflect.Struct {
 		_, field, _ := strings.Cut(get("variant"), "/")

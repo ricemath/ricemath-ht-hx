@@ -2,6 +2,8 @@ name: npm
 
 # Publishes the npm package @ricemath/ht-hx from wasm/js/ with npm trusted publishing (OIDC).
 # No token secret: npm checks the id-token of this workflow against the trusted publisher of the package.
+# A manual run (workflow_dispatch) is a dry run. It never publishes.
+# A tag run publishes only when the tag is npm-v plus the version in wasm/js/package.json.
 on:
   push:
     tags: ['npm-v*']
@@ -9,10 +11,9 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -22,13 +23,53 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      # npm trusted publishing needs npm 11.5.1 or later.
-      - run: npm install -g npm@11
+      # npm trusted publishing needs npm 11.5.1 or later. The version is fixed on purpose.
+      - run: npm install -g npm@11.5.1
+      - name: tag matches the package version
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./wasm/js/package.json').version")
+          if [ "$TAG" != "npm-v$version" ]; then
+            echo "tag '$TAG' does not match npm-v$version from wasm/js/package.json" >&2
+            exit 1
+          fi
       - run: bash wasm/build-npm.sh
       - run: mkdir -p target/wasm && cp wasm/js/ht-hx.wasm target/wasm/ht-hx.wasm
       - run: node wasm/tests/check-types.mjs
       - run: cargo run --locked --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/wasm/fixture_results.tsv
       - run: node wasm/tests/replay.mjs
       - run: node --test wasm/tests/package.mjs
-      - run: npm publish --access public
+      - name: dry run of the publish
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public
+        working-directory: wasm/js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref_type == 'tag'
+        with:
+          name: npm-package
+          path: wasm/js
+          if-no-files-found: error
+
+  publish:
+    name: publish to npm
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.5.1
+      - run: npm publish --provenance --access public
         working-directory: wasm/js
