@@ -95,7 +95,7 @@ except where shown. The numbers are fixed for release 0.1.
 
 `wasm/js/ht-hx.js` is an ES module (Node 22 and browsers) with JSDoc types, no import and no network. It computes
 nothing: every number comes from the module. A function number is found by its name in `functionNames`.
-Hand-written declarations: `wasm/js/ht-hx.d.ts`. Package: `wasm/js/package.json` (`@ricemath/ht-hx`, private).
+Hand-written declarations: `wasm/js/ht-hx.d.ts`. Package: `wasm/js/package.json` (`@ricemath/ht-hx`).
 
 Exports:
 - `STATUS`: frozen; the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NO_CONVERGENCE` 3, `NULL_POINTER` 4, `PANIC` 5,
@@ -146,7 +146,7 @@ try {
 - The argument list has a limit of 16,777,216 values. A request above that
   limit returns status 100 (`bad_call`), rather than truncating.
 - A panic traps as a `WebAssembly.RuntimeError`; it is not caught as `HtHxError`.
-- The module and the `@ricemath/ht-hx` package are private and not published.
+- The `@ricemath/ht-hx` package is on npm. The workspace crate `ricemath-ht-hx-wasm` is not published.
 
 ## Example
 
