@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Gate check: workflow action pins.
 
 Fails when any workflow file pins pypa/gh-action-pypi-publish to the commit that does not
@@ -20,7 +19,7 @@ USES_REF = re.compile(r"^([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?)
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of error strings for one workflow file's text."""
     errors = []
     for number, line in enumerate(text.splitlines(), 1):
