@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::HtHx` version 0.1.0 is in `perl/` and is not on CPAN.
+`Math::RiceMath::HtHx` version 0.1.1 is in `perl/` and is not on CPAN.
 It exposes all 37 C calculations in double and single precision. Nothing in
 this setup publishes a distribution.
 

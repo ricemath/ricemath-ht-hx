@@ -52,7 +52,7 @@ for (const [before, after] of [
   ['DefaultValue="HX"', 'DefaultValue="WRONG"'],
   ["functions.html", "missing.html"],
   ["</OfficeApp>", "</Broken>"],
-  ["0.1.0.0", "0.2.0.0"],
+  ["0.1.1.0", "0.2.0.0"],
   ["ricemath</ProviderName>", "rice&math</ProviderName>"],
   ["https://localhost:3000", "http://localhost:3000"],
 ] as const) {

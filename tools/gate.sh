@@ -59,7 +59,7 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
-step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins; Python version is the crate version"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
@@ -340,8 +340,8 @@ mkdir -p target/wheels target/wheel-test
 # maturin builds python/pyo3 into pyrmathhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmathhthx).
 (cd python && PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$PYO3_TARGET" maturin build --quiet --release --offline --locked $J \
   --compatibility linux --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathhthx-0.1.0-cp311-abi3-*.whl' | sort)
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathhthx-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathhthx-0.1.1-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathhthx-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 case "${WHEELS[0]}" in *-any.whl) fail "the wheel is not a platform wheel: ${WHEELS[0]}" ;; esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "${WHEELS[0]}")
 for member in pyrmathhthx/_native_pyo3.abi3.so pyrmathhthx/_native.py pyrmathhthx/_functions.py pyrmathhthx/_errors.py pyrmathhthx/__init__.py; do
