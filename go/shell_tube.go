@@ -8,7 +8,7 @@ package hthx
 // Dimensionless ntu is total UA/Cmin; cr is Cmin/Cmax. Use consistent UA and Cmin units.
 // InvalidInputError reports nonfinite or negative ntu, cr outside finite [0,1],
 // or zero shellPasses, checked in argument order. NoValueError reports a nonfinite result.
-func ShellTubeEffectiveness[T Float](ntu T, cr T, shellPasses uint32) (T, error) {
+func ShellTubeEffectiveness[T Float](ntu, cr T, shellPasses uint32) (T, error) {
 	if err := checkNtu(ntu); err != nil {
 		return 0, err
 	}
@@ -43,7 +43,7 @@ func ShellTubeEffectiveness[T Float](ntu T, cr T, shellPasses uint32) (T, error)
 // InvalidInputError reports effectiveness or cr outside finite [0,1], or zero
 // shellPasses, in argument order. NoValueError reports effectiveness at or above
 // the arrangement limit (including one), or a nonfinite result.
-func ShellTubeNtu[T Float](effectiveness T, cr T, shellPasses uint32) (T, error) {
+func ShellTubeNtu[T Float](effectiveness, cr T, shellPasses uint32) (T, error) {
 	if err := checkEffectiveness(effectiveness); err != nil {
 		return 0, err
 	}
@@ -114,7 +114,7 @@ func shellCombine[T Float](e1, cr, n T) T {
 // InvalidInputError reports effectiveness or cr outside finite [0,1], then zero
 // units. The unitEffectiveness argument is named "unit_effectiveness" in errors.
 // NoValueError reports a nonfinite result.
-func SeriesCounterflowEffectiveness[T Float](unitEffectiveness T, cr T, units uint32) (T, error) {
+func SeriesCounterflowEffectiveness[T Float](unitEffectiveness, cr T, units uint32) (T, error) {
 	if err := checkSeries("unit_effectiveness", unitEffectiveness, cr, units); err != nil {
 		return 0, err
 	}
@@ -130,7 +130,7 @@ func SeriesCounterflowEffectiveness[T Float](unitEffectiveness T, cr T, units ui
 // Effectiveness and cr are dimensionless; zero and one are accepted limits.
 // InvalidInputError reports effectiveness or cr outside finite [0,1], then zero
 // units. NoValueError reports a nonfinite result.
-func SeriesCounterflowUnitEffectiveness[T Float](effectiveness T, cr T, units uint32) (T, error) {
+func SeriesCounterflowUnitEffectiveness[T Float](effectiveness, cr T, units uint32) (T, error) {
 	if err := checkSeries("effectiveness", effectiveness, cr, units); err != nil {
 		return 0, err
 	}
@@ -152,7 +152,7 @@ func SeriesCounterflowUnitEffectiveness[T Float](effectiveness T, cr T, units ui
 // InvalidInputError reports effectiveness or cr outside finite [0,1], then zero
 // units. The unitEffectiveness argument is named "unit_effectiveness" in errors.
 // NoValueError reports effectiveness at or above 1/(1+cr), or a nonfinite result.
-func SeriesParallelEffectiveness[T Float](unitEffectiveness T, cr T, units uint32) (T, error) {
+func SeriesParallelEffectiveness[T Float](unitEffectiveness, cr T, units uint32) (T, error) {
 	if err := checkSeries("unit_effectiveness", unitEffectiveness, cr, units); err != nil {
 		return 0, err
 	}
@@ -172,7 +172,7 @@ func SeriesParallelEffectiveness[T Float](unitEffectiveness T, cr T, units uint3
 // -expm1(log1p(-effectiveness*s)/N)/s.
 // InvalidInputError reports effectiveness or cr outside finite [0,1], then zero
 // units. NoValueError reports effectiveness at or above 1/(1+cr), or a nonfinite result.
-func SeriesParallelUnitEffectiveness[T Float](effectiveness T, cr T, units uint32) (T, error) {
+func SeriesParallelUnitEffectiveness[T Float](effectiveness, cr T, units uint32) (T, error) {
 	if err := checkSeries("effectiveness", effectiveness, cr, units); err != nil {
 		return 0, err
 	}

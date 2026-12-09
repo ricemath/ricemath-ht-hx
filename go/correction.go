@@ -23,7 +23,7 @@ func pOfOneShell[T Float](p, r T, shellPasses uint32) T {
 // S=sqrt(1+R²), num=log((1-P1)/(1-P1*R))/(R-1), den=log((2-P1*(R+1-S))/(2-P1*(R+1+S))).
 // At R=1, num=P1/(1-P1). InvalidInputError checks p, r, shell_passes in order;
 // NoValueError means P reaches its physical limit or the result is nonfinite.
-func ShellTubeCorrectionFactor[T Float](p T, r T, shellPasses uint32) (T, error) {
+func ShellTubeCorrectionFactor[T Float](p, r T, shellPasses uint32) (T, error) {
 	if err := firstInputError(checkP(p), checkNonNegative("r", r), checkShellPasses(shellPasses)); err != nil {
 		return 0, err
 	}
@@ -73,7 +73,7 @@ func ShellTubeMaxP[T Float](r T, shellPasses uint32) (T, error) {
 
 // CorrectionFactor returns dimensionless F=NTU_counterflow/NTU_arrangement, using P*R and 1/R for R>1.
 // InvalidInputError names p, r, shell_passes or arrangement; inverse and finite-result errors propagate.
-func CorrectionFactor[T Float](arrangement Arrangement, p T, r T) (T, error) {
+func CorrectionFactor[T Float](arrangement Arrangement, p, r T) (T, error) {
 	if err := firstInputError(checkP(p), checkNonNegative("r", r)); err != nil {
 		return 0, err
 	}
