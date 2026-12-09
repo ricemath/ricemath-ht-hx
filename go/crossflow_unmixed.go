@@ -28,7 +28,7 @@ func poissonWindow[T Float](z T) (lo, hi uint64, rHi, total T) {
 // dimensionless, with Poisson upper tail P; cr=0 gives 1-exp(-ntu), ntu=0 gives zero.
 // Errors: InvalidInputError (finite ntu in [0,1e6], then finite cr in [0,1]),
 // NoValueError (nonfinite result).
-func CrossflowUnmixedEffectiveness[T Float](ntu T, cr T) (T, error) {
+func CrossflowUnmixedEffectiveness[T Float](ntu, cr T) (T, error) {
 	if err := checkNtu(ntu); err != nil {
 		return 0, err
 	}
@@ -68,7 +68,7 @@ func CrossflowUnmixedEffectiveness[T Float](ntu T, cr T) (T, error) {
 // 1-exp((ntu^0.22/cr)*(exp(-cr*ntu^0.78)-1)); at cr=0 it is 1-exp(-ntu).
 // Errors: InvalidInputError (finite nonnegative ntu, then finite cr in [0,1]),
 // NoValueError (nonfinite result). Use CrossflowUnmixedEffectiveness for the exact series.
-func CrossflowUnmixedEffectivenessApprox[T Float](ntu T, cr T) (T, error) {
+func CrossflowUnmixedEffectivenessApprox[T Float](ntu, cr T) (T, error) {
 	if err := checkNtu(ntu); err != nil {
 		return 0, err
 	}

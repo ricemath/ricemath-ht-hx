@@ -17,7 +17,7 @@ func logMean[T Float](a, b T) T {
 
 // LogMeanTemperatureDifference returns (dtA-dtB)/ln(dtA/dtB), or dtA at equal ends.
 // Values share one interval unit. InvalidInputError names the first nonpositive/nonfinite dt_a/dt_b; NoValueError means a nonfinite result.
-func LogMeanTemperatureDifference[T Float](dtA T, dtB T) (T, error) {
+func LogMeanTemperatureDifference[T Float](dtA, dtB T) (T, error) {
 	if err := firstInputError(checkPositive("dt_a", dtA), checkPositive("dt_b", dtB)); err != nil {
 		return 0, err
 	}
@@ -48,7 +48,7 @@ func endDifferenceMean[T Float](a, b T) (T, error) {
 // CounterflowLmtd returns logMean(tHotIn-tColdOut,tHotOut-tColdIn).
 // Temperatures share one scale; output is an interval. InvalidInputError names the first nonfinite input;
 // NoValueError means nonpositive/nonfinite end differences or a nonfinite result.
-func CounterflowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, error) {
+func CounterflowLmtd[T Float](tHotIn, tHotOut, tColdIn, tColdOut T) (T, error) {
 	if err := checkTemperatures(tHotIn, tHotOut, tColdIn, tColdOut); err != nil {
 		return 0, err
 	}
@@ -58,7 +58,7 @@ func CounterflowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, er
 // ParallelFlowLmtd returns logMean(tHotIn-tColdIn,tHotOut-tColdOut).
 // Temperatures share one scale; output is an interval. InvalidInputError names the first nonfinite input;
 // NoValueError means nonpositive/nonfinite end differences or a nonfinite result.
-func ParallelFlowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, error) {
+func ParallelFlowLmtd[T Float](tHotIn, tHotOut, tColdIn, tColdOut T) (T, error) {
 	if err := checkTemperatures(tHotIn, tHotOut, tColdIn, tColdOut); err != nil {
 		return 0, err
 	}
@@ -68,7 +68,7 @@ func ParallelFlowLmtd[T Float](tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, e
 // PAndR returns dimensionless [P,R]: P=(tOut-tIn)/(tOtherIn-tIn),
 // R=(tOtherIn-tOtherOut)/(tOut-tIn), with temperatures in one scale. InvalidInputError
 // names the first nonfinite input; NoValueError means invalid differences or P/R domains.
-func PAndR[T Float](tIn T, tOut T, tOtherIn T, tOtherOut T) ([2]T, error) {
+func PAndR[T Float](tIn, tOut, tOtherIn, tOtherOut T) ([2]T, error) {
 	if err := firstInputError(checkFinite("t_in", tIn), checkFinite("t_out", tOut), checkFinite("t_other_in", tOtherIn), checkFinite("t_other_out", tOtherOut)); err != nil {
 		return [2]T{}, err
 	}
@@ -83,7 +83,7 @@ func PAndR[T Float](tIn T, tOut T, tOtherIn T, tOtherOut T) ([2]T, error) {
 // MeanTemperatureDifference returns F*LMTD_counterflow from cold-stream P and R.
 // Temperatures share one scale; output is an interval. Input and domain errors propagate
 // from PAndR, CorrectionFactor and CounterflowLmtd; a nonfinite result gives NoValueError.
-func MeanTemperatureDifference[T Float](arrangement Arrangement, tHotIn T, tHotOut T, tColdIn T, tColdOut T) (T, error) {
+func MeanTemperatureDifference[T Float](arrangement Arrangement, tHotIn, tHotOut, tColdIn, tColdOut T) (T, error) {
 	if err := checkTemperatures(tHotIn, tHotOut, tColdIn, tColdOut); err != nil {
 		return 0, err
 	}
@@ -105,7 +105,7 @@ func MeanTemperatureDifference[T Float](arrangement Arrangement, tHotIn T, tHotO
 // UaFromTemperatures returns duty/MeanTemperatureDifference, e.g. W/K for W and K.
 // InvalidInputError checks finite temperatures in one scale, then finite nonnegative duty.
 // MeanTemperatureDifference errors propagate; a nonfinite quotient gives NoValueError.
-func UaFromTemperatures[T Float](arrangement Arrangement, tHotIn T, tHotOut T, tColdIn T, tColdOut T, duty T) (T, error) {
+func UaFromTemperatures[T Float](arrangement Arrangement, tHotIn, tHotOut, tColdIn, tColdOut, duty T) (T, error) {
 	if err := firstInputError(checkTemperatures(tHotIn, tHotOut, tColdIn, tColdOut), checkNonNegative("duty", duty)); err != nil {
 		return 0, err
 	}
