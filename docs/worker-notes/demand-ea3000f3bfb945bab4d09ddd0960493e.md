@@ -1,1 +1,2 @@
 Gate failed on readme_for_users status text; test now accepts 'Status: complete.' for the npm-published JS section.
+- 2026-12-09T11:25:28Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ea3000f3bfb945bab4d09ddd0960493e.md, tests/readme_for_users.rs.
