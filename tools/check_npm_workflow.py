@@ -1,13 +1,4 @@
-"""Check .github/workflows/npm.yml (standard library only).
-
-Rules: a step that runs `npm publish` without --dry-run must sit in a job that runs only on a
-tag npm-v*; that job needs `environment: npm`; the push trigger uses the tag npm-v*; the
-workflow compares the tag with npm-v plus the wasm/js/package.json version; every uses: line
-pins an action by a 40-character commit sha with a version comment.
-
-Usage: python3 tools/check_npm_workflow.py [FILE]   (default: .github/workflows/npm.yml)
-       python3 tools/check_npm_workflow.py --self-test
-"""
+"""Check .github/workflows/npm.yml. Usage: check_npm_workflow.py [FILE] | --self-test"""
 
 import pathlib
 import re
