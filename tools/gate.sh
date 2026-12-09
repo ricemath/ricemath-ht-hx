@@ -63,6 +63,10 @@ step "workflow action pins: no known-bad publish pin, every sha is 40 hex charac
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "npm workflow: dry run on workflow_dispatch, publish only on an npm-v tag in environment npm, tag/version check, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins; Python version is the crate version"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
