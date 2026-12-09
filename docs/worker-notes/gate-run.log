@@ -1723,3 +1723,25 @@ XLL registration: 37 rows; 0 failures
    Compiling libc v0.2.191
    Compiling syn v3.0.10
    Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-ht-hx-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhthx-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 35.91s
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (115 > 100)
+   --> python/tests/test_replay.py:188:101
+    |
+186 | # The ctypes layer (inspect.Signature.bind) and the pyo3 module word these differently.
+187 | MISSING = r"missing (a required argument|\d+ required positional arguments?)"
+188 | TOO_MANY = r"too many positional arguments|takes (from \d+ to )?\d+ positional arguments? but \d+ (was|were) given"
+    |                                                                                                     ^^^^^^^^^^^^^^^
+
+Found 1 error.
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  7%]
+.....
