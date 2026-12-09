@@ -5,7 +5,7 @@ use warnings;
 use Exporter qw(import);
 use Carp     qw(croak);
 use Math::RiceMath::HtHx::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my $ffi;
 my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (

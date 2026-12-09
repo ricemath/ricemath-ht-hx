@@ -1,16 +1,20 @@
-"""Check .github/workflows/wheels.yml with plain text rules (standard library only).
+"""Check .github/workflows/wheels.yml and the Python version (standard library only).
 
 The workflow cannot run in the factory, so the gate checks its structure offline:
 the py-v* trigger, the job order (publish needs wheels), the id-token permission only on
 publish, the version check before the upload, and a 40-hex commit pin with a version
-comment on every uses: line. Run with --self-test to check that each rule rejects a bad file.
+comment on every uses: line. The version in python/pyproject.toml must equal the version of
+the crate in the root Cargo.toml. Run with --self-test to check that each rule rejects a bad file.
 """
 
 import pathlib
 import re
 import sys
+import tomllib
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
+CARGO = pathlib.Path("Cargo.toml")
+PYPROJECT = pathlib.Path("python/pyproject.toml")
 ML = re.MULTILINE
 PIN = re.compile(
     r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
@@ -177,6 +181,25 @@ def check_runners(lines: list[str], errors: list[str]) -> None:
             errors.append(f"line {number}: retired runner {found.group(0)} is not supported")
 
 
+def check_version(cargo: str, pyproject: str) -> list[str]:
+    """Return an error when the Python package version is not the crate version."""
+    crate = tomllib.loads(cargo)["package"]["version"]
+    python = tomllib.loads(pyproject)["project"]["version"]
+    if python == crate:
+        return []
+    return [f"{PYPROJECT} version {python} differs from {CARGO} version {crate}"]
+
+
+def self_test_version(cargo: str, pyproject: str) -> list[str]:
+    """Return the failures: the real files must pass and a changed version must fail."""
+    if check_version(cargo, pyproject):
+        return ["the real versions differ"]
+    changed, count = re.subn(r'^version = ".*"$', 'version = "0.0.0"', pyproject, flags=ML)
+    if count != 1 or not check_version(cargo, changed):
+        return ["a different python/pyproject.toml version is not rejected"]
+    return []
+
+
 MUTATIONS = (
     ("tags: ['py-v*']", "tags: ['v*']"),
     ("tags: ['py-v*']", "tags: ['py-v*', 'v*']"),
@@ -215,13 +238,15 @@ def self_test(text: str) -> list[str]:
 def main() -> int:
     """Check the workflow, or run the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
+    cargo = CARGO.read_text(encoding="utf-8")
+    pyproject = PYPROJECT.read_text(encoding="utf-8")
     if "--self-test" in sys.argv[1:]:
-        failures = self_test(text)
+        failures = self_test(text) + self_test_version(cargo, pyproject)
         for failure in failures:
             print(f"check_wheels_workflow self-test: {failure}", file=sys.stderr)
         if failures:
             return 1
-        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
+        print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected, version mismatch rejected")
         return 0
     errors = check(text)
     for error in errors:
@@ -235,7 +260,10 @@ def main() -> int:
                 retired.append(f"gate: ERROR: {path}:{number}: retired runner {found.group(0)}")
     for error in retired:
         print(error, file=sys.stderr)
-    if errors or retired:
+    mismatch = check_version(cargo, pyproject)
+    for error in mismatch:
+        print(f"gate: ERROR: {error}", file=sys.stderr)
+    if errors or retired or mismatch:
         return 1
     print(f"{WORKFLOW}: trigger, jobs, permissions, version check and pins are correct")
     return 0
