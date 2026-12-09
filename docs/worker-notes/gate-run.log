@@ -1679,3 +1679,5 @@ wasm replay: 10082 fixture rows with equal bits
    Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work)
    Compiling ricemath-ht-hx-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117189-5b5dfca5bef740d594d72b33bd4bfbdb/demand-754070195fca4a449806c450496e3623-20261208-215931/work/capi)
     Finished `release` profile [optimized] target(s) in 5.92s
+72823 warnings generated.
+76240 warnings generated.
