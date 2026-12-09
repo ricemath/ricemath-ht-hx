@@ -1681,3 +1681,5 @@ wasm replay: 10082 fixture rows with equal bits
     Finished `release` profile [optimized] target(s) in 5.92s
 72823 warnings generated.
 76240 warnings generated.
+75816 warnings generated.
+75823 warnings generated.
