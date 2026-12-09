@@ -82,6 +82,7 @@ fn other_languages_follow_the_example() {
             assert!(body.contains(&format!("See [{doc}]({doc}).")), "{header}");
             assert!(
                 body.contains("Status: complete, not yet published.")
+                    || body.contains("Status: complete.")
                     || body.contains("Status: partial."),
                 "{header}"
             );
