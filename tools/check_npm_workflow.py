@@ -1,4 +1,7 @@
-"""Check .github/workflows/npm.yml. Usage: check_npm_workflow.py [FILE] | --self-test"""
+"""Check the npm publish workflow.
+
+Usage: check_npm_workflow.py [FILE] | --self-test
+"""
 
 import pathlib
 import re
@@ -14,27 +17,34 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:")
 TAG_LINE = "tags: ['npm-v*']"
 TAG_GUARD = "github.ref_type == 'tag'"
 TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
+NO_META = {"if": "", "env": ""}
 
 
-def job_map(lines):
+def job_map(lines: list[str]) -> tuple[dict[int, str], dict[str, dict[str, str]]]:
     """Map each line number to its job, and each job to its if: and environment: values."""
-    job_of, info, current, in_jobs = {}, {}, None, False
+    job_of: dict[int, str] = {}
+    info: dict[str, dict[str, str]] = {}
+    current = ""
+    in_jobs = False
     for number, line in enumerate(lines, 1):
         if re.match(r"^\S", line):
-            in_jobs, current = line.rstrip() == "jobs:", None
-        elif JOB.match(line) and in_jobs:
-            current = JOB.match(line).group(1)
-            info[current] = {"if": "", "env": None}
+            in_jobs = line.rstrip() == "jobs:"
+            current = ""
+            continue
+        match = JOB.match(line)
+        if match and in_jobs:
+            current = match.group(1)
+            info[current] = {"if": "", "env": ""}
         elif in_jobs and current:
             job_of[number] = current
             if line.startswith("    if:"):
-                info[current]["if"] = line[len("    if:"):].strip()
+                info[current]["if"] = line[len("    if:") :].strip()
             if line.startswith("    environment:"):
-                info[current]["env"] = line[len("    environment:"):].strip()
+                info[current]["env"] = line[len("    environment:") :].strip()
     return job_of, info
 
 
-def publish_problems(meta):
+def publish_problems(meta: dict[str, str]) -> list[str]:
     """Return the rules that a job running `npm publish` without --dry-run breaks."""
     found = []
     if TAG_GUARD not in meta["if"] or TAG_PREFIX not in meta["if"]:
@@ -44,7 +54,7 @@ def publish_problems(meta):
     return found
 
 
-def line_problems(line, meta):
+def line_problems(line: str, meta: dict[str, str]) -> list[str]:
     """Return the rules that one line breaks; meta is the line's job."""
     code = re.sub(r"\s#.*$", "", line)
     found = []
@@ -57,13 +67,13 @@ def line_problems(line, meta):
     return found
 
 
-def problems(text):
+def problems(text: str) -> list[tuple[int, str]]:
     """Return (line, message) for every rule the text breaks."""
     lines = text.splitlines()
     job_of, info = job_map(lines)
-    found = []
+    found: list[tuple[int, str]] = []
     for number, line in enumerate(lines, 1):
-        meta = info.get(job_of.get(number, ""), {"if": "", "env": None})
+        meta = info.get(job_of.get(number, ""), NO_META)
         found += [(number, message) for message in line_problems(line, meta)]
     if not any(re.match(r"^    tags:", line) for line in lines):
         found.append((1, "tag pattern is not npm-v*: no push tags line"))
@@ -106,34 +116,42 @@ jobs:
         working-directory: wasm/js
 """
 
+PIN_OLD = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
+PUBLISH_IF = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
 CASES = {
     "dispatch publish": (
-        GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+        GOOD.replace(PUBLISH_IF, ""),
         "can run on workflow_dispatch",
     ),
     "no environment": (GOOD.replace("    environment: npm\n", ""), "no environment: npm"),
     "tag pattern": (GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "tag pattern is not npm-v*"),
-    "tag check": (GOOD.replace('test "$TAG" = "npm-v$version"', "true"), "tag/version check is missing"),
+    "tag check": (
+        GOOD.replace('test "$TAG" = "npm-v$version"', "true"),
+        "tag/version check is missing",
+    ),
     "unpinned action": (
-        GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2", "actions/checkout@v4"),
+        GOOD.replace(PIN_OLD, "actions/checkout@v4"),
         "not pinned by a 40-character sha",
     ),
 }
 
 
-def self_test():
+def self_test() -> int:
     """Each rule must reject its bad file, and the good file must pass."""
-    if problems(GOOD):
-        raise SystemExit(f"npm workflow self-test: good file fails: {problems(GOOD)}")
+    good_found = problems(GOOD)
+    if good_found:
+        message = f"npm workflow self-test: good file fails: {good_found}"
+        raise SystemExit(message)
     for name, (text, expected) in CASES.items():
         found = problems(text)
         if not any(expected in message for _, message in found):
-            raise SystemExit(f"npm workflow self-test: case '{name}' not rejected: {found}")
+            message = f"npm workflow self-test: case '{name}' not rejected: {found}"
+            raise SystemExit(message)
     print("npm workflow self-test: all cases rejected as expected")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the self-test with --self-test, else check the file (default: the npm workflow)."""
     if argv == ["--self-test"]:
         return self_test()
