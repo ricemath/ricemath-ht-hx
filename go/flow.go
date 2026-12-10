@@ -3,7 +3,7 @@ package hthx
 // CounterflowEffectiveness returns (1-exp(-ntu*(1-cr)))/(1-cr*exp(-ntu*(1-cr))),
 // or ntu/(1+ntu) at cr=1, dimensionless. InvalidInputError checks ntu then cr;
 // NoValueError reports a nonfinite result.
-func CounterflowEffectiveness[T Float](ntu T, cr T) (T, error) {
+func CounterflowEffectiveness[T Float](ntu, cr T) (T, error) {
 	if err := checkNtu(ntu); err != nil {
 		return 0, err
 	}
@@ -20,7 +20,7 @@ func CounterflowEffectiveness[T Float](ntu T, cr T) (T, error) {
 
 // ParallelFlowEffectiveness returns (1-exp(-ntu*(1+cr)))/(1+cr), dimensionless.
 // InvalidInputError checks ntu then cr; NoValueError reports nonfinite results.
-func ParallelFlowEffectiveness[T Float](ntu T, cr T) (T, error) {
+func ParallelFlowEffectiveness[T Float](ntu, cr T) (T, error) {
 	if err := checkNtu(ntu); err != nil {
 		return 0, err
 	}
@@ -70,12 +70,12 @@ func profilePair[T Float](hot, cold T) ([2]T, error) {
 // a=ua*(1/cHot-1/cCold), anchored at the larger end difference. Temperatures
 // share one unit; capacities and ua share conductance units. Rate errors precede
 // InvalidInputError for z outside [0,1]; NoValueError reports nonfinite results.
-func CounterflowTemperaturesAt[T Float](tHotIn T, tColdIn T, cHot T, cCold T, ua T, z T) ([2]T, error) {
+func CounterflowTemperaturesAt[T Float](tHotIn, tColdIn, cHot, cCold, ua, z T) ([2]T, error) {
 	r, err := Rate(Counterflow(), tHotIn, tColdIn, cHot, cCold, ua)
 	if err != nil {
 		return [2]T{}, err
 	}
-	if err = checkProfilePosition(z); err != nil {
+	if err := checkProfilePosition(z); err != nil {
 		return [2]T{}, err
 	}
 	a := ua * (1/cHot - 1/cCold)
@@ -92,7 +92,7 @@ func CounterflowTemperaturesAt[T Float](tHotIn T, tColdIn T, cHot T, cCold T, ua
 // Q=(tHotIn-tColdIn)*ua*z*phi(ua*(1/cHot+1/cCold)*z). Temperatures share one unit;
 // capacities and ua share conductance units. Rate errors precede InvalidInputError
 // for z outside [0,1]; NoValueError reports nonfinite results.
-func ParallelFlowTemperaturesAt[T Float](tHotIn T, tColdIn T, cHot T, cCold T, ua T, z T) ([2]T, error) {
+func ParallelFlowTemperaturesAt[T Float](tHotIn, tColdIn, cHot, cCold, ua, z T) ([2]T, error) {
 	if _, err := Rate(ParallelFlow(), tHotIn, tColdIn, cHot, cCold, ua); err != nil {
 		return [2]T{}, err
 	}

@@ -5,7 +5,7 @@ package hthx
 // Errors: InvalidInputError (finite effectiveness then cr, each in [0,1]),
 // NoValueError (effectiveness 1, target at/above the forward value at NTU 1e6,
 // or nonfinite result), NoConvergenceError (solver step limit).
-func CrossflowUnmixedNtu[T Float](effectiveness T, cr T) (T, error) {
+func CrossflowUnmixedNtu[T Float](effectiveness, cr T) (T, error) {
 	if err := checkEffectiveness(effectiveness); err != nil {
 		return 0, err
 	}

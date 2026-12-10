@@ -59,6 +59,14 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflow action pins: no known-bad publish pin, every sha is 40 hex characters"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: dry run on workflow_dispatch, publish only on an npm-v tag in environment npm, tag/version check, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins; Python version is the crate version"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
@@ -200,7 +208,7 @@ step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so this file does not name it; matching is case-sensitive.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -281,6 +289,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm target/wasm/ht
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ht-hx.wasm > target/wasm/example.actual

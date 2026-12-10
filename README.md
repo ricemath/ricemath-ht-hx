@@ -140,7 +140,7 @@ The repository of this crate also contains a binding over this crate for C (`cap
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript (`wasm/`, f64 and f32). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript (`wasm/`, f64 and f32). Status: complete. Install the JavaScript package from npm with `npm install @ricemath/ht-hx` (Node 22 or later). See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

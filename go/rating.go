@@ -2,7 +2,7 @@ package hthx
 
 // Effectiveness returns dimensionless Q/(Cmin*deltaT) from ntu=UA/Cmin, cr=Cmin/Cmax.
 // It preserves relation errors; unknown kinds give InvalidInputError for arrangement.
-func Effectiveness[T Float](arrangement Arrangement, ntu T, cr T) (T, error) {
+func Effectiveness[T Float](arrangement Arrangement, ntu, cr T) (T, error) {
 	functions := [...]func(T, T) (T, error){
 		ArrangementCounterflow:        CounterflowEffectiveness[T],
 		ArrangementParallelFlow:       ParallelFlowEffectiveness[T],
@@ -38,7 +38,7 @@ func checkRatingInputs[T Float](tHotIn, tColdIn, cHot, cCold T) error {
 // share one unit; capacities and ua in W/K give duty in W. InvalidInputError
 // checks inlets, capacities, then ua before Effectiveness errors for derived NTU.
 // NoValueError reports nonfinite results.
-func Rate[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T, ua T) (Rating[T], error) {
+func Rate[T Float](arrangement Arrangement, tHotIn, tColdIn, cHot, cCold, ua T) (Rating[T], error) {
 	if err := checkRatingInputs(tHotIn, tColdIn, cHot, cCold); err != nil {
 		return Rating[T]{}, err
 	}
@@ -63,7 +63,7 @@ func Rate[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T
 // Ntu inverts effectiveness to dimensionless UA/Cmin, preserving inverse errors.
 // Both-mixed or unknown arrangements give InvalidInputError for arrangement;
 // NoValueError reports effectiveness at or above the arrangement limit.
-func Ntu[T Float](arrangement Arrangement, effectiveness T, cr T) (T, error) {
+func Ntu[T Float](arrangement Arrangement, effectiveness, cr T) (T, error) {
 	if arrangement.Kind == ArrangementCrossflowBothMixed {
 		return 0, &InvalidInputError{Name: "arrangement", Reason: "no inverse for crossflow with both fluids mixed"}
 	}
@@ -85,7 +85,7 @@ func Ntu[T Float](arrangement Arrangement, effectiveness T, cr T) (T, error) {
 // capacities in W/K and duty in W give UA in W/K. InvalidInputError checks
 // inlets, capacities, then duty before Ntu errors. Equal inlets with positive duty
 // or nonfinite derived effectiveness or UA give NoValueError.
-func SizeUa[T Float](arrangement Arrangement, tHotIn T, tColdIn T, cHot T, cCold T, duty T) (T, error) {
+func SizeUa[T Float](arrangement Arrangement, tHotIn, tColdIn, cHot, cCold, duty T) (T, error) {
 	if err := checkRatingInputs(tHotIn, tColdIn, cHot, cCold); err != nil {
 		return 0, err
 	}

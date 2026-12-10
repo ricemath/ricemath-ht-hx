@@ -3,7 +3,7 @@ package hthx
 // CounterflowNtu returns ln(1+w*d)/d (w at cr=1), dimensionless; w=effectiveness/(1-effectiveness), d=1-cr.
 // Errors: InvalidInputError (finite effectiveness then cr, each in [0,1]),
 // NoValueError (effectiveness 1 or nonfinite result).
-func CounterflowNtu[T Float](effectiveness T, cr T) (T, error) {
+func CounterflowNtu[T Float](effectiveness, cr T) (T, error) {
 	if err := checkEffectiveness(effectiveness); err != nil {
 		return 0, err
 	}
@@ -23,7 +23,7 @@ func CounterflowNtu[T Float](effectiveness T, cr T) (T, error) {
 // ParallelFlowNtu returns -ln(1-effectiveness*(1+cr))/(1+cr), dimensionless.
 // Errors: InvalidInputError (finite effectiveness then cr, each in [0,1]),
 // NoValueError (effectiveness at/above 1/(1+cr) or nonfinite result).
-func ParallelFlowNtu[T Float](effectiveness T, cr T) (T, error) {
+func ParallelFlowNtu[T Float](effectiveness, cr T) (T, error) {
 	if err := checkEffectiveness(effectiveness); err != nil {
 		return 0, err
 	}
