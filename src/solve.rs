@@ -552,7 +552,7 @@ mod tests_mutants_9 {
             Ok((x - 2.0) + 3.5 * e)
         };
         let x = solve_monotone(f, lo, hi, Grow::No, 0.0).unwrap();
-        println!("PROBE {} {}", (x - 2.0) / e, calls.get());
-        assert!(x >= lo && x <= hi);
+        assert_eq!(x, 2.0 - 4.0 * e);
+        assert_eq!(calls.get(), 3);
     }
 }
