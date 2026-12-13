@@ -34,3 +34,6 @@ Remaining declared checks are running from the correct checkout; the full gate r
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
+Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
+Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
+Finished both pages, registry-dated release notes, and the 199-line checker with gate integration. Final self-tests, page checks, Ruff and diff checks pass. All runnable declared gate steps passed, including Python wheel replay, 501 Perl tests, MATLAB/Octave replay and 43 Excel tests. The full gate could not reach GATE GREEN because the Excel XLL Wine harness cannot create its socket under read-only /run/user/1000/wine; private mount namespaces are denied. No source work remains.
