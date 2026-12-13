@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the shared function text and marked user pages without external packages."""
 
 import argparse
@@ -53,14 +52,15 @@ def plain(body: str) -> str:
 def inventory(root: Path) -> tuple[set[str], set[str]]:
     """Read public module functions, root exports and the sealed Float methods."""
     source = (root / "src/lib.rs").read_text()
-    modules = re.findall(r"^pub mod (\w+);", source, re.M)
+    modules = re.findall(r"^pub mod (\w+);", source, re.MULTILINE)
     functions = set()
     for module in modules:
-        functions.update(re.findall(r"^pub fn (\w+)", (root / f"src/{module}.rs").read_text(), re.M))
+        text = (root / f"src/{module}.rs").read_text()
+        functions.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
     trait = (root / "src/float.rs").read_text().split("// IEEE", 1)[0]
-    functions.update(re.findall(r"^    fn (\w+)\(", trait, re.M))
+    functions.update(re.findall(r"^    fn (\w+)\(", trait, re.MULTILINE))
     exports = set(re.findall(r"\b\w+\b", " ".join(re.findall(
-        r"^pub use \w+::(.*?);", source, re.M | re.S))))
+        r"^pub use \w+::(.*?);", source, re.MULTILINE | re.DOTALL))))
     return functions, functions & exports
 
 
@@ -76,11 +76,18 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
     if not special and "## Release notes" not in source.splitlines():
         faults.append(f"{path}: missing Release notes")
     main, marker, tail = source.partition("\n## Technical notes\n")
-    if marker and re.search(r"^## ", tail, re.M):
+    if marker and re.search(r"^## ", tail, re.MULTILINE):
         faults.append(f"{path}: Technical notes must be the last section")
-    for text in BANNED:
-        if text.lower() in main.lower():
-            faults.append(f"{path}: banned text {text!r}")
+    faults.extend(f"{path}: banned text {text!r}" for text in BANNED
+                  if text.lower() in main.lower())
+    faults.extend(check_sections(path, main, reference, required))
+    return faults
+
+
+def check_sections(path: str, main: str, reference: dict[str, str],
+                   required: set[str]) -> list[str]:
+    """Check documented text, duplicate names and explicit omissions."""
+    faults = []
     found = set()
     for heading, body in sections(main):
         names = {normal(word) for word in re.findall(r"[A-Za-z_]\w*", heading)} & reference.keys()
@@ -90,10 +97,12 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
             found.add(name)
             if not plain(body) or plain(body) != reference[name]:
                 faults.append(f"{path}: changed or missing In plain words for {name}")
-    omitted = {normal(word) for line in main.splitlines() if line.startswith("Not in this language: ")
+    omitted = {normal(word) for line in main.splitlines()
+               if line.startswith("Not in this language: ")
                for word in re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1])}
     if path != "docs/pages/under-construction.md":
-        faults.extend(f"{path}: missing function {name}" for name in sorted(required - found - omitted))
+        faults.extend(f"{path}: missing function {name}"
+                      for name in sorted(required - found - omitted))
     return faults
 
 
@@ -109,13 +118,13 @@ def check(root: Path) -> list[str]:
     faults = []
     for heading, body in sections(source):
         reference[normal(heading.strip("`"))] = plain(body)
-        for label in ("In plain words", "Inputs", "Result", "It fails when", "Method"):
-            if f"**{label}:**" not in body:
-                faults.append(f"{canonical}: {heading}: missing {label}")
-    for name in sorted(functions):
-        if not reference.get(normal(name)):
-            faults.append(f"{canonical}: missing function or In plain words for {name}")
-    paths = [root / name for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+        faults.extend(f"{canonical}: {heading}: missing {label}"
+                      for label in ("In plain words", "Inputs", "Result", "It fails when", "Method")
+                      if f"**{label}:**" not in body)
+    faults.extend(f"{canonical}: missing function or In plain words for {name}"
+                  for name in sorted(functions) if not reference.get(normal(name)))
+    paths = [root / name for name in
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for page in paths:
         if page.is_file():
@@ -140,16 +149,19 @@ def self_test() -> None:
              (LANGUAGES, "", "Languages line"),
              ("## Release notes", "## News", "Release notes"))
     for before, after, fault in cases:
-        assert any(fault in item and "sample.md" in item for item in faults(page.replace(before, after)))
+        results = faults(page.replace(before, after))
+        assert any(fault in item and "sample.md" in item for item in results)
     for text in BANNED:
         assert any("banned text" in item for item in faults(page + "\n" + text.upper()))
         assert not faults(page + "\n## Technical notes\n" + text)
     assert faults(page + "\n## Technical notes\nfixture\n## Later\n")
-    assert not faults(page.replace("### rafter_length", "Not in this language: rafter_length\n### other"))
+    omitted = "Not in this language: rafter_length\n### other"
+    assert not faults(page.replace("### rafter_length", omitted))
     assert faults(page.replace("### rafter_length", "```\n### rafter_length") + "\n```")
     assert faults(page + "\n### rafter_length\n\n**In plain words:** Changed.")
     assert not check_page("sample.md", "Unmarked page", reference, set(reference))
-    assert sections("### one\nbody\n## Group\n### two\nbody") == [("one", "body\n"), ("two", "body")]
+    expected = [("one", "body\n"), ("two", "body")]
+    assert sections("### one\nbody\n## Group\n### two\nbody") == expected
     print("check_pages: self-test passed")
 
 
