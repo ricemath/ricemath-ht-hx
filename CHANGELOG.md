@@ -3,6 +3,12 @@
 This library calculates heat transfer between two streams.
 The releases below are available from the named package registries.
 
+The repository also has a C library and bindings for Perl, MATLAB and Octave, and Excel.
+Build these from a checkout; they have no package-registry release.
+The C library supports both number formats and builds as a static or shared library.
+Go also needs a checkout build; `go get` does not work yet.
+See [the Go build instructions](docs/go.md).
+
 ## JavaScript and TypeScript 0.1.1 — 2026-12-12
 
 - Install `@ricemath/ht-hx` from npm.

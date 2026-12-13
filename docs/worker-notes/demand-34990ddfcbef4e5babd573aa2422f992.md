@@ -8,3 +8,4 @@ Added the checker and fast regression cases; next write the canonical pages and 
 - 2026-12-13T23:10:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-34990ddfcbef4e5babd573aa2422f992.md, tools/check_pages.py.
 Wrote all 49 public function and Float-operation sections, the glossary, and all nine construction sections; canonical coverage now passes.
 Added registry-dated release notes and the gate step. Fixed checker lint findings without suppressions; focused self-tests and page coverage pass.
+The first gate stopped at checker lint findings; these are fixed. A fresh full gate is running, and all marked-page function omissions now require explicit declarations.
