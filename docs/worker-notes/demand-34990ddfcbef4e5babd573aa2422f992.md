@@ -14,3 +14,4 @@ The checker remains below 200 lines and passes Ruff without exceptions. Construc
 Checked the final prose structure: exactly 49 unique API sections, seven introduction sentences with an example, complete fields, and exact shared Languages/footer text.
 Workspace tests and the validation-report comparison passed. Final checker self-tests, canonical coverage, and Ruff pass after the last edits; awaiting the remaining full-gate language checks.
 Full gate passed Rust, no_std, documentation, and C checks, then staticcheck failed because its default cache is read-only. Retrying with XDG_CACHE_HOME under target, without changing gate behavior.
+Gate retry uses a writable build cache; continuing verification with no source changes.
