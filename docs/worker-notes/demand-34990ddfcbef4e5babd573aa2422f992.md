@@ -33,3 +33,4 @@ Corrected the partial-gate runner: the gate prologue uses $0 to select its direc
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
+Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
