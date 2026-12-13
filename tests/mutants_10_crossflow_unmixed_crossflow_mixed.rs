@@ -1,6 +1,8 @@
 //! Boundary tests near the series switch of the both-mixed relations (row HX-MUTANTS-10).
 //! The mutants that stay open are listed in `docs/mutants/10-crossflow-unmixed-crossflow-mixed.md`.
-use ricemath_ht_hx::crossflow_mixed::{crossflow_both_mixed_effectiveness, crossflow_both_mixed_peak};
+use ricemath_ht_hx::crossflow_mixed::{
+    crossflow_both_mixed_effectiveness, crossflow_both_mixed_peak,
+};
 
 fn next_up(x: f64) -> f64 {
     f64::from_bits(x.to_bits() + 1)
