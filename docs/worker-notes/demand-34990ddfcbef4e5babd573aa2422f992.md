@@ -32,3 +32,4 @@ The remaining-gate run found that the Python subdirectory selects a toolchain wi
 Corrected the partial-gate runner: the gate prologue uses $0 to select its directory, and stdin execution had selected the parent directory. The apparent Python toolchain failure came from that runner error. Retrying with the gate path as $0 and the normal toolchain.
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
 Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
+Remaining declared checks are running from the correct checkout; the full gate remains blocked only by Wine runtime-directory permissions.
