@@ -12,3 +12,4 @@ The first gate stopped at checker lint findings; these are fixed. A fresh full g
 Reviewed edge cases: empty plain-word paragraphs, duplicate headings, and functions in Technical notes now fail correctly. Added release-date and construction-anchor assertions; the gate has passed Rust checks and reached C lint.
 The checker remains below 200 lines and passes Ruff without exceptions. Construction and release assertions pass; the full gate has moved into workspace tests.
 Checked the final prose structure: exactly 49 unique API sections, seven introduction sentences with an example, complete fields, and exact shared Languages/footer text.
+Workspace tests and the validation-report comparison passed. Final checker self-tests, canonical coverage, and Ruff pass after the last edits; awaiting the remaining full-gate language checks.
