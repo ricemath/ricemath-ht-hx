@@ -45,15 +45,18 @@ def sections(source: str) -> list[tuple[str, str]]:
 
 def plain(body: str) -> str:
     """Read the first prose paragraph after the plain-words label."""
-    match = re.search(r"\*\*In plain words:\*\*\s*([^\n]+(?:\n(?!\n|\*\*)[^\n]+)*)", body)
-    return " ".join(match[1].splitlines()).strip() if match else ""
+    _, label, tail = body.partition("**In plain words:**")
+    paragraph = tail.lstrip().split("\n\n", 1)[0]
+    if not label or paragraph.startswith(("**", "#", "- ", "```")):
+        return ""
+    return " ".join(paragraph.splitlines()).strip()
 
 
 def inventory(root: Path) -> tuple[set[str], set[str]]:
     """Read public module functions, root exports and the sealed Float methods."""
     source = (root / "src/lib.rs").read_text()
     modules = re.findall(r"^pub mod (\w+);", source, re.MULTILINE)
-    functions = set()
+    functions = set(re.findall(r"^pub fn (\w+)", source, re.MULTILINE))
     for module in modules:
         text = (root / f"src/{module}.rs").read_text()
         functions.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
@@ -80,7 +83,7 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
         faults.append(f"{path}: Technical notes must be the last section")
     faults.extend(f"{path}: banned text {text!r}" for text in BANNED
                   if text.lower() in main.lower())
-    faults.extend(check_sections(path, main, reference, required))
+    faults.extend(check_sections(path, source, reference, required))
     return faults
 
 
@@ -112,7 +115,7 @@ def check(root: Path) -> list[str]:
     path = root / canonical
     if not path.is_file():
         return [f"{canonical}: missing page"]
-    functions, exported = inventory(root)
+    functions, _ = inventory(root)
     source = path.read_text()
     reference = {}
     faults = []
@@ -129,7 +132,7 @@ def check(root: Path) -> list[str]:
     for page in paths:
         if page.is_file():
             faults += check_page(page.relative_to(root).as_posix(), page.read_text(), reference,
-                                 {normal(name) for name in exported})
+                                 {normal(name) for name in functions})
     return faults
 
 
@@ -159,9 +162,13 @@ def self_test() -> None:
     assert not faults(page.replace("### rafter_length", omitted))
     assert faults(page.replace("### rafter_length", "```\n### rafter_length") + "\n```")
     assert faults(page + "\n### rafter_length\n\n**In plain words:** Changed.")
+    assert faults(page + "\n## Technical notes\n### rafter_length\nChanged.")
+    assert not plain("**In plain words:**\n\n**Inputs:** values")
     assert not check_page("sample.md", "Unmarked page", reference, set(reference))
     expected = [("one", "body\n"), ("two", "body")]
     assert sections("### one\nbody\n## Group\n### two\nbody") == expected
+    assert not check_page("docs/pages/functions.md", page.replace("## Release notes", ""),
+                          reference, set(reference))
     print("check_pages: self-test passed")
 
 

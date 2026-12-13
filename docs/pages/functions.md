@@ -44,6 +44,7 @@ The library gives numbers that your program can use.
 - **Floating point:** a computer number format with limited accuracy; Rust offers `f32` and the more precise `f64` here.
 - **Float:** the Rust trait that supplies number operations for `f32` and `f64`.
 - **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
+- **libm:** the math package used for square roots, logarithms and exponentials.
 - **Solver:** a calculation that tries successive values until it finds the requested answer.
 
 Use one temperature scale for all temperatures in a call.
@@ -251,7 +252,7 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 
-**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above the limit of those shells.
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above the limit of those shells. That limit is `shell_tube_effectiveness` as NTU grows without bound; it is 1 at `cr = 0`.
 
 **Method:** Undoes the shell combination and then the one-shell relation.
 

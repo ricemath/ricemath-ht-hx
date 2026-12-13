@@ -36,7 +36,3 @@ The releases below are available from the named package registries.
 - Use the library without the Rust standard library by disabling the default `std` feature.
   Calculations need no memory allocation.
 
-The C library and the Perl, MATLAB and Octave, and Excel bindings are in this repository.
-Build them from a checkout; they have no package-registry release.
-Go also needs a checkout build; `go get` does not work yet.
-See [the Go build instructions](docs/go.md).
