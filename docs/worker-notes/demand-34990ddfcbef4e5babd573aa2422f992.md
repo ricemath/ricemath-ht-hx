@@ -29,3 +29,4 @@ Continuing the full gate with writable cache and default temporary runtime paths
 Wine selects the read-only runtime directory even with XDG_RUNTIME_DIR unset; the sandbox also denies a private mount namespace. The full gate is environment-blocked at Excel XLL. Running the unchanged remaining gate steps independently and reporting the limitation explicitly.
 Checking the remaining declared gate steps independently; the full-gate limitation remains Wine runtime-directory permissions.
 The remaining-gate run found that the Python subdirectory selects a toolchain without rustfmt. Retrying those checks with the installed stable toolchain; no repository toolchain or gate configuration is changed.
+Corrected the partial-gate runner: the gate prologue uses $0 to select its directory, and stdin execution had selected the parent directory. The apparent Python toolchain failure came from that runner error. Retrying with the gate path as $0 and the normal toolchain.
