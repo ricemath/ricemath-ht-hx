@@ -26,3 +26,5 @@ Continuing the full gate with writable cache and default temporary runtime paths
 Continuing the full gate with writable cache and default temporary runtime paths; documentation and checker remain unchanged.
 Continuing the full gate with writable cache and default temporary runtime paths; documentation and checker remain unchanged.
 Continuing the full gate with writable cache and default temporary runtime paths; documentation and checker remain unchanged.
+Wine selects the read-only runtime directory even with XDG_RUNTIME_DIR unset; the sandbox also denies a private mount namespace. The full gate is environment-blocked at Excel XLL. Running the unchanged remaining gate steps independently and reporting the limitation explicitly.
+Checking the remaining declared gate steps independently; the full-gate limitation remains Wine runtime-directory permissions.
