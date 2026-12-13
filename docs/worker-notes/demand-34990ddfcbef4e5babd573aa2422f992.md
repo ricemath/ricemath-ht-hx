@@ -20,3 +20,5 @@ Gate retry uses a writable build cache; continuing verification with no source c
 Gate retry uses a writable build cache; continuing verification with no source changes.
 Gate retry uses a writable build cache; continuing verification with no source changes.
 Gate retry uses a writable build cache; continuing verification with no source changes.
+Gate retry uses a writable build cache; continuing verification with no source changes.
+Retry passed Go analysis, race tests and cross builds, plus wasm bit replay. Wine then failed to create a socket under read-only /run/user/1000; retrying with XDG_RUNTIME_DIR unset so Wine uses its temporary-directory fallback.
