@@ -9,3 +9,5 @@ Added the checker and fast regression cases; next write the canonical pages and 
 Wrote all 49 public function and Float-operation sections, the glossary, and all nine construction sections; canonical coverage now passes.
 Added registry-dated release notes and the gate step. Fixed checker lint findings without suppressions; focused self-tests and page coverage pass.
 The first gate stopped at checker lint findings; these are fixed. A fresh full gate is running, and all marked-page function omissions now require explicit declarations.
+Reviewed edge cases: empty plain-word paragraphs, duplicate headings, and functions in Technical notes now fail correctly. Added release-date and construction-anchor assertions; the gate has passed Rust checks and reached C lint.
+The checker remains below 200 lines and passes Ruff without exceptions. Construction and release assertions pass; the full gate has moved into workspace tests.

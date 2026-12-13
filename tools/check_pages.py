@@ -52,8 +52,8 @@ def plain(body: str) -> str:
     return " ".join(paragraph.splitlines()).strip()
 
 
-def inventory(root: Path) -> tuple[set[str], set[str]]:
-    """Read public module functions, root exports and the sealed Float methods."""
+def inventory(root: Path) -> set[str]:
+    """Read root functions, public module functions and the sealed Float methods."""
     source = (root / "src/lib.rs").read_text()
     modules = re.findall(r"^pub mod (\w+);", source, re.MULTILINE)
     functions = set(re.findall(r"^pub fn (\w+)", source, re.MULTILINE))
@@ -62,20 +62,18 @@ def inventory(root: Path) -> tuple[set[str], set[str]]:
         functions.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
     trait = (root / "src/float.rs").read_text().split("// IEEE", 1)[0]
     functions.update(re.findall(r"^    fn (\w+)\(", trait, re.MULTILINE))
-    exports = set(re.findall(r"\b\w+\b", " ".join(re.findall(
-        r"^pub use \w+::(.*?);", source, re.MULTILINE | re.DOTALL))))
-    return functions, functions & exports
+    return functions
 
 
 def check_page(path: str, source: str, reference: dict[str, str], required: set[str]) -> list[str]:
     """Return named faults for one marked page."""
-    if "<!-- user-page -->" not in source.splitlines():
+    special = path in {"docs/pages/functions.md", "docs/pages/under-construction.md"}
+    if "<!-- user-page -->" not in source.splitlines() and not special:
         return []
     faults = []
     for text, label in ((LANGUAGES, "Languages line"), (FOOTER, "footer")):
         if text not in source:
             faults.append(f"{path}: missing {label}")
-    special = path in {"docs/pages/functions.md", "docs/pages/under-construction.md"}
     if not special and "## Release notes" not in source.splitlines():
         faults.append(f"{path}: missing Release notes")
     main, marker, tail = source.partition("\n## Technical notes\n")
@@ -115,7 +113,7 @@ def check(root: Path) -> list[str]:
     path = root / canonical
     if not path.is_file():
         return [f"{canonical}: missing page"]
-    functions, _ = inventory(root)
+    functions = inventory(root)
     source = path.read_text()
     reference = {}
     faults = []
@@ -169,6 +167,17 @@ def self_test() -> None:
     assert sections("### one\nbody\n## Group\n### two\nbody") == expected
     assert not check_page("docs/pages/functions.md", page.replace("## Release notes", ""),
                           reference, set(reference))
+    assert not check(ROOT), "repository pages must meet the shared contract"
+    construction = (ROOT / "docs/pages/under-construction.md").read_text()
+    for key in ("r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
+        body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
+        assert "Under construction" in body
+        assert not re.search(r"\b20\d\d\b", body.split("---")[0])
+    releases = (ROOT / "CHANGELOG.md").read_text()
+    for title in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
+                  "Python 0.1.1 — 2026-12-11", "JavaScript and TypeScript 0.1.1 — 2026-12-12"):
+        assert f"## {title}\n" in releases
+    assert "not yet published" not in releases.lower()
     print("check_pages: self-test passed")
 
 
