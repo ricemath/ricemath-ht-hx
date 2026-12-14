@@ -10,6 +10,8 @@ use Math::RiceMath::HtHx::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my $ffi;
+my $repository_root
+    = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
 my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'crossflow_cmax_mixed_effectiveness',     qw(ntu cr) ],
     [ 'crossflow_cmin_mixed_effectiveness',     qw(ntu cr) ],
@@ -129,8 +131,8 @@ sub find_library {
     );
     $path = _first_library( \@directories, \@names );
     return $path if defined $path;
-    my $root = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
-    $path = _first_library( [ File::Spec->catdir( $root, qw(target release) ) ], \@names );
+    $path
+        = _first_library( [ File::Spec->catdir( $repository_root, qw(target release) ) ], \@names );
     return $path if defined $path;
     return _library_missing( $override, @names );
 }
