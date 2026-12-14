@@ -14,3 +14,4 @@ Bare-library tarball test passed with 39 assertions and clean native-test skips.
 - 2026-12-14T19:43:37Z launcher: no commit for 60 s; 549 s elapsed. Files changed so far: docs/worker-notes/demand-842a4ce7b0314d0d95dae4cc77e868ed.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/HtHx.pm, perl/lib/Math/RiceMath/HtHx/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
 The restarted gate passed workflow, package, fixture, spec, formatting and initial lint checks. POD and shell syntax checks also pass; waiting for the remaining language checks.
 The writable-cache rerun passed Rust std/no_std tests, Rust docs, C checks and Go lint. The gate is continuing through cross-language tests; the cache override resolved the environment failure.
+Go race tests passed; the gate is building the Go platform matrix. No additional source changes are needed while validation continues.
