@@ -59,7 +59,7 @@ if ($tar) {
         ok( scalar( grep { $_ eq $file } @files ), "tarball includes $file" );
     }
 }
-my $meta = CPAN::Meta->load_file('META.json');
+my $meta = CPAN::Meta->load_json_string( $tar->get_content("$name/META.json") );
 is( $meta->meta_spec_version, 2,                                     'meta-spec 2' );
 is( $meta->authors,           ['Kevin J. Rice <info@ricemath.com>'], 'author' );
 is( $meta->licenses,          [qw(mit apache_2_0)],                  'dual license' );
