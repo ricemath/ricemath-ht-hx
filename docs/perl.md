@@ -650,7 +650,7 @@ printf "%.6f\n", crossflow_both_mixed_ntu( 0.5, 0.5 );
 |---|---|---|---|---|
 | `cr` | number | none | smaller divided by larger heat capacity rate | finite in [0, 1] |
 
-- **Result:** an array reference. A pair `[ntu_at_peak, effectiveness_at_peak]`, both with no unit.
+- **Result:** a hash reference with two keys, `ntu` (NTU at the peak) and `effectiveness` (effectiveness at the peak). Both have no unit.
 - **Errors:**
   - Dies with an object that derives from `Math::RiceMath::HtHx::Error` (usually `InvalidInput`; also `NoValue` or `NoConvergence`).
   - Cause: An input is outside its allowed range, or the result is not finite. The capacity ratio is zero, or the solver reaches its step limit.
@@ -660,7 +660,7 @@ printf "%.6f\n", crossflow_both_mixed_ntu( 0.5, 0.5 );
 ```perl
 use Math::RiceMath::HtHx qw(crossflow_both_mixed_peak);
 my $value = crossflow_both_mixed_peak( 0.5 );
-printf "%.6f %.6f\n", @{$value};
+printf "%.6f %.6f\n", $value->{ntu}, $value->{effectiveness};
 ```
 
 ```text
