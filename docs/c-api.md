@@ -1865,13 +1865,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 - `capi/` is a thin C layer over the Rust crate. The calculation layer has no state and allocates nothing. The Rust crate forbids unsafe code. `capi/` uses unsafe code only at the C boundary. The C library is not published.
@@ -1902,3 +1895,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `rm_hx_rating` and `rm_hx_rating_f32` occupy 24 and 12 bytes, with fields at offsets 0, 8, 16 and 0, 4, 8.
 - The inverse of `crossflow_both_mixed` chooses the rising branch below the peak. The approximate unmixed function uses an empirical relation.
 - The gate compiles `capi/examples/example.c` against the static and the shared library and compares both outputs with the block in Quick start.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -78,6 +78,10 @@ const m = await load(bytes);
 console.log(m.f64.counterflowEffectiveness(2, 0.5));
 ```
 
+```text
+0.7746003264394359
+```
+
 ## Functions
 
 `load()` returns a promise of an object with `version`, `exports`, `functionNames`, `f64` and `f32`.
@@ -1368,13 +1372,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 - Every number comes from the packaged `.wasm` file. The JavaScript wrapper (`wasm/js/ht-hx.js`) computes nothing. It has no import and no network call.
@@ -1383,3 +1380,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - To build the module from a checkout: `rustup target add wasm32-unknown-unknown`, then `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm`. The output is `target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm`.
 - The full description of the module and the wrapper is in [docs/wasm.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/wasm.md).
 - Licence: MIT OR Apache-2.0, at your option: see `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
