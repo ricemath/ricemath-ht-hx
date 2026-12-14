@@ -75,9 +75,7 @@ is
    --  the later parts compute with, and the prover has no model of the checks these parts need.
    generic
       type Real is digits <>;
-   package Real_Types
-     with SPARK_Mode => Off
-   is
+   package Real_Types with SPARK_Mode => Off is
 
       --  The result of a rating: the heat duty and the two outlet temperatures.
       type Rating is record
