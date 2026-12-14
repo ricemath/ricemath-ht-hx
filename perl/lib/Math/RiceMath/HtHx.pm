@@ -5,13 +5,14 @@ use warnings;
 use Exporter       qw(import);
 use Carp           qw(croak);
 use File::Basename qw(dirname);
+use Cwd            qw(abs_path);
 use File::Spec;
 use Math::RiceMath::HtHx::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my $ffi;
 my $repository_root
-    = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
+    = dirname( dirname( dirname( dirname( dirname( abs_path(__FILE__) ) ) ) ) );
 my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'crossflow_cmax_mixed_effectiveness',     qw(ntu cr) ],
     [ 'crossflow_cmin_mixed_effectiveness',     qw(ntu cr) ],
