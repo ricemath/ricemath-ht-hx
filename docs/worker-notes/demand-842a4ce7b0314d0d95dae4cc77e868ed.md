@@ -9,3 +9,5 @@ The unpacked tarball now passes all 410 native tests with checkout-only tests sk
 MakeMaker merges LICENSE=mit with META_MERGE license entries, so metadata checks now compare the license set and validate meta-spec 2 without changing the requested configuration. Standalone native tests remain green; full fixture replay and gate continue.
 Full fixture replay passes. A formatting-sensitive edit left the old exact-license assertion in place; replaced it directly and added CPAN::Meta::Validator. No fixtures or generated reference values changed.
 Discovery and distribution tests now pass, including strict CPAN metadata validation. Perl lint is clean. Rechecked the final standalone tarball while the full project gate runs.
+Final standalone native test passed all 410 assertions. Testing the missing-native-library path next; full gate remains in progress. All changed Perl files pass perlcritic.
+Bare-library tarball test passed with 39 assertions and clean native-test skips. The full gate reached Go lint but its default staticcheck cache is read-only in this sandbox; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
