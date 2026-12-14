@@ -5,3 +5,5 @@ I will reproduce the Perl test failure and adjust the assertion to match safe wo
 - 2026-12-14T22:13:45Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-43262a1fb2d04cb2a484e9de493bbb0e.md.
 The full gate passed Rust, C, and earlier language checks, then staticcheck could not write its default cache under the read-only home cache.
 I will rerun the gate with its Go cache redirected into /tmp, then record the final result.
+Redirecting GOCACHE did not redirect staticcheck, which uses STATICCHECK_CACHE; the gate stopped at that read-only cache.
+I will rerun with STATICCHECK_CACHE explicitly set under /tmp.
