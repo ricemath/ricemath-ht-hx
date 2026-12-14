@@ -2001,3 +2001,15 @@ ok 4 - every link uses https or an existing local anchor and no line names the o
 72823 warnings generated.
 76240 warnings generated.
 75816 warnings generated.
+75823 warnings generated.
+=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5) | 0.774600326439
+=HX.SHELL_TUBE_EFFECTIVENESS(2,0.5,2) | 0.752227200588
+=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS(2,0.5) | 0.732409252482
+=HX.COUNTERFLOW_EFFECTIVENESS(-1,0.5) | #NUM!
+XLL replay: 5086 rows, 0 unregistered, 0 differences (10082 total)
+XLL registration: 37 rows; 0 failures
+
+== Python: pyo3 extension module pyrmathhthx._native_pyo3 (python/pyo3, own Cargo.lock)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
