@@ -11,7 +11,11 @@ You supply the flow conditions and the ability of the device to pass heat.
 The library gives numbers that your program can use.
 
 `pyrmathhthx` calculates the thermal performance of heat exchangers in Python.
-It provides effectiveness-NTU and LMTD calculations, heat duty and outlet temperatures.
+It finds heat moved, required device size and outlet temperatures.
+It uses the effectiveness-NTU method and the LMTD method.
+Effectiveness is the share of possible heat moved.
+NTU measures device size relative to flow capacity.
+LMTD is a mean of the temperature differences at the two ends.
 
 ## Install
 
@@ -48,6 +52,7 @@ Output:
 
 This complete program finds a heat share and then rates a device.
 Heat duty is heat moved per second.
+To rate a device is to find its duty and outlet temperatures for a known size.
 The example uses °C, W/K and W.
 
 ```python
@@ -112,20 +117,21 @@ Words used below:
 - **LMTD** is the log mean temperature difference. This mean accounts for how the end differences change through the device.
 - **F** is the factor that adjusts counterflow LMTD for another arrangement.
 - **P** is a chosen stream's temperature change divided by the other inlet temperature minus its own inlet temperature.
-- **R** is the other stream's temperature change divided by the chosen stream's temperature change, with signs chosen so R is positive for heat exchange.
+- **R** is `(t_other_in - t_other_out) / (t_out - t_in)`. It is positive when one stream warms as the other cools.
 - A **finite** number is neither infinity nor NaN (an undefined number).
 - A **solver** tries successive values to find an answer. A **peak** is the highest value of a curve.
 - An **exponential** and a **natural logarithm** are inverse operations based on the number e, about 2.718.
 
-`Arrangement` is an integer enum. Select one of these values with the `hx.Arrangement.` prefix:
+`Arrangement` is a named set of whole-number codes (an integer enum). Select one of these values with the `hx.Arrangement.` prefix:
 COUNTERFLOW, PARALLEL_FLOW, SHELL_TUBE, CROSSFLOW_UNMIXED,
 CROSSFLOW_CMAX_MIXED, CROSSFLOW_CMIN_MIXED or CROSSFLOW_BOTH_MIXED.
 Functions with an arrangement take an optional last argument `shell_passes=1`.
 This count applies only to SHELL_TUBE. In the other shell-and-tube functions the count is required.
 Keyword arguments are supported.
 
-Each section includes the `_f32` form. See Number types for its rounding rules.
-All functions can raise `TypeError` (a built-in `Exception`) for missing, extra or wrong argument types.
+Each section includes the `_f32` form. The final signatures use `...` to stand for the function body.
+See Number types for rounding rules.
+All functions can raise `TypeError` (a built-in exception) for missing, extra or wrong argument types.
 The Errors section describes unexpected failures shared by all calls.
 
 | Calculation | Functions |
@@ -907,7 +913,9 @@ Output:
 
 ```python-signature
 def series_counterflow_effectiveness(unit_effectiveness: float, cr: float, units: int) -> float: ...
-def series_counterflow_effectiveness_f32(unit_effectiveness: float, cr: float, units: int) -> float: ...
+def series_counterflow_effectiveness_f32(
+    unit_effectiveness: float, cr: float, units: int
+) -> float: ...
 ```
 
 **Inputs:**
@@ -950,7 +958,9 @@ Output:
 
 ```python-signature
 def series_counterflow_unit_effectiveness(effectiveness: float, cr: float, units: int) -> float: ...
-def series_counterflow_unit_effectiveness_f32(effectiveness: float, cr: float, units: int) -> float: ...
+def series_counterflow_unit_effectiveness_f32(
+    effectiveness: float, cr: float, units: int
+) -> float: ...
 ```
 
 **Inputs:**
@@ -993,7 +1003,9 @@ Output:
 
 ```python-signature
 def series_parallel_effectiveness(unit_effectiveness: float, cr: float, units: int) -> float: ...
-def series_parallel_effectiveness_f32(unit_effectiveness: float, cr: float, units: int) -> float: ...
+def series_parallel_effectiveness_f32(
+    unit_effectiveness: float, cr: float, units: int
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1036,7 +1048,9 @@ Output:
 
 ```python-signature
 def series_parallel_unit_effectiveness(effectiveness: float, cr: float, units: int) -> float: ...
-def series_parallel_unit_effectiveness_f32(effectiveness: float, cr: float, units: int) -> float: ...
+def series_parallel_unit_effectiveness_f32(
+    effectiveness: float, cr: float, units: int
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1078,8 +1092,12 @@ Output:
 **Call:**
 
 ```python-signature
-def counterflow_temperatures_at(t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float) -> tuple[float, float]: ...
-def counterflow_temperatures_at_f32(t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float) -> tuple[float, float]: ...
+def counterflow_temperatures_at(
+    t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float
+) -> tuple[float, float]: ...
+def counterflow_temperatures_at_f32(
+    t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float
+) -> tuple[float, float]: ...
 ```
 
 **Inputs:**
@@ -1124,8 +1142,12 @@ Output:
 **Call:**
 
 ```python-signature
-def parallel_flow_temperatures_at(t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float) -> tuple[float, float]: ...
-def parallel_flow_temperatures_at_f32(t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float) -> tuple[float, float]: ...
+def parallel_flow_temperatures_at(
+    t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float
+) -> tuple[float, float]: ...
+def parallel_flow_temperatures_at_f32(
+    t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, z: float
+) -> tuple[float, float]: ...
 ```
 
 **Inputs:**
@@ -1212,8 +1234,12 @@ Output:
 **Call:**
 
 ```python-signature
-def counterflow_lmtd(t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float) -> float: ...
-def counterflow_lmtd_f32(t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float) -> float: ...
+def counterflow_lmtd(
+    t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float
+) -> float: ...
+def counterflow_lmtd_f32(
+    t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1256,8 +1282,12 @@ Output:
 **Call:**
 
 ```python-signature
-def parallel_flow_lmtd(t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float) -> float: ...
-def parallel_flow_lmtd_f32(t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float) -> float: ...
+def parallel_flow_lmtd(
+    t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float
+) -> float: ...
+def parallel_flow_lmtd_f32(
+    t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1300,8 +1330,12 @@ Output:
 **Call:**
 
 ```python-signature
-def p_and_r(t_in: float, t_out: float, t_other_in: float, t_other_out: float) -> tuple[float, float]: ...
-def p_and_r_f32(t_in: float, t_out: float, t_other_in: float, t_other_out: float) -> tuple[float, float]: ...
+def p_and_r(
+    t_in: float, t_out: float, t_other_in: float, t_other_out: float
+) -> tuple[float, float]: ...
+def p_and_r_f32(
+    t_in: float, t_out: float, t_other_in: float, t_other_out: float
+) -> tuple[float, float]: ...
 ```
 
 **Inputs:**
@@ -1344,8 +1378,22 @@ Output:
 **Call:**
 
 ```python-signature
-def mean_temperature_difference(a: Arrangement, t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float, shell_passes: int=1) -> float: ...
-def mean_temperature_difference_f32(a: Arrangement, t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float, shell_passes: int=1) -> float: ...
+def mean_temperature_difference(
+    a: Arrangement,
+    t_hot_in: float,
+    t_hot_out: float,
+    t_cold_in: float,
+    t_cold_out: float,
+    shell_passes: int = 1,
+) -> float: ...
+def mean_temperature_difference_f32(
+    a: Arrangement,
+    t_hot_in: float,
+    t_hot_out: float,
+    t_cold_in: float,
+    t_cold_out: float,
+    shell_passes: int = 1,
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1391,8 +1439,24 @@ Output:
 **Call:**
 
 ```python-signature
-def ua_from_temperatures(a: Arrangement, t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float, duty: float, shell_passes: int=1) -> float: ...
-def ua_from_temperatures_f32(a: Arrangement, t_hot_in: float, t_hot_out: float, t_cold_in: float, t_cold_out: float, duty: float, shell_passes: int=1) -> float: ...
+def ua_from_temperatures(
+    a: Arrangement,
+    t_hot_in: float,
+    t_hot_out: float,
+    t_cold_in: float,
+    t_cold_out: float,
+    duty: float,
+    shell_passes: int = 1,
+) -> float: ...
+def ua_from_temperatures_f32(
+    a: Arrangement,
+    t_hot_in: float,
+    t_hot_out: float,
+    t_cold_in: float,
+    t_cold_out: float,
+    duty: float,
+    shell_passes: int = 1,
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1524,8 +1588,12 @@ Output:
 **Call:**
 
 ```python-signature
-def correction_factor(arrangement: Arrangement, p: float, r: float, shell_passes: int=1) -> float: ...
-def correction_factor_f32(arrangement: Arrangement, p: float, r: float, shell_passes: int=1) -> float: ...
+def correction_factor(
+    arrangement: Arrangement, p: float, r: float, shell_passes: int = 1
+) -> float: ...
+def correction_factor_f32(
+    arrangement: Arrangement, p: float, r: float, shell_passes: int = 1
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1569,8 +1637,12 @@ Output:
 **Call:**
 
 ```python-signature
-def effectiveness(arrangement: Arrangement, ntu: float, cr: float, shell_passes: int=1) -> float: ...
-def effectiveness_f32(arrangement: Arrangement, ntu: float, cr: float, shell_passes: int=1) -> float: ...
+def effectiveness(
+    arrangement: Arrangement, ntu: float, cr: float, shell_passes: int = 1
+) -> float: ...
+def effectiveness_f32(
+    arrangement: Arrangement, ntu: float, cr: float, shell_passes: int = 1
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1613,8 +1685,24 @@ Output:
 **Call:**
 
 ```python-signature
-def rate(arrangement: Arrangement, t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, shell_passes: int=1) -> Rating: ...
-def rate_f32(arrangement: Arrangement, t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, ua: float, shell_passes: int=1) -> Rating: ...
+def rate(
+    arrangement: Arrangement,
+    t_hot_in: float,
+    t_cold_in: float,
+    c_hot: float,
+    c_cold: float,
+    ua: float,
+    shell_passes: int = 1,
+) -> Rating: ...
+def rate_f32(
+    arrangement: Arrangement,
+    t_hot_in: float,
+    t_cold_in: float,
+    c_hot: float,
+    c_cold: float,
+    ua: float,
+    shell_passes: int = 1,
+) -> Rating: ...
 ```
 
 **Inputs:**
@@ -1660,8 +1748,12 @@ Output:
 **Call:**
 
 ```python-signature
-def ntu(arrangement: Arrangement, effectiveness: float, cr: float, shell_passes: int=1) -> float: ...
-def ntu_f32(arrangement: Arrangement, effectiveness: float, cr: float, shell_passes: int=1) -> float: ...
+def ntu(
+    arrangement: Arrangement, effectiveness: float, cr: float, shell_passes: int = 1
+) -> float: ...
+def ntu_f32(
+    arrangement: Arrangement, effectiveness: float, cr: float, shell_passes: int = 1
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1705,8 +1797,24 @@ Output:
 **Call:**
 
 ```python-signature
-def size_ua(arrangement: Arrangement, t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, duty: float, shell_passes: int=1) -> float: ...
-def size_ua_f32(arrangement: Arrangement, t_hot_in: float, t_cold_in: float, c_hot: float, c_cold: float, duty: float, shell_passes: int=1) -> float: ...
+def size_ua(
+    arrangement: Arrangement,
+    t_hot_in: float,
+    t_cold_in: float,
+    c_hot: float,
+    c_cold: float,
+    duty: float,
+    shell_passes: int = 1,
+) -> float: ...
+def size_ua_f32(
+    arrangement: Arrangement,
+    t_hot_in: float,
+    t_cold_in: float,
+    c_hot: float,
+    c_cold: float,
+    duty: float,
+    shell_passes: int = 1,
+) -> float: ...
 ```
 
 **Inputs:**
@@ -1762,7 +1870,7 @@ Each function section lists its expected calculation errors.
 
 A missing, extra or wrong argument raises `TypeError`.
 `LibraryNotFoundError` is an `OSError` for an unavailable calculation library in a source installation.
-For installation and implementation details, see the Python notes linked under Install.
+For installation and implementation details, see the Python document linked under Install.
 
 Read these attributes when you catch `HtHxError`:
 
