@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 // Given the Rust variants, construction preserves their tags and shell counts.
@@ -125,7 +125,7 @@ func TestArrangementFloatReplay(t *testing.T) {
 
 func replayArrangementFloat[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

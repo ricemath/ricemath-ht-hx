@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestCrossflowUnmixedEffectivenessRouteP(t *testing.T) {
@@ -68,11 +68,11 @@ func unmixedApproxReplay[T Float](t *testing.T) {
 		require(t, must(CrossflowUnmixedEffectivenessApprox(n, 0)) == -expM1(-n), n)
 	}
 	require(t, must(CrossflowUnmixedEffectivenessApprox(T(2e6), T(0))) == 1, "approx has no NTU cap")
-	file := "../tests/data/crossflow_approximation.tsv"
+	file := "tests/data/crossflow_approximation.tsv"
 	if is32[T]() {
-		file = "../tests/data/crossflow_approximation_f32.tsv"
+		file = "tests/data/crossflow_approximation_f32.tsv"
 	}
-	table := must(fixture.Read(file))
+	table := must(fixture.Read(repoPath(t, file)))
 	report := replayReport{}
 	for _, row := range table.Rows {
 		get := func(name string) string { return row[table.Col(name)] }

@@ -10,17 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestVersionAndModule(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
-		t.Fatal("version differs from Cargo.toml")
-	}
 	mod, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
@@ -30,6 +23,13 @@ func TestVersionAndModule(t *testing.T) {
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("go.sum must not exist", err)
+	}
+}
+
+func TestVersionMatchesRepository(t *testing.T) {
+	cargo := repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("version differs from Cargo.toml")
 	}
 }
 
@@ -79,7 +79,7 @@ func TestFixtureTables(t *testing.T) {
 		name string
 		rows int
 	}{{"values.tsv", 3107}, {"values_f32.tsv", 3017}} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.name)
+		table, err := fixture.Read("testdata/fixtures/" + tc.name)
 		if err != nil {
 			t.Fatal(err)
 		}

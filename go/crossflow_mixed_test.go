@@ -26,7 +26,7 @@ func mixedReplay[T Float](t *testing.T) {
 	}
 	total := 0
 	for _, name := range []string{"crossflow_both_mixed_peak", "crossflow_both_mixed_ntu"} {
-		r := replayFile[T](t, "../tests/data/"+file, name, func(_ string, a []T) (T, error) {
+		r := replayFile[T](t, repoPath(t, "tests/data/"+file), name, func(_ string, a []T) (T, error) {
 			if len(a) == 1 {
 				p, e := CrossflowBothMixedPeak(a[0])
 				return p[0], e

@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestShellTubeEffectivenessReplay(t *testing.T) {
@@ -38,15 +38,15 @@ func seriesFunctions[T Float]() map[string]func(T, T, uint32) (T, error) {
 }
 
 func TestSeriesCounterflowEffectivenessRowsAndRouteP(t *testing.T) {
-	seriesReplay[float64](t, "../tests/data/series_units.tsv")
-	seriesReplay[float32](t, "../tests/data/series_units_f32.tsv")
+	seriesReplay[float64](t, "tests/data/series_units.tsv")
+	seriesReplay[float32](t, "tests/data/series_units_f32.tsv")
 	seriesIdentities[float64](t)
 	seriesIdentities[float32](t)
 }
 
 func seriesReplay[T Float](t *testing.T, file string) {
 	t.Helper()
-	table := must(fixture.Read(file))
+	table := must(fixture.Read(repoPath(t, file)))
 	for name, f := range seriesFunctions[T]() {
 		r := replayReport{}
 		for _, row := range table.Rows {
