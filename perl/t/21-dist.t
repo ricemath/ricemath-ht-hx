@@ -6,6 +6,7 @@ use autodie;
 use Archive::Tar;
 use Config;
 use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd            qw(getcwd);
 use English        qw(-no_match_vars);
 use File::Basename qw(dirname);

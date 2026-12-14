@@ -13,8 +13,6 @@ WriteMakefile(
     TEST_REQUIRES    => { 'Test2::V0'     => 0 },
     LICENSE          => 'mit',
 
-    # Replace MakeMaker's default license list before merging the two licenses.
-    META_ADD   => { license => [] },
     META_MERGE => {
         'meta-spec' => { version => 2 },
         license     => [qw(mit apache_2_0)],
