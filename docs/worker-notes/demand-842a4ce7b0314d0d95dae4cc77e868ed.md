@@ -23,3 +23,5 @@ System Git resolved the Go archive failure. The full gate passed Go race tests, 
 The gate is validating the Windows Excel XLL. Normalized manifest comparison paths to forward slashes for Windows CPAN Testers; the focused distribution test and lint pass after this portability fix.
 Windows path normalization passed the focused manifest test and perlcritic. Awaiting the remaining gate checks; no fixture or Rust changes were made.
 The gate passed WebAssembly and reached the Windows harness, where Wine attempted to write its server directory under read-only /run/user/1000. Testing an environment-only Wine runtime override under target/ before the final gate rerun.
+Wine still uses read-only /run/user/1000/wine despite task-local runtime and temporary-directory overrides. This is outside the authorized paths. Running the unchanged gate steps after the Wine harness separately to validate Perl and all remaining checks without changing the gate or skipping its checks silently.
+Corrected the isolated gate invocation to retain tools/gate.sh as argv[0], so its existing repository-root setup works. The remaining exact gate steps are now running from the assigned checkout.
