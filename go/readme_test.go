@@ -34,7 +34,8 @@ func runReadmeProgram(t *testing.T, dir, source string) string {
 	if err := os.WriteFile(dir+"/main.go", []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	command := exec.CommandContext(context.Background(), "go", "run", "./"+dir) //nolint:gosec // dir is a fixed name from this test
+	command := exec.CommandContext(context.Background(), "go", "run", ".")
+	command.Dir = dir
 	command.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOPROXY=off", "GOWORK=off")
 	output, err := command.CombinedOutput()
 	if err != nil {
