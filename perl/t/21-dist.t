@@ -44,7 +44,8 @@ my $original = getcwd();
 chdir $temporary;
 
 sub run_commands {
-    for my $command (@_) {
+    my @commands = @_;
+    for my $command (@commands) {
         open my $process, '-|', @{$command};
         while ( my $line = <$process> ) { note $line; }
         close $process;
@@ -89,7 +90,7 @@ is( $resources->{bugtracker}{web},
 # Given an unpacked archive outside the checkout, when tested, then it passes.
 my $unpack = tempdir( CLEANUP => 1, TMPDIR => 1 );
 local %ENV = %ENV;
-$ENV{RICEMATH_HT_HX_LIB} = Math::RiceMath::HtHx::find_library();
+local $ENV{RICEMATH_HT_HX_LIB} = Math::RiceMath::HtHx::find_library();
 delete @ENV{ grep {/\ARICEMATH_.*_RESULTS\z/x} keys %ENV };
 chdir $unpack;
 ok( $tar->extract(), 'archive unpacks into an empty directory' );
