@@ -18,3 +18,4 @@ The provided git shim truncated the binary archive. The system Git produced a va
 The third gate run is in progress with only local cache and Git path adjustments. The focused tests and syntax checks remain green. CI setup downloads have not been attempted in this offline session.
 The standalone Go module check passed with system Git. The gate reached WebAssembly and the remaining native and language binding checks.
 WebAssembly replay and documented examples passed. The Windows GNU library build passed, and XLL lint and replay are in progress.
+The XLL check hit another sandbox path restriction: Wine could not create its server directory under /run/user. A local Wine launcher now sets a short writable runtime directory. This launcher is under ignored target/ and does not change CI or gate checks.
