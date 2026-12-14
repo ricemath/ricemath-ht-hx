@@ -93,8 +93,19 @@ func TestDocsGoReadmeRunsEveryExample(t *testing.T) {
 func TestDocsGoReadmeHasEverySection(t *testing.T) {
 	page := string(must(fs.ReadFile(os.DirFS("."), "README.md")))
 	last := -1
-	for _, heading := range []string{"# hthx, for Go", "\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Number types\n", "\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n"} {
+	headings := []string{
+		"# hthx, for Go",
+		"\n## Install\n",
+		"\n## Quick start\n",
+		"\n## Functions\n",
+		"\n## Errors\n",
+		"\n## Number types\n",
+		"\n## Accuracy\n",
+		"\n## Release notes\n",
+		"\n## Help\n",
+		"\n## Technical notes\n",
+	}
+	for _, heading := range headings {
 		at := strings.Index(page, heading)
 		if at < 0 || at < last {
 			t.Errorf("go/README.md: heading %q is missing or out of order", strings.TrimSpace(heading))
