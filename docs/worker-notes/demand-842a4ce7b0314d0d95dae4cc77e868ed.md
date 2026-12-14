@@ -15,3 +15,4 @@ Bare-library tarball test passed with 39 assertions and clean native-test skips.
 The restarted gate passed workflow, package, fixture, spec, formatting and initial lint checks. POD and shell syntax checks also pass; waiting for the remaining language checks.
 The writable-cache rerun passed Rust std/no_std tests, Rust docs, C checks and Go lint. The gate is continuing through cross-language tests; the cache override resolved the environment failure.
 Go race tests passed; the gate is building the Go platform matrix. No additional source changes are needed while validation continues.
+The full gate passed Go cross builds but stopped in its existing standalone Go-module check. Reproducing that exact check to identify the environment issue before rerunning the gate.
