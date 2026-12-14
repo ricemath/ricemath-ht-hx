@@ -12,7 +12,21 @@ The library gives numbers that your program can use.
 
 ## Install
 
-`Math::RiceMath::HtHx` is not on CPAN. It is in this repository and has no package-registry release. Build it from a checkout.
+Install `Math::RiceMath::HtHx` with cpanm. The CPAN release is at [https://metacpan.org/pod/Math::RiceMath::HtHx](https://metacpan.org/pod/Math::RiceMath::HtHx).
+
+- Step 1: Get the C library. Download a prebuilt `libricemath_ht_hx_capi.so` (Linux) or `libricemath_ht_hx_capi.dylib` (macOS) from [https://github.com/ricemath/ricemath-ht-hx/releases](https://github.com/ricemath/ricemath-ht-hx/releases). Or install it in a system library path.
+- Step 2: Set `RICEMATH_HT_HX_LIB` to the absolute path of the library file. If the library is in a system path, you do not need this step.
+- Step 3: Install the module:
+
+```sh
+cpanm Math::RiceMath::HtHx
+```
+
+- The cpanm command also installs the Perl modules that the code needs. The tests need Test2::V0.
+
+### Build from source
+
+Use these steps when you work from a checkout of this repository.
 
 - Perl version: 5.20 or newer. Cargo builds the shared library. FFI::Platypus 2.00 or newer is the only module that the code needs. The tests need Test2::V0.
 - Platforms: the loader finds `libricemath_ht_hx_capi.so` on Linux and `libricemath_ht_hx_capi.dylib` on macOS.

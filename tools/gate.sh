@@ -346,8 +346,13 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
 # The harness needs no display. Avoid display socket paths tied to checkout length.
 # LoadLibrary searches beside harness.exe; a Unix absolute path is not a DLL path.
 (
-  unset DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR
+  unset DISPLAY WAYLAND_DISPLAY
+  # Wine needs a private XDG_RUNTIME_DIR. A short mktemp path under /tmp keeps the socket path below the AF_UNIX limit.
+  XDG_RUNTIME_DIR="$(mktemp -d /tmp/hx-xdg.XXXXXX)"
+  chmod 700 "$XDG_RUNTIME_DIR"
+  export XDG_RUNTIME_DIR
   WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
+  rm -rf "$XDG_RUNTIME_DIR"
 )
 
 step "Python: pyo3 extension module pyrmathhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
