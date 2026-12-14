@@ -180,6 +180,7 @@ Arrangement codes: 0 counterflow, 1 parallel flow, 2 shell-and-tube, 3 crossflow
 ### `correction_factor`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+
 - **Call:** `result = ricemath.hthx.correction_factor(arrangement, shell_passes, p, r)`
 - **Inputs:**
 
@@ -211,6 +212,7 @@ Printed result:
 ### `counterflow_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
+
 - **Call:** `result = ricemath.hthx.counterflow_effectiveness(ntu, cr)`
 - **Inputs:**
 
@@ -240,6 +242,7 @@ Printed result:
 ### `counterflow_lmtd`
 
 - **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+
 - **Call:** `result = ricemath.hthx.counterflow_lmtd(t_hot_in, t_hot_out, t_cold_in, t_cold_out)`
 - **Inputs:**
 
@@ -271,6 +274,7 @@ Printed result:
 ### `counterflow_ntu`
 
 - **In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
+
 - **Call:** `result = ricemath.hthx.counterflow_ntu(effectiveness, cr)`
 - **Inputs:**
 
@@ -300,6 +304,7 @@ Printed result:
 ### `counterflow_temperatures_at`
 
 - **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
+
 - **Call:** `out = ricemath.hthx.counterflow_temperatures_at(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)`
 - **Inputs:**
 
@@ -334,6 +339,7 @@ Printed result:
 ### `crossflow_both_mixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+
 - **Call:** `result = ricemath.hthx.crossflow_both_mixed_effectiveness(ntu, cr)`
 - **Inputs:**
 
@@ -363,6 +369,7 @@ Printed result:
 ### `crossflow_both_mixed_ntu`
 
 - **In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
+
 - **Call:** `result = ricemath.hthx.crossflow_both_mixed_ntu(effectiveness, cr)`
 - **Inputs:**
 
@@ -392,6 +399,7 @@ Printed result:
 ### `crossflow_both_mixed_peak`
 
 - **In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+
 - **Call:** `out = ricemath.hthx.crossflow_both_mixed_peak(cr)`
 - **Inputs:**
 
@@ -421,6 +429,7 @@ Printed result:
 ### `crossflow_cmax_mixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:** `result = ricemath.hthx.crossflow_cmax_mixed_effectiveness(ntu, cr)`
 - **Inputs:**
 
@@ -450,6 +459,7 @@ Printed result:
 ### `crossflow_cmax_mixed_ntu`
 
 - **In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:** `result = ricemath.hthx.crossflow_cmax_mixed_ntu(effectiveness, cr)`
 - **Inputs:**
 
@@ -479,6 +489,7 @@ Printed result:
 ### `crossflow_cmin_mixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:** `result = ricemath.hthx.crossflow_cmin_mixed_effectiveness(ntu, cr)`
 - **Inputs:**
 
@@ -508,6 +519,7 @@ Printed result:
 ### `crossflow_cmin_mixed_ntu`
 
 - **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:** `result = ricemath.hthx.crossflow_cmin_mixed_ntu(effectiveness, cr)`
 - **Inputs:**
 
@@ -537,6 +549,7 @@ Printed result:
 ### `crossflow_unmixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
+
 - **Call:** `result = ricemath.hthx.crossflow_unmixed_effectiveness(ntu, cr)`
 - **Inputs:**
 
@@ -566,6 +579,7 @@ Printed result:
 ### `crossflow_unmixed_effectiveness_approx`
 
 - **In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
+
 - **Call:** `result = ricemath.hthx.crossflow_unmixed_effectiveness_approx(ntu, cr)`
 - **Inputs:**
 
@@ -595,6 +609,7 @@ Printed result:
 ### `crossflow_unmixed_ntu`
 
 - **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
+
 - **Call:** `result = ricemath.hthx.crossflow_unmixed_ntu(effectiveness, cr)`
 - **Inputs:**
 
@@ -624,6 +639,7 @@ Printed result:
 ### `effectiveness`
 
 - **In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
+
 - **Call:** `result = ricemath.hthx.effectiveness(arrangement, shell_passes, ntu, cr)`
 - **Inputs:**
 
@@ -655,6 +671,7 @@ Printed result:
 ### `log_mean_temperature_difference`
 
 - **In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
+
 - **Call:** `result = ricemath.hthx.log_mean_temperature_difference(dt_a, dt_b)`
 - **Inputs:**
 
@@ -684,6 +701,7 @@ Printed result:
 ### `mean_temperature_difference`
 
 - **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+
 - **Call:** `result = ricemath.hthx.mean_temperature_difference(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out)`
 - **Inputs:**
 
@@ -717,6 +735,7 @@ Printed result:
 ### `ntu`
 
 - **In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
+
 - **Call:** `result = ricemath.hthx.ntu(arrangement, shell_passes, effectiveness, cr)`
 - **Inputs:**
 
@@ -748,6 +767,7 @@ Printed result:
 ### `p_and_r`
 
 - **In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+
 - **Call:** `out = ricemath.hthx.p_and_r(t_in, t_out, t_other_in, t_other_out)`
 - **Inputs:**
 
@@ -780,6 +800,7 @@ Printed result:
 ### `parallel_flow_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
+
 - **Call:** `result = ricemath.hthx.parallel_flow_effectiveness(ntu, cr)`
 - **Inputs:**
 
@@ -809,6 +830,7 @@ Printed result:
 ### `parallel_flow_lmtd`
 
 - **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
+
 - **Call:** `result = ricemath.hthx.parallel_flow_lmtd(t_hot_in, t_hot_out, t_cold_in, t_cold_out)`
 - **Inputs:**
 
@@ -840,6 +862,7 @@ Printed result:
 ### `parallel_flow_ntu`
 
 - **In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+
 - **Call:** `result = ricemath.hthx.parallel_flow_ntu(effectiveness, cr)`
 - **Inputs:**
 
@@ -869,6 +892,7 @@ Printed result:
 ### `parallel_flow_temperatures_at`
 
 - **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+
 - **Call:** `out = ricemath.hthx.parallel_flow_temperatures_at(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)`
 - **Inputs:**
 
@@ -903,6 +927,7 @@ Printed result:
 ### `phase_change_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
+
 - **Call:** `result = ricemath.hthx.phase_change_effectiveness(ntu)`
 - **Inputs:**
 
@@ -931,6 +956,7 @@ Printed result:
 ### `phase_change_ntu`
 
 - **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
+
 - **Call:** `result = ricemath.hthx.phase_change_ntu(effectiveness)`
 - **Inputs:**
 
@@ -959,6 +985,7 @@ Printed result:
 ### `rate`
 
 - **In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+
 - **Call:** `out = ricemath.hthx.rate(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua)`
 - **Inputs:**
 
@@ -994,6 +1021,7 @@ Printed result:
 ### `series_counterflow_effectiveness`
 
 - **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
+
 - **Call:** `result = ricemath.hthx.series_counterflow_effectiveness(unit_effectiveness, cr, units)`
 - **Inputs:**
 
@@ -1024,6 +1052,7 @@ Printed result:
 ### `series_counterflow_unit_effectiveness`
 
 - **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+
 - **Call:** `result = ricemath.hthx.series_counterflow_unit_effectiveness(effectiveness, cr, units)`
 - **Inputs:**
 
@@ -1054,6 +1083,7 @@ Printed result:
 ### `series_parallel_effectiveness`
 
 - **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
+
 - **Call:** `result = ricemath.hthx.series_parallel_effectiveness(unit_effectiveness, cr, units)`
 - **Inputs:**
 
@@ -1084,6 +1114,7 @@ Printed result:
 ### `series_parallel_unit_effectiveness`
 
 - **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+
 - **Call:** `result = ricemath.hthx.series_parallel_unit_effectiveness(effectiveness, cr, units)`
 - **Inputs:**
 
@@ -1114,6 +1145,7 @@ Printed result:
 ### `shell_tube_correction_factor`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
+
 - **Call:** `result = ricemath.hthx.shell_tube_correction_factor(p, r, shell_passes)`
 - **Inputs:**
 
@@ -1144,6 +1176,7 @@ Printed result:
 ### `shell_tube_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
+
 - **Call:** `result = ricemath.hthx.shell_tube_effectiveness(ntu, cr, shell_passes)`
 - **Inputs:**
 
@@ -1174,6 +1207,7 @@ Printed result:
 ### `shell_tube_max_p`
 
 - **In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
+
 - **Call:** `result = ricemath.hthx.shell_tube_max_p(r, shell_passes)`
 - **Inputs:**
 
@@ -1203,6 +1237,7 @@ Printed result:
 ### `shell_tube_ntu`
 
 - **In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+
 - **Call:** `result = ricemath.hthx.shell_tube_ntu(effectiveness, cr, shell_passes)`
 - **Inputs:**
 
@@ -1233,6 +1268,7 @@ Printed result:
 ### `size_ua`
 
 - **In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+
 - **Call:** `result = ricemath.hthx.size_ua(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty)`
 - **Inputs:**
 
@@ -1267,6 +1303,7 @@ Printed result:
 ### `ua_from_temperatures`
 
 - **In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+
 - **Call:** `result = ricemath.hthx.ua_from_temperatures(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty)`
 - **Inputs:**
 
@@ -1301,6 +1338,7 @@ Printed result:
 ### `version`
 
 - **In plain words:** Gives the version of the library as text.
+
 - **Call:** `ricemath.hthx.version()`
 - **Inputs:** none.
 - **Result:** a character vector.

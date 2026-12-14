@@ -200,6 +200,7 @@ Not in this language: abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, 
 ### `HX.CROSSFLOW_CMAX_MIXED_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:** `=HX.CROSSFLOW_CMAX_MIXED_EFFECTIVENESS(ntu, cr)`
 - **Inputs:**
 
@@ -227,6 +228,7 @@ Cell value:
 ### `HX.CROSSFLOW_CMIN_MIXED_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:** `=HX.CROSSFLOW_CMIN_MIXED_EFFECTIVENESS(ntu, cr)`
 - **Inputs:**
 
@@ -254,6 +256,7 @@ Cell value:
 ### `HX.CROSSFLOW_BOTH_MIXED_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+
 - **Call:** `=HX.CROSSFLOW_BOTH_MIXED_EFFECTIVENESS(ntu, cr)`
 - **Inputs:**
 
@@ -281,6 +284,7 @@ Cell value:
 ### `HX.CROSSFLOW_CMAX_MIXED_NTU`
 
 - **In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:** `=HX.CROSSFLOW_CMAX_MIXED_NTU(effectiveness, cr)`
 - **Inputs:**
 
@@ -308,6 +312,7 @@ Cell value:
 ### `HX.CROSSFLOW_CMIN_MIXED_NTU`
 
 - **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:** `=HX.CROSSFLOW_CMIN_MIXED_NTU(effectiveness, cr)`
 - **Inputs:**
 
@@ -335,6 +340,7 @@ Cell value:
 ### `HX.CROSSFLOW_BOTH_MIXED_PEAK`
 
 - **In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+
 - **Call:** `=HX.CROSSFLOW_BOTH_MIXED_PEAK(cr)`
 - **Inputs:**
 
@@ -361,6 +367,7 @@ Cell value:
 ### `HX.CROSSFLOW_BOTH_MIXED_NTU`
 
 - **In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
+
 - **Call:** `=HX.CROSSFLOW_BOTH_MIXED_NTU(effectiveness, cr)`
 - **Inputs:**
 
@@ -388,6 +395,7 @@ Cell value:
 ### `HX.CROSSFLOW_UNMIXED_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
+
 - **Call:** `=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS(ntu, cr)`
 - **Inputs:**
 
@@ -415,6 +423,7 @@ Cell value:
 ### `HX.CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX`
 
 - **In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
+
 - **Call:** `=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX(ntu, cr)`
 - **Inputs:**
 
@@ -442,6 +451,7 @@ Cell value:
 ### `HX.CROSSFLOW_UNMIXED_NTU`
 
 - **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
+
 - **Call:** `=HX.CROSSFLOW_UNMIXED_NTU(effectiveness, cr)`
 - **Inputs:**
 
@@ -469,6 +479,7 @@ Cell value:
 ### `HX.COUNTERFLOW_NTU`
 
 - **In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
+
 - **Call:** `=HX.COUNTERFLOW_NTU(effectiveness, cr)`
 - **Inputs:**
 
@@ -496,6 +507,7 @@ Cell value:
 ### `HX.PARALLEL_FLOW_NTU`
 
 - **In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+
 - **Call:** `=HX.PARALLEL_FLOW_NTU(effectiveness, cr)`
 - **Inputs:**
 
@@ -523,6 +535,7 @@ Cell value:
 ### `HX.PHASE_CHANGE_NTU`
 
 - **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
+
 - **Call:** `=HX.PHASE_CHANGE_NTU(effectiveness)`
 - **Inputs:**
 
@@ -549,6 +562,7 @@ Cell value:
 ### `HX.SHELL_TUBE_CORRECTION_FACTOR`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
+
 - **Call:** `=HX.SHELL_TUBE_CORRECTION_FACTOR(p, r, shell_passes)`
 - **Inputs:**
 
@@ -577,6 +591,7 @@ Cell value:
 ### `HX.SHELL_TUBE_MAX_P`
 
 - **In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
+
 - **Call:** `=HX.SHELL_TUBE_MAX_P(r, shell_passes)`
 - **Inputs:**
 
@@ -604,6 +619,7 @@ Cell value:
 ### `HX.CORRECTION_FACTOR`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+
 - **Call:** `=HX.CORRECTION_FACTOR(arrangement, shell_passes, p, r)`
 - **Inputs:**
 
@@ -633,6 +649,7 @@ Cell value:
 ### `HX.LOG_MEAN_TEMPERATURE_DIFFERENCE`
 
 - **In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
+
 - **Call:** `=HX.LOG_MEAN_TEMPERATURE_DIFFERENCE(dt_a, dt_b)`
 - **Inputs:**
 
@@ -660,6 +677,7 @@ Cell value:
 ### `HX.COUNTERFLOW_LMTD`
 
 - **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+
 - **Call:** `=HX.COUNTERFLOW_LMTD(t_hot_in, t_hot_out, t_cold_in, t_cold_out)`
 - **Inputs:**
 
@@ -689,6 +707,7 @@ Cell value:
 ### `HX.PARALLEL_FLOW_LMTD`
 
 - **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
+
 - **Call:** `=HX.PARALLEL_FLOW_LMTD(t_hot_in, t_hot_out, t_cold_in, t_cold_out)`
 - **Inputs:**
 
@@ -718,6 +737,7 @@ Cell value:
 ### `HX.P_AND_R`
 
 - **In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+
 - **Call:** `=HX.P_AND_R(t_in, t_out, t_other_in, t_other_out)`
 - **Inputs:**
 
@@ -747,6 +767,7 @@ Cell value:
 ### `HX.MEAN_TEMPERATURE_DIFFERENCE`
 
 - **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+
 - **Call:** `=HX.MEAN_TEMPERATURE_DIFFERENCE(a, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out)`
 - **Inputs:**
 
@@ -778,6 +799,7 @@ Cell value:
 ### `HX.UA_FROM_TEMPERATURES`
 
 - **In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+
 - **Call:** `=HX.UA_FROM_TEMPERATURES(a, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty)`
 - **Inputs:**
 
@@ -810,6 +832,7 @@ Cell value:
 ### `HX.SHELL_TUBE_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
+
 - **Call:** `=HX.SHELL_TUBE_EFFECTIVENESS(ntu, cr, shell_passes)`
 - **Inputs:**
 
@@ -838,6 +861,7 @@ Cell value:
 ### `HX.SHELL_TUBE_NTU`
 
 - **In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+
 - **Call:** `=HX.SHELL_TUBE_NTU(effectiveness, cr, shell_passes)`
 - **Inputs:**
 
@@ -866,6 +890,7 @@ Cell value:
 ### `HX.SERIES_COUNTERFLOW_EFFECTIVENESS`
 
 - **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
+
 - **Call:** `=HX.SERIES_COUNTERFLOW_EFFECTIVENESS(unit_effectiveness, cr, units)`
 - **Inputs:**
 
@@ -894,6 +919,7 @@ Cell value:
 ### `HX.SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS`
 
 - **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+
 - **Call:** `=HX.SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS(effectiveness, cr, units)`
 - **Inputs:**
 
@@ -922,6 +948,7 @@ Cell value:
 ### `HX.SERIES_PARALLEL_EFFECTIVENESS`
 
 - **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
+
 - **Call:** `=HX.SERIES_PARALLEL_EFFECTIVENESS(unit_effectiveness, cr, units)`
 - **Inputs:**
 
@@ -950,6 +977,7 @@ Cell value:
 ### `HX.SERIES_PARALLEL_UNIT_EFFECTIVENESS`
 
 - **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+
 - **Call:** `=HX.SERIES_PARALLEL_UNIT_EFFECTIVENESS(effectiveness, cr, units)`
 - **Inputs:**
 
@@ -978,6 +1006,7 @@ Cell value:
 ### `HX.COUNTERFLOW_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
+
 - **Call:** `=HX.COUNTERFLOW_EFFECTIVENESS(ntu, cr)`
 - **Inputs:**
 
@@ -1005,6 +1034,7 @@ Cell value:
 ### `HX.PARALLEL_FLOW_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
+
 - **Call:** `=HX.PARALLEL_FLOW_EFFECTIVENESS(ntu, cr)`
 - **Inputs:**
 
@@ -1032,6 +1062,7 @@ Cell value:
 ### `HX.PHASE_CHANGE_EFFECTIVENESS`
 
 - **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
+
 - **Call:** `=HX.PHASE_CHANGE_EFFECTIVENESS(ntu)`
 - **Inputs:**
 
@@ -1058,6 +1089,7 @@ Cell value:
 ### `HX.COUNTERFLOW_TEMPERATURES_AT`
 
 - **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
+
 - **Call:** `=HX.COUNTERFLOW_TEMPERATURES_AT(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)`
 - **Inputs:**
 
@@ -1089,6 +1121,7 @@ Cell value:
 ### `HX.PARALLEL_FLOW_TEMPERATURES_AT`
 
 - **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+
 - **Call:** `=HX.PARALLEL_FLOW_TEMPERATURES_AT(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)`
 - **Inputs:**
 
@@ -1120,6 +1153,7 @@ Cell value:
 ### `HX.EFFECTIVENESS`
 
 - **In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
+
 - **Call:** `=HX.EFFECTIVENESS(arrangement, shell_passes, ntu, cr)`
 - **Inputs:**
 
@@ -1149,6 +1183,7 @@ Cell value:
 ### `HX.RATE`
 
 - **In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+
 - **Call:** `=HX.RATE(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua)`
 - **Inputs:**
 
@@ -1181,6 +1216,7 @@ Cell value:
 ### `HX.NTU`
 
 - **In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
+
 - **Call:** `=HX.NTU(arrangement, shell_passes, effectiveness, cr)`
 - **Inputs:**
 
@@ -1210,6 +1246,7 @@ Cell value:
 ### `HX.SIZE_UA`
 
 - **In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+
 - **Call:** `=HX.SIZE_UA(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty)`
 - **Inputs:**
 
