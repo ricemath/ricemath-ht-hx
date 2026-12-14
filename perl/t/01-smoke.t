@@ -50,8 +50,7 @@ for my $case (
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
     my @alien_libraries = ( $paths[1] );
-    local *Alien::RiceMath::dynamic_libs;
-    *Alien::RiceMath::dynamic_libs = sub { return @alien_libraries; };
+    local *Alien::RiceMath::dynamic_libs = sub { return @alien_libraries; };
     my @check_libraries = ( $paths[2] );
     local *FFI::CheckLib::find_lib = sub { return @check_libraries; };
     local @INC                     = ($temporary);
@@ -59,7 +58,7 @@ for my $case (
     is( Math::RiceMath::HtHx::find_library(), $paths[3], 'explicit file before Alien' );
     local $ENV{RICEMATH_HT_HX_LIB} = q{};
     is( Math::RiceMath::HtHx::find_library(), $paths[1], 'Alien before share' );
-    @alien_libraries = ('/nonexistent/alien');
+    local *Alien::RiceMath::dynamic_libs = sub { return '/nonexistent/alien'; };
     is( Math::RiceMath::HtHx::find_library(), $paths[0], 'share before CheckLib' );
     local @INC = ();
     is( Math::RiceMath::HtHx::find_library(), $paths[2], 'CheckLib before environment' );

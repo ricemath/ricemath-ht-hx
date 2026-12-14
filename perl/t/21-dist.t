@@ -64,7 +64,10 @@ my $meta     = CPAN::Meta->load_json_string( $tar->get_content("$name/META.json"
 my $metadata = $meta->as_struct;
 is( $metadata->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
 is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( $metadata->{license},              [qw(mit apache_2_0)],                  'dual license' );
+my %licenses = map { $_ => 1 } @{ $metadata->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
+my $validator = CPAN::Meta::Validator->new($metadata);
+ok( $validator->is_valid, 'metadata validates against meta-spec 2' );
 my $resources = $metadata->{resources};
 is( $resources->{homepage},
     'https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/perl.md', 'homepage' );
