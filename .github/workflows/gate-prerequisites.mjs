@@ -376,3 +376,23 @@ for (const name of ['ci.yml', 'release-ci.yml', 'release.yml']) {
     assert.doesNotMatch(job, /secrets\./);
   });
 }
+
+// Given a missing module or lockfile fetch, when coverage runs, then it identifies it.
+for (const [name, provider] of [
+  ['FFI::Platypus', 'libffi-platypus-perl'], ['Test2::V0', 'libtest2-suite-perl'],
+  ['pytest', 'pytest'], ['pip', 'python3-pip'], ['venv', 'python3-venv'], ['Python headers', 'python3-dev'],
+  ['typescript-eslint', 'typescript-eslint'], ['@types/node', '@types/node'],
+]) {
+  test(`setup without module ${name} fails`, () => {
+    const mutated = setupCommands.map((line) => line.split(/\s+/)
+      .filter((word) => word !== provider && !word.startsWith(`${provider}=`) && !word.startsWith(`${provider}@`)).join(' '));
+    assert.throws(() => checkSetup(mutated), { message: `setup must install ${name}` });
+  });
+}
+for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+  test(`setup without fetch for ${manifest} fails`, () => {
+    const fetch = manifest === 'Cargo.toml' ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`;
+    assert.throws(() => checkSetup(setupCommands.filter((line) => line !== fetch)),
+      { message: `setup must fetch ${manifest}` });
+  });
+}
