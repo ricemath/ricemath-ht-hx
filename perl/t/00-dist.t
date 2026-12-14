@@ -64,20 +64,19 @@ if ( -e File::Spec->catfile( $repo_root, '.git' ) ) {
     open my $workflow_file, '<', $workflow_path;
     my $workflow = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow_file> };
     close $workflow_file;
-    like( $workflow, qr/^permissions:\n  contents: read\n/ms, 'top-level permissions are read only' );
-    like( $workflow, qr/^\s+tags: \['v\*', 'perl-v\*'\]\n/ms, 'triggers on v* and perl-v* tags' );
-    like( $workflow, qr/^  workflow_dispatch:\n/ms, 'triggers on workflow_dispatch' );
-    like( $workflow, qr/ricemath-ht-hx-capi/ms, 'builds the C library' );
-    like( $workflow, qr/make distcheck/ms, 'checks the manifest before the tarball' );
-    like( $workflow, qr/RICEMATH_HT_HX_LIB/ms, 'tests the unpacked tarball against the C library' );
+    like( $workflow, qr/^permissions:\n\x20\x20contents:\x20read\n/msx, 'top-level permissions are read only' );
+    like( $workflow, qr/^\s+tags:\x20\['v\*',\x20'perl-v\*'\]\n/msx, 'triggers on v* and perl-v* tags' );
+    like( $workflow, qr/^\x20\x20workflow_dispatch:\n/msx, 'triggers on workflow_dispatch' );
+    like( $workflow, qr/ricemath-ht-hx-capi/msx, 'builds the C library' );
+    like( $workflow, qr/make\x20distcheck/msx, 'checks the manifest before the tarball' );
+    like( $workflow, qr/RICEMATH_HT_HX_LIB/msx, 'tests the unpacked tarball against the C library' );
     like( $workflow, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-HtHx-}msx, 'checks MetaCPAN for duplicates' );
-    like( $workflow, qr/environment: cpan\n/ms, 'publish uses environment cpan' );
-    like( $workflow, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/ms, 'publish uses cpan-upload' );
-    like(
-        $workflow,
-        qr/if: github[.]event_name == 'push' && \(startsWith\(github[.]ref, 'refs\/tags\/v'\) \|\| startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)\)/ms,
-        'publish runs only on v* and perl-v* tag pushes'
-    );
+    like( $workflow, qr/environment:\x20cpan\n/msx, 'publish uses environment cpan' );
+    like( $workflow, qr/cpan-upload\x20-u\x20"\$PAUSE_USER"\x20-p\x20"\$PAUSE_PASSWORD"/msx, 'publish uses cpan-upload' );
+    my $publish_if = qr/if:\x20github[.]event_name\x20==\x20'push'/msx;
+    my $tag_guard = qr/\(startsWith\(github[.]ref,\x20'refs\/tags\/v'\)\x20\|\|\x20startsWith\(github[.]ref,\x20'refs\/tags\/perl-v'\)\)/msx;
+    like( $workflow, $publish_if, 'publish runs only on push events' );
+    like( $workflow, $tag_guard, 'publish runs only on v* and perl-v* tag pushes' );
 }
 
 done_testing;
