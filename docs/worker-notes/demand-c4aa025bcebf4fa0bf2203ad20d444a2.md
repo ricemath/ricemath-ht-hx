@@ -1,0 +1,1 @@
+Plan: generate go/README.md and rebuild docs/perl.md from docs/pages/functions.md by a script outside the repo; examples run for real; add doc tests in go/ and perl/t. Keep old text under Technical notes.
