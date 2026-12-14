@@ -2,10 +2,12 @@ package Math::RiceMath::HtHx;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
-use Carp     qw(croak);
+use Exporter       qw(import);
+use Carp           qw(croak);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::HtHx::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my $ffi;
 my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
@@ -47,6 +49,89 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'ntu',                                   qw(arrangement effectiveness cr) ],
     [ 'size_ua', qw(arrangement t_hot_in t_cold_in c_hot c_cold duty) ],
 );
+
+# Discovery is independent of FFI initialization so installation can be checked first.
+sub _library_names {
+    my ($os) = @_;
+    return qw(ricemath_ht_hx_capi.dll libricemath_ht_hx_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_ht_hx_capi.dylib')                       if $os eq 'darwin';
+    return ('libricemath_ht_hx_capi.so');
+}
+
+sub _alien_libraries {
+    my @paths;
+    eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1; };
+    return @paths;
+}
+
+sub _check_libraries {
+    my @paths;
+    eval {
+        require FFI::CheckLib;
+        @paths = FFI::CheckLib::find_lib( lib => 'ricemath_ht_hx_capi' );
+        1;
+    };
+    return @paths;
+}
+
+sub _first_library {
+    my ( $directories, $names ) = @_;
+    for my $directory ( @{$directories} ) {
+        next if ref $directory || !defined $directory || !length $directory;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return File::Spec->rel2abs($path) if -f $path;
+        }
+    }
+    return;
+}
+
+sub _library_missing {
+    my ( $override, @names ) = @_;
+    Math::RiceMath::HtHx::Error::LibraryNotFound->throw(
+        {         message => 'Library not found: RICEMATH_HT_HX_LIB='
+                . ( defined $override ? $override : '(unset)' )
+                . '; platform library='
+                . join( ', ', @names )
+                . '; get native archives at https://github.com/ricemath/ricemath-ht-hx/releases',
+        }
+    );
+    return;
+}
+
+sub _library_path {
+    my @names    = _library_names($^O);
+    my $override = $ENV{RICEMATH_HT_HX_LIB};
+    if ( defined $override && length $override ) {
+        return File::Spec->rel2abs($override) if -f $override;
+        return _library_missing( $override, @names );
+    }
+    for my $path ( _alien_libraries() ) {
+        return File::Spec->rel2abs($path) if defined $path && -f $path;
+    }
+    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-HtHx) ) }
+        grep { !ref $_ } @INC;
+    my $path = _first_library( \@share, \@names );
+    return $path if defined $path;
+    for my $found ( _check_libraries() ) {
+        return File::Spec->rel2abs($found) if defined $found && -f $found;
+    }
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH'
+        : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
+    my $separator   = $^O eq 'MSWin32' ? qr/;/x : qr/:/x;
+    my @directories = (
+        split( $separator, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
+    $path = _first_library( \@directories, \@names );
+    return $path if defined $path;
+    my $root = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
+    $path = _first_library( [ File::Spec->catdir( $root, qw(target release) ) ], \@names );
+    return $path if defined $path;
+    return _library_missing( $override, @names );
+}
 
 sub _argument_type {
     my ( $name, $scalar ) = @_;

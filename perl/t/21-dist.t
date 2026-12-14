@@ -16,6 +16,9 @@ use FindBin    qw($RealBin);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
+
 my $make       = $Config{make} || 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !grep { -x $_ && !-d $_ } @candidates;

@@ -7,7 +7,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
-use version ();
+use version              ();
 use Math::RiceMath::HtHx ();
 
 # Given the release version, when parsed strictly, then it retains its CPAN form.
@@ -16,11 +16,12 @@ is( $Math::RiceMath::HtHx::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when filenames are requested, then native suffixes are used.
 for my $case (
-    [ 'linux', [ 'libricemath_ht_hx_capi.so' ] ],
-    [ 'darwin', [ 'libricemath_ht_hx_capi.dylib' ] ],
+    [ 'linux',   ['libricemath_ht_hx_capi.so'] ],
+    [ 'darwin',  ['libricemath_ht_hx_capi.dylib'] ],
     [ 'MSWin32', [ 'ricemath_ht_hx_capi.dll', 'libricemath_ht_hx_capi.dll' ] ],
-) {
-    is( [ Math::RiceMath::HtHx::_library_names($case->[0]) ], $case->[1], $case->[0] );
+    )
+{
+    is( [ Math::RiceMath::HtHx::_library_names( $case->[0] ) ], $case->[1], $case->[0] );
 }
 
 # Given an explicit missing path, when resolved, then no fallback hides the error.
@@ -35,13 +36,13 @@ for my $case (
 # Given installed share files and an override, when resolved, then the override wins.
 {
     my $temporary = tempdir( CLEANUP => 1 );
-    my ($name) = Math::RiceMath::HtHx::_library_names($^O);
-    my $share = File::Spec->catdir($temporary, qw(auto share dist Math-RiceMath-HtHx));
+    my ($name)    = Math::RiceMath::HtHx::_library_names($^O);
+    my $share     = File::Spec->catdir( $temporary, qw(auto share dist Math-RiceMath-HtHx) );
     make_path($share);
-    my $path = File::Spec->catfile($share, $name);
+    my $path = File::Spec->catfile( $share, $name );
     open my $file, '>', $path;
     close $file;
-    local @INC = ($temporary, @INC);
+    local @INC = ( $temporary, @INC );
     local $ENV{RICEMATH_HT_HX_LIB} = $path;
     is( Math::RiceMath::HtHx::_library_path(), $path, 'explicit file' );
     $ENV{RICEMATH_HT_HX_LIB} = q{};
@@ -52,9 +53,9 @@ for my $case (
 SKIP: {
     my $path = eval { Math::RiceMath::HtHx::_library_path() };
     skip 'native library is not installed; set RICEMATH_HT_HX_LIB', 3 if !defined $path;
-    is( Math::RiceMath::HtHx::counterflow_effectiveness(1, 1), 0.5, 'counterflow' );
-    is( Math::RiceMath::HtHx::phase_change_effectiveness(0), 0, 'phase change' );
-    is( Math::RiceMath::HtHx::log_mean_temperature_difference(60, 60), 60, 'LMTD' );
+    is( Math::RiceMath::HtHx::counterflow_effectiveness( 1, 1 ),         0.5, 'counterflow' );
+    is( Math::RiceMath::HtHx::phase_change_effectiveness(0),             0,   'phase change' );
+    is( Math::RiceMath::HtHx::log_mean_temperature_difference( 60, 60 ), 60,  'LMTD' );
 }
 done_testing;
 1;

@@ -7,6 +7,13 @@ use Cwd     qw(getcwd);
 use English qw(-no_match_vars);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
+use File::Spec;
+use FindBin qw($RealBin);
+
+if ( !-e File::Spec->catfile( $RealBin, '..', '..', '.git' ) ) {
+    my $path = eval { Math::RiceMath::HtHx::_library_path() };
+    plan skip_all => 'native library required' if !defined $path;
+}
 
 # Given two valid inputs per function, when either precision runs, then its
 # bits match a single run of the corresponding Rust core (2026-12-03).
@@ -96,7 +103,7 @@ is( Math::RiceMath::HtHx::phase_change_ntu(0), 0,     'success after error' );
     local $ENV{RICEMATH_HT_HX_LIB} = '/nonexistent/ricemath-library';
     my $missing = dies { Math::RiceMath::HtHx::FFI::load() };
     isa_ok( $missing, ['Math::RiceMath::HtHx::Error::LibraryNotFound'] );
-    like( "$missing", qr/RICEMATH_HT_HX_LIB=.*repository[ ]library=/x, 'both lookup places' );
+    like( "$missing", qr/RICEMATH_HT_HX_LIB=.*platform[ ]library=/x, 'lookup diagnostics' );
 }
 {
     local $ENV{RICEMATH_HT_HX_LIB} = undef;

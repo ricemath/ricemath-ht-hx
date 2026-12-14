@@ -9,6 +9,7 @@ use File::Find qw(find);
 use File::Spec;
 use FindBin qw($RealBin);
 use Test2::V0;
+use version              ();
 use Math::RiceMath::HtHx ();
 
 pass('module loads');
@@ -25,6 +26,10 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
+            return
+                if $relative
+                =~ m{\A(?:blib(?:/|\\)|Makefile(?:[.]old)?\z|pm_to_blib\z|(?:MY)?META[.](?:yml|json)\z)}x;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },
@@ -37,12 +42,18 @@ for my $file (@manifest) {
 }
 
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
-open my $cargo_file, '<', $cargo_path;
-my $cargo = do { local $INPUT_RECORD_SEPARATOR = undef; <$cargo_file> };
-close $cargo_file;
-my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/msx;
-ok( defined $version, 'Cargo package has a version' );
-is( $Math::RiceMath::HtHx::VERSION, $version, 'Perl version equals Cargo version' );
+ok( version::is_strict($Math::RiceMath::HtHx::VERSION), 'strict CPAN version' );
+if ( -f $cargo_path ) {
+    open my $cargo_file, '<', $cargo_path;
+    my $cargo = do { local $INPUT_RECORD_SEPARATOR = undef; <$cargo_file> };
+    close $cargo_file;
+    my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/msx;
+    ok( defined $version, 'Cargo package has a version' );
+    my $perl_version = $Math::RiceMath::HtHx::VERSION;
+    $perl_version =~ s/\Av//x;
+    is( $perl_version, $version, 'Perl version equals Cargo version' );
+
+}
 
 done_testing;
 

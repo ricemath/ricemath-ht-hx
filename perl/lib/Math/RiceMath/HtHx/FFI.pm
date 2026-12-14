@@ -2,11 +2,7 @@ package Math::RiceMath::HtHx::FFI;
 use 5.020;
 use strict;
 use warnings;
-use File::Basename qw(dirname);
-use File::Spec;
 use Math::RiceMath::HtHx::Error;
-my $root = dirname(
-    dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
 my $ready;
 
 # Records are laid out on first use, so the module compiles without FFI::Platypus.
@@ -36,18 +32,8 @@ sub _records {
 }
 
 sub load {
-    my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default  = File::Spec->rel2abs("$root/target/release/libricemath_ht_hx_capi.$suffix");
-    my $override = $ENV{RICEMATH_HT_HX_LIB};
-    my $path     = defined $override ? $override : $default;
-    if ( !-f $path ) {
-        Math::RiceMath::HtHx::Error::LibraryNotFound->throw(
-            {         message => 'Library not found: RICEMATH_HT_HX_LIB='
-                    . ( defined $override ? $override : '(unset)' )
-                    . "; repository library=$default",
-            }
-        );
-    }
+    require Math::RiceMath::HtHx;
+    my $path = Math::RiceMath::HtHx::_library_path();
     _records();
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
