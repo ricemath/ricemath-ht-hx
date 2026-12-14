@@ -269,3 +269,71 @@ test('release workflow publishes from a tag with trusted publishing only', () =>
     assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
   }
 });
+
+// Given gate requirements, when setup commands are read, then each has a provider.
+const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+const setupCommands = setup.replace(/\\\n/g, ' ').split('\n')
+  .map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+const gateTools = [...new Set([
+  ...gate.match(/for tool in ([\s\S]*?); do\n  require_tool/)[1].replace(/\\\n/g, ' ').trim().split(/\s+/),
+  ...[...gate.matchAll(/^require_tool (\S+)$/gm)].map((match) => match[1]),
+])];
+const gateTargets = [...gate.matchAll(/^require_target (\S+)$/gm)].map((match) => match[1]);
+const providers = {
+  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', wine: 'wine',
+  maturin: 'maturin', ruff: 'ruff', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
+  eslint: 'eslint', prettier: 'prettier', tsc: 'typescript',
+  gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+};
+// These commands ship with ubuntu-24.04 or the pinned workflow toolchains.
+const bundled = new Set(['cargo', 'rustup', 'go', 'node', 'perl', 'podchecker', 'prove', 'python3']);
+function hasProvider(commands, provider) {
+  return commands.some((line) => /^(sudo apt-get install|python3 -m pip install|npm install|go install)\b/.test(line)
+    && line.split(/\s+/).some((word) => word === provider || word.startsWith(`${provider}=`) || word.startsWith(`${provider}@`)));
+}
+function checkSetup(commands) {
+  for (const tool of gateTools) {
+    if (bundled.has(tool)) continue;
+    assert.ok(providers[tool] && hasProvider(commands, providers[tool]), `setup must install ${tool}`);
+  }
+  for (const target of gateTargets) {
+    assert.ok(commands.some((line) => line.startsWith('rustup target add ') && line.split(/\s+/).includes(target)),
+      `setup must install ${target}`);
+  }
+  for (const component of ['rustfmt', 'clippy']) {
+    assert.ok(commands.some((line) => line.startsWith('rustup component add ') && line.split(/\s+/).includes(component)),
+      `setup must install ${component}`);
+  }
+  for (const [module, provider] of Object.entries({
+    'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
+    pytest: 'pytest', pip: 'python3-pip', venv: 'python3-venv',
+    typescript: 'typescript', 'typescript-eslint': 'typescript-eslint', '@types/node': '@types/node',
+  })) assert.ok(hasProvider(commands, provider), `setup must install ${module}`);
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    assert.ok(commands.some((line) => line === (manifest === 'Cargo.toml'
+      ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`)),
+    `setup must fetch ${manifest}`);
+  }
+}
+test('setup covers every gate prerequisite and both Cargo.lock files', () => checkSetup(setupCommands));
+
+// Given an install removed from setup, when coverage runs, then it names the missing tool.
+for (const [tool, provider] of Object.entries(providers)) {
+  test(`setup without ${tool} fails and names the tool`, () => {
+    const mutated = setupCommands.map((line) => line.split(/\s+/)
+      .filter((word) => word !== provider && !word.startsWith(`${provider}=`) && !word.startsWith(`${provider}@`)).join(' '));
+    assert.throws(() => checkSetup(mutated), /setup must install/);
+    assert.ok(!hasProvider(mutated, provider), tool);
+  });
+}
+for (const target of gateTargets) {
+  test(`setup without ${target} fails and names the target`, () => {
+    assert.throws(() => checkSetup(setupCommands.map((line) => line.replace(target, ''))),
+      { message: `setup must install ${target}` });
+  });
+}
