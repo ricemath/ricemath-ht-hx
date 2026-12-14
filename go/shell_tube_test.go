@@ -38,8 +38,10 @@ func seriesFunctions[T Float]() map[string]func(T, T, uint32) (T, error) {
 }
 
 func TestSeriesCounterflowEffectivenessRowsAndRouteP(t *testing.T) {
-	seriesReplay[float64](t, "tests/data/series_units.tsv")
-	seriesReplay[float32](t, "tests/data/series_units_f32.tsv")
+	t.Run("repository rows", func(t *testing.T) {
+		seriesReplay[float64](t, "tests/data/series_units.tsv")
+		seriesReplay[float32](t, "tests/data/series_units_f32.tsv")
+	})
 	seriesIdentities[float64](t)
 	seriesIdentities[float32](t)
 }

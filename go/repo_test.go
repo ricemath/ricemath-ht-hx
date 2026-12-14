@@ -119,7 +119,8 @@ func TestFixtureCopyGateCheck(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		command := exec.CommandContext(context.Background(), "bash", "-c", script)
+		command := exec.CommandContext(context.Background(), "bash")
+		command.Stdin = strings.NewReader(script)
 		command.Dir = dir
 		output, err := command.CombinedOutput()
 		if !mismatch && err != nil {
