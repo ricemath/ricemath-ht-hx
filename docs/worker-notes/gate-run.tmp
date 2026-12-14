@@ -1951,3 +1951,51 @@ ok  	ricemath.com/ht-hx/cgo	0.203s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/ht-hx	1.683s
+?   	ricemath.com/ht-hx/cgo	[no test files]
+?   	ricemath.com/ht-hx/internal/fixture	[no test files]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 37 functions
+wasm replay: 10082 fixture rows with equal bits
+TAP version 13
+# Subtest: all C page examples compile and print the documented output
+ok 1 - all C page examples compile and print the documented output
+  ---
+  duration_ms: 503.058381
+  type: 'test'
+  ...
+# Subtest: all JavaScript examples run on the built package and print the documented output
+ok 2 - all JavaScript examples run on the built package and print the documented output
+  ---
+  duration_ms: 4155.898385
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row and the footer ends the page
+ok 3 - the sections are in the order of the row and the footer ends the page
+  ---
+  duration_ms: 8.156668
+  type: 'test'
+  ...
+# Subtest: every link uses https or an existing local anchor and no line names the old repository
+ok 4 - every link uses https or an existing local anchor and no line names the old repository
+  ---
+  duration_ms: 10.433316
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4949.015638
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Excel XLL: Windows build, C lint, registration and fixture replay
+    Finished `release` profile [optimized] target(s) in 0.05s
+72823 warnings generated.
