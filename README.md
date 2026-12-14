@@ -24,7 +24,9 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 
 ## Install
 
-Run this command in your project:
+For Perl, run `cpanm Math::RiceMath::HtHx`. See [docs/perl.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) for the steps.
+
+For Rust, run this command in your project:
 
 ```sh
 cargo add ricemath-ht-hx

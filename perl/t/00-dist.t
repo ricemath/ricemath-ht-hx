@@ -55,6 +55,31 @@ if ( -f $cargo_path ) {
 
 }
 
+# Given the CPAN workflow, when read, then it publishes safely.
+# This block runs only in the repository checkout, not in the unpacked tarball.
+my $repo_root = File::Spec->catdir( $dist, '..' );
+if ( -e File::Spec->catfile( $repo_root, '.git' ) ) {
+    my $workflow_path = File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
+    ok( -f $workflow_path, 'CPAN workflow exists' );
+    open my $workflow_file, '<', $workflow_path;
+    my $workflow = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow_file> };
+    close $workflow_file;
+    like( $workflow, qr/^permissions:\n  contents: read\n/ms, 'top-level permissions are read only' );
+    like( $workflow, qr/^\s+tags: \['v\*', 'perl-v\*'\]\n/ms, 'triggers on v* and perl-v* tags' );
+    like( $workflow, qr/^  workflow_dispatch:\n/ms, 'triggers on workflow_dispatch' );
+    like( $workflow, qr/ricemath-ht-hx-capi/ms, 'builds the C library' );
+    like( $workflow, qr/make distcheck/ms, 'checks the manifest before the tarball' );
+    like( $workflow, qr/RICEMATH_HT_HX_LIB/ms, 'tests the unpacked tarball against the C library' );
+    like( $workflow, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-HtHx-}msx, 'checks MetaCPAN for duplicates' );
+    like( $workflow, qr/environment: cpan\n/ms, 'publish uses environment cpan' );
+    like( $workflow, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/ms, 'publish uses cpan-upload' );
+    like(
+        $workflow,
+        qr/if: github[.]event_name == 'push' && \(startsWith\(github[.]ref, 'refs\/tags\/v'\) \|\| startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)\)/ms,
+        'publish runs only on v* and perl-v* tag pushes'
+    );
+}
+
 done_testing;
 
 1;

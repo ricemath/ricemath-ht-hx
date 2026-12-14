@@ -75,18 +75,24 @@ jobs:
             exit 1
           fi
           echo "TARBALL_VERSION=$tarball_version" >> "$GITHUB_ENV"
-      - name: Skip when MetaCPAN already has this release
+      - id: metacpan
+        name: Check MetaCPAN for this release
         run: |
+          set -euo pipefail
           status=$(curl -s -o /dev/null -w '%{http_code}' \
             "https://fastapi.metacpan.org/v1/release/Math-RiceMath-HtHx-${TARBALL_VERSION}")
           if [ "$status" = "200" ]; then
             echo "Math-RiceMath-HtHx-${TARBALL_VERSION} is already on MetaCPAN. Nothing to upload."
-            exit 0
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN answered HTTP $status. The release is not there yet."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "MetaCPAN answered HTTP $status. The release is not there yet."
       - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists != 'true'
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
