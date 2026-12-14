@@ -1999,3 +1999,5 @@ ok 4 - every link uses https or an existing local anchor and no line names the o
 == Excel XLL: Windows build, C lint, registration and fixture replay
     Finished `release` profile [optimized] target(s) in 0.05s
 72823 warnings generated.
+76240 warnings generated.
+75816 warnings generated.
