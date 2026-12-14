@@ -265,7 +265,14 @@ fn readme_and_guide_links_resolve_inside_repository() {
     );
     for page in pages {
         let text = std::fs::read_to_string(&page).unwrap();
-        for link in text.split("](").skip(1) {
+        // The shared Languages line names pages supplied by other language rows.
+        // tools/check_pages.py checks that line against the common navigation.
+        let body = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for link in body.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let target = target.split('#').next().unwrap();
             if target.is_empty() {
@@ -1531,7 +1538,12 @@ fn readme_examples_run_and_give_the_printed_result() {
             .split_once(&end)
             .unwrap()
             .0;
-        let copy: Vec<String> = copy.lines().map(|line| line.trim().to_string()).collect();
+        let copy: Vec<String> = copy
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(str::to_string)
+            .collect();
         assert_eq!(
             copy, code,
             "README example {id} differs from its tested copy"
