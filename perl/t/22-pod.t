@@ -40,9 +40,9 @@ for my $module ( sort @modules ) {
 my $text     = read_text($main);
 my ($pod)    = $text =~ /^__END__\n(.*)\z/msx;
 my @expected = (
-    'NAME',            'VERSION',                    'SYNOPSIS', 'DESCRIPTION',
-    'INSTALLATION',    'EXPORTS',                    'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO',         'SUPPORT',  'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @found = $pod =~ /^=head1[ ]+(.+?)[ ]*$/gmx;
@@ -60,8 +60,8 @@ for my $name (@Math::RiceMath::HtHx::EXPORT_OK) {
 
 # Given the SYNOPSIS, when run, then it exits 0 and prints output.
 my ($synopsis_section) = $pod =~ /^=head1[ ]+SYNOPSIS\n(.*?)(?=^=head1)/msx;
-my @code = $synopsis_section =~ /^[ ]{4}(.*)$/gmx;
-my $script = join "\n", @code;
+my @code               = $synopsis_section =~ /^[ ]{4}(.*)$/gmx;
+my $script             = join "\n", @code;
 like( $script, qr/\bprintf?\b/x, 'SYNOPSIS prints results' );
 unlike( $script, qr/\$VERSION/x, 'SYNOPSIS does not only print the version' );
 my $library = eval { Math::RiceMath::HtHx::find_library() };

@@ -1,0 +1,7 @@
+HX-CPAN-POD-STANDARD: CPAN-standard POD for HtHx.pm and perl/t/22-pod.t
+
+POD generated from docs/perl.md (13 head1 sections, head2 per function).
+Executable Perl code is unchanged. 22-pod.t checks Pod::Checker, sections,
+coverage, the SYNOPSIS run and Changes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
