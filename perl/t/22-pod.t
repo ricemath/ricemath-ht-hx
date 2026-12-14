@@ -68,7 +68,7 @@ my $library = eval { require FFI::Platypus; Math::RiceMath::HtHx::find_library()
 SKIP: {
     skip 'native library is not present', 2 if !$library;
     local $ENV{RICEMATH_HT_HX_LIB} = $ENV{RICEMATH_HT_HX_LIB} // $library;
-    open my $process, '-|', $EXECUTABLE_NAME, ( map { "-I$_" } grep { !ref $_ } @INC ), '-e', $script;
+    open my $process, '-|', $EXECUTABLE_NAME, ( map {"-I$_"} grep { !ref $_ } @INC ), '-e', $script;
     my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$process> };
     close $process;
     is( $CHILD_ERROR, 0, 'SYNOPSIS exits 0' );
