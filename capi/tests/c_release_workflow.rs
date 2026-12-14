@@ -12,7 +12,11 @@ fn read(path: &str) -> String {
 fn workflow_errors(workflow: &str) -> Vec<&'static str> {
     let mut errors = Vec::new();
     let header = workflow.split("jobs:").next().unwrap_or_default();
-    for trigger in ["  push:", "    tags: ['v*', 'c-v*']", "  workflow_dispatch:"] {
+    for trigger in [
+        "  push:",
+        "    tags: ['v*', 'c-v*']",
+        "  workflow_dispatch:",
+    ] {
         if !header.lines().any(|line| line == trigger) {
             errors.push("missing trigger");
         }
@@ -44,7 +48,10 @@ fn workflow_errors(workflow: &str) -> Vec<&'static str> {
         }
     }
     let release = workflow.split("\n  release:\n").nth(1).unwrap_or_default();
-    if !release.lines().any(|line| line == format!("    if: {RELEASE_GUARD}")) {
+    if !release
+        .lines()
+        .any(|line| line == format!("    if: {RELEASE_GUARD}"))
+    {
         errors.push("release must require a tag push");
     }
     for required in [
@@ -70,7 +77,10 @@ fn workflow_errors(workflow: &str) -> Vec<&'static str> {
 
 #[test]
 fn given_workflow_when_checked_then_release_contract_holds() {
-    assert_eq!(workflow_errors(&read(".github/workflows/c-release.yml")), Vec::<&str>::new());
+    assert_eq!(
+        workflow_errors(&read(".github/workflows/c-release.yml")),
+        Vec::<&str>::new()
+    );
 }
 
 #[test]

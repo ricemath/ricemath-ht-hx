@@ -52,6 +52,45 @@ cargo rustc --release -p ricemath-ht-hx-capi --lib --crate-type staticlib --no-d
 
 The result is `target/thumbv7em-none-eabihf/release/libricemath_ht_hx_capi.a`. Its panic handler loops. Use the linker and runtime of your target for the final firmware image.
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-ht-hx/releases).
+Select the release version and the target for your system.
+The name is `ricemath-ht-hx-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-ht-hx-capi-<version>-<target>.zip`.
+
+| Target | System | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+Each archive has one folder with the same base name.
+It contains `include/ricemath_hx.h`, libraries in `lib/`, and the license files.
+Linux and macOS include a shared library and a static library.
+Windows includes the DLL and its import library, `ricemath_ht_hx_capi.dll.lib`.
+It also includes the static library, `ricemath_ht_hx_capi.lib`, when the build produces it.
+
+Download `SHA256SUMS.txt` and all five archives to one folder.
+Run this command in that folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Check that each archive has an `OK` result before you extract it.
+Use the header and libraries from the same archive.
+The Linux builds use Ubuntu 24.04.
+Use a compatible glibc system.
+The Windows libraries use the MSVC ABI.
+
+The C archive workflow builds on `v*` and `c-v*` tag pushes.
+The tag version must match `Cargo.toml` and `capi/Cargo.toml`.
+A manual workflow run stores archives as workflow artifacts.
+It does not attach files to a release.
+
 ## Quick start
 
 A complete program that gets a result:

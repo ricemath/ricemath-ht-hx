@@ -1,0 +1,173 @@
+name: C release archives
+
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
+  CARGO_BUILD_JOBS: 2
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: libricemath_ht_hx_capi.so
+            static: libricemath_ht_hx_capi.a
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: libricemath_ht_hx_capi.so
+            static: libricemath_ht_hx_capi.a
+          - target: x86_64-apple-darwin
+            os: macos-14
+            shared: libricemath_ht_hx_capi.dylib
+            static: libricemath_ht_hx_capi.a
+          - target: aarch64-apple-darwin
+            os: macos-14
+            shared: libricemath_ht_hx_capi.dylib
+            static: libricemath_ht_hx_capi.a
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            shared: ricemath_ht_hx_capi.dll
+            static: ricemath_ht_hx_capi.dll.lib
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      SHARED: ${{ matrix.shared }}
+      STATIC: ${{ matrix.static }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Prepare the Rust toolchain and dependencies
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add "$TARGET"
+          cargo fetch --locked --target "$TARGET"
+      - name: Build the C libraries without network access
+        run: cargo build --offline --locked --release --target "$TARGET" -p ricemath-ht-hx-capi
+      - name: Stage the archive contents
+        id: stage
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' capi/Cargo.toml)
+          test -n "$version"
+          package="ricemath-ht-hx-capi-$version-$TARGET"
+          mkdir -p "$package/include" "$package/lib" dist
+          cp capi/include/ricemath_hx.h "$package/include/"
+          cp "target/$TARGET/release/$SHARED" "target/$TARGET/release/$STATIC" "$package/lib/"
+          if [[ "$RUNNER_OS" == Windows && -f "target/$TARGET/release/ricemath_ht_hx_capi.lib" ]]; then
+            cp "target/$TARGET/release/ricemath_ht_hx_capi.lib" "$package/lib/"
+          fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+      - name: Compile and link the staged Unix libraries
+        if: runner.os != 'Windows'
+        env:
+          PACKAGE: ${{ steps.stage.outputs.package }}
+        run: |
+          flags=()
+          libs=(-lm)
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            case "$TARGET" in
+              x86_64-*) flags=(-arch x86_64) ;;
+              aarch64-*) flags=(-arch arm64) ;;
+            esac
+          else
+            libs+=(-ldl -lpthread)
+          fi
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-smoke-static
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" -lricemath_ht_hx_capi "${libs[@]}" -o target/capi-smoke-shared
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          if [[ "$host" == "$TARGET" ]]; then
+            target/capi-smoke-static
+            LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
+          fi
+      - name: Set up the Windows C compiler
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+      - name: Compile, link, and run with the staged Windows DLL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PACKAGE: ${{ steps.stage.outputs.package }}
+        run: |
+          & cl /nologo /W3 "/I$env:PACKAGE/include" capi/tests/smoke.c "$env:PACKAGE/lib/$env:STATIC" /Fe:target/capi-smoke.exe
+          if ($LASTEXITCODE -ne 0) { throw "C smoke compilation failed" }
+          $env:PATH = "$env:GITHUB_WORKSPACE/$env:PACKAGE/lib;$env:PATH"
+          & ./target/capi-smoke.exe
+          if ($LASTEXITCODE -ne 0) { throw "C smoke test failed" }
+      - name: Pack the Unix archive
+        if: runner.os != 'Windows'
+        env:
+          PACKAGE: ${{ steps.stage.outputs.package }}
+        run: tar -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
+      - name: Pack the Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PACKAGE: ${{ steps.stage.outputs.package }}
+        run: Compress-Archive -Path $env:PACKAGE -DestinationPath "dist/$env:PACKAGE.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c-archive-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c-archive-*
+          merge-multiple: true
+          path: dist
+      - name: Check the tag and archive versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' capi/Cargo.toml)
+          core_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          tag_version=${TAG#c-}
+          tag_version=${tag_version#v}
+          test -n "$version"
+          test "$version" = "$core_version"
+          test "$tag_version" = "$version"
+          cd dist
+          expected=(
+            "ricemath-ht-hx-capi-$version-x86_64-unknown-linux-gnu.tar.gz"
+            "ricemath-ht-hx-capi-$version-aarch64-unknown-linux-gnu.tar.gz"
+            "ricemath-ht-hx-capi-$version-x86_64-apple-darwin.tar.gz"
+            "ricemath-ht-hx-capi-$version-aarch64-apple-darwin.tar.gz"
+            "ricemath-ht-hx-capi-$version-x86_64-pc-windows-msvc.zip"
+          )
+          files=(*)
+          test "${#files[@]}" -eq "${#expected[@]}"
+          for file in "${expected[@]}"; do test -s "$file"; done
+          sha256sum * > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Attach archives and checksums to the tag release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes "Prebuilt C libraries for $TAG."
+          fi
+          gh release upload "$TAG" dist/* --clobber
