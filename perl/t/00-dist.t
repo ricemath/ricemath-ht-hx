@@ -4,8 +4,9 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
-use English    qw(-no_match_vars);
-use File::Find qw(find);
+use English            qw(-no_match_vars);
+use File::Find         qw(find);
+use ExtUtils::Manifest qw(maniread);
 use File::Spec;
 use FindBin qw($RealBin);
 use Test2::V0;
@@ -16,11 +17,8 @@ pass('module loads');
 
 my $dist          = File::Spec->rel2abs( File::Spec->catdir( $RealBin, '..' ) );
 my $manifest_path = File::Spec->catfile( $dist, 'MANIFEST' );
-open my $manifest_file, '<', $manifest_path;
-my @manifest = <$manifest_file>;
-close $manifest_file;
-chomp @manifest;
-my $metadata = qr/\A(?:MY)?META[.](?:yml|json)\z/x;
+my @manifest      = keys %{ maniread($manifest_path) };
+my $metadata      = qr/\A(?:MY)?META[.](?:yml|json)\z/x;
 @manifest = grep { !/$metadata/x } @manifest;
 
 my @files;

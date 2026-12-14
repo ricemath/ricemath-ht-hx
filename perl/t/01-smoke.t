@@ -35,24 +35,24 @@ for my $case (
 
 # Given all discovery routes, when files compete, then the documented order wins.
 {
-    my $temporary = tempdir( CLEANUP => 1 );
-    my ($name) = Math::RiceMath::HtHx::library_names($^O);
-    my $share = File::Spec->catdir($temporary, qw(auto share dist Math-RiceMath-HtHx));
-    my @directories = ($share, map { File::Spec->catdir($temporary, $_) } qw(alien check env));
+    my $temporary   = tempdir( CLEANUP => 1 );
+    my ($name)      = Math::RiceMath::HtHx::library_names($^O);
+    my $share       = File::Spec->catdir( $temporary, qw(auto share dist Math-RiceMath-HtHx) );
+    my @directories = ( $share, map { File::Spec->catdir( $temporary, $_ ) } qw(alien check env) );
     my @paths;
     for my $directory (@directories) {
         make_path($directory);
-        my $path = File::Spec->catfile($directory, $name);
+        my $path = File::Spec->catfile( $directory, $name );
         open my $file, '>', $path;
         close $file;
         push @paths, $path;
     }
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'} = __FILE__;
-    local @Alien::RiceMath::LIBRARIES = ($paths[1]);
-    local @FFI::CheckLib::LIBRARIES = ($paths[2]);
-    local @INC = ($temporary);
-    local $ENV{RICEMATH_HT_HX_LIB} = $paths[3];
+    local $INC{'Alien/RiceMath.pm'}   = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}     = __FILE__;
+    local @Alien::RiceMath::LIBRARIES = ( $paths[1] );
+    local @FFI::CheckLib::LIBRARIES   = ( $paths[2] );
+    local @INC                        = ($temporary);
+    local $ENV{RICEMATH_HT_HX_LIB}    = $paths[3];
     is( Math::RiceMath::HtHx::find_library(), $paths[3], 'explicit file before Alien' );
     local $ENV{RICEMATH_HT_HX_LIB} = q{};
     is( Math::RiceMath::HtHx::find_library(), $paths[1], 'Alien before share' );
@@ -61,9 +61,9 @@ for my $case (
     local @INC = ();
     is( Math::RiceMath::HtHx::find_library(), $paths[2], 'CheckLib before environment' );
     local @FFI::CheckLib::LIBRARIES = ();
-    local $ENV{LD_LIBRARY_PATH} = $directories[3];
-    local $ENV{DYLD_LIBRARY_PATH} = $directories[3];
-    local $ENV{PATH} = $directories[3];
+    local $ENV{LD_LIBRARY_PATH}     = $directories[3];
+    local $ENV{DYLD_LIBRARY_PATH}   = $directories[3];
+    local $ENV{PATH}                = $directories[3];
     is( Math::RiceMath::HtHx::find_library(), $paths[3], 'core environment scan' );
 }
 

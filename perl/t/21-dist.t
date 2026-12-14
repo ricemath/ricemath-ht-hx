@@ -59,11 +59,12 @@ if ($tar) {
         ok( scalar( grep { $_ eq $file } @files ), "tarball includes $file" );
     }
 }
-my $meta = CPAN::Meta->load_json_string( $tar->get_content("$name/META.json") );
-is( $meta->meta_spec_version, 2,                                     'meta-spec 2' );
-is( $meta->authors,           ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( $meta->licenses,          [qw(mit apache_2_0)],                  'dual license' );
-my $resources = $meta->resources;
+my $meta     = CPAN::Meta->load_json_string( $tar->get_content("$name/META.json") );
+my $metadata = $meta->as_struct;
+is( $metadata->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $metadata->{license},              [qw(mit apache_2_0)],                  'dual license' );
+my $resources = $metadata->{resources};
 is( $resources->{homepage},
     'https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/perl.md', 'homepage' );
 is( $resources->{repository},
