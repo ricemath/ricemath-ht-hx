@@ -6,3 +6,4 @@ Reused t/21-dist.t for archive extraction and make test; removed the duplicate P
 Focused tests require the same PERL5LIB as the gate; rerunning with the installed local FFI::Platypus dependency.
 All 587 Perl tests passed, including unpacked archive tests. Fixed two helper lint findings; full gate is running.
 Task diff is 388 net added lines versus 546 before; license words match exactly. Perl helper lint passes; gate continues through Rust checks.
+Gate hit a sandbox-only Go cache write failure; rerun with XDG_CACHE_HOME in /tmp. License content verified against LICENSE-MIT, LICENSE-APACHE and NOTICE.
