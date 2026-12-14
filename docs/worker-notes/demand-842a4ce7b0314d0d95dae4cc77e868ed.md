@@ -4,3 +4,4 @@ Start with discovery and packaging tests, then implement deterministic native li
 Validate the standalone tarball and run tools/gate.sh before handing off.
 The new smoke test failed on the old version and missing discovery helpers; implementation now adds strict version, ordered discovery, metadata, license texts and standalone skips.
 Smoke tests now pass; lint identified private helper calls and unchecked optional-module evals, which are corrected. Added archive metadata assertions and the gate's unpacked-tarball test; running the existing Perl suite next.
+Existing binding and documentation tests passed. The metadata test initially looked in the build directory; corrected it to validate META.json inside the actual tarball. The full gate is running, and the standalone check is being exercised separately.

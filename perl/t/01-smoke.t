@@ -33,20 +33,38 @@ for my $case (
     like( "$error", qr{https://github[.]com/ricemath/ricemath-ht-hx/releases}x, 'release help' );
 }
 
-# Given installed share files and an override, when resolved, then the override wins.
+# Given all discovery routes, when files compete, then the documented order wins.
 {
     my $temporary = tempdir( CLEANUP => 1 );
-    my ($name)    = Math::RiceMath::HtHx::library_names($^O);
-    my $share     = File::Spec->catdir( $temporary, qw(auto share dist Math-RiceMath-HtHx) );
-    make_path($share);
-    my $path = File::Spec->catfile( $share, $name );
-    open my $file, '>', $path;
-    close $file;
-    local @INC = ( $temporary, @INC );
-    local $ENV{RICEMATH_HT_HX_LIB} = $path;
-    is( Math::RiceMath::HtHx::find_library(), $path, 'explicit file' );
+    my ($name) = Math::RiceMath::HtHx::library_names($^O);
+    my $share = File::Spec->catdir($temporary, qw(auto share dist Math-RiceMath-HtHx));
+    my @directories = ($share, map { File::Spec->catdir($temporary, $_) } qw(alien check env));
+    my @paths;
+    for my $directory (@directories) {
+        make_path($directory);
+        my $path = File::Spec->catfile($directory, $name);
+        open my $file, '>', $path;
+        close $file;
+        push @paths, $path;
+    }
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local @Alien::RiceMath::LIBRARIES = ($paths[1]);
+    local @FFI::CheckLib::LIBRARIES = ($paths[2]);
+    local @INC = ($temporary);
+    local $ENV{RICEMATH_HT_HX_LIB} = $paths[3];
+    is( Math::RiceMath::HtHx::find_library(), $paths[3], 'explicit file before Alien' );
     local $ENV{RICEMATH_HT_HX_LIB} = q{};
-    is( Math::RiceMath::HtHx::find_library(), $path, 'share file with empty override' );
+    is( Math::RiceMath::HtHx::find_library(), $paths[1], 'Alien before share' );
+    local @Alien::RiceMath::LIBRARIES = ('/nonexistent/alien');
+    is( Math::RiceMath::HtHx::find_library(), $paths[0], 'share before CheckLib' );
+    local @INC = ();
+    is( Math::RiceMath::HtHx::find_library(), $paths[2], 'CheckLib before environment' );
+    local @FFI::CheckLib::LIBRARIES = ();
+    local $ENV{LD_LIBRARY_PATH} = $directories[3];
+    local $ENV{DYLD_LIBRARY_PATH} = $directories[3];
+    local $ENV{PATH} = $directories[3];
+    is( Math::RiceMath::HtHx::find_library(), $paths[3], 'core environment scan' );
 }
 
 # Given an available native library, when public functions run, then core results agree.
@@ -59,3 +77,13 @@ SKIP: {
 }
 done_testing;
 1;
+
+# These optional-module doubles make discovery tests independent of host packages.
+package Alien::RiceMath;
+our @LIBRARIES;
+sub dynamic_libs { return @LIBRARIES; }
+
+package FFI::CheckLib;
+our @LIBRARIES;
+sub find_lib { return @LIBRARIES; }
+
