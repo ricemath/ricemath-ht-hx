@@ -79,7 +79,7 @@ is
      with SPARK_Mode => Off
    is
 
-   --  The result of a rating: the heat duty and the two outlet temperatures.
+      --  The result of a rating: the heat duty and the two outlet temperatures.
       type Rating is record
          Duty       : Real := 0.0;
          T_Hot_Out  : Real := 0.0;
