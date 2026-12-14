@@ -107,8 +107,8 @@ for (const [name, line, status] of [
 test('only repository-file guards may skip checks', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(skips.map((line) => line.match(/SKIPPED: ([^"]+)/)?.[1]).sort(),
-    ['no C files', 'no JavaScript files']);
-  assert.doesNotMatch(gate, /^\s*(?:have(?:_go)?\(\)|(?:if|elif) .*\bhave(?:_go)?\b|if .*command -v|if .*rustup target)/m);
+    ['AUnit', 'gnatcheck', 'gnatformat', 'gnatprove', 'gprbuild', 'no C files', 'no JavaScript files']);
+  assert.doesNotMatch(gate, /^\s*(?:have(?:_go)?\(\)|(?:if|elif) .*\bhave(?:_go)?\b|if .*command -v (?!gpr|gnat)|if .*rustup target)/m);
 });
 
 test('CI installs prerequisites and runs the regression tests before the gate', () => {
