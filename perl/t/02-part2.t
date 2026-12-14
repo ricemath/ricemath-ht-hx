@@ -11,7 +11,7 @@ use File::Spec;
 use FindBin qw($RealBin);
 
 if ( !-e File::Spec->catfile( $RealBin, '..', '..', '.git' ) ) {
-    my $path = eval { Math::RiceMath::HtHx::_library_path() };
+    my $path = eval { Math::RiceMath::HtHx::find_library() };
     plan skip_all => 'native library required' if !defined $path;
 }
 
@@ -105,7 +105,9 @@ is( Math::RiceMath::HtHx::phase_change_ntu(0), 0,     'success after error' );
     isa_ok( $missing, ['Math::RiceMath::HtHx::Error::LibraryNotFound'] );
     like( "$missing", qr/RICEMATH_HT_HX_LIB=.*platform[ ]library=/x, 'lookup diagnostics' );
 }
-{
+SKIP: {
+    skip 'repository fallback requires checkout', 1
+        if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
     local $ENV{RICEMATH_HT_HX_LIB} = undef;
     delete $ENV{RICEMATH_HT_HX_LIB};
     my $directory = getcwd();

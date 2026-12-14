@@ -51,7 +51,7 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
 );
 
 # Discovery is independent of FFI initialization so installation can be checked first.
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_ht_hx_capi.dll libricemath_ht_hx_capi.dll) if $os eq 'MSWin32';
     return ('libricemath_ht_hx_capi.dylib')                       if $os eq 'darwin';
@@ -60,17 +60,19 @@ sub _library_names {
 
 sub _alien_libraries {
     my @paths;
-    eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1; };
+    my $available = eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1; };
+    return if !$available;
     return @paths;
 }
 
 sub _check_libraries {
     my @paths;
-    eval {
+    my $available = eval {
         require FFI::CheckLib;
         @paths = FFI::CheckLib::find_lib( lib => 'ricemath_ht_hx_capi' );
         1;
     };
+    return if !$available;
     return @paths;
 }
 
@@ -99,8 +101,8 @@ sub _library_missing {
     return;
 }
 
-sub _library_path {
-    my @names    = _library_names($^O);
+sub find_library {
+    my @names    = library_names($^O);
     my $override = $ENV{RICEMATH_HT_HX_LIB};
     if ( defined $override && length $override ) {
         return File::Spec->rel2abs($override) if -f $override;

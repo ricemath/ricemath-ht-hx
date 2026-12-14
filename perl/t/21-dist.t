@@ -5,6 +5,7 @@ use warnings;
 use autodie;
 use Archive::Tar;
 use Config;
+use CPAN::Meta;
 use Cwd            qw(getcwd);
 use English        qw(-no_match_vars);
 use File::Basename qw(dirname);
@@ -47,7 +48,8 @@ for my $command ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'distcheck' ], [
     is( $CHILD_ERROR, 0, join q{ }, @{$command} );
 }
 my $name = 'Math-RiceMath-HtHx-' . $Math::RiceMath::HtHx::VERSION;
-my $tar  = Archive::Tar->new( "$name.tar.gz", 1 );
+is( $name, 'Math-RiceMath-HtHx-v0.1.1', 'strict release archive name' );
+my $tar = Archive::Tar->new( "$name.tar.gz", 1 );
 ok( $tar, 'distribution tarball is readable' );
 if ($tar) {
     my @files = sort map {s{\A\Q$name\E/}{}rx} grep { !m{/\z}x } $tar->list_files;
@@ -57,6 +59,22 @@ if ($tar) {
         ok( scalar( grep { $_ eq $file } @files ), "tarball includes $file" );
     }
 }
+my $meta = CPAN::Meta->load_file('META.json');
+is( $meta->meta_spec_version, 2,                                     'meta-spec 2' );
+is( $meta->authors,           ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $meta->licenses,          [qw(mit apache_2_0)],                  'dual license' );
+my $resources = $meta->resources;
+is( $resources->{homepage},
+    'https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/perl.md', 'homepage' );
+is( $resources->{repository},
+    {   type => 'git',
+        url  => 'https://github.com/ricemath/ricemath-ht-hx.git',
+        web  => 'https://github.com/ricemath/ricemath-ht-hx',
+    },
+    'repository'
+);
+is( $resources->{bugtracker}{web},
+    'https://github.com/ricemath/ricemath-ht-hx/issues', 'bugtracker' );
 chdir $original;
 done_testing;
 1;

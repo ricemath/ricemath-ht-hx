@@ -33,7 +33,7 @@ sub _records {
 
 sub load {
     require Math::RiceMath::HtHx;
-    my $path = Math::RiceMath::HtHx::_library_path();
+    my $path = Math::RiceMath::HtHx::find_library();
     _records();
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);

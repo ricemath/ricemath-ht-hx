@@ -11,7 +11,7 @@ use File::Spec;
 use FindBin qw($RealBin);
 
 if ( !-e File::Spec->catfile( $RealBin, '..', '..', '.git' ) ) {
-    my $path = eval { Math::RiceMath::HtHx::_library_path() };
+    my $path = eval { Math::RiceMath::HtHx::find_library() };
     plan skip_all => 'native library required' if !defined $path;
 }
 

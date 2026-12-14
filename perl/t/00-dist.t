@@ -20,6 +20,8 @@ open my $manifest_file, '<', $manifest_path;
 my @manifest = <$manifest_file>;
 close $manifest_file;
 chomp @manifest;
+my $metadata = qr/\A(?:MY)?META[.](?:yml|json)\z/x;
+@manifest = grep { !/$metadata/x } @manifest;
 
 my @files;
 find(
@@ -27,9 +29,9 @@ find(
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
-            return
-                if $relative
-                =~ m{\A(?:blib(?:/|\\)|Makefile(?:[.]old)?\z|pm_to_blib\z|(?:MY)?META[.](?:yml|json)\z)}x;
+            return if $relative =~ $metadata;
+            return if $relative =~ m{\Ablib[/\\]}x;
+            return if $relative =~ /\A(?:Makefile(?:[.]old)?|pm_to_blib)\z/x;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },
