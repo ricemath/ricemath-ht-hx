@@ -31,3 +31,4 @@ The remaining gate segment is still compiling the Python native extension; no ne
 The remaining gate segment passed Python lint, package tests, wheel build and installed-wheel replay. It has reached Perl syntax, POD and perlcritic checks.
 All Perl gate steps passed: syntax, POD, perlcritic, perltidy, complete fixture replay and the new outside-checkout CPAN tarball test. The remaining gate segment is validating MATLAB/Octave and Excel.
 MATLAB/Octave validation passed. The remaining gate segment reached Excel metadata and strict TypeScript checks; Wine remains the only identified full-gate blocker.
+A direct relative-module-path check exposed a cwd-dependent repository fallback. Cached the module root at import time, matching the prior loader behavior. The same check now resolves the library after chdir, and the complete Perl suite was rerun.
