@@ -312,6 +312,7 @@ grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml v
 
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
+ADA_STATUS_BEFORE=$(git status --porcelain --untracked-files=all -- ada)
 
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
@@ -344,13 +345,11 @@ fi
 step "Ada: AUnit tests for Float and Long_Float (ada/)"
 if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr -c -u -f -s -n >/dev/null 2>&1; then
   gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr
-  (cd ada && "$ADA_OBJ/bin/test_runner" | tee "$ADA_OBJ/test.log")
-  grep -q 'Failed Assertions' "$ADA_OBJ/test.log" && fail "an Ada test failed"
-  true
+  (cd ada && "$ADA_OBJ/bin/test_runner")
 else
   echo "SKIPPED: AUnit"
 fi
-[ -z "$(git status --porcelain -- ada)" ] || fail "the Ada steps left a change under ada/"
+[ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm
