@@ -17,3 +17,4 @@ The writable-cache rerun passed Rust std/no_std tests, Rust docs, C checks and G
 Go race tests passed; the gate is building the Go platform matrix. No additional source changes are needed while validation continues.
 The full gate passed Go cross builds but stopped in its existing standalone Go-module check. Reproducing that exact check to identify the environment issue before rerunning the gate.
 Confirmed the worker Git shim returns a corrupt 12 KB archive, while /usr/bin/git returns a valid archive with 50 Go members. Restarted the unchanged gate with a read-only system-Git shell override and writable caches.
+The final gate run uses only environment overrides for sandbox caches and Git archive output. The implementation and focused tests are complete; waiting for the full gate result.
