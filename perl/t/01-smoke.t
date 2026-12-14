@@ -47,23 +47,25 @@ for my $case (
         close $file;
         push @paths, $path;
     }
-    local $INC{'Alien/RiceMath.pm'}   = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}     = __FILE__;
-    local @Alien::RiceMath::LIBRARIES = ( $paths[1] );
-    local @FFI::CheckLib::LIBRARIES   = ( $paths[2] );
-    local @INC                        = ($temporary);
-    local $ENV{RICEMATH_HT_HX_LIB}    = $paths[3];
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my @alien_libraries = ( $paths[1] );
+    local *Alien::RiceMath::dynamic_libs = sub { return @alien_libraries; };
+    my @check_libraries = ( $paths[2] );
+    local *FFI::CheckLib::find_lib = sub { return @check_libraries; };
+    local @INC                     = ($temporary);
+    local $ENV{RICEMATH_HT_HX_LIB} = $paths[3];
     is( Math::RiceMath::HtHx::find_library(), $paths[3], 'explicit file before Alien' );
     local $ENV{RICEMATH_HT_HX_LIB} = q{};
     is( Math::RiceMath::HtHx::find_library(), $paths[1], 'Alien before share' );
-    local @Alien::RiceMath::LIBRARIES = ('/nonexistent/alien');
+    @alien_libraries = ('/nonexistent/alien');
     is( Math::RiceMath::HtHx::find_library(), $paths[0], 'share before CheckLib' );
     local @INC = ();
     is( Math::RiceMath::HtHx::find_library(), $paths[2], 'CheckLib before environment' );
-    local @FFI::CheckLib::LIBRARIES = ();
-    local $ENV{LD_LIBRARY_PATH}     = $directories[3];
-    local $ENV{DYLD_LIBRARY_PATH}   = $directories[3];
-    local $ENV{PATH}                = $directories[3];
+    @check_libraries = ();
+    local $ENV{LD_LIBRARY_PATH}   = $directories[3];
+    local $ENV{DYLD_LIBRARY_PATH} = $directories[3];
+    local $ENV{PATH}              = $directories[3];
     is( Math::RiceMath::HtHx::find_library(), $paths[3], 'core environment scan' );
 }
 
@@ -77,13 +79,4 @@ SKIP: {
 }
 done_testing;
 1;
-
-# These optional-module doubles make discovery tests independent of host packages.
-package Alien::RiceMath;
-our @LIBRARIES;
-sub dynamic_libs { return @LIBRARIES; }
-
-package FFI::CheckLib;
-our @LIBRARIES;
-sub find_lib { return @LIBRARIES; }
 
