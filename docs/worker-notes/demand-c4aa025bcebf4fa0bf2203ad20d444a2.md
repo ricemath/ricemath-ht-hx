@@ -1,1 +1,2 @@
 Plan: generate go/README.md and rebuild docs/perl.md from docs/pages/functions.md by a script outside the repo; examples run for real; add doc tests in go/ and perl/t. Keep old text under Technical notes.
+- 2026-12-14T00:16:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c4aa025bcebf4fa0bf2203ad20d444a2.md.
