@@ -15,3 +15,4 @@ The first full gate stopped at staticcheck because its default cache directory i
 The rerun passed staticcheck and golangci-lint with a writable cache. It is now running Go race tests and benchmarks. No library, fixture, or gate implementation file changed.
 The rerun passed Go lint, race tests, benchmarks and cross builds. It stopped when the standalone Go module step received invalid tar data from git archive. I am checking this execution-environment issue before rerunning the gate.
 The provided git shim truncated the binary archive. The system Git produced a valid archive. The next unchanged gate run uses system Git for read-only archive operations and the writable cache directory.
+The third gate run is in progress with only local cache and Git path adjustments. The focused tests and syntax checks remain green. CI setup downloads have not been attempted in this offline session.
