@@ -121,7 +121,7 @@ mainl.append('}')
 (G/'ex.rs').write_text('\n'.join(prog + mainl) + '\n')
 env = dict(os.environ, CARGO_TARGET_DIR=str(G/'tgt'))
 subprocess.run(['nice', 'cargo', 'build', '--offline', '--locked', '-j2', '--lib'], env=env, check=True, capture_output=True)
-r = subprocess.run(['rustc', '--edition', '2024', str(G/'ex.rs'), '-o', str(G/'ex'), '--extern', 'ricemath_ht_hx=%s/tgt/debug/libricemath_ht_hx.rlib' % G, '-L', 'dependency=%s/tgt/debug/deps' % G], capture_output=True, text=True)
+r = subprocess.run(['rustc', '--edition', '2024', str(G/'ex.rs'), '-o', str(G/'ex'), '--extern', 'ricemath_ht_hx=%s/tgt/debug/libricemath_ht_hx.rlib' % G, '-L', 'dependency=%s/tgt/debug/build/libm/693e58ad33cd04e9/out' % G], capture_output=True, text=True)
 if r.returncode:
     print(r.stderr[:3000]); sys.exit(1)
 r = subprocess.run([str(G/'ex')], capture_output=True, text=True)
