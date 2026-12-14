@@ -12,3 +12,4 @@ Gate passed the Rust checks and reached Go lint with the writable cache; waiting
 Gate passed Go lint but failed in the unchanged Go archive check: git archive output is not a valid tar stream. Investigating the command wrapper without changing project code.
 The launcher git shim truncates binary archive output. Rerun the gate with /usr/bin/git for its read-only grep/archive operations.
 - 2026-12-14T20:05:39Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-842a4ce7b0314d0d95dae4cc77e868ed.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/HtHx.pm, perl/lib/Math/RiceMath/HtHx/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
+Gate rerun uses system git for read-only archive support and a writable cache; waiting for completion.
