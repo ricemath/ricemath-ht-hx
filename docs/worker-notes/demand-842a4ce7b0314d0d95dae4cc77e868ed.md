@@ -15,3 +15,4 @@ The launcher git shim truncates binary archive output. Rerun the gate with /usr/
 Gate rerun uses system git for read-only archive support and a writable cache; waiting for completion.
 Final Wine check needs a writable XDG_RUNTIME_DIR; rerunning the unchanged gate with that directory in /tmp.
 Gate rerun continues with writable cache and runtime paths; no project workaround was added.
+Completed code and budget fix: 399 net added lines; 587 Perl tests and tarball test pass. Full gate is blocked by Wine writing read-only /run/user/1000/wine, including with a runtime override.
