@@ -45,6 +45,7 @@ __END__
 
 Math::RiceMath::HtHx::FFI - Internal C loader and caller-owned records
 
-Loads C<RICEMATH_HT_HX_LIB> or the release library; records match the C header.
+Loads the native library through the discovery functions in C<Math::RiceMath::HtHx>.
+Records match the C header.
 
 =cut
