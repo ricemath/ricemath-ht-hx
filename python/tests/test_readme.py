@@ -98,7 +98,7 @@ def test_each_function_has_a_complete_section() -> None:
 
 
 def test_readme_links_are_absolute() -> None:
-    """Given the readme, when its links are read, then each is absolute or points to a page section."""
+    """Given page links, when read, then each is absolute or points to a section."""
     text = readme_text()
     links = re.findall(r"\]\(([^)]*)\)", text) + re.findall(r"<(\w+:[^>]*)>", text)
     assert links, "python/README.md has no link"
