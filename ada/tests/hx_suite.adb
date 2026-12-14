@@ -89,7 +89,11 @@ package body Hx_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;
    begin
       for K in Case_Kind loop
-         Result.Add_Test (new Hx_Case (K));
+         declare
+            Item : constant AUnit.Simple_Test_Cases.Test_Case_Access := new Hx_Case (K);
+         begin
+            Result.Add_Test (Item);
+         end;
       end loop;
       return Result;
    end Suite;

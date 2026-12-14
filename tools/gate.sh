@@ -306,6 +306,52 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+step "Ada: version of alire.toml equals Cargo.toml"
+CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
+
+ADA_OBJ="$PWD/target/ada"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_ht_hx.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check (ada/)"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_ht_hx.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck (ada/)"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -q -P ricemath_ht_hx.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units (ada/)"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_ht_hx.gpr --level=2 --mode=silver --report=fail -j2 --warnings=error)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float (ada/)"
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr -c -u -f -s -n >/dev/null 2>&1; then
+  gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr
+  (cd ada && "$ADA_OBJ/bin/test_runner" | tee "$ADA_OBJ/test.log")
+  grep -q 'Failed Assertions' "$ADA_OBJ/test.log" && fail "an Ada test failed"
+  true
+else
+  echo "SKIPPED: AUnit"
+fi
+[ -z "$(git status --porcelain -- ada)" ] || fail "the Ada steps left a change under ada/"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm
 mkdir -p target/wasm
