@@ -1,567 +1,842 @@
-# ricemath-algebras
+# ricemath-ht-hx
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
+This library helps you calculate how much heat moves between two flowing liquids or gases.
+A heat exchanger is a device that moves heat from one flow to another.
+The library helps you choose its size or find how warm each flow will be when it leaves.
+Engineers and scientists can use these results when they design heating or cooling equipment.
+For example, you can find how much cold water warms as hot water flows past it in separate pipes.
+You supply the flow conditions and the ability of the device to pass heat.
+The library gives numbers that your program can use.
 
 ## Words to know
 
-- **Element**: one number of an algebra. It is a list of parts, such as the 4 parts of a quaternion.
-- **Algebra**: a set of elements with a way to add and multiply them.
-- **Signature**: a short list of -1, 0 and 1 that picks the algebra. It has up to 6 values.
-- **Doubling**: one step that makes an algebra twice as big. Six doublings give 64 parts.
-- **Cayley-Dickson construction**: the rule that makes each new algebra from the one before.
-- **Complex number**: a number with 2 parts. The second part squared is -1.
-- **Quaternion**: a number with 4 parts. It describes turns in 3D space. The order of a product matters.
-- **Octonion**: a number with 8 parts. The grouping of a product matters.
-- **Sedenion**: a number with 16 parts.
-- **Split-complex number**: a number with 2 parts. The second part squared is +1.
-- **Split quaternion**: a number with 4 parts. It is the same as a 2 by 2 real matrix.
-- **Dual number**: a number `[value, slope]`. The second part squared is 0. It gives exact slopes.
-- **Conjugate**: the same element with the sign of every part changed except the real part.
-- **Norm**: the squared size of an element.
-- **Commutative**: the order of a product does not matter.
-- **Associative**: the grouping of a product does not matter.
-- **Rapidity**: the size of a boost. It has no unit and is not an ordinary angle.
-- **`InvalidInput`**: the error for a wrong input, such as a wrong length or NaN.
-- **`NoValue`**: the error when no finite answer exists.
+- **Stream:** one flow of liquid or gas through the exchanger.
+- **Inlet and outlet:** the places where a stream enters and leaves the exchanger.
+- **Temperature:** a measure of how hot a stream is, for example in degrees Celsius (°C).
+- **Temperature difference:** the amount by which two temperatures differ, in kelvins (K) or degrees Celsius.
+- **Heat duty:** heat moved per second, for example in watts (W).
+- **Heat capacity rate:** heat needed per second to warm a stream by one degree, for example in W/K.
+- **Cmin and Cmax:** the smaller and larger heat capacity rates of the two streams.
+- **Capacity ratio (Cr):** Cmin divided by Cmax, with no unit.
+- **Conductance (UA):** the ability of the whole exchanger to pass heat, for example in W/K.
+- **Number of transfer units (NTU):** conductance divided by Cmin, a measure of exchanger size with no unit.
+- **Effectiveness:** the actual heat duty divided by the largest possible duty for the inlet conditions.
+- **Counterflow:** the two streams move in opposite directions.
+- **Parallel flow:** the two streams move in the same direction.
+- **Crossflow:** the two streams move across each other's direction.
+- **Mixed stream:** a stream that can mix across its width inside the exchanger.
+- **Unmixed stream:** a stream kept in separate channels across its width inside the exchanger.
+- **Phase change:** a liquid becomes a gas, or a gas becomes a liquid, at a fixed temperature in this model.
+- **Shell and tube:** one stream moves inside tubes and the other moves around them inside a casing.
+- **Shell pass:** one passage through a casing; this library models equal casings in counterflow series.
+- **Tube pass:** one passage through the tubes; each casing here has an even number of tube passes.
+- **Series:** several exchanger units connected so each stream passes through them in turn.
+- **Log mean temperature difference (LMTD):** a mean of the two end temperature differences that accounts for their change along an exchanger.
+- **Correction factor (F):** a number that adjusts counterflow LMTD for another flow arrangement.
+- **P:** the temperature change of a chosen stream divided by the difference between the other inlet and its inlet.
+- **R:** the temperature change of the other stream divided by that of the chosen stream.
+- **Arrangement:** the selected flow direction and mixing pattern.
+- **Finite number:** a number that is neither infinity nor NaN, the special value for an undefined number.
+- **Floating point:** a computer number format with limited accuracy; Rust offers `f32` and the more precise `f64` here.
+- **Float:** the Rust trait that supplies number operations for `f32` and `f64`.
+- **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
+- **libm:** the math package used for square roots, logarithms and exponentials.
+- **Solver:** a calculation that tries successive values until it finds the requested answer.
 
-## Products and norms
+Use one temperature scale for all temperatures in a call.
+Use compatible units for duty, conductance and heat capacity rates.
+The units below use W and K as an example; the library does not convert units.
+Every heat-exchanger function returns `Ok(result)` or an `Error`.
+`InvalidInput` names an input outside its allowed range.
+`NoValue` means that no finite answer is available for those inputs.
+`NoConvergence` means that a solver reached its step limit.
+The `Float` operations return values directly and do not return these errors.
+Function headers use Rust names; some functions need their module path as shown by the group.
 
-These functions multiply elements, flip them and measure their size.
+## Heat moved for a known size — flow, shell_tube and crossflow modules
 
-### basis_product
+### counterflow_effectiveness
 
-**In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `i`, `j`: the numbers of the two blocks, each from 0 up to `sig.dim() - 1`
-
-**Result:** A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results.
-
-**It fails when:** `i` or `j` is outside its range (`InvalidInput`).
-
-**Method:** Follows the doubling rule block by block.
-
-### mul
-
-**In plain words:** Multiplies two elements of the same algebra. You need it to combine two rotations, two split numbers or any two elements.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** The product, written into `out`.
-
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
-
-**Method:** Applies the Cayley-Dickson doubling rule level by level.
-
-### conj
-
-**In plain words:** Flips the sign of every part of an element except its real part. You need it to find the partner that gives the squared size of an element.
+**In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The conjugate, written into `out`.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); an `i64` part is the smallest `i64` and cannot change sign (`NoValue`).
+**Result:** Effectiveness, with no unit.
 
-**Method:** Negates every part except the first.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-### norm
+**Method:** Uses the counterflow relation with a separate form for equal capacity rates.
 
-**In plain words:** Tells you the squared size of an element. It is the number that you divide by when you invert an element.
+### parallel_flow_effectiveness
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-
-**Result:** One number, the norm of `a`.
-
-**It fails when:** `a` has the wrong length or holds NaN or infinity (`InvalidInput`); a square or a sum gets too big (`NoValue`).
-
-**Method:** Adds each part squared, weighted by the signature.
-
-## Division and algebra tests
-
-These functions undo products and show how far an algebra is from the rules of school arithmetic.
-
-### inverse
-
-**In plain words:** Tells you the element that undoes `a`, the same as 1 divided by `a`. You need it to solve `a * x = 1`.
+**In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element that is not zero and has a norm that is not zero (`f32` or `f64`), a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The inverse, written into `out`.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`NoValue`).
+**Result:** Effectiveness, with no unit.
 
-**Method:** Divides the conjugate by the norm.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-### div_right
+**Method:** Uses the parallel-flow exponential relation.
 
-**In plain words:** Divides `a` by `b` when `b` stands on the right. You need it to solve `x * b = a`.
+### phase_change_effectiveness
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element (`f32` or `f64`), a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element that can be inverted, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** The quotient, written into `out`.
-
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
-
-**Method:** Multiplies `a` by the inverse of `b`.
-
-### div_left
-
-**In plain words:** Divides `a` by `b` when `b` stands on the left. You need it to solve `b * x = a`.
+**In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element (`f32` or `f64`), a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element that can be inverted, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The quotient, written into `out`.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
+**Result:** Effectiveness, with no unit.
 
-**Method:** Multiplies the inverse of `b` by `a`.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-### commutator
+**Method:** Uses the zero-capacity-ratio exponential relation.
 
-**In plain words:** Tells you how much the order of two elements changes their product. The answer is zero when order does not matter.
+### shell_tube_effectiveness
+
+**In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** `a*b - b*a`, written into `out`.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
+**Result:** Effectiveness, with no unit.
 
-**Method:** Computes both products and subtracts.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-### associator
+**Method:** Computes one shell and combines equal shells in counterflow series.
 
-**In plain words:** Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter.
+### crossflow_unmixed_effectiveness
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `c`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** `(a*b)*c - a*(b*c)`, written into `out`.
-
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
-
-**Method:** Computes both groupings and subtracts.
-
-### is_commutative
-
-**In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
+**In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+- `ntu`: no unit; exchanger size as NTU; finite in [0, 1000000].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-**It fails when:** it never fails.
+**Result:** Effectiveness, with no unit.
 
-**Method:** Checks every pair of basic blocks.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-### is_associative
+**Method:** Sums the exact crossflow series with small end terms removed after they become negligible.
 
-**In plain words:** Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not.
+### crossflow_unmixed_effectiveness_approx
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-
-**Result:** `true` or `false`.
-
-**It fails when:** it never fails.
-
-**Method:** Checks every triple of basic blocks.
-
-### is_alternative
-
-**In plain words:** Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not.
+**In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-**It fails when:** it never fails.
+**Result:** Effectiveness, with no unit.
 
-**Method:** Checks the alternative law on the basic blocks.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-### is_flexible
+**Method:** Uses the approximate crossflow relation with powers 0.22 and 0.78 in f64.
 
-**In plain words:** Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
+### crossflow_cmax_mixed_effectiveness
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-
-**Result:** `true` or `false`.
-
-**It fails when:** it never fails.
-
-**Method:** Checks the flexible law on the basic blocks.
-
-### is_composition
-
-**In plain words:** Tells you if the size of a product always equals the product of the sizes in this algebra. You need it to know if the algebra keeps sizes under products.
+**In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-**It fails when:** it never fails.
+**Result:** Effectiveness, with no unit.
 
-**Method:** Checks the composition law on the basic blocks.
+**It fails when:** An input is outside its allowed range, or the result is not finite.
 
-## Exponentials, logarithms and powers
+**Method:** Uses the Cmax-mixed exponential relation.
 
-These functions take the exponential, logarithm and power of an element of an algebra. Use `f32` or `f64`.
+### crossflow_cmin_mixed_effectiveness
+
+**In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
+**Inputs:**
+
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** Effectiveness, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite.
+
+**Method:** Uses the Cmin-mixed exponential relation.
+
+### crossflow_both_mixed_effectiveness
+
+**In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+
+**Inputs:**
+
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** Effectiveness, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite.
+
+**Method:** Uses the both-mixed relation with a series for small NTU to retain accuracy.
+
+## Size for a requested heat share — flow_inverse, shell_tube and crossflow modules
+
+### counterflow_ntu
+
+**In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1.
+
+**Method:** Uses the inverse counterflow relation with a logarithm.
+
+### parallel_flow_ntu
+
+**In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 / (1 + cr)`.
+
+**Method:** Uses the inverse parallel-flow logarithmic relation.
+
+### phase_change_ntu
+
+**In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1.
+
+**Method:** Uses the inverse zero-capacity-ratio logarithmic relation.
+
+### shell_tube_ntu
+
+**In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above the limit of those shells. That limit is `shell_tube_effectiveness` as NTU grows without bound; it is 1 at `cr = 0`.
+
+**Method:** Undoes the shell combination and then the one-shell relation.
+
+### crossflow_unmixed_ntu
+
+**In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1, or, for positive `cr`, at or above the forward value at NTU 1000000. A solver can also reach its step limit.
+
+**Method:** Solves the exact forward series for NTU within its input limit.
+
+### crossflow_cmax_mixed_ntu
+
+**In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `(1 - exp(-cr)) / cr`, with limit 1 at `cr = 0`.
+
+**Method:** Uses the inverse Cmax-mixed logarithmic relation.
+
+### crossflow_cmin_mixed_ntu
+
+**In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 - exp(-1 / cr)`, with limit 1 at `cr = 0`.
+
+**Method:** Uses the inverse Cmin-mixed relation with extra precision near its limit.
+
+### crossflow_both_mixed_ntu
+
+**In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
+
+**Inputs:**
+
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. For positive `cr`, the requested effectiveness is at or above the peak; at `cr = 0`, effectiveness 1 has no finite NTU. A solver can also reach its step limit.
+
+**Method:** Solves the both-mixed forward relation below the peak, or uses the phase-change inverse at zero Cr.
+
+### crossflow_both_mixed_peak
+
+**In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+
+**Inputs:**
+
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** A pair `[ntu_at_peak, effectiveness_at_peak]`, both with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The capacity ratio is zero, or the solver reaches its step limit.
+
+**Method:** Solves for zero slope of the both-mixed relation and evaluates effectiveness there.
+
+## Several equal units — shell_tube module
+
+### series_counterflow_effectiveness
+
+**In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
+
+**Inputs:**
+
+- `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+
+**Result:** Effectiveness of the group, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits.
+
+**Method:** Uses the counterflow series combination.
+
+### series_counterflow_unit_effectiveness
+
+**In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+
+**Inputs:**
+
+- `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+
+**Result:** Effectiveness of one unit, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits.
+
+**Method:** Uses the counterflow series combination in reverse.
+
+### series_parallel_effectiveness
+
+**In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
+
+**Inputs:**
+
+- `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+
+**Result:** Effectiveness of the group, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`.
+
+**Method:** Uses the parallel series combination.
+
+### series_parallel_unit_effectiveness
+
+**In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+
+**Inputs:**
+
+- `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+
+**Result:** Effectiveness of one unit, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`.
+
+**Method:** Uses the parallel series combination in reverse.
+
+## Temperatures inside a device — flow module
+
+### counterflow_temperatures_at
+
+**In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
+
+**Inputs:**
+
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
+- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
+- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
+- `ua`: W/K; exchanger conductance; finite and at least 0.
+- `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
+
+**Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The rating calculation can also fail; all its input rules apply.
+
+**Method:** Uses the rating result and the temperature profile for counterflow.
+
+### parallel_flow_temperatures_at
+
+**In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+
+**Inputs:**
+
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
+- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
+- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
+- `ua`: W/K; exchanger conductance; finite and at least 0.
+- `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
+
+**Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The rating calculation can also fail; all its input rules apply.
+
+**Method:** Uses the rating result and the temperature profile for parallel flow.
+
+## Mean temperature difference — lmtd module
+
+### log_mean_temperature_difference
+
+**In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
+
+**Inputs:**
+
+- `dt_a`: K or °C difference; first end difference; finite and greater than 0.
+- `dt_b`: same difference unit; second end difference; finite and greater than 0.
+
+**Result:** The log mean temperature difference, in the input difference unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite.
+
+**Method:** Uses a logarithmic mean with a separate form for equal differences.
+
+### counterflow_lmtd
+
+**In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+
+**Inputs:**
+
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
+- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+
+**Result:** LMTD in K or °C difference.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_out` and `t_hot_out - t_cold_in` must each be finite and greater than 0.
+
+**Method:** Pairs temperatures at the same end and computes their logarithmic mean.
+
+### parallel_flow_lmtd
+
+**In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
+
+**Inputs:**
+
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
+- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+
+**Result:** LMTD in K or °C difference.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_in` and `t_hot_out - t_cold_out` must each be finite and greater than 0.
+
+**Method:** Pairs temperatures at the same end and computes their logarithmic mean.
+
+### p_and_r
+
+**In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+
+**Inputs:**
+
+- `t_in`: °C or K; chosen stream inlet; any finite value.
+- `t_out`: same temperature unit; chosen stream outlet; any finite value.
+- `t_other_in`: same temperature unit; other stream inlet; any finite value.
+- `t_other_out`: same temperature unit; other stream outlet; any finite value.
+
+**Result:** A pair `[p, r]`, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. A temperature change or inlet difference makes a ratio undefined, P lies outside [0, 1], or R is negative.
+
+**Method:** Forms P and R from the two stream temperature changes and the inlet difference.
+
+### mean_temperature_difference
+
+**In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+
+**Inputs:**
+
+- `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
+- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+
+**Result:** The corrected mean temperature difference in K or °C difference.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit.
+
+**Method:** Multiplies counterflow LMTD by the correction factor from the cold stream P and R.
+
+### ua_from_temperatures
+
+**In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+
+**Inputs:**
+
+- `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
+- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+- `duty`: W; heat to move per second; finite and at least 0.
+
+**Result:** Conductance in W/K.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit.
+
+**Method:** Divides duty by the corrected mean temperature difference.
+
+## Correct the temperature difference — correction module
+
+### shell_tube_correction_factor
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
+
+**Inputs:**
+
+- `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
+- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
+- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+
+**Result:** Correction factor F, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Except when P or R is zero, P and P times R must each be below 1, and P must be below the shell limit.
+
+**Method:** Converts P to one shell and uses the shell-and-tube logarithmic relation.
+
+### shell_tube_max_p
+
+**In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
+
+**Inputs:**
+
+- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
+- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+
+**Result:** The limiting P, with no unit; use a smaller P when R is positive.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite.
+
+**Method:** Finds the one-shell limit and combines the equal shells.
+
+### correction_factor
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+
+**Inputs:**
+
+- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
+- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
+
+**Result:** Correction factor F, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. Shell-and-tube uses its shell limit. Counterflow returns 1 for all valid P and R. Other arrangements accept P = 0; otherwise their requested heat share must stay below their inverse limit. A solver can reach its step limit.
+
+**Method:** Uses the shell relation or the ratio of counterflow NTU to the selected arrangement NTU.
+
+## Select a device and find duty or size — rating module
+
+### effectiveness
+
+**In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
+
+**Inputs:**
+
+- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** Effectiveness, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Both-unmixed crossflow needs NTU at most 1000000.
+
+**Method:** Calls the effectiveness function for the selected arrangement.
+
+### rate
+
+**In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+
+**Inputs:**
+
+- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
+- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
+- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
+- `ua`: W/K; exchanger conductance; finite and at least 0.
+
+**Result:** A `Rating` with `duty` in W and `t_hot_out` and `t_cold_out` in the input temperature unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. The derived NTU must be finite; both-unmixed crossflow needs it at most 1000000.
+
+**Method:** Computes effectiveness and applies the heat balance to both streams.
+
+### ntu
+
+**In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
+
+**Inputs:**
+
+- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+
+**Result:** NTU, with no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The target must be below the selected inverse limit, including the NTU 1000000 limit for both-unmixed crossflow with positive Cr. A solver can reach its step limit.
+
+**Method:** Calls the inverse function for the selected arrangement.
+
+### size_ua
+
+**In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+
+**Inputs:**
+
+- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
+- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
+- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
+- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
+- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
+- `duty`: W; heat to move per second; finite and at least 0.
+
+**Result:** Conductance in W/K.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit.
+
+**Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
+
+## Number operations — Float trait
+
+### from_f64
+
+**In plain words:** Converts a number to the number type used by your calculation. Use it to supply a constant to code that accepts either float type.
+
+**Inputs:**
+
+- `v`: any f64 value; units follow the quantity.
+
+**Result:** The nearest value in the target type; a value too large for f32 becomes infinity.
+
+**It fails when:** It returns no Error; NaN stays NaN.
+
+**Method:** Rounds to the target format with ties to even.
+
+### to_f64
+
+**In plain words:** Converts your number to the wider number format. Use it when you need an f64 value.
+
+**Inputs:**
+
+- `self`: any Float value; units follow the quantity.
+
+**Result:** The value as f64, with no rounding loss.
+
+**It fails when:** It returns no Error.
+
+**Method:** Converts f32 exactly or keeps f64 unchanged.
+
+### abs
+
+**In plain words:** Removes the minus sign from a number. Use it to compare the size of a temperature difference or an error.
+
+**Inputs:**
+
+- `self`: any Float value; units follow the quantity.
+
+**Result:** The magnitude in the same unit.
+
+**It fails when:** It returns no Error; NaN remains NaN.
+
+**Method:** Clears the sign bit.
+
+### min
+
+**In plain words:** Selects the smaller of two numbers. Use it to choose the smaller heat capacity rate.
+
+**Inputs:**
+
+- `self`: any Float value.
+- `other`: any Float value in the same unit.
+
+**Result:** The smaller value, or `other` when the comparison is false, including a NaN input.
+
+**It fails when:** It returns no Error.
+
+**Method:** Compares self with other and selects a value.
+
+### max
+
+**In plain words:** Selects the larger of two numbers. Use it to choose the larger heat capacity rate.
+
+**Inputs:**
+
+- `self`: any Float value.
+- `other`: any Float value in the same unit.
+
+**Result:** The larger value, or `other` when the comparison is false, including a NaN input.
+
+**It fails when:** It returns no Error.
+
+**Method:** Compares self with other and selects a value.
+
+### sqrt
+
+**In plain words:** Finds the number whose square gives your input. Use it when a relation needs a square root.
+
+**Inputs:**
+
+- `self`: any Float value; a real square root needs a nonnegative value.
+
+**Result:** The square root; its unit is the square root of the input unit.
+
+**It fails when:** It returns no Error; a negative input gives NaN.
+
+**Method:** Calls the libm square-root operation.
 
 ### exp
 
-**In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
+**In plain words:** Finds the natural exponential of your number. Use it for changes that depend on the current temperature difference.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The exponential, written into `out`.
+- `self`: any Float value, with no unit.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a step gives no finite number (`NoValue`).
+**Result:** The exponential, with no unit.
 
-**Method:** Splits the element into its real and other parts and uses the series of each part.
+**It fails when:** It returns no Error; overflow gives infinity and NaN gives NaN.
+
+**Method:** Calls the libm exponential operation.
+
+### exp_m1
+
+**In plain words:** Finds the natural exponential less one. Use it when the input is small and subtracting one would lose accuracy.
+
+**Inputs:**
+
+- `self`: any Float value, with no unit.
+
+**Result:** The exponential less one, with no unit.
+
+**It fails when:** It returns no Error; overflow gives infinity and NaN gives NaN.
+
+**Method:** Calls the libm expm1 operation.
 
 ### ln
 
-**In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
+**In plain words:** Finds the natural logarithm of a number. Use it to undo a natural exponential.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element that has a logarithm, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The logarithm, written into `out`.
+- `self`: any Float value, with no unit; a finite real result needs a value greater than 0.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`NoValue`).
+**Result:** The natural logarithm, with no unit.
 
-**Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
+**It fails when:** It returns no Error; zero gives negative infinity and a negative input gives NaN.
 
-### powf
+**Method:** Calls the libm logarithm operation.
 
-**In plain words:** Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
+### ln_1p
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element that has a logarithm, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `p`: the power, one finite real number (no unit)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** `a` to the power `p`, written into `out`.
-
-**It fails when:** `a` or `p` is invalid, or `out` is too short (`InvalidInput`); `ln` fails for `a`, or a step gives no finite number (`NoValue`).
-
-**Method:** Computes `exp(p * ln(a))`.
-
-## Split-complex numbers
-
-A split-complex number has two parts. The square of its second part is +1. It describes boosts in a flat space-time with one space dimension.
-
-### split_polar
-
-**In plain words:** Turns a split-complex number into a radius and a boost size (rapidity). You need it to read how far and how fast something moves.
+**In plain words:** Finds the natural logarithm after adding one to your number. Use it for small changes where adding one first would lose accuracy.
 
 **Inputs:**
-- `z`: `[z0, z1]`, two finite numbers with the same unit; `z0` must be greater than `|z1|`
 
-**Result:** `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle).
+- `self`: any Float value, with no unit; a finite real result needs a value greater than -1.
 
-**It fails when:** `z` holds NaN or infinity (`InvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`NoValue`).
+**Result:** The natural logarithm of one plus the input, with no unit.
 
-**Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
+**It fails when:** It returns no Error; -1 gives negative infinity and an input below -1 gives NaN.
 
-### split_from_polar
+**Method:** Calls the libm log1p operation.
 
-**In plain words:** Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
+### is_nan
 
-**Inputs:**
-- `rho`: radius, finite, 0 or more
-- `phi`: rapidity, finite, no unit
-
-**Result:** `[rho*cosh(phi), rho*sinh(phi)]`.
-
-**It fails when:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`InvalidInput`); `phi` is so large that the result overflows (`NoValue`).
-
-**Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
-
-### to_null_basis
-
-**In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
+**In plain words:** Checks whether a number marks an undefined result. Use it before using a result from a direct number operation.
 
 **Inputs:**
-- `z`: `[z0, z1]`, two finite numbers
 
-**Result:** `[z0 + z1, z0 - z1]`.
+- `self`: any Float value; any unit.
 
-**It fails when:** `z` holds NaN or infinity (`InvalidInput`); a sum gets too big for the type (`NoValue`).
+**Result:** True for NaN and false otherwise, with no unit.
 
-**Method:** Adds and subtracts the two parts.
+**It fails when:** It returns no Error.
 
-### from_null_basis
+**Method:** Uses the number format NaN check.
 
-**In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
+### is_finite
 
-**Inputs:**
-- `p`: `[p0, p1]`, two finite numbers (`f32` or `f64`)
-
-**Result:** `[(p0 + p1)/2, (p0 - p1)/2]`.
-
-**It fails when:** `p` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
-
-**Method:** Adds and subtracts the two parts, then halves them.
-
-## Split quaternions
-
-A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
-
-### split_quaternion_to_matrix
-
-**In plain words:** Writes a split quaternion as a 2 by 2 matrix. You need it to use matrix tools on split quaternions.
+**In plain words:** Checks whether a number can be used as a finite input. Use it to reject infinity and undefined results.
 
 **Inputs:**
-- `q`: `[q0, q1, q2, q3]`, four finite numbers (no unit)
 
-**Result:** Four numbers, the matrix in row order.
+- `self`: any Float value; any unit.
 
-**It fails when:** `q` holds NaN or infinity (`InvalidInput`); a sum or difference gets too big for the type (`NoValue`).
+**Result:** True when the number is neither infinity nor NaN, with no unit.
 
-**Method:** Puts sums and differences of the four parts in the matrix cells.
+**It fails when:** It returns no Error.
 
-### split_quaternion_from_matrix
-
-**In plain words:** Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of `split_quaternion_to_matrix`.
-
-**Inputs:**
-- `m`: four finite numbers, a matrix in row order (`f32` or `f64`)
-
-**Result:** The four parts of the split quaternion.
-
-**It fails when:** `m` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
-
-**Method:** Adds and subtracts matrix cells and halves them.
-
-### split_quaternion_kind
-
-**In plain words:** Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic.
-
-**Inputs:**
-- `q`: `[q0, q1, q2, q3]`, four finite numbers; `q0` does not change the answer
-
-**Result:** 1, 0 or -1.
-
-**It fails when:** `q` holds NaN or infinity (`InvalidInput`); a square or a subtraction gets too big for the type (`NoValue`).
-
-**Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
-
-## Dual numbers and derivatives
-
-A dual number `[value, slope]` carries a number and its rate of change. When you put it in a function, the answer carries the value and the exact slope of the function. All functions here use `f32` or `f64`.
-
-### dual_sin
-
-**In plain words:** Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of sine is cosine.
-
-### dual_cos
-
-**In plain words:** Gives the cosine of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of cosine is minus sine.
-
-### dual_tan
-
-**In plain words:** Gives the tangent of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of tangent is one plus tangent squared.
-
-### dual_sinh
-
-**In plain words:** Gives the hyperbolic sine of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of sinh is cosh.
-
-### dual_cosh
-
-**In plain words:** Gives the hyperbolic cosine of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of cosh is sinh.
-
-### dual_tanh
-
-**In plain words:** Gives the hyperbolic tangent of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of tanh is one minus tanh squared.
-
-### dual_atan
-
-**In plain words:** Gives the angle whose tangent is the number, and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of arctangent is one over one plus the square.
-
-### dual_sqrt
-
-**In plain words:** Gives the square root of a number and its slope. Use it for a positive value only.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of the square root is one over twice the root.
-
-### dual_powf
-
-**In plain words:** Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit); the value must be greater than 0
-- `p`: the power, one finite real number
-
-**Result:** A dual number `[value^p, p * value^(p-1) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the power rule for the slope.
-
-## Matrices and the seven-dimensional cross product
-
-These functions turn products into matrices and give the cross product of 3D space in seven dimensions.
-
-### left_mul_matrix
-
-**In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for `n * n` numbers, where `n = sig.dim()`
-
-**Result:** The matrix in row order, written into `out`.
-
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`).
-
-**Method:** Fills each column with the product of `a` and one basic block.
-
-### right_mul_matrix
-
-**In plain words:** Gives the matrix that multiplies by `a` on the right.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for `n * n` numbers, where `n = sig.dim()`
-
-**Result:** The matrix in row order, written into `out`.
-
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`).
-
-**Method:** Fills each column with the product of one basic block and `a`.
-
-### cross7
-
-**In plain words:** Gives a vector at a right angle to two vectors in seven dimensions. You need it for the 7D cross product of the octonions.
-
-**Inputs:**
-- `u`, `v`: each seven finite numbers, in the order `e1` to `e7`
-
-**Result:** Seven numbers, the cross product.
-
-**It fails when:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`).
-
-**Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
+**Method:** Uses the number format finite-value check.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
