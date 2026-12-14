@@ -29,3 +29,4 @@ Corrected the isolated gate invocation to retain tools/gate.sh as argv[0], so it
 The remaining gate segment is building and testing the Python wrapper before its Perl, MATLAB and Excel steps. The sole full-gate blocker identified so far is the sandbox's read-only Wine runtime directory.
 The remaining gate segment is still compiling the Python native extension; no new failure has been reported. Perl's focused and standalone tests have already passed.
 The remaining gate segment passed Python lint, package tests, wheel build and installed-wheel replay. It has reached Perl syntax, POD and perlcritic checks.
+All Perl gate steps passed: syntax, POD, perlcritic, perltidy, complete fixture replay and the new outside-checkout CPAN tarball test. The remaining gate segment is validating MATLAB/Octave and Excel.
