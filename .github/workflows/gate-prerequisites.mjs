@@ -369,6 +369,7 @@ for (const name of ['ci.yml', 'release-ci.yml', 'release.yml']) {
     const workflow = readFileSync(join(root, '.github/workflows', name), 'utf8');
     const job = workflow.split(/\n  (?:gate|check):\n/)[1].split(/\n  [\w-]+:\n/)[0];
     assert.match(job, /runs-on: ubuntu-24\.04/);
+    assert.match(job, /env:\n\s+RUSTUP_TOOLCHAIN: 1\.100\.1/, 'the pinned toolchain must override rust-toolchain.toml');
     assert.match(job, /(?:toolchain: |toolchain install )1\.100\.1/);
     assert.match(job, /node-version: '22\.22\.1'/);
     assert.match(job, /go-version: '1\.26\.11'/);
