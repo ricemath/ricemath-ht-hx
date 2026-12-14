@@ -129,7 +129,7 @@ Functions with an arrangement take an optional last argument `shell_passes=1`.
 This count applies only to SHELL_TUBE. In the other shell-and-tube functions the count is required.
 Keyword arguments are supported.
 
-Each section includes the `_f32` form. The final signatures use `...` to stand for the function body.
+Each section includes the `_f32` form. The signatures use `...` to stand for the function body.
 See Number types for rounding rules.
 All functions can raise `TypeError` (a built-in exception) for missing, extra or wrong argument types.
 The Errors section describes unexpected failures shared by all calls.
@@ -1717,7 +1717,13 @@ def rate_f32(
 | `ua` | `float` | W/K | exchanger conductance | finite and at least 0. |
 | `shell_passes` | `int` | count | Number of equal shell casings | Integer from 1 to 4294967295 when used. |
 
-**Result:** `Rating`. A frozen `Rating` object. Its fields are `duty: float` (heat moved per second, W), `t_hot_out: float` (hot outlet, °C or K) and `t_cold_out: float` (cold outlet, same unit). The fields cannot be changed.
+**Result:** A frozen `Rating` object. Its fields cannot be changed.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `duty` | `float` | W | Heat moved per second. |
+| `t_hot_out` | `float` | °C or K | Hot outlet temperature. |
+| `t_cold_out` | `float` | Same temperature unit | Cold outlet temperature. |
 
 **Errors:**
 
