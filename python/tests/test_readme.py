@@ -4,6 +4,7 @@
 import ast
 import contextlib
 import io
+import json
 import re
 import runpy
 import tomllib
@@ -134,3 +135,12 @@ def test_pyproject_metadata_is_for_python_users() -> None:
     for version in ("3.11", "3.12", "3.13", "3.14"):
         assert f"Programming Language :: Python :: {version}" in project["classifiers"]
     assert not any(c.startswith("License ::") for c in project["classifiers"])
+
+
+def test_accuracy_matches_the_validation_report() -> None:
+    """Given the report, when the page states accuracy, then its count and maximum match."""
+    report = json.loads((ROOT / "docs/validation-report.json").read_text())
+    accuracy = readme_text().split("## Accuracy\n", 1)[1].split("\n## ", 1)[0]
+    assert f"{len(report)} entries" in accuracy
+    worst = max(row["worst"] for row in report)
+    assert f"{worst:.4g} times machine epsilon" in accuracy

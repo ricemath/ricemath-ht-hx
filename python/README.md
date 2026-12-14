@@ -1934,7 +1934,7 @@ For equal inputs, Python results have the same bits as the underlying library re
 The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has 44 entries: 22 functions, each for f64 and f32.
 Reference values were calculated with mpmath at 70 decimal digits.
 A second comparison used numpy and scipy 64-bit values.
-The largest measured error was 16.5 times machine epsilon times the row scale.
+The largest measured error was 6.196 times machine epsilon times the row scale.
 Machine epsilon is the gap from 1 to the next larger number in the number format.
 The scale accounts for the size of the answer and, where needed, its sensitivity to the inputs.
 These checks give measured errors, not an accuracy bound for all possible inputs.
