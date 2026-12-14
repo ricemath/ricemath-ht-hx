@@ -179,7 +179,7 @@ test('push and pull request workflow installs Rust and runs the gate', () => {
   assert.equal((workflow.match(/^  \w+:$/gm) || []).length, 1);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: '22\.22\.1'/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   const commands = [...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]);
   assert.deepEqual(commands, [
@@ -311,7 +311,7 @@ function checkSetup(commands) {
   }
   for (const [module, provider] of Object.entries({
     'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
-    pytest: 'pytest', pip: 'python3-pip', venv: 'python3-venv',
+    pytest: 'pytest', pip: 'python3-pip', venv: 'python3-venv', 'Python headers': 'python3-dev',
     typescript: 'typescript', 'typescript-eslint': 'typescript-eslint', '@types/node': '@types/node',
   })) assert.ok(hasProvider(commands, provider), `setup must install ${module}`);
   for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
@@ -323,17 +323,56 @@ function checkSetup(commands) {
 test('setup covers every gate prerequisite and both Cargo.lock files', () => checkSetup(setupCommands));
 
 // Given an install removed from setup, when coverage runs, then it names the missing tool.
-for (const [tool, provider] of Object.entries(providers)) {
+for (const provider of new Set(Object.values(providers))) {
+  const tool = gateTools.find((name) => providers[name] === provider);
   test(`setup without ${tool} fails and names the tool`, () => {
     const mutated = setupCommands.map((line) => line.split(/\s+/)
       .filter((word) => word !== provider && !word.startsWith(`${provider}=`) && !word.startsWith(`${provider}@`)).join(' '));
-    assert.throws(() => checkSetup(mutated), /setup must install/);
-    assert.ok(!hasProvider(mutated, provider), tool);
+    const firstTool = gateTools.find((name) => providers[name] === provider);
+    assert.throws(() => checkSetup(mutated), { message: `setup must install ${firstTool}` });
   });
 }
 for (const target of gateTargets) {
   test(`setup without ${target} fails and names the target`, () => {
     assert.throws(() => checkSetup(setupCommands.map((line) => line.replace(target, ''))),
       { message: `setup must install ${target}` });
+  });
+}
+
+// Given installed packages, when setup is checked, then their versions are fixed.
+function checkPins(commands) {
+  const apt = commands.filter((line) => line.startsWith('sudo apt-get '));
+  assert.equal(apt.length, 2, 'setup needs an archive update and install');
+  for (const line of apt) assert.match(line, /--snapshot 20261201T000000Z /, 'distribution tools need a fixed snapshot');
+  for (const line of commands) {
+    if (line.startsWith('python3 -m pip install ')) {
+      for (const word of line.split(/\s+/).slice(4).filter((word) => !word.startsWith('--'))) {
+        assert.match(word, /^[a-z_]+==\d+\.\d+\.\d+$/, `Python version must be fixed: ${word}`);
+      }
+    }
+    if (line.startsWith('npm install ')) {
+      const packages = line.slice(line.indexOf('--package-lock=false') + '--package-lock=false'.length).trim().split(/\s+/);
+      for (const word of packages) assert.match(word, /^(@[\w-]+\/)?[\w-]+@\d+\.\d+\.\d+$/, `Node version must be fixed: ${word}`);
+    }
+    if (line.startsWith('go install ')) assert.match(line, /@v\d+\.\d+\.\d+$/, `Go version must be fixed: ${line}`);
+  }
+}
+test('setup fixes package versions and the distribution archive', () => checkPins(setupCommands));
+for (const token of ['maturin==1.16.0', 'typescript@5.9.3', 'mvdan.cc/gofumpt@v0.8.0', '20261201T000000Z']) {
+  test(`setup rejects an unpinned ${token}`, () => {
+    const unpinned = token.split(/==|@v|@/)[0];
+    assert.throws(() => checkPins(setupCommands.map((line) => line.replace(token, unpinned === token ? 'latest' : unpinned))));
+  });
+}
+for (const name of ['ci.yml', 'release-ci.yml', 'release.yml']) {
+  test(`${name} uses fixed gate toolchains on ubuntu-24.04`, () => {
+    const workflow = readFileSync(join(root, '.github/workflows', name), 'utf8');
+    const job = workflow.split(/\n  (?:gate|check):\n/)[1].split(/\n  [\w-]+:\n/)[0];
+    assert.match(job, /runs-on: ubuntu-24\.04/);
+    assert.match(job, /(?:toolchain: |toolchain install )1\.100\.1/);
+    assert.match(job, /node-version: '22\.22\.1'/);
+    assert.match(job, /go-version: '1\.26\.11'/);
+    assert.match(job, /bash .github\/workflows\/gate-setup.sh/);
+    assert.doesNotMatch(job, /secrets\./);
   });
 }
