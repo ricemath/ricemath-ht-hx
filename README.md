@@ -190,6 +190,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `counterflow_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
+
 - **Call:**
 
   ```rust
@@ -224,6 +225,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `parallel_flow_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
+
 - **Call:**
 
   ```rust
@@ -258,6 +260,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `phase_change_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
+
 - **Call:**
 
   ```rust
@@ -291,6 +294,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `shell_tube_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
+
 - **Call:**
 
   ```rust
@@ -326,6 +330,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_unmixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
+
 - **Call:**
 
   ```rust
@@ -360,6 +365,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_unmixed_effectiveness_approx`
 
 - **In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
+
 - **Call:**
 
   ```rust
@@ -394,6 +400,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_cmax_mixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:**
 
   ```rust
@@ -428,6 +435,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_cmin_mixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:**
 
   ```rust
@@ -462,6 +470,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_both_mixed_effectiveness`
 
 - **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+
 - **Call:**
 
   ```rust
@@ -496,6 +505,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `counterflow_ntu`
 
 - **In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
+
 - **Call:**
 
   ```rust
@@ -531,6 +541,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `parallel_flow_ntu`
 
 - **In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+
 - **Call:**
 
   ```rust
@@ -566,6 +577,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `phase_change_ntu`
 
 - **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
+
 - **Call:**
 
   ```rust
@@ -600,6 +612,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `shell_tube_ntu`
 
 - **In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+
 - **Call:**
 
   ```rust
@@ -636,6 +649,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_unmixed_ntu`
 
 - **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
+
 - **Call:**
 
   ```rust
@@ -672,6 +686,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_cmax_mixed_ntu`
 
 - **In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:**
 
   ```rust
@@ -707,6 +722,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_cmin_mixed_ntu`
 
 - **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:**
 
   ```rust
@@ -742,6 +758,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_both_mixed_ntu`
 
 - **In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
+
 - **Call:**
 
   ```rust
@@ -778,6 +795,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `crossflow_both_mixed_peak`
 
 - **In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+
 - **Call:**
 
   ```rust
@@ -813,6 +831,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `series_counterflow_effectiveness`
 
 - **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
+
 - **Call:**
 
   ```rust
@@ -853,6 +872,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `series_counterflow_unit_effectiveness`
 
 - **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+
 - **Call:**
 
   ```rust
@@ -893,6 +913,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `series_parallel_effectiveness`
 
 - **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
+
 - **Call:**
 
   ```rust
@@ -933,6 +954,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `series_parallel_unit_effectiveness`
 
 - **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+
 - **Call:**
 
   ```rust
@@ -973,6 +995,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `counterflow_temperatures_at`
 
 - **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
+
 - **Call:**
 
   ```rust
@@ -1019,6 +1042,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `parallel_flow_temperatures_at`
 
 - **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+
 - **Call:**
 
   ```rust
@@ -1065,6 +1089,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `log_mean_temperature_difference`
 
 - **In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
+
 - **Call:**
 
   ```rust
@@ -1099,6 +1124,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `counterflow_lmtd`
 
 - **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+
 - **Call:**
 
   ```rust
@@ -1141,6 +1167,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `parallel_flow_lmtd`
 
 - **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
+
 - **Call:**
 
   ```rust
@@ -1183,6 +1210,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `p_and_r`
 
 - **In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+
 - **Call:**
 
   ```rust
@@ -1225,6 +1253,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `mean_temperature_difference`
 
 - **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+
 - **Call:**
 
   ```rust
@@ -1271,6 +1300,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `ua_from_temperatures`
 
 - **In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+
 - **Call:**
 
   ```rust
@@ -1318,6 +1348,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `shell_tube_correction_factor`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
+
 - **Call:**
 
   ```rust
@@ -1354,6 +1385,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `shell_tube_max_p`
 
 - **In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
+
 - **Call:**
 
   ```rust
@@ -1388,6 +1420,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `correction_factor`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+
 - **Call:**
 
   ```rust
@@ -1425,6 +1458,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `effectiveness`
 
 - **In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
+
 - **Call:**
 
   ```rust
@@ -1461,6 +1495,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `rate`
 
 - **In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+
 - **Call:**
 
   ```rust
@@ -1511,6 +1546,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `ntu`
 
 - **In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
+
 - **Call:**
 
   ```rust
@@ -1548,6 +1584,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `size_ua`
 
 - **In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+
 - **Call:**
 
   ```rust
@@ -1595,6 +1632,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `from_f64`
 
 - **In plain words:** Converts a number to the number type used by your calculation. Use it to supply a constant to code that accepts either float type.
+
 - **Call:**
 
   ```rust
@@ -1627,6 +1665,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `to_f64`
 
 - **In plain words:** Converts your number to the wider number format. Use it when you need an f64 value.
+
 - **Call:**
 
   ```rust
@@ -1659,6 +1698,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `abs`
 
 - **In plain words:** Removes the minus sign from a number. Use it to compare the size of a temperature difference or an error.
+
 - **Call:**
 
   ```rust
@@ -1691,6 +1731,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `min`
 
 - **In plain words:** Selects the smaller of two numbers. Use it to choose the smaller heat capacity rate.
+
 - **Call:**
 
   ```rust
@@ -1724,6 +1765,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `max`
 
 - **In plain words:** Selects the larger of two numbers. Use it to choose the larger heat capacity rate.
+
 - **Call:**
 
   ```rust
@@ -1757,6 +1799,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `sqrt`
 
 - **In plain words:** Finds the number whose square gives your input. Use it when a relation needs a square root.
+
 - **Call:**
 
   ```rust
@@ -1789,6 +1832,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `exp`
 
 - **In plain words:** Finds the natural exponential of your number. Use it for changes that depend on the current temperature difference.
+
 - **Call:**
 
   ```rust
@@ -1821,6 +1865,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `exp_m1`
 
 - **In plain words:** Finds the natural exponential less one. Use it when the input is small and subtracting one would lose accuracy.
+
 - **Call:**
 
   ```rust
@@ -1853,6 +1898,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `ln`
 
 - **In plain words:** Finds the natural logarithm of a number. Use it to undo a natural exponential.
+
 - **Call:**
 
   ```rust
@@ -1885,6 +1931,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `ln_1p`
 
 - **In plain words:** Finds the natural logarithm after adding one to your number. Use it for small changes where adding one first would lose accuracy.
+
 - **Call:**
 
   ```rust
@@ -1917,6 +1964,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `is_nan`
 
 - **In plain words:** Checks whether a number marks an undefined result. Use it before using a result from a direct number operation.
+
 - **Call:**
 
   ```rust
@@ -1949,6 +1997,7 @@ Each section below documents `f32` and `f64` together: the type `T` is one of th
 ### `is_finite`
 
 - **In plain words:** Checks whether a number can be used as a finite input. Use it to reject infinity and undefined results.
+
 - **Call:**
 
   ```rust

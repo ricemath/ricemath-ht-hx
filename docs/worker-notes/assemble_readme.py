@@ -12,7 +12,7 @@ fm = (R/'docs/pages/functions.md').read_text()
 desc = re.search(r'## In plain words\n\n(.*?)\n\n## ', fm, re.S).group(1)
 data = json.load(open(G/'data.json'))
 outs = data['outs']
-sections = (G/'sections.md').read_text()
+sections = (G/'sections.md').read_text().replace('\n- **Call:**', '\n\n- **Call:**')
 table = re.search(r'(\| Function \| Returns.*?)\n\n', old, re.S).group(1)
 table = re.sub(r'^\| (`\w+`) \|', lambda m: '| [%s](#%s) |' % (m.group(1), m.group(1).strip('`')), table, flags=re.M)
 mods = {}
