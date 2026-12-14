@@ -366,7 +366,7 @@ fn heat_exchanger_duty_and_outlet_temperatures_block_1() -> Result<(), ricemath_
 // A test compares the README block with the copy and the printed result.
 
 fn readme_run_quick_start_result() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -391,7 +391,7 @@ fn readme_run_quick_start_result() -> String {
     out
 }
 fn readme_run_quick_start_error() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -414,7 +414,7 @@ fn readme_run_quick_start_error() -> String {
     out
 }
 fn readme_run_counterflow_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -433,7 +433,7 @@ fn readme_run_counterflow_effectiveness() -> String {
     out
 }
 fn readme_run_parallel_flow_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -452,7 +452,7 @@ fn readme_run_parallel_flow_effectiveness() -> String {
     out
 }
 fn readme_run_phase_change_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -471,7 +471,7 @@ fn readme_run_phase_change_effectiveness() -> String {
     out
 }
 fn readme_run_shell_tube_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -490,7 +490,7 @@ fn readme_run_shell_tube_effectiveness() -> String {
     out
 }
 fn readme_run_crossflow_unmixed_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -509,7 +509,7 @@ fn readme_run_crossflow_unmixed_effectiveness() -> String {
     out
 }
 fn readme_run_crossflow_unmixed_effectiveness_approx() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -528,7 +528,7 @@ fn readme_run_crossflow_unmixed_effectiveness_approx() -> String {
     out
 }
 fn readme_run_crossflow_cmax_mixed_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -547,7 +547,7 @@ fn readme_run_crossflow_cmax_mixed_effectiveness() -> String {
     out
 }
 fn readme_run_crossflow_cmin_mixed_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -566,7 +566,7 @@ fn readme_run_crossflow_cmin_mixed_effectiveness() -> String {
     out
 }
 fn readme_run_crossflow_both_mixed_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -585,7 +585,7 @@ fn readme_run_crossflow_both_mixed_effectiveness() -> String {
     out
 }
 fn readme_run_counterflow_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -604,7 +604,7 @@ fn readme_run_counterflow_ntu() -> String {
     out
 }
 fn readme_run_parallel_flow_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -623,7 +623,7 @@ fn readme_run_parallel_flow_ntu() -> String {
     out
 }
 fn readme_run_phase_change_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -642,7 +642,7 @@ fn readme_run_phase_change_ntu() -> String {
     out
 }
 fn readme_run_shell_tube_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -661,7 +661,7 @@ fn readme_run_shell_tube_ntu() -> String {
     out
 }
 fn readme_run_crossflow_unmixed_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -680,7 +680,7 @@ fn readme_run_crossflow_unmixed_ntu() -> String {
     out
 }
 fn readme_run_crossflow_cmax_mixed_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -699,7 +699,7 @@ fn readme_run_crossflow_cmax_mixed_ntu() -> String {
     out
 }
 fn readme_run_crossflow_cmin_mixed_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -718,7 +718,7 @@ fn readme_run_crossflow_cmin_mixed_ntu() -> String {
     out
 }
 fn readme_run_crossflow_both_mixed_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -737,7 +737,7 @@ fn readme_run_crossflow_both_mixed_ntu() -> String {
     out
 }
 fn readme_run_crossflow_both_mixed_peak() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -756,7 +756,7 @@ fn readme_run_crossflow_both_mixed_peak() -> String {
     out
 }
 fn readme_run_series_counterflow_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -775,7 +775,7 @@ fn readme_run_series_counterflow_effectiveness() -> String {
     out
 }
 fn readme_run_series_counterflow_unit_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -794,7 +794,7 @@ fn readme_run_series_counterflow_unit_effectiveness() -> String {
     out
 }
 fn readme_run_series_parallel_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -813,7 +813,7 @@ fn readme_run_series_parallel_effectiveness() -> String {
     out
 }
 fn readme_run_series_parallel_unit_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -832,7 +832,7 @@ fn readme_run_series_parallel_unit_effectiveness() -> String {
     out
 }
 fn readme_run_counterflow_temperatures_at() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -851,7 +851,7 @@ fn readme_run_counterflow_temperatures_at() -> String {
     out
 }
 fn readme_run_parallel_flow_temperatures_at() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -870,7 +870,7 @@ fn readme_run_parallel_flow_temperatures_at() -> String {
     out
 }
 fn readme_run_log_mean_temperature_difference() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -889,7 +889,7 @@ fn readme_run_log_mean_temperature_difference() -> String {
     out
 }
 fn readme_run_counterflow_lmtd() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -908,7 +908,7 @@ fn readme_run_counterflow_lmtd() -> String {
     out
 }
 fn readme_run_parallel_flow_lmtd() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -927,7 +927,7 @@ fn readme_run_parallel_flow_lmtd() -> String {
     out
 }
 fn readme_run_p_and_r() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -946,7 +946,7 @@ fn readme_run_p_and_r() -> String {
     out
 }
 fn readme_run_mean_temperature_difference() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -965,7 +965,7 @@ fn readme_run_mean_temperature_difference() -> String {
     out
 }
 fn readme_run_ua_from_temperatures() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -984,7 +984,7 @@ fn readme_run_ua_from_temperatures() -> String {
     out
 }
 fn readme_run_shell_tube_correction_factor() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1003,7 +1003,7 @@ fn readme_run_shell_tube_correction_factor() -> String {
     out
 }
 fn readme_run_shell_tube_max_p() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1022,7 +1022,7 @@ fn readme_run_shell_tube_max_p() -> String {
     out
 }
 fn readme_run_correction_factor() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1041,7 +1041,7 @@ fn readme_run_correction_factor() -> String {
     out
 }
 fn readme_run_effectiveness() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1060,7 +1060,7 @@ fn readme_run_effectiveness() -> String {
     out
 }
 fn readme_run_rate() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1079,7 +1079,7 @@ fn readme_run_rate() -> String {
     out
 }
 fn readme_run_ntu() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1098,7 +1098,7 @@ fn readme_run_ntu() -> String {
     out
 }
 fn readme_run_size_ua() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1117,7 +1117,7 @@ fn readme_run_size_ua() -> String {
     out
 }
 fn readme_run_from_f64() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1136,7 +1136,7 @@ fn readme_run_from_f64() -> String {
     out
 }
 fn readme_run_to_f64() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1155,7 +1155,7 @@ fn readme_run_to_f64() -> String {
     out
 }
 fn readme_run_abs() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1174,7 +1174,7 @@ fn readme_run_abs() -> String {
     out
 }
 fn readme_run_min() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1193,7 +1193,7 @@ fn readme_run_min() -> String {
     out
 }
 fn readme_run_max() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1212,7 +1212,7 @@ fn readme_run_max() -> String {
     out
 }
 fn readme_run_sqrt() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1231,7 +1231,7 @@ fn readme_run_sqrt() -> String {
     out
 }
 fn readme_run_exp() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1250,7 +1250,7 @@ fn readme_run_exp() -> String {
     out
 }
 fn readme_run_exp_m1() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1269,7 +1269,7 @@ fn readme_run_exp_m1() -> String {
     out
 }
 fn readme_run_ln() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1288,7 +1288,7 @@ fn readme_run_ln() -> String {
     out
 }
 fn readme_run_ln_1p() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1307,7 +1307,7 @@ fn readme_run_ln_1p() -> String {
     out
 }
 fn readme_run_is_nan() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1326,7 +1326,7 @@ fn readme_run_is_nan() -> String {
     out
 }
 fn readme_run_is_finite() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {
@@ -1345,7 +1345,9 @@ fn readme_run_is_finite() -> String {
     out
 }
 
-const README_RUNNERS: [(&str, fn() -> String); 51] = [
+type ReadmeRunner = (&'static str, fn() -> String);
+
+const README_RUNNERS: [ReadmeRunner; 51] = [
     ("quick_start_result", readme_run_quick_start_result),
     ("quick_start_error", readme_run_quick_start_error),
     (
