@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestLogMeanTemperatureDifferenceAndMeanTemperatureDifferenceReplay(t *testing.T) {
@@ -64,11 +64,11 @@ func meanArrangement(code string) Arrangement {
 
 func meanReplay[T Float](t *testing.T) {
 	t.Helper()
-	file := "../tests/data/mean_difference.tsv"
+	file := "tests/data/mean_difference.tsv"
 	if is32[T]() {
-		file = "../tests/data/mean_difference_f32.tsv"
+		file = "tests/data/mean_difference_f32.tsv"
 	}
-	table := must(fixture.Read(file))
+	table := must(fixture.Read(repoPath(t, file)))
 	good, bad := 0, 0
 	for i, row := range table.Rows {
 		a, b, c, d, q := T(num(row[2])), T(num(row[3])), T(num(row[4])), T(num(row[5])), T(num(row[6]))

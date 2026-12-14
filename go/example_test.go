@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
+	hthx "ricemath.com/ht-hx"
 )
 
 func ExampleCrossflowCmaxMixedEffectiveness() {

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package hthxcgo
 
@@ -12,8 +12,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	hthx "ricemath.com/ht-hx"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func functions[T hthx.Float]() map[string][3]any {
@@ -83,7 +83,7 @@ func call(fn any, get func(string) string) (float64, error) {
 
 // Given every fixture row and eight concurrent callers, each call meets its oracle and agreement bounds.
 func agreement[T hthx.Float](t *testing.T, file string, eps float64, precision int) {
-	table := must(fixture.Read("../../tests/fixtures/" + file))
+	table := must(fixture.Read("../testdata/fixtures/" + file))
 	funcs := functions[T]()
 	var equal, values atomic.Int64
 	var wg sync.WaitGroup
@@ -133,7 +133,7 @@ var benchmarkValue float64
 func benchmark(b *testing.B, index int) {
 	name := []string{"counterflow_effectiveness", "crossflow_cmax_mixed_effectiveness"}[index/2]
 	f := []func(float64, float64) (float64, error){hthx.CounterflowEffectiveness[float64], CounterflowEffectiveness, hthx.CrossflowCmaxMixedEffectiveness[float64], CrossflowCmaxMixedEffectiveness}[index]
-	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
+	table := must(fixture.Read("../testdata/fixtures/values.tsv"))
 	for _, r := range table.Rows {
 		if r[table.Col("function")] != name || r[table.Col("error")] != "-" {
 			continue

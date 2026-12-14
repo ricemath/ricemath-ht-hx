@@ -49,7 +49,7 @@ func runReadmeProgram(t *testing.T, dir, source string) string {
 // run together, each in its own function.
 func TestDocsGoReadmeRunsEveryExample(t *testing.T) {
 	pairs := readmePairs(t)
-	const header = "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\ththx \"github.com/ricemath/ricemath-ht-hx-rust/go\"\n)\n\nvar _ = errors.Is\n\n"
+	const header = "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\ththx \"ricemath.com/ht-hx\"\n)\n\nvar _ = errors.Is\n\n"
 	var snippets [][2]string
 	whole := 0
 	for i, pair := range pairs {

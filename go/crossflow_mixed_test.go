@@ -20,13 +20,22 @@ func mixedReplay[T Float](t *testing.T) {
 		r := replay2(t, "crossflow_"+names[i], f)
 		require(t, r.Rows == counts[i][0] && r.ErrorRows == counts[i][1], r)
 	}
+}
+
+func TestCrossflowBothMixedReplay(t *testing.T) {
+	bothMixedReplay[float64](t)
+	bothMixedReplay[float32](t)
+}
+
+func bothMixedReplay[T Float](t *testing.T) {
+	t.Helper()
 	file := "both_mixed_inverse.tsv"
 	if is32[T]() {
 		file = "both_mixed_inverse_f32.tsv"
 	}
 	total := 0
 	for _, name := range []string{"crossflow_both_mixed_peak", "crossflow_both_mixed_ntu"} {
-		r := replayFile[T](t, "../tests/data/"+file, name, func(_ string, a []T) (T, error) {
+		r := replayFile[T](t, repoPath(t, "tests/data/"+file), name, func(_ string, a []T) (T, error) {
 			if len(a) == 1 {
 				p, e := CrossflowBothMixedPeak(a[0])
 				return p[0], e
