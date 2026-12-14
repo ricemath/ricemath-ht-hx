@@ -7,6 +7,13 @@ use Cwd     qw(getcwd);
 use English qw(-no_match_vars);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
+use File::Spec;
+use FindBin qw($RealBin);
+
+if ( !-e File::Spec->catfile( $RealBin, '..', '..', '.git' ) ) {
+    my $path = eval { Math::RiceMath::HtHx::find_library() };
+    plan skip_all => 'native library required' if !defined $path;
+}
 
 # Given two valid inputs per function, when either precision runs, then its
 # bits match a single run of the corresponding Rust core (2026-12-03).

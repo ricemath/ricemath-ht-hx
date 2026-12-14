@@ -5,6 +5,8 @@ use warnings;
 use autodie;
 use Archive::Tar;
 use Config;
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd            qw(getcwd);
 use English        qw(-no_match_vars);
 use File::Basename qw(dirname);
@@ -15,6 +17,9 @@ use File::Temp qw(tempdir);
 use FindBin    qw($RealBin);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
+
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
 
 my $make       = $Config{make} || 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
@@ -37,14 +42,21 @@ for my $file (@manifest) {
 }
 my $original = getcwd();
 chdir $temporary;
-for my $command ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
-    open my $process, '-|', @{$command};
-    while ( my $line = <$process> ) { note $line; }
-    close $process;
-    is( $CHILD_ERROR, 0, join q{ }, @{$command} );
+
+sub run_commands {
+    my @commands = @_;
+    for my $command (@commands) {
+        open my $process, '-|', @{$command};
+        while ( my $line = <$process> ) { note $line; }
+        close $process;
+        is( $CHILD_ERROR, 0, join q{ }, @{$command} );
+    }
+    return;
 }
+run_commands( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] );
 my $name = 'Math-RiceMath-HtHx-' . $Math::RiceMath::HtHx::VERSION;
-my $tar  = Archive::Tar->new( "$name.tar.gz", 1 );
+is( $name, 'Math-RiceMath-HtHx-v0.1.1', 'strict release archive name' );
+my $tar = Archive::Tar->new( "$name.tar.gz", 1 );
 ok( $tar, 'distribution tarball is readable' );
 if ($tar) {
     my @files = sort map {s{\A\Q$name\E/}{}rx} grep { !m{/\z}x } $tar->list_files;
@@ -54,6 +66,36 @@ if ($tar) {
         ok( scalar( grep { $_ eq $file } @files ), "tarball includes $file" );
     }
 }
+my $meta     = CPAN::Meta->load_json_string( $tar->get_content("$name/META.json") );
+my $metadata = $meta->as_struct;
+is( $metadata->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+my %licenses = map { $_ => 1 } @{ $metadata->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
+my $validator = CPAN::Meta::Validator->new($metadata);
+ok( $validator->is_valid, 'metadata validates against meta-spec 2' );
+my $resources = $metadata->{resources};
+is( $resources->{homepage},
+    'https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/perl.md', 'homepage' );
+is( $resources->{repository},
+    {   type => 'git',
+        url  => 'https://github.com/ricemath/ricemath-ht-hx.git',
+        web  => 'https://github.com/ricemath/ricemath-ht-hx',
+    },
+    'repository'
+);
+is( $resources->{bugtracker}{web},
+    'https://github.com/ricemath/ricemath-ht-hx/issues', 'bugtracker' );
+
+# Given an unpacked archive outside the checkout, when tested, then it passes.
+my $unpack = tempdir( CLEANUP => 1, TMPDIR => 1 );
+local %ENV = %ENV;
+local $ENV{RICEMATH_HT_HX_LIB} = Math::RiceMath::HtHx::find_library();
+delete @ENV{ grep {/\ARICEMATH_.*_RESULTS\z/x} keys %ENV };
+chdir $unpack;
+ok( $tar->extract(), 'archive unpacks into an empty directory' );
+chdir $name;
+run_commands( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'test' ] );
 chdir $original;
 done_testing;
 1;
