@@ -3,3 +3,5 @@ The workflow already includes tag-only publication and MetaCPAN checks.
 I will reproduce the Perl test failure and adjust the assertion to match safe workflow structure.
 - 2026-12-14T22:12:44Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-43262a1fb2d04cb2a484e9de493bbb0e.md.
 - 2026-12-14T22:13:45Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-43262a1fb2d04cb2a484e9de493bbb0e.md.
+The full gate passed Rust, C, and earlier language checks, then staticcheck could not write its default cache under the read-only home cache.
+I will rerun the gate with its Go cache redirected into /tmp, then record the final result.
