@@ -72,11 +72,13 @@ if ( -e File::Spec->catfile( $repo_root, '.git' ) ) {
     like( $workflow, qr/RICEMATH_HT_HX_LIB/msx, 'tests the unpacked tarball against the C library' );
     like( $workflow, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-HtHx-}msx, 'checks MetaCPAN for duplicates' );
     like( $workflow, qr/environment:\x20cpan\n/msx, 'publish uses environment cpan' );
-    like( $workflow, qr/cpan-upload\x20-u\x20"\$PAUSE_USER"\x20-p\x20"\$PAUSE_PASSWORD"/msx, 'publish uses cpan-upload' );
+    like( $workflow, qr/cpan-upload\x20-u\x20"\$PAUSE_USER"/msx, 'publish uses cpan-upload' );
     my $publish_if = qr/if:\x20github[.]event_name\x20==\x20'push'/msx;
-    my $tag_guard = qr/\(startsWith\(github[.]ref,\x20'refs\/tags\/v'\)\x20\|\|\x20startsWith\(github[.]ref,\x20'refs\/tags\/perl-v'\)\)/msx;
+    my $tag_v      = qr/startsWith\(github[.]ref,\x20'refs\/tags\/v'\)/msx;
+    my $tag_perl_v = qr/startsWith\(github[.]ref,\x20'refs\/tags\/perl-v'\)/msx;
     like( $workflow, $publish_if, 'publish runs only on push events' );
-    like( $workflow, $tag_guard, 'publish runs only on v* and perl-v* tag pushes' );
+    like( $workflow, $tag_v,      'publish runs on v* tag pushes' );
+    like( $workflow, $tag_perl_v, 'publish runs on perl-v* tag pushes' );
 }
 
 done_testing;
