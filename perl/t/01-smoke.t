@@ -50,7 +50,8 @@ for my $case (
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
     my @alien_libraries = ( $paths[1] );
-    local *Alien::RiceMath::dynamic_libs = sub { return @alien_libraries; };
+    local *Alien::RiceMath::dynamic_libs;
+    *Alien::RiceMath::dynamic_libs = sub { return @alien_libraries; };
     my @check_libraries = ( $paths[2] );
     local *FFI::CheckLib::find_lib = sub { return @check_libraries; };
     local @INC                     = ($temporary);
