@@ -429,41 +429,11 @@ for f in $PERL_FILES; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove (t/21-dist.t)"
 cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-
-step "Perl: standalone CPAN tarball outside the checkout"
-python3 - <<'PY_PERL_DIST'
-import os
-from pathlib import Path
-import shutil
-import subprocess
-import tempfile
-
-native = next((Path("target/release") / name).resolve() for name in (
-    "libricemath_ht_hx_capi.so", "libricemath_ht_hx_capi.dylib",
-    "ricemath_ht_hx_capi.dll", "libricemath_ht_hx_capi.dll",
-) if (Path("target/release") / name).is_file())
-env = {key: value for key, value in os.environ.items()
-       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
-env["RICEMATH_HT_HX_LIB"] = str(native)
-with tempfile.TemporaryDirectory(prefix="hthx-cpan-", dir="/tmp") as temporary:
-    base = Path(temporary)
-    source = base / "source"
-    shutil.copytree("perl", source)
-    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
-        subprocess.run(command, cwd=source, env=env, check=True)
-    unpack = base / "unpack"
-    unpack.mkdir()
-    archive = source / "Math-RiceMath-HtHx-v0.1.1.tar.gz"
-    subprocess.run(["tar", "-xzf", str(archive), "-C", str(unpack)], check=True)
-    dist = unpack / "Math-RiceMath-HtHx-v0.1.1"
-    for command in (["perl", "Makefile.PL"], ["make", "test"]):
-        subprocess.run(command, cwd=dist, env=env, check=True)
-PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
