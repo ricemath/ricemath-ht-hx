@@ -69,6 +69,20 @@ fn workflow_errors(workflow: &str) -> Vec<&'static str> {
         }
     }
     let build = workflow.split("\n  release:\n").next().unwrap_or_default();
+    for required in [
+        "permissions:\n  contents: read",
+        "fail-fast: false",
+        "cargo build --offline --locked --release --target",
+        "cp capi/include/ricemath_hx.h",
+        "cp LICENSE-MIT LICENSE-APACHE NOTICE",
+        "tar -czf",
+        "Compress-Archive",
+        "if-no-files-found: error",
+    ] {
+        if !build.contains(required) {
+            errors.push("missing build operation");
+        }
+    }
     if build.contains("gh release") || build.contains("contents: write") {
         errors.push("release operation outside release job");
     }
