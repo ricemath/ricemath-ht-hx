@@ -21,3 +21,5 @@ The final gate run uses only environment overrides for sandbox caches and Git ar
 The final gate rerun again passed Rust and C and reached Go lint with no source failures. Native and bare standalone Perl tarball tests remain complete.
 System Git resolved the Go archive failure. The full gate passed Go race tests, cross builds and standalone-module checks and has reached WebAssembly validation.
 The gate is validating the Windows Excel XLL. Normalized manifest comparison paths to forward slashes for Windows CPAN Testers; the focused distribution test and lint pass after this portability fix.
+Windows path normalization passed the focused manifest test and perlcritic. Awaiting the remaining gate checks; no fixture or Rust changes were made.
+The gate passed WebAssembly and reached the Windows harness, where Wine attempted to write its server directory under read-only /run/user/1000. Testing an environment-only Wine runtime override under target/ before the final gate rerun.
