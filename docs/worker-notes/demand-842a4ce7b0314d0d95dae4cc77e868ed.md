@@ -19,3 +19,5 @@ The full gate passed Go cross builds but stopped in its existing standalone Go-m
 Confirmed the worker Git shim returns a corrupt 12 KB archive, while /usr/bin/git returns a valid archive with 50 Go members. Restarted the unchanged gate with a read-only system-Git shell override and writable caches.
 The final gate run uses only environment overrides for sandbox caches and Git archive output. The implementation and focused tests are complete; waiting for the full gate result.
 The final gate rerun again passed Rust and C and reached Go lint with no source failures. Native and bare standalone Perl tarball tests remain complete.
+System Git resolved the Go archive failure. The full gate passed Go race tests, cross builds and standalone-module checks and has reached WebAssembly validation.
+The gate is validating the Windows Excel XLL. Normalized manifest comparison paths to forward slashes for Windows CPAN Testers; the focused distribution test and lint pass after this portability fix.

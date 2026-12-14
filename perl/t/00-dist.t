@@ -30,7 +30,7 @@ find(
             return if $relative =~ $metadata;
             return if $relative =~ m{\Ablib[/\\]}x;
             return if $relative =~ /\A(?:Makefile(?:[.]old)?|pm_to_blib)\z/x;
-            push @files, File::Spec->abs2rel( $File::Find::name, $dist );
+            push @files, join q{/}, File::Spec->splitdir($relative);
             return;
         },
     },
