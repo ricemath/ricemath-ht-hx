@@ -203,6 +203,8 @@ for my $row (@functions) {
 }
 1;
 __END__
+=encoding UTF-8
+
 =head1 NAME
 
 Math::RiceMath::HtHx - Heat exchanger design and rating calculations (effectiveness, NTU, LMTD and more)
@@ -270,19 +272,11 @@ Tells you what share of the possible heat a device moves when the streams travel
 
 Call form: C<Math::RiceMath::HtHx::counterflow_effectiveness($ntu, $cr)>. For single precision, call C<counterflow_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -306,19 +300,11 @@ Tells you what share of the possible heat a device moves when both streams trave
 
 Call form: C<Math::RiceMath::HtHx::parallel_flow_effectiveness($ntu, $cr)>. For single precision, call C<parallel_flow_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -342,15 +328,9 @@ Tells you what share of the possible heat moves when one stream stays at a fixed
 
 Call form: C<Math::RiceMath::HtHx::phase_change_effectiveness($ntu)>. For single precision, call C<phase_change_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
-
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=back
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -374,23 +354,13 @@ Tells you what share of the possible heat moves through equal shell-and-tube cas
 
 Call form: C<Math::RiceMath::HtHx::shell_tube_effectiveness($ntu, $cr, $shell_passes)>. For single precision, call C<shell_tube_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=item C<shell_passes>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
-
-=back
+Input C<shell_passes> - Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -414,19 +384,11 @@ Tells you what share of the possible heat moves when the streams cross and each 
 
 Call form: C<Math::RiceMath::HtHx::crossflow_unmixed_effectiveness($ntu, $cr)>. For single precision, call C<crossflow_unmixed_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite in [0, 1000000].
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite in [0, 1000000].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -450,19 +412,11 @@ Estimates what share of the possible heat moves when both crossing streams stay 
 
 Call form: C<Math::RiceMath::HtHx::crossflow_unmixed_effectiveness_approx($ntu, $cr)>. For single precision, call C<crossflow_unmixed_effectiveness_approx_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -486,19 +440,11 @@ Tells you what share of the possible heat moves when the crossing stream with th
 
 Call form: C<Math::RiceMath::HtHx::crossflow_cmax_mixed_effectiveness($ntu, $cr)>. For single precision, call C<crossflow_cmax_mixed_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -522,19 +468,11 @@ Tells you what share of the possible heat moves when the crossing stream with th
 
 Call form: C<Math::RiceMath::HtHx::crossflow_cmin_mixed_effectiveness($ntu, $cr)>. For single precision, call C<crossflow_cmin_mixed_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -558,19 +496,11 @@ Tells you what share of the possible heat moves when both crossing streams can m
 
 Call form: C<Math::RiceMath::HtHx::crossflow_both_mixed_effectiveness($ntu, $cr)>. For single precision, call C<crossflow_both_mixed_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -594,19 +524,11 @@ Finds the size needed for a requested heat share when streams travel in opposite
 
 Call form: C<Math::RiceMath::HtHx::counterflow_ntu($effectiveness, $cr)>. For single precision, call C<counterflow_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -630,19 +552,11 @@ Finds the size needed for a requested heat share when both streams travel in the
 
 Call form: C<Math::RiceMath::HtHx::parallel_flow_ntu($effectiveness, $cr)>. For single precision, call C<parallel_flow_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -666,15 +580,9 @@ Finds the size needed when one stream boils or condenses at a fixed temperature.
 
 Call form: C<Math::RiceMath::HtHx::phase_change_ntu($effectiveness)>. For single precision, call C<phase_change_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
-
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=back
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -698,23 +606,13 @@ Finds the total size needed across equal shell-and-tube casings. Use it to reach
 
 Call form: C<Math::RiceMath::HtHx::shell_tube_ntu($effectiveness, $cr, $shell_passes)>. For single precision, call C<shell_tube_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=item C<shell_passes>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
-
-=back
+Input C<shell_passes> - Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -738,19 +636,11 @@ Finds the size needed when both crossing streams stay in separate channels. Use 
 
 Call form: C<Math::RiceMath::HtHx::crossflow_unmixed_ntu($effectiveness, $cr)>. For single precision, call C<crossflow_unmixed_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -774,19 +664,11 @@ Finds the size needed when the crossing stream with the larger heat capacity rat
 
 Call form: C<Math::RiceMath::HtHx::crossflow_cmax_mixed_ntu($effectiveness, $cr)>. For single precision, call C<crossflow_cmax_mixed_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -810,19 +692,11 @@ Finds the size needed when the crossing stream with the smaller heat capacity ra
 
 Call form: C<Math::RiceMath::HtHx::crossflow_cmin_mixed_ntu($effectiveness, $cr)>. For single precision, call C<crossflow_cmin_mixed_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -846,19 +720,11 @@ Finds the smaller size that gives a requested heat share when both crossing stre
 
 Call form: C<Math::RiceMath::HtHx::crossflow_both_mixed_ntu($effectiveness, $cr)>. For single precision, call C<crossflow_both_mixed_ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -882,15 +748,9 @@ Finds the size that moves the largest heat share when both crossing streams can 
 
 Call form: C<Math::RiceMath::HtHx::crossflow_both_mixed_peak($cr)>. For single precision, call C<crossflow_both_mixed_peak_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a hash reference with two keys, C<ntu> (NTU at the peak) and C<effectiveness> (effectiveness at the peak). Both have no unit.
 
@@ -915,23 +775,13 @@ Finds the heat share of a group from the heat share of one equal unit. Use it wh
 
 Call form: C<Math::RiceMath::HtHx::series_counterflow_effectiveness($unit_effectiveness, $cr, $units)>. For single precision, call C<series_counterflow_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<unit_effectiveness> - Type: number. Unit: none. Meaning: one-unit effectiveness. Limits: finite in [0, 1].
 
-=item C<unit_effectiveness>
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
-Type: number. Unit: none. Meaning: one-unit effectiveness. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=item C<units>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
-
-=back
+Input C<units> - Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. Effectiveness of the group, with no unit.
 
@@ -955,23 +805,13 @@ Finds the heat share each equal unit must provide to reach the requested share f
 
 Call form: C<Math::RiceMath::HtHx::series_counterflow_unit_effectiveness($effectiveness, $cr, $units)>. For single precision, call C<series_counterflow_unit_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: whole-group effectiveness. Limits: finite in [0, 1].
 
-=item C<effectiveness>
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
-Type: number. Unit: none. Meaning: whole-group effectiveness. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=item C<units>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
-
-=back
+Input C<units> - Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. Effectiveness of one unit, with no unit.
 
@@ -995,23 +835,13 @@ Finds the heat share of a group from the heat share of one equal unit. Use it wh
 
 Call form: C<Math::RiceMath::HtHx::series_parallel_effectiveness($unit_effectiveness, $cr, $units)>. For single precision, call C<series_parallel_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<unit_effectiveness> - Type: number. Unit: none. Meaning: one-unit effectiveness. Limits: finite in [0, 1].
 
-=item C<unit_effectiveness>
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
-Type: number. Unit: none. Meaning: one-unit effectiveness. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=item C<units>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
-
-=back
+Input C<units> - Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. Effectiveness of the group, with no unit.
 
@@ -1035,23 +865,13 @@ Finds the heat share each equal unit must provide to reach the requested share f
 
 Call form: C<Math::RiceMath::HtHx::series_parallel_unit_effectiveness($effectiveness, $cr, $units)>. For single precision, call C<series_parallel_unit_effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<effectiveness> - Type: number. Unit: none. Meaning: whole-group effectiveness. Limits: finite in [0, 1].
 
-=item C<effectiveness>
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
-Type: number. Unit: none. Meaning: whole-group effectiveness. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=item C<units>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
-
-=back
+Input C<units> - Type: integer. Unit: count, no unit. Meaning: number of equal units. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. Effectiveness of one unit, with no unit.
 
@@ -1075,35 +895,19 @@ Finds how warm both streams are at a chosen position inside the device. Use it t
 
 Call form: C<Math::RiceMath::HtHx::counterflow_temperatures_at($t_hot_in, $t_cold_in, $c_hot, $c_cold, $ua, $z)>. For single precision, call C<counterflow_temperatures_at_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-=item C<t_hot_in>
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<c_hot> - Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
 
-=item C<t_cold_in>
+Input C<c_cold> - Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
 
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
+Input C<ua> - Type: number. Unit: W/K. Meaning: exchanger conductance. Limits: finite and at least 0.
 
-=item C<c_hot>
-
-Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
-
-=item C<c_cold>
-
-Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
-
-=item C<ua>
-
-Type: number. Unit: W/K. Meaning: exchanger conductance. Limits: finite and at least 0.
-
-=item C<z>
-
-Type: number. Unit: none. Meaning: position measured from the hot inlet. Limits: finite in [0, 1], from inlet to outlet.
-
-=back
+Input C<z> - Type: number. Unit: none. Meaning: position measured from the hot inlet. Limits: finite in [0, 1], from inlet to outlet.
 
 Return value: an array reference. A pair C<[hot_temperature, cold_temperature]> in the input temperature unit.
 
@@ -1128,35 +932,19 @@ Finds how warm both streams are at a chosen position inside the device. Use it t
 
 Call form: C<Math::RiceMath::HtHx::parallel_flow_temperatures_at($t_hot_in, $t_cold_in, $c_hot, $c_cold, $ua, $z)>. For single precision, call C<parallel_flow_temperatures_at_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-=item C<t_hot_in>
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<c_hot> - Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
 
-=item C<t_cold_in>
+Input C<c_cold> - Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
 
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
+Input C<ua> - Type: number. Unit: W/K. Meaning: exchanger conductance. Limits: finite and at least 0.
 
-=item C<c_hot>
-
-Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
-
-=item C<c_cold>
-
-Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
-
-=item C<ua>
-
-Type: number. Unit: W/K. Meaning: exchanger conductance. Limits: finite and at least 0.
-
-=item C<z>
-
-Type: number. Unit: none. Meaning: position measured from the hot inlet. Limits: finite in [0, 1], from inlet to outlet.
-
-=back
+Input C<z> - Type: number. Unit: none. Meaning: position measured from the hot inlet. Limits: finite in [0, 1], from inlet to outlet.
 
 Return value: an array reference. A pair C<[hot_temperature, cold_temperature]> in the input temperature unit.
 
@@ -1181,19 +969,11 @@ Finds one mean temperature difference from the differences at the two ends. Use 
 
 Call form: C<Math::RiceMath::HtHx::log_mean_temperature_difference($dt_a, $dt_b)>. For single precision, call C<log_mean_temperature_difference_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<dt_a> - Type: number. Unit: K or °C difference. Meaning: first end difference. Limits: finite and greater than 0.
 
-=item C<dt_a>
-
-Type: number. Unit: K or °C difference. Meaning: first end difference. Limits: finite and greater than 0.
-
-=item C<dt_b>
-
-Type: number. Unit: same difference unit. Meaning: second end difference. Limits: finite and greater than 0.
-
-=back
+Input C<dt_b> - Type: number. Unit: same difference unit. Meaning: second end difference. Limits: finite and greater than 0.
 
 Return value: a Perl number. The log mean temperature difference, in the input difference unit.
 
@@ -1217,27 +997,15 @@ Finds the mean temperature difference from the four temperatures at the ends. Us
 
 Call form: C<Math::RiceMath::HtHx::counterflow_lmtd($t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out)>. For single precision, call C<counterflow_lmtd_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-=item C<t_hot_in>
+Input C<t_hot_out> - Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
 
-=item C<t_hot_out>
-
-Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
-
-=item C<t_cold_in>
-
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
-
-=item C<t_cold_out>
-
-Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
-
-=back
+Input C<t_cold_out> - Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
 
 Return value: a Perl number. LMTD in K or °C difference.
 
@@ -1261,27 +1029,15 @@ Finds the mean temperature difference from the four temperatures at the ends. Us
 
 Call form: C<Math::RiceMath::HtHx::parallel_flow_lmtd($t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out)>. For single precision, call C<parallel_flow_lmtd_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-=item C<t_hot_in>
+Input C<t_hot_out> - Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
 
-=item C<t_hot_out>
-
-Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
-
-=item C<t_cold_in>
-
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
-
-=item C<t_cold_out>
-
-Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
-
-=back
+Input C<t_cold_out> - Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
 
 Return value: a Perl number. LMTD in K or °C difference.
 
@@ -1305,27 +1061,15 @@ Turns four stream temperatures into the two ratios used to correct the mean temp
 
 Call form: C<Math::RiceMath::HtHx::p_and_r($t_in, $t_out, $t_other_in, $t_other_out)>. For single precision, call C<p_and_r_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<t_in> - Type: number. Unit: °C or K. Meaning: chosen stream inlet. Limits: any finite value.
 
-=item C<t_in>
+Input C<t_out> - Type: number. Unit: same temperature unit. Meaning: chosen stream outlet. Limits: any finite value.
 
-Type: number. Unit: °C or K. Meaning: chosen stream inlet. Limits: any finite value.
+Input C<t_other_in> - Type: number. Unit: same temperature unit. Meaning: other stream inlet. Limits: any finite value.
 
-=item C<t_out>
-
-Type: number. Unit: same temperature unit. Meaning: chosen stream outlet. Limits: any finite value.
-
-=item C<t_other_in>
-
-Type: number. Unit: same temperature unit. Meaning: other stream inlet. Limits: any finite value.
-
-=item C<t_other_out>
-
-Type: number. Unit: same temperature unit. Meaning: other stream outlet. Limits: any finite value.
-
-=back
+Input C<t_other_out> - Type: number. Unit: same temperature unit. Meaning: other stream outlet. Limits: any finite value.
 
 Return value: an array reference. A pair C<[p, r]>, with no unit.
 
@@ -1350,31 +1094,17 @@ Finds the mean temperature difference that drives heat through the selected devi
 
 Call form: C<Math::RiceMath::HtHx::mean_temperature_difference($a, $t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out)>. For single precision, call C<mean_temperature_difference_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<a> - Type: number. Unit: none. Meaning: one of C<Counterflow>, C<ParallelFlow>, C<ShellTube { shell_passes }>, C<CrossflowUnmixed>, C<CrossflowCmaxMixed>, C<CrossflowCminMixed> or C<CrossflowBothMixed>. Limits: shell count must be at least 1 when used.
 
-=item C<a>
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-Type: number. Unit: none. Meaning: one of C<Counterflow>, C<ParallelFlow>, C<ShellTube { shell_passes }>, C<CrossflowUnmixed>, C<CrossflowCmaxMixed>, C<CrossflowCminMixed> or C<CrossflowBothMixed>. Limits: shell count must be at least 1 when used.
+Input C<t_hot_out> - Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
 
-=item C<t_hot_in>
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
-
-=item C<t_hot_out>
-
-Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
-
-=item C<t_cold_in>
-
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
-
-=item C<t_cold_out>
-
-Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
-
-=back
+Input C<t_cold_out> - Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
 
 Return value: a Perl number. The corrected mean temperature difference in K or °C difference.
 
@@ -1398,35 +1128,19 @@ Finds the conductance needed to move a known heat duty between known end tempera
 
 Call form: C<Math::RiceMath::HtHx::ua_from_temperatures($a, $t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out, $duty)>. For single precision, call C<ua_from_temperatures_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<a> - Type: number. Unit: none. Meaning: one of C<Counterflow>, C<ParallelFlow>, C<ShellTube { shell_passes }>, C<CrossflowUnmixed>, C<CrossflowCmaxMixed>, C<CrossflowCminMixed> or C<CrossflowBothMixed>. Limits: shell count must be at least 1 when used.
 
-=item C<a>
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-Type: number. Unit: none. Meaning: one of C<Counterflow>, C<ParallelFlow>, C<ShellTube { shell_passes }>, C<CrossflowUnmixed>, C<CrossflowCmaxMixed>, C<CrossflowCminMixed> or C<CrossflowBothMixed>. Limits: shell count must be at least 1 when used.
+Input C<t_hot_out> - Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
 
-=item C<t_hot_in>
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<t_cold_out> - Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
 
-=item C<t_hot_out>
-
-Type: number. Unit: same temperature unit. Meaning: hot outlet temperature. Limits: any finite value.
-
-=item C<t_cold_in>
-
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: any finite value.
-
-=item C<t_cold_out>
-
-Type: number. Unit: same temperature unit. Meaning: cold outlet temperature. Limits: any finite value.
-
-=item C<duty>
-
-Type: number. Unit: W. Meaning: heat to move per second. Limits: finite and at least 0.
-
-=back
+Input C<duty> - Type: number. Unit: W. Meaning: heat to move per second. Limits: finite and at least 0.
 
 Return value: a Perl number. Conductance in W/K.
 
@@ -1450,23 +1164,13 @@ Finds how much to adjust the counterflow mean temperature difference for shell-a
 
 Call form: C<Math::RiceMath::HtHx::shell_tube_correction_factor($p, $r, $shell_passes)>. For single precision, call C<shell_tube_correction_factor_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<p> - Type: number. Unit: none. Meaning: chosen stream temperature ratio P. Limits: finite in [0, 1].
 
-=item C<p>
+Input C<r> - Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
 
-Type: number. Unit: none. Meaning: chosen stream temperature ratio P. Limits: finite in [0, 1].
-
-=item C<r>
-
-Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
-
-=item C<shell_passes>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
-
-=back
+Input C<shell_passes> - Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. Correction factor F, with no unit.
 
@@ -1490,19 +1194,11 @@ Finds the upper limit of the chosen stream temperature ratio for a shell-and-tub
 
 Call form: C<Math::RiceMath::HtHx::shell_tube_max_p($r, $shell_passes)>. For single precision, call C<shell_tube_max_p_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<r> - Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
 
-=item C<r>
-
-Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
-
-=item C<shell_passes>
-
-Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
-
-=back
+Input C<shell_passes> - Type: integer. Unit: count, no unit. Meaning: number of equal casings. Limits: integer in 1..=4294967295.
 
 Return value: a Perl number. The limiting P, with no unit; use a smaller P when R is positive.
 
@@ -1526,23 +1222,13 @@ Finds how much to adjust the counterflow mean temperature difference for a selec
 
 Call form: C<Math::RiceMath::HtHx::correction_factor($arrangement, $p, $r)>. For single precision, call C<correction_factor_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<arrangement> - Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
 
-=item C<arrangement>
+Input C<p> - Type: number. Unit: none. Meaning: chosen stream temperature ratio P. Limits: finite in [0, 1].
 
-Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
-
-=item C<p>
-
-Type: number. Unit: none. Meaning: chosen stream temperature ratio P. Limits: finite in [0, 1].
-
-=item C<r>
-
-Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
-
-=back
+Input C<r> - Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
 
 Return value: a Perl number. Correction factor F, with no unit.
 
@@ -1566,23 +1252,13 @@ Finds what share of the possible heat a device moves for the flow arrangement yo
 
 Call form: C<Math::RiceMath::HtHx::effectiveness($arrangement, $ntu, $cr)>. For single precision, call C<effectiveness_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<arrangement> - Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
 
-=item C<arrangement>
+Input C<ntu> - Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
 
-Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
-
-=item C<ntu>
-
-Type: number. Unit: none. Meaning: exchanger size as NTU. Limits: finite and at least 0.
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. Effectiveness, with no unit.
 
@@ -1606,35 +1282,19 @@ Finds how much heat a device moves and how warm both streams will be when they l
 
 Call form: C<Math::RiceMath::HtHx::rate($arrangement, $t_hot_in, $t_cold_in, $c_hot, $c_cold, $ua)>. For single precision, call C<rate_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<arrangement> - Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
 
-=item C<arrangement>
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
 
-=item C<t_hot_in>
+Input C<c_hot> - Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<c_cold> - Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
 
-=item C<t_cold_in>
-
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
-
-=item C<c_hot>
-
-Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
-
-=item C<c_cold>
-
-Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
-
-=item C<ua>
-
-Type: number. Unit: W/K. Meaning: exchanger conductance. Limits: finite and at least 0.
-
-=back
+Input C<ua> - Type: number. Unit: W/K. Meaning: exchanger conductance. Limits: finite and at least 0.
 
 Return value: a hash reference with keys C<duty>, C<t_hot_out> and C<t_cold_out>. A C<Rating> with C<duty> in W and C<t_hot_out> and C<t_cold_out> in the input temperature unit.
 
@@ -1659,23 +1319,13 @@ Finds the size needed for a requested heat share with the flow arrangement you s
 
 Call form: C<Math::RiceMath::HtHx::ntu($arrangement, $effectiveness, $cr)>. For single precision, call C<ntu_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<arrangement> - Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
 
-=item C<arrangement>
+Input C<effectiveness> - Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
 
-Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
-
-=item C<effectiveness>
-
-Type: number. Unit: none. Meaning: requested share of the largest possible duty. Limits: finite in [0, 1].
-
-=item C<cr>
-
-Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-
-=back
+Input C<cr> - Type: number. Unit: none. Meaning: smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 Return value: a Perl number. NTU, with no unit.
 
@@ -1699,35 +1349,19 @@ Finds the conductance needed to move a requested heat duty. Use it when you know
 
 Call form: C<Math::RiceMath::HtHx::size_ua($arrangement, $t_hot_in, $t_cold_in, $c_hot, $c_cold, $duty)>. For single precision, call C<size_ua_f32> with the same arguments.
 
-Inputs, in call order:
+The inputs, in call order, are:
 
-=over 4
+Input C<arrangement> - Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
 
-=item C<arrangement>
+Input C<t_hot_in> - Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
 
-Type: integer or arrayref. Unit: none. Meaning: flow arrangement code: 0 counterflow, 1 parallel flow, 2 shell and tube, 3 crossflow unmixed, 4 crossflow Cmax mixed, 5 crossflow Cmin mixed, 6 crossflow both mixed. Limits: 0 to 6; for shell and tube write C<[2, shell_passes]> with at least 1 pass.
+Input C<t_cold_in> - Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
 
-=item C<t_hot_in>
+Input C<c_hot> - Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
 
-Type: number. Unit: °C or K. Meaning: hot inlet temperature. Limits: any finite value.
+Input C<c_cold> - Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
 
-=item C<t_cold_in>
-
-Type: number. Unit: same temperature unit. Meaning: cold inlet temperature. Limits: finite and at most C<t_hot_in>.
-
-=item C<c_hot>
-
-Type: number. Unit: W/K. Meaning: hot heat capacity rate. Limits: finite and greater than 0.
-
-=item C<c_cold>
-
-Type: number. Unit: W/K. Meaning: cold heat capacity rate. Limits: finite and greater than 0.
-
-=item C<duty>
-
-Type: number. Unit: W. Meaning: heat to move per second. Limits: finite and at least 0.
-
-=back
+Input C<duty> - Type: number. Unit: W. Meaning: heat to move per second. Limits: finite and at least 0.
 
 Return value: a Perl number. Conductance in W/K.
 
