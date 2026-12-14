@@ -149,7 +149,10 @@ fn readme_indexes_every_root_function_with_units() {
             .map(str::trim)
             .filter(|s| !s.is_empty())
         {
-            assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+            assert!(
+                readme.contains(&format!("| [`{name}`](#{name}) |")),
+                "missing {name}"
+            );
         }
     }
 }
@@ -262,10 +265,25 @@ fn readme_and_guide_links_resolve_inside_repository() {
     );
     for page in pages {
         let text = std::fs::read_to_string(&page).unwrap();
-        for link in text.split("](").skip(1) {
+        // The shared Languages line names pages supplied by other language rows.
+        // tools/check_pages.py checks that line against the common navigation.
+        let body = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for link in body.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let target = target.split('#').next().unwrap();
-            let resolved = page.parent().unwrap().join(target).canonicalize();
+            if target.is_empty() {
+                continue; // A link inside the page.
+            }
+            let base = "https://github.com/ricemath/ricemath-ht-hx/blob/main/";
+            let resolved = match target.strip_prefix(base) {
+                Some(local) => root.join(local).canonicalize(),
+                None if target.starts_with("https://") => continue,
+                None => page.parent().unwrap().join(target).canonicalize(),
+            };
             assert!(resolved.is_ok(), "{}: broken link {target}", page.display());
             assert!(
                 resolved.unwrap().starts_with(root),
@@ -281,10 +299,13 @@ fn guide_index_covers_readme_tasks_and_search_questions() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let readme = include_str!("../README.md");
-    let tasks = readme.split("## What you can calculate").nth(1).unwrap();
-    let tasks = tasks.split("\n## ").next().unwrap();
+    let tasks = readme.split("\n## Functions\n").nth(1).unwrap();
+    let tasks = tasks.split("\n### ").next().unwrap();
     let questions = index.split("## Which function do I need?").nth(1).unwrap();
-    for link in tasks.split("](docs/guide/").skip(1) {
+    for link in tasks
+        .split("](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/")
+        .skip(1)
+    {
         let page = link.split(')').next().unwrap();
         if page != "index.md" {
             assert!(index.contains(&format!("]({page})")), "unindexed {page}");
@@ -346,4 +367,1191 @@ fn heat_exchanger_duty_and_outlet_temperatures_block_1() -> Result<(), ricemath_
     assert_eq!(idle.duty, 0.0);
     assert_eq!((idle.t_hot_out, idle.t_cold_out), (hot_in, cold_in));
     Ok(())
+}
+
+// README examples: each block is copied into a function below and run.
+// A test compares the README block with the copy and the printed result.
+
+fn readme_run_quick_start_result() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example quick_start_result start
+        use ricemath_ht_hx::{Arrangement, counterflow_effectiveness, rate};
+        let ntu = 1.0_f64; // UA / Cmin, no unit.
+        let cr = 1.0_f64; // Cmin / Cmax, no unit.
+        let eps = counterflow_effectiveness(ntu, cr)?;
+        println!("effectiveness {eps}");
+        // Inlets in degrees C; capacity rates and UA in W/K.
+        let rated = rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+        println!("duty {} W", rated.duty);
+        println!("hot out {}, cold out {}", rated.t_hot_out, rated.t_cold_out);
+        Ok(())
+        // readme-example quick_start_result end
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_quick_start_error() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example quick_start_error start
+        use ricemath_ht_hx::{Error, counterflow_effectiveness};
+        // Cr must be in [0, 1]. Here Cmax / Cmin = 2 was given by mistake.
+        match counterflow_effectiveness(1.5_f64, 2.0) {
+            Ok(eps) => println!("effectiveness {eps:.4}"),
+            Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+            Err(other) => println!("error: {other}"),
+        }
+        // readme-example quick_start_error end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_counterflow_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example counterflow_effectiveness start
+        use ricemath_ht_hx::counterflow_effectiveness;
+        let x = counterflow_effectiveness(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example counterflow_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_parallel_flow_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example parallel_flow_effectiveness start
+        use ricemath_ht_hx::parallel_flow_effectiveness;
+        let x = parallel_flow_effectiveness(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example parallel_flow_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_phase_change_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example phase_change_effectiveness start
+        use ricemath_ht_hx::phase_change_effectiveness;
+        let x = phase_change_effectiveness(1.5_f64)?;
+        println!("{x:.4}");
+        // readme-example phase_change_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_shell_tube_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example shell_tube_effectiveness start
+        use ricemath_ht_hx::shell_tube_effectiveness;
+        let x = shell_tube_effectiveness(1.5_f64, 0.5, 2)?;
+        println!("{x:.4}");
+        // readme-example shell_tube_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_unmixed_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_unmixed_effectiveness start
+        use ricemath_ht_hx::crossflow_unmixed_effectiveness;
+        let x = crossflow_unmixed_effectiveness(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_unmixed_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_unmixed_effectiveness_approx() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_unmixed_effectiveness_approx start
+        use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx;
+        let x = crossflow_unmixed_effectiveness_approx(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_unmixed_effectiveness_approx end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_cmax_mixed_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_cmax_mixed_effectiveness start
+        use ricemath_ht_hx::crossflow_cmax_mixed_effectiveness;
+        let x = crossflow_cmax_mixed_effectiveness(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_cmax_mixed_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_cmin_mixed_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_cmin_mixed_effectiveness start
+        use ricemath_ht_hx::crossflow_cmin_mixed_effectiveness;
+        let x = crossflow_cmin_mixed_effectiveness(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_cmin_mixed_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_both_mixed_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_both_mixed_effectiveness start
+        use ricemath_ht_hx::crossflow_both_mixed_effectiveness;
+        let x = crossflow_both_mixed_effectiveness(1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_both_mixed_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_counterflow_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example counterflow_ntu start
+        use ricemath_ht_hx::counterflow_ntu;
+        let x = counterflow_ntu(0.6_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example counterflow_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_parallel_flow_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example parallel_flow_ntu start
+        use ricemath_ht_hx::parallel_flow_ntu;
+        let x = parallel_flow_ntu(0.4_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example parallel_flow_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_phase_change_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example phase_change_ntu start
+        use ricemath_ht_hx::phase_change_ntu;
+        let x = phase_change_ntu(0.6_f64)?;
+        println!("{x:.4}");
+        // readme-example phase_change_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_shell_tube_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example shell_tube_ntu start
+        use ricemath_ht_hx::shell_tube_ntu;
+        let x = shell_tube_ntu(0.6_f64, 0.5, 2)?;
+        println!("{x:.4}");
+        // readme-example shell_tube_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_unmixed_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_unmixed_ntu start
+        use ricemath_ht_hx::crossflow_unmixed_ntu;
+        let x = crossflow_unmixed_ntu(0.6_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_unmixed_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_cmax_mixed_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_cmax_mixed_ntu start
+        use ricemath_ht_hx::crossflow_cmax_mixed_ntu;
+        let x = crossflow_cmax_mixed_ntu(0.6_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_cmax_mixed_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_cmin_mixed_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_cmin_mixed_ntu start
+        use ricemath_ht_hx::crossflow_cmin_mixed_ntu;
+        let x = crossflow_cmin_mixed_ntu(0.6_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example crossflow_cmin_mixed_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_both_mixed_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_both_mixed_ntu start
+        use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu;
+        let x = crossflow_both_mixed_ntu(0.6_f64, 0.5);
+        println!("{x:?}");
+        // readme-example crossflow_both_mixed_ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_crossflow_both_mixed_peak() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example crossflow_both_mixed_peak start
+        use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak;
+        let x = crossflow_both_mixed_peak(0.5_f64)?;
+        println!("{x:.4?}");
+        // readme-example crossflow_both_mixed_peak end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_series_counterflow_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example series_counterflow_effectiveness start
+        use ricemath_ht_hx::shell_tube::series_counterflow_effectiveness;
+        let x = series_counterflow_effectiveness(0.5_f64, 0.5, 3)?;
+        println!("{x:.4}");
+        // readme-example series_counterflow_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_series_counterflow_unit_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example series_counterflow_unit_effectiveness start
+        use ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness;
+        let x = series_counterflow_unit_effectiveness(0.5_f64, 0.5, 3)?;
+        println!("{x:.4}");
+        // readme-example series_counterflow_unit_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_series_parallel_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example series_parallel_effectiveness start
+        use ricemath_ht_hx::shell_tube::series_parallel_effectiveness;
+        let x = series_parallel_effectiveness(0.5_f64, 0.5, 3)?;
+        println!("{x:.4}");
+        // readme-example series_parallel_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_series_parallel_unit_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example series_parallel_unit_effectiveness start
+        use ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness;
+        let x = series_parallel_unit_effectiveness(0.5_f64, 0.5, 3)?;
+        println!("{x:.4}");
+        // readme-example series_parallel_unit_effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_counterflow_temperatures_at() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example counterflow_temperatures_at start
+        use ricemath_ht_hx::flow::counterflow_temperatures_at;
+        let x = counterflow_temperatures_at(100.0_f64, 20.0, 2.0, 2.0, 2.0, 0.5)?;
+        println!("{x:.4?}");
+        // readme-example counterflow_temperatures_at end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_parallel_flow_temperatures_at() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example parallel_flow_temperatures_at start
+        use ricemath_ht_hx::flow::parallel_flow_temperatures_at;
+        let x = parallel_flow_temperatures_at(100.0_f64, 20.0, 2.0, 2.0, 2.0, 0.5)?;
+        println!("{x:.4?}");
+        // readme-example parallel_flow_temperatures_at end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_log_mean_temperature_difference() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example log_mean_temperature_difference start
+        use ricemath_ht_hx::log_mean_temperature_difference;
+        let x = log_mean_temperature_difference(40.0_f64, 20.0)?;
+        println!("{x:.4}");
+        // readme-example log_mean_temperature_difference end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_counterflow_lmtd() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example counterflow_lmtd start
+        use ricemath_ht_hx::counterflow_lmtd;
+        let x = counterflow_lmtd(100.0_f64, 60.0, 20.0, 50.0)?;
+        println!("{x:.4}");
+        // readme-example counterflow_lmtd end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_parallel_flow_lmtd() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example parallel_flow_lmtd start
+        use ricemath_ht_hx::parallel_flow_lmtd;
+        let x = parallel_flow_lmtd(100.0_f64, 60.0, 20.0, 40.0)?;
+        println!("{x:.4}");
+        // readme-example parallel_flow_lmtd end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_p_and_r() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example p_and_r start
+        use ricemath_ht_hx::lmtd::p_and_r;
+        let x = p_and_r(20.0_f64, 60.0, 100.0, 60.0)?;
+        println!("{x:.4?}");
+        // readme-example p_and_r end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_mean_temperature_difference() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example mean_temperature_difference start
+        use ricemath_ht_hx::{Arrangement, lmtd::mean_temperature_difference};
+        let x = mean_temperature_difference(Arrangement::Counterflow, 100.0_f64, 60.0, 20.0, 50.0)?;
+        println!("{x:.4}");
+        // readme-example mean_temperature_difference end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_ua_from_temperatures() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example ua_from_temperatures start
+        use ricemath_ht_hx::{Arrangement, lmtd::ua_from_temperatures};
+        let x = ua_from_temperatures(Arrangement::Counterflow, 100.0_f64, 60.0, 20.0, 50.0, 60.0)?;
+        println!("{x:.4}");
+        // readme-example ua_from_temperatures end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_shell_tube_correction_factor() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example shell_tube_correction_factor start
+        use ricemath_ht_hx::shell_tube_correction_factor;
+        let x = shell_tube_correction_factor(0.5_f64, 1.0, 1)?;
+        println!("{x:.4}");
+        // readme-example shell_tube_correction_factor end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_shell_tube_max_p() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example shell_tube_max_p start
+        use ricemath_ht_hx::shell_tube_max_p;
+        let x = shell_tube_max_p(1.0_f64, 1)?;
+        println!("{x:.4}");
+        // readme-example shell_tube_max_p end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_correction_factor() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example correction_factor start
+        use ricemath_ht_hx::{Arrangement, correction::correction_factor};
+        let x = correction_factor(Arrangement::ShellTube { shell_passes: 1 }, 0.5_f64, 1.0)?;
+        println!("{x:.4}");
+        // readme-example correction_factor end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_effectiveness() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example effectiveness start
+        use ricemath_ht_hx::{Arrangement, effectiveness};
+        let x = effectiveness(Arrangement::Counterflow, 1.5_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example effectiveness end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_rate() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example rate start
+        use ricemath_ht_hx::{Arrangement, rate};
+        let x = rate(Arrangement::Counterflow, 100.0_f64, 20.0, 2.0, 2.0, 2.0)?;
+        println!("{x:.4?}");
+        // readme-example rate end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_ntu() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example ntu start
+        use ricemath_ht_hx::{Arrangement, rating::ntu};
+        let x = ntu(Arrangement::Counterflow, 0.6_f64, 0.5)?;
+        println!("{x:.4}");
+        // readme-example ntu end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_size_ua() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example size_ua start
+        use ricemath_ht_hx::{Arrangement, rating::size_ua};
+        let x = size_ua(Arrangement::Counterflow, 100.0_f64, 20.0, 2.0, 2.0, 40.0)?;
+        println!("{x:.4}");
+        // readme-example size_ua end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_from_f64() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example from_f64 start
+        use ricemath_ht_hx::Float;
+        let x = <f32 as Float>::from_f64(0.1);
+        println!("{x}");
+        // readme-example from_f64 end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_to_f64() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example to_f64 start
+        use ricemath_ht_hx::Float;
+        let x = Float::to_f64(1.5_f32);
+        println!("{x}");
+        // readme-example to_f64 end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_abs() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example abs start
+        use ricemath_ht_hx::Float;
+        let x = Float::abs(-2.5_f64);
+        println!("{x}");
+        // readme-example abs end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_min() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example min start
+        use ricemath_ht_hx::Float;
+        let x = Float::min(1.0_f64, 2.0);
+        println!("{x}");
+        // readme-example min end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_max() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example max start
+        use ricemath_ht_hx::Float;
+        let x = Float::max(1.0_f64, 2.0);
+        println!("{x}");
+        // readme-example max end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_sqrt() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example sqrt start
+        use ricemath_ht_hx::Float;
+        let x = Float::sqrt(2.0_f64);
+        println!("{x:.6}");
+        // readme-example sqrt end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_exp() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example exp start
+        use ricemath_ht_hx::Float;
+        let x = Float::exp(1.0_f64);
+        println!("{x:.6}");
+        // readme-example exp end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_exp_m1() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example exp_m1 start
+        use ricemath_ht_hx::Float;
+        let x = Float::exp_m1(1.0e-10_f64);
+        println!("{x:e}");
+        // readme-example exp_m1 end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_ln() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example ln start
+        use ricemath_ht_hx::Float;
+        let x = Float::ln(10.0_f64);
+        println!("{x:.6}");
+        // readme-example ln end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_ln_1p() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example ln_1p start
+        use ricemath_ht_hx::Float;
+        let x = Float::ln_1p(1.0e-10_f64);
+        println!("{x:e}");
+        // readme-example ln_1p end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_is_nan() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example is_nan start
+        use ricemath_ht_hx::Float;
+        let x = Float::is_nan(f64::NAN);
+        println!("{x}");
+        // readme-example is_nan end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+fn readme_run_is_finite() -> String {
+    use core::fmt::Write as _;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {
+            writeln!(out, $($t)*).unwrap()
+        };
+    }
+    let mut run = || -> Result<(), ricemath_ht_hx::Error> {
+        // readme-example is_finite start
+        use ricemath_ht_hx::Float;
+        let x = Float::is_finite(f64::INFINITY);
+        println!("{x}");
+        // readme-example is_finite end
+        Ok(())
+    };
+    run().unwrap();
+    out
+}
+
+type ReadmeRunner = (&'static str, fn() -> String);
+
+const README_RUNNERS: [ReadmeRunner; 51] = [
+    ("quick_start_result", readme_run_quick_start_result),
+    ("quick_start_error", readme_run_quick_start_error),
+    (
+        "counterflow_effectiveness",
+        readme_run_counterflow_effectiveness,
+    ),
+    (
+        "parallel_flow_effectiveness",
+        readme_run_parallel_flow_effectiveness,
+    ),
+    (
+        "phase_change_effectiveness",
+        readme_run_phase_change_effectiveness,
+    ),
+    (
+        "shell_tube_effectiveness",
+        readme_run_shell_tube_effectiveness,
+    ),
+    (
+        "crossflow_unmixed_effectiveness",
+        readme_run_crossflow_unmixed_effectiveness,
+    ),
+    (
+        "crossflow_unmixed_effectiveness_approx",
+        readme_run_crossflow_unmixed_effectiveness_approx,
+    ),
+    (
+        "crossflow_cmax_mixed_effectiveness",
+        readme_run_crossflow_cmax_mixed_effectiveness,
+    ),
+    (
+        "crossflow_cmin_mixed_effectiveness",
+        readme_run_crossflow_cmin_mixed_effectiveness,
+    ),
+    (
+        "crossflow_both_mixed_effectiveness",
+        readme_run_crossflow_both_mixed_effectiveness,
+    ),
+    ("counterflow_ntu", readme_run_counterflow_ntu),
+    ("parallel_flow_ntu", readme_run_parallel_flow_ntu),
+    ("phase_change_ntu", readme_run_phase_change_ntu),
+    ("shell_tube_ntu", readme_run_shell_tube_ntu),
+    ("crossflow_unmixed_ntu", readme_run_crossflow_unmixed_ntu),
+    (
+        "crossflow_cmax_mixed_ntu",
+        readme_run_crossflow_cmax_mixed_ntu,
+    ),
+    (
+        "crossflow_cmin_mixed_ntu",
+        readme_run_crossflow_cmin_mixed_ntu,
+    ),
+    (
+        "crossflow_both_mixed_ntu",
+        readme_run_crossflow_both_mixed_ntu,
+    ),
+    (
+        "crossflow_both_mixed_peak",
+        readme_run_crossflow_both_mixed_peak,
+    ),
+    (
+        "series_counterflow_effectiveness",
+        readme_run_series_counterflow_effectiveness,
+    ),
+    (
+        "series_counterflow_unit_effectiveness",
+        readme_run_series_counterflow_unit_effectiveness,
+    ),
+    (
+        "series_parallel_effectiveness",
+        readme_run_series_parallel_effectiveness,
+    ),
+    (
+        "series_parallel_unit_effectiveness",
+        readme_run_series_parallel_unit_effectiveness,
+    ),
+    (
+        "counterflow_temperatures_at",
+        readme_run_counterflow_temperatures_at,
+    ),
+    (
+        "parallel_flow_temperatures_at",
+        readme_run_parallel_flow_temperatures_at,
+    ),
+    (
+        "log_mean_temperature_difference",
+        readme_run_log_mean_temperature_difference,
+    ),
+    ("counterflow_lmtd", readme_run_counterflow_lmtd),
+    ("parallel_flow_lmtd", readme_run_parallel_flow_lmtd),
+    ("p_and_r", readme_run_p_and_r),
+    (
+        "mean_temperature_difference",
+        readme_run_mean_temperature_difference,
+    ),
+    ("ua_from_temperatures", readme_run_ua_from_temperatures),
+    (
+        "shell_tube_correction_factor",
+        readme_run_shell_tube_correction_factor,
+    ),
+    ("shell_tube_max_p", readme_run_shell_tube_max_p),
+    ("correction_factor", readme_run_correction_factor),
+    ("effectiveness", readme_run_effectiveness),
+    ("rate", readme_run_rate),
+    ("ntu", readme_run_ntu),
+    ("size_ua", readme_run_size_ua),
+    ("from_f64", readme_run_from_f64),
+    ("to_f64", readme_run_to_f64),
+    ("abs", readme_run_abs),
+    ("min", readme_run_min),
+    ("max", readme_run_max),
+    ("sqrt", readme_run_sqrt),
+    ("exp", readme_run_exp),
+    ("exp_m1", readme_run_exp_m1),
+    ("ln", readme_run_ln),
+    ("ln_1p", readme_run_ln_1p),
+    ("is_nan", readme_run_is_nan),
+    ("is_finite", readme_run_is_finite),
+];
+
+fn readme_examples() -> Vec<(Vec<String>, String)> {
+    let lines: Vec<&str> = include_str!("../README.md").lines().collect();
+    let mut found = Vec::new();
+    let mut at = 0;
+    while at < lines.len() {
+        if lines[at].trim() != "```rust" {
+            at += 1;
+            continue;
+        }
+        let start = at + 1;
+        let mut end = start;
+        while lines[end].trim() != "```" {
+            end += 1;
+        }
+        let mut next = end + 1;
+        while lines.get(next).is_some_and(|line| line.trim().is_empty()) {
+            next += 1;
+        }
+        at = end + 1;
+        if lines.get(next).map(|line| line.trim()) != Some("Printed result:") {
+            continue;
+        }
+        next += 1;
+        while lines[next].trim().is_empty() {
+            next += 1;
+        }
+        assert_eq!(lines[next].trim(), "```text");
+        let first = next + 1;
+        let mut last = first;
+        while lines[last].trim() != "```" {
+            last += 1;
+        }
+        let mut code: Vec<String> = lines[start..end]
+            .iter()
+            .map(|line| line.trim().to_string())
+            .filter(|line| !line.is_empty())
+            .collect();
+        if code.iter().any(|line| line.starts_with("fn main")) {
+            code.retain(|line| !line.starts_with("fn main"));
+            code.pop();
+        }
+        let printed: Vec<&str> = lines[first..last].iter().map(|line| line.trim()).collect();
+        found.push((code, printed.join("\n")));
+        at = last + 1;
+    }
+    found
+}
+
+#[test]
+fn readme_examples_run_and_give_the_printed_result() {
+    // Given each README example, when its tested copy runs, then it prints the result shown.
+    let source = include_str!("doc_examples.rs");
+    let examples = readme_examples();
+    assert_eq!(examples.len(), README_RUNNERS.len(), "example count");
+    for ((id, run), (code, printed)) in README_RUNNERS.iter().zip(examples) {
+        let start = format!("// readme-example {id} start\n");
+        let end = format!("// readme-example {id} end\n");
+        let copy = source
+            .split_once(&start)
+            .unwrap()
+            .1
+            .split_once(&end)
+            .unwrap()
+            .0;
+        let copy: Vec<String> = copy
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(str::to_string)
+            .collect();
+        assert_eq!(
+            copy, code,
+            "README example {id} differs from its tested copy"
+        );
+        assert_eq!(
+            run().trim(),
+            printed.trim(),
+            "README example {id} prints other text"
+        );
+    }
 }
