@@ -131,7 +131,8 @@ The Rust functions that work on number types are not in Perl, because Perl alrea
 
 ### `counterflow_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
+**In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
+
 - **Call:** `Math::RiceMath::HtHx::counterflow_effectiveness($ntu, $cr)`. For single precision, call `counterflow_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -160,7 +161,8 @@ printf "%.6f\n", counterflow_effectiveness( 2, 0.5 );
 
 ### `parallel_flow_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
+**In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
+
 - **Call:** `Math::RiceMath::HtHx::parallel_flow_effectiveness($ntu, $cr)`. For single precision, call `parallel_flow_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -189,7 +191,8 @@ printf "%.6f\n", parallel_flow_effectiveness( 2, 0.5 );
 
 ### `phase_change_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
+**In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
+
 - **Call:** `Math::RiceMath::HtHx::phase_change_effectiveness($ntu)`. For single precision, call `phase_change_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -217,7 +220,8 @@ printf "%.6f\n", phase_change_effectiveness( 2 );
 
 ### `shell_tube_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
+**In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
+
 - **Call:** `Math::RiceMath::HtHx::shell_tube_effectiveness($ntu, $cr, $shell_passes)`. For single precision, call `shell_tube_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -247,7 +251,8 @@ printf "%.6f\n", shell_tube_effectiveness( 2, 0.5, 2 );
 
 ### `crossflow_unmixed_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
+**In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_unmixed_effectiveness($ntu, $cr)`. For single precision, call `crossflow_unmixed_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -276,7 +281,8 @@ printf "%.6f\n", crossflow_unmixed_effectiveness( 2, 0.5 );
 
 ### `crossflow_unmixed_effectiveness_approx`
 
-- **In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
+**In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_unmixed_effectiveness_approx($ntu, $cr)`. For single precision, call `crossflow_unmixed_effectiveness_approx_f32` with the same arguments.
 - **Inputs:**
 
@@ -305,7 +311,8 @@ printf "%.6f\n", crossflow_unmixed_effectiveness_approx( 2, 0.5 );
 
 ### `crossflow_cmax_mixed_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+**In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_cmax_mixed_effectiveness($ntu, $cr)`. For single precision, call `crossflow_cmax_mixed_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -334,7 +341,8 @@ printf "%.6f\n", crossflow_cmax_mixed_effectiveness( 2, 0.5 );
 
 ### `crossflow_cmin_mixed_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+**In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_cmin_mixed_effectiveness($ntu, $cr)`. For single precision, call `crossflow_cmin_mixed_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -363,7 +371,8 @@ printf "%.6f\n", crossflow_cmin_mixed_effectiveness( 2, 0.5 );
 
 ### `crossflow_both_mixed_effectiveness`
 
-- **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+**In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_both_mixed_effectiveness($ntu, $cr)`. For single precision, call `crossflow_both_mixed_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -392,7 +401,8 @@ printf "%.6f\n", crossflow_both_mixed_effectiveness( 2, 0.5 );
 
 ### `counterflow_ntu`
 
-- **In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
+**In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
+
 - **Call:** `Math::RiceMath::HtHx::counterflow_ntu($effectiveness, $cr)`. For single precision, call `counterflow_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -421,7 +431,8 @@ printf "%.6f\n", counterflow_ntu( 0.5, 0.5 );
 
 ### `parallel_flow_ntu`
 
-- **In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+**In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+
 - **Call:** `Math::RiceMath::HtHx::parallel_flow_ntu($effectiveness, $cr)`. For single precision, call `parallel_flow_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -450,7 +461,8 @@ printf "%.6f\n", parallel_flow_ntu( 0.5, 0.5 );
 
 ### `phase_change_ntu`
 
-- **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
+**In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
+
 - **Call:** `Math::RiceMath::HtHx::phase_change_ntu($effectiveness)`. For single precision, call `phase_change_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -478,7 +490,8 @@ printf "%.6f\n", phase_change_ntu( 0.5 );
 
 ### `shell_tube_ntu`
 
-- **In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+**In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+
 - **Call:** `Math::RiceMath::HtHx::shell_tube_ntu($effectiveness, $cr, $shell_passes)`. For single precision, call `shell_tube_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -508,7 +521,8 @@ printf "%.6f\n", shell_tube_ntu( 0.5, 0.5, 2 );
 
 ### `crossflow_unmixed_ntu`
 
-- **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
+**In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_unmixed_ntu($effectiveness, $cr)`. For single precision, call `crossflow_unmixed_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -537,7 +551,8 @@ printf "%.6f\n", crossflow_unmixed_ntu( 0.5, 0.5 );
 
 ### `crossflow_cmax_mixed_ntu`
 
-- **In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+**In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_cmax_mixed_ntu($effectiveness, $cr)`. For single precision, call `crossflow_cmax_mixed_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -566,7 +581,8 @@ printf "%.6f\n", crossflow_cmax_mixed_ntu( 0.5, 0.5 );
 
 ### `crossflow_cmin_mixed_ntu`
 
-- **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+**In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_cmin_mixed_ntu($effectiveness, $cr)`. For single precision, call `crossflow_cmin_mixed_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -595,7 +611,8 @@ printf "%.6f\n", crossflow_cmin_mixed_ntu( 0.5, 0.5 );
 
 ### `crossflow_both_mixed_ntu`
 
-- **In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
+**In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_both_mixed_ntu($effectiveness, $cr)`. For single precision, call `crossflow_both_mixed_ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -624,7 +641,8 @@ printf "%.6f\n", crossflow_both_mixed_ntu( 0.5, 0.5 );
 
 ### `crossflow_both_mixed_peak`
 
-- **In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+**In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+
 - **Call:** `Math::RiceMath::HtHx::crossflow_both_mixed_peak($cr)`. For single precision, call `crossflow_both_mixed_peak_f32` with the same arguments.
 - **Inputs:**
 
@@ -653,7 +671,8 @@ printf "%.6f %.6f\n", @{$value};
 
 ### `series_counterflow_effectiveness`
 
-- **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
+**In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
+
 - **Call:** `Math::RiceMath::HtHx::series_counterflow_effectiveness($unit_effectiveness, $cr, $units)`. For single precision, call `series_counterflow_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -683,7 +702,8 @@ printf "%.6f\n", series_counterflow_effectiveness( 0.5, 0.5, 2 );
 
 ### `series_counterflow_unit_effectiveness`
 
-- **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+**In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+
 - **Call:** `Math::RiceMath::HtHx::series_counterflow_unit_effectiveness($effectiveness, $cr, $units)`. For single precision, call `series_counterflow_unit_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -713,7 +733,8 @@ printf "%.6f\n", series_counterflow_unit_effectiveness( 0.6, 0.5, 2 );
 
 ### `series_parallel_effectiveness`
 
-- **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
+**In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
+
 - **Call:** `Math::RiceMath::HtHx::series_parallel_effectiveness($unit_effectiveness, $cr, $units)`. For single precision, call `series_parallel_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -743,7 +764,8 @@ printf "%.6f\n", series_parallel_effectiveness( 0.5, 0.5, 2 );
 
 ### `series_parallel_unit_effectiveness`
 
-- **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+**In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+
 - **Call:** `Math::RiceMath::HtHx::series_parallel_unit_effectiveness($effectiveness, $cr, $units)`. For single precision, call `series_parallel_unit_effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -773,7 +795,8 @@ printf "%.6f\n", series_parallel_unit_effectiveness( 0.5, 0.5, 2 );
 
 ### `counterflow_temperatures_at`
 
-- **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
+**In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
+
 - **Call:** `Math::RiceMath::HtHx::counterflow_temperatures_at($t_hot_in, $t_cold_in, $c_hot, $c_cold, $ua, $z)`. For single precision, call `counterflow_temperatures_at_f32` with the same arguments.
 - **Inputs:**
 
@@ -807,7 +830,8 @@ printf "%.6f %.6f\n", @{$value};
 
 ### `parallel_flow_temperatures_at`
 
-- **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+**In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+
 - **Call:** `Math::RiceMath::HtHx::parallel_flow_temperatures_at($t_hot_in, $t_cold_in, $c_hot, $c_cold, $ua, $z)`. For single precision, call `parallel_flow_temperatures_at_f32` with the same arguments.
 - **Inputs:**
 
@@ -841,7 +865,8 @@ printf "%.6f %.6f\n", @{$value};
 
 ### `log_mean_temperature_difference`
 
-- **In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
+**In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
+
 - **Call:** `Math::RiceMath::HtHx::log_mean_temperature_difference($dt_a, $dt_b)`. For single precision, call `log_mean_temperature_difference_f32` with the same arguments.
 - **Inputs:**
 
@@ -870,7 +895,8 @@ printf "%.6f\n", log_mean_temperature_difference( 30, 10 );
 
 ### `counterflow_lmtd`
 
-- **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+**In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+
 - **Call:** `Math::RiceMath::HtHx::counterflow_lmtd($t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out)`. For single precision, call `counterflow_lmtd_f32` with the same arguments.
 - **Inputs:**
 
@@ -901,7 +927,8 @@ printf "%.6f\n", counterflow_lmtd( 100, 60, 20, 40 );
 
 ### `parallel_flow_lmtd`
 
-- **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
+**In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
+
 - **Call:** `Math::RiceMath::HtHx::parallel_flow_lmtd($t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out)`. For single precision, call `parallel_flow_lmtd_f32` with the same arguments.
 - **Inputs:**
 
@@ -932,7 +959,8 @@ printf "%.6f\n", parallel_flow_lmtd( 100, 60, 20, 40 );
 
 ### `p_and_r`
 
-- **In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+**In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+
 - **Call:** `Math::RiceMath::HtHx::p_and_r($t_in, $t_out, $t_other_in, $t_other_out)`. For single precision, call `p_and_r_f32` with the same arguments.
 - **Inputs:**
 
@@ -964,7 +992,8 @@ printf "%.6f %.6f\n", @{$value};
 
 ### `mean_temperature_difference`
 
-- **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+**In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+
 - **Call:** `Math::RiceMath::HtHx::mean_temperature_difference($a, $t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out)`. For single precision, call `mean_temperature_difference_f32` with the same arguments.
 - **Inputs:**
 
@@ -996,7 +1025,8 @@ printf "%.6f\n", mean_temperature_difference( 0, 100, 60, 20, 40 );
 
 ### `ua_from_temperatures`
 
-- **In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+**In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+
 - **Call:** `Math::RiceMath::HtHx::ua_from_temperatures($a, $t_hot_in, $t_hot_out, $t_cold_in, $t_cold_out, $duty)`. For single precision, call `ua_from_temperatures_f32` with the same arguments.
 - **Inputs:**
 
@@ -1029,7 +1059,8 @@ printf "%.6f\n", ua_from_temperatures( 0, 100, 60, 20, 40, 80 );
 
 ### `shell_tube_correction_factor`
 
-- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
+
 - **Call:** `Math::RiceMath::HtHx::shell_tube_correction_factor($p, $r, $shell_passes)`. For single precision, call `shell_tube_correction_factor_f32` with the same arguments.
 - **Inputs:**
 
@@ -1059,7 +1090,8 @@ printf "%.6f\n", shell_tube_correction_factor( 0.4, 0.5, 2 );
 
 ### `shell_tube_max_p`
 
-- **In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
+**In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
+
 - **Call:** `Math::RiceMath::HtHx::shell_tube_max_p($r, $shell_passes)`. For single precision, call `shell_tube_max_p_f32` with the same arguments.
 - **Inputs:**
 
@@ -1088,7 +1120,8 @@ printf "%.6f\n", shell_tube_max_p( 0.5, 2 );
 
 ### `correction_factor`
 
-- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+
 - **Call:** `Math::RiceMath::HtHx::correction_factor($arrangement, $p, $r)`. For single precision, call `correction_factor_f32` with the same arguments.
 - **Inputs:**
 
@@ -1118,7 +1151,8 @@ printf "%.6f\n", correction_factor( [2, 2], 0.4, 0.5 );
 
 ### `effectiveness`
 
-- **In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
+**In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
+
 - **Call:** `Math::RiceMath::HtHx::effectiveness($arrangement, $ntu, $cr)`. For single precision, call `effectiveness_f32` with the same arguments.
 - **Inputs:**
 
@@ -1148,7 +1182,8 @@ printf "%.6f\n", effectiveness( 0, 2, 0.5 );
 
 ### `rate`
 
-- **In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+**In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+
 - **Call:** `Math::RiceMath::HtHx::rate($arrangement, $t_hot_in, $t_cold_in, $c_hot, $c_cold, $ua)`. For single precision, call `rate_f32` with the same arguments.
 - **Inputs:**
 
@@ -1182,7 +1217,8 @@ printf "%.6f %.6f %.6f\n", @{$value}{qw(duty t_hot_out t_cold_out)};
 
 ### `ntu`
 
-- **In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
+**In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
+
 - **Call:** `Math::RiceMath::HtHx::ntu($arrangement, $effectiveness, $cr)`. For single precision, call `ntu_f32` with the same arguments.
 - **Inputs:**
 
@@ -1212,7 +1248,8 @@ printf "%.6f\n", ntu( 0, 0.5, 0.5 );
 
 ### `size_ua`
 
-- **In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+**In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+
 - **Call:** `Math::RiceMath::HtHx::size_ua($arrangement, $t_hot_in, $t_cold_in, $c_hot, $c_cold, $duty)`. For single precision, call `size_ua_f32` with the same arguments.
 - **Inputs:**
 
