@@ -1,6 +1,7 @@
 package hthx
 
 import (
+	"context"
 	"fmt"
 	"io/fs"
 	"os"
@@ -16,8 +17,9 @@ func readmePairs(t *testing.T) [][2]string {
 	t.Helper()
 	page := string(must(fs.ReadFile(os.DirFS("."), "README.md")))
 	pattern := regexp.MustCompile("(?s)```go\n(.*?)```\n+(?:[^\n`]*\n+)?```text\n(.*?)```")
-	var pairs [][2]string
-	for _, m := range pattern.FindAllStringSubmatch(page, -1) {
+	found := pattern.FindAllStringSubmatch(page, -1)
+	pairs := make([][2]string, 0, len(found))
+	for _, m := range found {
 		pairs = append(pairs, [2]string{m[1], m[2]})
 	}
 	return pairs
@@ -25,14 +27,14 @@ func readmePairs(t *testing.T) [][2]string {
 
 func runReadmeProgram(t *testing.T, dir, source string) string {
 	t.Helper()
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
 	if err := os.WriteFile(dir+"/main.go", []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	command := exec.Command("go", "run", "./"+dir)
+	command := exec.CommandContext(context.Background(), "go", "run", "./"+dir) //nolint:gosec // dir is a fixed name from this test
 	command.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOPROXY=off", "GOWORK=off")
 	output, err := command.CombinedOutput()
 	if err != nil {
