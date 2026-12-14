@@ -2,3 +2,4 @@ I will compare the gate requirements with the CI setup.
 I will add fixed setup versions for missing prerequisites and test the coverage.
 I will keep the gate checks intact and run focused tests and the project gate.
 - 2026-12-14T18:54:24Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e46b2a0de03f4ac69a99dc02b9a9bb08.md.
+The new coverage test failed on maturin before the fix. Setup now includes maturin 1.16.0, Windows tools and target, Python build support, and both lockfile fetches. Distribution packages use one fixed archive snapshot.

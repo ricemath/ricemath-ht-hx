@@ -293,7 +293,7 @@ const providers = {
 // These commands ship with ubuntu-24.04 or the pinned workflow toolchains.
 const bundled = new Set(['cargo', 'rustup', 'go', 'node', 'perl', 'podchecker', 'prove', 'python3']);
 function hasProvider(commands, provider) {
-  return commands.some((line) => /^(sudo apt-get install|python3 -m pip install|npm install|go install)\b/.test(line)
+  return commands.some((line) => /^(sudo apt-get --snapshot \d{8}T\d{6}Z install|python3 -m pip install|npm install|go install)\b/.test(line)
     && line.split(/\s+/).some((word) => word === provider || word.startsWith(`${provider}=`) || word.startsWith(`${provider}@`)));
 }
 function checkSetup(commands) {
