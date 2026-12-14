@@ -106,13 +106,21 @@ is( Math::RiceMath::HtHx::phase_change_ntu(0), 0,     'success after error' );
     like( "$missing", qr/RICEMATH_HT_HX_LIB=.*platform[ ]library=/x, 'lookup diagnostics' );
 }
 SKIP: {
-    skip 'repository fallback requires checkout', 1
+    skip 'repository fallback requires checkout', 2
         if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
     local $ENV{RICEMATH_HT_HX_LIB} = undef;
     delete $ENV{RICEMATH_HT_HX_LIB};
     my $directory = getcwd();
     chdir '/tmp';
     ok( Math::RiceMath::HtHx::FFI::load(), 'default library loads' );
+    my $relative_lib = File::Spec->abs2rel( File::Spec->catdir( $RealBin, '..', 'lib' ) );
+    is( system(
+            $EXECUTABLE_NAME, '-I', $relative_lib, '-MMath::RiceMath::HtHx', '-e',
+            'chdir q{/} or die q{chdir failed}; Math::RiceMath::HtHx::FFI::load();'
+        ),
+        0,
+        'relative module path survives a later chdir'
+    );
     chdir $directory;
 }
 for my $kind ( 1 .. 6 ) {
