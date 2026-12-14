@@ -167,6 +167,10 @@ require(size <= LIMIT, f"archive is {size} bytes, limit {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CHECK_PACKAGE
 
+step "user pages: shared plain words, coverage and page structure"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
