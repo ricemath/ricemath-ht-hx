@@ -20,7 +20,7 @@ def readme_text() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def test_readme_example_prints_documented_output() -> None:
+def test_readme_example_prints_documented_output(tmp_path: Path) -> None:
     """Given each page example, when run, then stdout equals its next output block."""
     blocks = re.findall(r"```(\w+)\n(.*?)```", readme_text(), re.DOTALL)
     examples = 0
@@ -32,8 +32,10 @@ def test_readme_example_prints_documented_output() -> None:
         assert output_language == "text", "example must have an adjacent output block"
         assert expected.strip(), "empty example output"
         stdout = io.StringIO()
+        script = tmp_path / "example.py"
+        script.write_text(code, encoding="utf-8")
         with contextlib.redirect_stdout(stdout):
-            exec(compile(code, f"README example {examples + 1}", "exec"), {})
+            runpy.run_path(str(script), run_name="readme_example")
         assert stdout.getvalue() == expected, code
         examples += 1
     assert examples >= 40
@@ -46,16 +48,25 @@ def test_readme_sections() -> None:
     assert "pip install pyrmathhthx" in text.split("## Install\n", 1)[1]
     sections = re.findall(r"^## (.+)$", text, re.MULTILINE)
     assert sections == [
-        "Install", "Quick start", "Functions", "Errors", "Number types",
-        "Accuracy", "Release notes", "Help",
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Release notes",
+        "Help",
     ]
     checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     assert text.splitlines()[2] == checker["LANGUAGES"]
     assert text.rstrip().endswith(checker["FOOTER"])
-    intro = (ROOT / "docs/pages/functions.md").read_text().split(
-        "## In plain words\n\n", 1
-    )[1].split("\n\n", 1)[0]
-    assert intro in text[:text.index("## Install")]
+    intro = (
+        (ROOT / "docs/pages/functions.md")
+        .read_text()
+        .split("## In plain words\n\n", 1)[1]
+        .split("\n\n", 1)[0]
+    )
+    assert intro in text[: text.index("## Install")]
     assert "2026-12-11" in text.split("## Release notes", 1)[1]
 
 
@@ -63,7 +74,7 @@ def test_each_function_has_a_complete_section() -> None:
     """Given public stubs, when compared, then every pair has a complete API section."""
     text = readme_text()
     checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
-    sections = dict(checker["sections"](text))
+    sections = dict(re.findall(r"(?ms)^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text))
     reference = dict(checker["sections"]((ROOT / "docs/pages/functions.md").read_text()))
     tree = ast.parse((ROOT / "python/pyrmathhthx/__init__.pyi").read_text())
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
