@@ -42,13 +42,14 @@ for my $file (@manifest) {
 }
 my $original = getcwd();
 chdir $temporary;
+
 sub run_commands {
     for my $command (@_) {
-    open my $process, '-|', @{$command};
-    while ( my $line = <$process> ) { note $line; }
-    close $process;
-    is( $CHILD_ERROR, 0, join q{ }, @{$command} );
-}
+        open my $process, '-|', @{$command};
+        while ( my $line = <$process> ) { note $line; }
+        close $process;
+        is( $CHILD_ERROR, 0, join q{ }, @{$command} );
+    }
     return;
 }
 run_commands( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] );
@@ -84,11 +85,12 @@ is( $resources->{repository},
 );
 is( $resources->{bugtracker}{web},
     'https://github.com/ricemath/ricemath-ht-hx/issues', 'bugtracker' );
+
 # Given an unpacked archive outside the checkout, when tested, then it passes.
 my $unpack = tempdir( CLEANUP => 1, TMPDIR => 1 );
-local $ENV{RICEMATH_HT_HX_LIB} = Math::RiceMath::HtHx::find_library();
 local %ENV = %ENV;
-delete @ENV{ grep { /\ARICEMATH_.*_RESULTS\z/x } keys %ENV };
+$ENV{RICEMATH_HT_HX_LIB} = Math::RiceMath::HtHx::find_library();
+delete @ENV{ grep {/\ARICEMATH_.*_RESULTS\z/x} keys %ENV };
 chdir $unpack;
 ok( $tar->extract(), 'archive unpacks into an empty directory' );
 chdir $name;
