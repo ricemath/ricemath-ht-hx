@@ -78,15 +78,17 @@ await test("Given metadata, when documentation is read, then every Excel id is i
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(document.includes(`| \`HX.${id}\` |`), id);
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Release notes",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
+  }
+  for (const section of ["Status", "How it works", "Lint and tests"]) {
+    assert.ok(document.includes(`### ${section}\n`), section);
   }
   assert.match(document, /Owner steps/);
   assert.ok(!document.includes("TODO"));
