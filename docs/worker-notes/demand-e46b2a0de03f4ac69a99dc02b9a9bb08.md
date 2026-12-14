@@ -17,3 +17,4 @@ The rerun passed Go lint, race tests, benchmarks and cross builds. It stopped wh
 The provided git shim truncated the binary archive. The system Git produced a valid archive. The next unchanged gate run uses system Git for read-only archive operations and the writable cache directory.
 The third gate run is in progress with only local cache and Git path adjustments. The focused tests and syntax checks remain green. CI setup downloads have not been attempted in this offline session.
 The standalone Go module check passed with system Git. The gate reached WebAssembly and the remaining native and language binding checks.
+WebAssembly replay and documented examples passed. The Windows GNU library build passed, and XLL lint and replay are in progress.
