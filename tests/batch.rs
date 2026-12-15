@@ -138,6 +138,7 @@ fn extreme_lanes() {
             T::ZERO,
             -T::ZERO,
             T::MIN_POSITIVE,
+            T::from_f64(T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64()),
             T::MAX,
             -T::MAX,
             T::NAN,

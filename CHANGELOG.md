@@ -9,6 +9,12 @@ The C library supports both number formats and builds as a static or shared libr
 Go also needs a checkout build; `go get` does not work yet.
 See [the Go build instructions](docs/go.md).
 
+## Unreleased
+
+- Add optional AVX2 kernels for `batch::p_and_r_batch` with the `simd` feature.
+- Check processor support at run time with `std`. Keep scalar kernels without `std`.
+- Keep each lane bit-identical to its scalar result.
+
 ## JavaScript and TypeScript 0.1.1 — 2026-12-12
 
 - Install `@ricemath/ht-hx` from npm.
