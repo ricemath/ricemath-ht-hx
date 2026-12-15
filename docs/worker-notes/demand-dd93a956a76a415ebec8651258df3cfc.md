@@ -9,3 +9,4 @@ ARM64 Clippy passes with warnings denied. All 119 prerequisite regressions pass,
 The full gate passed prerequisite, fixture, format, Clippy and lint checks; it is now running workspace tests before SIMD and binding checks.
 Workspace tests and validation-report comparison passed. The gate is validating SIMD feature, forced-scalar and no_std configurations before the ARM64 QEMU steps.
 AVX2 checks, ARM64 Clippy with and without std, and ARM64 default/forced-scalar QEMU batch tests passed. The ARM64 no_std batch run is compiling next.
+ARM64 no_std passed all nine batch tests in 0.28 seconds. Every new SIMD gate step passed; the gate continues through documentation, cross-target builds and bindings.
