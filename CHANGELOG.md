@@ -12,7 +12,9 @@ See [the Go build instructions](docs/go.md).
 ## Unreleased
 
 - Add optional AVX2 kernels for `batch::p_and_r_batch` with the `simd` feature.
-- Check processor support at run time with `std`. Keep scalar kernels without `std`.
+- Add ARM64 NEON kernels for the same function, with and without `std`.
+- Check AVX2 support at run time with `std`. Keep scalar kernels on x86 without `std`.
+- Require ARM64 tools and test NEON kernels under QEMU in the gate.
 - Keep each lane bit-identical to its scalar result.
 
 ## JavaScript and TypeScript 0.1.1 — 2026-12-12

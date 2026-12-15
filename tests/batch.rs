@@ -107,6 +107,12 @@ fn length_errors_write_nothing() {
 #[test]
 fn kernel_name() {
     let expected = "scalar";
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = if option_env!("RICEMATH_HX_FORCE_SCALAR").is_none() {
+        "neon"
+    } else {
+        expected
+    };
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_HX_FORCE_SCALAR").is_none() {
         assert_eq!(batch_kernel(), "avx2");
@@ -149,4 +155,16 @@ fn extreme_lanes() {
     }
     check::<f32>();
     check::<f64>();
+}
+
+/// Given ARM64 with SIMD enabled, when queried, then NEON runs unless forced scalar.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn neon_kernel_selected() {
+    let expected = if option_env!("RICEMATH_HX_FORCE_SCALAR").is_some() {
+        "scalar"
+    } else {
+        "neon"
+    };
+    assert_eq!(batch_kernel(), expected);
 }
