@@ -177,6 +177,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Data : constant F.Table := F.Read
            ("../tests/data/crossflow_approximation" &
             (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+         package Long_Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+         package Long_U is new Ricemath_Crossflow_Unmixed (Long_Float, Long_Types);
          E : Real;
       begin
          for Row of Data.Rows loop
@@ -187,6 +189,17 @@ procedure Fixture_Tests with SPARK_Mode => Off is
                Assert (abs (Long_Float (E) - F.Oracle (F.Get (Data, Row, "x")))
                  <= 0.04, "approximation error against exact series");
                Assert (E >= 0.0 and E <= 1.0, "approximation range");
+               declare
+                  N : constant Real := F.Number (F.Get (Data, Row, "a1"));
+                  C : constant Real := F.Number (F.Get (Data, Row, "a2"));
+                  Wide_E : constant Long_Types.Result :=
+                    Long_U.Crossflow_Unmixed_Effectiveness_Approx
+                      (Long_Float (N), Long_Float (C));
+               begin
+                  Assert (Wide_E.Ok and then
+                    abs (Long_Float (E) - Wide_E.Value) <= 1.0e-5,
+                    "approximation precision agreement");
+               end;
             end if;
          end loop;
          Assert (Got (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0)) = 1.0,
