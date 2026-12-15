@@ -2686,3 +2686,66 @@ Success: all checks proved (27 checks).
 Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work/target/ada/lib/gnatprove/gnatprove.out
 
 == Ada: AUnit tests for Float and Long_Float (ada/)
+
+OK Version equals Cargo.toml
+OK Error texts equal the Rust Display texts
+OK Results for Float and Long_Float
+OK Fixture reader, floats, and replay
+OK Correction and LMTD replay and properties
+OK Shell and series replay and properties
+OK Flow and rating replay and properties
+OK Ada page, example and Alire fields
+
+Total Tests Run:   8
+Successful Tests:  8
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work)
+   Compiling ricemath-ht-hx-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work/capi)
+   Compiling ricemath-ht-hx-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work/wasm)
+    Finished `release` profile [optimized] target(s) in 5.93s
+types check: 3 value exports, 37 functions
+wasm replay: 10082 fixture rows with equal bits
+TAP version 13
+# Subtest: all C page examples compile and print the documented output
+ok 1 - all C page examples compile and print the documented output
+  ---
+  duration_ms: 421.125251
+  type: 'test'
+  ...
+# Subtest: all JavaScript examples run on the built package and print the documented output
+ok 2 - all JavaScript examples run on the built package and print the documented output
+  ---
+  duration_ms: 2909.633187
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row and the footer ends the page
+ok 3 - the sections are in the order of the row and the footer ends the page
+  ---
+  duration_ms: 4.751213
+  type: 'test'
+  ...
+# Subtest: every link uses https or an existing local anchor and no line names the old repository
+ok 4 - every link uses https or an existing local anchor and no line names the old repository
+  ---
+  duration_ms: 6.279648
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3484.923461
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Excel XLL: Windows build, C lint, registration and fixture replay
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work)
