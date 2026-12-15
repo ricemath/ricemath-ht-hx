@@ -518,3 +518,41 @@ mod tests {
         assert_eq!(calls.get(), trials.len() + 1);
     }
 }
+
+#[cfg(test)]
+mod tests_mutants_9 {
+    use super::{Grow, solve_monotone};
+    use core::cell::Cell;
+
+    /// A bracket whose width is exactly `2 * eps * max(|lo|, |hi|)` is already tight: no function
+    /// evaluation is made after the two end values, and the end nearer the target is returned.
+    #[test]
+    fn tight_bracket_stops_before_any_step() {
+        let e = f64::EPSILON;
+        let (lo, hi) = (2.0 - 4.0 * e, 2.0);
+        assert_eq!(2.0 * e * hi, hi - lo);
+        let calls = Cell::new(0_u32);
+        let f = |x: f64| {
+            calls.set(calls.get() + 1);
+            Ok(x)
+        };
+        let x = solve_monotone(f, lo, hi, Grow::No, 2.0 - 2.0 * e).unwrap();
+        assert_eq!(x, lo);
+        assert_eq!(calls.get(), 2);
+    }
+
+    /// After a step the bracket may be exactly as wide as the limit: the solver stops there.
+    #[test]
+    fn bracket_tight_after_a_step_returns_without_more_calls() {
+        let e = f64::EPSILON;
+        let (lo, hi) = (2.0 - 8.0 * e, 2.0);
+        let calls = Cell::new(0_u32);
+        let f = |x: f64| {
+            calls.set(calls.get() + 1);
+            Ok((x - 2.0) + 3.5 * e)
+        };
+        let x = solve_monotone(f, lo, hi, Grow::No, 0.0).unwrap();
+        assert_eq!(x, 2.0 - 4.0 * e);
+        assert_eq!(calls.get(), 3);
+    }
+}

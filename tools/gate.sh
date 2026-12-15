@@ -167,6 +167,10 @@ require(size <= LIMIT, f"archive is {size} bytes, limit {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CHECK_PACKAGE
 
+step "user pages: shared plain words, coverage and page structure"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -259,28 +263,93 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || { echo 'Go module must use the standard library only'; exit 1; }
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  source="tests/fixtures/${copy##*/}"
+  cmp -s "$source" "$copy" || fail "fixture copy differs: $source and $copy"
+done
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/ht-hx
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+
+step "Ada: version of alire.toml equals Cargo.toml"
+CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
+
+ADA_OBJ="$PWD/target/ada"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+ADA_STATUS_BEFORE=$(git status --porcelain --untracked-files=all -- ada)
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_ht_hx.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check (ada/)"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_ht_hx.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck (ada/)"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -q -P ricemath_ht_hx.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units (ada/)"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_ht_hx.gpr --level=2 --mode=silver --report=fail -j2 --warnings=error)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float (ada/)"
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr -c -u -f -s -n >/dev/null 2>&1; then
+  gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr
+  (cd ada && "$ADA_OBJ/bin/test_runner")
+else
+  echo "SKIPPED: AUnit"
+fi
+[ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm
@@ -322,8 +391,13 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
 # The harness needs no display. Avoid display socket paths tied to checkout length.
 # LoadLibrary searches beside harness.exe; a Unix absolute path is not a DLL path.
 (
-  unset DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR
+  unset DISPLAY WAYLAND_DISPLAY
+  # Wine needs a private XDG_RUNTIME_DIR. A short mktemp path under /tmp keeps the socket path below the AF_UNIX limit.
+  XDG_RUNTIME_DIR="$(mktemp -d /tmp/hx-xdg.XXXXXX)"
+  chmod 700 "$XDG_RUNTIME_DIR"
+  export XDG_RUNTIME_DIR
   WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
+  rm -rf "$XDG_RUNTIME_DIR"
 )
 
 step "Python: pyo3 extension module pyrmathhthx._native_pyo3 (python/pyo3, own Cargo.lock)"
@@ -349,8 +423,8 @@ mkdir -p target/wheels target/wheel-test
 # maturin builds python/pyo3 into pyrmathhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmathhthx).
 (cd python && PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$PYO3_TARGET" maturin build --quiet --release --offline --locked $J \
   --compatibility linux --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathhthx-0.1.1-cp311-abi3-*.whl' | sort)
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathhthx-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathhthx-0.1.2-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathhthx-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 case "${WHEELS[0]}" in *-any.whl) fail "the wheel is not a platform wheel: ${WHEELS[0]}" ;; esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "${WHEELS[0]}")
 for member in pyrmathhthx/_native_pyo3.abi3.so pyrmathhthx/_native.py pyrmathhthx/_functions.py pyrmathhthx/_errors.py pyrmathhthx/__init__.py; do
@@ -405,7 +479,7 @@ for f in $PERL_FILES; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove (t/21-dist.t)"
 cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/perl/fixture_results.tsv

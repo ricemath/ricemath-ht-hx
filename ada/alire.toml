@@ -1,0 +1,6 @@
+name = "ricemath_ht_hx"
+description = "Heat exchanger effectiveness-NTU and LMTD relations, generic over the float type"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_ht_hx.gpr"]
+maintainers = ["Kevin J. Rice"]

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func must[T any](v T, err error) T {
@@ -88,7 +88,7 @@ func replay[T Float](t replaySink, name string, f func(string, []T) (T, error)) 
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	return replayFile(t, "../tests/fixtures/"+file, name, f)
+	return replayFile(t, "testdata/fixtures/"+file, name, f)
 }
 
 func replay2[T Float](t replaySink, name string, f func(T, T) (T, error)) replayReport {

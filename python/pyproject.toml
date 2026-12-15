@@ -5,22 +5,28 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathhthx"
-version = "0.1.1"
-description = "Heat exchanger calculations in Python: effectiveness-NTU, LMTD, correction factor, duty and outlet temperatures."
+version = "0.1.2"
+description = "Calculate heat moved between flowing liquids or gases, device size and outlet temperatures in Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["heat-exchanger", "ntu", "lmtd", "heat-transfer"]
+keywords = ["heat-exchanger", "ntu", "lmtd", "heat-transfer", "thermodynamics", "engineering", "thermal-design"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",

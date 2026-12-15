@@ -18,15 +18,15 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-ht-hx-rust/go`; its package name is `hthx`. The module is not published. Clone this repository, then add a local replacement in your application's `go.mod` (replace the path with your clone):
+Use Go 1.24 or newer. The module path is `ricemath.com/ht-hx`; its package name is `hthx`. The module is not published. Clone this repository, then add a local replacement in your application's `go.mod` (replace the path with your clone):
 
 ```go
-require github.com/ricemath/ricemath-ht-hx-rust/go v0.0.0
+require ricemath.com/ht-hx v0.0.0
 
-replace github.com/ricemath/ricemath-ht-hx-rust/go => /path/to/ricemath-ht-hx-rust/go
+replace ricemath.com/ht-hx => /path/to/ricemath-ht-hx-rust/go
 ```
 
-Import `github.com/ricemath/ricemath-ht-hx-rust/go` as `hthx`.
+Import `ricemath.com/ht-hx` as `hthx`.
 
 ## API
 
@@ -188,7 +188,7 @@ error: invalid input ntu: must be finite and at least 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-ht-hx-rust/go/cgo` as `hthxcgo` for Rust results through the C library. First run `cargo build --release -p ricemath-ht-hx-capi` from the repository root. This needs cgo and a C compiler; linking uses `dl`, `pthread`, and `m`. Its 22 calculations support float64 and F32 variants, with hthx arrangements, ratings, and typed errors. Pure-Go-only functions are listed in the package documentation; with `CGO_ENABLED=0` only that documentation builds. Choose pure Go `hthx` by default for its full API and cross compilation; choose `hthxcgo` to match Rust's exact floating-point results. Run `go test -run '^$' -bench . -benchtime 1x ./cgo/` from `go/`. Benchmarks use the first successful fixture row, read before timing. One run on Intel Xeon E5-2650 v4 follows; one iteration includes cold-call overhead and is not a throughput estimate.
+Import `ricemath.com/ht-hx/cgo` as `hthxcgo` for Rust results through the C library. First run `cargo build --release -p ricemath-ht-hx-capi` from the repository root. This needs cgo and a C compiler; linking uses `dl`, `pthread`, and `m`. Its 22 calculations support float64 and F32 variants, with hthx arrangements, ratings, and typed errors. Pure-Go-only functions are listed in the package documentation; with `CGO_ENABLED=0` only that documentation builds. Choose pure Go `hthx` by default for its full API and cross compilation; choose `hthxcgo` to match Rust's exact floating-point results. Run `go test -run '^$' -bench . -benchtime 1x ./cgo/` from `go/`. Benchmarks use the first successful fixture row, read before timing. One run on Intel Xeon E5-2650 v4 follows; one iteration includes cold-call overhead and is not a throughput estimate.
 
 | Benchmark | ns/op |
 |---|---:|

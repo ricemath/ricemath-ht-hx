@@ -1,14 +1,12 @@
 package hthx
 
 import (
-	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-hx-rust/go/internal/fixture"
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestNtuSizeUaAndCounterflowTemperaturesAtReplay(t *testing.T) {
@@ -19,8 +17,8 @@ func TestNtuSizeUaAndCounterflowTemperaturesAtReplay(t *testing.T) {
 func dataReplay[T Float](t *testing.T, suffix string) {
 	t.Helper()
 	for _, data := range []string{"flow_profiles", "sizing"} {
-		file := "../tests/data/" + data + suffix + ".tsv"
-		table := must(fixture.Read(file))
+		file := "tests/data/" + data + suffix + ".tsv"
+		table := must(fixture.Read(repoPath(t, file)))
 		report := replayReport{}
 		for _, row := range table.Rows {
 			get := func(c string) string { return row[table.Col(c)] }
@@ -104,7 +102,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"correction", "crossflow_inverse", "crossflow_mixed", "crossflow_unmixed", "flow", "flow_inverse", "lmtd", "rating", "shell_tube"} {
-		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
+		source := string(repoFile(t, "src/"+module+".rs"))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			names[match[1]] = true

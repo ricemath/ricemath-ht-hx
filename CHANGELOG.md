@@ -1,25 +1,49 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This library calculates heat transfer between two streams.
+The releases below are available from the named package registries.
 
-- Private Python package `ricemath_ht_hx` using ctypes, f64 and f32 calls, thread replay and checked example in `docs/python.md` (not published, no wheel).
-- Private WebAssembly module and JavaScript wrapper, f64 and f32 calls, Node example and gate-checked documentation in `docs/wasm.md` (not published).
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_hx.h`, every function in f64 and f32, not published).
+The repository also has a C library and bindings for Perl, MATLAB and Octave, and Excel.
+Build these from a checkout; they have no package-registry release.
+The C library supports both number formats and builds as a static or shared library.
+Go also needs a checkout build; `go get` does not work yet.
+See [the Go build instructions](docs/go.md).
 
-## 0.1.0 (not yet published)
+## Rust and Python 0.1.2 — 2026-12-14
 
-Not yet published. The crate keeps `publish = false`. The owner does the first publish.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- Shared API: the sealed `Float` trait (`f32` and `f64`, through `libm`), `Error` with the input checks, `Arrangement` and `Rating`, and the crate-internal bracketing solver (no allocation).
-- The 22 public functions of release 0.1, re-exported at the crate root:
-  - `shell_tube_correction_factor`, `shell_tube_max_p`
-  - `crossflow_unmixed_ntu`
-  - `crossflow_cmax_mixed_effectiveness`, `crossflow_cmin_mixed_effectiveness`, `crossflow_both_mixed_effectiveness`, `crossflow_cmax_mixed_ntu`, `crossflow_cmin_mixed_ntu`
-  - `crossflow_unmixed_effectiveness`
-  - `counterflow_effectiveness`, `parallel_flow_effectiveness`, `phase_change_effectiveness`
-  - `counterflow_ntu`, `parallel_flow_ntu`, `phase_change_ntu`
-  - `log_mean_temperature_difference`, `counterflow_lmtd`, `parallel_flow_lmtd`
-  - `effectiveness`, `rate`
-  - `shell_tube_effectiveness`, `shell_tube_ntu`
-- `docs/validation-report.json`: one row per function and float type. The `worst` field is the largest route O error, in units of `eps * scale`. The gate compares a fresh run of `examples/validation_report.rs` with that file.
-- Oracle fixtures for every function (mpmath routes O and S, numpy or scipy route X) and the gate (`tools/gate.sh`).
+## JavaScript and TypeScript 0.1.1 — 2026-12-12
+
+- Install `@ricemath/ht-hx` from npm.
+- Call the heat-exchanger calculations from JavaScript or TypeScript through WebAssembly.
+- Use double-precision or single-precision numbers for the calculations.
+
+## Python 0.1.1 — 2026-12-11
+
+- Install `pyrmathhthx` from PyPI.
+- Call the heat-exchanger calculations from Python.
+- Use double-precision or single-precision calls.
+
+## Rust 0.1.1 — 2026-12-08
+
+- Install `ricemath-ht-hx` version 0.1.1 from crates.io.
+- Use the heat-exchanger calculations described below with `f32` or `f64` numbers.
+
+## Rust 0.1.0 — 2026-12-08
+
+- Find how much of the possible heat an exchanger moves for a known size.
+- Find the size needed to move a requested share of heat.
+- Calculate counterflow, parallel flow, phase change, shell-and-tube and crossflow devices.
+  Counterflow means the streams travel in opposite directions.
+  Parallel flow means they travel in the same direction.
+  Crossflow means their paths cross.
+  Phase change means a liquid boils or a gas condenses at a fixed temperature in this model.
+- Find the log mean temperature difference: one mean of the temperature differences at the two ends.
+- Find the factor that adjusts that mean for shell-and-tube devices.
+- Find heat duty, the heat moved per second, and the two outlet temperatures.
+- Choose single precision (`f32`) or double precision (`f64`).
+- Use the library without the Rust standard library by disabling the default `std` feature.
+  Calculations need no memory allocation.
+

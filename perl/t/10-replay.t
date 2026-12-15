@@ -3,9 +3,14 @@ use 5.020;
 use strict;
 use warnings;
 use FindBin qw($Bin);
+use File::Spec;
 use lib "$Bin/lib";
 use Test2::V0;
 use Replay qw(results_path read_results call_row);
+
+plan skip_all => 'repository results required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !length( $ENV{RICEMATH_HT_HX_RESULTS} // q{} );
 
 # Given RICEMATH_HT_HX_RESULTS unset, when the path is read, then it dies naming the variable.
 like( dies { results_path(undef) }, qr/RICEMATH_HT_HX_RESULTS/sx, 'unset variable is named' );

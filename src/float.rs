@@ -225,6 +225,15 @@ mod tests {
         assert_eq!(high.to_bits(), 0xffc0_0001);
     }
 
+    /// A quiet NaN keeps its quiet bit: the payload is merged with `|`, not toggled with `^`.
+    #[test]
+    fn narrowing_a_quiet_nan_stays_quiet() {
+        let quiet = super::narrow_f64(f64::from_bits(0x7ff8_0000_0000_0000));
+        assert_eq!(quiet.to_bits(), 0x7fc0_0000);
+        let payload = super::narrow_f64(f64::from_bits(0x7ff8_0000_2000_0000));
+        assert_eq!(payload.to_bits(), 0x7fc0_0001);
+    }
+
     #[test]
     fn libm_functions_are_used() {
         assert_eq!(Float::sqrt(4.0_f64), 2.0);

@@ -1,6 +1,6 @@
-// The npm page: run the first Node example of wasm/js/README.md on the built module and check its comments,
-// the section order and the links.
-// Run from the repository root after the WebAssembly build step: node --test wasm/tests/readme.mjs
+// Replay the JavaScript user page after the gate builds the C and WebAssembly libraries.
+// The C page tests share this entry point so the gate checks both pages.
+import '../../capi/tests/user-page.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,47 +15,53 @@ const lines = readme.split('\n');
 const work = mkdtempSync(join(tmpdir(), 'ht-hx-readme-'));
 after(() => rmSync(work, { recursive: true, force: true }));
 
-const SECTIONS = ['# @ricemath/ht-hx', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/ht-hx, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help',
+  '## Technical notes'];
 
-/** The first code block after the heading `## Example (Node)`. */
-function nodeExample() {
-  const start = lines.indexOf('## Example (Node)');
-  assert.notEqual(start, -1, 'README has the section "## Example (Node)"');
-  const open = lines.findIndex((l, i) => i > start && l.startsWith('```js'));
-  assert.notEqual(open, -1, 'the section has a js code block');
-  const close = lines.findIndex((l, i) => i > open && l.startsWith('```'));
-  return lines.slice(open + 1, close).join('\n');
-}
-
-test('the first Node example runs on the built package and prints its comments', () => {
+// Given the page examples, when Node runs each block, then its output matches the following text block.
+test('all JavaScript examples run on the built package and print the documented output', () => {
   const pkg = join(work, 'node_modules/@ricemath/ht-hx');
   mkdirSync(pkg, { recursive: true });
   for (const f of ['package.json', 'ht-hx.js', 'ht-hx.d.ts']) copyFileSync(join(root, 'wasm/js', f), join(pkg, f));
   copyFileSync(join(root, 'target/wasm/ht-hx.wasm'), join(pkg, 'ht-hx.wasm'));
-  const code = nodeExample();
-  const expected = code.split('\n').filter((l) => l.includes('console.log(') && l.includes('// '))
-    .map((l) => l.slice(l.lastIndexOf('// ') + 3).trim());
-  assert.ok(expected.length >= 2, 'the example has expected output in comments');
-  const file = join(work, 'example.mjs');
-  writeFileSync(file, code + '\n');
-  const out = execFileSync('node', [file], { cwd: work, encoding: 'utf8' });
-  assert.deepEqual(out.trimEnd().split('\n'), expected);
+  const examples = [...readme.matchAll(/^([ ]*)```js\n((?:(?!^[ ]*```)[\s\S])*?)^\1```\n\s*```text\n((?:(?!^[ ]*```)[\s\S])*?)^\1```/gms)];
+  assert.equal(examples.length, 40, 'two Node programs, browser program and 37 function examples');
+  const prelude = "import { load } from '@ricemath/ht-hx';\nconst m = await load();\n";
+  for (const [index, match] of examples.entries()) {
+    const [, indent, source, output] = match;
+    const dedent = (s) => s.split('\n').map((line) => line.startsWith(indent) ? line.slice(indent.length) : line).join('\n');
+    const code = dedent(source);
+    // Replay the browser's fetch locally through the same ArrayBuffer/load path, without a network call.
+    const browser = code.includes("fetch('/assets/ht-hx.wasm')");
+    const fetch = browser ? "import { readFile } from 'node:fs/promises';\nglobalThis.fetch = async () => ({ arrayBuffer: async () => Uint8Array.from(await readFile(new URL('./node_modules/@ricemath/ht-hx/ht-hx.wasm', import.meta.url))).buffer });\n" : '';
+    const file = join(work, `example-${index}.mjs`);
+    writeFileSync(file, fetch + (code.includes('import ') ? '' : prelude) + code);
+    const actual = execFileSync('node', [file], { cwd: work, encoding: 'utf8', timeout: 10000 });
+    assert.equal(actual, dedent(output), `JavaScript example ${index + 1}`);
+  }
 });
 
-test('the sections are in the order of the row', () => {
+// Given the page, when its headings are read, then the required user sections occur in order.
+test('the sections are in the order of the row and the footer ends the page', () => {
   const found = lines.filter((l) => /^#{1,2} /.test(l));
   assert.deepEqual(found, SECTIONS);
+  assert.ok(readme.trimEnd().endsWith('<!-- user-page -->'));
 });
 
-test('every link starts with https:// and no line names the old repository', () => {
+// Given the function index, when its links are checked, then local anchors resolve and other links use https.
+test('every link uses https or an existing local anchor and no line names the old repository', () => {
   const bad = [];
+  const anchors = new Set(lines.filter((l) => /^#{1,6} /.test(l))
+    .map((l) => l.replace(/^#+ /, '').toLowerCase().replace(/[^\w -]/g, '').replace(/ /g, '-')));
   lines.forEach((l, i) => {
-    if (l.includes('ricemath-ht-hx-rust')) bad.push(`line ${i + 1} names ricemath-ht-hx-rust: ${l}`);
+    if (l.includes('ricemath-ht-hx-rust')) bad.push(`line ${i + 1} names ricemath-ht-hx-rust`);
     for (const m of l.matchAll(/\]\(([^)]*)\)/g)) {
-      if (!m[1].startsWith('https://')) bad.push(`line ${i + 1} has a link that is not https://: ${m[1]}`);
+      if (m[1].startsWith('#')) {
+        if (!anchors.has(m[1].slice(1))) bad.push(`line ${i + 1} has a missing anchor: ${m[1]}`);
+      } else if (!m[1].startsWith('https://')) bad.push(`line ${i + 1} has a link that is not https://: ${m[1]}`);
     }
   });
   assert.deepEqual(bad, []);
-  assert.ok(readme.includes('https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/wasm.md'));
+  assert.ok(readme.includes('https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/wasm.md'));
 });

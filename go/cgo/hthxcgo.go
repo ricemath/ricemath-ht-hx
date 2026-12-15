@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package hthxcgo
 
@@ -42,7 +42,7 @@ import "C"
 import (
 	"fmt"
 
-	hthx "github.com/ricemath/ricemath-ht-hx-rust/go"
+	hthx "ricemath.com/ht-hx"
 )
 
 func statusError(d *C.rm_hx_error_detail) error {

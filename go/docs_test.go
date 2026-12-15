@@ -9,7 +9,7 @@ import (
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := string(must(fs.ReadFile(os.DirFS(".."), "docs/go.md")))
+	guide := string(repoFile(t, "docs/go.md"))
 	source := string(must(fs.ReadFile(os.DirFS("."), "example_test.go")))
 	output := markedDocsExamples(t, guide, source)
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
@@ -87,7 +87,7 @@ func compareDocsOutput(t *testing.T, guide, rest, actual, expected string) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := string(must(fs.ReadFile(os.DirFS(".."), "docs/go.md")))
+	guide := string(repoFile(t, "docs/go.md"))
 	source := string(must(fs.ReadFile(os.DirFS("."), "rating_test.go")))
 	_, ports, found := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
 	if !found {
