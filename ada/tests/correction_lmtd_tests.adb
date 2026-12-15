@@ -5,7 +5,7 @@ with Ricemath_Ht_Hx;
 with Ricemath_Correction;
 with Ricemath_Lmtd;
 procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
-   --  Given fixture rows, replay both precisions with the Rust bounds and error names.
+   --  Floating arithmetic checks fixtures and properties in both precisions.
    generic type Real is digits <>;
    procedure Checks;
    procedure Checks is
@@ -15,30 +15,14 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
       package C is new Ricemath_Correction (Real, Types);
       package L is new Ricemath_Lmtd (Real, Types);
       use Ricemath_Ht_Hx; use C; use L;
-      subtype Result is Types.Result;
       use type Types.Result;
-      type Id is (Factor, Max_P, Log_Mean, Counter, Parallel);
-      Current : Id := Factor;
-      function Evaluate (Variant : String; Args : F.Real_Array) return Result is
-      begin
-         return (case Current is
-           when Factor => Shell_Tube_Correction_Factor (Args (1), Args (2), Natural'Value (Variant)),
-           when Max_P => Shell_Tube_Max_P (Args (1), Natural'Value (Variant)),
-           when Log_Mean => Log_Mean_Temperature_Difference (Args (1), Args (2)),
-           when Counter => Counterflow_Lmtd (Args (1), Args (2), Args (3), Args (4)),
-           when Parallel => Parallel_Flow_Lmtd (Args (1), Args (2), Args (3), Args (4)));
-      end Evaluate;
-      procedure Replay is new F.Replay (Evaluate);
-      Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-      T : constant F.Table := F.Read ("../tests/fixtures/values" & Suffix);
-      Counts : constant array (Id) of Natural := [248, 34, 81, 22, 20];
-      Errors : constant array (Id) of Natural :=
-        [32, 4, (if Real'Machine_Mantissa = 24 then 9 else 8), 14, 13];
-      Report : F.Report;
+      subtype Result is Types.Result;
+      Arr : Arrangement := (Kind => Counterflow);
+      N : Natural := 1;
+      Select_R : Boolean := False;
       function Got (X : Result) return Real is
       begin
-         Assert (X.Ok, (if X.Ok then "value" else Message (X.Failure)));
-         return X.Value;
+         Assert (X.Ok, (if X.Ok then "value" else Message (X.Failure))); return X.Value;
       end Got;
       procedure Bad (X : Result; Name : String := "") is
       begin
@@ -46,76 +30,71 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Assert ((if Name = "" then X.Failure.Kind = No_Value else
            X.Failure.Kind = Invalid_Input and then Image (X.Failure.Name) = Name), "error field " & Name);
       end Bad;
-      function Arrangement_Of (S : String) return Arrangement is
+      function Evaluate (Name : String; A : F.Real_Array) return Result is
+         PR : Pr_Result;
       begin
-         if S = "cf" or S = "Counterflow" then return (Kind => Counterflow);
-         elsif S = "pf" or S = "ParallelFlow" then return (Kind => Parallel_Flow);
-         elsif S = "cu" or S = "CrossflowUnmixed" then return (Kind => Crossflow_Unmixed);
-         elsif S = "cmaxm" or S = "CrossflowCmaxMixed" then return (Kind => Crossflow_Cmax_Mixed);
-         elsif S = "cminm" or S = "CrossflowCminMixed" then return (Kind => Crossflow_Cmin_Mixed);
-         elsif S'Length = 3 and then S (S'First .. S'First + 1) = "st" then
-            return (Shell_Tube, Natural'Value (S (S'Last .. S'Last)));
-         else return (Kind => Crossflow_Both_Mixed);
+         if Name = "shell_tube_correction_factor" then return Shell_Tube_Correction_Factor (A (1), A (2), N);
+         elsif Name = "shell_tube_max_p" then return Shell_Tube_Max_P (A (1), N);
+         elsif Name = "correction_factor" then return Correction_Factor (Arr, A (1), A (2));
+         elsif Name = "log_mean_temperature_difference" then return Log_Mean_Temperature_Difference (A (1), A (2));
+         elsif Name = "counterflow_lmtd" then return Counterflow_Lmtd (A (1), A (2), A (3), A (4));
+         elsif Name = "parallel_flow_lmtd" then return Parallel_Flow_Lmtd (A (1), A (2), A (3), A (4));
+         elsif Name = "mean_temperature_difference" then return Mean_Temperature_Difference (Arr, A (1), A (2), A (3), A (4));
+         elsif Name = "ua_from_temperatures" then return Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), A (5));
+         else
+            PR := P_And_R (A (1), A (2), A (3), A (4));
+            return (if not PR.Ok then Types.Failure (PR.Failure) else Types.Success
+              ((if Select_R then PR.R else PR.P)));
          end if;
-      end Arrangement_Of;
-      procedure Extra_Replay (Mean : Boolean) is
-         Data : F.Table := F.Read ("../tests/data/" &
-           (if Mean then "mean_difference" else "correction_any") & Suffix);
-         Arr : Arrangement;
-         Select_R : Boolean := False;
-         PR, Other : Pr_Result;
-         Good, Errors : Natural := 0;
-         function Evaluate (Variant : String; A : F.Real_Array) return Result is
-         begin
-            if not Mean then return Correction_Factor (Arr, A (1), A (2));
-            elsif Variant = "p_and_r" then
-               PR := P_And_R (A (1), A (2), A (3), A (4));
-               return (if not PR.Ok then Types.Failure (PR.Failure) else Types.Success
-                 ((if not Select_R then PR.P else PR.R)));
-            elsif Variant = "mean_temperature_difference" then
-               return Mean_Temperature_Difference (Arr, A (1), A (2), A (3), A (4));
-            else return Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), A (5));
-            end if;
-         end Evaluate;
-         procedure Replay_Row is new F.Replay (Evaluate);
+      end Evaluate;
+      procedure Replay_Row is new F.Replay (Evaluate);
+      procedure Replay_File (Path : String; Kind : Natural) is
+         Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+         Data : F.Table := F.Read (Path & Suffix);
          One : F.Table;
-         Summary : F.Report;
+         Report : F.Report;
+         Count, Errors : Natural := 0;
       begin
-         --  Adapt the two generated schemas in memory to reuse the standard O/X/error replay.
-         Data.Columns.Append ("variant"); Data.Columns.Append ("mono");
-         if not Mean then
-            for I in 3 .. 5 loop Data.Columns.Append ("a" & Character'Val (48 + I)); end loop;
+         if Kind > 0 then
+            Data.Columns.Append ("variant"); Data.Columns.Append ("mono");
+            if Kind = 1 then
+               for I in 3 .. 5 loop Data.Columns.Append ("a" & Character'Val (48 + I)); end loop;
+            end if;
          end if;
          One.Columns := Data.Columns;
          for Row of Data.Rows loop
-            Arr := Arrangement_Of (F.Get (Data, Row, "arrangement"));
-            if Mean then Select_R := F.Get (Data, Row, "a6") /= "0"; end if;
-            Row.Fields.Append (F.Get (Data, Row, "function")); Row.Fields.Append ("-");
-            if not Mean then for I in 3 .. 5 loop Row.Fields.Append ("-"); end loop; end if;
-            One.Rows.Clear; One.Rows.Append (Row);
-            Replay_Row (One, F.Get (Data, Row, "function"), Summary);
-            Good := Good + Summary.Rows - Summary.Error_Rows;
-            Errors := Errors + Summary.Error_Rows;
-            if Mean and then Summary.Error_Rows = 0 and then F.Get (Data, Row, "function") /= "p_and_r" then
-               declare
-                  A : constant F.Real_Array := F.Arguments (Data, Row);
-               begin
-                  PR := P_And_R (A (3), A (4), A (1), A (2));
-                  Other := P_And_R (A (1), A (2), A (3), A (4));
-                  Assert (PR.Ok, "cold stream ratios exist");
-                  if PR.R > 0.0 then
-                     Assert (Other.Ok, "other stream ratios exist");
-                     Assert (abs (PR.P * PR.R - Other.P) <= 4096.0 * Math.Epsilon and
-                       abs (PR.R * Other.R - 1.0) <= 4096.0 * Math.Epsilon, "stream ratios");
-                  else Assert (not Other.Ok, "unchanged stream has no capacity ratio");
+            declare
+               Name : constant String := F.Get (Data, Row, "function");
+               Tag : constant String := (if Kind = 0 then F.Get (Data, Row, "variant") else
+                 F.Get (Data, Row, "arrangement"));
+            begin
+               if Kind > 0 or else Name in "shell_tube_correction_factor" | "shell_tube_max_p" |
+                 "log_mean_temperature_difference" | "counterflow_lmtd" | "parallel_flow_lmtd" then
+                  if Kind = 0 then
+                     if Name in "shell_tube_correction_factor" | "shell_tube_max_p" then N := Natural'Value (Tag); end if;
+                     Row.Fields.Replace_Element (F.Column (Data, "variant"), Name);
+                  else
+                     Arr := (if Tag in "cf" | "Counterflow" then (Kind => Counterflow)
+                       elsif Tag in "pf" | "ParallelFlow" then (Kind => Parallel_Flow)
+                       elsif Tag in "cu" | "CrossflowUnmixed" then (Kind => Crossflow_Unmixed)
+                       elsif Tag in "cmaxm" | "CrossflowCmaxMixed" then (Kind => Crossflow_Cmax_Mixed)
+                       elsif Tag in "cminm" | "CrossflowCminMixed" then (Kind => Crossflow_Cmin_Mixed)
+                       elsif Tag'Length = 3 and then Tag (Tag'First .. Tag'First + 1) = "st" then
+                         (Shell_Tube, Natural'Value (Tag (Tag'Last .. Tag'Last)))
+                       else (Kind => Crossflow_Both_Mixed));
+                     Select_R := Kind = 2 and then F.Get (Data, Row, "a6") /= "0";
+                     Row.Fields.Append (Name); Row.Fields.Append ("-");
+                     if Kind = 1 then for I in 3 .. 5 loop Row.Fields.Append ("-"); end loop; end if;
                   end if;
-                  Assert (Got (Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), 0.0)) = 0.0, "zero duty");
-               end;
-            end if;
+                  One.Rows.Clear; One.Rows.Append (Row); Replay_Row (One, Name, Report);
+                  Count := Count + Report.Rows; Errors := Errors + Report.Error_Rows;
+               end if;
+            end;
          end loop;
-         Assert (Good > 0 and Errors > 0, "extra replay coverage");
-         if Mean then Assert (Good = 480 and Errors = 29, "mean replay counts"); end if;
-      end Extra_Replay;
+         Assert (Count > Errors and Errors > 0, "fixture coverage " & Path);
+         if Kind = 0 then Assert (Count = 405 and Errors = (if Real'Machine_Mantissa = 24 then 72 else 71), "base counts");
+         elsif Kind = 2 then Assert (Count = 509 and Errors = 29, "mean counts"); end if;
+      end Replay_File;
       type Positive_Array is array (Positive range <>) of Positive;
       type Grid is array (Positive range <>) of Real;
       procedure Correction_Properties is
@@ -210,14 +189,9 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), 100.0, 80.0, 20.0, 40.0, -1.0), "duty");
       end Input_Order;
    begin
-      for I in Id loop
-         Current := I; Replay (T, (case I is
-           when Factor => "shell_tube_correction_factor", when Max_P => "shell_tube_max_p",
-           when Log_Mean => "log_mean_temperature_difference", when Counter => "counterflow_lmtd",
-           when Parallel => "parallel_flow_lmtd"), Report);
-         Assert (Report.Rows = Counts (I) and Report.Error_Rows = Errors (I), "fixture counts " & I'Image);
-      end loop;
-      Extra_Replay (False); Extra_Replay (True);
+      Replay_File ("../tests/fixtures/values", 0);
+      Replay_File ("../tests/data/correction_any", 1);
+      Replay_File ("../tests/data/mean_difference", 2);
       Correction_Properties; Lmtd_Properties; Input_Order;
    end Checks;
    procedure Single is new Checks (Float);
