@@ -15,3 +15,5 @@ The gate rerun uses writable target/cache paths for lint caches. No implementati
 The gate rerun continues with writable caches; no new test failures or code changes so far.
 Writable lint caches resolved the environment failure. Go lint and race tests passed; remaining gate work covers cross builds and language bindings.
 Go cross builds and standalone tests passed. Ada build and proof checks passed; the gate continues with Ada tests and remaining bindings.
+Ada tests and WebAssembly replay of 10082 fixture rows passed. The gate is now checking Excel bindings; no further implementation changes are needed.
+Gate stopped at Wine because /run/user/1000 is read-only. Create a writable target/runtime directory and rerun with XDG_RUNTIME_DIR set there, retaining the writable lint caches.
