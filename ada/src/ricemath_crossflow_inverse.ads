@@ -6,8 +6,7 @@ generic
 package Ricemath_Crossflow_Inverse with SPARK_Mode => Off, Pure is
    --  Floating arithmetic uses the exact series and a bracketed root.
    subtype Result is Types.Result;
-   --  Solve sum(P(n+1,ntu)*P(n+1,cr*ntu))/(cr*ntu)=effectiveness.
-   --  At cr=0: -ln(1-effectiveness). All values have no unit.
+   --  Invert the dimensionless Poisson-tail series; at cr=0: -ln(1-effectiveness).
    --  Invalid_Input: effectiveness then cr, each finite in [0,1].
    --  No_Value: e=1, e>=value at 1e6 for cr>0, or nonfinite; No_Convergence: solver limit.
    function Crossflow_Unmixed_Ntu (Effectiveness, Cr : Real) return Result;

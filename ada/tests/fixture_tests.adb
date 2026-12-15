@@ -73,14 +73,12 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Errors : constant array (Id) of Natural := [8, 14, 17, (if Small then 29 else 26), 5, 2];
          Data : F.Table := F.Read ("../tests/data/crossflow_approximation" & (if Small then "_f32.tsv" else ".tsv"));
       begin
-         --  Fill absent optional columns in memory, then replay every generated row.
          for J in 1 .. 4 loop
             Data.Columns.Append ((if J = 1 then "mono" else "a" & Character'Val (49 + J)));
             for Row of Data.Rows loop
                Row.Fields.Append ("-");
             end loop;
          end loop;
-         --  Given generated approximation rows, compare with the exact-series column.
          for Row of Data.Rows loop
             if F.Get (Data, Row, "error") = "-" then
                N := F.Number (F.Get (Data, Row, "a1"));
@@ -151,7 +149,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             Previous := N;
          end loop;
          if Real'Machine_Mantissa > 24 then
-            --  The union of the Rust round-trip grids covers all four inverses.
             for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
                for X of Grid'[1.0e-6, 0.4, 0.5, 2.0, 4.0, 7.0, 20.0] loop
                   for Kind in Inverse .. Phase loop

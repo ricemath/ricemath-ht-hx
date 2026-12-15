@@ -5,16 +5,14 @@ generic
    with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
 package Ricemath_Crossflow_Mixed with SPARK_Mode => Off, Pure is
    subtype Result is Types.Result;
-   --  Check A then Cr. Inv selects [0,1]; Cap_Ntu limits nonnegative NTU to 1e6.
+   --  Check A then Cr; Inv selects [0,1], Cap_Ntu limits nonnegative NTU to 1e6.
    function Inputs
      (A, Cr : Real; Inv : Boolean := False; Cap_Ntu : Boolean := False)
       return Result;
    --  Return a finite dimensionless value, or No_Value for a nonfinite result.
    function Value (V : Real) return Result;
-   --  No_Value for a target at or above the arrangement limit.
    function Above_Largest return Result;
-   --  Dimensionless Illinois root. Propagates errors; No_Value if no bracket,
-   --  No_Convergence after 200 refinement steps.
+   --  Illinois root, no units. No_Value: no bracket; No_Convergence: 200 steps. Errors propagate.
    generic
       with function Evaluate (X : Real) return Result;
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result;
