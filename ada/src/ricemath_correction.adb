@@ -14,6 +14,7 @@ package body Ricemath_Correction is
    use Mixed;
    function No (Reason : String) return Result
    is (Failure (No_Value_Error (Reason)));
+   function Check_Inputs (P, R : Real; N : Natural := 1) return Result;
    function Check_Inputs (P, R : Real; N : Natural := 1) return Result is
    begin
       if not Is_Finite (P) or else P < 0.0 or else P > 1.0 then
@@ -26,6 +27,7 @@ package body Ricemath_Correction is
       end if;
       return Success (0.0);
    end Check_Inputs;
+   function P_Of_One_Shell (P, R : Real; Shell_Passes : Natural) return Real;
    function P_Of_One_Shell (P, R : Real; Shell_Passes : Natural) return Real is
       N : constant Real := Real (Long_Float (Shell_Passes));
       D : constant Real := 1.0 - R;
@@ -41,7 +43,8 @@ package body Ricemath_Correction is
    end P_Of_One_Shell;
    function Shell_Tube_Max_P (R : Real; Shell_Passes : Natural) return Result
    is
-      Check             : constant Result := Check_Inputs (0.0, R, Shell_Passes);
+      Check             : constant Result :=
+        Check_Inputs (0.0, R, Shell_Passes);
       S, P1, N, W, D, G : Real;
    begin
       if not Check.Ok then
@@ -66,7 +69,8 @@ package body Ricemath_Correction is
    function Shell_Tube_Correction_Factor
      (P, R : Real; Shell_Passes : Natural) return Result
    is
-      Check                  : constant Result := Check_Inputs (P, R, Shell_Passes);
+      Check                  : constant Result :=
+        Check_Inputs (P, R, Shell_Passes);
       Limit                  : Result;
       D, P1, S, Lo, Num, Den : Real;
    begin
