@@ -2,3 +2,4 @@ Continue the retained batch API implementation and preserve its acceptance crite
 Inspect the repository plan, provenance, batch code, and the reported user-page test failure.
 Make the smallest correction that satisfies the documentation contracts, then run focused tests and the declared gate.
 Record validation results and any remaining limitations before handing off.
+Reproduced the review failure: the batch README section lacked Inputs, Result, Example, and Method; batch tests already pass. Added the missing sections and updated the documented function count for the added batch function.

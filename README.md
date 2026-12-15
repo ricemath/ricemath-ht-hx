@@ -1572,7 +1572,27 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   Import it with `use ricemath_ht_hx::batch::p_and_r_batch`.
 
+- **Inputs:**
+
+  - `t_in`, `t_out`, `t_other_in`, `t_other_out`: slices of temperatures, as for `p_and_r`. Use one temperature unit for all four slices.
+  - `out`: a mutable slice of `Result<[T; 2], Error>` values. All five slices must have the same length. Empty slices are valid.
+
+- **Result:** `Result<(), BatchError>`. On success, fills `out` with one `[p, r]` pair or one error for each set. P and R have no unit.
+
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs; then `out` is not written. A bad set holds the error of `p_and_r` in its own place.
+
+- **Example:**
+
+  Put these lines in a function that returns `Result<(), ricemath_ht_hx::batch::BatchError>`.
+
+  ```rust
+  use ricemath_ht_hx::batch::p_and_r_batch;
+  let mut out = [Ok([0.0_f64; 2]); 1];
+  p_and_r_batch(&[20.0], &[40.0], &[100.0], &[80.0], &mut out)?;
+  assert_eq!(out[0], Ok([0.25, 1.0]));
+  ```
+
+- **Method:** Runs the single call for each set, in chunks of at most 64 sets. Batch functions are in the Rust library only.
 
 ### `mean_temperature_difference`
 
