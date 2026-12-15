@@ -100,6 +100,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
               when Parallel => "parallel_flow_ntu", when Phase => "phase_change_ntu"), R);
             Assert (R.Rows = Counts (Kind) and R.Error_Rows = Errors (Kind), "row counts");
          end loop;
+         Assert (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0).Value = 1.0,
+           "approximation has no NTU cap");
       end Replays;
       type Grid is array (Positive range <>) of Real;
       function Got (X : Types.Result) return Real is
@@ -212,7 +214,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Wrong := True;
       Reject_Replay ("phase_change_effectiveness", "failed rows:");
       T.Rows.Reverse_Elements;
-      Replays; Properties; Limits; Assert (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0).Value = 1.0, "approximation has no NTU cap");
+      Replays; Properties; Limits;
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
