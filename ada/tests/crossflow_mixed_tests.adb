@@ -1,20 +1,16 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Support;
-with Ricemath_Floats;
-with Ricemath_Ht_Hx;
-with Ricemath_Crossflow_Mixed;
+with Fixture_Support; with Ricemath_Floats;
+with Ricemath_Ht_Hx; with Ricemath_Crossflow_Mixed;
 procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
    --  Replay and arithmetic properties run in both precisions.
-   generic
-      type Real is digits <>;
+   generic type Real is digits <>;
    procedure Checks;
    procedure Checks is
       package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package M is new Ricemath_Crossflow_Mixed (Real, Types);
       package Math is new Ricemath_Floats (Real);
       package F is new Fixture_Support (Real, Types);
-      use M; use Types; use Ricemath_Ht_Hx;
-      subtype Result is Types.Result;
+      use M; use Types; use Ricemath_Ht_Hx; subtype Result is Types.Result;
       type Id is (Cmax_E, Cmin_E, Both_E, Cmax_N, Cmin_N, Both_N, Peak);
       Current : Id := Cmax_E;
       function Evaluate (Variant : String; Args : F.Real_Array) return Result is
@@ -66,8 +62,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
                N := Evaluate ("", [E.Value, Cr]);
                Assert (N.Ok and then abs (N.Value - X) <= Real'Max (1.0E-9, 128.0 * Math.Epsilon) * X, "round trip");
             end loop;
-         end loop;
-      end loop;
+         end loop; end loop;
       E := Crossflow_Both_Mixed_Effectiveness (1.0E-9, 0.5);
       Assert (abs (E.Value - 1.0E-9) <= Real'Max (1.0E-8, 4.0 * Math.Epsilon) * 1.0E-9, "small NTU");
       A := Crossflow_Both_Mixed_Effectiveness (0.124, 0.5).Value;
