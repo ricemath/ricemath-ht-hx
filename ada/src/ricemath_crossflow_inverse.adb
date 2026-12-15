@@ -1,5 +1,4 @@
 with Ricemath_Crossflow_Unmixed;
-with Ricemath_Floats;
 with Ricemath_Crossflow_Mixed;
 
 package body Ricemath_Crossflow_Inverse
@@ -7,7 +6,6 @@ package body Ricemath_Crossflow_Inverse
 is
    --  Floating arithmetic retains the Rust solver's step and stopping order.
    package U is new Ricemath_Crossflow_Unmixed (Real, Types);
-   package Math is new Ricemath_Floats (Real);
    use Types;
    package Shared is new Ricemath_Crossflow_Mixed (Real, Types);
    use Shared;
@@ -25,7 +23,7 @@ is
       elsif Effectiveness = 1.0 then
          return Above_Largest;
       elsif Cr = 0.0 then
-         return Success (-Math.Ln_1p (-Effectiveness));
+         return Shared.Crossflow_Cmax_Mixed_Ntu (Effectiveness, 0.0);
       end if;
       Largest := At_N (Real (1.0e6));
       return

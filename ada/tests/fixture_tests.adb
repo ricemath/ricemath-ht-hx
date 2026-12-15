@@ -142,7 +142,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
                      Current := Kind;
                      N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
                      Assert (abs (N - X) <= (if Kind = Inverse then 1.0e-8 else 1.0e-9) * X,
-                       "forward/inverse round trip");
+                       "round trip " & Kind'Image & X'Image & Cr'Image);
                   end loop;
                end loop;
             end loop;
@@ -163,11 +163,9 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Bad (Crossflow_Unmixed_Effectiveness (2.0e6, Nan), "ntu");
          Bad (Crossflow_Unmixed_Effectiveness (F.Number ("inf"), 0.0), "ntu");
          Bad (Crossflow_Unmixed_Effectiveness (0.0, -0.1), "cr");
-         Bad (Counterflow_Ntu (1.0, 0.5));
-         Bad (Parallel_Flow_Ntu (0.5, 1.0));
+         Bad (Counterflow_Ntu (1.0, 0.5)); Bad (Parallel_Flow_Ntu (0.5, 1.0));
          Bad (Phase_Change_Ntu (1.0));
-         Bad (Crossflow_Unmixed_Ntu (1.0, 0.0));
-         Bad (Crossflow_Unmixed_Ntu (1.0, 0.5));
+         Bad (Crossflow_Unmixed_Ntu (1.0, 0.0)); Bad (Crossflow_Unmixed_Ntu (1.0, 0.5));
          Assert (Got (Counterflow_Ntu (0.5, 1.0)) = 1.0, "equal capacities");
          Assert (abs (Got (Counterflow_Ntu (0.6, 1.0 - Real (1.0e-12))) -
            Got (Counterflow_Ntu (0.6, 1.0))) < 1.0e-9 * 1.5, "continuity");
