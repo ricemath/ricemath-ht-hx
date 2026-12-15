@@ -13,3 +13,4 @@ ARM64 no_std passed all nine batch tests in 0.28 seconds. Every new SIMD gate st
 Gate stopped at Go staticcheck because its default cache is read-only. All SIMD, Rust and C checks passed; rerun with XDG and golangci caches under writable target/ without changing gate code.
 The gate rerun uses writable target/cache paths for lint caches. No implementation changes were needed after the passing SIMD checks.
 The gate rerun continues with writable caches; no new test failures or code changes so far.
+Writable lint caches resolved the environment failure. Go lint and race tests passed; remaining gate work covers cross builds and language bindings.
