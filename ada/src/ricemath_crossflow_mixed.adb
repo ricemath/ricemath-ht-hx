@@ -21,7 +21,8 @@ is
    function Value (V : Real) return Result
    is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
    function Inputs
-     (A, Cr : Real; Inv : Boolean := False; Cap_Ntu : Boolean := False) return Result
+     (A, Cr : Real; Inv : Boolean := False; Cap_Ntu : Boolean := False)
+      return Result
    is (if not Is_Finite (A) or else A < 0.0 or else (Inv and then A > 1.0)
        then
          Failure

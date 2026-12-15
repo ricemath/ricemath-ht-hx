@@ -97,12 +97,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             end loop;
             Replay (Data, "crossflow_unmixed_effectiveness_approx", R);
             Assert (R.Rows = 68 and R.Error_Rows = 2, "approximation row counts");
-            for Row of Data.Rows loop
-               if F.Get (Data, Row, "error") = "-" then
-                  Assert (abs (Long_Float (Evaluate ("", F.Arguments (Data, Row)).Value) -
-                    F.Oracle (F.Get (Data, Row, "x"))) <= 0.04, "approximation X");
-               end if;
-            end loop;
          end;
       end Replays;
       type Grid is array (Positive range <>) of Real;

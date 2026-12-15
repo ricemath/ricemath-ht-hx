@@ -12,7 +12,7 @@ is
    package Shared is new Ricemath_Crossflow_Mixed (Real, Types);
    use Shared;
    function Crossflow_Unmixed_Ntu (Effectiveness, Cr : Real) return Result is
-      Check : constant Result := Inputs (Effectiveness, Cr, True);
+      Check   : constant Result := Inputs (Effectiveness, Cr, True);
       function At_N (N : Real) return Result
       is (U.Crossflow_Unmixed_Effectiveness (Real'Min (N, Real (1.0e6)), Cr));
       function Root is new Shared.Solve (At_N);

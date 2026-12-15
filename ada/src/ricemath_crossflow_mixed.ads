@@ -8,7 +8,8 @@ package Ricemath_Crossflow_Mixed with SPARK_Mode => Off, Pure is
    --  Shared checks: argument order is A then Cr; Inv selects [0,1] for A.
    --  Forward A is nonnegative NTU; Cap_Ntu limits it to 1e6 before Cr is checked.
    function Inputs
-     (A, Cr : Real; Inv : Boolean := False; Cap_Ntu : Boolean := False) return Result;
+     (A, Cr : Real; Inv : Boolean := False; Cap_Ntu : Boolean := False)
+      return Result;
    --  Return a finite dimensionless value, or No_Value for a nonfinite result.
    function Value (V : Real) return Result;
    --  No_Value for a target at or above the arrangement limit.
