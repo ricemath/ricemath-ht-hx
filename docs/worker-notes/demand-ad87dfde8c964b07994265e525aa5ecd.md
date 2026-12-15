@@ -12,3 +12,4 @@ Both-precision fixture and property tests pass. Added full-u32-count endpoint ch
 Refactored test groups into short subprograms to meet the 80-line limit. Full gate has passed fixture integrity, specs, Rust clippy and C lint; remaining stages continue.
 The final edge-case build is in progress while the full gate compiles its Rust tests; no new failures have appeared.
 All six AUnit cases pass, including the new shell/series case and full-count endpoints. Rust tests are green; the gate continues through SIMD and other language checks.
+- 2026-12-15T09:02:05Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: ada/src/ricemath_shell_tube.adb, ada/src/ricemath_shell_tube.ads, ada/tests/shell_tube_tests.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-ad87dfde8c964b07994265e525aa5ecd.md.
