@@ -15,3 +15,4 @@ The gate passed Rust tests and doctests and has reached the SIMD cross-platform 
 - 2026-12-15T10:16:38Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: ada/src/ricemath_flow.adb, ada/src/ricemath_flow.ads, ada/src/ricemath_rating.adb, ada/src/ricemath_rating.ads, ada/tests/flow_rating_tests.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-5a12b0ecdd5744bd95c9874b2bd1aa1e.md.
 The full gate stopped at Go staticcheck because its home cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so the sandbox permits cache writes.
 Writable cache paths resolved the staticcheck failure; Go lint reports zero issues. The rerun is now at Go tests and benchmarks, with Rust and C checks passed.
+Go race tests, benchmarks, cross builds, and standalone-module checks passed. The full gate has reached Ada build and formatting checks.
