@@ -77,6 +77,18 @@ procedure Fixture_Tests is
          return Types.Success (0.0);
       end Wrong;
       procedure Replay_Wrong is new Replay (Wrong);
+      procedure Check_Descending (T : Table) is
+         Backwards : Table := T;
+         R : Report;
+      begin
+         Backwards.Rows.Reverse_Elements;
+         Replay_Phase (Backwards, "phase_change_effectiveness", R);
+         Assert (False, "falling values accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
+              "P: not rising") > 0, "monotonic rejection");
+      end Check_Descending;
       R : Report;
       File_Name : constant String :=
         (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv");
@@ -92,6 +104,7 @@ procedure Fixture_Tests is
       Assert (R.Rows = 19 and R.X_Rows > 0 and R.Mono_Steps > 0, "replay coverage");
       Replay_Inverse (T, "phase_change_ntu", R);
       Assert (R.Rows = (if Real'Machine_Mantissa = 24 then 15 else 17), "inverse replay");
+      Check_Descending (T);
       --  Given incorrect results or a missing function, replay must reject the run.
       begin
          Replay_Wrong (T, "phase_change_effectiveness", R);
