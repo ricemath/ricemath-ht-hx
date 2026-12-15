@@ -10,42 +10,33 @@ package body Ricemath_Lmtd is
    use Types;
    use Ricemath_Ht_Hx;
    use Shared;
-   function Log_Mean (A, B : Real; Ends : Boolean := False) return Result;
+   function Invalid_Input_Result (Name : String) return Result
+   is (Failure (Invalid (Name, "must be finite and greater than 0")));
+   function No_Ends return Result
+   is (Failure
+         (No_Value_Error
+            ("end temperature differences must be finite and greater than zero")));
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result is
-      Lo, Hi, R : Real;
+      Lo : constant Real := Minimum (A, B);
+      Hi : constant Real := Maximum (A, B);
+      R  : Real;
    begin
-      if not Is_Finite (A)
-        or else A <= 0.0
-        or else not Is_Finite (B)
-        or else B <= 0.0
-      then
-         return
-           (if Ends
-            then
-              Failure
-                (No_Value_Error
-                   ("end temperature differences must be finite and greater than zero"))
-            else
-              Failure
-                (Invalid
-                   ((if not Is_Finite (A) or else A <= 0.0
-                     then "dt_a"
-                     else "dt_b"),
-                    "must be finite and greater than 0")));
-      end if;
-      Lo := Minimum (A, B);
-      Hi := Maximum (A, B);
-      if Hi = Lo then
+      if not Is_Finite (A) or else A <= 0.0 then
+         return (if Ends then No_Ends else Invalid_Input_Result ("dt_a"));
+      elsif not Is_Finite (B) or else B <= 0.0 then
+         return (if Ends then No_Ends else Invalid_Input_Result ("dt_b"));
+      elsif Hi = Lo then
          return Value (Hi);
       end if;
       R := Hi / Lo;
       return
         Value
-          ((if R <= 2.0
-            then (Hi - Lo) / Ln_1p ((Hi - Lo) / Lo)
-            elsif Is_Finite (R)
-            then (Hi - Lo) / Ln (R)
-            else (Hi - Lo) / (Ln (Hi) - Ln (Lo))));
+          ((Hi - Lo)
+           / (if R <= 2.0
+              then Ln_1p ((Hi - Lo) / Lo)
+              elsif Is_Finite (R)
+              then Ln (R)
+              else Ln (Hi) - Ln (Lo)));
    end Log_Mean;
    function Log_Mean_Temperature_Difference (Dt_A, Dt_B : Real) return Result
    is (Log_Mean (Dt_A, Dt_B));
@@ -60,19 +51,18 @@ package body Ricemath_Lmtd is
        then Failure (Invalid ("t_cold_out", "must be finite"))
        else Success (0.0));
    function End_Mean
-     (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result;
-   function End_Mean
      (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result
    is
       Check : constant Result := Check_Temperatures (Thi, Tho, Tci, Tco);
-      A, B  : Real;
    begin
       if not Check.Ok then
          return Check;
       end if;
-      A := (if Parallel then Thi - Tci else Thi - Tco);
-      B := (if Parallel then Tho - Tco else Tho - Tci);
-      return Log_Mean (A, B, True);
+      return
+        Log_Mean
+          (Thi - (if Parallel then Tci else Tco),
+           Tho - (if Parallel then Tco else Tci),
+           True);
    end End_Mean;
    function Counterflow_Lmtd
      (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result
@@ -99,11 +89,11 @@ package body Ricemath_Lmtd is
       Other_Change := T_Other_In - T_Other_Out;
       P := Change / Inlet_Difference;
       R := Other_Change / Change;
-      if not Is_Finite (Change)
-        or else not Is_Finite (Inlet_Difference)
-        or else not Is_Finite (Other_Change)
-        or else not Is_Finite (P)
-        or else not Is_Finite (R)
+      if not (Is_Finite (Change)
+              and Is_Finite (Inlet_Difference)
+              and Is_Finite (Other_Change)
+              and Is_Finite (P)
+              and Is_Finite (R))
         or else P < 0.0
         or else P > 1.0
         or else R < 0.0
@@ -115,9 +105,6 @@ package body Ricemath_Lmtd is
       end if;
       return (True, P, R);
    end P_And_R;
-   function Mean_Or_Ua
-     (A : Arrangement; Thi, Tho, Tci, Tco, Duty : Real; Ua : Boolean)
-      return Result;
    function Mean_Or_Ua
      (A : Arrangement; Thi, Tho, Tci, Tco, Duty : Real; Ua : Boolean)
       return Result
