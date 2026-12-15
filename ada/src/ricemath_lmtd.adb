@@ -82,7 +82,7 @@ package body Ricemath_Lmtd is
    function P_And_R
      (T_In, T_Out, T_Other_In, T_Other_Out : Real) return Pr_Result
    is
-      Change, Delta, Other, P, R : Real;
+      Change, Inlet_Gap, Other, P, R : Real;
    begin
       if not Is_Finite (T_In) then
          return (False, Invalid ("t_in", "must be finite"));
@@ -94,12 +94,11 @@ package body Ricemath_Lmtd is
          return (False, Invalid ("t_other_out", "must be finite"));
       end if;
       Change := T_Out - T_In;
-      Delta := T_Other_In - T_In;
+      Inlet_Gap := T_Other_In - T_In;
       Other := T_Other_In - T_Other_Out;
-      P := Change / Delta;
+      P := Change / Inlet_Gap;
       R := Other / Change;
-      if (for some X of
-            Real_Array'[Change, Delta, Other, P, R] =>
+      if (for some X of Real_Array'[Change, Inlet_Gap, Other, P, R] =>
             not Is_Finite (X))
         or else P not in 0.0 .. 1.0
         or else R < 0.0
