@@ -15,33 +15,21 @@ procedure Test_Runner is
    use AUnit.Assertions;
    use Ricemath_Ht_Hx;
 
-   type Case_Kind is
-     (Version_Case, Error_Text_Case, Result_Case, Fixture_Case);
+   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case, Fixture_Case);
 
-   type Hx_Case (Kind : Case_Kind) is new AUnit.Simple_Test_Cases.Test_Case
-   with null record;
+   type Hx_Case (Kind : Case_Kind) is new AUnit.Simple_Test_Cases.Test_Case with null record;
 
-   overriding
-   function Name (T : Hx_Case) return AUnit.Message_String;
+   overriding function Name (T : Hx_Case) return AUnit.Message_String;
 
-   overriding
-   procedure Run_Test (T : in out Hx_Case);
+   overriding procedure Run_Test (T : in out Hx_Case);
 
-   overriding
-   function Name (T : Hx_Case) return AUnit.Message_String is
+   overriding function Name (T : Hx_Case) return AUnit.Message_String is
    begin
       case T.Kind is
-         when Fixture_Case    =>
-            return AUnit.Format ("Fixture reader, floats, and replay");
-
-         when Version_Case    =>
-            return AUnit.Format ("Version equals Cargo.toml");
-
-         when Error_Text_Case =>
-            return AUnit.Format ("Error texts equal the Rust Display texts");
-
-         when Result_Case     =>
-            return AUnit.Format ("Results for Float and Long_Float");
+         when Fixture_Case    => return AUnit.Format ("Fixture reader, floats, and replay");
+         when Version_Case    => return AUnit.Format ("Version equals Cargo.toml");
+         when Error_Text_Case => return AUnit.Format ("Error texts equal the Rust Display texts");
+         when Result_Case     => return AUnit.Format ("Results for Float and Long_Float");
       end case;
    end Name;
 
@@ -54,9 +42,7 @@ procedure Test_Runner is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length > 11
-              and then Line (Line'First .. Line'First + 9) = "version = "
-            then
+            if Line'Length > 11 and then Line (Line'First .. Line'First + 9) = "version = " then
                Ada.Text_IO.Close (File);
                return Line (Line'First + 11 .. Line'Last - 1);
             end if;
@@ -68,22 +54,18 @@ procedure Test_Runner is
 
    procedure Check_Version is
    begin
-      Assert
-        (Version = Cargo_Version,
-         "Version is " & Version & ", Cargo.toml has " & Cargo_Version);
+      Assert (Version = Cargo_Version, "Version is " & Version & ", Cargo.toml has " & Cargo_Version);
    end Check_Version;
 
    procedure Check_Error_Texts is
    begin
       Assert
-        (Message (Invalid ("ntu", "x")) = "invalid input ntu: x",
-         "invalid input text");
+        (Message (Invalid ("ntu", "x")) = "invalid input ntu: x", "invalid input text");
       Assert (Message (No_Value_Error ("r")) = "no value: r", "no value text");
+      Assert (Message (No_Convergence_Error ("r")) = "no convergence: r", "no convergence text");
       Assert
-        (Message (No_Convergence_Error ("r")) = "no convergence: r",
-         "no convergence text");
-      Assert
-        (Message (Invalid ("cr", "must be finite, at least 0 and at most 1"))
+        (Message
+           (Invalid ("cr", "must be finite, at least 0 and at most 1"))
          = "invalid input cr: must be finite, at least 0 and at most 1",
          "cr text");
    end Check_Error_Texts;
@@ -95,26 +77,16 @@ procedure Test_Runner is
    begin
       Assert (F.Ok and then F.Value = 0.5, "Float result");
       Assert (L.Ok and then L.Value = 0.5, "Long_Float result");
-      Assert
-        (not B.Ok and then Message (B.Failure) = "no value: r",
-         "failure result");
+      Assert (not B.Ok and then Message (B.Failure) = "no value: r", "failure result");
    end Check_Results;
 
-   overriding
-   procedure Run_Test (T : in out Hx_Case) is
+   overriding procedure Run_Test (T : in out Hx_Case) is
    begin
       case T.Kind is
-         when Fixture_Case    =>
-            Fixture_Tests.Run;
-
-         when Version_Case    =>
-            Check_Version;
-
-         when Error_Text_Case =>
-            Check_Error_Texts;
-
-         when Result_Case     =>
-            Check_Results;
+         when Fixture_Case    => Fixture_Tests;
+         when Version_Case    => Check_Version;
+         when Error_Text_Case => Check_Error_Texts;
+         when Result_Case     => Check_Results;
       end case;
    end Run_Test;
 

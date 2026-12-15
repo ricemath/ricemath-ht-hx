@@ -2,7 +2,6 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ada.Text_IO;
 with Ricemath_Ht_Hx;
-
 generic
    type Real is digits <>;
    with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
@@ -32,8 +31,6 @@ package Fixture_Support with SPARK_Mode => Off is
       Worst                                : Long_Float := 0.0;
    end record;
    generic
-      with
-        function Evaluate
-          (Variant : String; Args : Real_Array) return Types.Result;
+      with function Evaluate (Variant : String; Args : Real_Array) return Types.Result;
    procedure Replay (T : Table; Name : String; Summary : out Report);
 end Fixture_Support;

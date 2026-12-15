@@ -6,7 +6,7 @@ with Ricemath_Floats;
 with Fixture_Support;
 with Ricemath_Ht_Hx;
 
-package body Fixture_Tests with SPARK_Mode => Off is
+procedure Fixture_Tests with SPARK_Mode => Off is
    --  These tests compare floating values in both precisions.
    generic
       type Real is digits <>;
@@ -96,10 +96,8 @@ package body Fixture_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Close (File);
       end loop;
    end Reader_Check;
-   procedure Run is
-   begin
-      Float_Check;
-      Long_Check;
-      Reader_Check;
-   end Run;
+begin
+   Float_Check;
+   Long_Check;
+   Reader_Check;
 end Fixture_Tests;
