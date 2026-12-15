@@ -85,9 +85,7 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
                E := Got (Series_Parallel_Effectiveness (U, Cr, Shells));
                Close (E, -Math.Exp_M1 (-(Nt * (1.0 + Cr))) / (1.0 + Cr));
                Close (Got (Series_Parallel_Unit_Effectiveness (E, Cr, Shells)), U);
-            end loop;
-         end loop;
-      end loop;
+            end loop; end loop; end loop;
       for Cr of Reals'[0.25, 0.75, 1.0] loop
          for Nt of Reals'[0.3, 1.5, 6.0] loop
             Parallel := -Math.Exp_M1 (-(Nt * (1.0 + Cr))) / (1.0 + Cr);
@@ -96,13 +94,11 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
             E := Got (Shell_Tube_Effectiveness (Nt, Cr, 1));
             Total := Got (Shell_Tube_Effectiveness (Nt, Cr, 4));
             Assert (Parallel <= E and E <= Total and Total <= Counter, "flow bounds");
-         end loop;
-      end loop;
+         end loop; end loop;
       for Shells of Counts'[1, 2, 4] loop
          for Nt of Reals'[0.0, 1.0e-8, 0.3, 1.5, 6.0, 100.0] loop
             Assert (Got (Shell_Tube_Effectiveness (Nt, 0.0, Shells)) = -Math.Exp_M1 (-Nt), "cr zero");
-         end loop;
-      end loop;
+         end loop; end loop;
       end Properties;
       procedure Limits is
          W, E, Total : Real;

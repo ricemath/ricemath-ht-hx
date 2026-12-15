@@ -20,3 +20,5 @@ The cache retry resolved Go staticcheck: lint reports zero issues and race tests
 Gate Ada build and format pass; gnatcheck is unavailable and skipped by the gate. SPARK proof and remaining wrapper checks are running.
 SPARK proves all 27 checks. Gate reached the AUnit run for Float and Long_Float; no code failures remain.
 Gate AUnit passes all six cases; wasm replays 10082 rows with matching bits. Remaining checks are wrapper builds and examples.
+Gate hit Wine's read-only runtime directory after Ada and wasm passed. Retrying with XDG_RUNTIME_DIR and XDG_CACHE_HOME under writable /tmp.
+Kept the complete change below 400 added lines by compacting test loop endings; gate retry uses writable cache and runtime directories.
