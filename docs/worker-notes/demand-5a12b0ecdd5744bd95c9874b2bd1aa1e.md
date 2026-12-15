@@ -8,3 +8,5 @@ Added explicit argument-order and derived/result overflow checks from the Rust r
 Reviewed exact Rust validation texts and corrected the capacity error reason. Added the Rust cross-precision agreement, continuity, and small-NTU properties while focused tests compile.
 Focused AUnit replay passed all six suite cases, including 662 flow/rating rows in each precision. Final property additions and the full gate are next. Remaining scope: temperature profiles and their data replay, inverse dispatch, and Size_Ua with their Rust test ports.
 The extra precision test needed an Ada result variable before field selection; fixed that compile error. Gave flow/rating its own named AUnit case so its coverage is visible in the report.
+Final focused AUnit run passed all seven cases with no assertion failures or errors. Full tools/gate.sh is running; package formatting checks pass. This is a partial row under the packet's size-limit continuation rule.
+Measured the complete Ada AUnit suite at 0.84 seconds, below the one-minute limit. Whitespace and Ada formatting checks pass; the full gate has reached Rust tests after lint checks.
