@@ -88,19 +88,8 @@ is
       end loop;
       return 1.0 - C / Y;
    end Series;
-   function Checked (Ntu, Cr : Real; Exact : Boolean) return Result;
-   function Checked (Ntu, Cr : Real; Exact : Boolean) return Result is
-      First : constant Result := Inputs (Ntu, 0.0);
-   begin
-      if not First.Ok then
-         return First;
-      elsif Exact and then Ntu > Real (1.0e6) then
-         return Types.Failure (Ricemath_Ht_Hx.Invalid ("ntu", "must be at most 1e6"));
-      end if;
-      return Inputs (Ntu, Cr);
-   end Checked;
    function Crossflow_Unmixed_Effectiveness (Ntu, Cr : Real) return Result is
-      Check : constant Result := Checked (Ntu, Cr, True);
+      Check : constant Result := Inputs (Ntu, Cr, Cap_Ntu => True);
    begin
       return
         (if not Check.Ok
@@ -114,7 +103,7 @@ is
    function Crossflow_Unmixed_Effectiveness_Approx
      (Ntu, Cr : Real) return Result
    is
-      Check           : constant Result := Checked (Ntu, Cr, False);
+      Check           : constant Result := Inputs (Ntu, Cr);
       N               : constant Long_Float := Long_Float (Ntu);
       C               : constant Long_Float := Long_Float (Cr);
       P22, P78, Inner : Long_Float;

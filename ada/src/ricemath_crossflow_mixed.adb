@@ -20,7 +20,8 @@ is
    is (No_Value_Error ("the result is not a finite value of the type"));
    function Value (V : Real) return Result
    is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
-   function Inputs (A, Cr : Real; Inv : Boolean := False) return Result
+   function Inputs
+     (A, Cr : Real; Inv : Boolean := False; Cap_Ntu : Boolean := False) return Result
    is (if not Is_Finite (A) or else A < 0.0 or else (Inv and then A > 1.0)
        then
          Failure
@@ -29,6 +30,8 @@ is
                (if Inv
                 then Range_Reason
                 else "must be finite and at least 0")))
+       elsif Cap_Ntu and then A > Real (1.0e6)
+       then Failure (Invalid ("ntu", "must be at most 1e6"))
        elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0
        then Failure (Invalid ("cr", Range_Reason))
        else Success (0.0));
