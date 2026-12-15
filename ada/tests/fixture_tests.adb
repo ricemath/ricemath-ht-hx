@@ -1,0 +1,82 @@
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Ricemath_Floats;
+with Fixture_Support;
+with Ricemath_Ht_Hx;
+
+procedure Fixture_Tests is
+   use AUnit.Assertions;
+   generic
+      type Real is digits <>;
+   procedure Check;
+
+   procedure Check is
+      package Math is new Ricemath_Floats (Real);
+      package Types is new Ricemath_Ht_Hx.Real_Types (Real);
+      package Fixtures is new Fixture_Support (Real, Types);
+      use Fixtures;
+      Small : constant Real := 2.0 ** (-30);
+      function Phase (Variant : String; Args : Real_Array) return Types.Result is
+         pragma Unreferenced (Variant);
+      begin
+         if not Math.Is_Finite (Args (1)) or else Args (1) < 0.0 then
+            return Types.Failure (Ricemath_Ht_Hx.Invalid ("ntu", "invalid"));
+         end if;
+         return Types.Success (-Math.Exp_M1 (-Args (1)));
+      end Phase;
+      procedure Replay_Phase is new Replay (Phase);
+      R : Report;
+      File_Name : constant String :=
+        (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv");
+      T : constant Table := Read ("../tests/fixtures/" & File_Name);
+   begin
+      --  Given each fixture, reading preserves the Go reader's row counts and columns.
+      Assert (Natural (T.Rows.Length) =
+        (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
+      Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
+      Assert (Math.Sqrt (4.0) = 2.0 and Math.Sqrt (9.0) = 3.0, "Go sqrt values");
+      Assert (Math.Exp (0.0) = 1.0 and Math.Ln (1.0) = 0.0, "Go exp/log values");
+      Assert (Math.Exp_M1 (0.0) = 0.0 and Math.Ln_1p (0.0) = 0.0, "zero");
+      Assert (abs (Math.Exp_M1 (Small) - Small) <= 2.0 * Small * Small, "small expm1");
+      Assert (abs (Math.Ln_1p (Small) - Small) <= Small * Small, "small log1p");
+      Assert (Math.Abs_Value (-2.5) = 2.5, "absolute value");
+      Assert (Math.Minimum (1.0, 2.0) = 1.0 and Math.Maximum (1.0, 2.0) = 2.0, "selection");
+      Assert (Math.Is_Nan (Number ("nan")), "NaN parser");
+      Assert (not Math.Is_Finite (Number ("inf")), "infinity parser");
+      Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
+      Assert (Math.Minimum (Number ("nan"), 2.0) = 2.0, "NaN minimum");
+      Assert (Math.Is_Nan (Math.Maximum (2.0, Number ("nan"))), "NaN maximum");
+      --  Given phase-change rows, replay checks O, X, errors, and monotonicity.
+      Replay_Phase (T, "phase_change_effectiveness", R);
+      Assert (R.Rows = 19 and R.X_Rows > 0 and R.Mono_Steps > 0, "replay coverage");
+   end Check;
+   procedure Check_Float is new Check (Float);
+   procedure Check_Long is new Check (Long_Float);
+   package Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+   package Fixtures is new Fixture_Support (Long_Float, Types);
+   F : Ada.Text_IO.File_Type;
+begin
+   Check_Float;
+   Check_Long;
+   --  Given a short row, reading rejects it and names its physical line.
+   Ada.Text_IO.Create (F, Ada.Text_IO.Out_File);
+   Ada.Text_IO.Put_Line (F, "# comment");
+   Ada.Text_IO.Put_Line (F, "a" & ASCII.HT & "b");
+   Ada.Text_IO.Put_Line (F, "1");
+   Ada.Text_IO.Reset (F, Ada.Text_IO.In_File);
+   begin
+      declare
+         T : constant Fixtures.Table := Fixtures.Read (F);
+      begin
+         Assert (T.Rows.Is_Empty, "bad row accepted");
+         Assert (False, "bad row accepted");
+      end;
+   exception
+      when E : Fixtures.Fixture_Error =>
+         Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+           "missing line number");
+   end;
+   Ada.Text_IO.Close (F);
+end Fixture_Tests;
