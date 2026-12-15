@@ -123,7 +123,7 @@ fn main() {
     match counterflow_effectiveness(1.5_f64, 2.0) {
         Ok(eps) => println!("effectiveness {eps:.4}"),
         Err(Error::InvalidInput { name, reason }) => {
-            println!("bad {name}: {reason}")
+            println!("bad {name}: {reason}");
         }
         Err(other) => println!("error: {other}"),
     }
