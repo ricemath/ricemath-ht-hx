@@ -42,49 +42,12 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
                                             Diagnostic) > 0, "replay diagnostic");
       end Reject_Replay;
-      Small : constant Real := 2.0**(-30);
-   begin
-      Assert (Natural (T.Rows.Length) =
-              (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
-      Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
-      Assert (Math.Sqrt (4.0) = 2.0 and Math.Sqrt (9.0) = 3.0, "Go sqrt");
-      Assert (Math.Exp (0.0) = 1.0 and Math.Ln (1.0) = 0.0, "Go exp/log");
-      Assert (Math.Exp_M1 (0.0) = 0.0 and Math.Ln_1p (0.0) = 0.0, "zero");
-      Assert (abs (Math.Exp_M1 (Small) - Small) <= 2.0 * Small * Small, "small expm1");
-      Assert (abs (Math.Ln_1p (Small) - Small) <= Small * Small, "small log1p");
-      Assert (Math.To_F64 (Math.From_F64 (0.5)) = 0.5, "Go conversions");
-      Assert (Math.Epsilon = 2.0**(1 - Real'Machine_Mantissa), "Go epsilon");
-      Assert (Math.Abs_Value (-2.5) = 2.5 and Math.Is_Finite (0.0), "abs/finite");
-      Assert (Math.Minimum (1.0, 2.0) = 1.0 and Math.Maximum (1.0, 2.0) = 2.0, "min/max");
-      Assert (Math.Is_Nan (Number ("nan")) and not Math.Is_Finite (Number ("inf")), "special");
-      Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
-      Replay_Phase (T, "phase_change_effectiveness", R);
-      Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0,
-              "replay coverage");
-      Reject_Replay ("missing_function", "no rows");
-      T.Rows.Reverse_Elements;
-      Reject_Replay ("phase_change_effectiveness", "P: not rising");
-      Wrong := True;
-      Reject_Replay ("phase_change_effectiveness", "failed rows:");
-   end Checks;
-   procedure Float_Check is new Checks (Float);
-   procedure Long_Check is new Checks (Long_Float);
-   generic
-      type Real is digits <>;
-   procedure Flow_Checks;
-   procedure Flow_Checks is
-      package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package U is new Ricemath_Crossflow_Unmixed (Real, Types);
       package I is new Ricemath_Crossflow_Inverse (Real, Types);
       package V is new Ricemath_Flow_Inverse (Real, Types);
-      package Math is new Ricemath_Floats (Real);
-      package F is new Fixture_Support (Real, Types);
       use Ricemath_Ht_Hx;
       type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx);
       Current : Id := Unmixed;
-      T : constant F.Table := F.Read ("../tests/fixtures/values" &
-        (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
-      R : F.Report;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
          pragma Unreferenced (Variant);
          A : constant Real := Args (1);
@@ -124,8 +87,13 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          begin
             --  This generator has no monotonicity column. Use the common replay.
             Data.Columns.Append ("mono");
+            for J in 3 .. 5 loop
+               Data.Columns.Append ("a" & Character'Val (48 + J));
+            end loop;
             for Row of Data.Rows loop
-               Row.Fields.Append ("-");
+               for J in 1 .. 4 loop
+                  Row.Fields.Append ("-");
+               end loop;
             end loop;
             Replay (Data, "crossflow_unmixed_effectiveness_approx", R);
             Assert (R.Rows = 68 and R.Error_Rows = 2, "approximation row counts");
@@ -238,13 +206,37 @@ procedure Fixture_Tests with SPARK_Mode => Off is
               <= 4.0 * Math.Epsilon * Got (V.Phase_Change_Ntu (E)), "counter phase limit");
          end loop;
       end Limits;
+      Small : constant Real := 2.0**(-30);
    begin
+      Assert (Natural (T.Rows.Length) =
+              (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
+      Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
+      Assert (Math.Sqrt (4.0) = 2.0 and Math.Sqrt (9.0) = 3.0, "Go sqrt");
+      Assert (Math.Exp (0.0) = 1.0 and Math.Ln (1.0) = 0.0, "Go exp/log");
+      Assert (Math.Exp_M1 (0.0) = 0.0 and Math.Ln_1p (0.0) = 0.0, "zero");
+      Assert (abs (Math.Exp_M1 (Small) - Small) <= 2.0 * Small * Small, "small expm1");
+      Assert (abs (Math.Ln_1p (Small) - Small) <= Small * Small, "small log1p");
+      Assert (Math.To_F64 (Math.From_F64 (0.5)) = 0.5, "Go conversions");
+      Assert (Math.Epsilon = 2.0**(1 - Real'Machine_Mantissa), "Go epsilon");
+      Assert (Math.Abs_Value (-2.5) = 2.5 and Math.Is_Finite (0.0), "abs/finite");
+      Assert (Math.Minimum (1.0, 2.0) = 1.0 and Math.Maximum (1.0, 2.0) = 2.0, "min/max");
+      Assert (Math.Is_Nan (Number ("nan")) and not Math.Is_Finite (Number ("inf")), "special");
+      Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
+      Replay_Phase (T, "phase_change_effectiveness", R);
+      Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0,
+              "replay coverage");
+      Reject_Replay ("missing_function", "no rows");
+      T.Rows.Reverse_Elements;
+      Reject_Replay ("phase_change_effectiveness", "P: not rising");
+      Wrong := True;
+      Reject_Replay ("phase_change_effectiveness", "failed rows:");
+      T.Rows.Reverse_Elements;
       Replays;
       Properties;
       Limits;
-   end Flow_Checks;
-   procedure Float_Flow is new Flow_Checks (Float);
-   procedure Long_Flow is new Flow_Checks (Long_Float);
+   end Checks;
+   procedure Float_Check is new Checks (Float);
+   procedure Long_Check is new Checks (Long_Float);
    procedure Reader_Check is
       package Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
       package F is new Fixture_Support (Long_Float, Types);
@@ -274,6 +266,4 @@ begin
    Float_Check;
    Long_Check;
    Reader_Check;
-   Float_Flow;
-   Long_Flow;
 end Fixture_Tests;
