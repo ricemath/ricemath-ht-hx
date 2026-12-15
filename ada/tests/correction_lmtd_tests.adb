@@ -99,9 +99,14 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
                      --  Given valid stream ends, swapping streams preserves P*R and reciprocal R.
                      PR := P_And_R (A (3), A (4), A (1), A (2));
                      Other := P_And_R (A (1), A (2), A (3), A (4));
-                     Assert (PR.Ok and Other.Ok, "stream ratios exist");
-                     Assert (abs (PR.P * PR.R - Other.P) <= 4096.0 * Math.Epsilon and
-                       abs (PR.R * Other.R - 1.0) <= 4096.0 * Math.Epsilon, "stream ratios");
+                     Assert (PR.Ok, "cold stream ratios exist");
+                     if PR.R > 0.0 then
+                        Assert (Other.Ok, "other stream ratios exist");
+                        Assert (abs (PR.P * PR.R - Other.P) <= 4096.0 * Math.Epsilon and
+                          abs (PR.R * Other.R - 1.0) <= 4096.0 * Math.Epsilon, "stream ratios");
+                     else
+                        Assert (not Other.Ok, "unchanged stream has no capacity ratio");
+                     end if;
                      Assert (Got (Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), 0.0)) = 0.0,
                        "zero duty gives zero conductance");
                   end if;
