@@ -5,3 +5,4 @@ Run focused tests and the project gate, recording any unavailable tooling.
 AVX2 selects p_and_r; ARM64 tools are installed. Added an ARM64 dispatch test before implementation; next add NEON arithmetic and fail-closed gate prerequisites.
 The ARM64 dispatch test failed as expected (scalar versus neon). Added 2-lane f64 and 4-lane f32 kernels, ARM64 dispatch, required tools/target, and QEMU gate steps; focused ARM64 tests are running.
 All nine ARM64 batch tests pass under QEMU. Prerequisite regression tests exposed missing package-name mappings for the new tool names; update that required-tool mapping before running the full gate.
+ARM64 Clippy passes with warnings denied. All 119 prerequisite regressions pass, including missing ARM64 tools and target; the full offline gate is running.
