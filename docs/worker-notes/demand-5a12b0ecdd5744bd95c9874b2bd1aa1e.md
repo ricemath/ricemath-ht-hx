@@ -17,3 +17,4 @@ The full gate stopped at Go staticcheck because its home cache is read-only. Rer
 Writable cache paths resolved the staticcheck failure; Go lint reports zero issues. The rerun is now at Go tests and benchmarks, with Rust and C checks passed.
 Go race tests, benchmarks, cross builds, and standalone-module checks passed. The full gate has reached Ada build and formatting checks.
 - 2026-12-15T10:20:10Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: ada/src/ricemath_flow.adb, ada/src/ricemath_flow.ads, ada/src/ricemath_rating.adb, ada/src/ricemath_rating.ads, ada/tests/flow_rating_tests.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-5a12b0ecdd5744bd95c9874b2bd1aa1e.md.
+Ada build, formatting, and all 27 SPARK proof checks passed in the full gate. gnatcheck is unavailable and the gate skipped it. Gate AUnit execution and later binding checks are running.
