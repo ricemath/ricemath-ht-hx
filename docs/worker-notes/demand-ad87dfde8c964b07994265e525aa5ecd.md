@@ -23,3 +23,4 @@ Gate AUnit passes all six cases; wasm replays 10082 rows with matching bits. Rem
 Gate hit Wine's read-only runtime directory after Ada and wasm passed. Retrying with XDG_RUNTIME_DIR and XDG_CACHE_HOME under writable /tmp.
 Kept the complete change below 400 added lines by compacting test loop endings; gate retry uses writable cache and runtime directories.
 The final gate retry again passes Rust, C, and Go lint with both sandbox directory overrides; waiting for Ada and wrapper stages.
+Final retry passes Ada build, format, and all 27 proof checks; AUnit is rebuilding after the test-only line compaction.
