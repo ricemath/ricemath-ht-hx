@@ -8,42 +8,52 @@ is
    package Math is new Ricemath_Floats (Real);
    package Wide is new Ricemath_Floats (Long_Float);
    use Math;
+   use Types;
    Range_Reason : constant String :=
      "must be finite, at least 0 and at most 1";
-   function Above_Largest return Types.Result
-   is (Types.Failure
+   function Above_Largest return Result
+   is (Failure
          (No_Value_Error
             ("the effectiveness is at or above the largest value of the arrangement")));
-   function Value (V : Real) return Types.Result
+   function Value (V : Real) return Result
    is (if Is_Finite (V)
-       then Types.Success (V)
+       then Success (V)
        else
-         Types.Failure
+         Failure
            (No_Value_Error ("the result is not a finite value of the type")));
-   function Inputs
-     (A, Cr : Real; Inverse : Boolean := False) return Types.Result;
-   function Inputs
-     (A, Cr : Real; Inverse : Boolean := False) return Types.Result is
+   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result;
+   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result is
    begin
       if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
       then
          return
-           Types.Failure
+           Failure
              (Invalid
                 ((if Inverse then "effectiveness" else "ntu"),
                  (if Inverse
                   then Range_Reason
                   else "must be finite and at least 0")));
       elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0 then
-         return Types.Failure (Invalid ("cr", Range_Reason));
+         return Failure (Invalid ("cr", Range_Reason));
       end if;
-      return Types.Success (0.0);
+      return Success (0.0);
    end Inputs;
    type Mixing is (Cmax, Cmin, Both);
-   function Forward (Ntu, Cr : Real; Mode : Mixing) return Types.Result;
-   function Forward (Ntu, Cr : Real; Mode : Mixing) return Types.Result is
-      Check       : constant Types.Result := Inputs (Ntu, Cr);
-      A, C, H, T2 : Real;
+   type Coefficients is array (1 .. 5) of Real;
+   function Polynomial (T : Real; C : Coefficients) return Real;
+   function Polynomial (T : Real; C : Coefficients) return Real is
+      T2 : constant Real := T * T;
+      H  : Real := C (5);
+   begin
+      for I in reverse 1 .. 4 loop
+         H := H * T2 + C (I);
+      end loop;
+      return H;
+   end Polynomial;
+   function Forward (Ntu, Cr : Real; Mode : Mixing) return Result;
+   function Forward (Ntu, Cr : Real; Mode : Mixing) return Result is
+      Check   : constant Result := Inputs (Ntu, Cr);
+      A, C, H : Real;
    begin
       if not Check.Ok then
          return Check;
@@ -61,18 +71,14 @@ is
       A := Cr * Ntu;
       C := (if A = 0.0 then 1.0 / Ntu else Cr / (-Exp_M1 (-A)));
       if Ntu < 1.0 / From_F64 (8.0) then
-         T2 := Ntu * Ntu;
          H :=
-           ((((1.0
-               / From_F64 (47_900_160.0)
-               * T2
-               - 1.0 / From_F64 (1_209_600.0))
-              * T2
-              + 1.0 / From_F64 (30_240.0))
-             * T2
-             - 1.0 / From_F64 (720.0))
-            * T2
-            + 1.0 / From_F64 (12.0))
+           Polynomial
+             (Ntu,
+              [1.0 / From_F64 (12.0),
+               -1.0 / From_F64 (720.0),
+               1.0 / From_F64 (30_240.0),
+               -1.0 / From_F64 (1_209_600.0),
+               1.0 / From_F64 (47_900_160.0)])
            * Ntu
            + Half;
       else
@@ -80,17 +86,14 @@ is
       end if;
       return Value (1.0 / (H + C));
    end Forward;
-   function Crossflow_Cmax_Mixed_Effectiveness
-     (Ntu, Cr : Real) return Types.Result
+   function Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr : Real) return Result
    is (Forward (Ntu, Cr, Cmax));
-   function Crossflow_Cmin_Mixed_Effectiveness
-     (Ntu, Cr : Real) return Types.Result
+   function Crossflow_Cmin_Mixed_Effectiveness (Ntu, Cr : Real) return Result
    is (Forward (Ntu, Cr, Cmin));
-   function Crossflow_Both_Mixed_Effectiveness
-     (Ntu, Cr : Real) return Types.Result
+   function Crossflow_Both_Mixed_Effectiveness (Ntu, Cr : Real) return Result
    is (Forward (Ntu, Cr, Both));
-   function Rounded_Product (Cr, W : Long_Float) return Types.Result;
-   function Rounded_Product (Cr, W : Long_Float) return Types.Result is
+   function Rounded_Product (Cr, W : Long_Float) return Result;
+   function Rounded_Product (Cr, W : Long_Float) return Result is
       Hi    : constant Long_Float := Cr * W;
       Split : constant Long_Float := 134_217_729.0;
       Ca    : constant Long_Float := Split * Cr;
@@ -110,8 +113,8 @@ is
       end if;
       return Above_Largest;
    end Rounded_Product;
-   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Types.Result;
-   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Types.Result is
+   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Result;
+   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Result is
       W : constant Long_Float := -Wide.Ln_1p (-Effectiveness);
       B : constant Long_Float := Cr * W;
    begin
@@ -120,12 +123,9 @@ is
       end if;
       return Value (Real (-Wide.Ln_1p (-B) / Cr));
    end Wide_Cmin;
-   function Inverse
-     (Effectiveness, Cr : Real; Mode : Mixing) return Types.Result;
-   function Inverse
-     (Effectiveness, Cr : Real; Mode : Mixing) return Types.Result
-   is
-      Check : constant Types.Result := Inputs (Effectiveness, Cr, True);
+   function Inverse (Effectiveness, Cr : Real; Mode : Mixing) return Result;
+   function Inverse (Effectiveness, Cr : Real; Mode : Mixing) return Result is
+      Check : constant Result := Inputs (Effectiveness, Cr, True);
       W, B  : Real;
    begin
       if not Check.Ok then
@@ -155,11 +155,9 @@ is
       end if;
       return Value (-Ln_1p (-B) / Cr);
    end Inverse;
-   function Crossflow_Cmax_Mixed_Ntu
-     (Effectiveness, Cr : Real) return Types.Result
+   function Crossflow_Cmax_Mixed_Ntu (Effectiveness, Cr : Real) return Result
    is (Inverse (Effectiveness, Cr, Cmax));
-   function Crossflow_Cmin_Mixed_Ntu
-     (Effectiveness, Cr : Real) return Types.Result
+   function Crossflow_Cmin_Mixed_Ntu (Effectiveness, Cr : Real) return Result
    is (Inverse (Effectiveness, Cr, Cmin));
 
    type Ends is array (Boolean) of Real;
@@ -170,17 +168,17 @@ is
    function Narrow (B : Bracket) return Boolean
    is (B.X (True) - B.X (False)
        <= 2.0 * Epsilon * Real'Max (abs B.X (False), abs B.X (True)));
-   function Best (B : Bracket) return Types.Result
+   function Best (B : Bracket) return Result
    is (Value (B.X (abs B.G (False) > abs B.G (True))));
    generic
-      with function Evaluate (X : Real) return Types.Result;
-   function Refine (B : in out Bracket; Target : Real) return Types.Result;
-   function Refine (B : in out Bracket; Target : Real) return Types.Result is
+      with function Evaluate (X : Real) return Result;
+   function Refine (B : in out Bracket; Target : Real) return Result;
+   function Refine (B : in out Bracket; Target : Real) return Result is
       X, Width, Gx : Real;
       Negative     : constant Boolean := B.G (False) < 0.0;
       Side, Last   : Boolean := False;
       Moved        : Boolean := False;
-      R            : Types.Result;
+      R            : Result;
    begin
       for Step in 1 .. 200 loop
          exit when Narrow (B);
@@ -217,20 +215,18 @@ is
          return Best (B);
       end if;
       return
-        Types.Failure
+        Failure
           (No_Convergence_Error
              ("the bracketing solver reached its step limit"));
    end Refine;
    generic
-      with function Evaluate (X : Real) return Types.Result;
-   function Solve
-     (Lo, Hi : Real; Grow : Boolean; Target : Real) return Types.Result;
-   function Solve
-     (Lo, Hi : Real; Grow : Boolean; Target : Real) return Types.Result
+      with function Evaluate (X : Real) return Result;
+   function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result;
+   function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result
    is
       B     : Bracket := (X => [Lo, Hi], others => <>);
-      L     : Types.Result := Evaluate (Lo);
-      R     : Types.Result;
+      L     : Result := Evaluate (Lo);
+      R     : Result;
       Steps : Natural := 0;
       function Finish is new Refine (Evaluate);
    begin
@@ -245,7 +241,7 @@ is
          Steps := Steps + 1;
          if not Grow or Steps > 2200 or B.X (True) > Max_Value / 2.0 then
             return
-              Types.Failure
+              Failure
                 (No_Value_Error ("no value of the branch gives the target"));
          end if;
          B.X (False) := B.X (True);
@@ -267,24 +263,21 @@ is
       return Finish (B, Target);
    end Solve;
    function Crossflow_Both_Mixed_Peak (Cr : Real) return Peak_Result is
-      Check : constant Types.Result := Inputs (0.0, Cr);
-      function Derivative (N : Real) return Types.Result;
-      function Derivative (N : Real) return Types.Result is
-         T         : constant Real := Cr * N;
-         H1, T2, A : Real;
+      Check : constant Result := Inputs (0.0, Cr);
+      function Derivative (N : Real) return Result;
+      function Derivative (N : Real) return Result is
+         T     : constant Real := Cr * N;
+         H1, A : Real;
       begin
          if T < 1.0 / From_F64 (8.0) then
-            T2 := T * T;
             H1 :=
-              ((((From_F64 (9.0 / 47_900_160.0)
-                  * T2
-                  - From_F64 (7.0 / 1_209_600.0))
-                 * T2
-                 + From_F64 (5.0 / 30_240.0))
-                * T2
-                - From_F64 (3.0 / 720.0))
-               * T2)
-              + From_F64 (1.0 / 12.0);
+              Polynomial
+                (T,
+                 [From_F64 (1.0 / 12.0),
+                  -From_F64 (3.0 / 720.0),
+                  From_F64 (5.0 / 30_240.0),
+                  -From_F64 (7.0 / 1_209_600.0),
+                  From_F64 (9.0 / 47_900_160.0)]);
          else
             A := -Exp_M1 (-T);
             H1 := (1.0 / T) * (1.0 / T) - Exp (-T) / (A * A);
@@ -293,7 +286,7 @@ is
            Value (Ln (Cr) + Half * Ln (H1) + N * Half + Ln (-Exp_M1 (-N)));
       end Derivative;
       function Root is new Solve (Derivative);
-      N, E  : Types.Result;
+      N, E  : Result;
    begin
       if not Check.Ok then
          return (Ok => False, Failure => Check.Failure);
@@ -310,12 +303,11 @@ is
       end if;
       return (Ok => True, Ntu => N.Value, Effectiveness => E.Value);
    end Crossflow_Both_Mixed_Peak;
-   function Crossflow_Both_Mixed_Ntu
-     (Effectiveness, Cr : Real) return Types.Result
+   function Crossflow_Both_Mixed_Ntu (Effectiveness, Cr : Real) return Result
    is
-      Check : constant Types.Result := Inputs (Effectiveness, Cr, True);
+      Check : constant Result := Inputs (Effectiveness, Cr, True);
       P     : Peak_Result;
-      function Forward (N : Real) return Types.Result
+      function Forward (N : Real) return Result
       is (Crossflow_Both_Mixed_Effectiveness (N, Cr));
       function Root is new Solve (Forward);
    begin
@@ -325,7 +317,7 @@ is
       if Cr = 0.0 or Effectiveness = 0.0 then
          if Effectiveness = 1.0 then
             return
-              Types.Failure
+              Failure
                 (No_Value_Error
                    ("the result is not a finite value of the type"));
          end if;
@@ -333,7 +325,7 @@ is
       end if;
       P := Crossflow_Both_Mixed_Peak (Cr);
       if not P.Ok then
-         return Types.Failure (P.Failure);
+         return Failure (P.Failure);
       elsif Effectiveness >= P.Effectiveness then
          return Above_Largest;
       end if;

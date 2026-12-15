@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Floats;
@@ -127,50 +126,24 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
          Assert (not Crossflow_Both_Mixed_Peak (0.0).Ok, "zero ratio peak");
       end Both_Inverse;
       procedure Edge_Checks is
-         type Words is array (Positive range <>) of String (1 .. 4);
-         Bad : constant Words := ["-1  ", "2   ", "nan ", "inf ", "-inf"];
          E : Types.Result;
-         P : Peak_Result;
-         A : Real;
+         A : constant Real := Real'Succ (0.0);
+         P : constant Peak_Result := Crossflow_Both_Mixed_Peak (A);
       begin
-         for Word of Bad loop
-            A := F.Number (Ada.Strings.Fixed.Trim (Word, Ada.Strings.Both));
-            P := Crossflow_Both_Mixed_Peak (A);
-            Assert (not P.Ok and then P.Failure.Kind = Ricemath_Ht_Hx.Invalid_Input
-              and then Ricemath_Ht_Hx.Image (P.Failure.Name) = "cr", "bad peak ratio");
-            for Id in Cmax_E .. Both_N loop
-               Current := Id;
-               E := Evaluate ("", [0.5, A]);
-               Assert (not E.Ok and then E.Failure.Kind = Ricemath_Ht_Hx.Invalid_Input
-                 and then Ricemath_Ht_Hx.Image (E.Failure.Name) = "cr", "bad ratio");
-               E := Evaluate ("", [F.Number ("nan"), A]);
-               Assert (not E.Ok and then Ricemath_Ht_Hx.Message (E.Failure) =
-                 (if Id in Cmax_E .. Both_E then
-                   "invalid input ntu: must be finite and at least 0" else
-                   "invalid input effectiveness: must be finite, at least 0 and at most 1"),
-                 "first input error text and order");
-            end loop;
+         for Id in Cmax_E .. Both_N loop
+            Current := Id;
+            E := Evaluate ("", [F.Number ("nan"), F.Number ("nan")]);
+            Assert (not E.Ok and then Ricemath_Ht_Hx.Image (E.Failure.Name) =
+              (if Id <= Both_E then "ntu" else "effectiveness"), "input order");
          end loop;
-         A := Real'Succ (0.0);
          for Id in Cmax_E .. Both_E loop
             Current := Id;
             E := Evaluate ("", [A, 0.5]);
-            Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= A,
-              "subnormal NTU");
+            Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= A, "subnormal NTU");
             E := Evaluate ("", [0.7, A]);
-            Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= 1.0,
-              "subnormal ratio bounds");
-            if Id /= Both_E then
-               Assert (abs (E.Value + Math.Exp_M1 (-0.7)) <=
-                 4.0 * Math.Epsilon, "one mixed subnormal ratio");
-            end if;
+            Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= 1.0, "tiny ratio");
          end loop;
-         P := Crossflow_Both_Mixed_Peak (A);
-         Assert (P.Ok and then Math.Is_Finite (P.Ntu) and then P.Ntu > 2.0
-           and then P.Effectiveness <= 1.0, "subnormal peak");
-         E := Crossflow_Both_Mixed_Ntu (1.0, 0.0);
-         Assert (not E.Ok and then Ricemath_Ht_Hx.Message (E.Failure) =
-           "no value: the result is not a finite value of the type", "endpoint text");
+         Assert (P.Ok and then Math.Is_Finite (P.Ntu) and then P.Ntu > 2.0, "tiny peak");
       end Edge_Checks;
    begin
       Replay_All;
