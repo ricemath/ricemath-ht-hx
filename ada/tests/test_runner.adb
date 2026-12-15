@@ -19,7 +19,7 @@ procedure Test_Runner is
    use AUnit.Assertions;
    use Ricemath_Ht_Hx;
 
-   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case, Fixture_Case, Correction_Lmtd_Case, Shell_Tube_Case);
+   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case, Fixture_Case, Correction_Lmtd_Case, Shell_Tube_Case, Flow_Rating_Case);
 
    type Hx_Case (Kind : Case_Kind) is new AUnit.Simple_Test_Cases.Test_Case with null record;
 
@@ -30,6 +30,7 @@ procedure Test_Runner is
    overriding function Name (T : Hx_Case) return AUnit.Message_String is
    begin
       case T.Kind is
+         when Flow_Rating_Case => return AUnit.Format ("Flow and rating replay and properties");
          when Shell_Tube_Case => return AUnit.Format ("Shell and series replay and properties");
          when Correction_Lmtd_Case => return AUnit.Format ("Correction and LMTD replay and properties");
          when Fixture_Case    => return AUnit.Format ("Fixture reader, floats, and replay");
@@ -91,7 +92,8 @@ procedure Test_Runner is
       case T.Kind is
          when Fixture_Case    => Fixture_Tests; Crossflow_Mixed_Tests;
          when Correction_Lmtd_Case => Correction_Lmtd_Tests;
-         when Shell_Tube_Case => Shell_Tube_Tests; Flow_Rating_Tests;
+         when Shell_Tube_Case => Shell_Tube_Tests;
+         when Flow_Rating_Case => Flow_Rating_Tests;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;
@@ -105,6 +107,7 @@ procedure Test_Runner is
    Fixture_Item : aliased Hx_Case (Fixture_Case);
    Correction_Item : aliased Hx_Case (Correction_Lmtd_Case);
    Shell_Item : aliased Hx_Case (Shell_Tube_Case);
+   Flow_Rating_Item : aliased Hx_Case (Flow_Rating_Case);
    The_Suite    : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -115,6 +118,7 @@ procedure Test_Runner is
       The_Suite.Add_Test (Fixture_Item'Unrestricted_Access);
       The_Suite.Add_Test (Correction_Item'Unrestricted_Access);
       The_Suite.Add_Test (Shell_Item'Unrestricted_Access);
+      The_Suite.Add_Test (Flow_Rating_Item'Unrestricted_Access);
       return The_Suite'Unchecked_Access;
    end Suite;
 

@@ -7,3 +7,4 @@ The first implementation build found Ada discriminant aggregate errors in the ne
 Added explicit argument-order and derived/result overflow checks from the Rust rating tests, plus large-NTU flow limits. The row remains below 400 added lines; no fixtures or shared project code changed.
 Reviewed exact Rust validation texts and corrected the capacity error reason. Added the Rust cross-precision agreement, continuity, and small-NTU properties while focused tests compile.
 Focused AUnit replay passed all six suite cases, including 662 flow/rating rows in each precision. Final property additions and the full gate are next. Remaining scope: temperature profiles and their data replay, inverse dispatch, and Size_Ua with their Rust test ports.
+The extra precision test needed an Ada result variable before field selection; fixed that compile error. Gave flow/rating its own named AUnit case so its coverage is visible in the report.

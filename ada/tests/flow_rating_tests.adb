@@ -81,6 +81,7 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
          package WF is new Ricemath_Flow (Long_Float, WT);
          A, B : Real;
          X : T.Result;
+         Y : WT.Result;
       begin
          for C of Reals'[0.0, 0.25, 0.75, 1.0] loop
             for N of Reals'[0.0, 0.01, 0.5, 2.0, 9.0] loop
@@ -90,10 +91,12 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
                     when 1 => Parallel_Flow_Effectiveness (N, C),
                     when others => Phase_Change_Effectiveness (N));
                   A := Got (X);
-                  B := Real ((case I is
+                  Y := (case I is
                     when 0 => WF.Counterflow_Effectiveness (Long_Float (N), Long_Float (C)),
                     when 1 => WF.Parallel_Flow_Effectiveness (Long_Float (N), Long_Float (C)),
-                    when others => WF.Phase_Change_Effectiveness (Long_Float (N))).Value);
+                    when others => WF.Phase_Change_Effectiveness (Long_Float (N)));
+                  Assert (Y.Ok, "wide result");
+                  B := Real (Y.Value);
                   Assert (abs (A - B) <= 16.0 * Real'Model_Epsilon * B, "precision agreement");
                end loop;
                A := Got (Counterflow_Effectiveness (N, 1.0));
