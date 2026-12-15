@@ -2151,7 +2151,7 @@ fn d4_27_rows(crossflow: bool) -> Vec<String> {
 }
 
 // D5 binding inventory (row HX-SVERIF-FIX-R2-4). A text check of each binding: the 37 public
-// functions of spec/ and the error variants, as the binding source exposes them and as its tests
+// scalar functions of spec/ and the error variants, as the binding source exposes them and as its tests
 // name them or replay them from tests/fixtures/values.tsv. It changes no binding file.
 
 type D5Binding = (
@@ -2299,7 +2299,11 @@ fn d5_fixture_functions() -> std::collections::BTreeSet<String> {
 
 /// One inventory line per binding, in the form that docs/sverif/report.md records.
 fn d5_inventory() -> Vec<String> {
-    let functions = d5_spec_functions();
+    // Batch functions are Rust-only; this report covers the scalar bindings.
+    let functions: Vec<_> = d5_spec_functions()
+        .into_iter()
+        .filter(|name| name != "p_and_r_batch")
+        .collect();
     let fixture = d5_fixture_functions();
     let mut lines = Vec::new();
     for (binding, src, tests) in D5_BINDINGS {
@@ -2350,7 +2354,7 @@ fn d5_inventory() -> Vec<String> {
 /// D5.1 to D5.20: the report records the inventory of every binding, as this test computes it.
 #[test]
 fn d5_binding_inventory_matches_report() {
-    assert_eq!(d5_spec_functions().len(), 37, "spec/ lists 37 functions");
+    assert_eq!(d5_spec_functions().len(), 38, "spec/ lists 38 functions");
     let report = std::fs::read_to_string(d5_root().join("docs/sverif/report.md")).unwrap();
     let mut missing = Vec::new();
     for line in d5_inventory() {
@@ -2501,19 +2505,19 @@ fn d1_1_scope_functions_are_root_reexports() {
     }
 }
 
-/// D1.4 to D1.7 and D1.11: the spec names and the `pub fn` names are the same set (37), and
+/// D1.4 to D1.7 and D1.11: the spec names and the `pub fn` names are the same set (38), and
 /// every spec signature equals the source signature (white space, trailing commas and the
 /// `crate::` prefix ignored).
 #[test]
 fn d1_4_spec_signatures_equal_public_fns() {
     let (names, sigs) = spec_entries();
     let fns = public_fns();
-    assert_eq!(names.len(), 37, "{names:?}");
-    assert_eq!(fns.len(), 37);
+    assert_eq!(names.len(), 38, "{names:?}");
+    assert_eq!(fns.len(), 38);
     for (name, _, _) in &fns {
         assert!(names.contains(name), "pub fn {name} has no spec");
     }
-    assert_eq!(sigs.len(), 37, "{sigs:?}");
+    assert_eq!(sigs.len(), 38, "{sigs:?}");
     let mut differ = Vec::new();
     for sig in &sigs {
         let name: String = sig["pub fn ".len()..]
@@ -2536,7 +2540,8 @@ fn d1_types_dependencies_and_version() {
     assert!(lib.contains("pub use arrangement::{Arrangement, Rating};"));
     assert!(lib.contains("pub use error::Error;"));
     assert!(lib.contains("pub use float::Float;"));
-    assert!(lib.contains("#![forbid(unsafe_code)]"));
+    assert!(lib.contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]"));
+    assert!(lib.contains("#![cfg_attr(feature = \"simd\", deny(unsafe_code))]"));
     assert!(lib.contains("#![cfg_attr(not(feature = \"std\"), no_std)]"));
     assert!(lib.contains("/// The crate version, from `Cargo.toml`."));
     assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
@@ -2681,7 +2686,7 @@ fn d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation() {
             count += 1;
         }
     }
-    assert_eq!(count, 37);
+    assert_eq!(count, 38);
 }
 
 #[test]

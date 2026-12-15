@@ -504,6 +504,21 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **Method:** Forms P and R from the two stream temperature changes and the inlet difference.
 
+### p_and_r_batch
+
+**In plain words:** Runs `p_and_r` for many sets of four temperatures in one call. Each result has the same bits as the single call. A bad set gives its own error and does not stop the others.
+
+**Inputs:**
+
+- `t_in`, `t_out`, `t_other_in`, `t_other_out`: slices of temperatures, as for `p_and_r`; all must have the same length.
+- `out`: a slice of results with that same length.
+
+**Result:** Fills `out` with one `[p, r]` pair or one error for each set. A wrong slice length gives a length error and writes nothing.
+
+**It fails when:** A slice length differs from the others. A bad set of values gives the error of `p_and_r` in its own place.
+
+**Method:** Runs the single call for each set, in chunks of at most 64 sets. Batch functions are in the Rust library only.
+
 ### mean_temperature_difference
 
 **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.

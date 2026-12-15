@@ -196,8 +196,7 @@ def check_configs(
             manifest = tomllib.loads(path.read_text(encoding="utf-8"))
             if "package" in manifest and manifest.get("lints") != {"workspace": True}:
                 fault(path.relative_to(root).as_posix(), "must inherit workspace lints")
-    if "#![forbid(unsafe_code)]" not in read("src/lib.rs"):
-        fault("src/lib.rs", "missing forbid(unsafe_code)")
+    check_unsafe_policy(root, read, fault)
     for path, expected in CONFIGS.items():
         actual = read(path)
         if path.endswith(".json"):
@@ -206,6 +205,36 @@ def check_configs(
             equal = normalized(actual) == normalized(expected)
         if not equal:
             fault(path, "configuration differs from standard v1")
+
+
+def check_unsafe_policy(
+    root: Path, read: Callable[[str], str], fault: Callable[[str, str], None]
+) -> None:
+    """Keep the SIMD exception confined to its feature and module."""
+    source = read("src/lib.rs")
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    exception = (
+        '#[cfg(feature = "simd")]\n'
+        '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+        'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+        'scalar kernels are the reference"))]\nmod simd;'
+    )
+    if policy not in source or re.sub(r"\s+", "", exception) not in re.sub(r"\s+", "", source):
+        fault("src/lib.rs", "missing exact SIMD unsafe policy or module exception")
+    for path in (root / "src").rglob("*.rs"):
+        text = path.read_text(encoding="utf-8")
+        expected = 1 if path == root / "src/lib.rs" else 0
+        if (
+            sum(
+                bool(re.search(r"\bunsafe_code\b", body.split("reason", 1)[0]))
+                for body in re.findall(r"expect\s*\((.*?)\)", text, re.DOTALL)
+            )
+            != expected
+        ):
+            fault(path.relative_to(root).as_posix(), "unexpected unsafe_code exception")
 
 
 def exception_counts(root: Path, fault: Callable[[str, str], None]) -> Counter[str]:
@@ -334,6 +363,21 @@ def self_test() -> bool:
             print("\n".join(faults))
             return False
         mutations = [
+            ("src/float.rs", lambda text: text + '\n#[expect(unsafe_code, reason = "x")]\n'),
+            (
+                "src/lib.rs",
+                lambda text: text.replace(
+                    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+                    "#![deny(unsafe_code)]",
+                ),
+            ),
+            ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "")),
+            (
+                "src/lib.rs",
+                lambda text: text.replace(
+                    '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n', ""
+                ),
+            ),
             ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             (
                 "Cargo.toml",

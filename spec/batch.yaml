@@ -1,0 +1,27 @@
+name: batch
+module: batch
+status: implemented
+row: HX-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [p_and_r_batch]
+signatures: |
+  pub fn p_and_r_batch<T: Float>(t_in: &[T], t_out: &[T], t_other_in: &[T], t_other_out: &[T], out: &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>
+summary: "p_and_r for many temperature sets in one call. Each lane has the bits or the error of the scalar function."
+fixture: ../data/mean_difference.tsv p_and_r
+formula: "lane i of out = p_and_r(t_in[i], t_out[i], t_other_in[i], t_other_out[i]); chunks of at most 64 lanes; optional AVX2 uses 4 f64 or 8 f32 lanes; scalar tails; no fused multiply-add"
+range_note: "All five slices must have the same length, else BatchError::LengthMismatch and out is not written. A bad lane holds the scalar error."
+citations:
+  - source: "The effectiveness-NTU and LMTD relations of two-stream heat exchangers; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given the p_and_r fixture rows, when fixture_rows_f64 and fixture_rows_f32 run, then each lane has the bits of the scalar function."
+    test: tests/batch.rs
+  - route: X
+    what: "Given the same rows, when the tests run, then the scalar function is the definition of each lane, as it is checked by tests/mean_difference.rs against numpy and scipy."
+    test: tests/batch.rs
+  - route: P
+    what: "Given lane counts 0, 1, 63, 64, 65 and 200, a bad lane and each wrong length, when the batch runs, then each lane equals the scalar result and a wrong length writes nothing. Tests finish under one minute; no whole-board reads or Petri changes."
+    test: tests/batch.rs
+types: [f32, f64]
+dispatch: "With simd and std on x86_64, check AVX2 at run time. Otherwise use scalar. RICEMATH_HX_FORCE_SCALAR at build time forces scalar for tests."

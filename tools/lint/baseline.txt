@@ -1,4 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
 src/float.rs 1
+src/lib.rs 1
 src/solve.rs 1
 tests/common/mod.rs 3
