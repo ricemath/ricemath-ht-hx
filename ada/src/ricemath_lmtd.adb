@@ -15,9 +15,7 @@ package body Ricemath_Lmtd is
    is (Failure (No_Value_Error (Reason)));
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result;
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result is
-      Lo : constant Real := Minimum (A, B);
-      Hi : constant Real := Maximum (A, B);
-      R  : Real;
+      Lo, Hi, R : Real;
    begin
       if Ends
         and then (not Is_Finite (A)
@@ -32,7 +30,10 @@ package body Ricemath_Lmtd is
          return Bad ("dt_a", "must be finite and greater than 0");
       elsif not Is_Finite (B) or else B <= 0.0 then
          return Bad ("dt_b", "must be finite and greater than 0");
-      elsif Hi = Lo then
+      end if;
+      Lo := Minimum (A, B);
+      Hi := Maximum (A, B);
+      if Hi = Lo then
          return Value (Hi);
       end if;
       R := Hi / Lo;
