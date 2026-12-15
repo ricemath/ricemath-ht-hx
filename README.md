@@ -54,7 +54,7 @@ The feature is off by default. It runs `batch::p_and_r_batch` with AVX2
 on supported x86-64 processors and NEON on ARM64. Other targets use scalar code.
 On x86-64, AVX2 selection needs `std`; without `std`, the batch uses scalar code.
 Each result has the same bits as the scalar function, for both `f32` and `f64`.
-The batch functions do not allocate. See [batch measurements](docs/benchmarks.md)
+The batch functions do not allocate. See [batch measurements](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/benchmarks.md)
 for measured times and the command to repeat them.
 
 Supported versions and platforms:
