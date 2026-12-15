@@ -93,7 +93,7 @@ procedure Test_Runner is
          when Fixture_Case    => Fixture_Tests; Crossflow_Mixed_Tests;
          when Correction_Lmtd_Case => Correction_Lmtd_Tests;
          when Shell_Tube_Case => Shell_Tube_Tests;
-         when Flow_Rating_Case => Flow_Rating_Tests;
+         when Flow_Rating_Case => Flow_Rating_Tests.Run;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;

@@ -4,7 +4,7 @@ with Fixture_Support;
 with Ricemath_Ht_Hx;
 with Ricemath_Flow;
 with Ricemath_Rating;
-procedure Flow_Rating_Tests with SPARK_Mode => Off is
+package body Flow_Rating_Tests is
    --  Replay and properties use the caller's floating precision.
    generic type Real is digits <>;
    package Checks is
@@ -176,6 +176,8 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
    end Checks;
    package Small is new Checks (Float);
    package Wide is new Checks (Long_Float);
-begin
-   Small.Run; Wide.Run;
+   procedure Run is
+   begin
+      Small.Run; Wide.Run;
+   end Run;
 end Flow_Rating_Tests;
