@@ -33,7 +33,7 @@ RV NO_IMPLICIT_ALIASING
 RV NO_IMPLICIT_LOOPS
 RV STATIC_DISPATCH_TABLES
 
-U test_runner%b		test_runner.adb		276d1773 NE OO SU
+U test_runner%b		test_runner.adb		f9292535 NE OO SU
 W ada%s			ada.ads			ada.ali
 W ada.command_line%s	a-comlin.adb		a-comlin.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
@@ -102,7 +102,7 @@ D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
 D crossflow_mixed_tests.adb  20261215052521 32ca0c90 crossflow_mixed_tests%b
 D fixture_support.ads	20261215052521 595765bb fixture_support%s
-D fixture_tests.adb	20261215053258 f5505a52 fixture_tests%b
+D fixture_tests.adb	20261215055210 2b146814 fixture_tests%b
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s

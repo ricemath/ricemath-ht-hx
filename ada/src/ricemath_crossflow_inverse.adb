@@ -27,7 +27,7 @@ is
       elsif Cr = 0.0 then
          return Success (-Math.Ln_1p (-Effectiveness));
       end if;
-      Largest := At_N (Real (1.0e6), Cr);
+      Largest := At_N (Real (1.0e6));
       return
         (if not Largest.Ok
          then Largest

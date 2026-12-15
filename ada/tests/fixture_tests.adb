@@ -122,34 +122,22 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          end loop;
          Current := Approx;
          declare
-            Data : constant F.Table := F.Read ("../tests/data/crossflow_approximation" &
+            Data : F.Table := F.Read ("../tests/data/crossflow_approximation" &
               (if Small then "_f32.tsv" else ".tsv"));
-            Count, Error_Count : Natural := 0;
          begin
+            --  This generator has no monotonicity column. Use the common replay.
+            Data.Columns.Append ("mono");
             for Row of Data.Rows loop
-               declare
-                  Got : constant Types.Result := Evaluate ("", [F.Number (F.Get (Data, Row, "a1")),
-                    F.Number (F.Get (Data, Row, "a2"))]);
-                  Err : constant String := F.Get (Data, Row, "error");
-                  O : constant Long_Float := (if Err = "-" then F.Oracle (F.Get (Data, Row, "o")) else 0.0);
-                  X : constant Long_Float := (if Err = "-" then F.Oracle (F.Get (Data, Row, "x")) else 0.0);
-                  K : constant Long_Float := F.Oracle (F.Get (Data, Row, "k"));
-               begin
-                  Count := Count + 1;
-                  if Err = "-" then
-                     Assert (Got.Ok, "approximation result");
-                     Assert (abs (Long_Float (Got.Value) - O) <=
-                       K * Long_Float (Math.Epsilon) * abs O, "approximation O");
-                     Assert (abs (Long_Float (Got.Value) - X) <= 0.04, "approximation X");
-                  else
-                     Error_Count := Error_Count + 1;
-                     Assert (not Got.Ok and then Got.Failure.Kind = Invalid_Input
-                       and then "InvalidInput:" & Image (Got.Failure.Name) = Err,
-                       "approximation error");
-                  end if;
-               end;
+               Row.Fields.Append ("-");
             end loop;
-            Assert (Count = 68 and Error_Count = 2, "approximation row counts");
+            Replay (Data, "crossflow_unmixed_effectiveness_approx", R);
+            Assert (R.Rows = 68 and R.Error_Rows = 2, "approximation row counts");
+            for Row of Data.Rows loop
+               if F.Get (Data, Row, "error") = "-" then
+                  Assert (abs (Long_Float (Evaluate ("", F.Arguments (Data, Row)).Value) -
+                    F.Oracle (F.Get (Data, Row, "x"))) <= 0.04, "approximation X");
+               end if;
+            end loop;
          end;
       end Replays;
       type Grid is array (Positive range <>) of Real;

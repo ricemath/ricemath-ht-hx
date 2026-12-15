@@ -1,0 +1,113 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatyy
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_ht_hx%b	ricemath_ht_hx.adb	28b036b5 NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_ht_hx%s	ricemath_ht_hx.ads	0df5112b NE OO PU PK
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_ht_hx.ads	20261215053021 0df5112b ricemath_ht_hx%s
+D ricemath_ht_hx.adb	20261215053021 2545279e ricemath_ht_hx%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [to_text ricemath_ht_hx 20 13 none]
+G c Z s s [image ricemath_ht_hx 23 13 none]
+G c Z s b [invalid ricemath_ht_hx 40 13 none]
+G c Z s b [no_value_error ricemath_ht_hx 43 13 none]
+G c Z s b [no_convergence_error ricemath_ht_hx 46 13 none]
+G c Z s b [message ricemath_ht_hx 51 13 none]
+G c Z s s [textIP ricemath_ht_hx 15 9 none]
+G c Z s s [errorIP ricemath_ht_hx 29 9 none]
+G c Z s s [arrangementIP ricemath_ht_hx 64 9 none]
+X 4 ricemath_ht_hx.ads
+4K9*Ricemath_Ht_Hx 106l5 106e19 5|1b14 38l5 38t19
+8a4*Version{string}
+10N4*Max_Text 12r46 17r29 21r28 41r31 41r66 44r33 47r33
+12I12*Text_Length{natural} 16r16
+15R9*Text 18e14 20r41 23r24 30r16 33r20 5|5r41 6r16
+16i7*Length{12I12} 24r23 5|8m14
+17a7*Data{string} 24r10 5|9m14
+20V13*To_Text{15R9} 20>22 5|5b13 11l8 11t15 15s18 16s18 19s36 22s42
+20a22 S{string} 21r16 5|5b22 8r24 9r25 9r38
+23V13*Image{string} 23>20 5|28s39 28s63 31s35 34s41
+23r20 T{15R9} 24r8 24r21
+26E9*Error_Kind 26e64 29r23
+26n24*Invalid_Input{26E9} 32r15 5|14r18 27r15
+26n39*No_Value{26E9} 29r37 5|19r16 30r15
+26n49*No_Convergence{26E9} 5|22r16 33r15
+29R9*Error 29d16 38e14 40r52 43r53 46r59 51r26 94r26 101r29 5|13r52 18r53
+. 21r59 24r26
+29e16*Kind{26E9} 31r12 5|14m8 19m8 22m8 26r14
+30r7*Reason{15R9} 5|15m8 19m26 22m32 28r72 31r44 34r50
+33r13*Name{15R9} 5|16m8 28r48
+40V13*Invalid{29R9} 40>22 40>28 5|13b13
+40a22 Name{string} 41r16 5|16r27
+40a28 Reason{string} 41r49 5|15r27
+43V13*No_Value_Error{29R9} 43>29 5|18b13
+43a29 Reason{string} 44r16 5|19r45
+46V13*No_Convergence_Error{29R9} 46>35 5|21b13
+46a35 Reason{string} 47r16 5|22r51
+51V13*Message{string} 51>22 5|24b13 36l8 36t15
+51r22 E{29R9} 5|24b22 26r12 28r46 28r70 31r42 34r48
+54E9*Arrangement_Kind 61e28 64r29
+55n7*Counterflow{54E9} 64r49
+56n7*Parallel_Flow{54E9}
+57n7*Shell_Tube{54E9} 66r15
+58n7*Crossflow_Unmixed{54E9}
+59n7*Crossflow_Cmax_Mixed{54E9}
+60n7*Crossflow_Cmin_Mixed{54E9}
+61n7*Crossflow_Both_Mixed{54E9}
+64R9*Arrangement 64d22 72e14
+64e22*Kind{54E9} 65r12
+67i13*Shell_Passes{natural}
+77F12 Real 82r23 83r23 84r23 91r24 98r29
+78k12*Real_Types 77z12 104l8 104e18
+81R12*Rating 85e17
+82*10 Duty{77F12}
+83*10 T_Hot_Out{77F12}
+84*10 T_Cold_Out{77F12}
+88R12*Result 88d20 96e17 98r42 101r43
+88b20 Ok{boolean} 89r15 99m11 102m11
+91*16 Value{77F12} 99m23
+94r16 Failure{29R9} 102m24
+98V16*Success{88R12} 98>25
+98*25 V{77F12} 99r32
+101V16*Failure{88R12} 101>25
+101r25 E{29R9} 102r35
+X 5 ricemath_ht_hx.adb
+6r7 Result{4|15R9} 8m7 9m7 10r14
+
