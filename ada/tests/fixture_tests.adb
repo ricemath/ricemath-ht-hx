@@ -5,7 +5,6 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Floats;
 with Fixture_Support;
 with Ricemath_Ht_Hx;
-
 procedure Fixture_Tests with SPARK_Mode => Off is
    --  These tests compare floating values in both precisions.
    generic

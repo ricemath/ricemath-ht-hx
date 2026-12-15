@@ -2,7 +2,6 @@ with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 package body Fixture_Support with SPARK_Mode => Off is
    --  Oracle comparisons use floating arithmetic.
    use Ada.Strings.Unbounded;
