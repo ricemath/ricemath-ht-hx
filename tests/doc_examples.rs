@@ -137,7 +137,7 @@ fn readme_indexes_every_root_function_with_units() {
     // Given the root re-exports, when reading the index, then every function has a row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
-    assert!(readme.contains("| Function | Returns (units) | Main inputs (units) | Note |"));
+    assert!(readme.contains("Index of the functions at the crate root:"));
     let exports = root
         .split("// Every public function, at the crate root.")
         .nth(1)
@@ -150,7 +150,7 @@ fn readme_indexes_every_root_function_with_units() {
             .filter(|s| !s.is_empty())
         {
             assert!(
-                readme.contains(&format!("| [`{name}`](#{name}) |")),
+                readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                 "missing {name}"
             );
         }
@@ -372,6 +372,7 @@ fn heat_exchanger_duty_and_outlet_temperatures_block_1() -> Result<(), ricemath_
 // README examples: each block is copied into a function below and run.
 // A test compares the README block with the copy and the printed result.
 
+#[rustfmt::skip]
 fn readme_run_quick_start_result() -> String {
     use core::fmt::Write as _;
     let mut out = String::new();
@@ -388,15 +389,27 @@ fn readme_run_quick_start_result() -> String {
         let eps = counterflow_effectiveness(ntu, cr)?;
         println!("effectiveness {eps}");
         // Inlets in degrees C; capacity rates and UA in W/K.
-        let rated = rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+        let rated = rate(
+            Arrangement::Counterflow,
+            100.0,
+            20.0,
+            2.0,
+            2.0,
+            2.0,
+        )?;
         println!("duty {} W", rated.duty);
-        println!("hot out {}, cold out {}", rated.t_hot_out, rated.t_cold_out);
+        println!(
+            "hot out {}, cold out {}",
+            rated.t_hot_out,
+            rated.t_cold_out,
+        );
         Ok(())
         // readme-example quick_start_result end
     };
     run().unwrap();
     out
 }
+#[rustfmt::skip]
 fn readme_run_quick_start_error() -> String {
     use core::fmt::Write as _;
     let mut out = String::new();
@@ -411,7 +424,9 @@ fn readme_run_quick_start_error() -> String {
         // Cr must be in [0, 1]. Here Cmax / Cmin = 2 was given by mistake.
         match counterflow_effectiveness(1.5_f64, 2.0) {
             Ok(eps) => println!("effectiveness {eps:.4}"),
-            Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+            Err(Error::InvalidInput { name, reason }) => {
+                println!("bad {name}: {reason}");
+            }
             Err(other) => println!("error: {other}"),
         }
         // readme-example quick_start_error end
