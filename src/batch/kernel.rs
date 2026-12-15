@@ -12,11 +12,11 @@ pub(super) const MAX_LANES: usize = 64;
 
 /// The name of the kernel in use.
 /// # Usage
-/// Call it to learn which lane kernel the batch functions use. It returns `"scalar"` or `"avx2"`.
+/// Call it to learn which lane kernel the batch functions use: `"scalar"`, `"avx2"` or `"neon"`.
 /// Set `RICEMATH_HX_FORCE_SCALAR` at build time to force scalar in tests.
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_ht_hx::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_ht_hx::batch::batch_kernel()));
 /// ```
 /// # See also
 /// - [`crate::batch::p_and_r_batch`]: a batch function.
@@ -24,7 +24,11 @@ pub(super) const MAX_LANES: usize = 64;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }

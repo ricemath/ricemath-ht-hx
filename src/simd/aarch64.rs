@@ -73,22 +73,10 @@ macro_rules! kernel {
     };
 }
 kernel!(
-    f64_lanes,
-    f64,
-    2,
-    vld1q_f64,
-    vsubq_f64,
-    vdivq_f64,
-    vst1q_f64
+    f64_lanes, f64, 2, vld1q_f64, vsubq_f64, vdivq_f64, vst1q_f64
 );
 kernel!(
-    f32_lanes,
-    f32,
-    4,
-    vld1q_f32,
-    vsubq_f32,
-    vdivq_f32,
-    vst1q_f32
+    f32_lanes, f32, 4, vld1q_f32, vsubq_f32, vdivq_f32, vst1q_f32
 );
 
 #[target_feature(enable = "neon")]
