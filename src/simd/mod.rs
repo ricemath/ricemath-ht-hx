@@ -16,7 +16,10 @@ pub(crate) fn available() -> bool {
 }
 
 pub(crate) fn p_and_r<T: crate::Float>(
-    a: &[T], b: &[T], c: &[T], d: &[T],
+    a: &[T],
+    b: &[T],
+    c: &[T],
+    d: &[T],
     out: &mut [Result<[T; 2], crate::Error>],
 ) -> usize {
     if available() {

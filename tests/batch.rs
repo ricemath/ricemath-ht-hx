@@ -63,7 +63,10 @@ fn lane_counts() {
             })
             .collect();
         run(&rows);
-        run(&rows.iter().map(|r| r.map(<f32 as Float>::from_f64)).collect::<Vec<_>>());
+        run(&rows
+            .iter()
+            .map(|r| r.map(<f32 as Float>::from_f64))
+            .collect::<Vec<_>>());
     }
 }
 
@@ -131,8 +134,16 @@ fn forced_scalar() {
 #[test]
 fn extreme_lanes() {
     fn check<T: Float>() {
-        let values = [T::ZERO, -T::ZERO, T::MIN_POSITIVE, T::MAX, -T::MAX,
-            T::NAN, T::from_f64(f64::INFINITY), T::ONE];
+        let values = [
+            T::ZERO,
+            -T::ZERO,
+            T::MIN_POSITIVE,
+            T::MAX,
+            -T::MAX,
+            T::NAN,
+            T::from_f64(f64::INFINITY),
+            T::ONE,
+        ];
         let mut rows = Vec::new();
         for a in values {
             for b in values {
