@@ -11,7 +11,6 @@ package body Ricemath_Correction is
    use Math;
    use Types;
    use Ricemath_Ht_Hx;
-   function Inputs (P, R : Real; N : Natural := 1) return Result;
    function Inputs (P, R : Real; N : Natural := 1) return Result is
    begin
       if not Is_Finite (P) or else P < 0.0 or else P > 1.0 then
@@ -24,7 +23,6 @@ package body Ricemath_Correction is
       end if;
       return Success (0.0);
    end Inputs;
-   function P_Of_One_Shell (P, R : Real; Shell_Passes : Natural) return Real;
    function P_Of_One_Shell (P, R : Real; Shell_Passes : Natural) return Real is
       N : constant Real := Real (Long_Float (Shell_Passes));
       D : constant Real := 1.0 - R;

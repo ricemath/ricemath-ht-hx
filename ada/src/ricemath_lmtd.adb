@@ -9,7 +9,6 @@ package body Ricemath_Lmtd is
    use Math;
    use Types;
    use Ricemath_Ht_Hx;
-   function Log_Mean (A, B : Real) return Result;
    function Log_Mean (A, B : Real) return Result is
       Lo : constant Real := Minimum (A, B);
       Hi : constant Real := Maximum (A, B);
@@ -39,7 +38,6 @@ package body Ricemath_Lmtd is
       end if;
       return Log_Mean (Dt_A, Dt_B);
    end Log_Mean_Temperature_Difference;
-   function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result;
    function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result is
    begin
       if not Is_Finite (Thi) then
@@ -53,8 +51,6 @@ package body Ricemath_Lmtd is
       end if;
       return Success (0.0);
    end Check_Temperatures;
-   function End_Mean
-     (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result;
    function End_Mean
      (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result
    is
