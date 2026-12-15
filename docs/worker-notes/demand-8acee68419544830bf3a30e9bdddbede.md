@@ -6,3 +6,4 @@ Reproduced the review failure: the batch README section lacked Inputs, Result, E
 Focused validation passed: all 6 batch tests and all 8 README tests. The full gate has passed page coverage, specifications, formatting, and Clippy; waiting for its remaining checks.
 The full gate reached sverif and found four more batch integration gaps: stale function counts, missing batch precision/citation rustdoc, stale crate overview count, and binding inventory coverage. Correct these contracts before rerunning focused verification and the gate.
 All 86 focused tests pass after updating function counts and batch rustdoc. The binding inventory explicitly retains scalar-only coverage because batch APIs are Rust-only; the existing scalar report remains valid. Started the full gate again.
+The second gate run passed the standard Rust suite and validation report comparison. It is now running no_std and language-binding checks; no further implementation changes are needed so far.
