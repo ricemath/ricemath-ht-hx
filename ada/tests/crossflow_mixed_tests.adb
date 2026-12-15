@@ -35,10 +35,10 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
          R : F.Report;
          type Counts is array (Function_Id) of Natural;
          Expected : constant Counts :=
-           (151, 151, 151, (if Real'Machine_Mantissa = 24 then 116 else 134),
-            (if Real'Machine_Mantissa = 24 then 124 else 132));
+           [151, 151, 151, (if Real'Machine_Mantissa = 24 then 116 else 134),
+            (if Real'Machine_Mantissa = 24 then 124 else 132)];
          Errors : constant Counts :=
-           (7, 7, 7, 26, (if Real'Machine_Mantissa = 24 then 19 else 17));
+           [7, 7, 7, 26, (if Real'Machine_Mantissa = 24 then 19 else 17)];
       begin
          for Id in Function_Id loop
             Current := Id;

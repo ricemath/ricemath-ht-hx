@@ -149,13 +149,29 @@ package body Ricemath_Crossflow_Mixed with SPARK_Mode => Off is
    end Crossflow_Cmin_Mixed_Ntu;
 
    type Bracket is record
-      Lo, Hi, G_Lo, G_Hi, W_Lo, W_Hi, Width_0, Width_1 : Real;
+      Lo, Hi, G_Lo, G_Hi, W_Lo, W_Hi, Width_0, Width_1 : Real := 0.0;
       Last_End : Integer := 0;
    end record;
    function Narrow (B : Bracket) return Boolean is
      (B.Hi - B.Lo <= 2.0 * Epsilon * Real'Max (abs B.Lo, abs B.Hi));
    function Best (B : Bracket) return Types.Result is
      (Value ((if abs B.G_Lo <= abs B.G_Hi then B.Lo else B.Hi)));
+   procedure Move_End (B : in out Bracket; X, Gx : Real; Negative : Boolean) is
+   begin
+      if (Gx < 0.0) = Negative then
+         B.Lo := X; B.G_Lo := Gx; B.W_Lo := Gx;
+         if B.Last_End = -1 then
+            B.W_Hi := B.W_Hi * Half;
+         end if;
+         B.Last_End := -1;
+      else
+         B.Hi := X; B.G_Hi := Gx; B.W_Hi := Gx;
+         if B.Last_End = 1 then
+            B.W_Lo := B.W_Lo * Half;
+         end if;
+         B.Last_End := 1;
+      end if;
+   end Move_End;
    generic
       with function Evaluate (X : Real) return Types.Result;
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Types.Result;
@@ -217,19 +233,7 @@ package body Ricemath_Crossflow_Mixed with SPARK_Mode => Off is
             return Value (X);
          end if;
          Gx := R.Value - Target;
-         if (Gx < 0.0) = Negative then
-            B.Lo := X; B.G_Lo := Gx; B.W_Lo := Gx;
-            if B.Last_End = -1 then
-               B.W_Hi := B.W_Hi * Half;
-            end if;
-            B.Last_End := -1;
-         else
-            B.Hi := X; B.G_Hi := Gx; B.W_Hi := Gx;
-            if B.Last_End = 1 then
-               B.W_Lo := B.W_Lo * Half;
-            end if;
-            B.Last_End := 1;
-         end if;
+         Move_End (B, X, Gx, Negative);
       end loop;
       if Narrow (B) or B.Lo + (B.Hi - B.Lo) * Half <= B.Lo then
          return Best (B);
