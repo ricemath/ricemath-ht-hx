@@ -15,29 +15,22 @@ is
    is (Failure
          (No_Value_Error
             ("the effectiveness is at or above the largest value of the arrangement")));
+   Nonfinite    : constant Error :=
+     No_Value_Error ("the result is not a finite value of the type");
    function Value (V : Real) return Result
-   is (if Is_Finite (V)
-       then Success (V)
-       else
+   is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
+   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result
+   is (if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
+       then
          Failure
-           (No_Value_Error ("the result is not a finite value of the type")));
-   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result;
-   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result is
-   begin
-      if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
-      then
-         return
-           Failure
-             (Invalid
-                ((if Inverse then "effectiveness" else "ntu"),
-                 (if Inverse
-                  then Range_Reason
-                  else "must be finite and at least 0")));
-      elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0 then
-         return Failure (Invalid ("cr", Range_Reason));
-      end if;
-      return Success (0.0);
-   end Inputs;
+           (Invalid
+              ((if Inverse then "effectiveness" else "ntu"),
+               (if Inverse
+                then Range_Reason
+                else "must be finite and at least 0")))
+       elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0
+       then Failure (Invalid ("cr", Range_Reason))
+       else Success (0.0));
    type Mixing is (Cmax, Cmin, Both);
    type Coefficients is array (1 .. 5) of Real;
    function Polynomial (T : Real; C : Coefficients) return Real;
@@ -160,75 +153,26 @@ is
    function Crossflow_Cmin_Mixed_Ntu (Effectiveness, Cr : Real) return Result
    is (Inverse (Effectiveness, Cr, Cmin));
 
-   type Ends is array (Boolean) of Real;
-   type Bracket is record
-      X, G, W          : Ends;
-      Width_0, Width_1 : Real;
-   end record;
-   function Narrow (B : Bracket) return Boolean
-   is (B.X (True) - B.X (False)
-       <= 2.0 * Epsilon * Real'Max (abs B.X (False), abs B.X (True)));
-   function Best (B : Bracket) return Result
-   is (Value (B.X (abs B.G (False) > abs B.G (True))));
-   generic
-      with function Evaluate (X : Real) return Result;
-   function Refine (B : in out Bracket; Target : Real) return Result;
-   function Refine (B : in out Bracket; Target : Real) return Result is
-      X, Width, Gx : Real;
-      Negative     : constant Boolean := B.G (False) < 0.0;
-      Side, Last   : Boolean := False;
-      Moved        : Boolean := False;
-      R            : Result;
-   begin
-      for Step in 1 .. 200 loop
-         exit when Narrow (B);
-         Width := B.X (True) - B.X (False);
-         X := B.X (True) - B.W (True) * (Width / (B.W (True) - B.W (False)));
-         if not (X > B.X (False) and X < B.X (True))
-           or Width > Half * B.Width_0
-         then
-            X := B.X (False) + Width * Half;
-         end if;
-         B.Width_0 := B.Width_1;
-         B.Width_1 := Width;
-         exit when X <= B.X (False) or X >= B.X (True);
-         R := Evaluate (X);
-         if not R.Ok then
-            return R;
-         elsif R.Value = Target then
-            return Value (X);
-         end if;
-         Gx := R.Value - Target;
-         Side := (Gx < 0.0) /= Negative;
-         B.X (Side) := X;
-         B.G (Side) := Gx;
-         B.W (Side) := Gx;
-         if Moved and then Last = Side then
-            B.W (not Side) := B.W (not Side) * Half;
-         end if;
-         Last := Side;
-         Moved := True;
-      end loop;
-      if Narrow (B)
-        or B.X (False) + (B.X (True) - B.X (False)) * Half <= B.X (False)
-      then
-         return Best (B);
-      end if;
-      return
-        Failure
-          (No_Convergence_Error
-             ("the bracketing solver reached its step limit"));
-   end Refine;
+   subtype End_Id is Integer range 0 .. 1;
+   type Ends is array (End_Id) of Real;
    generic
       with function Evaluate (X : Real) return Result;
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result;
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result
    is
-      B     : Bracket := (X => [Lo, Hi], others => <>);
-      L     : Result := Evaluate (Lo);
-      R     : Result;
-      Steps : Natural := 0;
-      function Finish is new Refine (Evaluate);
+      X                                             : Ends := [Lo, Hi];
+      G, W                                          : Ends;
+      Old_Width, Prev_Width, Width, Trial, Residual : Real;
+      L                                             : Result := Evaluate (Lo);
+      R                                             : Result;
+      Steps                                         : Natural := 0;
+      Side                                          : End_Id;
+      Last                                          : Integer := -1;
+      Negative                                      : Boolean;
+      function Narrow return Boolean
+      is (X (1) - X (0) <= 2.0 * Epsilon * Real'Max (abs X (0), abs X (1)));
+      function Best return Result
+      is (Value (X ((if abs G (0) <= abs G (1) then 0 else 1))));
    begin
       if not L.Ok then
          return L;
@@ -239,28 +183,60 @@ is
            Real'Min (L.Value, R.Value) <= Target
            and Target <= Real'Max (L.Value, R.Value);
          Steps := Steps + 1;
-         if not Grow or Steps > 2200 or B.X (True) > Max_Value / 2.0 then
+         if not Grow or Steps > 2200 or X (1) > Max_Value / 2.0 then
             return
               Failure
                 (No_Value_Error ("no value of the branch gives the target"));
          end if;
-         B.X (False) := B.X (True);
+         X (0) := X (1);
          L := R;
-         B.X (True) := B.X (True) * 2.0;
-         R := Evaluate (B.X (True));
+         X (1) := X (1) * 2.0;
+         R := Evaluate (X (1));
       end loop;
       if not R.Ok then
          return R;
-      elsif L.Value = Target then
-         return Value (B.X (False));
-      elsif R.Value = Target then
-         return Value (B.X (True));
+      elsif L.Value = Target or R.Value = Target then
+         return Value (X ((if L.Value = Target then 0 else 1)));
       end if;
-      B.G := [L.Value - Target, R.Value - Target];
-      B.W := B.G;
-      B.Width_0 := B.X (True) - B.X (False);
-      B.Width_1 := B.Width_0;
-      return Finish (B, Target);
+      G := [L.Value - Target, R.Value - Target];
+      W := G;
+      Negative := G (0) < 0.0;
+      Old_Width := X (1) - X (0);
+      Prev_Width := Old_Width;
+      for Step in 1 .. 200 loop
+         exit when Narrow;
+         Width := X (1) - X (0);
+         Trial := X (1) - W (1) * (Width / (W (1) - W (0)));
+         if not (Trial > X (0) and Trial < X (1)) or Width > Half * Old_Width
+         then
+            Trial := X (0) + Width * Half;
+         end if;
+         Old_Width := Prev_Width;
+         Prev_Width := Width;
+         exit when Trial <= X (0) or Trial >= X (1);
+         R := Evaluate (Trial);
+         if not R.Ok then
+            return R;
+         elsif R.Value = Target then
+            return Value (Trial);
+         end if;
+         Residual := R.Value - Target;
+         Side := (if (Residual < 0.0) = Negative then 0 else 1);
+         X (Side) := Trial;
+         G (Side) := Residual;
+         W (Side) := Residual;
+         if Last = Side then
+            W (1 - Side) := W (1 - Side) * Half;
+         end if;
+         Last := Side;
+      end loop;
+      return
+        (if Narrow or X (0) + (X (1) - X (0)) * Half <= X (0)
+         then Best
+         else
+           Failure
+             (No_Convergence_Error
+                ("the bracketing solver reached its step limit")));
    end Solve;
    function Crossflow_Both_Mixed_Peak (Cr : Real) return Peak_Result is
       Check : constant Result := Inputs (0.0, Cr);
