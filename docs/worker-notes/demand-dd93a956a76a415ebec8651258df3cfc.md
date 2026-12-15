@@ -7,3 +7,4 @@ The ARM64 dispatch test failed as expected (scalar versus neon). Added 2-lane f6
 All nine ARM64 batch tests pass under QEMU. Prerequisite regression tests exposed missing package-name mappings for the new tool names; update that required-tool mapping before running the full gate.
 ARM64 Clippy passes with warnings denied. All 119 prerequisite regressions pass, including missing ARM64 tools and target; the full offline gate is running.
 The full gate passed prerequisite, fixture, format, Clippy and lint checks; it is now running workspace tests before SIMD and binding checks.
+Workspace tests and validation-report comparison passed. The gate is validating SIMD feature, forced-scalar and no_std configurations before the ARM64 QEMU steps.
