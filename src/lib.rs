@@ -71,6 +71,7 @@ mod error;
 mod float;
 mod solve;
 
+pub mod batch;
 pub mod correction;
 pub mod crossflow_inverse;
 pub mod crossflow_mixed;
