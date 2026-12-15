@@ -10,15 +10,31 @@ package body Ricemath_Lmtd is
    use Types;
    use Ricemath_Ht_Hx;
    use Shared;
-   function No (Reason : String) return Result
-   is (Failure (No_Value_Error (Reason)));
-   function Log_Mean (A, B : Real) return Result;
-   function Log_Mean (A, B : Real) return Result is
+   function Log_Mean (A, B : Real; Ends : Boolean := False) return Result;
+   function Log_Mean (A, B : Real; Ends : Boolean := False) return Result is
       Lo : constant Real := Minimum (A, B);
       Hi : constant Real := Maximum (A, B);
       R  : Real;
    begin
-      if Hi = Lo then
+      if not Is_Finite (A)
+        or else A <= 0.0
+        or else not Is_Finite (B)
+        or else B <= 0.0
+      then
+         return
+           (if Ends
+            then
+              Failure
+                (No_Value_Error
+                   ("end temperature differences must be finite and greater than zero"))
+            else
+              Failure
+                (Invalid
+                   ((if not Is_Finite (A) or else A <= 0.0
+                     then "dt_a"
+                     else "dt_b"),
+                    "must be finite and greater than 0")));
+      elsif Hi = Lo then
          return Value (Hi);
       end if;
       R := Hi / Lo;
@@ -31,17 +47,7 @@ package body Ricemath_Lmtd is
             else (Hi - Lo) / (Ln (Hi) - Ln (Lo))));
    end Log_Mean;
    function Log_Mean_Temperature_Difference (Dt_A, Dt_B : Real) return Result
-   is
-   begin
-      if not Is_Finite (Dt_A) or else Dt_A <= 0.0 then
-         return
-           Failure (Invalid ("dt_a", "must be finite and greater than 0"));
-      elsif not Is_Finite (Dt_B) or else Dt_B <= 0.0 then
-         return
-           Failure (Invalid ("dt_b", "must be finite and greater than 0"));
-      end if;
-      return Log_Mean (Dt_A, Dt_B);
-   end Log_Mean_Temperature_Difference;
+   is (Log_Mean (Dt_A, Dt_B));
    function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result
    is (if not Is_Finite (Thi)
        then Failure (Invalid ("t_hot_in", "must be finite"))
@@ -65,16 +71,7 @@ package body Ricemath_Lmtd is
       end if;
       A := (if Parallel then Thi - Tci else Thi - Tco);
       B := (if Parallel then Tho - Tco else Tho - Tci);
-      if not Is_Finite (A)
-        or else A <= 0.0
-        or else not Is_Finite (B)
-        or else B <= 0.0
-      then
-         return
-           No
-             ("end temperature differences must be finite and greater than zero");
-      end if;
-      return Log_Mean (A, B);
+      return Log_Mean (A, B, True);
    end End_Mean;
    function Counterflow_Lmtd
      (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result
