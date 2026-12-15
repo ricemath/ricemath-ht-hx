@@ -1,0 +1,1 @@
+Plan: generate docs/ada.md (script in /tmp) from docs/pages/functions.md text; add ada/alire.toml fields; ada/examples program + AUnit test; README line; remove Ada section; Languages line Ada -> docs/ada.md.
