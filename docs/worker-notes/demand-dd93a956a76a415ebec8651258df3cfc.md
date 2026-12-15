@@ -21,3 +21,4 @@ The next full gate run uses both writable caches and a writable Wine runtime dir
 The third gate run passed Rust, SIMD and C validation again and reached Go checks. Both environment adjustments remain confined to command variables and ignored build directories.
 Go, Ada and WebAssembly checks passed again. The gate reached Excel XLL validation with the writable Wine runtime directory.
 Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR. Inspect the gate invocation to find an environment-only workaround; all task-specific checks remain green.
+Final: NEON kernels, dispatch, ARM64 prerequisites and gate steps are complete. All nine batch tests pass under QEMU in default, forced-scalar and no_std modes; both ARM64 Clippy runs and all 119 prerequisite regressions pass. The full gate cannot reach GATE GREEN here: Wine uses a read-only /run/user/1000 server directory despite the gate's temporary XDG_RUNTIME_DIR. No unrelated gate behavior was changed.
