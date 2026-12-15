@@ -7,3 +7,4 @@ Tests now cover six public functions, both fixture formats, identities and input
 The missing-package build failed as intended. All six APIs are implemented with shared input/value helpers, u32-sized counts, and explicit overflow handling; compiling focused AUnit tests next.
 Focused compilation is still running without diagnostics. Formatting only the new library package; retaining the existing compact test style to stay within 400 added lines.
 The compiler found required forward declarations for private helper bodies; added them and restarted the focused build. New package formatting passes.
+Focused build now passes warnings-as-errors and formatting. Running AUnit for both precisions; separate suite registration makes shell/series coverage visible in gate output.
