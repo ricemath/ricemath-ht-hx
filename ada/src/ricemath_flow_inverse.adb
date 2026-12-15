@@ -34,14 +34,6 @@ is
       U := Effectiveness * S;
       return (if U >= 1.0 then Above_Largest else Value (-Ln_1p (-U) / S));
    end Parallel_Flow_Ntu;
-   function Phase_Change_Ntu (Effectiveness : Real) return Result is
-      Check : constant Result := Inputs (Effectiveness, 0.0, True);
-   begin
-      return
-        (if not Check.Ok
-         then Check
-         elsif Effectiveness = 1.0
-         then Above_Largest
-         else Value (-Ln_1p (-Effectiveness)));
-   end Phase_Change_Ntu;
+   function Phase_Change_Ntu (Effectiveness : Real) return Result
+   is (Parallel_Flow_Ntu (Effectiveness, 0.0));
 end Ricemath_Flow_Inverse;

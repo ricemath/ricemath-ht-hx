@@ -111,13 +111,10 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          --  Given each generated row, replay both precisions and check coverage.
          for Kind in Unmixed .. Phase loop
             Current := Kind;
-            case Kind is
-               when Unmixed => Replay (T, "crossflow_unmixed_effectiveness", R);
-               when Inverse => Replay (T, "crossflow_unmixed_ntu", R);
-               when Counter => Replay (T, "counterflow_ntu", R);
-               when Parallel => Replay (T, "parallel_flow_ntu", R);
-               when Phase => Replay (T, "phase_change_ntu", R);
-            end case;
+            Replay (T, (case Kind is
+              when Unmixed => "crossflow_unmixed_effectiveness",
+              when Inverse => "crossflow_unmixed_ntu", when Counter => "counterflow_ntu",
+              when Parallel => "parallel_flow_ntu", when Phase => "phase_change_ntu"), R);
             Assert (R.Rows = Counts (Kind) and R.Error_Rows = Errors (Kind), "row counts");
          end loop;
          Current := Approx;
@@ -149,23 +146,28 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       procedure Bad (X : Types.Result; Name : String := "") is
       begin
          Assert (not X.Ok, "expected error");
-         if Name = "" then
-            Assert (X.Failure.Kind = No_Value, "NoValue");
-         else
-            Assert (X.Failure.Kind = Invalid_Input and then
-              Image (X.Failure.Name) = Name, "input order: " & Name);
-         end if;
+         Assert ((if Name = "" then X.Failure.Kind = No_Value else
+           X.Failure.Kind = Invalid_Input and then Image (X.Failure.Name) = Name),
+           "error kind and input order: " & Name);
       end Bad;
+      function Forward (Kind : Id; X, Cr : Real) return Real is
+         A : constant Real := Math.Exp_M1 (-(X * (1.0 - Cr)));
+      begin
+         return (case Kind is
+           when Counter => (if Cr = 1.0 then X / (1.0 + X) else
+             -A / ((1.0 - Cr) - Cr * A)),
+           when Parallel => -Math.Exp_M1 (-(X * (1.0 + Cr))) / (1.0 + Cr),
+           when Phase => -Math.Exp_M1 (-X),
+           when others => Got (U.Crossflow_Unmixed_Effectiveness (X, Cr)));
+      end Forward;
       procedure Properties is
          E, N, A, B, Previous : Real := 0.0;
       begin
          for Cr of Grid'[0.2, 0.6, 1.0] loop
             for X of Grid'[0.1, 1.0, 4.0, 30.0] loop
                E := Got (U.Crossflow_Unmixed_Effectiveness (X, Cr));
-               A := -Math.Exp_M1 (-(X * (1.0 + Cr))) / (1.0 + Cr);
-               B := (if Cr = 1.0 then X / (1.0 + X) else
-                 -Math.Exp_M1 (-(X * (1.0 - Cr))) /
-                   ((1.0 - Cr) - Cr * Math.Exp_M1 (-(X * (1.0 - Cr)))));
+               A := Forward (Parallel, X, Cr);
+               B := Forward (Counter, X, Cr);
                Assert (E >= A and E <= B, "parallel/counterflow bounds");
             end loop;
             E := Got (U.Crossflow_Unmixed_Effectiveness (1.0e-7, Cr));
@@ -188,26 +190,18 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          if Real'Machine_Mantissa > 24 then
          for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
             for X of Grid'[1.0e-6, 0.4, 2.0, 7.0] loop
-               A := Math.Exp_M1 (-(X * (1.0 - Cr)));
-               E := (if Cr = 1.0 then X / (1.0 + X) else
-                 -A / ((1.0 - Cr) - Cr * A));
-               N := Got (V.Counterflow_Ntu (E, Cr));
-               Assert (abs (N - X) <= Real'Max (1.0e-9, 256.0 * Math.Epsilon) * X,
-                 "counter round trip");
-               E := -Math.Exp_M1 (-(X * (1.0 + Cr))) / (1.0 + Cr);
-               N := Got (V.Parallel_Flow_Ntu (E, Cr));
-               Assert (abs (N - X) <= Real'Max (1.0e-9, 1.0e6 * Math.Epsilon) * X,
-                 "parallel round trip");
-               N := Got (V.Phase_Change_Ntu (-Math.Exp_M1 (-X)));
-               Assert (abs (N - X) <= Real'Max (1.0e-9, 4096.0 * Math.Epsilon) * X,
-                 "phase round trip");
+               for Kind in Counter .. Phase loop
+                  Current := Kind;
+                  N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
+                  Assert (abs (N - X) <= 1.0e-9 * X, "flow round trip");
+               end loop;
             end loop;
          end loop;
          for Cr of Grid'[0.0, 0.3, 1.0] loop
             for X of Grid'[1.0e-6, 0.5, 4.0, 20.0] loop
                E := Got (U.Crossflow_Unmixed_Effectiveness (X, Cr));
                N := Got (I.Crossflow_Unmixed_Ntu (E, Cr));
-               Assert (abs (N - X) <= Real'Max (1.0e-8, 1024.0 * Math.Epsilon) * X,
+               Assert (abs (N - X) <= 1.0e-8 * X,
                  "unmixed round trip");
             end loop;
          end loop;
