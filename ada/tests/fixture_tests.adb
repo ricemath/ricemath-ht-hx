@@ -18,7 +18,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package F is new Fixture_Support (Real, Types);
       use F;
-      T : Table := Read ("../tests/fixtures/values" & (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+      T : Table := Read ("../tests/fixtures/values" &
+                        (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
       R : Report;
       Wrong : Boolean := False;
       function Phase (Variant : String; Args : Real_Array) return Types.Result is
@@ -38,7 +39,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Assert (False, "bad replay accepted");
       exception
          when E : Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), Diagnostic) > 0, "replay diagnostic");
+            Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
+                                            Diagnostic) > 0, "replay diagnostic");
       end Reject_Replay;
       package U is new Ricemath_Crossflow_Unmixed (Real, Types);
       package I is new Ricemath_Crossflow_Inverse (Real, Types);
@@ -48,17 +50,15 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Current : Id := Unmixed;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
          pragma Unreferenced (Variant);
-         A : constant Real := Args (1);
-         B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
+         A : constant Real := Args (1); B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
       begin
-         case Current is
-            when Unmixed => return Crossflow_Unmixed_Effectiveness (A, B);
-            when Approx => return Crossflow_Unmixed_Effectiveness_Approx (A, B);
-            when Inverse => return Crossflow_Unmixed_Ntu (A, B);
-            when Counter => return Counterflow_Ntu (A, B);
-            when Parallel => return Parallel_Flow_Ntu (A, B);
-            when Phase => return Phase_Change_Ntu (A);
-         end case;
+         return (case Current is
+            when Unmixed => Crossflow_Unmixed_Effectiveness (A, B),
+            when Approx => Crossflow_Unmixed_Effectiveness_Approx (A, B),
+            when Inverse => Crossflow_Unmixed_Ntu (A, B),
+            when Counter => Counterflow_Ntu (A, B),
+            when Parallel => Parallel_Flow_Ntu (A, B),
+            when Phase => Phase_Change_Ntu (A));
       end Evaluate;
       procedure Replay is new F.Replay (Evaluate);
       procedure Replays is
@@ -230,10 +230,12 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          begin
             T := F.Read (File);
             Assert (not Bad and Natural (T.Rows.Length) = 1, "bad row accepted");
-            Assert (F.Get (T, T.Rows (1), "a") = "" and F.Get (T, T.Rows (1), "c") = "", "empty fields");
+            Assert (F.Get (T, T.Rows (1), "a") = "" and
+                    F.Get (T, T.Rows (1), "c") = "", "empty fields");
          exception
             when E : F.Fixture_Error =>
-               Assert (Bad and Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "line 3") > 0, "line diagnostic");
+               Assert (Bad and Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3") > 0, "line diagnostic");
          end;
          Ada.Text_IO.Close (File);
       end loop;
