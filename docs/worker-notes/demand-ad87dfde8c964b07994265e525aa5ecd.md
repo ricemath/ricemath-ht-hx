@@ -19,3 +19,4 @@ Writable-cache gate retry has passed the Rust and SIMD checks again; no code cha
 The cache retry resolved Go staticcheck: lint reports zero issues and race tests pass. Gate is now in cross-builds before Ada checks.
 Gate Ada build and format pass; gnatcheck is unavailable and skipped by the gate. SPARK proof and remaining wrapper checks are running.
 SPARK proves all 27 checks. Gate reached the AUnit run for Float and Long_Float; no code failures remain.
+Gate AUnit passes all six cases; wasm replays 10082 rows with matching bits. Remaining checks are wrapper builds and examples.
