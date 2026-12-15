@@ -14,6 +14,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
       package Math is new Ricemath_Floats (Real);
       package F is new Fixture_Support (Real, Types);
       use M;
+      use type Ricemath_Ht_Hx.Error_Kind;
       type Function_Id is (Cmax_E, Cmin_E, Both_E, Cmax_N, Cmin_N);
       Current : Function_Id := Cmax_E;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
@@ -93,9 +94,56 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
          Assert (not E.Ok and then E.Failure.Kind = Ricemath_Ht_Hx.No_Value,
                  "unattainable effectiveness");
       end Properties;
+      procedure Both_Inverse is
+         Current_Peak : Boolean := False;
+         function Both_Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
+            pragma Unreferenced (Variant);
+            P : Peak_Result;
+         begin
+            if Current_Peak then
+               P := Crossflow_Both_Mixed_Peak (Args (1));
+               if not P.Ok then
+                  return Types.Failure (P.Failure);
+               end if;
+               return Types.Success (P.Ntu);
+            end if;
+            return Crossflow_Both_Mixed_Ntu (Args (1), Args (2));
+         end Both_Evaluate;
+         procedure Replay_Both is new F.Replay (Both_Evaluate);
+         T : constant F.Table := F.Read ("../tests/data/both_mixed_inverse" &
+           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+         R : F.Report;
+         P : Peak_Result;
+         E, N : Types.Result;
+         type Values is array (Positive range <>) of Real;
+         Ratios : constant Values := [0.1, 0.25, 0.5, 0.75, 0.9, 1.0];
+      begin
+         Replay_Both (T, "crossflow_both_mixed_ntu", R);
+         Assert (R.Rows > 0, "both inverse rows");
+         Current_Peak := True;
+         Replay_Both (T, "crossflow_both_mixed_peak", R);
+         Assert (R.Rows > 0, "peak rows");
+         for Cr of Ratios loop
+            P := Crossflow_Both_Mixed_Peak (Cr);
+            Assert (P.Ok, "peak exists");
+            Assert (P.Effectiveness >=
+              Crossflow_Both_Mixed_Effectiveness (P.Ntu * 0.9, Cr).Value and then
+              P.Effectiveness >=
+              Crossflow_Both_Mixed_Effectiveness (P.Ntu * 1.1, Cr).Value, "maximum");
+            E := Crossflow_Both_Mixed_Effectiveness (P.Ntu * 0.5, Cr);
+            N := Crossflow_Both_Mixed_Ntu (E.Value, Cr);
+            Assert (N.Ok and then abs (N.Value - P.Ntu * 0.5) <=
+              256.0 * Math.Epsilon * P.Ntu * 0.5, "rising round trip");
+            N := Crossflow_Both_Mixed_Ntu (P.Effectiveness, Cr);
+            Assert (not N.Ok and then N.Failure.Kind = Ricemath_Ht_Hx.No_Value, "at peak");
+            Assert (Crossflow_Both_Mixed_Ntu (0.0, Cr).Value = 0.0, "zero inverse");
+         end loop;
+         Assert (not Crossflow_Both_Mixed_Peak (0.0).Ok, "zero ratio peak");
+      end Both_Inverse;
    begin
       Replay_All;
       Properties;
+      Both_Inverse;
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
