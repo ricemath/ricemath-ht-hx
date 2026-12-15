@@ -6,16 +6,14 @@ package body Ricemath_Lmtd is
    package Math is new Ricemath_Floats (Real);
    package Shared is new Ricemath_Crossflow_Mixed (Real, Types);
    package Correction is new Ricemath_Correction (Real, Types);
-   use Math;
-   use Types;
-   use Ricemath_Ht_Hx;
-   use Shared;
+   use Math, Types, Ricemath_Ht_Hx, Shared;
    type Real_Array is array (Positive range <>) of Real;
    function Bad
      (Name : String; Reason : String := "must be finite") return Result
    is (Failure (Invalid (Name, Reason)));
    function No (Reason : String) return Result
    is (Failure (No_Value_Error (Reason)));
+   function Log_Mean (A, B : Real; Ends : Boolean := False) return Result;
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result is
       Lo : constant Real := Minimum (A, B);
       Hi : constant Real := Maximum (A, B);
@@ -60,6 +58,8 @@ package body Ricemath_Lmtd is
        then Bad ("t_cold_out")
        else Success (0.0));
    function End_Mean
+     (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result;
+   function End_Mean
      (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result
    is
       Check : constant Result := Check_Temperatures (Thi, Tho, Tci, Tco);
@@ -82,7 +82,7 @@ package body Ricemath_Lmtd is
    function P_And_R
      (T_In, T_Out, T_Other_In, T_Other_Out : Real) return Pr_Result
    is
-      Change, Inlet_Difference, Other_Change, P, R : Real;
+      Change, Delta, Other, P, R : Real;
    begin
       if not Is_Finite (T_In) then
          return (False, Invalid ("t_in", "must be finite"));
@@ -94,12 +94,12 @@ package body Ricemath_Lmtd is
          return (False, Invalid ("t_other_out", "must be finite"));
       end if;
       Change := T_Out - T_In;
-      Inlet_Difference := T_Other_In - T_In;
-      Other_Change := T_Other_In - T_Other_Out;
-      P := Change / Inlet_Difference;
-      R := Other_Change / Change;
+      Delta := T_Other_In - T_In;
+      Other := T_Other_In - T_Other_Out;
+      P := Change / Delta;
+      R := Other / Change;
       if (for some X of
-            Real_Array'[Change, Inlet_Difference, Other_Change, P, R] =>
+            Real_Array'[Change, Delta, Other, P, R] =>
             not Is_Finite (X))
         or else P not in 0.0 .. 1.0
         or else R < 0.0
@@ -111,6 +111,9 @@ package body Ricemath_Lmtd is
       end if;
       return (True, P, R);
    end P_And_R;
+   function Mean_Or_Ua
+     (A : Arrangement; Thi, Tho, Tci, Tco, Duty : Real; Ua : Boolean)
+      return Result;
    function Mean_Or_Ua
      (A : Arrangement; Thi, Tho, Tci, Tco, Duty : Real; Ua : Boolean)
       return Result

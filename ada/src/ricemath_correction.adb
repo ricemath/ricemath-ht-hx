@@ -8,21 +8,16 @@ package body Ricemath_Correction is
    package Mixed is new Ricemath_Crossflow_Mixed (Real, Types);
    package Unmixed is new Ricemath_Crossflow_Inverse (Real, Types);
    package Flow is new Ricemath_Flow_Inverse (Real, Types);
-   use Math;
-   use Types;
-   use Ricemath_Ht_Hx;
-   use Mixed;
+   use Math, Types, Ricemath_Ht_Hx, Mixed;
    function No (Reason : String) return Result
    is (Failure (No_Value_Error (Reason)));
-   function Bad (Name, Reason : String) return Result
-   is (Failure (Invalid (Name, Reason)));
    function Check_Inputs (P, R : Real; N : Natural := 1) return Result
    is (if not Is_Finite (P) or else P < 0.0 or else P > 1.0
-       then Bad ("p", "must be finite, at least 0 and at most 1")
+       then Failure (Invalid ("p", "must be finite, at least 0 and at most 1"))
        elsif not Is_Finite (R) or else R < 0.0
-       then Bad ("r", "must be finite and at least 0")
+       then Failure (Invalid ("r", "must be finite and at least 0"))
        elsif N = 0
-       then Bad ("shell_passes", "must be at least 1")
+       then Failure (Invalid ("shell_passes", "must be at least 1"))
        else Success (0.0));
    function Shell_Tube_Max_P (R : Real; Shell_Passes : Natural) return Result
    is
@@ -106,9 +101,10 @@ package body Ricemath_Correction is
          return Shell_Tube_Correction_Factor (P, R, A.Shell_Passes);
       elsif A.Kind = Crossflow_Both_Mixed then
          return
-           Bad
-             ("arrangement",
-              "no correction factor for crossflow with both fluids mixed");
+           Failure
+             (Invalid
+                ("arrangement",
+                 "no correction factor for crossflow with both fluids mixed"));
       elsif A.Kind = Counterflow or else P = 0.0 then
          return Value (1.0);
       end if;
