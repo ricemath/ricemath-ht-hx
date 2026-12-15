@@ -2794,3 +2794,36 @@ XLL registration: 37 rows; 0 failures
    Compiling syn v3.0.10
    Compiling heck v0.5.0
    Compiling pyo3 v0.30.1
+   Compiling ricemath-ht-hx v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-ht-hx-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhthx-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 27.72s
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+17 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+..........................................                               [100%]
+978 passed in 7.60s
+
+== Python: wheel build (maturin, pyo3 abi3), install in a fresh virtual environment and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
