@@ -10,6 +10,16 @@ package body Ricemath_Shell_Tube is
       N      : Count;
       Inv    : Boolean;
       Series : Boolean := False;
+      Unit   : Boolean := False) return Result;
+   function Combine (E, Cr, N : Real) return Real;
+   function Recover (E, Cr, N : Real) return Real;
+   function Parallel_Series
+     (E, Cr : Real; Units : Count; Inv : Boolean) return Result;
+   function Check
+     (A, Cr  : Real;
+      N      : Count;
+      Inv    : Boolean;
+      Series : Boolean := False;
       Unit   : Boolean := False) return Result
    is
       C : constant Result := Inputs (A, Cr, Inv);
