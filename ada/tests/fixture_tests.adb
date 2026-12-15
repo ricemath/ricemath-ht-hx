@@ -5,6 +5,9 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Floats;
 with Fixture_Support;
 with Ricemath_Ht_Hx;
+with Ricemath_Crossflow_Unmixed;
+with Ricemath_Crossflow_Inverse;
+with Ricemath_Flow_Inverse;
 procedure Fixture_Tests with SPARK_Mode => Off is
    --  These tests compare floating values in both precisions.
    generic
@@ -39,6 +42,153 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
                                             Diagnostic) > 0, "replay diagnostic");
       end Reject_Replay;
+      package U is new Ricemath_Crossflow_Unmixed (Real, Types);
+      package I is new Ricemath_Crossflow_Inverse (Real, Types);
+      package V is new Ricemath_Flow_Inverse (Real, Types);
+      use Ricemath_Ht_Hx; use U; use I; use V;
+      type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx); Current : Id := Unmixed;
+      function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
+         pragma Unreferenced (Variant);
+         A : constant Real := Args (1); B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
+      begin
+         return (case Current is
+            when Unmixed => Crossflow_Unmixed_Effectiveness (A, B),
+            when Approx => Crossflow_Unmixed_Effectiveness_Approx (A, B),
+            when Inverse => Crossflow_Unmixed_Ntu (A, B),
+            when Counter => Counterflow_Ntu (A, B),
+            when Parallel => Parallel_Flow_Ntu (A, B),
+            when Phase => Phase_Change_Ntu (A));
+      end Evaluate;
+      procedure Replay is new F.Replay (Evaluate);
+      procedure Replays is
+         package Long_Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+         package Long_U is new Ricemath_Crossflow_Unmixed (Long_Float, Long_Types);
+         E : Types.Result;
+         Wide_E : Long_Types.Result;
+         N, C : Real;
+         Small : constant Boolean := Real'Machine_Mantissa = 24;
+         Counts : constant array (Id) of Natural :=
+           [152, (if Small then 59 else 61), (if Small then 123 else 131),
+            (if Small then 115 else 128), (if Small then 15 else 17), 68];
+         Errors : constant array (Id) of Natural := [8, 14, 17, (if Small then 29 else 26), 5, 2];
+         Data : F.Table := F.Read ("../tests/data/crossflow_approximation" & (if Small then "_f32.tsv" else ".tsv"));
+      begin
+         for J in 1 .. 4 loop
+            Data.Columns.Append ((if J = 1 then "mono" else "a" & Character'Val (49 + J)));
+            for Row of Data.Rows loop
+               Row.Fields.Append ("-");
+            end loop;
+         end loop;
+         for Row of Data.Rows loop
+            if F.Get (Data, Row, "error") = "-" then
+               N := F.Number (F.Get (Data, Row, "a1"));
+               C := F.Number (F.Get (Data, Row, "a2"));
+               E := Crossflow_Unmixed_Effectiveness_Approx (N, C);
+               Wide_E := Long_U.Crossflow_Unmixed_Effectiveness_Approx (Long_Float (N), Long_Float (C));
+               Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= 1.0, "approximation range");
+               Assert (Wide_E.Ok and then abs (Long_Float (E.Value) - Wide_E.Value)
+                 <= 1.0e-5, "approximation precision agreement");
+               Assert (abs (Long_Float (E.Value) - F.Oracle (F.Get (Data, Row, "x")))
+                 <= 0.04, "approximation error");
+            end if;
+         end loop;
+         for Kind in Id loop
+            Current := Kind;
+            Replay ((if Kind = Approx then Data else T), (case Kind is
+              when Unmixed => "crossflow_unmixed_effectiveness", when Approx => "crossflow_unmixed_effectiveness_approx",
+              when Inverse => "crossflow_unmixed_ntu", when Counter => "counterflow_ntu",
+              when Parallel => "parallel_flow_ntu", when Phase => "phase_change_ntu"), R);
+            Assert (R.Rows = Counts (Kind) and R.Error_Rows = Errors (Kind), "row counts");
+         end loop;
+         Assert (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0).Value = 1.0,
+           "approximation has no NTU cap");
+      end Replays;
+      type Grid is array (Positive range <>) of Real;
+      function Got (X : Types.Result) return Real is
+      begin
+         Assert (X.Ok, (if X.Ok then "value" else Message (X.Failure)));
+         return X.Value;
+      end Got;
+      procedure Bad (X : Types.Result; Name : String := "") is
+      begin
+         Assert (not X.Ok, "expected error");
+         Assert ((if Name = "" then X.Failure.Kind = No_Value else
+           X.Failure.Kind = Invalid_Input and then Image (X.Failure.Name) = Name),
+           "error kind and input order: " & Name);
+      end Bad;
+      function Forward (Kind : Id; X, Cr : Real) return Real is
+         A : constant Real := Math.Exp_M1 (-(X * (1.0 - Cr)));
+      begin
+         return (case Kind is
+           when Counter => (if Cr = 1.0 then X / (1.0 + X) else
+             -A / ((1.0 - Cr) - Cr * A)),
+           when Parallel => -Math.Exp_M1 (-(X * (1.0 + Cr))) / (1.0 + Cr),
+           when Phase => -Math.Exp_M1 (-X),
+           when others => Got (Crossflow_Unmixed_Effectiveness (X, Cr)));
+      end Forward;
+      procedure Properties is
+         E, N, A, B, Previous : Real := 0.0;
+      begin
+         for Cr of Grid'[0.2, 0.6, 1.0] loop
+            for X of Grid'[0.1, 1.0, 4.0, 30.0] loop
+               E := Got (Crossflow_Unmixed_Effectiveness (X, Cr));
+               A := Forward (Parallel, X, Cr);
+               B := Forward (Counter, X, Cr);
+               Assert (E >= A and E <= B, "parallel/counterflow bounds");
+            end loop;
+            E := Got (Crossflow_Unmixed_Effectiveness (1.0e-7, Cr));
+            Assert (abs (E - 1.0e-7) <= 1.0e-13, "small NTU");
+         end loop;
+         for X of Grid'[0.0, 1.0e-7, 0.1, 1.0, 4.0, 30.0, 1.0e6] loop
+            Assert (Got (Crossflow_Unmixed_Effectiveness (X, 0.0)) = -Math.Exp_M1 (-X), "phase limit");
+         end loop;
+         E := Got (Crossflow_Unmixed_Effectiveness (1.0e6, 1.0)); Assert (E > 0.999 and E < 1.0, "large NTU");
+         Bad (Crossflow_Unmixed_Ntu (E, 1.0));
+         for Target of Grid'[0.1, 0.4, 0.7, 0.9] loop
+            N := Got (Crossflow_Unmixed_Ntu (Target, 0.5));
+            E := Got (Crossflow_Unmixed_Effectiveness (N, 0.5));
+            Assert (N > Previous and abs (E - Target) <= 16.0 * Math.Epsilon * Target, "inverse increasing and round trip");
+            Previous := N;
+         end loop;
+         if Real'Machine_Mantissa > 24 then
+            for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
+               for X of Grid'[1.0e-6, 0.4, 0.5, 2.0, 4.0, 7.0, 20.0] loop
+                  for Kind in Inverse .. Phase loop
+                     exit when Kind /= Inverse and then X > 7.0;
+                     Current := Kind; N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
+                     Assert (abs (N - X) <= (if Kind = Inverse then 1.0e-8 else 1.0e-9) * X,
+                       "round trip " & Kind'Image & X'Image & Cr'Image);
+                  end loop;
+               end loop;
+            end loop;
+         end if;
+      end Properties;
+      procedure Limits is
+         Nan : constant Real := F.Number ("nan");
+      begin
+         for Kind in Id loop
+            Current := Kind; Bad (Evaluate ("", [Nan, Nan]),
+              (if Kind in Unmixed | Approx then "ntu" else "effectiveness"));
+            if Kind /= Phase then
+               Bad (Evaluate ("", [0.0, Nan]), "cr");
+               Bad (Evaluate ("", [1.0, Nan]), "cr");
+               Assert (Got (Evaluate ("", [0.0, 0.7])) = 0.0, "zero");
+            end if;
+         end loop;
+         Bad (Crossflow_Unmixed_Effectiveness (2.0e6, Nan), "ntu");
+         Bad (Crossflow_Unmixed_Effectiveness (F.Number ("inf"), 0.0), "ntu");
+         Bad (Crossflow_Unmixed_Effectiveness (0.0, -0.1), "cr");
+         Bad (Counterflow_Ntu (1.0, 0.5)); Bad (Parallel_Flow_Ntu (0.5, 1.0));
+         Bad (Phase_Change_Ntu (1.0)); Bad (Crossflow_Unmixed_Ntu (1.0, 0.0)); Bad (Crossflow_Unmixed_Ntu (1.0, 0.5));
+         Assert (Got (Counterflow_Ntu (0.5, 1.0)) = 1.0, "equal capacities");
+         Assert (abs (Got (Counterflow_Ntu (0.6, 1.0 - Real (1.0e-12))) -
+           Got (Counterflow_Ntu (0.6, 1.0))) < 1.0e-9 * 1.5, "continuity");
+         for E of Grid'[1.0e-8, 0.3, 0.9] loop
+            Assert (Got (Parallel_Flow_Ntu (E, 0.0)) = Got (Phase_Change_Ntu (E)), "parallel phase limit");
+            Assert (abs (Got (Counterflow_Ntu (E, 0.0)) - Got (Phase_Change_Ntu (E)))
+              <= 4.0 * Math.Epsilon * Got (Phase_Change_Ntu (E)), "counter phase limit");
+         end loop;
+      end Limits;
       Small : constant Real := 2.0**(-30);
    begin
       Assert (Natural (T.Rows.Length) =
@@ -63,6 +213,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Reject_Replay ("phase_change_effectiveness", "P: not rising");
       Wrong := True;
       Reject_Replay ("phase_change_effectiveness", "failed rows:");
+      T.Rows.Reverse_Elements;
+      Replays; Properties; Limits;
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
