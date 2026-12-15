@@ -46,8 +46,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package I is new Ricemath_Crossflow_Inverse (Real, Types);
       package V is new Ricemath_Flow_Inverse (Real, Types);
       use Ricemath_Ht_Hx; use U; use I; use V;
-      type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx);
-      Current : Id := Unmixed;
+      type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx); Current : Id := Unmixed;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
          pragma Unreferenced (Variant);
          A : constant Real := Args (1); B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
@@ -124,8 +123,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          for X of Grid'[0.0, 1.0e-7, 0.1, 1.0, 4.0, 30.0, 1.0e6] loop
             Assert (Got (Crossflow_Unmixed_Effectiveness (X, 0.0)) = -Math.Exp_M1 (-X), "phase limit");
          end loop;
-         E := Got (Crossflow_Unmixed_Effectiveness (1.0e6, 1.0));
-         Assert (E > 0.999 and E < 1.0, "large NTU");
+         E := Got (Crossflow_Unmixed_Effectiveness (1.0e6, 1.0)); Assert (E > 0.999 and E < 1.0, "large NTU");
          Bad (Crossflow_Unmixed_Ntu (E, 1.0));
          for Target of Grid'[0.1, 0.4, 0.7, 0.9] loop
             N := Got (Crossflow_Unmixed_Ntu (Target, 0.5));
@@ -139,8 +137,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
                for X of Grid'[1.0e-6, 0.4, 0.5, 2.0, 4.0, 7.0, 20.0] loop
                   for Kind in Inverse .. Phase loop
                      exit when Kind /= Inverse and then X > 7.0;
-                     Current := Kind;
-                     N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
+                     Current := Kind; N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
                      Assert (abs (N - X) <= (if Kind = Inverse then 1.0e-8 else 1.0e-9) * X,
                        "round trip " & Kind'Image & X'Image & Cr'Image);
                   end loop;
@@ -164,8 +161,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Bad (Crossflow_Unmixed_Effectiveness (F.Number ("inf"), 0.0), "ntu");
          Bad (Crossflow_Unmixed_Effectiveness (0.0, -0.1), "cr");
          Bad (Counterflow_Ntu (1.0, 0.5)); Bad (Parallel_Flow_Ntu (0.5, 1.0));
-         Bad (Phase_Change_Ntu (1.0));
-         Bad (Crossflow_Unmixed_Ntu (1.0, 0.0)); Bad (Crossflow_Unmixed_Ntu (1.0, 0.5));
+         Bad (Phase_Change_Ntu (1.0)); Bad (Crossflow_Unmixed_Ntu (1.0, 0.0)); Bad (Crossflow_Unmixed_Ntu (1.0, 0.5));
          Assert (Got (Counterflow_Ntu (0.5, 1.0)) = 1.0, "equal capacities");
          Assert (abs (Got (Counterflow_Ntu (0.6, 1.0 - Real (1.0e-12))) -
            Got (Counterflow_Ntu (0.6, 1.0))) < 1.0e-9 * 1.5, "continuity");
