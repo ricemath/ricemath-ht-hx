@@ -25,3 +25,4 @@ Kept the complete change below 400 added lines by compacting test loop endings; 
 The final gate retry again passes Rust, C, and Go lint with both sandbox directory overrides; waiting for Ada and wrapper stages.
 Final retry passes Ada build, format, and all 27 proof checks; AUnit is rebuilding after the test-only line compaction.
 All Ada checks and the six AUnit cases pass again. Final retry reached Excel/Wine with writable runtime storage; wrapper checks remain.
+Finished all six APIs and 3201 fixture rows in both precisions; AUnit and proof pass. Gate remains blocked by Excel Wine writing /run/user/1000, even with runtime override; no protected paths changed.
