@@ -159,12 +159,40 @@ is
       end case;
    end Error_Key;
 
+   type Previous is record
+      Variant, A2  : Unbounded_String;
+      Value, Bound : Long_Float;
+   end record;
+   package History is new Ada.Containers.Vectors (Positive, Previous);
+
+   procedure Monotonic
+     (T        : Table;
+      R        : Row;
+      Y, Bound : Long_Float;
+      Last     : in out History.Vector;
+      Summary  : in out Report;
+      Failures : in out Unbounded_String)
+   is
+      V : constant Unbounded_String :=
+        To_Unbounded_String (Get (T, R, "variant"));
+      A : constant Unbounded_String := To_Unbounded_String (Get (T, R, "a2"));
+   begin
+      for I in Last.First_Index .. Last.Last_Index loop
+         if Last (I).Variant = V and Last (I).A2 = A then
+            Summary.Mono_Steps := Summary.Mono_Steps + 1;
+            if not (Last (I).Value - Y
+                    <= 2.0 * Long_Float'Max (Bound, Last (I).Bound))
+            then
+               Append (Failures, " line" & R.Line'Image & ": P: not rising");
+            end if;
+            Last.Replace_Element (I, (V, A, Y, Bound));
+            return;
+         end if;
+      end loop;
+      Last.Append (Previous'(V, A, Y, Bound));
+   end Monotonic;
+
    procedure Replay (T : Table; Name : String; Summary : out Report) is
-      type Previous is record
-         Variant, A2  : Unbounded_String;
-         Value, Bound : Long_Float;
-      end record;
-      package History is new Ada.Containers.Vectors (Positive, Previous);
       Last     : History.Vector;
       Failures : Unbounded_String;
       procedure Check (Ok : Boolean; R : Row; Detail : String) is
@@ -173,26 +201,6 @@ is
             Append (Failures, " line" & R.Line'Image & ": " & Detail);
          end if;
       end Check;
-      procedure Monotonic (R : Row; Y, Bound : Long_Float) is
-         V : constant Unbounded_String :=
-           To_Unbounded_String (Get (T, R, "variant"));
-         A : constant Unbounded_String :=
-           To_Unbounded_String (Get (T, R, "a2"));
-      begin
-         for I in Last.First_Index .. Last.Last_Index loop
-            if Last (I).Variant = V and Last (I).A2 = A then
-               Summary.Mono_Steps := Summary.Mono_Steps + 1;
-               Check
-                 (Last (I).Value - Y
-                  <= 2.0 * Long_Float'Max (Bound, Last (I).Bound),
-                  R,
-                  "P: not rising");
-               Last.Replace_Element (I, (V, A, Y, Bound));
-               return;
-            end if;
-         end loop;
-         Last.Append (Previous'(V, A, Y, Bound));
-      end Monotonic;
       procedure Check_Row (R : Row) is
          Got  : constant Types.Result :=
            Evaluate (Get (T, R, "variant"), Arguments (T, R));
@@ -227,7 +235,7 @@ is
                   end;
                end if;
                if Get (T, R, "mono") = "up" then
-                  Monotonic (R, Y, Bound);
+                  Monotonic (T, R, Y, Bound, Last, Summary, Failures);
                end if;
             end;
          end if;
