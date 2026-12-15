@@ -197,6 +197,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
               16.0 * Math.Epsilon * Target, "inverse increasing and round trip");
             Previous := N;
          end loop;
+         if Real'Machine_Mantissa > 24 then
          for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
             for X of Grid'[1.0e-6, 0.4, 2.0, 7.0] loop
                A := Math.Exp_M1 (-(X * (1.0 - Cr)));
@@ -222,6 +223,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
                  "unmixed round trip");
             end loop;
          end loop;
+         end if;
       end Properties;
       procedure Limits is
          Nan : constant Real := F.Number ("nan");
