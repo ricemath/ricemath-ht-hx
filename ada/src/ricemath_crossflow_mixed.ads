@@ -8,7 +8,7 @@ package Ricemath_Crossflow_Mixed with SPARK_Mode => Off, Pure is
    --  Ada elementary functions implement float arithmetic; all quantities have no unit.
    --  No_Value: nonfinite results or an unattainable effectiveness.
    --  Inverse checks: Invalid_Input for effectiveness then cr, each finite in [0,1].
-   --  Forward checks: Invalid_Input for ntu finite and nonnegative, then cr in [0,1].
+   --  Forward Invalid_Input: ntu finite and nonnegative, then cr finite in [0,1].
    --  (1-exp(-cr*(1-exp(-ntu))))/cr; limit 1-exp(-ntu) at cr=0.
    function Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr : Real) return Result;
    --  1-exp(-(1-exp(-cr*ntu))/cr); limit 1-exp(-ntu) at cr=0.

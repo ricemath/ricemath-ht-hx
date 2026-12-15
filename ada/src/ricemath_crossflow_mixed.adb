@@ -20,21 +20,21 @@ is
    is (No_Value_Error ("the result is not a finite value of the type"));
    function Value (V : Real) return Result
    is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
-   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result
-   is (if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
+   function Inputs (A, Cr : Real; Inv : Boolean := False) return Result
+   is (if not Is_Finite (A) or else A < 0.0 or else (Inv and then A > 1.0)
        then
          Failure
            (Invalid
-              ((if Inverse then "effectiveness" else "ntu"),
-               (if Inverse
+              ((if Inv then "effectiveness" else "ntu"),
+               (if Inv
                 then Range_Reason
                 else "must be finite and at least 0")))
        elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0
        then Failure (Invalid ("cr", Range_Reason))
        else Success (0.0));
    type Mixing is (Cmax, Cmin, Both);
-   function Polynomial (T : Real; Derivative : Boolean := False) return Real;
-   function Polynomial (T : Real; Derivative : Boolean := False) return Real is
+   function Polynomial (T : Real; Deriv : Boolean := False) return Real;
+   function Polynomial (T : Real; Deriv : Boolean := False) return Real is
       D  : constant array (1 .. 5) of Long_Float :=
         [12.0, 720.0, 30_240.0, 1_209_600.0, 47_900_160.0];
       T2 : constant Real := T * T;
@@ -43,7 +43,7 @@ is
    begin
       for I in reverse D'Range loop
          C :=
-           (if Derivative
+           (if Deriv
             then F (Long_Float (2 * I - 1) / D (I))
             else 1.0 / F (D (I)));
          C := (if I mod 2 = 0 then -C else C);

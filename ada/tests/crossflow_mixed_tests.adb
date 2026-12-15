@@ -1,6 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Support; with Ricemath_Floats;
-with Ricemath_Ht_Hx; with Ricemath_Crossflow_Mixed;
+with Fixture_Support; with Ricemath_Floats; with Ricemath_Ht_Hx; with Ricemath_Crossflow_Mixed;
 procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
    --  Replay and arithmetic properties run in both precisions.
    generic type Real is digits <>;
@@ -53,8 +52,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
          for I in Cmax_E .. Both_E loop
             Current := I; E := Evaluate ("", [X, 0.0]);
             Assert (E.Ok and then abs (E.Value - Expected) <= 4.0 * Math.Epsilon * abs Expected, "phase change");
-         end loop;
-      end loop;
+         end loop; end loop;
       for Cr of Ratios loop
          for X of Round_Ntus loop
             for I in Cmax_E .. Cmin_E loop
@@ -63,8 +61,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
                Assert (N.Ok and then abs (N.Value - X) <= Real'Max (1.0E-9, 128.0 * Math.Epsilon) * X, "round trip");
             end loop;
          end loop; end loop;
-      E := Crossflow_Both_Mixed_Effectiveness (1.0E-9, 0.5);
-      Assert (abs (E.Value - 1.0E-9) <= Real'Max (1.0E-8, 4.0 * Math.Epsilon) * 1.0E-9, "small NTU");
+      Assert (abs (Crossflow_Both_Mixed_Effectiveness (1.0E-9, 0.5).Value - 1.0E-9) <= Real'Max (1.0E-8, 4.0 * Math.Epsilon) * 1.0E-9, "small NTU");
       A := Crossflow_Both_Mixed_Effectiveness (0.124, 0.5).Value;
       Assert (abs (A - Crossflow_Both_Mixed_Effectiveness (0.125, 0.5).Value) < 0.01, "series switch");
       E := Crossflow_Cmax_Mixed_Ntu (0.9, 1.0); Assert (not E.Ok and then E.Failure.Kind = No_Value, "unattainable");
