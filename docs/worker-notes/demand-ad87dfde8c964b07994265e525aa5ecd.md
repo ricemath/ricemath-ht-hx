@@ -8,3 +8,4 @@ The missing-package build failed as intended. All six APIs are implemented with 
 Focused compilation is still running without diagnostics. Formatting only the new library package; retaining the existing compact test style to stay within 400 added lines.
 The compiler found required forward declarations for private helper bodies; added them and restarted the focused build. New package formatting passes.
 Focused build now passes warnings-as-errors and formatting. Running AUnit for both precisions; separate suite registration makes shell/series coverage visible in gate output.
+Both-precision fixture and property tests pass. Added full-u32-count endpoint checks and the Rust Cr=1 supremum identity; full gate is running.

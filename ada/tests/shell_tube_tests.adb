@@ -111,6 +111,18 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
       Bad (Shell_Tube_Ntu (0.0, 0.5, 0), "shell_passes");
       Bad (Shell_Tube_Ntu (0.99, 1.0, 1)); Bad (Shell_Tube_Ntu (1.0, 0.0, 4));
       Assert (Got (Shell_Tube_Effectiveness (1.0e6, 0.01, 1000)) = 1.0, "overflow limit");
+      Assert (Got (Series_Counterflow_Effectiveness (0.0, 1.0, S.Count'Last)) = 0.0, "zero cf");
+      Assert (Got (Series_Counterflow_Unit_Effectiveness (0.0, 1.0, S.Count'Last)) = 0.0, "zero inverse cf");
+      Assert (Got (Series_Counterflow_Effectiveness (1.0, 1.0, S.Count'Last)) = 1.0, "one cf");
+      Assert (Got (Series_Counterflow_Unit_Effectiveness (1.0, 1.0, S.Count'Last)) = 1.0, "one inverse cf");
+      Assert (Got (Series_Parallel_Effectiveness (0.0, 1.0, S.Count'Last)) = 0.0, "zero pf");
+      Assert (Got (Series_Parallel_Unit_Effectiveness (0.0, 1.0, S.Count'Last)) = 0.0, "zero inverse pf");
+      for Shells in S.Count range 2 .. 8 loop
+         W := Real (Long_Float (Shells)) * Math.Sqrt (2.0); E := W / (W + 1.0);
+         Total := Got (Shell_Tube_Effectiveness (1.0e6, 1.0, Shells));
+         Assert (abs (Total - E) <= 8.0 * Real'Model_Epsilon, "cr one supremum");
+         Bad (Shell_Tube_Ntu (Total, 1.0, Shells));
+      end loop;
       for Cr of Reals'[0.0, 0.5, 1.0] loop
          Bad (Series_Parallel_Effectiveness (1.0 / (1.0 + Cr), Cr, 1));
          Bad (Series_Parallel_Unit_Effectiveness (1.0 / (1.0 + Cr), Cr, 1));
