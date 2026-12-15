@@ -245,17 +245,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn counterflow_effectiveness<T: Float>(
+      ntu: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::counterflow_effectiveness`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -289,17 +290,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn parallel_flow_effectiveness<T: Float>(
+      ntu: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::parallel_flow_effectiveness`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -340,9 +342,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -387,11 +387,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
-  | `shell_passes` | `u32` | count, no unit | number of equal casings | integer in 1..=4294967295 |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -425,17 +423,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_unmixed_effectiveness<T: Float>(
+      ntu: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_unmixed_effectiveness`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite in [0, 1000000] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite in [0, 1000000].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -479,10 +478,8 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -516,17 +513,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmax_mixed_effectiveness<T: Float>(
+      ntu: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_cmax_mixed_effectiveness`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -560,17 +558,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmin_mixed_effectiveness<T: Float>(
+      ntu: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_cmin_mixed_effectiveness`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -604,17 +603,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_both_mixed_effectiveness<T: Float>(
+      ntu: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_both_mixed_effectiveness`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -650,17 +650,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn counterflow_ntu<T: Float>(
+      effectiveness: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::counterflow_ntu`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -695,17 +696,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn parallel_flow_ntu<T: Float>(
+      effectiveness: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::parallel_flow_ntu`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -747,9 +749,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -795,11 +795,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
-  | `shell_passes` | `u32` | count, no unit | number of equal casings | integer in 1..=4294967295 |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -834,17 +832,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_unmixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_unmixed_ntu<T: Float>(
+      effectiveness: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_unmixed_ntu`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -879,17 +878,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmax_mixed_ntu<T: Float>(
+      effectiveness: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_cmax_mixed_ntu`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -924,17 +924,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_cmin_mixed_ntu<T: Float>(
+      effectiveness: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_cmin_mixed_ntu`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -969,17 +970,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error>
+  pub fn crossflow_both_mixed_ntu<T: Float>(
+      effectiveness: T,
+      cr: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -1014,16 +1016,16 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error>
+  pub fn crossflow_both_mixed_peak<T: Float>(
+      cr: T,
+  ) -> Result<[T; 2], Error>
   ```
 
   Import it with `use ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `[T; 2]`. A pair `[ntu_at_peak, effectiveness_at_peak]`, both with no unit.
 
@@ -1071,11 +1073,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `unit_effectiveness` | `T` (`f32` or `f64`) | no unit | one-unit effectiveness | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
-  | `units` | `u32` | count, no unit | number of equal units | integer in 1..=4294967295 |
+  - `unit_effectiveness` (`T` (`f32` or `f64`), no unit): one-unit effectiveness. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of the group, with no unit.
 
@@ -1121,11 +1121,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | whole-group effectiveness | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
-  | `units` | `u32` | count, no unit | number of equal units | integer in 1..=4294967295 |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): whole-group effectiveness. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of one unit, with no unit.
 
@@ -1171,11 +1169,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `unit_effectiveness` | `T` (`f32` or `f64`) | no unit | one-unit effectiveness | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
-  | `units` | `u32` | count, no unit | number of equal units | integer in 1..=4294967295 |
+  - `unit_effectiveness` (`T` (`f32` or `f64`), no unit): one-unit effectiveness. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of the group, with no unit.
 
@@ -1221,11 +1217,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | whole-group effectiveness | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
-  | `units` | `u32` | count, no unit | number of equal units | integer in 1..=4294967295 |
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): whole-group effectiveness. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of one unit, with no unit.
 
@@ -1276,14 +1270,12 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | finite and at most `t_hot_in` |
-  | `c_hot` | `T` (`f32` or `f64`) | W/K | hot heat capacity rate | finite and greater than 0 |
-  | `c_cold` | `T` (`f32` or `f64`) | W/K | cold heat capacity rate | finite and greater than 0 |
-  | `ua` | `T` (`f32` or `f64`) | W/K | exchanger conductance | finite and at least 0 |
-  | `z` | `T` (`f32` or `f64`) | no unit | position measured from the hot inlet | finite in [0, 1], from inlet to outlet |
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: finite and at most `t_hot_in`.
+  - `c_hot` (`T` (`f32` or `f64`), unit W/K): hot heat capacity rate. Limits: finite and greater than 0.
+  - `c_cold` (`T` (`f32` or `f64`), unit W/K): cold heat capacity rate. Limits: finite and greater than 0.
+  - `ua` (`T` (`f32` or `f64`), unit W/K): exchanger conductance. Limits: finite and at least 0.
+  - `z` (`T` (`f32` or `f64`), no unit): position measured from the hot inlet. Limits: finite in [0, 1], from inlet to outlet.
 
 - **Result:** `[T; 2]`. A pair `[hot_temperature, cold_temperature]` in the input temperature unit.
 
@@ -1332,14 +1324,12 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | finite and at most `t_hot_in` |
-  | `c_hot` | `T` (`f32` or `f64`) | W/K | hot heat capacity rate | finite and greater than 0 |
-  | `c_cold` | `T` (`f32` or `f64`) | W/K | cold heat capacity rate | finite and greater than 0 |
-  | `ua` | `T` (`f32` or `f64`) | W/K | exchanger conductance | finite and at least 0 |
-  | `z` | `T` (`f32` or `f64`) | no unit | position measured from the hot inlet | finite in [0, 1], from inlet to outlet |
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: finite and at most `t_hot_in`.
+  - `c_hot` (`T` (`f32` or `f64`), unit W/K): hot heat capacity rate. Limits: finite and greater than 0.
+  - `c_cold` (`T` (`f32` or `f64`), unit W/K): cold heat capacity rate. Limits: finite and greater than 0.
+  - `ua` (`T` (`f32` or `f64`), unit W/K): exchanger conductance. Limits: finite and at least 0.
+  - `z` (`T` (`f32` or `f64`), no unit): position measured from the hot inlet. Limits: finite in [0, 1], from inlet to outlet.
 
 - **Result:** `[T; 2]`. A pair `[hot_temperature, cold_temperature]` in the input temperature unit.
 
@@ -1376,17 +1366,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, Error>
+  pub fn log_mean_temperature_difference<T: Float>(
+      dt_a: T,
+      dt_b: T,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::log_mean_temperature_difference`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `dt_a` | `T` (`f32` or `f64`) | K or °C difference | first end difference | finite and greater than 0 |
-  | `dt_b` | `T` (`f32` or `f64`) | same difference unit | second end difference | finite and greater than 0 |
+  - `dt_a` (`T` (`f32` or `f64`), unit K or °C difference): first end difference. Limits: finite and greater than 0.
+  - `dt_b` (`T` (`f32` or `f64`), unit same difference unit): second end difference. Limits: finite and greater than 0.
 
 - **Result:** `T`. The log mean temperature difference, in the input difference unit.
 
@@ -1432,12 +1423,10 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_hot_out` | `T` (`f32` or `f64`) | same temperature unit | hot outlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | any finite value |
-  | `t_cold_out` | `T` (`f32` or `f64`) | same temperature unit | cold outlet temperature | any finite value |
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_hot_out` (`T` (`f32` or `f64`), unit same temperature unit): hot outlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: any finite value.
+  - `t_cold_out` (`T` (`f32` or `f64`), unit same temperature unit): cold outlet temperature. Limits: any finite value.
 
 - **Result:** `T`. LMTD in K or °C difference.
 
@@ -1484,12 +1473,10 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_hot_out` | `T` (`f32` or `f64`) | same temperature unit | hot outlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | any finite value |
-  | `t_cold_out` | `T` (`f32` or `f64`) | same temperature unit | cold outlet temperature | any finite value |
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_hot_out` (`T` (`f32` or `f64`), unit same temperature unit): hot outlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: any finite value.
+  - `t_cold_out` (`T` (`f32` or `f64`), unit same temperature unit): cold outlet temperature. Limits: any finite value.
 
 - **Result:** `T`. LMTD in K or °C difference.
 
@@ -1536,12 +1523,10 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `t_in` | `T` (`f32` or `f64`) | °C or K | chosen stream inlet | any finite value |
-  | `t_out` | `T` (`f32` or `f64`) | same temperature unit | chosen stream outlet | any finite value |
-  | `t_other_in` | `T` (`f32` or `f64`) | same temperature unit | other stream inlet | any finite value |
-  | `t_other_out` | `T` (`f32` or `f64`) | same temperature unit | other stream outlet | any finite value |
+  - `t_in` (`T` (`f32` or `f64`), unit °C or K): chosen stream inlet. Limits: any finite value.
+  - `t_out` (`T` (`f32` or `f64`), unit same temperature unit): chosen stream outlet. Limits: any finite value.
+  - `t_other_in` (`T` (`f32` or `f64`), unit same temperature unit): other stream inlet. Limits: any finite value.
+  - `t_other_out` (`T` (`f32` or `f64`), unit same temperature unit): other stream outlet. Limits: any finite value.
 
 - **Result:** `[T; 2]`. A pair `[p, r]`, with no unit.
 
@@ -1629,13 +1614,11 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_hot_out` | `T` (`f32` or `f64`) | same temperature unit | hot outlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | any finite value |
-  | `t_cold_out` | `T` (`f32` or `f64`) | same temperature unit | cold outlet temperature | any finite value |
+  - `a` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_hot_out` (`T` (`f32` or `f64`), unit same temperature unit): hot outlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: any finite value.
+  - `t_cold_out` (`T` (`f32` or `f64`), unit same temperature unit): cold outlet temperature. Limits: any finite value.
 
 - **Result:** `T`. The corrected mean temperature difference in K or °C difference.
 
@@ -1696,14 +1679,12 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_hot_out` | `T` (`f32` or `f64`) | same temperature unit | hot outlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | any finite value |
-  | `t_cold_out` | `T` (`f32` or `f64`) | same temperature unit | cold outlet temperature | any finite value |
-  | `duty` | `T` (`f32` or `f64`) | W | heat to move per second | finite and at least 0 |
+  - `a` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_hot_out` (`T` (`f32` or `f64`), unit same temperature unit): hot outlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: any finite value.
+  - `t_cold_out` (`T` (`f32` or `f64`), unit same temperature unit): cold outlet temperature. Limits: any finite value.
+  - `duty` (`T` (`f32` or `f64`), unit W): heat to move per second. Limits: finite and at least 0.
 
 - **Result:** `T`. Conductance in W/K.
 
@@ -1751,11 +1732,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `T` (`f32` or `f64`) | no unit | chosen stream temperature ratio P | finite in [0, 1] |
-  | `r` | `T` (`f32` or `f64`) | no unit | ratio R of the stream temperature changes | finite and at least 0 |
-  | `shell_passes` | `u32` | count, no unit | number of equal casings | integer in 1..=4294967295 |
+  - `p` (`T` (`f32` or `f64`), no unit): chosen stream temperature ratio P. Limits: finite in [0, 1].
+  - `r` (`T` (`f32` or `f64`), no unit): ratio R of the stream temperature changes. Limits: finite and at least 0.
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Correction factor F, with no unit.
 
@@ -1790,17 +1769,18 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Call:**
 
   ```rust
-  pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error>
+  pub fn shell_tube_max_p<T: Float>(
+      r: T,
+      shell_passes: u32,
+  ) -> Result<T, Error>
   ```
 
   Import it with `use ricemath_ht_hx::shell_tube_max_p`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` (`f32` or `f64`) | no unit | ratio R of the stream temperature changes | finite and at least 0 |
-  | `shell_passes` | `u32` | count, no unit | number of equal casings | integer in 1..=4294967295 |
+  - `r` (`T` (`f32` or `f64`), no unit): ratio R of the stream temperature changes. Limits: finite and at least 0.
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. The limiting P, with no unit; use a smaller P when R is positive.
 
@@ -1845,11 +1825,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `arrangement` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `p` | `T` (`f32` or `f64`) | no unit | chosen stream temperature ratio P | finite in [0, 1] |
-  | `r` | `T` (`f32` or `f64`) | no unit | ratio R of the stream temperature changes | finite and at least 0 |
+  - `arrangement` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `p` (`T` (`f32` or `f64`), no unit): chosen stream temperature ratio P. Limits: finite in [0, 1].
+  - `r` (`T` (`f32` or `f64`), no unit): ratio R of the stream temperature changes. Limits: finite and at least 0.
 
 - **Result:** `T`. Correction factor F, with no unit.
 
@@ -1897,11 +1875,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `arrangement` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `ntu` | `T` (`f32` or `f64`) | no unit | exchanger size as NTU | finite and at least 0 |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `arrangement` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -1950,14 +1926,12 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `arrangement` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | finite and at most `t_hot_in` |
-  | `c_hot` | `T` (`f32` or `f64`) | W/K | hot heat capacity rate | finite and greater than 0 |
-  | `c_cold` | `T` (`f32` or `f64`) | W/K | cold heat capacity rate | finite and greater than 0 |
-  | `ua` | `T` (`f32` or `f64`) | W/K | exchanger conductance | finite and at least 0 |
+  - `arrangement` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: finite and at most `t_hot_in`.
+  - `c_hot` (`T` (`f32` or `f64`), unit W/K): hot heat capacity rate. Limits: finite and greater than 0.
+  - `c_cold` (`T` (`f32` or `f64`), unit W/K): cold heat capacity rate. Limits: finite and greater than 0.
+  - `ua` (`T` (`f32` or `f64`), unit W/K): exchanger conductance. Limits: finite and at least 0.
 
 - **Result:** `Rating<T>`. A `Rating` with `duty` in W and `t_hot_out` and `t_cold_out` in the input temperature unit.
 
@@ -2009,11 +1983,9 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `arrangement` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `effectiveness` | `T` (`f32` or `f64`) | no unit | requested share of the largest possible duty | finite in [0, 1] |
-  | `cr` | `T` (`f32` or `f64`) | no unit | smaller divided by larger heat capacity rate | finite in [0, 1] |
+  - `arrangement` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
+  - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
 
 - **Result:** `T`. NTU, with no unit.
 
@@ -2062,14 +2034,12 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `arrangement` | `Arrangement` | no unit | one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed` | shell count must be at least 1 when used |
-  | `t_hot_in` | `T` (`f32` or `f64`) | °C or K | hot inlet temperature | any finite value |
-  | `t_cold_in` | `T` (`f32` or `f64`) | same temperature unit | cold inlet temperature | finite and at most `t_hot_in` |
-  | `c_hot` | `T` (`f32` or `f64`) | W/K | hot heat capacity rate | finite and greater than 0 |
-  | `c_cold` | `T` (`f32` or `f64`) | W/K | cold heat capacity rate | finite and greater than 0 |
-  | `duty` | `T` (`f32` or `f64`) | W | heat to move per second | finite and at least 0 |
+  - `arrangement` (`Arrangement`, no unit): one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`. Limits: shell count must be at least 1 when used.
+  - `t_hot_in` (`T` (`f32` or `f64`), unit °C or K): hot inlet temperature. Limits: any finite value.
+  - `t_cold_in` (`T` (`f32` or `f64`), unit same temperature unit): cold inlet temperature. Limits: finite and at most `t_hot_in`.
+  - `c_hot` (`T` (`f32` or `f64`), unit W/K): hot heat capacity rate. Limits: finite and greater than 0.
+  - `c_cold` (`T` (`f32` or `f64`), unit W/K): cold heat capacity rate. Limits: finite and greater than 0.
+  - `duty` (`T` (`f32` or `f64`), unit W): heat to move per second. Limits: finite and at least 0.
 
 - **Result:** `T`. Conductance in W/K.
 
@@ -2113,9 +2083,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `v` | `f64` | see meaning | any f64 value; units follow the quantity | none |
+  - `v` (`f64`, unit see meaning): any f64 value; units follow the quantity. Limits: none.
 
 - **Result:** `Self`. The nearest value in the target type; a value too large for f32 becomes infinity.
 
@@ -2155,9 +2123,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value; units follow the quantity | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value; units follow the quantity. Limits: none.
 
 - **Result:** `f64`. The value as f64, with no rounding loss.
 
@@ -2197,9 +2163,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value; units follow the quantity | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value; units follow the quantity. Limits: none.
 
 - **Result:** `Self`. The magnitude in the same unit.
 
@@ -2239,10 +2203,8 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value | none |
-  | `other` | `Self` (`f32` or `f64`) | see meaning | any Float value in the same unit | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value. Limits: none.
+  - `other` (`Self` (`f32` or `f64`), unit see meaning): any Float value in the same unit. Limits: none.
 
 - **Result:** `Self`. The smaller value, or `other` when the comparison is false, including a NaN input.
 
@@ -2282,10 +2244,8 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value | none |
-  | `other` | `Self` (`f32` or `f64`) | see meaning | any Float value in the same unit | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value. Limits: none.
+  - `other` (`Self` (`f32` or `f64`), unit see meaning): any Float value in the same unit. Limits: none.
 
 - **Result:** `Self`. The larger value, or `other` when the comparison is false, including a NaN input.
 
@@ -2325,9 +2285,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value; a real square root needs a nonnegative value | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value; a real square root needs a nonnegative value. Limits: none.
 
 - **Result:** `Self`. The square root; its unit is the square root of the input unit.
 
@@ -2367,9 +2325,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value, with no unit | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value, with no unit. Limits: none.
 
 - **Result:** `Self`. The exponential, with no unit.
 
@@ -2409,9 +2365,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value, with no unit | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value, with no unit. Limits: none.
 
 - **Result:** `Self`. The exponential less one, with no unit.
 
@@ -2451,9 +2405,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value, with no unit; a finite real result needs a value greater than 0 | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value, with no unit; a finite real result needs a value greater than 0. Limits: none.
 
 - **Result:** `Self`. The natural logarithm, with no unit.
 
@@ -2493,9 +2445,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value, with no unit; a finite real result needs a value greater than -1 | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value, with no unit; a finite real result needs a value greater than -1. Limits: none.
 
 - **Result:** `Self`. The natural logarithm of one plus the input, with no unit.
 
@@ -2535,9 +2485,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value; any unit | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value; any unit. Limits: none.
 
 - **Result:** `bool`. True for NaN and false otherwise, with no unit.
 
@@ -2577,9 +2525,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` (`f32` or `f64`) | see meaning | any Float value; any unit | none |
+  - `self` (`Self` (`f32` or `f64`), unit see meaning): any Float value; any unit. Limits: none.
 
 - **Result:** `bool`. True when the number is neither infinity nor NaN, with no unit.
 
