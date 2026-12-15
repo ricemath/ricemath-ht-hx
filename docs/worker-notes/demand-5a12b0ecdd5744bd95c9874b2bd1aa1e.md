@@ -20,3 +20,4 @@ Go race tests, benchmarks, cross builds, and standalone-module checks passed. Th
 Ada build, formatting, and all 27 SPARK proof checks passed in the full gate. gnatcheck is unavailable and the gate skipped it. Gate AUnit execution and later binding checks are running.
 Gate AUnit passed all seven cases; WebAssembly replay passed 10,082 rows. Remaining gate steps cover the other language bindings and validation reports.
 The gate is running the Excel XLL cross-build and C lint checks. No new Ada failures or source changes.
+Wine stopped the gate because /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR under target/wine-runtime, preserving the writable cache environment and the unchanged gate.
