@@ -11,6 +11,14 @@ use crate::lmtd::p_and_r;
 pub(super) const MAX_LANES: usize = 64;
 
 /// The name of the kernel in use.
+/// # Usage
+/// Call it to learn which lane kernel the batch functions use. It returns `"scalar"`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_ht_hx::batch::batch_kernel(), "scalar");
+/// ```
+/// # See also
+/// - [`crate::batch::p_and_r_batch`]: a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"

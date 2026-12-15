@@ -50,6 +50,8 @@ impl fmt::Display for BatchError {
 /// assert_eq!(out[0], Ok([0.25, 1.0]));
 /// # Ok::<(), ricemath_ht_hx::batch::BatchError>(())
 /// ```
+/// # See also
+/// - [`crate::lmtd::p_and_r`]: the scalar function.
 pub fn p_and_r_batch<T: Float>(
     t_in: &[T],
     t_out: &[T],
