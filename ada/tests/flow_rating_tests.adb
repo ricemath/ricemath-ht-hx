@@ -7,8 +7,10 @@ with Ricemath_Rating;
 procedure Flow_Rating_Tests with SPARK_Mode => Off is
    --  Replay and properties use the caller's floating precision.
    generic type Real is digits <>;
-   procedure Checks;
-   procedure Checks is
+   package Checks is
+      procedure Run;
+   end Checks;
+   package body Checks is
       package T is new Ricemath_Ht_Hx.Real_Types (Real);
       package F is new Fixture_Support (Real, T);
       package Flow is new Ricemath_Flow (Real, T);
@@ -68,9 +70,37 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
          Assert (abs (X - Y) <= 128.0 * Real'Model_Epsilon * abs Y, "property");
       end Close;
       type Reals is array (Positive range <>) of Real;
-      R, Zero, Equal, Swapped : Rating_Result;
-      E, P : Real;
-   begin
+      procedure Bad (R : Rating_Result; Name : String := "") is
+      begin
+         Assert (not R.Ok, "expected rating error");
+         Assert ((if Name = "" then R.Failure.Kind = No_Value else
+           R.Failure.Kind = Invalid_Input and then Image (R.Failure.Name) = Name), "error order");
+      end Bad;
+      procedure Limits is
+         Nan : constant Real := F.Number ("nan");
+         A : constant Arrangement := (Shell_Tube, 0);
+      begin
+         Bad (Rate (A, Nan, Nan, 0.0, 0.0, -1.0), "t_hot_in");
+         Bad (Rate (A, 100.0, Nan, 0.0, 0.0, -1.0), "t_cold_in");
+         Bad (Rate (A, 100.0, 101.0, 0.0, 0.0, -1.0), "t_cold_in");
+         Bad (Rate (A, 100.0, 20.0, 0.0, 0.0, -1.0), "c_hot");
+         Bad (Rate (A, 100.0, 20.0, 1.0, 0.0, -1.0), "c_cold");
+         Bad (Rate (A, 100.0, 20.0, 1.0, 1.0, -1.0), "ua");
+         Bad (Rate (A, 100.0, 20.0, 1.0, 1.0, 1.0), "shell_passes");
+         Bad (Rate ((Kind => Counterflow), 100.0, 20.0,
+           Real'Model_Small, 1.0, Real'Last), "ntu");
+         Bad (Rate ((Kind => Counterflow), Real'Last, -Real'Last, 1.0, 1.0, 1.0));
+         Bad (Rate ((Kind => Counterflow), Real'Last, 0.0, 4.0, 4.0, 4.0));
+         Bad (Rate ((Kind => Crossflow_Unmixed), 100.0, 20.0, 1.0, 1.0, 1.0e6 + 1.0), "ntu");
+         Assert (Got (Counterflow_Effectiveness (Real'Last, 0.5)) = 1.0, "large cf");
+         Assert (Got (Counterflow_Effectiveness (Real'Last, 1.0)) = 1.0, "large equal");
+         Close (Got (Parallel_Flow_Effectiveness (Real'Last, 1.0)), 0.5);
+      end Limits;
+      procedure Run is
+         R, Zero, Equal, Swapped : Rating_Result;
+         E, P : Real;
+      begin
+      Limits;
       for I in Counts'Range loop
          Current := I;
          Replay (Data, (case I is
@@ -109,9 +139,10 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
             end;
          end loop;
       end loop;
+      end Run;
    end Checks;
-   procedure Small is new Checks (Float);
-   procedure Wide is new Checks (Long_Float);
+   package Small is new Checks (Float);
+   package Wide is new Checks (Long_Float);
 begin
-   Small; Wide;
+   Small.Run; Wide.Run;
 end Flow_Rating_Tests;
