@@ -40,12 +40,12 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
          T : constant F.Table := F.Read ("../tests/fixtures/values" & Suffix);
          B : constant F.Table := F.Read ("../tests/data/both_mixed_inverse" & Suffix);
          R : F.Report;
-         Names : constant array (Function_Id) of access constant String :=
-           [new String'("crossflow_cmax_mixed_effectiveness"),
-            new String'("crossflow_cmin_mixed_effectiveness"),
-            new String'("crossflow_both_mixed_effectiveness"),
-            new String'("crossflow_cmax_mixed_ntu"), new String'("crossflow_cmin_mixed_ntu"),
-            new String'("crossflow_both_mixed_ntu"), new String'("crossflow_both_mixed_peak")];
+         function Name (Id : Function_Id) return String is
+           ("crossflow_" & (case Id is
+              when Cmax_E => "cmax_mixed_effectiveness", when Cmin_E => "cmin_mixed_effectiveness",
+              when Both_E => "both_mixed_effectiveness", when Cmax_N => "cmax_mixed_ntu",
+              when Cmin_N => "cmin_mixed_ntu", when Both_N => "both_mixed_ntu",
+              when Peak => "both_mixed_peak"));
          Expected : constant array (Cmax_E .. Cmin_N) of Natural :=
            [151, 151, 151, (if Real'Machine_Mantissa = 24 then 116 else 134),
             (if Real'Machine_Mantissa = 24 then 124 else 132)];
@@ -54,7 +54,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
       begin
          for Id in Function_Id loop
             Current := Id;
-            Replay ((if Id <= Cmin_N then T else B), Names (Id).all, R);
+            Replay ((if Id <= Cmin_N then T else B), Name (Id), R);
             Assert (R.Rows > 0, "fixture rows");
             if Id <= Cmin_N then
                Assert (R.Rows = Expected (Id) and R.Error_Rows = Errors (Id), "row counts");
