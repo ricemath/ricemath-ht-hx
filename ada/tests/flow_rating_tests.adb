@@ -23,7 +23,17 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
          if V = "shell_tube_1" then return (Shell_Tube, 1);
          elsif V = "shell_tube_2" then return (Shell_Tube, 2);
          elsif V = "shell_tube_0" then return (Shell_Tube, 0);
-         else return (Kind => Arrangement_Kind'Value (V)); end if;
+         else
+            case Arrangement_Kind'Value (V) is
+               when Counterflow => return (Kind => Counterflow);
+               when Parallel_Flow => return (Kind => Parallel_Flow);
+               when Crossflow_Unmixed => return (Kind => Crossflow_Unmixed);
+               when Crossflow_Cmax_Mixed => return (Kind => Crossflow_Cmax_Mixed);
+               when Crossflow_Cmin_Mixed => return (Kind => Crossflow_Cmin_Mixed);
+               when Crossflow_Both_Mixed => return (Kind => Crossflow_Both_Mixed);
+               when Shell_Tube => return (Shell_Tube, 1);
+            end case;
+         end if;
       end Arrangement_Of;
       function Evaluate (Variant : String; A : F.Real_Array) return T.Result is
          R : Rating_Result;
@@ -81,8 +91,8 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
       end loop;
       for Kind in Arrangement_Kind loop
          for Ch of Reals'[1.0, 2.0] loop
-            declare A : constant Arrangement := (if Kind = Shell_Tube then
-              (Shell_Tube, 2) else (Kind => Kind)); begin
+            declare A : constant Arrangement := Arrangement_Of
+              ((if Kind = Shell_Tube then "shell_tube_2" else Kind'Image)); begin
                R := Rate (A, 100.0, 20.0, Ch, 3.0, 4.0);
                Zero := Rate (A, 100.0, 20.0, Ch, 3.0, 0.0);
                Equal := Rate (A, 100.0, 100.0, Ch, 3.0, 4.0);
