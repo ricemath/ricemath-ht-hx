@@ -2,3 +2,4 @@ Port the shell-and-tube public API to the existing generic Ada library.
 Read the Rust definition, shared Ada helpers, fixture replay, and Go port.
 Write failing Ada tests first, then implement within the row size limit.
 Run focused Ada checks and the project gate; record any limitations here.
+- 2026-12-15T08:56:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ad87dfde8c964b07994265e525aa5ecd.md.
