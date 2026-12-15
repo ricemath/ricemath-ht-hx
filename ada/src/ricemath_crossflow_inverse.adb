@@ -1,10 +1,7 @@
 with Ricemath_Crossflow_Unmixed;
 with Ricemath_Crossflow_Mixed;
 
-package body Ricemath_Crossflow_Inverse
-  with SPARK_Mode => Off
-is
-   --  Floating arithmetic retains the Rust solver's step and stopping order.
+package body Ricemath_Crossflow_Inverse is
    package U is new Ricemath_Crossflow_Unmixed (Real, Types);
    use Types;
    package Shared is new Ricemath_Crossflow_Mixed (Real, Types);

@@ -1,10 +1,7 @@
 with Ricemath_Floats;
 with Ricemath_Crossflow_Mixed;
 
-package body Ricemath_Crossflow_Unmixed
-  with SPARK_Mode => Off
-is
-   --  The series uses binary64 for both caller precisions, as in Rust.
+package body Ricemath_Crossflow_Unmixed is
    package Math is new Ricemath_Floats (Real);
    package Wide is new Ricemath_Floats (Long_Float);
    use Types;
@@ -14,6 +11,7 @@ is
       Lo, Hi        : Natural;
       Weight, Total : Long_Float;
    end record;
+   function Window (Z : Long_Float) return Window_Data;
    function Window (Z : Long_Float) return Window_Data is
       Eps2          : constant Long_Float := Wide.Epsilon * Wide.Epsilon;
       Mode          : constant Natural := Natural (Long_Float'Truncation (Z));
@@ -40,6 +38,7 @@ is
       end loop;
       return (M, Hi, Top, Total);
    end Window;
+   function Series (X, Cr : Long_Float) return Long_Float;
    function Series (X, Cr : Long_Float) return Long_Float is
       Y               : constant Long_Float := Cr * X;
       Wx              : constant Window_Data := Window (X);

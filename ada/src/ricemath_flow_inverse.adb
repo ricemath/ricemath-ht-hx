@@ -1,15 +1,13 @@
 with Ricemath_Floats;
 with Ricemath_Crossflow_Mixed;
 
-package body Ricemath_Flow_Inverse
-  with SPARK_Mode => Off
-is
-   --  Floating operations retain the Rust order.
+package body Ricemath_Flow_Inverse is
    package Math is new Ricemath_Floats (Real);
    use Math;
    use Types;
    package Shared is new Ricemath_Crossflow_Mixed (Real, Types);
    use Shared;
+   function Compute (E, Cr : Real; Parallel : Boolean) return Result;
    function Compute (E, Cr : Real; Parallel : Boolean) return Result is
       Check : constant Result := Inputs (E, Cr, True);
       S     : constant Real := 1.0 + Cr;
