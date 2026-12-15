@@ -9,3 +9,4 @@ All 86 focused tests pass after updating function counts and batch rustdoc. The 
 The second gate run passed the standard Rust suite and validation report comparison. It is now running no_std and language-binding checks; no further implementation changes are needed so far.
 Rust std/no_std suites, doctests, microcontroller builds, and C checks passed. The gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME under /tmp, without changing repository settings.
 The gate rerun with XDG_CACHE_HOME=/tmp/hx-simd-1-gate-cache has reached Go staticcheck and golangci-lint after repeating Rust and C checks successfully.
+Go lint reports zero issues; Go race tests and one-iteration benchmarks passed. The gate is running the Go cross-build matrix next.
