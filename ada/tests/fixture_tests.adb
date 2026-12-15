@@ -18,8 +18,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package F is new Fixture_Support (Real, Types);
       use F;
-      T : Table := Read ("../tests/fixtures/values" &
-                        (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+      T : Table := Read ("../tests/fixtures/values" & (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
       R : Report;
       Wrong : Boolean := False;
       function Phase (Variant : String; Args : Real_Array) return Types.Result is
@@ -39,13 +38,12 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Assert (False, "bad replay accepted");
       exception
          when E : Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
-                                            Diagnostic) > 0, "replay diagnostic");
+            Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), Diagnostic) > 0, "replay diagnostic");
       end Reject_Replay;
       package U is new Ricemath_Crossflow_Unmixed (Real, Types);
       package I is new Ricemath_Crossflow_Inverse (Real, Types);
       package V is new Ricemath_Flow_Inverse (Real, Types);
-      use Ricemath_Ht_Hx;
+      use Ricemath_Ht_Hx; use U; use I; use V;
       type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx);
       Current : Id := Unmixed;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
@@ -54,12 +52,12 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
       begin
          case Current is
-            when Unmixed => return U.Crossflow_Unmixed_Effectiveness (A, B);
-            when Approx => return U.Crossflow_Unmixed_Effectiveness_Approx (A, B);
-            when Inverse => return I.Crossflow_Unmixed_Ntu (A, B);
-            when Counter => return V.Counterflow_Ntu (A, B);
-            when Parallel => return V.Parallel_Flow_Ntu (A, B);
-            when Phase => return V.Phase_Change_Ntu (A);
+            when Unmixed => return Crossflow_Unmixed_Effectiveness (A, B);
+            when Approx => return Crossflow_Unmixed_Effectiveness_Approx (A, B);
+            when Inverse => return Crossflow_Unmixed_Ntu (A, B);
+            when Counter => return Counterflow_Ntu (A, B);
+            when Parallel => return Parallel_Flow_Ntu (A, B);
+            when Phase => return Phase_Change_Ntu (A);
          end case;
       end Evaluate;
       procedure Replay is new F.Replay (Evaluate);
@@ -73,8 +71,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       begin
          --  Given each generated row, replay both precisions and check coverage.
          for Kind in Unmixed .. Phase loop
-            Current := Kind;
-            Replay (T, (case Kind is
+            Current := Kind; Replay (T, (case Kind is
               when Unmixed => "crossflow_unmixed_effectiveness",
               when Inverse => "crossflow_unmixed_ntu", when Counter => "counterflow_ntu",
               when Parallel => "parallel_flow_ntu", when Phase => "phase_change_ntu"), R);
@@ -82,8 +79,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          end loop;
          Current := Approx;
          declare
-            Data : F.Table := F.Read ("../tests/data/crossflow_approximation" &
-              (if Small then "_f32.tsv" else ".tsv"));
+            Data : F.Table := F.Read ("../tests/data/crossflow_approximation" & (if Small then "_f32.tsv" else ".tsv"));
          begin
             --  This generator has no monotonicity column. Use the common replay.
             Data.Columns.Append ("mono");
@@ -120,51 +116,47 @@ procedure Fixture_Tests with SPARK_Mode => Off is
              -A / ((1.0 - Cr) - Cr * A)),
            when Parallel => -Math.Exp_M1 (-(X * (1.0 + Cr))) / (1.0 + Cr),
            when Phase => -Math.Exp_M1 (-X),
-           when others => Got (U.Crossflow_Unmixed_Effectiveness (X, Cr)));
+           when others => Got (Crossflow_Unmixed_Effectiveness (X, Cr)));
       end Forward;
       procedure Properties is
          E, N, A, B, Previous : Real := 0.0;
       begin
          for Cr of Grid'[0.2, 0.6, 1.0] loop
             for X of Grid'[0.1, 1.0, 4.0, 30.0] loop
-               E := Got (U.Crossflow_Unmixed_Effectiveness (X, Cr));
+               E := Got (Crossflow_Unmixed_Effectiveness (X, Cr));
                A := Forward (Parallel, X, Cr);
                B := Forward (Counter, X, Cr);
                Assert (E >= A and E <= B, "parallel/counterflow bounds");
             end loop;
-            E := Got (U.Crossflow_Unmixed_Effectiveness (1.0e-7, Cr));
+            E := Got (Crossflow_Unmixed_Effectiveness (1.0e-7, Cr));
             Assert (abs (E - 1.0e-7) <= 1.0e-13, "small NTU");
          end loop;
          for X of Grid'[0.0, 1.0e-7, 0.1, 1.0, 4.0, 30.0, 1.0e6] loop
-            Assert (Got (U.Crossflow_Unmixed_Effectiveness (X, 0.0)) =
-              -Math.Exp_M1 (-X), "phase limit");
+            Assert (Got (Crossflow_Unmixed_Effectiveness (X, 0.0)) = -Math.Exp_M1 (-X), "phase limit");
          end loop;
-         E := Got (U.Crossflow_Unmixed_Effectiveness (1.0e6, 1.0));
+         E := Got (Crossflow_Unmixed_Effectiveness (1.0e6, 1.0));
          Assert (E > 0.999 and E < 1.0, "large NTU");
-         Bad (I.Crossflow_Unmixed_Ntu (E, 1.0));
+         Bad (Crossflow_Unmixed_Ntu (E, 1.0));
          for Target of Grid'[0.1, 0.4, 0.7, 0.9] loop
-            N := Got (I.Crossflow_Unmixed_Ntu (Target, 0.5));
-            E := Got (U.Crossflow_Unmixed_Effectiveness (N, 0.5));
-            Assert (N > Previous and abs (E - Target) <=
-              16.0 * Math.Epsilon * Target, "inverse increasing and round trip");
+            N := Got (Crossflow_Unmixed_Ntu (Target, 0.5));
+            E := Got (Crossflow_Unmixed_Effectiveness (N, 0.5));
+            Assert (N > Previous and abs (E - Target) <= 16.0 * Math.Epsilon * Target, "inverse increasing and round trip");
             Previous := N;
          end loop;
          if Real'Machine_Mantissa > 24 then
          for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
             for X of Grid'[1.0e-6, 0.4, 2.0, 7.0] loop
                for Kind in Counter .. Phase loop
-                  Current := Kind;
-                  N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
+                  Current := Kind; N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
                   Assert (abs (N - X) <= 1.0e-9 * X, "flow round trip");
                end loop;
             end loop;
          end loop;
          for Cr of Grid'[0.0, 0.3, 1.0] loop
             for X of Grid'[1.0e-6, 0.5, 4.0, 20.0] loop
-               E := Got (U.Crossflow_Unmixed_Effectiveness (X, Cr));
-               N := Got (I.Crossflow_Unmixed_Ntu (E, Cr));
-               Assert (abs (N - X) <= 1.0e-8 * X,
-                 "unmixed round trip");
+               E := Got (Crossflow_Unmixed_Effectiveness (X, Cr));
+               N := Got (Crossflow_Unmixed_Ntu (E, Cr));
+               Assert (abs (N - X) <= 1.0e-8 * X, "unmixed round trip");
             end loop;
          end loop;
          end if;
@@ -173,8 +165,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Nan : constant Real := F.Number ("nan");
       begin
          for Kind in Id loop
-            Current := Kind;
-            Bad (Evaluate ("", [Nan, Nan]),
+            Current := Kind; Bad (Evaluate ("", [Nan, Nan]),
               (if Kind in Unmixed | Approx then "ntu" else "effectiveness"));
             if Kind /= Phase then
                Bad (Evaluate ("", [0.0, Nan]), "cr");
@@ -182,28 +173,26 @@ procedure Fixture_Tests with SPARK_Mode => Off is
                Assert (Got (Evaluate ("", [0.0, 0.7])) = 0.0, "zero");
             end if;
          end loop;
-         Bad (U.Crossflow_Unmixed_Effectiveness (2.0e6, Nan), "ntu");
-         Bad (U.Crossflow_Unmixed_Effectiveness (F.Number ("inf"), 0.0), "ntu");
-         Bad (U.Crossflow_Unmixed_Effectiveness (0.0, -0.1), "cr");
-         Bad (V.Counterflow_Ntu (1.0, 0.5));
-         Bad (V.Parallel_Flow_Ntu (0.5, 1.0));
-         Bad (V.Phase_Change_Ntu (1.0));
-         Bad (I.Crossflow_Unmixed_Ntu (1.0, 0.0));
-         Bad (I.Crossflow_Unmixed_Ntu (1.0, 0.5));
-         Assert (Got (V.Counterflow_Ntu (0.5, 1.0)) = 1.0, "equal capacities");
-         Assert (abs (Got (V.Counterflow_Ntu (0.6, 1.0 - Real (1.0e-12))) -
-           Got (V.Counterflow_Ntu (0.6, 1.0))) < 1.0e-9 * 1.5, "continuity");
+         Bad (Crossflow_Unmixed_Effectiveness (2.0e6, Nan), "ntu");
+         Bad (Crossflow_Unmixed_Effectiveness (F.Number ("inf"), 0.0), "ntu");
+         Bad (Crossflow_Unmixed_Effectiveness (0.0, -0.1), "cr");
+         Bad (Counterflow_Ntu (1.0, 0.5));
+         Bad (Parallel_Flow_Ntu (0.5, 1.0));
+         Bad (Phase_Change_Ntu (1.0));
+         Bad (Crossflow_Unmixed_Ntu (1.0, 0.0));
+         Bad (Crossflow_Unmixed_Ntu (1.0, 0.5));
+         Assert (Got (Counterflow_Ntu (0.5, 1.0)) = 1.0, "equal capacities");
+         Assert (abs (Got (Counterflow_Ntu (0.6, 1.0 - Real (1.0e-12))) -
+           Got (Counterflow_Ntu (0.6, 1.0))) < 1.0e-9 * 1.5, "continuity");
          for E of Grid'[1.0e-8, 0.3, 0.9] loop
-            Assert (Got (V.Parallel_Flow_Ntu (E, 0.0)) = Got (V.Phase_Change_Ntu (E)),
-              "parallel phase limit");
-            Assert (abs (Got (V.Counterflow_Ntu (E, 0.0)) - Got (V.Phase_Change_Ntu (E)))
-              <= 4.0 * Math.Epsilon * Got (V.Phase_Change_Ntu (E)), "counter phase limit");
+            Assert (Got (Parallel_Flow_Ntu (E, 0.0)) = Got (Phase_Change_Ntu (E)), "parallel phase limit");
+            Assert (abs (Got (Counterflow_Ntu (E, 0.0)) - Got (Phase_Change_Ntu (E)))
+              <= 4.0 * Math.Epsilon * Got (Phase_Change_Ntu (E)), "counter phase limit");
          end loop;
       end Limits;
       Small : constant Real := 2.0**(-30);
    begin
-      Assert (Natural (T.Rows.Length) =
-              (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
+      Assert (Natural (T.Rows.Length) = (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
       Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
       Assert (Math.Sqrt (4.0) = 2.0 and Math.Sqrt (9.0) = 3.0, "Go sqrt");
       Assert (Math.Exp (0.0) = 1.0 and Math.Ln (1.0) = 0.0, "Go exp/log");
@@ -217,17 +206,14 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Assert (Math.Is_Nan (Number ("nan")) and not Math.Is_Finite (Number ("inf")), "special");
       Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
       Replay_Phase (T, "phase_change_effectiveness", R);
-      Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0,
-              "replay coverage");
+      Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0, "replay coverage");
       Reject_Replay ("missing_function", "no rows");
       T.Rows.Reverse_Elements;
       Reject_Replay ("phase_change_effectiveness", "P: not rising");
       Wrong := True;
       Reject_Replay ("phase_change_effectiveness", "failed rows:");
       T.Rows.Reverse_Elements;
-      Replays;
-      Properties;
-      Limits;
+      Replays; Properties; Limits;
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
@@ -246,12 +232,10 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          begin
             T := F.Read (File);
             Assert (not Bad and Natural (T.Rows.Length) = 1, "bad row accepted");
-            Assert (F.Get (T, T.Rows (1), "a") = "" and
-                    F.Get (T, T.Rows (1), "c") = "", "empty fields");
+            Assert (F.Get (T, T.Rows (1), "a") = "" and F.Get (T, T.Rows (1), "c") = "", "empty fields");
          exception
             when E : F.Fixture_Error =>
-               Assert (Bad and Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 3") > 0, "line diagnostic");
+               Assert (Bad and Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "line 3") > 0, "line diagnostic");
          end;
          Ada.Text_IO.Close (File);
       end loop;
