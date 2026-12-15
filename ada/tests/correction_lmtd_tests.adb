@@ -16,6 +16,10 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
       package L is new Ricemath_Lmtd (Real, Types);
       use Ricemath_Ht_Hx; use C; use L;
       subtype Result is Types.Result;
+      use type Types.Result;
+      function Error_Key (Y : Result) return String is
+        (if Y.Ok then "-" elsif Y.Failure.Kind = Invalid_Input then
+          "InvalidInput:" & Image (Y.Failure.Name) elsif Y.Failure.Kind = No_Value then "NoValue" else "NoConvergence");
       type Id is (Factor, Max_P, Log_Mean, Counter, Parallel);
       Current : Id := Factor;
       function Evaluate (Variant : String; Args : F.Real_Array) return Result is
@@ -83,7 +87,7 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
                   Y := Mean_Temperature_Difference (Arr, A (1), A (2), A (3), A (4));
                else Y := Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), A (5));
                end if;
-               Assert (F.Error_Key (Y) = Cell ("error"), Name & Row.Line'Image & " error");
+               Assert (Error_Key (Y) = Cell ("error"), Name & Row.Line'Image & " error");
                if Y.Ok then
                   Good := Good + 1;
                   O := F.Oracle (Cell ("o")); Scale := F.Oracle (Cell ("scale"));
