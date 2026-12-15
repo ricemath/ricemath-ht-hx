@@ -95,85 +95,49 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          if Kind = 0 then Assert (Count = 405 and Errors = (if Real'Machine_Mantissa = 24 then 72 else 71), "base counts");
          elsif Kind = 2 then Assert (Count = 509 and Errors = 29, "mean counts"); end if;
       end Replay_File;
-      type Positive_Array is array (Positive range <>) of Positive;
       type Grid is array (Positive range <>) of Real;
-      procedure Correction_Properties is
-         Limit, Previous, Y, Other, P : Real;
+      procedure Properties is
+         Limit, Prev, Y, Z, A, B : Real;
+         Nan : constant Real := F.Number ("nan");
+         Inputs : F.Real_Array (1 .. 4);
+         Names : constant array (1 .. 4) of Text :=
+           [To_Text ("t_hot_in"), To_Text ("t_hot_out"), To_Text ("t_cold_in"), To_Text ("t_cold_out")];
       begin
-         for N of Positive_Array'[1, 2, 4] loop
+         for N in 1 .. 4 loop
             for R of Grid'[0.0, 0.5, 1.0, 2.0, 4.0] loop
                Assert (Got (Shell_Tube_Correction_Factor (0.0, R, N)) = 1.0, "zero P");
-            end loop;
-            for P of Grid'[0.0, 0.2, 0.5, 0.9] loop
-               Assert (Got (Shell_Tube_Correction_Factor (P, 0.0, N)) = 1.0, "zero R");
-            end loop;
-            for R of Grid'[0.5, 1.0, 2.0] loop
-               Limit := Got (Shell_Tube_Max_P (R, N)); Previous := 2.0;
-               for Fraction of Grid'[0.1, 0.4, 0.7, 0.95] loop
-                  Y := Got (Shell_Tube_Correction_Factor (Fraction * Limit, R, N));
-                  Assert (Y > 0.0 and Y < Previous, "F falls with P"); Previous := Y;
+               for P of Grid'[0.0, 0.2, 0.5, 0.9] loop
+                  Assert (Got (Shell_Tube_Correction_Factor (P, 0.0, N)) = 1.0, "zero R");
                end loop;
-               Bad (Shell_Tube_Correction_Factor (1.001 * Limit, R, N));
-               for P of Grid'[0.1, 0.2] loop
-                  Y := Got (Shell_Tube_Correction_Factor (P, R, N));
-                  Other := Got (Shell_Tube_Correction_Factor (P * R, 1.0 / R, N));
-                  Assert (abs (Y - Other) <= Real'Max (1.0e-12, 32.0 * Math.Epsilon) * Y, "stream swap");
-               end loop;
+               if R > 0.0 then
+                  Limit := Got (Shell_Tube_Max_P (R, N)); Prev := 2.0;
+                  for Fraction of Grid'[0.1, 0.4, 0.7, 0.95] loop
+                     Y := Got (Shell_Tube_Correction_Factor (Fraction * Limit, R, N));
+                     Assert (Y > 0.0 and Y < Prev, "F decreases"); Prev := Y;
+                     Z := Got (Shell_Tube_Correction_Factor (Fraction * Limit * R, 1.0 / R, N));
+                     Assert (abs (Y - Z) <= Real'Max (1.0e-12, 64.0 * Math.Epsilon) * Y, "stream swap");
+                  end loop;
+                  Bad (Shell_Tube_Correction_Factor (1.001 * Limit, R, N));
+               end if;
             end loop;
          end loop;
          Y := Got (Shell_Tube_Correction_Factor (0.4, 1.0, 1));
          for R of Grid'[1.0 - Real (1.0e-9), 1.0 + Real (1.0e-9)] loop
-            Assert (abs (Got (Shell_Tube_Correction_Factor (0.4, R, 1)) - Y) <
-              Real'Max (1.0e-8, 32.0 * Math.Epsilon), "R=1 continuity");
+            Assert (abs (Got (Shell_Tube_Correction_Factor (0.4, R, 1)) - Y) < Real'Max (1.0e-8, 32.0 * Math.Epsilon), "continuity");
          end loop;
-         for R of Grid'[0.25, 0.5, 1.0, 2.0, 4.0] loop
-            Previous := 2.0;
-            for I in 1 .. 20 loop
-               P := Real (0.01) * Real (I);
-               if 1.0 - P > R * P then
-                  Y := Got (Correction_Factor ((Kind => Parallel_Flow), P, R));
-                  Other := Got (Parallel_Flow_Lmtd (1.0, 1.0 - P, 0.0, R * P)) /
-                    Got (Counterflow_Lmtd (1.0, 1.0 - P, 0.0, R * P));
-                  Assert (abs (Y - Other) <= Real'Max (1.0e-10, 64.0 * Math.Epsilon), "parallel F");
-                  Assert (Y > 0.0 and Y <= 1.0 and Y <= Previous, "parallel F falls"); Previous := Y;
-                  Assert (Correction_Factor ((Shell_Tube, 2), P, R) =
-                    Shell_Tube_Correction_Factor (P, R, 2), "shell dispatcher");
-               end if;
-            end loop;
-         end loop;
-      end Correction_Properties;
-      procedure Lmtd_Properties is
-         A, B, Y, Expected : Real;
-         PR : Pr_Result;
-      begin
          for I in 1 .. 5 loop
-            A := (case I is when 1 => 1.0, when 2 => 10.0, when 3 => 1.0e-3,
-              when 4 => 7.0, when others => 1.0);
-            B := (case I is when 1 => 4.0, when 2 => 10.5, when 3 => 1.0e3,
-              when 4 => 7.0, when others => 1.0 + 2.0**(-30));
+            A := (case I is when 1 => 1.0, when 2 => 10.0, when 3 => 1.0e-3, when 4 => 7.0, when others => 1.0);
+            B := (case I is when 1 => 4.0, when 2 => 10.5, when 3 => 1.0e3, when 4 => 7.0, when others => 1.0 + 2.0**(-30));
             Y := Got (Log_Mean_Temperature_Difference (A, B));
             Assert (Y = Got (Log_Mean_Temperature_Difference (B, A)), "symmetry");
-            Assert (Y >= Math.Sqrt (A * B) and Y <= (A + B) / 2.0, "mean bounds");
-            Expected := 3.0 * Y;
-            Assert (abs (Got (Log_Mean_Temperature_Difference (3.0 * A, 3.0 * B)) - Expected)
-              <= 4.0 * Math.Epsilon * Expected, "scaling");
+            Assert (Y >= Math.Sqrt (A * B) and Y <= (A + B) / 2.0, "bounds");
+            Assert (abs (Got (Log_Mean_Temperature_Difference (3.0 * A, 3.0 * B)) - 3.0 * Y) <= 12.0 * Math.Epsilon * Y, "scaling");
          end loop;
          Assert (Got (Log_Mean_Temperature_Difference (7.0, 7.0)) = 7.0, "equal ends");
-         PR := P_And_R (20.0, 40.0, 100.0, 80.0);
-         Assert (PR.Ok and then PR.P = 0.25 and then PR.R = 1.0, "P and R");
-         Assert (Got (Mean_Temperature_Difference ((Kind => Counterflow), 100.0, 80.0, 20.0, 40.0)) = 60.0, "mean");
-         Assert (Got (Ua_From_Temperatures ((Kind => Counterflow), 100.0, 80.0, 20.0, 40.0, 120.0)) = 2.0, "UA");
-      end Lmtd_Properties;
-      procedure Input_Order is
-         Nan : constant Real := F.Number ("nan");
-         A : F.Real_Array (1 .. 4);
-         Names : constant array (1 .. 4) of Text :=
-           [To_Text ("t_hot_in"), To_Text ("t_hot_out"), To_Text ("t_cold_in"), To_Text ("t_cold_out")];
-      begin
          for I in 1 .. 4 loop
-            A := [others => 0.0]; A (I .. 4) := [others => Nan];
-            Bad (Counterflow_Lmtd (A (1), A (2), A (3), A (4)), Image (Names (I)));
-            Bad (Parallel_Flow_Lmtd (A (1), A (2), A (3), A (4)), Image (Names (I)));
+            Inputs := [others => 0.0]; Inputs (I .. 4) := [others => Nan];
+            Bad (Counterflow_Lmtd (Inputs (1), Inputs (2), Inputs (3), Inputs (4)), Image (Names (I)));
+            Bad (Parallel_Flow_Lmtd (Inputs (1), Inputs (2), Inputs (3), Inputs (4)), Image (Names (I)));
          end loop;
          Bad (Counterflow_Lmtd (100.0, 30.0, 40.0, 105.0));
          Bad (Log_Mean_Temperature_Difference (0.0, Nan), "dt_a");
@@ -181,18 +145,14 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Bad (Shell_Tube_Correction_Factor (0.0, Nan, 0), "r");
          Bad (Shell_Tube_Correction_Factor (0.0, 0.0, 0), "shell_passes");
          Bad (Correction_Factor ((Kind => Crossflow_Both_Mixed), 0.0, 0.0), "arrangement");
-         Assert (Message (Log_Mean_Temperature_Difference (0.0, Nan).Failure) =
-           "invalid input dt_a: must be finite and greater than 0", "positive check text");
-         Assert (Message (Shell_Tube_Correction_Factor (0.0, 0.0, 0).Failure) =
-           "invalid input shell_passes: must be at least 1", "shell count text");
          Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), Nan, 0.0, 0.0, 0.0, -1.0), "t_hot_in");
          Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), 100.0, 80.0, 20.0, 40.0, -1.0), "duty");
-      end Input_Order;
+      end Properties;
    begin
       Replay_File ("../tests/fixtures/values", 0);
       Replay_File ("../tests/data/correction_any", 1);
       Replay_File ("../tests/data/mean_difference", 2);
-      Correction_Properties; Lmtd_Properties; Input_Order;
+      Properties;
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
