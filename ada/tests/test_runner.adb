@@ -9,6 +9,7 @@ with Ricemath_Ht_Hx;
 with Fixture_Tests;
 with Crossflow_Mixed_Tests;
 with Correction_Lmtd_Tests;
+with Shell_Tube_Tests;
 
 procedure Test_Runner is
    package FT is new Ricemath_Ht_Hx.Real_Types (Float);
@@ -87,7 +88,7 @@ procedure Test_Runner is
    begin
       case T.Kind is
          when Fixture_Case    => Fixture_Tests; Crossflow_Mixed_Tests;
-         when Correction_Lmtd_Case => Correction_Lmtd_Tests;
+         when Correction_Lmtd_Case => Correction_Lmtd_Tests; Shell_Tube_Tests;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;
