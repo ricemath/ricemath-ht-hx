@@ -18,3 +18,5 @@ Go cross builds and standalone tests passed. Ada build and proof checks passed; 
 Ada tests and WebAssembly replay of 10082 fixture rows passed. The gate is now checking Excel bindings; no further implementation changes are needed.
 Gate stopped at Wine because /run/user/1000 is read-only. Create a writable target/runtime directory and rerun with XDG_RUNTIME_DIR set there, retaining the writable lint caches.
 The next full gate run uses both writable caches and a writable Wine runtime directory. The NEON code and all new ARM64 checks remain unchanged.
+The third gate run passed Rust, SIMD and C validation again and reached Go checks. Both environment adjustments remain confined to command variables and ignored build directories.
+Go, Ada and WebAssembly checks passed again. The gate reached Excel XLL validation with the writable Wine runtime directory.
