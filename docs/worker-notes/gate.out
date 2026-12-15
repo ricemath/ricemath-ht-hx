@@ -2753,3 +2753,6 @@ ok 4 - every link uses https or an existing local anchor and no line names the o
     Finished `release` profile [optimized] target(s) in 4.68s
 72823 warnings generated.
 76240 warnings generated.
+75816 warnings generated.
+75823 warnings generated.
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-131905-7a9bd265f3a34e509dddf92efd9f609c/demand-7b10c76235f64560bd78997d990384f7-20261215-074434/work/target/excel-xll/wine'
