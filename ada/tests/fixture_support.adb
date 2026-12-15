@@ -66,14 +66,8 @@ package body Fixture_Support with SPARK_Mode => Off is
          raise;
    end Read;
    function Column (T : Table; Name : String) return Positive is
-   begin
-      for I in T.Columns.First_Index .. T.Columns.Last_Index loop
-         if T.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      raise Fixture_Error with "missing column " & Name;
-   end Column;
+     (if T.Columns.Contains (Name) then T.Columns.Find_Index (Name)
+      else raise Fixture_Error with "missing column " & Name);
    function Get (T : Table; R : Row; Name : String) return String
    is (R.Fields (Column (T, Name)));
    function Oracle (Text : String) return Long_Float is
@@ -97,11 +91,10 @@ package body Fixture_Support with SPARK_Mode => Off is
       Result : Real_Array (1 .. 5);
       Count : Natural := 0;
    begin
-      for Key of Strings.Vector'(Split ("a1" & ASCII.HT & "a2" & ASCII.HT &
-                                        "a3" & ASCII.HT & "a4" & ASCII.HT & "a5")) loop
-         if Get (T, R, Key) /= "-" then
+      for I in 1 .. 5 loop
+         if Get (T, R, "a" & Character'Val (48 + I)) /= "-" then
             Count := Count + 1;
-            Result (Count) := Number (Get (T, R, Key));
+            Result (Count) := Number (Get (T, R, "a" & Character'Val (48 + I)));
          end if;
       end loop;
       return Result (1 .. Count);

@@ -80,12 +80,14 @@ package body Fixture_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT & "c" & ASCII.CR);
          Ada.Text_IO.Put_Line (File, (if Bad then "bad" else ASCII.HT & "-" & ASCII.HT));
          Ada.Text_IO.Reset (File, Ada.Text_IO.In_File);
-         declare
-            T : constant F.Table := F.Read (File);
          begin
+            declare
+               T : constant F.Table := F.Read (File);
+            begin
             Assert (not Bad and Natural (T.Rows.Length) = 1, "bad row accepted");
             Assert (F.Get (T, T.Rows (1), "a") = "" and
                     F.Get (T, T.Rows (1), "c") = "", "empty fields");
+            end;
          exception
             when E : F.Fixture_Error =>
                Assert (Bad and Ada.Strings.Fixed.Index
