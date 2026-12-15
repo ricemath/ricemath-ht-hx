@@ -1,6 +1,5 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
-with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ricemath_Ht_Hx;
 
