@@ -14,3 +14,4 @@ Go cross-builds passed. The isolated-module step hit a transient git-archive/tar
 The gate retry has again passed Rust, C, Go lint, and Go race tests; waiting for the isolated-module archive check and later binding checks.
 The archive failure is reproducible: piped git archive output is truncated to 12 KiB here; file output gives a valid 1.1 MB tar. Changed the gate to write its archive into the existing temporary directory before extraction; all isolation assertions remain intact.
 The gate with file-based archive output has reached the isolated Go module test without the prior tar failure. Earlier Rust, C, and Go checks remain green.
+The isolated Go module passed. Ada proofs (27 checks), Ada tests, and WebAssembly replay (10082 equal-bit fixture rows) passed; the gate is checking Excel and the remaining wrappers. gnatcheck is skipped by the gate because unavailable.
