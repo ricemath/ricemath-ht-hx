@@ -4,3 +4,5 @@ Write failing Ada tests first, then implement within the row size limit.
 Run focused Ada checks and the project gate; record any limitations here.
 - 2026-12-15T08:56:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ad87dfde8c964b07994265e525aa5ecd.md.
 Tests now cover six public functions, both fixture formats, identities and input order; first build must fail before the package exists.
+The missing-package build failed as intended. All six APIs are implemented with shared input/value helpers, u32-sized counts, and explicit overflow handling; compiling focused AUnit tests next.
+Focused compilation is still running without diagnostics. Formatting only the new library package; retaining the existing compact test style to stay within 400 added lines.
