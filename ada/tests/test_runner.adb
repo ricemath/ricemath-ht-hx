@@ -8,6 +8,7 @@ with Ada.Text_IO;
 with Ricemath_Ht_Hx;
 with Fixture_Tests;
 with Crossflow_Mixed_Tests;
+with Correction_Lmtd_Tests;
 
 procedure Test_Runner is
    package FT is new Ricemath_Ht_Hx.Real_Types (Float);
@@ -84,7 +85,7 @@ procedure Test_Runner is
    overriding procedure Run_Test (T : in out Hx_Case) is
    begin
       case T.Kind is
-         when Fixture_Case    => Fixture_Tests; Crossflow_Mixed_Tests;
+         when Fixture_Case    => Fixture_Tests; Crossflow_Mixed_Tests; Correction_Lmtd_Tests;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;
