@@ -73,12 +73,10 @@ package body Ricemath_Lmtd is
       B := (if Parallel then Tho - Tco else Tho - Tci);
       return Log_Mean (A, B, True);
    end End_Mean;
-   function Counterflow_Lmtd
-     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result
-   is (End_Mean (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, False));
-   function Parallel_Flow_Lmtd
-     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result
-   is (End_Mean (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, True));
+   function Counterflow_Lmtd (Thi, Tho, Tci, Tco : Real) return Result
+   is (End_Mean (Thi, Tho, Tci, Tco, False));
+   function Parallel_Flow_Lmtd (Thi, Tho, Tci, Tco : Real) return Result
+   is (End_Mean (Thi, Tho, Tci, Tco, True));
    function P_And_R
      (T_In, T_Out, T_Other_In, T_Other_Out : Real) return Pr_Result
    is
@@ -149,11 +147,9 @@ package body Ricemath_Lmtd is
          else Value (Duty / Mean.Value));
    end Mean_Or_Ua;
    function Mean_Temperature_Difference
-     (A : Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real)
-      return Result
-   is (Mean_Or_Ua (A, T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, 0.0, False));
+     (A : Arrangement; Thi, Tho, Tci, Tco : Real) return Result
+   is (Mean_Or_Ua (A, Thi, Tho, Tci, Tco, 0.0, False));
    function Ua_From_Temperatures
-     (A : Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Real)
-      return Result
-   is (Mean_Or_Ua (A, T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty, True));
+     (A : Arrangement; Thi, Tho, Tci, Tco, Duty : Real) return Result
+   is (Mean_Or_Ua (A, Thi, Tho, Tci, Tco, Duty, True));
 end Ricemath_Lmtd;

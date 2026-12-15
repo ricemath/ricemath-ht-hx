@@ -24,28 +24,26 @@ package body Ricemath_Correction is
        else Success (0.0));
    function Shell_Tube_Max_P (R : Real; Shell_Passes : Natural) return Result
    is
-      Check             : constant Result :=
-        Check_Inputs (0.0, R, Shell_Passes);
-      S, P1, N, W, D, G : Real;
+      Check       : constant Result := Check_Inputs (0.0, R, Shell_Passes);
+      P1, N, W, D : Real;
    begin
       if not Check.Ok then
          return Check;
       elsif R = 0.0 then
          return Value (1.0);
       end if;
-      S := Sqrt (1.0 + R * R);
-      P1 := 2.0 / (1.0 + R + S);
+      P1 := 2.0 / (1.0 + R + Sqrt (1.0 + R * R));
       if Shell_Passes = 1 then
          return Value (P1);
       end if;
       N := Real (Long_Float (Shell_Passes));
       W := P1 / (1.0 - P1);
       D := 1.0 - R;
-      if D = 0.0 then
-         return Value ((N * W) / (N * W + 1.0));
-      end if;
-      G := Exp_M1 (N * Ln_1p (W * D));
-      return Value (1.0 / (1.0 + D / G));
+      return
+        Value
+          ((if D = 0.0
+            then (N * W) / (N * W + 1.0)
+            else 1.0 / (1.0 + D / Exp_M1 (N * Ln_1p (W * D)))));
    end Shell_Tube_Max_P;
    function Shell_Tube_Correction_Factor
      (P, R : Real; Shell_Passes : Natural) return Result
