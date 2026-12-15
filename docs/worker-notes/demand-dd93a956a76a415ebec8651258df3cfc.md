@@ -20,3 +20,4 @@ Gate stopped at Wine because /run/user/1000 is read-only. Create a writable targ
 The next full gate run uses both writable caches and a writable Wine runtime directory. The NEON code and all new ARM64 checks remain unchanged.
 The third gate run passed Rust, SIMD and C validation again and reached Go checks. Both environment adjustments remain confined to command variables and ignored build directories.
 Go, Ada and WebAssembly checks passed again. The gate reached Excel XLL validation with the writable Wine runtime directory.
+Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR. Inspect the gate invocation to find an environment-only workaround; all task-specific checks remain green.
