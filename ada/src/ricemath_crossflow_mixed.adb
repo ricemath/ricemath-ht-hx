@@ -16,8 +16,8 @@ is
    is (Failure
          (No_Value_Error
             ("the effectiveness is at or above the largest value of the arrangement")));
-   Nonfinite    : constant Error :=
-     No_Value_Error ("the result is not a finite value of the type");
+   function Nonfinite return Error
+   is (No_Value_Error ("the result is not a finite value of the type"));
    function Value (V : Real) return Result
    is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
    function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result
@@ -33,14 +33,23 @@ is
        then Failure (Invalid ("cr", Range_Reason))
        else Success (0.0));
    type Mixing is (Cmax, Cmin, Both);
-   type Coefficients is array (1 .. 5) of Real;
-   function Polynomial (T : Real; C : Coefficients) return Real;
-   function Polynomial (T : Real; C : Coefficients) return Real is
+   function Polynomial (T : Real; Derivative : Boolean := False) return Real;
+   function Polynomial (T : Real; Derivative : Boolean := False) return Real is
+      D  : constant array (1 .. 5) of Long_Float :=
+        [12.0, 720.0, 30_240.0, 1_209_600.0, 47_900_160.0];
       T2 : constant Real := T * T;
-      H  : Real := C (5);
+      H  : Real := 0.0;
+      C  : Real;
    begin
-      for I in reverse 1 .. 4 loop
-         H := H * T2 + C (I);
+      for I in reverse D'Range loop
+         C :=
+           (if Derivative
+            then F (Long_Float (2 * I - 1) / D (I))
+            else 1.0 / F (D (I)));
+         if I mod 2 = 0 then
+            C := -C;
+         end if;
+         H := (if I = D'Last then C else H * T2 + C);
       end loop;
       return H;
    end Polynomial;
@@ -65,16 +74,7 @@ is
       A := Cr * Ntu;
       C := (if A = 0.0 then 1.0 / Ntu else Cr / (-Exp_M1 (-A)));
       if Ntu < 1.0 / F (8.0) then
-         H :=
-           Polynomial
-             (Ntu,
-              [1.0 / F (12.0),
-               -1.0 / F (720.0),
-               1.0 / F (30_240.0),
-               -1.0 / F (1_209_600.0),
-               1.0 / F (47_900_160.0)])
-           * Ntu
-           + Half;
+         H := Polynomial (Ntu) * Ntu + Half;
       else
          H := 1.0 / (-Exp_M1 (-Ntu)) - 1.0 / Ntu;
       end if;
@@ -238,14 +238,7 @@ is
          H1, A : Real;
       begin
          if T < 1.0 / F (8.0) then
-            H1 :=
-              Polynomial
-                (T,
-                 [F (1.0 / 12.0),
-                  -F (3.0 / 720.0),
-                  F (5.0 / 30_240.0),
-                  -F (7.0 / 1_209_600.0),
-                  F (9.0 / 47_900_160.0)]);
+            H1 := Polynomial (T, True);
          else
             A := -Exp_M1 (-T);
             H1 := (1.0 / T) * (1.0 / T) - Exp (-T) / (A * A);
