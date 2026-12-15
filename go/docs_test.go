@@ -229,8 +229,10 @@ func TestGoReadmeHoldsTheFirstExample(t *testing.T) {
 // TestGoLinksResolve checks the links of README.md, INSTALL.md and CONTRIBUTING.md.
 func TestGoLinksResolve(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	fence := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`") // code is not a link
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(moduleFile(t, name), -1) {
+		text := fence.ReplaceAllString(moduleFile(t, name), "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
 			target := m[1]
 			switch {
 			case strings.HasPrefix(target, "https://"), strings.HasPrefix(target, "#"):
