@@ -12,15 +12,20 @@ pub(super) const MAX_LANES: usize = 64;
 
 /// The name of the kernel in use.
 /// # Usage
-/// Call it to learn which lane kernel the batch functions use. It returns `"scalar"`.
+/// Call it to learn which lane kernel the batch functions use. It returns `"scalar"` or `"avx2"`.
+/// Set `RICEMATH_HX_FORCE_SCALAR` at build time to force scalar in tests.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_ht_hx::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_ht_hx::batch::batch_kernel()));
 /// ```
 /// # See also
 /// - [`crate::batch::p_and_r_batch`]: a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
 
@@ -32,13 +37,17 @@ pub(super) fn p_and_r_lanes<T: Float>(
     t_other_out: &[T],
     out: &mut [Result<[T; 2], Error>],
 ) {
+    #[cfg(not(feature = "simd"))]
+    let done = 0;
+    #[cfg(feature = "simd")]
+    let done = crate::simd::p_and_r(t_in, t_out, t_other_in, t_other_out, out);
     let lanes = t_in
         .iter()
         .zip(t_out)
         .zip(t_other_in)
         .zip(t_other_out)
         .zip(out);
-    for ((((a, b), c), d), slot) in lanes {
+    for ((((a, b), c), d), slot) in lanes.skip(done) {
         *slot = p_and_r(*a, *b, *c, *d);
     }
 }

@@ -51,7 +51,7 @@ fn fixture_rows_f32() {
 
 #[test]
 fn lane_counts() {
-    for n in [0_u32, 1, 63, 64, 65, 200] {
+    for n in [0_u32, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let rows: Vec<[f64; 4]> = (0..n)
             .map(|i| {
                 [
@@ -63,6 +63,10 @@ fn lane_counts() {
             })
             .collect();
         run(&rows);
+        run(&rows
+            .iter()
+            .map(|r| r.map(<f32 as Float>::from_f64))
+            .collect::<Vec<_>>());
     }
 }
 
@@ -102,5 +106,47 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_HX_FORCE_SCALAR").is_none() {
+        assert_eq!(batch_kernel(), "avx2");
+        return;
+    }
+    assert_eq!(batch_kernel(), expected);
+}
+
+/// Given the build-time scalar override, when queried, then the scalar kernel is selected.
+#[test]
+fn forced_scalar() {
+    if option_env!("RICEMATH_HX_FORCE_SCALAR").is_some() {
+        assert_eq!(batch_kernel(), "scalar");
+    }
+}
+
+/// Given extreme and signed inputs, when either kernel runs, then bits and errors match.
+#[test]
+fn extreme_lanes() {
+    fn check<T: Float>() {
+        let values = [
+            T::ZERO,
+            -T::ZERO,
+            T::MIN_POSITIVE,
+            T::from_f64(T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64()),
+            T::MAX,
+            -T::MAX,
+            T::NAN,
+            T::from_f64(f64::INFINITY),
+            T::ONE,
+        ];
+        let mut rows = Vec::new();
+        for a in values {
+            for b in values {
+                rows.push([a, b, T::ONE, -T::ONE]);
+                rows.push([T::ZERO, T::ONE, a, b]);
+            }
+        }
+        run(&rows);
+    }
+    check::<f32>();
+    check::<f64>();
 }
