@@ -11,9 +11,10 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
         ("Perl", "docs/perl.md"),
+        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Ada", "docs/ada.md"),
         *((f"{label} (under construction)", f"docs/pages/under-construction.md#{key}")
-          for key, label in (("java", "Java"), ("ada", "Ada"), ("kotlin", "Kotlin"),
-                             ("fortran", "Fortran"))),
+          for key, label in (("kotlin", "Kotlin"), ("fortran", "Fortran"))),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
         ("Excel", "docs/excel.md"),
@@ -169,7 +170,7 @@ def self_test() -> None:
                           reference, set(reference))
     assert not check(ROOT), "repository pages must meet the shared contract"
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
-    for key in ("r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
+    for key in ("r", "java", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
         body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
         assert "Under construction" in body
         assert not re.search(r"\b20\d\d\b", body.split("---")[0])

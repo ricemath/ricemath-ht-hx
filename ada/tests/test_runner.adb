@@ -11,6 +11,7 @@ with Crossflow_Mixed_Tests;
 with Correction_Lmtd_Tests;
 with Shell_Tube_Tests;
 with Flow_Rating_Tests;
+with Docs_Tests;
 
 procedure Test_Runner is
    package FT is new Ricemath_Ht_Hx.Real_Types (Float);
@@ -19,7 +20,7 @@ procedure Test_Runner is
    use AUnit.Assertions;
    use Ricemath_Ht_Hx;
 
-   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case, Fixture_Case, Correction_Lmtd_Case, Shell_Tube_Case, Flow_Rating_Case);
+   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case, Fixture_Case, Correction_Lmtd_Case, Shell_Tube_Case, Flow_Rating_Case, Docs_Case);
 
    type Hx_Case (Kind : Case_Kind) is new AUnit.Simple_Test_Cases.Test_Case with null record;
 
@@ -30,6 +31,7 @@ procedure Test_Runner is
    overriding function Name (T : Hx_Case) return AUnit.Message_String is
    begin
       case T.Kind is
+         when Docs_Case => return AUnit.Format ("Ada page, example and Alire fields");
          when Flow_Rating_Case => return AUnit.Format ("Flow and rating replay and properties");
          when Shell_Tube_Case => return AUnit.Format ("Shell and series replay and properties");
          when Correction_Lmtd_Case => return AUnit.Format ("Correction and LMTD replay and properties");
@@ -94,6 +96,7 @@ procedure Test_Runner is
          when Correction_Lmtd_Case => Correction_Lmtd_Tests;
          when Shell_Tube_Case => Shell_Tube_Tests;
          when Flow_Rating_Case => Flow_Rating_Tests.Run;
+         when Docs_Case => Docs_Tests.Run;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;
@@ -108,6 +111,7 @@ procedure Test_Runner is
    Correction_Item : aliased Hx_Case (Correction_Lmtd_Case);
    Shell_Item : aliased Hx_Case (Shell_Tube_Case);
    Flow_Rating_Item : aliased Hx_Case (Flow_Rating_Case);
+   Docs_Item : aliased Hx_Case (Docs_Case);
    The_Suite    : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -119,6 +123,7 @@ procedure Test_Runner is
       The_Suite.Add_Test (Correction_Item'Unrestricted_Access);
       The_Suite.Add_Test (Shell_Item'Unrestricted_Access);
       The_Suite.Add_Test (Flow_Rating_Item'Unrestricted_Access);
+      The_Suite.Add_Test (Docs_Item'Unrestricted_Access);
       return The_Suite'Unchecked_Access;
    end Suite;
 
