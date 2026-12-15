@@ -16,10 +16,11 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
       package F is new Fixture_Support (Real, Types);
       use M;
       use type Ricemath_Ht_Hx.Error_Kind;
-      type Function_Id is (Cmax_E, Cmin_E, Both_E, Cmax_N, Cmin_N);
+      type Function_Id is (Cmax_E, Cmin_E, Both_E, Cmax_N, Cmin_N, Both_N, Peak);
       Current : Function_Id := Cmax_E;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
          pragma Unreferenced (Variant);
+         P : Peak_Result;
       begin
          case Current is
             when Cmax_E => return Crossflow_Cmax_Mixed_Effectiveness (Args (1), Args (2));
@@ -27,30 +28,37 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
             when Both_E => return Crossflow_Both_Mixed_Effectiveness (Args (1), Args (2));
             when Cmax_N => return Crossflow_Cmax_Mixed_Ntu (Args (1), Args (2));
             when Cmin_N => return Crossflow_Cmin_Mixed_Ntu (Args (1), Args (2));
+            when Both_N => return Crossflow_Both_Mixed_Ntu (Args (1), Args (2));
+            when Peak =>
+               P := Crossflow_Both_Mixed_Peak (Args (1));
+               return (if P.Ok then Types.Success (P.Ntu) else Types.Failure (P.Failure));
          end case;
       end Evaluate;
       procedure Replay is new F.Replay (Evaluate);
       procedure Replay_All is
-         T : constant F.Table := F.Read ("../tests/fixtures/values" &
-           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+         Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+         T : constant F.Table := F.Read ("../tests/fixtures/values" & Suffix);
+         B : constant F.Table := F.Read ("../tests/data/both_mixed_inverse" & Suffix);
          R : F.Report;
-         type Counts is array (Function_Id) of Natural;
-         Expected : constant Counts :=
+         Names : constant array (Function_Id) of access constant String :=
+           [new String'("crossflow_cmax_mixed_effectiveness"),
+            new String'("crossflow_cmin_mixed_effectiveness"),
+            new String'("crossflow_both_mixed_effectiveness"),
+            new String'("crossflow_cmax_mixed_ntu"), new String'("crossflow_cmin_mixed_ntu"),
+            new String'("crossflow_both_mixed_ntu"), new String'("crossflow_both_mixed_peak")];
+         Expected : constant array (Cmax_E .. Cmin_N) of Natural :=
            [151, 151, 151, (if Real'Machine_Mantissa = 24 then 116 else 134),
             (if Real'Machine_Mantissa = 24 then 124 else 132)];
-         Errors : constant Counts :=
+         Errors : constant array (Cmax_E .. Cmin_N) of Natural :=
            [7, 7, 7, 26, (if Real'Machine_Mantissa = 24 then 19 else 17)];
       begin
          for Id in Function_Id loop
             Current := Id;
-            case Id is
-               when Cmax_E => Replay (T, "crossflow_cmax_mixed_effectiveness", R);
-               when Cmin_E => Replay (T, "crossflow_cmin_mixed_effectiveness", R);
-               when Both_E => Replay (T, "crossflow_both_mixed_effectiveness", R);
-               when Cmax_N => Replay (T, "crossflow_cmax_mixed_ntu", R);
-               when Cmin_N => Replay (T, "crossflow_cmin_mixed_ntu", R);
-            end case;
-            Assert (R.Rows = Expected (Id) and R.Error_Rows = Errors (Id), "row counts");
+            Replay ((if Id <= Cmin_N then T else B), Names (Id).all, R);
+            Assert (R.Rows > 0, "fixture rows");
+            if Id <= Cmin_N then
+               Assert (R.Rows = Expected (Id) and R.Error_Rows = Errors (Id), "row counts");
+            end if;
          end loop;
       end Replay_All;
       procedure Properties is
@@ -96,34 +104,11 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
                  "unattainable effectiveness");
       end Properties;
       procedure Both_Inverse is
-         Current_Peak : Boolean := False;
-         function Both_Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
-            pragma Unreferenced (Variant);
-            P : Peak_Result;
-         begin
-            if Current_Peak then
-               P := Crossflow_Both_Mixed_Peak (Args (1));
-               if not P.Ok then
-                  return Types.Failure (P.Failure);
-               end if;
-               return Types.Success (P.Ntu);
-            end if;
-            return Crossflow_Both_Mixed_Ntu (Args (1), Args (2));
-         end Both_Evaluate;
-         procedure Replay_Both is new F.Replay (Both_Evaluate);
-         T : constant F.Table := F.Read ("../tests/data/both_mixed_inverse" &
-           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
-         R : F.Report;
          P : Peak_Result;
          E, N : Types.Result;
          type Values is array (Positive range <>) of Real;
          Ratios : constant Values := [0.1, 0.25, 0.5, 0.75, 0.9, 1.0];
       begin
-         Replay_Both (T, "crossflow_both_mixed_ntu", R);
-         Assert (R.Rows > 0, "both inverse rows");
-         Current_Peak := True;
-         Replay_Both (T, "crossflow_both_mixed_peak", R);
-         Assert (R.Rows > 0, "peak rows");
          for Cr of Ratios loop
             P := Crossflow_Both_Mixed_Peak (Cr);
             Assert (P.Ok, "peak exists");
@@ -153,7 +138,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
             P := Crossflow_Both_Mixed_Peak (A);
             Assert (not P.Ok and then P.Failure.Kind = Ricemath_Ht_Hx.Invalid_Input
               and then Ricemath_Ht_Hx.Image (P.Failure.Name) = "cr", "bad peak ratio");
-            for Id in Function_Id loop
+            for Id in Cmax_E .. Both_N loop
                Current := Id;
                E := Evaluate ("", [0.5, A]);
                Assert (not E.Ok and then E.Failure.Kind = Ricemath_Ht_Hx.Invalid_Input
@@ -165,10 +150,6 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
                    "invalid input effectiveness: must be finite, at least 0 and at most 1"),
                  "first input error text and order");
             end loop;
-            E := Crossflow_Both_Mixed_Ntu (A, 0.5);
-            Assert (not E.Ok, "bad both inverse effectiveness");
-            E := Crossflow_Both_Mixed_Ntu (0.5, A);
-            Assert (not E.Ok, "bad both inverse ratio");
          end loop;
          A := Real'Succ (0.0);
          for Id in Cmax_E .. Both_E loop
