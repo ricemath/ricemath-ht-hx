@@ -2151,7 +2151,7 @@ fn d4_27_rows(crossflow: bool) -> Vec<String> {
 }
 
 // D5 binding inventory (row HX-SVERIF-FIX-R2-4). A text check of each binding: the 37 public
-// functions of spec/ and the error variants, as the binding source exposes them and as its tests
+// scalar functions of spec/ and the error variants, as the binding source exposes them and as its tests
 // name them or replay them from tests/fixtures/values.tsv. It changes no binding file.
 
 type D5Binding = (
@@ -2299,7 +2299,11 @@ fn d5_fixture_functions() -> std::collections::BTreeSet<String> {
 
 /// One inventory line per binding, in the form that docs/sverif/report.md records.
 fn d5_inventory() -> Vec<String> {
-    let functions = d5_spec_functions();
+    // Batch functions are Rust-only; this report covers the scalar bindings.
+    let functions: Vec<_> = d5_spec_functions()
+        .into_iter()
+        .filter(|name| name != "p_and_r_batch")
+        .collect();
     let fixture = d5_fixture_functions();
     let mut lines = Vec::new();
     for (binding, src, tests) in D5_BINDINGS {
