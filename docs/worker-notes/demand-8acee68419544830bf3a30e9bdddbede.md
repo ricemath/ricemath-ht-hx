@@ -18,3 +18,4 @@ The isolated Go module passed. Ada proofs (27 checks), Ada tests, and WebAssembl
 Excel XLL lint remains in progress; no new gate failure has appeared. Continue waiting for the full gate result.
 Excel XLL reached Wine, which failed creating its server directory under read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR=/tmp/hx-simd-1-runtime as well as the writable cache; no application failure was reported.
 The gate rerun with writable cache and runtime directories has passed Rust/C again and reached Go checks. Continue through the unchanged wrapper checks.
+Go isolation, Ada proofs/tests, and WebAssembly replay passed again. Excel XLL lint is running with the corrected Wine runtime directory.
