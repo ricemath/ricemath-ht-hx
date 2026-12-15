@@ -8,6 +8,7 @@ is
    use Math;
    use Types;
    use Ricemath_Ht_Hx;
+   function Inputs (E, Cr : Real) return Result;
    function Inputs (E, Cr : Real) return Result is
       Reason : constant String := "must be finite, at least 0 and at most 1";
    begin

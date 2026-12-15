@@ -12,6 +12,7 @@ is
       Lo, Hi        : Natural;
       Weight, Total : Long_Float;
    end record;
+   function Window (Z : Long_Float) return Window_Data;
    function Window (Z : Long_Float) return Window_Data is
       Eps2     : constant Long_Float := Wide.Epsilon * Wide.Epsilon;
       Mode     : constant Natural := Natural (Long_Float'Truncation (Z));
@@ -38,6 +39,7 @@ is
       end loop;
       return (M, Hi, Top, Total);
    end Window;
+   function Series (X, Cr : Long_Float) return Long_Float;
    function Series (X, Cr : Long_Float) return Long_Float is
       Y               : constant Long_Float := Cr * X;
       Wx              : constant Window_Data := Window (X);
@@ -84,6 +86,7 @@ is
       end loop;
       return 1.0 - C / Y;
    end Series;
+   function Inputs (Ntu, Cr : Real; Exact : Boolean) return Result;
    function Inputs (Ntu, Cr : Real; Exact : Boolean) return Result is
    begin
       if not Math.Is_Finite (Ntu) or else Ntu < 0.0 then

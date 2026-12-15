@@ -21,6 +21,7 @@ is
        <= 2.0 * Math.Epsilon * Real'Max (abs B.X (0), abs B.X (1)));
    function Best (B : Bracket) return Result
    is (Success (B.X ((if abs B.G (0) <= abs B.G (1) then 0 else 1))));
+   function Refine (Initial : Bracket; Target, Cr : Real) return Result;
    function Refine (Initial : Bracket; Target, Cr : Real) return Result is
       B            : Bracket := Initial;
       Old          : Real := B.X (1) - B.X (0);
@@ -65,6 +66,7 @@ is
              (No_Convergence_Error
                 ("the bracketing solver reached its step limit")));
    end Refine;
+   function Solve (Target, Cr : Real) return Result;
    function Solve (Target, Cr : Real) return Result is
       B     : Bracket;
       L     : Result := At_N (0.0, Cr);

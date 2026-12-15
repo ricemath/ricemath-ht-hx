@@ -121,10 +121,35 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             Assert (R.Rows = Counts (Kind) and R.Error_Rows = Errors (Kind), "row counts");
          end loop;
          Current := Approx;
-         Replay (F.Read ("../tests/data/crossflow_approximation" &
-           (if Small then "_f32.tsv" else ".tsv")),
-           "crossflow_unmixed_effectiveness_approx", R);
-         Assert (R.Rows = 68 and R.Error_Rows = 2, "approximation row counts");
+         declare
+            Data : constant F.Table := F.Read ("../tests/data/crossflow_approximation" &
+              (if Small then "_f32.tsv" else ".tsv"));
+            Count, Error_Count : Natural := 0;
+         begin
+            for Row of Data.Rows loop
+               declare
+                  Got : constant Types.Result := Evaluate ("", F.Arguments (Data, Row));
+                  Err : constant String := F.Get (Data, Row, "error");
+                  O : constant Long_Float := (if Err = "-" then F.Oracle (F.Get (Data, Row, "o")) else 0.0);
+                  X : constant Long_Float := (if Err = "-" then F.Oracle (F.Get (Data, Row, "x")) else 0.0);
+                  K : constant Long_Float := F.Oracle (F.Get (Data, Row, "k"));
+               begin
+                  Count := Count + 1;
+                  if Err = "-" then
+                     Assert (Got.Ok, "approximation result");
+                     Assert (abs (Long_Float (Got.Value) - O) <=
+                       K * Long_Float (Math.Epsilon) * abs O, "approximation O");
+                     Assert (abs (Long_Float (Got.Value) - X) <= 0.04, "approximation X");
+                  else
+                     Error_Count := Error_Count + 1;
+                     Assert (not Got.Ok and then Got.Failure.Kind = Invalid_Input
+                       and then "InvalidInput:" & Image (Got.Failure.Name) = Err,
+                       "approximation error");
+                  end if;
+               end;
+            end loop;
+            Assert (Count = 68 and Error_Count = 2, "approximation row counts");
+         end;
       end Replays;
       type Grid is array (Positive range <>) of Real;
       function Got (X : Types.Result) return Real is
