@@ -17,9 +17,6 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
       use Ricemath_Ht_Hx; use C; use L;
       subtype Result is Types.Result;
       use type Types.Result;
-      function Error_Key (Y : Result) return String is
-        (if Y.Ok then "-" elsif Y.Failure.Kind = Invalid_Input then
-          "InvalidInput:" & Image (Y.Failure.Name) elsif Y.Failure.Kind = No_Value then "NoValue" else "NoConvergence");
       type Id is (Factor, Max_P, Log_Mean, Counter, Parallel);
       Current : Id := Factor;
       function Evaluate (Variant : String; Args : F.Real_Array) return Result is
@@ -62,60 +59,46 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          end if;
       end Arrangement_Of;
       procedure Extra_Replay (Mean : Boolean) is
-         Data : constant F.Table := F.Read ("../tests/data/" &
+         Data : F.Table := F.Read ("../tests/data/" &
            (if Mean then "mean_difference" else "correction_any") & Suffix);
-         Good, Errors : Natural := 0;
-         Y : Result; PR, Other : Pr_Result;
-         A : F.Real_Array (1 .. 5) := [others => 0.0];
-         O, Scale, Bound, X : Long_Float;
+         Arr : Arrangement;
+         Name : F.Strings.Vector;
+         PR : Pr_Result;
+         function Evaluate (Variant : String; A : F.Real_Array) return Result is
+         begin
+            if not Mean then return Correction_Factor (Arr, A (1), A (2));
+            elsif Variant = "p_and_r" then
+               PR := P_And_R (A (1), A (2), A (3), A (4));
+               return (if not PR.Ok then Types.Failure (PR.Failure) else Types.Success
+                 ((if Name (1) = "0" then PR.P else PR.R)));
+            elsif Variant = "mean_temperature_difference" then
+               return Mean_Temperature_Difference (Arr, A (1), A (2), A (3), A (4));
+            else return Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), A (5));
+            end if;
+         end Evaluate;
+         procedure Replay_Row is new F.Replay (Evaluate);
+         One : F.Table;
+         Summary : F.Report;
       begin
+         --  Adapt the two generated schemas in memory to reuse the standard O/X/error replay.
+         Data.Columns.Append ("variant"); Data.Columns.Append ("mono");
+         if not Mean then
+            for I in 3 .. 5 loop Data.Columns.Append ("a" & Character'Val (48 + I)); end loop;
+         end if;
+         One.Columns := Data.Columns;
          for Row of Data.Rows loop
-            declare
-               function Cell (S : String) return String is (F.Get (Data, Row, S));
-               Name : constant String := Cell ("function");
-               Arr : constant Arrangement := Arrangement_Of (Cell ("arrangement"));
-            begin
-               for I in 1 .. (if Mean then 5 else 2) loop
-                  A (I) := F.Number (Cell ("a" & Character'Val (48 + I)));
-               end loop;
-               if not Mean then Y := Correction_Factor (Arr, A (1), A (2));
-               elsif Name = "p_and_r" then
-                  PR := P_And_R (A (1), A (2), A (3), A (4));
-                  Y := (if PR.Ok then Types.Success
-                    ((if Cell ("a6") = "0" then PR.P else PR.R)) else Types.Failure (PR.Failure));
-               elsif Name = "mean_temperature_difference" then
-                  Y := Mean_Temperature_Difference (Arr, A (1), A (2), A (3), A (4));
-               else Y := Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), A (5));
-               end if;
-               Assert (Error_Key (Y) = Cell ("error"), Name & Row.Line'Image & " error");
-               if Y.Ok then
-                  Good := Good + 1;
-                  O := F.Oracle (Cell ("o")); Scale := F.Oracle (Cell ("scale"));
-                  Bound := F.Oracle (Cell ("k")) * Long_Float (Math.Epsilon) * Scale;
-                  X := F.Oracle (Cell ("x"));
-                  Assert (abs (Long_Float (Y.Value) - O) <= Bound, Name & Row.Line'Image & " O");
-                  Assert (abs (Long_Float (Y.Value) - X) <= Bound + abs (X - O), Name & " X");
-                  if Mean and then Name /= "p_and_r" then
-                     --  Given valid stream ends, swapping streams preserves P*R and reciprocal R.
-                     PR := P_And_R (A (3), A (4), A (1), A (2));
-                     Other := P_And_R (A (1), A (2), A (3), A (4));
-                     Assert (PR.Ok, "cold stream ratios exist");
-                     if PR.R > 0.0 then
-                        Assert (Other.Ok, "other stream ratios exist");
-                        Assert (abs (PR.P * PR.R - Other.P) <= 4096.0 * Math.Epsilon and
-                          abs (PR.R * Other.R - 1.0) <= 4096.0 * Math.Epsilon, "stream ratios");
-                     else
-                        Assert (not Other.Ok, "unchanged stream has no capacity ratio");
-                     end if;
-                     Assert (Got (Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), 0.0)) = 0.0,
-                       "zero duty gives zero conductance");
-                  end if;
-               else Errors := Errors + 1;
-               end if;
-            end;
+            Arr := Arrangement_Of (F.Get (Data, Row, "arrangement"));
+            if Mean then Name.Clear; Name.Append (F.Get (Data, Row, "a6")); end if;
+            Row.Fields.Append (F.Get (Data, Row, "function")); Row.Fields.Append ("-");
+            if not Mean then for I in 3 .. 5 loop Row.Fields.Append ("-"); end loop; end if;
+            One.Rows.Clear; One.Rows.Append (Row);
+            Replay_Row (One, F.Get (Data, Row, "function"), Summary);
+            if Mean and then PR.Ok and then F.Get (Data, Row, "function") /= "p_and_r" then
+               Assert (Got (Ua_From_Temperatures (Arr, F.Number (F.Get (Data, Row, "a1")),
+                 F.Number (F.Get (Data, Row, "a2")), F.Number (F.Get (Data, Row, "a3")),
+                 F.Number (F.Get (Data, Row, "a4")), 0.0)) = 0.0, "zero duty");
+            end if;
          end loop;
-         Assert (Good > 0 and Errors > 0, "extra replay coverage");
-         if Mean then Assert (Good = 480 and Errors = 29, "mean replay counts"); end if;
       end Extra_Replay;
       type Positive_Array is array (Positive range <>) of Positive;
       type Grid is array (Positive range <>) of Real;

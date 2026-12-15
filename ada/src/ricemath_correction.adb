@@ -10,10 +10,10 @@ package body Ricemath_Correction is
    package Flow is new Ricemath_Flow_Inverse (Real, Types);
    use Math;
    use Types;
+   use Ricemath_Ht_Hx;
    use Mixed;
    function No (Reason : String) return Result
    is (Failure (No_Value_Error (Reason)));
-   use Ricemath_Ht_Hx;
    function Inputs (P, R : Real; N : Natural := 1) return Result is
    begin
       if not Is_Finite (P) or else P < 0.0 or else P > 1.0 then

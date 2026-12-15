@@ -8,10 +8,10 @@ package body Ricemath_Lmtd is
    package Correction is new Ricemath_Correction (Real, Types);
    use Math;
    use Types;
+   use Ricemath_Ht_Hx;
    use Shared;
    function No (Reason : String) return Result
    is (Failure (No_Value_Error (Reason)));
-   use Ricemath_Ht_Hx;
    function Log_Mean (A, B : Real) return Result is
       Lo : constant Real := Minimum (A, B);
       Hi : constant Real := Maximum (A, B);
