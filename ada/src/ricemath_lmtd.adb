@@ -10,21 +10,30 @@ package body Ricemath_Lmtd is
    use Types;
    use Ricemath_Ht_Hx;
    use Shared;
-   function Invalid_Input_Result (Name : String) return Result
-   is (Failure (Invalid (Name, "must be finite and greater than 0")));
-   function No_Ends return Result
-   is (Failure
-         (No_Value_Error
-            ("end temperature differences must be finite and greater than zero")));
+   type Real_Array is array (Positive range <>) of Real;
+   function Bad
+     (Name : String; Reason : String := "must be finite") return Result
+   is (Failure (Invalid (Name, Reason)));
+   function No (Reason : String) return Result
+   is (Failure (No_Value_Error (Reason)));
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result is
       Lo : constant Real := Minimum (A, B);
       Hi : constant Real := Maximum (A, B);
       R  : Real;
    begin
-      if not Is_Finite (A) or else A <= 0.0 then
-         return (if Ends then No_Ends else Invalid_Input_Result ("dt_a"));
+      if Ends
+        and then (not Is_Finite (A)
+                  or else A <= 0.0
+                  or else not Is_Finite (B)
+                  or else B <= 0.0)
+      then
+         return
+           No
+             ("end temperature differences must be finite and greater than zero");
+      elsif not Is_Finite (A) or else A <= 0.0 then
+         return Bad ("dt_a", "must be finite and greater than 0");
       elsif not Is_Finite (B) or else B <= 0.0 then
-         return (if Ends then No_Ends else Invalid_Input_Result ("dt_b"));
+         return Bad ("dt_b", "must be finite and greater than 0");
       elsif Hi = Lo then
          return Value (Hi);
       end if;
@@ -42,13 +51,13 @@ package body Ricemath_Lmtd is
    is (Log_Mean (Dt_A, Dt_B));
    function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result
    is (if not Is_Finite (Thi)
-       then Failure (Invalid ("t_hot_in", "must be finite"))
+       then Bad ("t_hot_in")
        elsif not Is_Finite (Tho)
-       then Failure (Invalid ("t_hot_out", "must be finite"))
+       then Bad ("t_hot_out")
        elsif not Is_Finite (Tci)
-       then Failure (Invalid ("t_cold_in", "must be finite"))
+       then Bad ("t_cold_in")
        elsif not Is_Finite (Tco)
-       then Failure (Invalid ("t_cold_out", "must be finite"))
+       then Bad ("t_cold_out")
        else Success (0.0));
    function End_Mean
      (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result
@@ -89,13 +98,10 @@ package body Ricemath_Lmtd is
       Other_Change := T_Other_In - T_Other_Out;
       P := Change / Inlet_Difference;
       R := Other_Change / Change;
-      if not (Is_Finite (Change)
-              and Is_Finite (Inlet_Difference)
-              and Is_Finite (Other_Change)
-              and Is_Finite (P)
-              and Is_Finite (R))
-        or else P < 0.0
-        or else P > 1.0
+      if (for some X of
+            Real_Array'[Change, Inlet_Difference, Other_Change, P, R] =>
+            not Is_Finite (X))
+        or else P not in 0.0 .. 1.0
         or else R < 0.0
       then
          return
@@ -116,7 +122,7 @@ package body Ricemath_Lmtd is
       if not Check.Ok then
          return Check;
       elsif Ua and then (not Is_Finite (Duty) or else Duty < 0.0) then
-         return Failure (Invalid ("duty", "must be finite and at least 0"));
+         return Bad ("duty", "must be finite and at least 0");
       end if;
       PR := P_And_R (Tci, Tco, Thi, Tho);
       if not PR.Ok then
