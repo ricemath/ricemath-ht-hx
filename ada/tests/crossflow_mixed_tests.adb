@@ -14,6 +14,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
       package Math is new Ricemath_Floats (Real);
       package F is new Fixture_Support (Real, Types);
       use M; use Types; use Ricemath_Ht_Hx;
+      subtype Result is Types.Result;
       type Id is (Cmax_E, Cmin_E, Both_E, Cmax_N, Cmin_N, Both_N, Peak);
       Current : Id := Cmax_E;
       function Evaluate (Variant : String; Args : F.Real_Array) return Result is

@@ -20,18 +20,23 @@ is
    is (No_Value_Error ("the result is not a finite value of the type"));
    function Value (V : Real) return Result
    is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
-   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result
-   is (if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
-       then
-         Failure
-           (Invalid
-              ((if Inverse then "effectiveness" else "ntu"),
-               (if Inverse
-                then Range_Reason
-                else "must be finite and at least 0")))
-       elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0
-       then Failure (Invalid ("cr", Range_Reason))
-       else Success (0.0));
+   function Check
+     (A : Real; Name, Reason : String; Valid : Boolean) return Result
+   is (if Is_Finite (A) and then Valid
+       then Success (0.0)
+       else Failure (Invalid (Name, Reason)));
+   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result;
+   function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result is
+      R : constant Result :=
+        (if Inverse
+         then Check (A, "effectiveness", Range_Reason, A >= 0.0 and A <= 1.0)
+         else Check (A, "ntu", "must be finite and at least 0", A >= 0.0));
+   begin
+      return
+        (if R.Ok
+         then Check (Cr, "cr", Range_Reason, Cr >= 0.0 and Cr <= 1.0)
+         else R);
+   end Inputs;
    type Mixing is (Cmax, Cmin, Both);
    function Polynomial (T : Real; Derivative : Boolean := False) return Real;
    function Polynomial (T : Real; Derivative : Boolean := False) return Real is
@@ -152,15 +157,15 @@ is
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result;
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result
    is
-      X                                             : Ends := [Lo, Hi];
-      G, W                                          : Ends;
-      Old_Width, Prev_Width, Width, Trial, Residual : Real;
-      L                                             : Result := Evaluate (Lo);
-      R                                             : Result;
-      Steps                                         : Natural := 0;
-      Side                                          : End_Id;
-      Last                                          : Integer := -1;
-      Negative                                      : Boolean;
+      X                       : Ends := [Lo, Hi];
+      G, W                    : Ends;
+      Old, Prev, Width, T, Gx : Real;
+      L                       : Result := Evaluate (Lo);
+      R                       : Result;
+      Steps                   : Natural := 0;
+      Side                    : End_Id;
+      Last                    : Integer := -1;
+      Neg                     : Boolean;
       function Narrow return Boolean
       is (X (1) - X (0) <= 2.0 * Epsilon * Real'Max (abs X (0), abs X (1)));
       function Best return Result
@@ -192,31 +197,30 @@ is
       end if;
       G := [L.Value - Target, R.Value - Target];
       W := G;
-      Negative := G (0) < 0.0;
-      Old_Width := X (1) - X (0);
-      Prev_Width := Old_Width;
+      Neg := G (0) < 0.0;
+      Old := X (1) - X (0);
+      Prev := Old;
       for Step in 1 .. 200 loop
          exit when Narrow;
          Width := X (1) - X (0);
-         Trial := X (1) - W (1) * (Width / (W (1) - W (0)));
-         if not (Trial > X (0) and Trial < X (1)) or Width > Half * Old_Width
-         then
-            Trial := X (0) + Width * Half;
+         T := X (1) - W (1) * (Width / (W (1) - W (0)));
+         if not (T > X (0) and T < X (1)) or Width > Half * Old then
+            T := X (0) + Width * Half;
          end if;
-         Old_Width := Prev_Width;
-         Prev_Width := Width;
-         exit when Trial <= X (0) or Trial >= X (1);
-         R := Evaluate (Trial);
+         Old := Prev;
+         Prev := Width;
+         exit when T <= X (0) or T >= X (1);
+         R := Evaluate (T);
          if not R.Ok then
             return R;
          elsif R.Value = Target then
-            return Value (Trial);
+            return Value (T);
          end if;
-         Residual := R.Value - Target;
-         Side := (if (Residual < 0.0) = Negative then 0 else 1);
-         X (Side) := Trial;
-         G (Side) := Residual;
-         W (Side) := Residual;
+         Gx := R.Value - Target;
+         Side := (if (Gx < 0.0) = Neg then 0 else 1);
+         X (Side) := T;
+         G (Side) := Gx;
+         W (Side) := Gx;
          if Last = Side then
             W (1 - Side) := W (1 - Side) * Half;
          end if;
