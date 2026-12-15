@@ -128,31 +128,62 @@ package body Fixture_Tests with SPARK_Mode => Off is
    package Float_Check is new Precision_Checks (Float);
    package Long_Check is new Precision_Checks (Long_Float);
 
-   procedure Run is
-   package Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
-   package Fixtures is new Fixture_Support (Long_Float, Types);
-   F : Ada.Text_IO.File_Type;
-begin
-   Float_Check.Run;
-   Long_Check.Run;
-   --  Given a short row, reading rejects it and names its physical line.
-   Ada.Text_IO.Create (F, Ada.Text_IO.Out_File);
-   Ada.Text_IO.Put_Line (F, "# comment");
-   Ada.Text_IO.Put_Line (F, "a" & ASCII.HT & "b");
-   Ada.Text_IO.Put_Line (F, "1");
-   Ada.Text_IO.Reset (F, Ada.Text_IO.In_File);
+   procedure Check_Reader is
+      package Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+      package Fixtures is new Fixture_Support (Long_Float, Types);
+      F : Ada.Text_IO.File_Type;
+      procedure Reject (Text, Diagnostic : String) is
+      begin
+         Ada.Text_IO.Create (F, Ada.Text_IO.Out_File);
+         Ada.Text_IO.Put_Line (F, Text);
+         Ada.Text_IO.Reset (F, Ada.Text_IO.In_File);
+         begin
+            declare
+               T : constant Fixtures.Table := Fixtures.Read (F);
+            begin
+               Assert (T.Rows.Is_Empty, "bad input accepted");
+               Assert (False, "bad input accepted");
+            end;
+         exception
+            when E : Fixtures.Fixture_Error =>
+               Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
+                 Diagnostic) > 0, "missing diagnostic: " & Diagnostic);
+         end;
+         Ada.Text_IO.Close (F);
+      end Reject;
    begin
+      --  Given malformed rows, reading reports their physical line number.
+      Reject ("# comment" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF & "1", "line 3");
+      Reject ("a" & ASCII.HT & "b" & ASCII.LF & "1" & ASCII.HT & "2" & ASCII.HT & "3",
+        "line 2");
+      Reject ("# comment", "no header");
+      --  Given CRLF and empty fields, reading preserves the columns and cell text.
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File);
+      Ada.Text_IO.Put_Line (F, "a" & ASCII.HT & "b" & ASCII.HT & "c" & ASCII.CR);
+      Ada.Text_IO.Put_Line (F, "# ignored" & ASCII.CR);
+      Ada.Text_IO.Put_Line (F, ASCII.HT & "-" & ASCII.HT & ASCII.CR);
+      Ada.Text_IO.Reset (F, Ada.Text_IO.In_File);
       declare
          T : constant Fixtures.Table := Fixtures.Read (F);
+         R : constant Fixtures.Row := T.Rows (1);
       begin
-         Assert (T.Rows.Is_Empty, "bad row accepted");
-         Assert (False, "bad row accepted");
+         Assert (Natural (T.Rows.Length) = 1, "comment handling");
+         Assert (Fixtures.Get (T, R, "a") = "" and Fixtures.Get (T, R, "b") = "-"
+           and Fixtures.Get (T, R, "c") = "", "empty field preservation");
       end;
-   exception
-      when E : Fixtures.Fixture_Error =>
-         Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
-           "missing line number");
-   end;
-   Ada.Text_IO.Close (F);
+      Ada.Text_IO.Close (F);
+      begin
+         Assert (Fixtures.Number ("bad") = 0.0, "bad scalar");
+         Assert (False, "bad scalar accepted");
+      exception
+         when Fixtures.Fixture_Error => null;
+      end;
+   end Check_Reader;
+
+   procedure Run is
+   begin
+      Float_Check.Run;
+      Long_Check.Run;
+      Check_Reader;
    end Run;
 end Fixture_Tests;
