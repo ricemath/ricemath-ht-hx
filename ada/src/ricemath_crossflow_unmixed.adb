@@ -1,4 +1,5 @@
 with Ricemath_Floats;
+with Ricemath_Crossflow_Mixed;
 
 package body Ricemath_Crossflow_Unmixed
   with SPARK_Mode => Off
@@ -7,7 +8,8 @@ is
    package Math is new Ricemath_Floats (Real);
    package Wide is new Ricemath_Floats (Long_Float);
    use Types;
-   use Ricemath_Ht_Hx;
+   package Shared is new Ricemath_Crossflow_Mixed (Real, Types);
+   use Shared;
    type Window_Data is record
       Lo, Hi        : Natural;
       Weight, Total : Long_Float;
@@ -86,28 +88,19 @@ is
       end loop;
       return 1.0 - C / Y;
    end Series;
-   function Inputs (Ntu, Cr : Real; Exact : Boolean) return Result;
-   function Inputs (Ntu, Cr : Real; Exact : Boolean) return Result is
+   function Checked (Ntu, Cr : Real; Exact : Boolean) return Result;
+   function Checked (Ntu, Cr : Real; Exact : Boolean) return Result is
+      First : constant Result := Inputs (Ntu, 0.0);
    begin
-      if not Math.Is_Finite (Ntu) or else Ntu < 0.0 then
-         return Failure (Invalid ("ntu", "must be finite and at least 0"));
+      if not First.Ok then
+         return First;
       elsif Exact and then Ntu > Real (1.0e6) then
-         return Failure (Invalid ("ntu", "must be at most 1e6"));
-      elsif not Math.Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0 then
-         return
-           Failure
-             (Invalid ("cr", "must be finite, at least 0 and at most 1"));
+         return Types.Failure (Ricemath_Ht_Hx.Invalid ("ntu", "must be at most 1e6"));
       end if;
-      return Success (0.0);
-   end Inputs;
-   function Value (X : Real) return Result
-   is (if Math.Is_Finite (X)
-       then Success (X)
-       else
-         Failure
-           (No_Value_Error ("the result is not a finite value of the type")));
+      return Inputs (Ntu, Cr);
+   end Checked;
    function Crossflow_Unmixed_Effectiveness (Ntu, Cr : Real) return Result is
-      Check : constant Result := Inputs (Ntu, Cr, True);
+      Check : constant Result := Checked (Ntu, Cr, True);
    begin
       return
         (if not Check.Ok
@@ -121,7 +114,7 @@ is
    function Crossflow_Unmixed_Effectiveness_Approx
      (Ntu, Cr : Real) return Result
    is
-      Check           : constant Result := Inputs (Ntu, Cr, False);
+      Check           : constant Result := Checked (Ntu, Cr, False);
       N               : constant Long_Float := Long_Float (Ntu);
       C               : constant Long_Float := Long_Float (Cr);
       P22, P78, Inner : Long_Float;

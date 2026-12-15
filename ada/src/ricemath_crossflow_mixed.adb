@@ -141,9 +141,6 @@ is
 
    subtype End_Id is Integer range 0 .. 1;
    type Ends is array (End_Id) of Real;
-   generic
-      with function Evaluate (X : Real) return Result;
-   function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result;
    function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result
    is
       X                       : Ends := [Lo, Hi];

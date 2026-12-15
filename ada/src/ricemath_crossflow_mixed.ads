@@ -5,6 +5,18 @@ generic
    with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
 package Ricemath_Crossflow_Mixed with SPARK_Mode => Off, Pure is
    subtype Result is Types.Result;
+   --  Shared checks: argument order is A then Cr; Inv selects [0,1] for A.
+   --  Forward A is nonnegative NTU. All quantities have no unit.
+   function Inputs (A, Cr : Real; Inv : Boolean := False) return Result;
+   --  Return a finite dimensionless value, or No_Value for a nonfinite result.
+   function Value (V : Real) return Result;
+   --  No_Value for a target at or above the arrangement limit.
+   function Above_Largest return Result;
+   --  Dimensionless Illinois/bisection root; errors propagate from Evaluate.
+   --  No_Value: no bracket. No_Convergence: 200 refinement steps exhausted.
+   generic
+      with function Evaluate (X : Real) return Result;
+   function Solve (Lo, Hi : Real; Grow : Boolean; Target : Real) return Result;
    --  Float arithmetic uses Ada elementary functions; all quantities have no unit.
    --  No_Value: nonfinite results or unattainable effectiveness. No_Convergence: step limit.
    --  Inverse checks: Invalid_Input for effectiveness then cr, each finite in [0,1].
