@@ -6,7 +6,7 @@ with Ricemath_Floats;
 with Fixture_Support;
 with Ricemath_Ht_Hx;
 
-procedure Fixture_Tests is
+package body Fixture_Tests with SPARK_Mode => Off is
    use AUnit.Assertions;
    generic
       type Real is digits <>;
@@ -39,9 +39,11 @@ procedure Fixture_Tests is
    end Float_Checks;
    generic
       type Real is digits <>;
-   procedure Check;
+   package Precision_Checks is
+      procedure Run;
+   end Precision_Checks;
 
-   procedure Check is
+   package body Precision_Checks is
       package Math is new Ricemath_Floats (Real);
       package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package Fixtures is new Fixture_Support (Real, Types);
@@ -93,7 +95,8 @@ procedure Fixture_Tests is
       File_Name : constant String :=
         (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv");
       T : constant Table := Read ("../tests/fixtures/" & File_Name);
-   begin
+      procedure Run is
+      begin
       --  Given each fixture, reading preserves the Go reader's row counts and columns.
       Assert (Natural (T.Rows.Length) =
         (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
@@ -120,15 +123,18 @@ procedure Fixture_Tests is
       exception
          when Fixture_Error => null;
       end;
-   end Check;
-   procedure Check_Float is new Check (Float);
-   procedure Check_Long is new Check (Long_Float);
+      end Run;
+   end Precision_Checks;
+   package Float_Check is new Precision_Checks (Float);
+   package Long_Check is new Precision_Checks (Long_Float);
+
+   procedure Run is
    package Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
    package Fixtures is new Fixture_Support (Long_Float, Types);
    F : Ada.Text_IO.File_Type;
 begin
-   Check_Float;
-   Check_Long;
+   Float_Check.Run;
+   Long_Check.Run;
    --  Given a short row, reading rejects it and names its physical line.
    Ada.Text_IO.Create (F, Ada.Text_IO.Out_File);
    Ada.Text_IO.Put_Line (F, "# comment");
@@ -148,4 +154,5 @@ begin
            "missing line number");
    end;
    Ada.Text_IO.Close (F);
+   end Run;
 end Fixture_Tests;

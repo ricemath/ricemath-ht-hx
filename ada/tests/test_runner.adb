@@ -83,7 +83,7 @@ procedure Test_Runner is
    overriding procedure Run_Test (T : in out Hx_Case) is
    begin
       case T.Kind is
-         when Fixture_Case    => Fixture_Tests;
+         when Fixture_Case    => Fixture_Tests.Run;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;
