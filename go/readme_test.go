@@ -30,7 +30,11 @@ func runReadmeProgram(t *testing.T, dir, source string) string {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Errorf("remove %s: %v", dir, err)
+		}
+	})
 	if err := os.WriteFile(dir+"/main.go", []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}

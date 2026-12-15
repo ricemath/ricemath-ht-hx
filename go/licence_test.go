@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// Given the module, when its licence files are read, then each file is nonempty.
+// Given the module, when its license files are read, then each file is nonempty.
 func TestLicenceFiles(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
