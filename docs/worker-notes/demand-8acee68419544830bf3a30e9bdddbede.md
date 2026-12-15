@@ -4,3 +4,4 @@ Make the smallest correction that satisfies the documentation contracts, then ru
 Record validation results and any remaining limitations before handing off.
 Reproduced the review failure: the batch README section lacked Inputs, Result, Example, and Method; batch tests already pass. Added the missing sections and updated the documented function count for the added batch function.
 Focused validation passed: all 6 batch tests and all 8 README tests. The full gate has passed page coverage, specifications, formatting, and Clippy; waiting for its remaining checks.
+The full gate reached sverif and found four more batch integration gaps: stale function counts, missing batch precision/citation rustdoc, stale crate overview count, and binding inventory coverage. Correct these contracts before rerunning focused verification and the gate.

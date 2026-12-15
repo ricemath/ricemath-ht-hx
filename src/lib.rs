@@ -18,10 +18,10 @@
 //! Every function module is written. Each public function is available on its module path,
 //! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 22 functions of the
 //! release 0.1 core are also re-exported at the crate root (design point C11), for example
-//! [`counterflow_effectiveness`]. The other 15 functions (`series_*`, `*_temperatures_at`,
+//! [`counterflow_effectiveness`]. The other 16 functions (`series_*`, `*_temperatures_at`,
 //! `p_and_r`, `mean_temperature_difference`, `ua_from_temperatures`, `correction_factor`,
 //! `ntu`, `size_ua`, `crossflow_unmixed_effectiveness_approx`, `crossflow_both_mixed_peak`
-//! and `crossflow_both_mixed_ntu`) are only on their module path.
+//! `crossflow_both_mixed_ntu` and `batch::p_and_r_batch`) are only on their module path.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.

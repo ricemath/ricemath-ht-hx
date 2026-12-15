@@ -36,6 +36,11 @@ impl fmt::Display for BatchError {
 }
 
 /// [`crate::lmtd::p_and_r`] for many temperature sets.
+///
+/// f32 rule: computes in the caller's number type (`f32` or `f64`), as in the scalar call.
+///
+/// Citation: the effectiveness-NTU and LMTD relations of two-stream heat exchangers;
+/// locator: missing; read: none. See `spec/batch.yaml`.
 /// # Usage
 /// Give four input slices and one output slice, all of the same length. Lane `i` of `out`
 /// gets the result of `p_and_r(t_in[i], t_out[i], t_other_in[i], t_other_out[i])`.
