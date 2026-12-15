@@ -41,7 +41,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       end Reject_Replay;
       Small : constant Real := 2.0**(-30);
    begin
-      --  Given both fixtures, when read, then counts equal the Go reader's counts.
       Assert (Natural (T.Rows.Length) =
               (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
       Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
@@ -56,7 +55,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Assert (Math.Minimum (1.0, 2.0) = 1.0 and Math.Maximum (1.0, 2.0) = 2.0, "min/max");
       Assert (Math.Is_Nan (Number ("nan")) and not Math.Is_Finite (Number ("inf")), "special");
       Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
-      --  Given phase rows, when replayed, then O, X, errors, and P are checked.
       Replay_Phase (T, "phase_change_effectiveness", R);
       Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0,
               "replay coverage");
