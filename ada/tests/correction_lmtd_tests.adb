@@ -97,7 +97,8 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
       end Replay_File;
       type Grid is array (Positive range <>) of Real;
       procedure Properties is
-         Limit, Prev, Y, Z, A, B : Real;
+         Limit, Prev, Y, Z, A, B, P : Real;
+         PR, Other : Pr_Result;
          Nan : constant Real := F.Number ("nan");
          Inputs : F.Real_Array (1 .. 4);
          Names : constant array (1 .. 4) of Text :=
@@ -125,6 +126,24 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          for R of Grid'[1.0 - Real (1.0e-9), 1.0 + Real (1.0e-9)] loop
             Assert (abs (Got (Shell_Tube_Correction_Factor (0.4, R, 1)) - Y) < Real'Max (1.0e-8, 32.0 * Math.Epsilon), "continuity");
          end loop;
+         for R of Grid'[0.25, 0.5, 1.0, 2.0, 4.0] loop
+            Prev := 2.0;
+            for I in 1 .. 20 loop
+               P := Real (0.01) * Real (I);
+               if 1.0 - P > R * P then
+                  Y := Got (Correction_Factor ((Kind => Parallel_Flow), P, R));
+                  Z := Got (Parallel_Flow_Lmtd (1.0, 1.0 - P, 0.0, R * P)) / Got (Counterflow_Lmtd (1.0, 1.0 - P, 0.0, R * P));
+                  Assert (abs (Y - Z) <= Real'Max (1.0e-10, 64.0 * Math.Epsilon), "parallel F");
+                  Assert (Y > 0.0 and Y <= 1.0 and Y <= Prev, "parallel F decreases"); Prev := Y;
+                  Assert (Correction_Factor ((Shell_Tube, 2), P, R) = Shell_Tube_Correction_Factor (P, R, 2), "shell dispatch");
+               end if;
+            end loop;
+         end loop;
+         PR := P_And_R (20.0, 40.0, 100.0, 80.0); Other := P_And_R (100.0, 80.0, 20.0, 40.0);
+         Assert (PR.Ok and then Other.Ok and then PR.P * PR.R = Other.P and then PR.R * Other.R = 1.0, "stream ratios");
+         Assert (Got (Mean_Temperature_Difference ((Kind => Counterflow), 100.0, 80.0, 20.0, 40.0)) = 60.0, "mean");
+         Assert (Got (Ua_From_Temperatures ((Kind => Counterflow), 100.0, 80.0, 20.0, 40.0, 120.0)) = 2.0, "UA");
+         Assert (Got (Ua_From_Temperatures ((Kind => Counterflow), 100.0, 80.0, 20.0, 40.0, 0.0)) = 0.0, "zero duty");
          for I in 1 .. 5 loop
             A := (case I is when 1 => 1.0, when 2 => 10.0, when 3 => 1.0e-3, when 4 => 7.0, when others => 1.0);
             B := (case I is when 1 => 4.0, when 2 => 10.5, when 3 => 1.0e3, when 4 => 7.0, when others => 1.0 + 2.0**(-30));
