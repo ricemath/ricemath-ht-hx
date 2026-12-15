@@ -14,3 +14,4 @@ The final edge-case build is in progress while the full gate compiles its Rust t
 All six AUnit cases pass, including the new shell/series case and full-count endpoints. Rust tests are green; the gate continues through SIMD and other language checks.
 - 2026-12-15T09:02:05Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: ada/src/ricemath_shell_tube.adb, ada/src/ricemath_shell_tube.ads, ada/tests/shell_tube_tests.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-ad87dfde8c964b07994265e525aa5ecd.md.
 Final Ada rerun passes all six cases. Full gate continues successfully through SIMD Rust tests; waiting for the remaining configured checks.
+Gate stopped at Go staticcheck because the default cache is read-only. Retrying with XDG_CACHE_HOME in writable /tmp; no repository configuration changes.
