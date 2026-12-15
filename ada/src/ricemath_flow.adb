@@ -8,7 +8,7 @@ package body Ricemath_Flow is
    use Shared;
    function Counterflow_Effectiveness (Ntu, Cr : Real) return Types.Result is
       Check : constant Types.Result := Inputs (Ntu, Cr);
-      D, E : Real;
+      D, E  : Real;
    begin
       if not Check.Ok then
          return Check;
@@ -22,7 +22,7 @@ package body Ricemath_Flow is
    end Counterflow_Effectiveness;
    function Parallel_Flow_Effectiveness (Ntu, Cr : Real) return Types.Result is
       Check : constant Types.Result := Inputs (Ntu, Cr);
-      S : Real;
+      S     : Real;
    begin
       if not Check.Ok then
          return Check;

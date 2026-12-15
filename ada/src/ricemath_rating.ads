@@ -9,6 +9,7 @@ package Ricemath_Rating with SPARK_Mode => Off, Pure is
       case Ok is
          when True =>
             Value : Types.Rating;
+
          when False =>
             Failure : Ricemath_Ht_Hx.Error;
       end case;
@@ -22,6 +23,6 @@ package Ricemath_Rating with SPARK_Mode => Off, Pure is
    --  Invalid_Input checks: finite inlets, cold<=hot, positive capacities, UA>=0,
    --  then arrangement errors (including derived NTU). No_Value: nonfinite results.
    function Rate
-     (Layout : Ricemath_Ht_Hx.Arrangement;
+     (Layout                                 : Ricemath_Ht_Hx.Arrangement;
       T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Real) return Rating_Result;
 end Ricemath_Rating;

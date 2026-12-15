@@ -11,17 +11,32 @@ package body Ricemath_Rating is
    package Shell is new Ricemath_Shell_Tube (Real, Types);
    package Unmixed is new Ricemath_Crossflow_Unmixed (Real, Types);
    package Mixed is new Ricemath_Crossflow_Mixed (Real, Types);
-   function Effectiveness (Layout : Arrangement; Ntu, Cr : Real) return Types.Result is
+   function Effectiveness
+     (Layout : Arrangement; Ntu, Cr : Real) return Types.Result is
    begin
       case Layout.Kind is
-         when Counterflow => return Flow.Counterflow_Effectiveness (Ntu, Cr);
-         when Parallel_Flow => return Flow.Parallel_Flow_Effectiveness (Ntu, Cr);
-         when Shell_Tube =>
-            return Shell.Shell_Tube_Effectiveness (Ntu, Cr, Shell.Count (Layout.Shell_Passes));
-         when Crossflow_Unmixed => return Unmixed.Crossflow_Unmixed_Effectiveness (Ntu, Cr);
-         when Crossflow_Cmax_Mixed => return Mixed.Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr);
-         when Crossflow_Cmin_Mixed => return Mixed.Crossflow_Cmin_Mixed_Effectiveness (Ntu, Cr);
-         when Crossflow_Both_Mixed => return Mixed.Crossflow_Both_Mixed_Effectiveness (Ntu, Cr);
+         when Counterflow          =>
+            return Flow.Counterflow_Effectiveness (Ntu, Cr);
+
+         when Parallel_Flow        =>
+            return Flow.Parallel_Flow_Effectiveness (Ntu, Cr);
+
+         when Shell_Tube           =>
+            return
+              Shell.Shell_Tube_Effectiveness
+                (Ntu, Cr, Shell.Count (Layout.Shell_Passes));
+
+         when Crossflow_Unmixed    =>
+            return Unmixed.Crossflow_Unmixed_Effectiveness (Ntu, Cr);
+
+         when Crossflow_Cmax_Mixed =>
+            return Mixed.Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr);
+
+         when Crossflow_Cmin_Mixed =>
+            return Mixed.Crossflow_Cmin_Mixed_Effectiveness (Ntu, Cr);
+
+         when Crossflow_Both_Mixed =>
+            return Mixed.Crossflow_Both_Mixed_Effectiveness (Ntu, Cr);
       end case;
    end Effectiveness;
    function Rate
@@ -30,7 +45,7 @@ package body Ricemath_Rating is
    is
       function Bad (Name, Reason : String) return Rating_Result
       is (Ok => False, Failure => Invalid (Name, Reason));
-      Cmin, Cmax, Dt : Real;
+      Cmin, Cmax, Dt  : Real;
       E, Q, Hot, Cold : Types.Result;
    begin
       if not Math.Is_Finite (T_Hot_In) then

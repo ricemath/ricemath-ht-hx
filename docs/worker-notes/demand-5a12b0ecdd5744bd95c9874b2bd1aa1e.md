@@ -3,3 +3,4 @@ I will first add failing fixture replay tests and Rust test cases.
 I will preserve error order, numeric operations, and the existing API patterns.
 I will keep the row within 400 added lines and run the declared project gate.
 The test-first build failed because Flow and Rating packages did not exist. Added the three base flow functions and the effectiveness/rating core; profiles, inverse dispatch, and sizing need a continuation to meet the 400-line limit.
+The first implementation build found Ada discriminant aggregate errors in the new tests; replaced dynamic aggregates with explicit arrangement construction. Focused compilation is running, followed by both-precision fixture replay.
