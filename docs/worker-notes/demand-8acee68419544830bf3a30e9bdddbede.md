@@ -19,3 +19,4 @@ Excel XLL lint remains in progress; no new gate failure has appeared. Continue w
 Excel XLL reached Wine, which failed creating its server directory under read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR=/tmp/hx-simd-1-runtime as well as the writable cache; no application failure was reported.
 The gate rerun with writable cache and runtime directories has passed Rust/C again and reached Go checks. Continue through the unchanged wrapper checks.
 Go isolation, Ada proofs/tests, and WebAssembly replay passed again. Excel XLL lint is running with the corrected Wine runtime directory.
+Wine still attempts read-only /run/user/1000 despite the gate's own private XDG_RUNTIME_DIR. Full gate success is blocked by this environment. Run remaining declared wrapper checks separately; do not skip or weaken any repository gate check.
