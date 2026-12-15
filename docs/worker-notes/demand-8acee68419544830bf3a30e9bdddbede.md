@@ -10,3 +10,4 @@ The second gate run passed the standard Rust suite and validation report compari
 Rust std/no_std suites, doctests, microcontroller builds, and C checks passed. The gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME under /tmp, without changing repository settings.
 The gate rerun with XDG_CACHE_HOME=/tmp/hx-simd-1-gate-cache has reached Go staticcheck and golangci-lint after repeating Rust and C checks successfully.
 Go lint reports zero issues; Go race tests and one-iteration benchmarks passed. The gate is running the Go cross-build matrix next.
+Go cross-builds passed. The isolated-module step hit a transient git-archive/tar error; a fresh archive succeeds. Retry the unchanged gate with the writable cache.
