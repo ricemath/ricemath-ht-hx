@@ -15,7 +15,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
       Current : Id := Cmax_E;
       function Evaluate (Variant : String; Args : F.Real_Array) return Result is
          pragma Unreferenced (Variant);
-         A : constant Real := Args (1); B : constant Real := Args (2); P : Peak_Result;
+         A : constant Real := Args (1); B : constant Real := (if Args'Length > 1 then Args (2) else 0.0); P : Peak_Result;
       begin
          case Current is
             when Cmax_E => return Crossflow_Cmax_Mixed_Effectiveness (A, B);

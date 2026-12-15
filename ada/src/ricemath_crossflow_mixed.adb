@@ -98,14 +98,17 @@ is
         Al * Bl - (((Hi - Ah * Bh) - Al * Bh) - Ah * Bl);
       Gap   : constant Long_Float := (1.0 - Hi) - Lo;
    begin
-      if Hi < 1.0 then
-         return Value (Real (-Wide.Ln_1p (-Hi) / Cr));
-      elsif Gap > 0.0 then
-         return Value (Real (-Wide.Ln (Gap) / Cr));
-      elsif Gap = 0.0 then
-         return Value (Real (-Wide.Ln (Wide.Epsilon * Wide.Half) / Cr));
-      end if;
-      return Above_Largest;
+      return
+        (if Hi < 1.0
+         then Value (Real (-Wide.Ln_1p (-Hi) / Cr))
+         elsif Gap >= 0.0
+         then
+           Value
+             (Real
+                (-Wide.Ln
+                    ((if Gap = 0.0 then Wide.Epsilon * Wide.Half else Gap))
+                 / Cr))
+         else Above_Largest);
    end Wide_Inverse;
    function Inverse (E, Cr : Real; Mode : Mixing) return Result;
    function Inverse (E, Cr : Real; Mode : Mixing) return Result is
@@ -116,14 +119,11 @@ is
          return Check;
       elsif E = 0.0 then
          return Value (0.0);
-      elsif Mode = Cmax then
-         if Cr * E = 1.0 then
-            return Above_Largest;
-         end if;
-         B := (if Cr = 0.0 then E else -Ln_1p (-(Cr * E)) / Cr);
-         return (if B >= 1.0 then Above_Largest else Value (-Ln_1p (-B)));
       elsif E = 1.0 then
          return Above_Largest;
+      elsif Mode = Cmax then
+         B := (if Cr = 0.0 then E else -Ln_1p (-(Cr * E)) / Cr);
+         return (if B >= 1.0 then Above_Largest else Value (-Ln_1p (-B)));
       elsif Cr = 0.0 then
          return Value (-Ln_1p (-E));
       end if;
@@ -159,6 +159,43 @@ is
       is (X (1) - X (0) <= 2.0 * Epsilon * Real'Max (abs X (0), abs X (1)));
       function Best return Result
       is (Value (X ((if abs G (0) <= abs G (1) then 0 else 1))));
+      function Refine return Result;
+      function Refine return Result is
+      begin
+         for Step in 1 .. 200 loop
+            exit when Narrow;
+            Width := X (1) - X (0);
+            T := X (1) - W (1) * (Width / (W (1) - W (0)));
+            if not (T > X (0) and T < X (1)) or Width > Half * Old then
+               T := X (0) + Width * Half;
+            end if;
+            Old := Prev;
+            Prev := Width;
+            exit when T <= X (0) or T >= X (1);
+            R := Evaluate (T);
+            if not R.Ok then
+               return R;
+            elsif R.Value = Target then
+               return Value (T);
+            end if;
+            Gx := R.Value - Target;
+            Side := (if (Gx < 0.0) = Neg then 0 else 1);
+            X (Side) := T;
+            G (Side) := Gx;
+            W (Side) := Gx;
+            if Last = Side then
+               W (1 - Side) := W (1 - Side) * Half;
+            end if;
+            Last := Side;
+         end loop;
+         return
+           (if Narrow or X (0) + (X (1) - X (0)) * Half <= X (0)
+            then Best
+            else
+              Failure
+                (No_Convergence_Error
+                   ("the bracketing solver reached its step limit")));
+      end Refine;
    begin
       if not L.Ok then
          return L;
@@ -189,39 +226,7 @@ is
       Neg := G (0) < 0.0;
       Old := X (1) - X (0);
       Prev := Old;
-      for Step in 1 .. 200 loop
-         exit when Narrow;
-         Width := X (1) - X (0);
-         T := X (1) - W (1) * (Width / (W (1) - W (0)));
-         if not (T > X (0) and T < X (1)) or Width > Half * Old then
-            T := X (0) + Width * Half;
-         end if;
-         Old := Prev;
-         Prev := Width;
-         exit when T <= X (0) or T >= X (1);
-         R := Evaluate (T);
-         if not R.Ok then
-            return R;
-         elsif R.Value = Target then
-            return Value (T);
-         end if;
-         Gx := R.Value - Target;
-         Side := (if (Gx < 0.0) = Neg then 0 else 1);
-         X (Side) := T;
-         G (Side) := Gx;
-         W (Side) := Gx;
-         if Last = Side then
-            W (1 - Side) := W (1 - Side) * Half;
-         end if;
-         Last := Side;
-      end loop;
-      return
-        (if Narrow or X (0) + (X (1) - X (0)) * Half <= X (0)
-         then Best
-         else
-           Failure
-             (No_Convergence_Error
-                ("the bracketing solver reached its step limit")));
+      return Refine;
    end Solve;
    function Crossflow_Both_Mixed_Peak (Cr : Real) return Peak_Result is
       Check : constant Result := Inputs (0.0, Cr);
