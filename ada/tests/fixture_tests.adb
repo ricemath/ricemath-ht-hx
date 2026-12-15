@@ -80,7 +80,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package Math is new Ricemath_Floats (Real);
       package F is new Fixture_Support (Real, Types);
       use Ricemath_Ht_Hx;
-      use type Error_Kind;
       type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx);
       Current : Id := Unmixed;
       T : constant F.Table := F.Read ("../tests/fixtures/values" &
@@ -118,7 +117,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
                when Counter => Replay (T, "counterflow_ntu", R);
                when Parallel => Replay (T, "parallel_flow_ntu", R);
                when Phase => Replay (T, "phase_change_ntu", R);
-               when Approx => null;
             end case;
             Assert (R.Rows = Counts (Kind) and R.Error_Rows = Errors (Kind), "row counts");
          end loop;

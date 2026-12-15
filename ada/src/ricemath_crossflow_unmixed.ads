@@ -1,4 +1,5 @@
 with Ricemath_Ht_Hx;
+
 generic
    type Real is digits <>;
    with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
@@ -13,5 +14,6 @@ package Ricemath_Crossflow_Unmixed with SPARK_Mode => Off, Pure is
    --  1-exp((ntu**0.22/cr)*(exp(-cr*ntu**0.78)-1)); cr=0 gives 1-exp(-ntu).
    --  Inputs and result have no unit. Invalid_Input: ntu finite and nonnegative,
    --  then cr finite in [0,1]. No_Value: nonfinite result. There is no NTU cap.
-   function Crossflow_Unmixed_Effectiveness_Approx (Ntu, Cr : Real) return Result;
+   function Crossflow_Unmixed_Effectiveness_Approx
+     (Ntu, Cr : Real) return Result;
 end Ricemath_Crossflow_Unmixed;

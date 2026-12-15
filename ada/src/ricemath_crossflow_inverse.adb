@@ -1,6 +1,9 @@
 with Ricemath_Crossflow_Unmixed;
 with Ricemath_Floats;
-package body Ricemath_Crossflow_Inverse with SPARK_Mode => Off is
+
+package body Ricemath_Crossflow_Inverse
+  with SPARK_Mode => Off
+is
    --  Floating arithmetic retains the Rust solver's step and stopping order.
    package U is new Ricemath_Crossflow_Unmixed (Real, Types);
    package Math is new Ricemath_Floats (Real);
@@ -8,25 +11,25 @@ package body Ricemath_Crossflow_Inverse with SPARK_Mode => Off is
    use Ricemath_Ht_Hx;
    type Ends is array (0 .. 1) of Real;
    type Bracket is record
-      X : Ends := [0.0, 1.0];
+      X    : Ends := [0.0, 1.0];
       G, W : Ends;
    end record;
-   function At_N (N, Cr : Real) return Result is
-     (U.Crossflow_Unmixed_Effectiveness (Real'Min (N, Real (1.0e6)), Cr));
-   function Narrow (B : Bracket) return Boolean is
-     (B.X (1) - B.X (0) <= 2.0 * Math.Epsilon *
-       Real'Max (abs B.X (0), abs B.X (1)));
-   function Best (B : Bracket) return Result is
-     (Success (B.X ((if abs B.G (0) <= abs B.G (1) then 0 else 1))));
+   function At_N (N, Cr : Real) return Result
+   is (U.Crossflow_Unmixed_Effectiveness (Real'Min (N, Real (1.0e6)), Cr));
+   function Narrow (B : Bracket) return Boolean
+   is (B.X (1) - B.X (0)
+       <= 2.0 * Math.Epsilon * Real'Max (abs B.X (0), abs B.X (1)));
+   function Best (B : Bracket) return Result
+   is (Success (B.X ((if abs B.G (0) <= abs B.G (1) then 0 else 1))));
    function Refine (Initial : Bracket; Target, Cr : Real) return Result is
-      B : Bracket := Initial;
-      Old : Real := B.X (1) - B.X (0);
-      Prev : Real := Old;
+      B            : Bracket := Initial;
+      Old          : Real := B.X (1) - B.X (0);
+      Prev         : Real := Old;
       Width, X, Gx : Real;
-      Last : Integer := -1;
-      Side : Integer range 0 .. 1;
-      Negative : constant Boolean := B.G (0) < 0.0;
-      R : Result;
+      Last         : Integer := -1;
+      Side         : Integer range 0 .. 1;
+      Negative     : constant Boolean := B.G (0) < 0.0;
+      R            : Result;
    begin
       for Step in 1 .. 200 loop
          exit when Narrow (B);
@@ -54,14 +57,18 @@ package body Ricemath_Crossflow_Inverse with SPARK_Mode => Off is
          end if;
          Last := Side;
       end loop;
-      return (if Narrow (B) or B.X (0) + (B.X (1) - B.X (0)) * 0.5 <= B.X (0)
-        then Best (B) else Failure (No_Convergence_Error
-          ("the bracketing solver reached its step limit")));
+      return
+        (if Narrow (B) or B.X (0) + (B.X (1) - B.X (0)) * 0.5 <= B.X (0)
+         then Best (B)
+         else
+           Failure
+             (No_Convergence_Error
+                ("the bracketing solver reached its step limit")));
    end Refine;
    function Solve (Target, Cr : Real) return Result is
-      B : Bracket;
-      L : Result := At_N (0.0, Cr);
-      R : Result;
+      B     : Bracket;
+      L     : Result := At_N (0.0, Cr);
+      R     : Result;
       Steps : Natural := 0;
    begin
       if not L.Ok then
@@ -72,7 +79,9 @@ package body Ricemath_Crossflow_Inverse with SPARK_Mode => Off is
          exit when L.Value <= Target and Target <= R.Value;
          Steps := Steps + 1;
          if Steps > 2200 or B.X (1) > Math.Max_Value / 2.0 then
-            return Failure (No_Value_Error ("no value of the branch gives the target"));
+            return
+              Failure
+                (No_Value_Error ("no value of the branch gives the target"));
          end if;
          B.X (0) := B.X (1);
          L := R;
@@ -89,13 +98,15 @@ package body Ricemath_Crossflow_Inverse with SPARK_Mode => Off is
       return Refine (B, Target, Cr);
    end Solve;
    function Crossflow_Unmixed_Ntu (Effectiveness, Cr : Real) return Result is
-      Reason : constant String := "must be finite, at least 0 and at most 1";
-      function Above return Result is
-        (Failure (No_Value_Error
-          ("the effectiveness is at or above the largest value of the arrangement")));
+      Reason  : constant String := "must be finite, at least 0 and at most 1";
+      function Above return Result
+      is (Failure
+            (No_Value_Error
+               ("the effectiveness is at or above the largest value of the arrangement")));
       Largest : Result;
    begin
-      if not Math.Is_Finite (Effectiveness) or else Effectiveness < 0.0
+      if not Math.Is_Finite (Effectiveness)
+        or else Effectiveness < 0.0
         or else Effectiveness > 1.0
       then
          return Failure (Invalid ("effectiveness", Reason));
@@ -109,7 +120,11 @@ package body Ricemath_Crossflow_Inverse with SPARK_Mode => Off is
          return Success (-Math.Ln_1p (-Effectiveness));
       end if;
       Largest := At_N (Real (1.0e6), Cr);
-      return (if not Largest.Ok then Largest
-        elsif Effectiveness >= Largest.Value then Above else Solve (Effectiveness, Cr));
+      return
+        (if not Largest.Ok
+         then Largest
+         elsif Effectiveness >= Largest.Value
+         then Above
+         else Solve (Effectiveness, Cr));
    end Crossflow_Unmixed_Ntu;
 end Ricemath_Crossflow_Inverse;

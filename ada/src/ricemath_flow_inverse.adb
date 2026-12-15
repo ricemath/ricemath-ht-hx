@@ -1,5 +1,8 @@
 with Ricemath_Floats;
-package body Ricemath_Flow_Inverse with SPARK_Mode => Off is
+
+package body Ricemath_Flow_Inverse
+  with SPARK_Mode => Off
+is
    --  Floating operations retain the Rust order.
    package Math is new Ricemath_Floats (Real);
    use Math;
@@ -15,15 +18,19 @@ package body Ricemath_Flow_Inverse with SPARK_Mode => Off is
       end if;
       return Success (0.0);
    end Inputs;
-   function Above return Result is
-     (Failure (No_Value_Error
-       ("the effectiveness is at or above the largest value of the arrangement")));
-   function Value (X : Real) return Result is
-     (if Is_Finite (X) then Success (X) else Failure
-       (No_Value_Error ("the result is not a finite value of the type")));
+   function Above return Result
+   is (Failure
+         (No_Value_Error
+            ("the effectiveness is at or above the largest value of the arrangement")));
+   function Value (X : Real) return Result
+   is (if Is_Finite (X)
+       then Success (X)
+       else
+         Failure
+           (No_Value_Error ("the result is not a finite value of the type")));
    function Counterflow_Ntu (Effectiveness, Cr : Real) return Result is
       Check : constant Result := Inputs (Effectiveness, Cr);
-      W, D : Real;
+      W, D  : Real;
    begin
       if not Check.Ok then
          return Check;
@@ -36,7 +43,7 @@ package body Ricemath_Flow_Inverse with SPARK_Mode => Off is
    end Counterflow_Ntu;
    function Parallel_Flow_Ntu (Effectiveness, Cr : Real) return Result is
       Check : constant Result := Inputs (Effectiveness, Cr);
-      S, U : Real;
+      S, U  : Real;
    begin
       if not Check.Ok then
          return Check;
@@ -48,7 +55,11 @@ package body Ricemath_Flow_Inverse with SPARK_Mode => Off is
    function Phase_Change_Ntu (Effectiveness : Real) return Result is
       Check : constant Result := Inputs (Effectiveness, 0.0);
    begin
-      return (if not Check.Ok then Check elsif Effectiveness = 1.0 then Above
-        else Value (-Ln_1p (-Effectiveness)));
+      return
+        (if not Check.Ok
+         then Check
+         elsif Effectiveness = 1.0
+         then Above
+         else Value (-Ln_1p (-Effectiveness)));
    end Phase_Change_Ntu;
 end Ricemath_Flow_Inverse;

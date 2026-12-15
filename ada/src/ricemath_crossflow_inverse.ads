@@ -1,4 +1,5 @@
 with Ricemath_Ht_Hx;
+
 generic
    type Real is digits <>;
    with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
