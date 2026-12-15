@@ -15,12 +15,6 @@ package body Docs_Tests is
    Example_Path : constant String := "examples/hx_example.adb";
    Fence        : constant String := "```";
 
-   --  Each public function: its unit file and its name.
-   type Entry_Type is record
-      File : access constant String;
-      Name : access constant String;
-   end record;
-
    function Read_Lines (Path : String) return Lines is
       File   : Ada.Text_IO.File_Type;
       Result : Lines;
@@ -165,6 +159,12 @@ package body Docs_Tests is
    procedure Check_Alire is
       Alire : constant Lines := Read_Lines ("alire.toml");
       Prefix : constant String := "description = """;
+      Fields : constant array (1 .. 7) of Unbounded_String :=
+        [To_Unbounded_String ("long-description = "), To_Unbounded_String ("website = "),
+         To_Unbounded_String ("authors = [""Kevin J. Rice""]"),
+         To_Unbounded_String ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
+         To_Unbounded_String ("maintainers-logins = [""justanyone""]"),
+         To_Unbounded_String ("licenses = "), To_Unbounded_String ("tags = ")];
    begin
       for L of Alire loop
          declare
@@ -176,12 +176,7 @@ package body Docs_Tests is
             end if;
          end;
       end loop;
-      for Field of
-        [To_Unbounded_String ("long-description = "), To_Unbounded_String ("website = "),
-         To_Unbounded_String ("authors = [""Kevin J. Rice""]"),
-         To_Unbounded_String ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
-         To_Unbounded_String ("maintainers-logins = [""justanyone""]"),
-         To_Unbounded_String ("licenses = "), To_Unbounded_String ("tags = ")]
+      for Field of Fields
       loop
          Assert (Contains (Alire, To_String (Field)), "alire.toml has no " & To_String (Field));
       end loop;
