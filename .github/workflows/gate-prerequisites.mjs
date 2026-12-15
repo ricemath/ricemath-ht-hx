@@ -299,6 +299,7 @@ const gateTools = [...new Set([
 ])];
 const gateTargets = [...gate.matchAll(/^require_target (\S+)$/gm)].map((match) => match[1]);
 const providers = {
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
   'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
