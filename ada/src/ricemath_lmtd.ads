@@ -11,9 +11,11 @@ package Ricemath_Lmtd with SPARK_Mode => Off, Pure is
    function Log_Mean_Temperature_Difference (Dt_A, Dt_B : Real) return Result;
    --  Log mean of thi-tco and tho-tci (temperature interval); inputs use one scale.
    --  Invalid_Input: nonfinite inputs in order. No_Value: nonpositive/nonfinite ends or result.
-   function Counterflow_Lmtd (Thi, Tho, Tci, Tco : Real) return Result;
+   function Counterflow_Lmtd
+     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result;
    --  Log mean of thi-tci and tho-tco; same units and errors as Counterflow_Lmtd.
-   function Parallel_Flow_Lmtd (Thi, Tho, Tci, Tco : Real) return Result;
+   function Parallel_Flow_Lmtd
+     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result;
    type Pr_Result (Ok : Boolean := False) is record
       case Ok is
          when True =>

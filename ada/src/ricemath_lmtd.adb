@@ -73,10 +73,12 @@ package body Ricemath_Lmtd is
       B := (if Parallel then Tho - Tco else Tho - Tci);
       return Log_Mean (A, B, True);
    end End_Mean;
-   function Counterflow_Lmtd (Thi, Tho, Tci, Tco : Real) return Result
-   is (End_Mean (Thi, Tho, Tci, Tco, False));
-   function Parallel_Flow_Lmtd (Thi, Tho, Tci, Tco : Real) return Result
-   is (End_Mean (Thi, Tho, Tci, Tco, True));
+   function Counterflow_Lmtd
+     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result
+   is (End_Mean (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, False));
+   function Parallel_Flow_Lmtd
+     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result
+   is (End_Mean (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, True));
    function P_And_R
      (T_In, T_Out, T_Other_In, T_Other_Out : Real) return Pr_Result
    is

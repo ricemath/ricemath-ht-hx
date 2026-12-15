@@ -63,7 +63,8 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
            (if Mean then "mean_difference" else "correction_any") & Suffix);
          Arr : Arrangement;
          Name : F.Strings.Vector;
-         PR : Pr_Result;
+         PR, Other : Pr_Result;
+         Good, Errors : Natural := 0;
          function Evaluate (Variant : String; A : F.Real_Array) return Result is
          begin
             if not Mean then return Correction_Factor (Arr, A (1), A (2));
@@ -93,12 +94,27 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
             if not Mean then for I in 3 .. 5 loop Row.Fields.Append ("-"); end loop; end if;
             One.Rows.Clear; One.Rows.Append (Row);
             Replay_Row (One, F.Get (Data, Row, "function"), Summary);
-            if Mean and then PR.Ok and then F.Get (Data, Row, "function") /= "p_and_r" then
-               Assert (Got (Ua_From_Temperatures (Arr, F.Number (F.Get (Data, Row, "a1")),
-                 F.Number (F.Get (Data, Row, "a2")), F.Number (F.Get (Data, Row, "a3")),
-                 F.Number (F.Get (Data, Row, "a4")), 0.0)) = 0.0, "zero duty");
+            Good := Good + Summary.Rows - Summary.Error_Rows;
+            Errors := Errors + Summary.Error_Rows;
+            if Mean and then Summary.Error_Rows = 0 and then F.Get (Data, Row, "function") /= "p_and_r" then
+               declare
+                  A : constant F.Real_Array := F.Arguments (Data, Row);
+               begin
+                  PR := P_And_R (A (3), A (4), A (1), A (2));
+                  Other := P_And_R (A (1), A (2), A (3), A (4));
+                  Assert (PR.Ok, "cold stream ratios exist");
+                  if PR.R > 0.0 then
+                     Assert (Other.Ok, "other stream ratios exist");
+                     Assert (abs (PR.P * PR.R - Other.P) <= 4096.0 * Math.Epsilon and
+                       abs (PR.R * Other.R - 1.0) <= 4096.0 * Math.Epsilon, "stream ratios");
+                  else Assert (not Other.Ok, "unchanged stream has no capacity ratio");
+                  end if;
+                  Assert (Got (Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), 0.0)) = 0.0, "zero duty");
+               end;
             end if;
          end loop;
+         Assert (Good > 0 and Errors > 0, "extra replay coverage");
+         if Mean then Assert (Good = 480 and Errors = 29, "mean replay counts"); end if;
       end Extra_Replay;
       type Positive_Array is array (Positive range <>) of Positive;
       type Grid is array (Positive range <>) of Real;
