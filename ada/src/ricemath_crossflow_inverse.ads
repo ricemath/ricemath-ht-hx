@@ -9,7 +9,6 @@ package Ricemath_Crossflow_Inverse with SPARK_Mode => Off, Pure is
    --  Solve sum(P(n+1,ntu)*P(n+1,cr*ntu))/(cr*ntu)=effectiveness.
    --  At cr=0: -ln(1-effectiveness). All values have no unit.
    --  Invalid_Input: effectiveness then cr, each finite in [0,1].
-   --  No_Value: effectiveness=1, target>=value at 1e6 for cr>0, or nonfinite result.
-   --  No_Convergence: the Illinois/bisection solver reaches its step limit.
+   --  No_Value: e=1, e>=value at 1e6 for cr>0, or nonfinite; No_Convergence: solver limit.
    function Crossflow_Unmixed_Ntu (Effectiveness, Cr : Real) return Result;
 end Ricemath_Crossflow_Inverse;
