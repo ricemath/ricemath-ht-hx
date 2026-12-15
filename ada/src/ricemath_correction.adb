@@ -10,6 +10,9 @@ package body Ricemath_Correction is
    package Flow is new Ricemath_Flow_Inverse (Real, Types);
    use Math;
    use Types;
+   use Mixed;
+   function No (Reason : String) return Result
+   is (Failure (No_Value_Error (Reason)));
    use Ricemath_Ht_Hx;
    function Inputs (P, R : Real; N : Natural := 1) return Result is
    begin
@@ -44,21 +47,21 @@ package body Ricemath_Correction is
       if not Check.Ok then
          return Check;
       elsif R = 0.0 then
-         return Mixed.Value (1.0);
+         return Value (1.0);
       end if;
       S := Sqrt (1.0 + R * R);
       P1 := 2.0 / (1.0 + R + S);
       if Shell_Passes = 1 then
-         return Mixed.Value (P1);
+         return Value (P1);
       end if;
       N := Real (Long_Float (Shell_Passes));
       W := P1 / (1.0 - P1);
       D := 1.0 - R;
       if D = 0.0 then
-         return Mixed.Value ((N * W) / (N * W + 1.0));
+         return Value ((N * W) / (N * W + 1.0));
       end if;
       G := Exp_M1 (N * Ln_1p (W * D));
-      return Mixed.Value (1.0 / (1.0 + D / G));
+      return Value (1.0 / (1.0 + D / G));
    end Shell_Tube_Max_P;
    function Shell_Tube_Correction_Factor
      (P, R : Real; Shell_Passes : Natural) return Result
@@ -72,12 +75,9 @@ package body Ricemath_Correction is
       end if;
       D := 1.0 - R;
       if P = 0.0 or R = 0.0 then
-         return Mixed.Value (1.0);
+         return Value (1.0);
       elsif P >= 1.0 or else P * R >= 1.0 then
-         return
-           Failure
-             (No_Value_Error
-                ("P is at or above 1, or P times R is at or above 1"));
+         return No ("P is at or above 1, or P times R is at or above 1");
       end if;
       if Shell_Passes > 1 then
          Limit := Shell_Tube_Max_P (R, Shell_Passes);
@@ -85,26 +85,21 @@ package body Ricemath_Correction is
             return Limit;
          elsif P >= Limit.Value then
             return
-              Failure
-                (No_Value_Error
-                   ("P is at or above the largest P of this R and shell count"));
+              No ("P is at or above the largest P of this R and shell count");
          end if;
       end if;
       P1 := P_Of_One_Shell (P, R, Shell_Passes);
       S := Sqrt (1.0 + R * R);
       Lo := 2.0 - P1 * (R + 1.0 + S);
       if Lo <= 0.0 then
-         return
-           Failure
-             (No_Value_Error
-                ("P is at or above the largest P of the 1-2 exchanger"));
+         return No ("P is at or above the largest P of the 1-2 exchanger");
       end if;
       Num :=
         (if D = 0.0
          then P1 / (1.0 - P1)
          else Ln_1p (-(P1 * D) / (1.0 - P1 * R)) / (-D));
       Den := Ln_1p (2.0 * P1 * S / Lo);
-      return Mixed.Value (S * Num / Den);
+      return Value (S * Num / Den);
    end Shell_Tube_Correction_Factor;
    function Correction_Factor (A : Arrangement; P, R : Real) return Result is
       Check  : constant Result := Inputs (P, R);
@@ -126,18 +121,18 @@ package body Ricemath_Correction is
                     "no correction factor for crossflow with both fluids mixed"));
 
          when Counterflow          =>
-            return Mixed.Value (1.0);
+            return Value (1.0);
 
          when others               =>
             null;
       end case;
       if P = 0.0 then
-         return Mixed.Value (1.0);
+         return Value (1.0);
       end if;
       V := (if R <= 1.0 then P else P * R);
       Cr := (if R <= 1.0 then R else 1.0 / R);
       if V >= 1.0 then
-         return Failure (No_Value_Error ("P times R is at or above 1"));
+         return No ("P times R is at or above 1");
       end if;
       Nc := Flow.Counterflow_Ntu (V, Cr);
       if not Nc.Ok then
@@ -153,6 +148,6 @@ package body Ricemath_Correction is
       if not Na.Ok then
          return Na;
       end if;
-      return Mixed.Value (Nc.Value / Na.Value);
+      return Value (Nc.Value / Na.Value);
    end Correction_Factor;
 end Ricemath_Correction;

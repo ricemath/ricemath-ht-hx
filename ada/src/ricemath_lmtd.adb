@@ -8,6 +8,9 @@ package body Ricemath_Lmtd is
    package Correction is new Ricemath_Correction (Real, Types);
    use Math;
    use Types;
+   use Shared;
+   function No (Reason : String) return Result
+   is (Failure (No_Value_Error (Reason)));
    use Ricemath_Ht_Hx;
    function Log_Mean (A, B : Real) return Result is
       Lo : constant Real := Minimum (A, B);
@@ -15,11 +18,11 @@ package body Ricemath_Lmtd is
       R  : Real;
    begin
       if Hi = Lo then
-         return Shared.Value (Hi);
+         return Value (Hi);
       end if;
       R := Hi / Lo;
       return
-        Shared.Value
+        Value
           ((if R <= 2.0
             then (Hi - Lo) / Ln_1p ((Hi - Lo) / Lo)
             elsif Is_Finite (R)
@@ -68,9 +71,8 @@ package body Ricemath_Lmtd is
         or else B <= 0.0
       then
          return
-           Failure
-             (No_Value_Error
-                ("end temperature differences must be finite and greater than zero"));
+           No
+             ("end temperature differences must be finite and greater than zero");
       end if;
       return Log_Mean (A, B);
    end End_Mean;
@@ -139,7 +141,7 @@ package body Ricemath_Lmtd is
       if not Mean.Ok then
          return Mean;
       end if;
-      return Shared.Value (F.Value * Mean.Value);
+      return Value (F.Value * Mean.Value);
    end Mean_Temperature_Difference;
    function Ua_From_Temperatures
      (A : Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Real)
@@ -160,6 +162,6 @@ package body Ricemath_Lmtd is
       if not Mean.Ok then
          return Mean;
       end if;
-      return Shared.Value (Duty / Mean.Value);
+      return Value (Duty / Mean.Value);
    end Ua_From_Temperatures;
 end Ricemath_Lmtd;
