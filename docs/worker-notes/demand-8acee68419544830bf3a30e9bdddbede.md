@@ -15,3 +15,5 @@ The gate retry has again passed Rust, C, Go lint, and Go race tests; waiting for
 The archive failure is reproducible: piped git archive output is truncated to 12 KiB here; file output gives a valid 1.1 MB tar. Changed the gate to write its archive into the existing temporary directory before extraction; all isolation assertions remain intact.
 The gate with file-based archive output has reached the isolated Go module test without the prior tar failure. Earlier Rust, C, and Go checks remain green.
 The isolated Go module passed. Ada proofs (27 checks), Ada tests, and WebAssembly replay (10082 equal-bit fixture rows) passed; the gate is checking Excel and the remaining wrappers. gnatcheck is skipped by the gate because unavailable.
+Excel XLL lint remains in progress; no new gate failure has appeared. Continue waiting for the full gate result.
+Excel XLL reached Wine, which failed creating its server directory under read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR=/tmp/hx-simd-1-runtime as well as the writable cache; no application failure was reported.
