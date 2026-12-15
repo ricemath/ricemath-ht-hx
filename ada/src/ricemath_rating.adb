@@ -55,9 +55,9 @@ package body Ricemath_Rating is
       elsif T_Cold_In > T_Hot_In then
          return Bad ("t_cold_in", "must be at most t_hot_in");
       elsif not Math.Is_Finite (C_Hot) or else C_Hot <= 0.0 then
-         return Bad ("c_hot", "must be finite and positive");
+         return Bad ("c_hot", "must be finite and greater than 0");
       elsif not Math.Is_Finite (C_Cold) or else C_Cold <= 0.0 then
-         return Bad ("c_cold", "must be finite and positive");
+         return Bad ("c_cold", "must be finite and greater than 0");
       elsif not Math.Is_Finite (Ua) or else Ua < 0.0 then
          return Bad ("ua", "must be finite and at least 0");
       end if;

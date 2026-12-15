@@ -76,6 +76,36 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
          Assert ((if Name = "" then R.Failure.Kind = No_Value else
            R.Failure.Kind = Invalid_Input and then Image (R.Failure.Name) = Name), "error order");
       end Bad;
+      procedure Flow_Properties is
+         package WT is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+         package WF is new Ricemath_Flow (Long_Float, WT);
+         A, B : Real;
+         X : T.Result;
+      begin
+         for C of Reals'[0.0, 0.25, 0.75, 1.0] loop
+            for N of Reals'[0.0, 0.01, 0.5, 2.0, 9.0] loop
+               for I in 0 .. 2 loop
+                  X := (case I is
+                    when 0 => Counterflow_Effectiveness (N, C),
+                    when 1 => Parallel_Flow_Effectiveness (N, C),
+                    when others => Phase_Change_Effectiveness (N));
+                  A := Got (X);
+                  B := Real ((case I is
+                    when 0 => WF.Counterflow_Effectiveness (Long_Float (N), Long_Float (C)),
+                    when 1 => WF.Parallel_Flow_Effectiveness (Long_Float (N), Long_Float (C)),
+                    when others => WF.Phase_Change_Effectiveness (Long_Float (N))).Value);
+                  Assert (abs (A - B) <= 16.0 * Real'Model_Epsilon * B, "precision agreement");
+               end loop;
+               A := Got (Counterflow_Effectiveness (N, 1.0));
+               B := Got (Counterflow_Effectiveness (N, Real (1.0 - 1.0e-9)));
+               Assert (abs (A - B) <= Real (1.0e-8) * A, "continuity");
+            end loop;
+            Assert (abs (Got (Counterflow_Effectiveness (1.0e-9, C)) - 1.0e-9) <=
+              Real'Max (4.0e-18, 16.0 * Real'Model_Epsilon * 1.0e-9), "small cf");
+            Assert (abs (Got (Parallel_Flow_Effectiveness (1.0e-9, C)) - 1.0e-9) <=
+              Real'Max (4.0e-18, 16.0 * Real'Model_Epsilon * 1.0e-9), "small pf");
+         end loop;
+      end Flow_Properties;
       procedure Limits is
          Nan : constant Real := F.Number ("nan");
          A : constant Arrangement := (Shell_Tube, 0);
@@ -100,7 +130,7 @@ procedure Flow_Rating_Tests with SPARK_Mode => Off is
          R, Zero, Equal, Swapped : Rating_Result;
          E, P : Real;
       begin
-      Limits;
+      Limits; Flow_Properties;
       for I in Counts'Range loop
          Current := I;
          Replay (Data, (case I is
