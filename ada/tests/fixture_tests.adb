@@ -47,28 +47,13 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package V is new Ricemath_Flow_Inverse (Real, Types);
       use Ricemath_Ht_Hx; use U; use I; use V;
       type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx); Current : Id := Unmixed;
-      --  Reuse the evaluator for replay, exact-series bounds, and precision checks.
-      function Approximation (N, C : Real) return Types.Result is
-         package Long_Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
-         package Long_U is new Ricemath_Crossflow_Unmixed (Long_Float, Long_Types);
-         E : constant Types.Result := Crossflow_Unmixed_Effectiveness_Approx (N, C);
-         Wide_E : constant Long_Types.Result :=
-           Long_U.Crossflow_Unmixed_Effectiveness_Approx (Long_Float (N), Long_Float (C));
-      begin
-         if E.Ok then
-            Assert (E.Value >= 0.0 and E.Value <= 1.0, "approximation range");
-            Assert (Wide_E.Ok and then abs (Long_Float (E.Value) - Wide_E.Value)
-              <= 1.0e-5, "approximation precision agreement");
-         end if;
-         return E;
-      end Approximation;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
          pragma Unreferenced (Variant);
          A : constant Real := Args (1); B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
       begin
          return (case Current is
             when Unmixed => Crossflow_Unmixed_Effectiveness (A, B),
-            when Approx => Approximation (A, B),
+            when Approx => Crossflow_Unmixed_Effectiveness_Approx (A, B),
             when Inverse => Crossflow_Unmixed_Ntu (A, B),
             when Counter => Counterflow_Ntu (A, B),
             when Parallel => Parallel_Flow_Ntu (A, B),
@@ -76,6 +61,11 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       end Evaluate;
       procedure Replay is new F.Replay (Evaluate);
       procedure Replays is
+         package Long_Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+         package Long_U is new Ricemath_Crossflow_Unmixed (Long_Float, Long_Types);
+         E : Types.Result;
+         Wide_E : Long_Types.Result;
+         N, C : Real;
          Small : constant Boolean := Real'Machine_Mantissa = 24;
          Counts : constant array (Id) of Natural :=
            [152, (if Small then 59 else 61), (if Small then 123 else 131),
@@ -93,9 +83,15 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          --  Given generated approximation rows, compare with the exact-series column.
          for Row of Data.Rows loop
             if F.Get (Data, Row, "error") = "-" then
-               Assert (abs (Long_Float (Approximation
-                 (F.Number (F.Get (Data, Row, "a1")), F.Number (F.Get (Data, Row, "a2"))).Value)
-                 - F.Oracle (F.Get (Data, Row, "x"))) <= 0.04, "approximation error");
+               N := F.Number (F.Get (Data, Row, "a1"));
+               C := F.Number (F.Get (Data, Row, "a2"));
+               E := Crossflow_Unmixed_Effectiveness_Approx (N, C);
+               Wide_E := Long_U.Crossflow_Unmixed_Effectiveness_Approx (Long_Float (N), Long_Float (C));
+               Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= 1.0, "approximation range");
+               Assert (Wide_E.Ok and then abs (Long_Float (E.Value) - Wide_E.Value)
+                 <= 1.0e-5, "approximation precision agreement");
+               Assert (abs (Long_Float (E.Value) - F.Oracle (F.Get (Data, Row, "x")))
+                 <= 0.04, "approximation error");
             end if;
          end loop;
          for Kind in Id loop
@@ -219,7 +215,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Wrong := True;
       Reject_Replay ("phase_change_effectiveness", "failed rows:");
       T.Rows.Reverse_Elements;
-      Replays; Properties; Limits; Assert (Approximation (2.0e6, 0.0).Value = 1.0, "approximation has no NTU cap");
+      Replays; Properties; Limits; Assert (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0).Value = 1.0, "approximation has no NTU cap");
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
