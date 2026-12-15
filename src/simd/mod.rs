@@ -6,8 +6,7 @@ mod x86_64;
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        std::is_x86_feature_detected!("avx2")
-            && std::env::var_os("RICEMATH_HX_FORCE_SCALAR").is_none()
+        std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_HX_FORCE_SCALAR").is_none()
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     {

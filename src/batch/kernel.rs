@@ -13,7 +13,7 @@ pub(super) const MAX_LANES: usize = 64;
 /// The name of the kernel in use.
 /// # Usage
 /// Call it to learn which lane kernel the batch functions use. It returns `"scalar"` or `"avx2"`.
-/// Set `RICEMATH_HX_FORCE_SCALAR` to force the scalar kernel in tests.
+/// Set `RICEMATH_HX_FORCE_SCALAR` at build time to force scalar in tests.
 /// # Examples
 /// ```
 /// assert!(["scalar", "avx2"].contains(&ricemath_ht_hx::batch::batch_kernel()));

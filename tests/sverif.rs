@@ -2541,7 +2541,7 @@ fn d1_types_dependencies_and_version() {
     assert!(lib.contains("pub use error::Error;"));
     assert!(lib.contains("pub use float::Float;"));
     assert!(lib.contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]"));
-    assert!(lib.contains("#![cfg_attr(feature = \"simd\"), deny(unsafe_code))]"));
+    assert!(lib.contains("#![cfg_attr(feature = \"simd\", deny(unsafe_code))]"));
     assert!(lib.contains("#![cfg_attr(not(feature = \"std\"), no_std)]"));
     assert!(lib.contains("/// The crate version, from `Cargo.toml`."));
     assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));

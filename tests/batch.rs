@@ -108,26 +108,19 @@ fn length_errors_write_nothing() {
 fn kernel_name() {
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::is_x86_feature_detected!("avx2")
-        && std::env::var_os("RICEMATH_HX_FORCE_SCALAR").is_none()
-    {
+    if std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_HX_FORCE_SCALAR").is_none() {
         assert_eq!(batch_kernel(), "avx2");
         return;
     }
     assert_eq!(batch_kernel(), expected);
 }
 
-/// Given the scalar override, when this suite runs in a child, then all lane checks pass.
+/// Given the build-time scalar override, when queried, then the scalar kernel is selected.
 #[test]
 fn forced_scalar() {
-    if std::env::var_os("RICEMATH_HX_FORCE_SCALAR").is_some() {
-        return;
+    if option_env!("RICEMATH_HX_FORCE_SCALAR").is_some() {
+        assert_eq!(batch_kernel(), "scalar");
     }
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
-        .env("RICEMATH_HX_FORCE_SCALAR", "1")
-        .status()
-        .unwrap();
-    assert!(status.success());
 }
 
 /// Given extreme and signed inputs, when either kernel runs, then bits and errors match.

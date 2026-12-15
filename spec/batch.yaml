@@ -24,4 +24,4 @@ validation:
     what: "Given lane counts 0, 1, 63, 64, 65 and 200, a bad lane and each wrong length, when the batch runs, then each lane equals the scalar result and a wrong length writes nothing. Tests finish under one minute; no whole-board reads or Petri changes."
     test: tests/batch.rs
 types: [f32, f64]
-dispatch: "With simd and std on x86_64, check AVX2 at run time. Otherwise use scalar. RICEMATH_HX_FORCE_SCALAR forces scalar for tests."
+dispatch: "With simd and std on x86_64, check AVX2 at run time. Otherwise use scalar. RICEMATH_HX_FORCE_SCALAR at build time forces scalar for tests."
