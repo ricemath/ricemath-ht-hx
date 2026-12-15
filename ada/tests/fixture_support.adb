@@ -2,11 +2,9 @@ with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
 with Interfaces;
-with Ricemath_Floats;
 
 package body Fixture_Support with SPARK_Mode => Off is
    --  Oracle comparisons use floating arithmetic.
-   package Math is new Ricemath_Floats (Real);
    use Ada.Strings.Unbounded;
    use type Ada.Containers.Count_Type;
    function Split (Line : String) return Strings.Vector is
@@ -138,7 +136,7 @@ package body Fixture_Support with SPARK_Mode => Off is
             declare
                Y : constant Long_Float := Long_Float (Got.Value);
                O : constant Long_Float := Num ("o");
-               Unit : constant Long_Float := Long_Float (Math.Epsilon) * Num ("scale");
+               Unit : constant Long_Float := Long_Float (Real'Model_Epsilon) * Num ("scale");
                Bound : constant Long_Float := Num ("k") * Unit;
             begin
                Check (abs (Y - O) <= Bound, R, "O: outside bound");
