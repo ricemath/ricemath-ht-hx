@@ -213,12 +213,44 @@ is
    function Solve
      (Lo, Hi : Real; Grow : Boolean; Target : Real) return Types.Result
    is
-      B            : Bracket := (Lo => Lo, Hi => Hi, others => <>);
-      L            : Types.Result := Evaluate (Lo);
-      R            : Types.Result;
-      X, Width, Gx : Real;
-      Negative     : Boolean;
-      Steps        : Natural := 0;
+      B     : Bracket := (Lo => Lo, Hi => Hi, others => <>);
+      L     : Types.Result := Evaluate (Lo);
+      R     : Types.Result;
+      Steps : Natural := 0;
+      function Refine (B : in out Bracket; Target : Real) return Types.Result;
+      function Refine (B : in out Bracket; Target : Real) return Types.Result
+      is
+         X, Width, Gx : Real;
+         Negative     : constant Boolean := B.G_Lo < 0.0;
+         R            : Types.Result;
+      begin
+         for Step in 1 .. 200 loop
+            exit when Narrow (B);
+            Width := B.Hi - B.Lo;
+            X := B.Hi - B.W_Hi * (Width / (B.W_Hi - B.W_Lo));
+            if not (X > B.Lo and X < B.Hi) or Width > Half * B.Width_0 then
+               X := B.Lo + Width * Half;
+            end if;
+            B.Width_0 := B.Width_1;
+            B.Width_1 := Width;
+            exit when X <= B.Lo or X >= B.Hi;
+            R := Evaluate (X);
+            if not R.Ok then
+               return R;
+            elsif R.Value = Target then
+               return Value (X);
+            end if;
+            Gx := R.Value - Target;
+            Move_End (B, X, Gx, Negative);
+         end loop;
+         if Narrow (B) or B.Lo + (B.Hi - B.Lo) * Half <= B.Lo then
+            return Best (B);
+         end if;
+         return
+           Types.Failure
+             (No_Convergence_Error
+                ("the bracketing solver reached its step limit"));
+      end Refine;
    begin
       if not L.Ok then
          return L;
@@ -253,35 +285,9 @@ is
       B.G_Hi := R.Value - Target;
       B.W_Lo := B.G_Lo;
       B.W_Hi := B.G_Hi;
-      Negative := B.G_Lo < 0.0;
       B.Width_0 := B.Hi - B.Lo;
       B.Width_1 := B.Width_0;
-      for Step in 1 .. 200 loop
-         exit when Narrow (B);
-         Width := B.Hi - B.Lo;
-         X := B.Hi - B.W_Hi * (Width / (B.W_Hi - B.W_Lo));
-         if not (X > B.Lo and X < B.Hi) or Width > Half * B.Width_0 then
-            X := B.Lo + Width * Half;
-         end if;
-         B.Width_0 := B.Width_1;
-         B.Width_1 := Width;
-         exit when X <= B.Lo or X >= B.Hi;
-         R := Evaluate (X);
-         if not R.Ok then
-            return R;
-         elsif R.Value = Target then
-            return Value (X);
-         end if;
-         Gx := R.Value - Target;
-         Move_End (B, X, Gx, Negative);
-      end loop;
-      if Narrow (B) or B.Lo + (B.Hi - B.Lo) * Half <= B.Lo then
-         return Best (B);
-      end if;
-      return
-        Types.Failure
-          (No_Convergence_Error
-             ("the bracketing solver reached its step limit"));
+      return Refine (B, Target);
    end Solve;
    function Crossflow_Both_Mixed_Peak (Cr : Real) return Peak_Result is
       Check : constant Types.Result := Inputs (0.0, Cr);
