@@ -69,6 +69,4 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
       Assert (not E.Ok and then E.Failure.Kind = No_Value, "peak excluded");
    end Checks;
    procedure Single is new Checks (Float); procedure Double is new Checks (Long_Float);
-begin
-   Single; Double;
-end Crossflow_Mixed_Tests;
+begin Single; Double; end Crossflow_Mixed_Tests;
