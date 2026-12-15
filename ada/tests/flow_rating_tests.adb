@@ -1,0 +1,107 @@
+with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Strings.Fixed;
+with Fixture_Support;
+with Ricemath_Ht_Hx;
+with Ricemath_Flow;
+with Ricemath_Rating;
+procedure Flow_Rating_Tests with SPARK_Mode => Off is
+   --  Replay and properties use the caller's floating precision.
+   generic type Real is digits <>;
+   procedure Checks;
+   procedure Checks is
+      package T is new Ricemath_Ht_Hx.Real_Types (Real);
+      package F is new Fixture_Support (Real, T);
+      package Flow is new Ricemath_Flow (Real, T);
+      package Rating is new Ricemath_Rating (Real, T);
+      use Ricemath_Ht_Hx; use Flow; use Rating;
+      Current : Natural := 0;
+      function Arrangement_Of (Variant : String) return Arrangement is
+         Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+         V : constant String := Variant (Variant'First ..
+           (if Slash = 0 then Variant'Last else Slash - 1));
+      begin
+         if V = "shell_tube_1" then return (Shell_Tube, 1);
+         elsif V = "shell_tube_2" then return (Shell_Tube, 2);
+         elsif V = "shell_tube_0" then return (Shell_Tube, 0);
+         else return (Kind => Arrangement_Kind'Value (V)); end if;
+      end Arrangement_Of;
+      function Evaluate (Variant : String; A : F.Real_Array) return T.Result is
+         R : Rating_Result;
+      begin
+         case Current is
+            when 0 => return Counterflow_Effectiveness (A (1), A (2));
+            when 1 => return Parallel_Flow_Effectiveness (A (1), A (2));
+            when 2 => return Phase_Change_Effectiveness (A (1));
+            when 3 => return Effectiveness (Arrangement_Of (Variant), A (1), A (2));
+            when others =>
+               R := Rate (Arrangement_Of (Variant), A (1), A (2), A (3), A (4), A (5));
+               if not R.Ok then return T.Failure (R.Failure); end if;
+               if Ada.Strings.Fixed.Index (Variant, "/duty") > 0 then
+                  return T.Success (R.Value.Duty);
+               elsif Ada.Strings.Fixed.Index (Variant, "/t_hot_out") > 0 then
+                  return T.Success (R.Value.T_Hot_Out);
+               else return T.Success (R.Value.T_Cold_Out); end if;
+         end case;
+      end Evaluate;
+      procedure Replay is new F.Replay (Evaluate);
+      Data : constant F.Table := F.Read ("../tests/fixtures/values" &
+        (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+      Report : F.Report;
+      Counts : constant array (0 .. 4) of Natural := [151, 151, 19, 105, 236];
+      Errors : constant array (0 .. 4) of Natural := [7, 7, 3, 9, 20];
+      function Got (R : T.Result) return Real is
+      begin
+         Assert (R.Ok, "expected flow value"); return R.Value;
+      end Got;
+      procedure Close (X, Y : Real) is
+      begin
+         Assert (abs (X - Y) <= 128.0 * Real'Model_Epsilon * abs Y, "property");
+      end Close;
+      type Reals is array (Positive range <>) of Real;
+      R, Zero, Equal, Swapped : Rating_Result;
+      E, P : Real;
+   begin
+      for I in Counts'Range loop
+         Current := I;
+         Replay (Data, (case I is
+           when 0 => "counterflow_effectiveness", when 1 => "parallel_flow_effectiveness",
+           when 2 => "phase_change_effectiveness", when 3 => "effectiveness",
+           when others => "rate"), Report);
+         Assert (Report.Rows = Counts (I) and Report.Error_Rows = Errors (I), "all rows");
+      end loop;
+      for C of Reals'[0.0, 0.1, 0.5, 0.9, Real (1.0 - 2.0**(-20)), 1.0] loop
+         for N of Reals'[0.0, 1.0e-9, 1.0e-6, 0.1, 0.7, 1.0, 3.0, 12.0, 60.0] loop
+            E := Got (Counterflow_Effectiveness (N, C));
+            P := Got (Parallel_Flow_Effectiveness (N, C));
+            Assert (E >= 0.0 and E <= 1.0 and P <= E * (1.0 + 4.0 * Real'Model_Epsilon), "bounds");
+            Assert (P <= (1.0 / (1.0 + C)) * (1.0 + 4.0 * Real'Model_Epsilon), "parallel limit");
+            Close (Got (Counterflow_Effectiveness (N, 1.0)), N / (1.0 + N));
+            Assert (Got (Counterflow_Effectiveness (N, 0.0)) = Got (Phase_Change_Effectiveness (N)), "cr zero");
+         end loop;
+      end loop;
+      for Kind in Arrangement_Kind loop
+         for Ch of Reals'[1.0, 2.0] loop
+            declare A : constant Arrangement := (if Kind = Shell_Tube then
+              (Shell_Tube, 2) else (Kind => Kind)); begin
+               R := Rate (A, 100.0, 20.0, Ch, 3.0, 4.0);
+               Zero := Rate (A, 100.0, 20.0, Ch, 3.0, 0.0);
+               Equal := Rate (A, 100.0, 100.0, Ch, 3.0, 4.0);
+               Swapped := Rate (A, 100.0, 20.0, 3.0, Ch, 4.0);
+               Assert (R.Ok and Zero.Ok and Equal.Ok and Swapped.Ok, "ratings");
+               Close (Ch * (100.0 - R.Value.T_Hot_Out), R.Value.Duty);
+               Close (3.0 * (R.Value.T_Cold_Out - 20.0), R.Value.Duty);
+               Close (Swapped.Value.Duty, R.Value.Duty);
+               Close (100.0 - Swapped.Value.T_Hot_Out, R.Value.T_Cold_Out - 20.0);
+               Assert (R.Value.T_Hot_Out in 20.0 .. 100.0 and R.Value.T_Cold_Out in 20.0 .. 100.0, "outlets");
+               Assert (Zero.Value.Duty = 0.0 and Zero.Value.T_Hot_Out = 100.0 and
+                 Zero.Value.T_Cold_Out = 20.0 and Equal.Value.Duty = 0.0 and
+                 Equal.Value.T_Hot_Out = 100.0 and Equal.Value.T_Cold_Out = 100.0, "zero and equal");
+            end;
+         end loop;
+      end loop;
+   end Checks;
+   procedure Small is new Checks (Float);
+   procedure Wide is new Checks (Long_Float);
+begin
+   Small; Wide;
+end Flow_Rating_Tests;
