@@ -171,6 +171,27 @@ procedure Fixture_Tests with SPARK_Mode => Off is
               <= 4.0 * Math.Epsilon * Got (Phase_Change_Ntu (E)), "counter phase limit");
          end loop;
       end Limits;
+      --  Given all generated approximation rows, when evaluated in this precision,
+      --  then the estimate stays within 0.04 of the exact series (Rust route X).
+      procedure Approximation_Properties is
+         Data : constant F.Table := F.Read
+           ("../tests/data/crossflow_approximation" &
+            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
+         E : Real;
+      begin
+         for Row of Data.Rows loop
+            if F.Get (Data, Row, "error") = "-" then
+               E := Got (Crossflow_Unmixed_Effectiveness_Approx
+                 (F.Number (F.Get (Data, Row, "a1")),
+                  F.Number (F.Get (Data, Row, "a2"))));
+               Assert (abs (Long_Float (E) - F.Oracle (F.Get (Data, Row, "x")))
+                 <= 0.04, "approximation error against exact series");
+               Assert (E >= 0.0 and E <= 1.0, "approximation range");
+            end if;
+         end loop;
+         Assert (Got (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0)) = 1.0,
+           "approximation has no NTU cap");
+      end Approximation_Properties;
       Small : constant Real := 2.0**(-30);
    begin
       Assert (Natural (T.Rows.Length) =
@@ -196,7 +217,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Wrong := True;
       Reject_Replay ("phase_change_effectiveness", "failed rows:");
       T.Rows.Reverse_Elements;
-      Replays; Properties; Limits;
+      Replays; Properties; Limits; Approximation_Properties;
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
