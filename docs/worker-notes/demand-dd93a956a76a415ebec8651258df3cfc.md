@@ -11,3 +11,4 @@ Workspace tests and validation-report comparison passed. The gate is validating 
 AVX2 checks, ARM64 Clippy with and without std, and ARM64 default/forced-scalar QEMU batch tests passed. The ARM64 no_std batch run is compiling next.
 ARM64 no_std passed all nine batch tests in 0.28 seconds. Every new SIMD gate step passed; the gate continues through documentation, cross-target builds and bindings.
 Gate stopped at Go staticcheck because its default cache is read-only. All SIMD, Rust and C checks passed; rerun with XDG and golangci caches under writable target/ without changing gate code.
+The gate rerun uses writable target/cache paths for lint caches. No implementation changes were needed after the passing SIMD checks.
