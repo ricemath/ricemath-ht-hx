@@ -11,3 +11,4 @@ Focused build now passes warnings-as-errors and formatting. Running AUnit for bo
 Both-precision fixture and property tests pass. Added full-u32-count endpoint checks and the Rust Cr=1 supremum identity; full gate is running.
 Refactored test groups into short subprograms to meet the 80-line limit. Full gate has passed fixture integrity, specs, Rust clippy and C lint; remaining stages continue.
 The final edge-case build is in progress while the full gate compiles its Rust tests; no new failures have appeared.
+All six AUnit cases pass, including the new shell/series case and full-count endpoints. Rust tests are green; the gate continues through SIMD and other language checks.
