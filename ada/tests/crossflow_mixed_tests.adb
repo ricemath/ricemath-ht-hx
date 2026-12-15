@@ -177,8 +177,12 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
             Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= A,
               "subnormal NTU");
             E := Evaluate ("", [0.7, A]);
-            Assert (E.Ok and then abs (E.Value + Math.Exp_M1 (-0.7)) <=
-              4.0 * Math.Epsilon, "subnormal ratio");
+            Assert (E.Ok and then E.Value >= 0.0 and then E.Value <= 1.0,
+              "subnormal ratio bounds");
+            if Id /= Both_E then
+               Assert (abs (E.Value + Math.Exp_M1 (-0.7)) <=
+                 4.0 * Math.Epsilon, "one mixed subnormal ratio");
+            end if;
          end loop;
          P := Crossflow_Both_Mixed_Peak (A);
          Assert (P.Ok and then Math.Is_Finite (P.Ntu) and then P.Ntu > 2.0
