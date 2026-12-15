@@ -17,7 +17,7 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 
 - `no_std`: disable the default `std` feature.
 - No allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- Unsafe code is forbidden unless the optional `simd` feature is enabled.
 - `f32` and `f64` through the sealed `Float` trait.
 - Same bits on every platform: all transcendental math uses `libm`.
 - One dependency: `libm`.
@@ -44,10 +44,23 @@ For `no_std`, set `default-features = false`:
 ricemath-ht-hx = { version = "0.1", default-features = false }
 ```
 
+Enable the optional `simd` feature for batch calculations:
+
+```toml
+ricemath-ht-hx = { version = "0.1", features = ["simd"] }
+```
+
+The feature is off by default. It speeds up `batch::p_and_r_batch` with AVX2
+on supported x86-64 processors and NEON on ARM64. Other targets use scalar code.
+On x86-64, AVX2 selection needs `std`; without `std`, the batch uses scalar code.
+Each result has the same bits as the scalar function, for both `f32` and `f64`.
+The batch functions do not allocate. See [batch measurements](docs/benchmarks.md)
+for measured times and the command to repeat them.
+
 Supported versions and platforms:
 
 - Rust 1.85 or newer (edition 2024).
-- Any platform that Rust supports. The crate has no unsafe code and no platform-specific code.
+- Any platform that Rust supports. The default build uses scalar code.
 - The crate builds for bare-metal targets without the standard library (for example `thumbv7em-none-eabihf`).
 - The crate builds for `wasm32-unknown-unknown`.
 
