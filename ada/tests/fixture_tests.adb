@@ -73,6 +73,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
       package F is new Fixture_Support (Long_Float, Types);
       File : Ada.Text_IO.File_Type;
+      T : F.Table;
    begin
       for Bad in Boolean loop
          Ada.Text_IO.Create (File, Ada.Text_IO.Out_File);
@@ -81,13 +82,10 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Put_Line (File, (if Bad then "bad" else ASCII.HT & "-" & ASCII.HT));
          Ada.Text_IO.Reset (File, Ada.Text_IO.In_File);
          begin
-            declare
-               T : constant F.Table := F.Read (File);
-            begin
+            T := F.Read (File);
             Assert (not Bad and Natural (T.Rows.Length) = 1, "bad row accepted");
             Assert (F.Get (T, T.Rows (1), "a") = "" and
                     F.Get (T, T.Rows (1), "c") = "", "empty fields");
-            end;
          exception
             when E : F.Fixture_Error =>
                Assert (Bad and Ada.Strings.Fixed.Index
