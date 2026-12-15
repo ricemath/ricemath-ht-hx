@@ -8,3 +8,4 @@ The full gate reached sverif and found four more batch integration gaps: stale f
 All 86 focused tests pass after updating function counts and batch rustdoc. The binding inventory explicitly retains scalar-only coverage because batch APIs are Rust-only; the existing scalar report remains valid. Started the full gate again.
 The second gate run passed the standard Rust suite and validation report comparison. It is now running no_std and language-binding checks; no further implementation changes are needed so far.
 Rust std/no_std suites, doctests, microcontroller builds, and C checks passed. The gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME under /tmp, without changing repository settings.
+The gate rerun with XDG_CACHE_HOME=/tmp/hx-simd-1-gate-cache has reached Go staticcheck and golangci-lint after repeating Rust and C checks successfully.
