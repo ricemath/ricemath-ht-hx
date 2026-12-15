@@ -13,7 +13,7 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
       package F is new Fixture_Support (Real, Types);
       package S is new Ricemath_Shell_Tube (Real, Types);
       use Ricemath_Ht_Hx; use S;
-      N : Natural := 1;
+      N : S.Count := 1;
       function Got (X : Types.Result) return Real is
       begin
          Assert (X.Ok, (if X.Ok then "value" else Message (X.Failure))); return X.Value;
@@ -50,7 +50,7 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
          for Row of Data.Rows loop
             declare Name : constant String := F.Get (Data, Row, "function"); begin
                if Series or else Name in "shell_tube_effectiveness" | "shell_tube_ntu" then
-                  N := Natural'Value (F.Get (Data, Row, (if Series then "a3" else "variant")));
+                  N := S.Count'Value (F.Get (Data, Row, (if Series then "a3" else "variant")));
                   if Series then Row.Fields.Append (Name); Row.Fields.Append ("-");
                   else Row.Fields.Replace_Element (F.Column (Data, "variant"), Name); end if;
                   One.Rows.Clear; One.Rows.Append (Row); Replay (One, Name, Report);
@@ -62,7 +62,7 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
          if not Series then Assert (Errors = (if Real'Machine_Mantissa = 24 then 71 else 67), "error rows"); end if;
       end Replay_File;
       type Reals is array (Positive range <>) of Real;
-      type Counts is array (Positive range <>) of Natural;
+      type Counts is array (Positive range <>) of S.Count;
       E, U, Total, Parallel, Counter, D, W : Real;
    begin
       --  Given both fixture files, when replayed, then O/X bounds and error names hold.
