@@ -32,10 +32,12 @@ package Ricemath_Lmtd with SPARK_Mode => Off, Pure is
    --  F*counterflow LMTD (temperature interval), using cold-stream P and R.
    --  Invalid_Input: temperatures in order, then arrangement. Ratio, F and LMTD errors propagate.
    function Mean_Temperature_Difference
-     (A : Ricemath_Ht_Hx.Arrangement; Thi, Tho, Tci, Tco : Real) return Result;
+     (A                                          : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result;
    --  duty/(F*LMTD), e.g. W/K. Invalid_Input: temperatures, then nonnegative finite duty.
    --  Mean_Temperature_Difference errors propagate. No_Value: nonfinite quotient.
    function Ua_From_Temperatures
-     (A : Ricemath_Ht_Hx.Arrangement; Thi, Tho, Tci, Tco, Duty : Real)
-      return Result;
+     (A                                                :
+        Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Real) return Result;
 end Ricemath_Lmtd;

@@ -62,7 +62,7 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Data : F.Table := F.Read ("../tests/data/" &
            (if Mean then "mean_difference" else "correction_any") & Suffix);
          Arr : Arrangement;
-         Name : F.Strings.Vector;
+         Select_R : Boolean := False;
          PR, Other : Pr_Result;
          Good, Errors : Natural := 0;
          function Evaluate (Variant : String; A : F.Real_Array) return Result is
@@ -71,7 +71,7 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
             elsif Variant = "p_and_r" then
                PR := P_And_R (A (1), A (2), A (3), A (4));
                return (if not PR.Ok then Types.Failure (PR.Failure) else Types.Success
-                 ((if Name (1) = "0" then PR.P else PR.R)));
+                 ((if not Select_R then PR.P else PR.R)));
             elsif Variant = "mean_temperature_difference" then
                return Mean_Temperature_Difference (Arr, A (1), A (2), A (3), A (4));
             else return Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), A (5));
@@ -89,7 +89,7 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          One.Columns := Data.Columns;
          for Row of Data.Rows loop
             Arr := Arrangement_Of (F.Get (Data, Row, "arrangement"));
-            if Mean then Name.Clear; Name.Append (F.Get (Data, Row, "a6")); end if;
+            if Mean then Select_R := F.Get (Data, Row, "a6") /= "0"; end if;
             Row.Fields.Append (F.Get (Data, Row, "function")); Row.Fields.Append ("-");
             if not Mean then for I in 3 .. 5 loop Row.Fields.Append ("-"); end loop; end if;
             One.Rows.Clear; One.Rows.Append (Row);

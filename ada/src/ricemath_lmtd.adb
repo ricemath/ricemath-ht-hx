@@ -12,9 +12,7 @@ package body Ricemath_Lmtd is
    use Shared;
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result;
    function Log_Mean (A, B : Real; Ends : Boolean := False) return Result is
-      Lo : constant Real := Minimum (A, B);
-      Hi : constant Real := Maximum (A, B);
-      R  : Real;
+      Lo, Hi, R : Real;
    begin
       if not Is_Finite (A)
         or else A <= 0.0
@@ -34,7 +32,10 @@ package body Ricemath_Lmtd is
                      then "dt_a"
                      else "dt_b"),
                     "must be finite and greater than 0")));
-      elsif Hi = Lo then
+      end if;
+      Lo := Minimum (A, B);
+      Hi := Maximum (A, B);
+      if Hi = Lo then
          return Value (Hi);
       end if;
       R := Hi / Lo;
@@ -149,9 +150,11 @@ package body Ricemath_Lmtd is
          else Value (Duty / Mean.Value));
    end Mean_Or_Ua;
    function Mean_Temperature_Difference
-     (A : Arrangement; Thi, Tho, Tci, Tco : Real) return Result
-   is (Mean_Or_Ua (A, Thi, Tho, Tci, Tco, 0.0, False));
+     (A : Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real)
+      return Result
+   is (Mean_Or_Ua (A, T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, 0.0, False));
    function Ua_From_Temperatures
-     (A : Arrangement; Thi, Tho, Tci, Tco, Duty : Real) return Result
-   is (Mean_Or_Ua (A, Thi, Tho, Tci, Tco, Duty, True));
+     (A : Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Real)
+      return Result
+   is (Mean_Or_Ua (A, T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty, True));
 end Ricemath_Lmtd;
