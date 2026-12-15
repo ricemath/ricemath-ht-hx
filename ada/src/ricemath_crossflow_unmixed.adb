@@ -16,79 +16,77 @@ is
    end record;
    function Window (Z : Long_Float) return Window_Data;
    function Window (Z : Long_Float) return Window_Data is
-      Eps2     : constant Long_Float := Wide.Epsilon * Wide.Epsilon;
-      Mode     : constant Natural := Natural (Long_Float'Truncation (Z));
-      M        : Natural := Mode;
-      R, Total : Long_Float := 1.0;
-      Hi       : Natural;
-      Top      : Long_Float;
+      Eps2          : constant Long_Float := Wide.Epsilon * Wide.Epsilon;
+      Mode          : constant Natural := Natural (Long_Float'Truncation (Z));
+      M, Hi         : Natural;
+      R, Top, Total : Long_Float := 1.0;
    begin
-      loop
-         R := R * Z / Long_Float (M + 1);
-         M := M + 1;
-         Total := Total + R;
-         exit when R <= Eps2;
-      end loop;
-      Hi := M;
-      Top := R;
-      M := Mode;
-      R := 1.0;
-      while M > 0 loop
-         R := R * Long_Float (M) / Z;
-         M := M - 1;
-         Total := Total + R;
-         exit when R <= Eps2;
+      for Up in reverse Boolean loop
+         M := Mode;
+         R := 1.0;
+         loop
+            exit when not Up and then M = 0;
+            R :=
+              (if Up
+               then R * Z / Long_Float (M + 1)
+               else R * Long_Float (M) / Z);
+            M := (if Up then M + 1 else M - 1);
+            Total := Total + R;
+            exit when R <= Eps2;
+         end loop;
+         if Up then
+            Hi := M;
+            Top := R;
+         end if;
       end loop;
       return (M, Hi, Top, Total);
    end Window;
    function Series (X, Cr : Long_Float) return Long_Float;
    function Series (X, Cr : Long_Float) return Long_Float is
-      Y                       : constant Long_Float := Cr * X;
-      Wx                      : constant Window_Data := Window (X);
-      Wy                      : constant Window_Data := Window (Y);
-      Top                     : constant Natural := Natural'Max (Wx.Hi, Wy.Hi);
-      Floor_N                 : constant Natural := Natural'Min (Wx.Lo, Wy.Lo);
-      Rx, Ry, Tx, Ty, S, G, C : Long_Float;
-      M                       : Natural;
+      Y               : constant Long_Float := Cr * X;
+      Wx              : constant Window_Data := Window (X);
+      Wy              : constant Window_Data := Window (Y);
+      Top             : constant Natural := Natural'Max (Wx.Hi, Wy.Hi);
+      Floor_N         : constant Natural := Natural'Min (Wx.Lo, Wy.Lo);
+      Rx              : Long_Float := Wx.Weight;
+      Ry              : Long_Float := Wy.Weight;
+      Tx, Ty, S, G, C : Long_Float := 0.0;
+      M               : Natural := Top;
    begin
-      for Complement in Boolean loop
-         Rx := Wx.Weight;
-         Ry := Wy.Weight;
-         Tx := 0.0;
-         Ty := 0.0;
-         S := 0.0;
-         G := 0.0;
-         C := 0.0;
-         M := Top;
-         loop
-            exit when not Complement and then M <= Floor_N;
-            if M in Wx.Lo .. Wx.Hi then
-               if Complement then
-                  C := C + (Rx / Wx.Total) * G;
-               else
-                  Tx := Tx + Rx;
-               end if;
-               Rx := Rx * Long_Float (M) / X;
-            end if;
-            exit when Complement and then M <= Wx.Lo;
-            if M in Wy.Lo .. Wy.Hi then
-               Ty := Ty + Ry;
-               Ry := Ry * Long_Float (M) / Y;
-            end if;
-            if Complement then
-               G := G + (if M < Wy.Lo then 1.0 else Ty / Wy.Total);
-            else
-               S := S + (Tx / Wx.Total) * (Ty / Wy.Total);
-            end if;
-            M := M - 1;
-         end loop;
-         if Complement then
-            return 1.0 - C / Y;
-         elsif (S + Long_Float (Floor_N)) / Y <= 0.5 then
-            return (S + Long_Float (Floor_N)) / Y;
+      while M > Floor_N loop
+         if M in Wx.Lo .. Wx.Hi then
+            Tx := Tx + Rx;
+            Rx := Rx * Long_Float (M) / X;
          end if;
+         if M in Wy.Lo .. Wy.Hi then
+            Ty := Ty + Ry;
+            Ry := Ry * Long_Float (M) / Y;
+         end if;
+         S := S + (Tx / Wx.Total) * (Ty / Wy.Total);
+         M := M - 1;
       end loop;
-      return 0.0;
+      S := S + Long_Float (Floor_N);
+      if S / Y <= 0.5 then
+         return S / Y;
+      end if;
+      Rx := Wx.Weight;
+      Ry := Wy.Weight;
+      Ty := 0.0;
+      M := Top;
+      loop
+         if M in Wx.Lo .. Wx.Hi then
+            C := C + (Rx / Wx.Total) * G;
+            Rx := Rx * Long_Float (M) / X;
+         end if;
+         exit when M <= Wx.Lo;
+         if M in Wy.Lo .. Wy.Hi then
+            Ty := Ty + Ry;
+            Ry := Ry * Long_Float (M) / Y;
+         end if;
+         G := G + (if M < Wy.Lo then 1.0 else Ty / Wy.Total);
+         M := M - 1;
+      end loop;
+      return 1.0 - C / Y;
    end Series;
    function Crossflow_Unmixed_Effectiveness (Ntu, Cr : Real) return Result is
       Check : constant Result := Inputs (Ntu, Cr, Cap_Ntu => True);

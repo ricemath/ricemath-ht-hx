@@ -144,21 +144,17 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             Previous := N;
          end loop;
          if Real'Machine_Mantissa > 24 then
-         for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
-            for X of Grid'[1.0e-6, 0.4, 2.0, 7.0] loop
-               for Kind in Counter .. Phase loop
-                  Current := Kind; N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
-                  Assert (abs (N - X) <= 1.0e-9 * X, "flow round trip");
+            --  The union of the Rust round-trip grids covers all four inverses.
+            for Cr of Grid'[0.0, 0.3, 0.9, 1.0 - Real (1.0e-7), 1.0] loop
+               for X of Grid'[1.0e-6, 0.4, 0.5, 2.0, 4.0, 7.0, 20.0] loop
+                  for Kind in Inverse .. Phase loop
+                     Current := Kind;
+                     N := Got (Evaluate ("", [Forward (Kind, X, Cr), Cr]));
+                     Assert (abs (N - X) <= (if Kind = Inverse then 1.0e-8 else 1.0e-9) * X,
+                       "forward/inverse round trip");
+                  end loop;
                end loop;
             end loop;
-         end loop;
-         for Cr of Grid'[0.0, 0.3, 1.0] loop
-            for X of Grid'[1.0e-6, 0.5, 4.0, 20.0] loop
-               E := Got (Crossflow_Unmixed_Effectiveness (X, Cr));
-               N := Got (Crossflow_Unmixed_Ntu (E, Cr));
-               Assert (abs (N - X) <= 1.0e-8 * X, "unmixed round trip");
-            end loop;
-         end loop;
          end if;
       end Properties;
       procedure Limits is
@@ -192,7 +188,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       end Limits;
       Small : constant Real := 2.0**(-30);
    begin
-      Assert (Natural (T.Rows.Length) = (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
+      Assert (Natural (T.Rows.Length) =
+              (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
       Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
       Assert (Math.Sqrt (4.0) = 2.0 and Math.Sqrt (9.0) = 3.0, "Go sqrt");
       Assert (Math.Exp (0.0) = 1.0 and Math.Ln (1.0) = 0.0, "Go exp/log");
@@ -206,7 +203,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Assert (Math.Is_Nan (Number ("nan")) and not Math.Is_Finite (Number ("inf")), "special");
       Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
       Replay_Phase (T, "phase_change_effectiveness", R);
-      Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0, "replay coverage");
+      Assert (R.Rows = 19 and R.Error_Rows > 0 and R.X_Rows > 0 and R.Mono_Steps > 0,
+              "replay coverage");
       Reject_Replay ("missing_function", "no rows");
       T.Rows.Reverse_Elements;
       Reject_Replay ("phase_change_effectiveness", "P: not rising");
