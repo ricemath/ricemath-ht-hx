@@ -7,15 +7,28 @@ import (
 	hthx "ricemath.com/ht-hx"
 )
 
-func ExampleCrossflowCmaxMixedEffectiveness() {
+func ExampleRate() {
 	// docs:start
+	hot, cold := 100.0, 20.0 // inlet temperatures, degrees C
+	result, err := hthx.Rate(hthx.Counterflow(), hot, cold, 2.0, 3.0, 4.0)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("duty %.6f W, hot outlet %.6f C, cold outlet %.6f C\n", result.Duty, result.THotOut, result.TColdOut)
+	// docs:end
+
+	// Output:
+	// duty 118.368050 W, hot outlet 40.815975 C, cold outlet 59.456017 C
+}
+
+func ExampleCrossflowCmaxMixedEffectiveness() {
 	value, err := hthx.CrossflowCmaxMixedEffectiveness(0.0, 0.0)
 	if err != nil {
 		fmt.Printf("error: %v\n", err)
 		return
 	}
 	fmt.Printf("crossflow Cmax mixed effectiveness: %.10g\n", value)
-	// docs:end
 
 	// Output:
 	// crossflow Cmax mixed effectiveness: 0

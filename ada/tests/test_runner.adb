@@ -6,6 +6,7 @@ with AUnit.Test_Suites;
 with Ada.Command_Line;
 with Ada.Text_IO;
 with Ricemath_Ht_Hx;
+with Fixture_Tests;
 
 procedure Test_Runner is
    package FT is new Ricemath_Ht_Hx.Real_Types (Float);
@@ -14,7 +15,7 @@ procedure Test_Runner is
    use AUnit.Assertions;
    use Ricemath_Ht_Hx;
 
-   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case);
+   type Case_Kind is (Version_Case, Error_Text_Case, Result_Case, Fixture_Case);
 
    type Hx_Case (Kind : Case_Kind) is new AUnit.Simple_Test_Cases.Test_Case with null record;
 
@@ -25,6 +26,7 @@ procedure Test_Runner is
    overriding function Name (T : Hx_Case) return AUnit.Message_String is
    begin
       case T.Kind is
+         when Fixture_Case    => return AUnit.Format ("Fixture reader, floats, and replay");
          when Version_Case    => return AUnit.Format ("Version equals Cargo.toml");
          when Error_Text_Case => return AUnit.Format ("Error texts equal the Rust Display texts");
          when Result_Case     => return AUnit.Format ("Results for Float and Long_Float");
@@ -81,6 +83,7 @@ procedure Test_Runner is
    overriding procedure Run_Test (T : in out Hx_Case) is
    begin
       case T.Kind is
+         when Fixture_Case    => Fixture_Tests;
          when Version_Case    => Check_Version;
          when Error_Text_Case => Check_Error_Texts;
          when Result_Case     => Check_Results;
@@ -91,6 +94,7 @@ procedure Test_Runner is
    Version_Item : aliased Hx_Case (Version_Case);
    Text_Item    : aliased Hx_Case (Error_Text_Case);
    Result_Item  : aliased Hx_Case (Result_Case);
+   Fixture_Item : aliased Hx_Case (Fixture_Case);
    The_Suite    : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -98,6 +102,7 @@ procedure Test_Runner is
       The_Suite.Add_Test (Version_Item'Unrestricted_Access);
       The_Suite.Add_Test (Text_Item'Unrestricted_Access);
       The_Suite.Add_Test (Result_Item'Unrestricted_Access);
+      The_Suite.Add_Test (Fixture_Item'Unrestricted_Access);
       return The_Suite'Unchecked_Access;
    end Suite;
 

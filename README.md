@@ -2676,7 +2676,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx
 
 The repository also has a C library and bindings for Perl, MATLAB and Octave, and Excel.
 Build these from a checkout; they have no package-registry release.
-Go also needs a checkout build; `go get` does not work yet.
+Install the Go module with `go get ricemath.com/ht-hx@latest`. Its package page is https://pkg.go.dev/ricemath.com/ht-hx.
 See [the Go build instructions](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/go.md).
 
 ## Help
