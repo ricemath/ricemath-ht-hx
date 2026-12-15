@@ -14,3 +14,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. All SIMD,
 The gate rerun uses writable target/cache paths for lint caches. No implementation changes were needed after the passing SIMD checks.
 The gate rerun continues with writable caches; no new test failures or code changes so far.
 Writable lint caches resolved the environment failure. Go lint and race tests passed; remaining gate work covers cross builds and language bindings.
+Go cross builds and standalone tests passed. Ada build and proof checks passed; the gate continues with Ada tests and remaining bindings.
