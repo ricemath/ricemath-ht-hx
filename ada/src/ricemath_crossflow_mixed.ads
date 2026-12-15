@@ -5,8 +5,7 @@ generic
    with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
 package Ricemath_Crossflow_Mixed with SPARK_Mode => Off, Pure is
    subtype Result is Types.Result;
-   --  Ada elementary functions implement float arithmetic; all quantities have no unit.
-   --  No_Value: nonfinite results or an unattainable effectiveness.
+   --  Float arithmetic uses Ada elementary functions; all quantities have no unit.
    --  Inverse checks: Invalid_Input for effectiveness then cr, each finite in [0,1].
    --  Forward Invalid_Input: ntu finite and nonnegative, then cr finite in [0,1].
    --  (1-exp(-cr*(1-exp(-ntu))))/cr; limit 1-exp(-ntu) at cr=0.
@@ -28,10 +27,10 @@ package Ricemath_Crossflow_Mixed with SPARK_Mode => Off, Pure is
             Failure : Ricemath_Ht_Hx.Error;
       end case;
    end record;
-   --  Solve d(effectiveness)/d(ntu)=0; return [ntu, effectiveness], without units.
+   --  Peak: solve d(effectiveness)/d(ntu)=0; return [ntu, effectiveness].
    --  Invalid_Input: cr finite in [0,1]. No_Value: cr=0. No_Convergence: step limit.
    function Crossflow_Both_Mixed_Peak (Cr : Real) return Peak_Result;
    --  Solve the both-mixed relation on its rising branch; -ln(1-e) at cr=0.
-   --  No_Value: at/above the peak or a nonfinite result. No_Convergence: step limit.
+   --  No_Value: nonfinite results or unattainable effectiveness. No_Convergence: step limit.
    function Crossflow_Both_Mixed_Ntu (Effectiveness, Cr : Real) return Result;
 end Ricemath_Crossflow_Mixed;

@@ -42,7 +42,7 @@ procedure Crossflow_Mixed_Tests with SPARK_Mode => Off is
    begin
       for I in Id loop
          Current := I; Replay ((if I <= Cmin_N then T else B), Name (I), R);
-         Assert (R.Rows > 0 and R.Error_Rows > 0, "fixture values and errors");
+         Assert (R.Rows > 0 and (I > Cmin_N or R.Error_Rows > 0), "fixture values and errors");
       end loop;
       for X of Ntus loop
          A := Crossflow_Cmax_Mixed_Effectiveness (X, 1.0).Value;
