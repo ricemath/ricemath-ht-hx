@@ -9,6 +9,7 @@ is
    package Wide is new Ricemath_Floats (Long_Float);
    use Math;
    use Types;
+   function F (X : Long_Float) return Real renames From_F64;
    Range_Reason : constant String :=
      "must be finite, at least 0 and at most 1";
    function Above_Largest return Result
@@ -63,15 +64,15 @@ is
       end if;
       A := Cr * Ntu;
       C := (if A = 0.0 then 1.0 / Ntu else Cr / (-Exp_M1 (-A)));
-      if Ntu < 1.0 / From_F64 (8.0) then
+      if Ntu < 1.0 / F (8.0) then
          H :=
            Polynomial
              (Ntu,
-              [1.0 / From_F64 (12.0),
-               -1.0 / From_F64 (720.0),
-               1.0 / From_F64 (30_240.0),
-               -1.0 / From_F64 (1_209_600.0),
-               1.0 / From_F64 (47_900_160.0)])
+              [1.0 / F (12.0),
+               -1.0 / F (720.0),
+               1.0 / F (30_240.0),
+               -1.0 / F (1_209_600.0),
+               1.0 / F (47_900_160.0)])
            * Ntu
            + Half;
       else
@@ -85,8 +86,9 @@ is
    is (Forward (Ntu, Cr, Cmin));
    function Crossflow_Both_Mixed_Effectiveness (Ntu, Cr : Real) return Result
    is (Forward (Ntu, Cr, Both));
-   function Rounded_Product (Cr, W : Long_Float) return Result;
-   function Rounded_Product (Cr, W : Long_Float) return Result is
+   function Wide_Inverse (E, Cr : Long_Float) return Result;
+   function Wide_Inverse (E, Cr : Long_Float) return Result is
+      W     : constant Long_Float := -Wide.Ln_1p (-E);
       Hi    : constant Long_Float := Cr * W;
       Split : constant Long_Float := 134_217_729.0;
       Ca    : constant Long_Float := Split * Cr;
@@ -99,23 +101,15 @@ is
         Al * Bl - (((Hi - Ah * Bh) - Al * Bh) - Ah * Bl);
       Gap   : constant Long_Float := (1.0 - Hi) - Lo;
    begin
-      if Gap > 0.0 then
+      if Hi < 1.0 then
+         return Value (Real (-Wide.Ln_1p (-Hi) / Cr));
+      elsif Gap > 0.0 then
          return Value (Real (-Wide.Ln (Gap) / Cr));
       elsif Gap = 0.0 then
          return Value (Real (-Wide.Ln (Wide.Epsilon * Wide.Half) / Cr));
       end if;
       return Above_Largest;
-   end Rounded_Product;
-   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Result;
-   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Result is
-      W : constant Long_Float := -Wide.Ln_1p (-Effectiveness);
-      B : constant Long_Float := Cr * W;
-   begin
-      if B >= 1.0 then
-         return Rounded_Product (Cr, W);
-      end if;
-      return Value (Real (-Wide.Ln_1p (-B) / Cr));
-   end Wide_Cmin;
+   end Wide_Inverse;
    function Inverse (Effectiveness, Cr : Real; Mode : Mixing) return Result;
    function Inverse (Effectiveness, Cr : Real; Mode : Mixing) return Result is
       Check : constant Result := Inputs (Effectiveness, Cr, True);
@@ -141,10 +135,8 @@ is
       end if;
       W := -Ln_1p (-Effectiveness);
       B := Cr * W;
-      if B >= 1.0 and Mantissa_Digits = 24 then
-         return Wide_Cmin (Long_Float (Effectiveness), Long_Float (Cr));
-      elsif B >= 1.0 then
-         return Rounded_Product (Long_Float (Cr), Long_Float (W));
+      if B >= 1.0 then
+         return Wide_Inverse (Long_Float (Effectiveness), Long_Float (Cr));
       end if;
       return Value (-Ln_1p (-B) / Cr);
    end Inverse;
@@ -245,15 +237,15 @@ is
          T     : constant Real := Cr * N;
          H1, A : Real;
       begin
-         if T < 1.0 / From_F64 (8.0) then
+         if T < 1.0 / F (8.0) then
             H1 :=
               Polynomial
                 (T,
-                 [From_F64 (1.0 / 12.0),
-                  -From_F64 (3.0 / 720.0),
-                  From_F64 (5.0 / 30_240.0),
-                  -From_F64 (7.0 / 1_209_600.0),
-                  From_F64 (9.0 / 47_900_160.0)]);
+                 [F (1.0 / 12.0),
+                  -F (3.0 / 720.0),
+                  F (5.0 / 30_240.0),
+                  -F (7.0 / 1_209_600.0),
+                  F (9.0 / 47_900_160.0)]);
          else
             A := -Exp_M1 (-T);
             H1 := (1.0 / T) * (1.0 / T) - Exp (-T) / (A * A);
@@ -273,7 +265,7 @@ is
       if not N.Ok then
          return (Ok => False, Failure => N.Failure);
       end if;
-      E := Crossflow_Both_Mixed_Effectiveness (N.Value, Cr);
+      E := Forward (N.Value, Cr, Both);
       if not E.Ok then
          return (Ok => False, Failure => E.Failure);
       end if;
@@ -283,19 +275,16 @@ is
    is
       Check : constant Result := Inputs (Effectiveness, Cr, True);
       P     : Peak_Result;
-      function Forward (N : Real) return Result
-      is (Crossflow_Both_Mixed_Effectiveness (N, Cr));
-      function Root is new Solve (Forward);
+      function At_N (N : Real) return Result
+      is (Forward (N, Cr, Both));
+      function Root is new Solve (At_N);
    begin
       if not Check.Ok then
          return Check;
       end if;
       if Cr = 0.0 or Effectiveness = 0.0 then
          if Effectiveness = 1.0 then
-            return
-              Failure
-                (No_Value_Error
-                   ("the result is not a finite value of the type"));
+            return Failure (Nonfinite);
          end if;
          return Value (-Ln_1p (-Effectiveness));
       end if;
