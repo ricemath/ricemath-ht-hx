@@ -21,6 +21,8 @@ is
          Types.Failure
            (No_Value_Error ("the result is not a finite value of the type")));
    function Inputs
+     (A, Cr : Real; Inverse : Boolean := False) return Types.Result;
+   function Inputs
      (A, Cr : Real; Inverse : Boolean := False) return Types.Result is
    begin
       if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
@@ -118,6 +120,7 @@ is
       end if;
       return Value (-Ln_1p (-A));
    end Crossflow_Cmax_Mixed_Ntu;
+   function Rounded_Product (Cr, W : Long_Float) return Types.Result;
    function Rounded_Product (Cr, W : Long_Float) return Types.Result is
       Hi    : constant Long_Float := Cr * W;
       Split : constant Long_Float := 134_217_729.0;
@@ -138,6 +141,7 @@ is
       end if;
       return Above_Largest;
    end Rounded_Product;
+   function Wide_Cmin (Effectiveness, Cr : Long_Float) return Types.Result;
    function Wide_Cmin (Effectiveness, Cr : Long_Float) return Types.Result is
       W : constant Long_Float := -Wide.Ln_1p (-Effectiveness);
       B : constant Long_Float := Cr * W;
@@ -181,6 +185,7 @@ is
    is (B.Hi - B.Lo <= 2.0 * Epsilon * Real'Max (abs B.Lo, abs B.Hi));
    function Best (B : Bracket) return Types.Result
    is (Value ((if abs B.G_Lo <= abs B.G_Hi then B.Lo else B.Hi)));
+   procedure Move_End (B : in out Bracket; X, Gx : Real; Negative : Boolean);
    procedure Move_End (B : in out Bracket; X, Gx : Real; Negative : Boolean) is
    begin
       if (Gx < 0.0) = Negative then
@@ -280,6 +285,7 @@ is
    end Solve;
    function Crossflow_Both_Mixed_Peak (Cr : Real) return Peak_Result is
       Check : constant Types.Result := Inputs (0.0, Cr);
+      function Derivative (N : Real) return Types.Result;
       function Derivative (N : Real) return Types.Result is
          T         : constant Real := Cr * N;
          H1, T2, A : Real;
