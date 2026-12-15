@@ -10,7 +10,6 @@ is
    use Types;
    package Shared is new Ricemath_Crossflow_Mixed (Real, Types);
    use Shared;
-   function Compute (E, Cr : Real; Parallel : Boolean) return Result;
    function Compute (E, Cr : Real; Parallel : Boolean) return Result is
       Check : constant Result := Inputs (E, Cr, True);
       S     : constant Real := 1.0 + Cr;

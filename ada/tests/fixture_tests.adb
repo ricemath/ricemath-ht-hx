@@ -47,13 +47,28 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       package V is new Ricemath_Flow_Inverse (Real, Types);
       use Ricemath_Ht_Hx; use U; use I; use V;
       type Id is (Unmixed, Inverse, Counter, Parallel, Phase, Approx); Current : Id := Unmixed;
+      --  Reuse the evaluator for replay, exact-series bounds, and precision checks.
+      function Approximation (N, C : Real) return Types.Result is
+         package Long_Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
+         package Long_U is new Ricemath_Crossflow_Unmixed (Long_Float, Long_Types);
+         E : constant Types.Result := Crossflow_Unmixed_Effectiveness_Approx (N, C);
+         Wide_E : constant Long_Types.Result :=
+           Long_U.Crossflow_Unmixed_Effectiveness_Approx (Long_Float (N), Long_Float (C));
+      begin
+         if E.Ok then
+            Assert (E.Value >= 0.0 and E.Value <= 1.0, "approximation range");
+            Assert (Wide_E.Ok and then abs (Long_Float (E.Value) - Wide_E.Value)
+              <= 1.0e-5, "approximation precision agreement");
+         end if;
+         return E;
+      end Approximation;
       function Evaluate (Variant : String; Args : F.Real_Array) return Types.Result is
          pragma Unreferenced (Variant);
          A : constant Real := Args (1); B : constant Real := (if Args'Length > 1 then Args (2) else 0.0);
       begin
          return (case Current is
             when Unmixed => Crossflow_Unmixed_Effectiveness (A, B),
-            when Approx => Crossflow_Unmixed_Effectiveness_Approx (A, B),
+            when Approx => Approximation (A, B),
             when Inverse => Crossflow_Unmixed_Ntu (A, B),
             when Counter => Counterflow_Ntu (A, B),
             when Parallel => Parallel_Flow_Ntu (A, B),
@@ -74,6 +89,14 @@ procedure Fixture_Tests with SPARK_Mode => Off is
             for Row of Data.Rows loop
                Row.Fields.Append ("-");
             end loop;
+         end loop;
+         --  Given generated approximation rows, compare with the exact-series column.
+         for Row of Data.Rows loop
+            if F.Get (Data, Row, "error") = "-" then
+               Assert (abs (Long_Float (Approximation
+                 (F.Number (F.Get (Data, Row, "a1")), F.Number (F.Get (Data, Row, "a2"))).Value)
+                 - F.Oracle (F.Get (Data, Row, "x"))) <= 0.04, "approximation error");
+            end if;
          end loop;
          for Kind in Id loop
             Current := Kind;
@@ -171,40 +194,6 @@ procedure Fixture_Tests with SPARK_Mode => Off is
               <= 4.0 * Math.Epsilon * Got (Phase_Change_Ntu (E)), "counter phase limit");
          end loop;
       end Limits;
-      --  Given all generated approximation rows, when evaluated in this precision,
-      --  then the estimate stays within 0.04 of the exact series (Rust route X).
-      procedure Approximation_Properties is
-         Data : constant F.Table := F.Read
-           ("../tests/data/crossflow_approximation" &
-            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"));
-         package Long_Types is new Ricemath_Ht_Hx.Real_Types (Long_Float);
-         package Long_U is new Ricemath_Crossflow_Unmixed (Long_Float, Long_Types);
-         E : Real;
-      begin
-         for Row of Data.Rows loop
-            if F.Get (Data, Row, "error") = "-" then
-               E := Got (Crossflow_Unmixed_Effectiveness_Approx
-                 (F.Number (F.Get (Data, Row, "a1")),
-                  F.Number (F.Get (Data, Row, "a2"))));
-               Assert (abs (Long_Float (E) - F.Oracle (F.Get (Data, Row, "x")))
-                 <= 0.04, "approximation error against exact series");
-               Assert (E >= 0.0 and E <= 1.0, "approximation range");
-               declare
-                  N : constant Real := F.Number (F.Get (Data, Row, "a1"));
-                  C : constant Real := F.Number (F.Get (Data, Row, "a2"));
-                  Wide_E : constant Long_Types.Result :=
-                    Long_U.Crossflow_Unmixed_Effectiveness_Approx
-                      (Long_Float (N), Long_Float (C));
-               begin
-                  Assert (Wide_E.Ok and then
-                    abs (Long_Float (E) - Wide_E.Value) <= 1.0e-5,
-                    "approximation precision agreement");
-               end;
-            end if;
-         end loop;
-         Assert (Got (Crossflow_Unmixed_Effectiveness_Approx (2.0e6, 0.0)) = 1.0,
-           "approximation has no NTU cap");
-      end Approximation_Properties;
       Small : constant Real := 2.0**(-30);
    begin
       Assert (Natural (T.Rows.Length) =
@@ -230,7 +219,7 @@ procedure Fixture_Tests with SPARK_Mode => Off is
       Wrong := True;
       Reject_Replay ("phase_change_effectiveness", "failed rows:");
       T.Rows.Reverse_Elements;
-      Replays; Properties; Limits; Approximation_Properties;
+      Replays; Properties; Limits; Assert (Approximation (2.0e6, 0.0).Value = 1.0, "approximation has no NTU cap");
    end Checks;
    procedure Float_Check is new Checks (Float);
    procedure Long_Check is new Checks (Long_Float);
