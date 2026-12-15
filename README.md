@@ -195,6 +195,7 @@ Other public functions, with their module:
 - [`counterflow_temperatures_at`](#counterflow_temperatures_at) in `ricemath_ht_hx::flow`
 - [`parallel_flow_temperatures_at`](#parallel_flow_temperatures_at) in `ricemath_ht_hx::flow`
 - [`p_and_r`](#p_and_r) in `ricemath_ht_hx::lmtd`
+- [`p_and_r_batch`](#p_and_r_batch) in `ricemath_ht_hx::batch`
 - [`mean_temperature_difference`](#mean_temperature_difference) in `ricemath_ht_hx::lmtd`
 - [`ua_from_temperatures`](#ua_from_temperatures) in `ricemath_ht_hx::lmtd`
 - [`correction_factor`](#correction_factor) in `ricemath_ht_hx::correction`
@@ -1552,6 +1553,26 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
   ```
 
 - **Method:** Forms P and R from the two stream temperature changes and the inlet difference.
+
+### `p_and_r_batch`
+
+- **In plain words:** Runs `p_and_r` for many sets of four temperatures in one call. Each result has the same bits as the single call. A bad set gives its own error and does not stop the others.
+
+- **Call:**
+
+  ```rust
+  pub fn p_and_r_batch<T: Float>(
+      t_in: &[T],
+      t_out: &[T],
+      t_other_in: &[T],
+      t_other_out: &[T],
+      out: &mut [Result<[T; 2], Error>],
+  ) -> Result<(), BatchError>
+  ```
+
+  Import it with `use ricemath_ht_hx::batch::p_and_r_batch`.
+
+- **Errors:** `BatchError::LengthMismatch` when a slice length differs; then `out` is not written. A bad set holds the error of `p_and_r` in its own place.
 
 ### `mean_temperature_difference`
 

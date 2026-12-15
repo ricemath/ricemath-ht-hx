@@ -205,7 +205,8 @@ The three functions `rm_hx_error_kind`, `rm_hx_error_kind_name` and `rm_hx_versi
 | [`ntu`](#ntu) | `arrangement`, `shell_passes`, `effectiveness`, `cr` |
 | [`size_ua`](#size_ua) | `arrangement`, `shell_passes`, `t_hot_in`, `t_cold_in`, `c_hot`, `c_cold`, `duty` |
 
-Not in this language: from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite (these are number helpers of the Rust library).
+Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite (these are number helpers of the Rust library).
+The batch functions are in the Rust library only.
 
 Arrangement codes (type `int32_t`):
 
