@@ -11,3 +11,5 @@ Rust std/no_std suites, doctests, microcontroller builds, and C checks passed. T
 The gate rerun with XDG_CACHE_HOME=/tmp/hx-simd-1-gate-cache has reached Go staticcheck and golangci-lint after repeating Rust and C checks successfully.
 Go lint reports zero issues; Go race tests and one-iteration benchmarks passed. The gate is running the Go cross-build matrix next.
 Go cross-builds passed. The isolated-module step hit a transient git-archive/tar error; a fresh archive succeeds. Retry the unchanged gate with the writable cache.
+The gate retry has again passed Rust, C, Go lint, and Go race tests; waiting for the isolated-module archive check and later binding checks.
+The archive failure is reproducible: piped git archive output is truncated to 12 KiB here; file output gives a valid 1.1 MB tar. Changed the gate to write its archive into the existing temporary directory before extraction; all isolation assertions remain intact.
