@@ -2645,3 +2645,40 @@ all doctests ran in 0.58s; merged doctests compilation took 0.57s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/ht-hx	5.331s
+ok  	ricemath.com/ht-hx/cgo	1.359s
+?   	ricemath.com/ht-hx/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/ht-hx	0.006s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/ht-hx/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkCounterflowEffectivenessGo-88            	       1	      7805 ns/op
+BenchmarkCounterflowEffectivenessCgo-88           	       1	     20490 ns/op
+BenchmarkCrossflowCmaxMixedEffectivenessGo-88     	       1	      1887 ns/op
+BenchmarkCrossflowCmaxMixedEffectivenessCgo-88    	       1	     11109 ns/op
+PASS
+ok  	ricemath.com/ht-hx/cgo	0.022s
+?   	ricemath.com/ht-hx/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/ht-hx	1.519s
+?   	ricemath.com/ht-hx/cgo	[no test files]
+?   	ricemath.com/ht-hx/internal/fixture	[no test files]
+
+== Ada: version of alire.toml equals Cargo.toml
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check (ada/)
+
+== Ada: gnatcheck (ada/)
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units (ada/)
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
