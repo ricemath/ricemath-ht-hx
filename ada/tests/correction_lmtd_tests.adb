@@ -65,7 +65,7 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Data : constant F.Table := F.Read ("../tests/data/" &
            (if Mean then "mean_difference" else "correction_any") & Suffix);
          Good, Errors : Natural := 0;
-         Y : Result; PR : Pr_Result;
+         Y : Result; PR, Other : Pr_Result;
          A : F.Real_Array (1 .. 5) := [others => 0.0];
          O, Scale, Bound, X : Long_Float;
       begin
@@ -95,6 +95,16 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
                   X := F.Oracle (Cell ("x"));
                   Assert (abs (Long_Float (Y.Value) - O) <= Bound, Name & Row.Line'Image & " O");
                   Assert (abs (Long_Float (Y.Value) - X) <= Bound + abs (X - O), Name & " X");
+                  if Mean and then Name /= "p_and_r" then
+                     --  Given valid stream ends, swapping streams preserves P*R and reciprocal R.
+                     PR := P_And_R (A (3), A (4), A (1), A (2));
+                     Other := P_And_R (A (1), A (2), A (3), A (4));
+                     Assert (PR.Ok and Other.Ok, "stream ratios exist");
+                     Assert (abs (PR.P * PR.R - Other.P) <= 4096.0 * Math.Epsilon and
+                       abs (PR.R * Other.R - 1.0) <= 4096.0 * Math.Epsilon, "stream ratios");
+                     Assert (Got (Ua_From_Temperatures (Arr, A (1), A (2), A (3), A (4), 0.0)) = 0.0,
+                       "zero duty gives zero conductance");
+                  end if;
                else Errors := Errors + 1;
                end if;
             end;
@@ -188,6 +198,12 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Bad (Shell_Tube_Correction_Factor (0.0, Nan, 0), "r");
          Bad (Shell_Tube_Correction_Factor (0.0, 0.0, 0), "shell_passes");
          Bad (Correction_Factor ((Kind => Crossflow_Both_Mixed), 0.0, 0.0), "arrangement");
+         Assert (Message (Log_Mean_Temperature_Difference (0.0, Nan).Failure) =
+           "invalid input dt_a: must be finite and greater than 0", "positive check text");
+         Assert (Message (Shell_Tube_Correction_Factor (0.0, 0.0, 0).Failure) =
+           "invalid input shell_passes: must be at least 1", "shell count text");
+         Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), Nan, 0.0, 0.0, 0.0, -1.0), "t_hot_in");
+         Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), 100.0, 80.0, 20.0, 40.0, -1.0), "duty");
       end Input_Order;
    begin
       for I in Id loop
