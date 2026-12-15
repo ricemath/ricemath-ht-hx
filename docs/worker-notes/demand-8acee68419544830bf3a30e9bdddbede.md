@@ -23,3 +23,4 @@ Wine still attempts read-only /run/user/1000 despite the gate's own private XDG_
 - 2026-12-15T04:16:54Z launcher: no commit for 60 s; 940 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8acee68419544830bf3a30e9bdddbede.md, src/batch.rs, src/lib.rs, tests/readme_for_users.rs, tests/sverif.rs, tools/gate.sh.
 Remaining checks passed pyo3 lint/build and reached the Python package suite. git diff --check is clean. Full gate remains blocked at Wine's read-only runtime directory.
 Python package tests passed (978), wheel tests passed (16), and Perl syntax/lint passed. Perl replay completed successfully despite repeated portability warnings; remaining wrapper checks continue.
+All 652 Perl tests passed. MATLAB style/lint and C gateway lint passed; Octave replay found zero differences in 10082 rows. Waiting for the remaining checks to finish.
