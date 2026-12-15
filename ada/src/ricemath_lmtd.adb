@@ -42,20 +42,16 @@ package body Ricemath_Lmtd is
       end if;
       return Log_Mean (Dt_A, Dt_B);
    end Log_Mean_Temperature_Difference;
-   function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result;
-   function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result is
-   begin
-      if not Is_Finite (Thi) then
-         return Failure (Invalid ("t_hot_in", "must be finite"));
-      elsif not Is_Finite (Tho) then
-         return Failure (Invalid ("t_hot_out", "must be finite"));
-      elsif not Is_Finite (Tci) then
-         return Failure (Invalid ("t_cold_in", "must be finite"));
-      elsif not Is_Finite (Tco) then
-         return Failure (Invalid ("t_cold_out", "must be finite"));
-      end if;
-      return Success (0.0);
-   end Check_Temperatures;
+   function Check_Temperatures (Thi, Tho, Tci, Tco : Real) return Result
+   is (if not Is_Finite (Thi)
+       then Failure (Invalid ("t_hot_in", "must be finite"))
+       elsif not Is_Finite (Tho)
+       then Failure (Invalid ("t_hot_out", "must be finite"))
+       elsif not Is_Finite (Tci)
+       then Failure (Invalid ("t_cold_in", "must be finite"))
+       elsif not Is_Finite (Tco)
+       then Failure (Invalid ("t_cold_out", "must be finite"))
+       else Success (0.0));
    function End_Mean
      (Thi, Tho, Tci, Tco : Real; Parallel : Boolean) return Result;
    function End_Mean

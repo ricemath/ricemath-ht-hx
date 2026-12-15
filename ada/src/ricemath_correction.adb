@@ -14,33 +14,14 @@ package body Ricemath_Correction is
    use Mixed;
    function No (Reason : String) return Result
    is (Failure (No_Value_Error (Reason)));
-   function Check_Inputs (P, R : Real; N : Natural := 1) return Result;
-   function Check_Inputs (P, R : Real; N : Natural := 1) return Result is
-   begin
-      if not Is_Finite (P) or else P < 0.0 or else P > 1.0 then
-         return
-           Failure (Invalid ("p", "must be finite, at least 0 and at most 1"));
-      elsif not Is_Finite (R) or else R < 0.0 then
-         return Failure (Invalid ("r", "must be finite and at least 0"));
-      elsif N = 0 then
-         return Failure (Invalid ("shell_passes", "must be at least 1"));
-      end if;
-      return Success (0.0);
-   end Check_Inputs;
-   function P_Of_One_Shell (P, R : Real; Shell_Passes : Natural) return Real;
-   function P_Of_One_Shell (P, R : Real; Shell_Passes : Natural) return Real is
-      N : constant Real := Real (Long_Float (Shell_Passes));
-      D : constant Real := 1.0 - R;
-      H : Real;
-   begin
-      if Shell_Passes = 1 then
-         return P;
-      elsif D = 0.0 then
-         return P / (N - (N - 1.0) * P);
-      end if;
-      H := Exp_M1 (Ln_1p (P * D / (1.0 - P)) / N);
-      return H / (H + D);
-   end P_Of_One_Shell;
+   function Check_Inputs (P, R : Real; N : Natural := 1) return Result
+   is (if not Is_Finite (P) or else P < 0.0 or else P > 1.0
+       then Failure (Invalid ("p", "must be finite, at least 0 and at most 1"))
+       elsif not Is_Finite (R) or else R < 0.0
+       then Failure (Invalid ("r", "must be finite and at least 0"))
+       elsif N = 0
+       then Failure (Invalid ("shell_passes", "must be at least 1"))
+       else Success (0.0));
    function Shell_Tube_Max_P (R : Real; Shell_Passes : Natural) return Result
    is
       Check             : constant Result :=
@@ -69,10 +50,10 @@ package body Ricemath_Correction is
    function Shell_Tube_Correction_Factor
      (P, R : Real; Shell_Passes : Natural) return Result
    is
-      Check                  : constant Result :=
+      Check                        : constant Result :=
         Check_Inputs (P, R, Shell_Passes);
-      Limit                  : Result;
-      D, P1, S, Lo, Num, Den : Real;
+      Limit                        : Result;
+      D, P1, S, Lo, Num, Den, N, H : Real;
    begin
       if not Check.Ok then
          return Check;
@@ -92,7 +73,15 @@ package body Ricemath_Correction is
               No ("P is at or above the largest P of this R and shell count");
          end if;
       end if;
-      P1 := P_Of_One_Shell (P, R, Shell_Passes);
+      N := Real (Long_Float (Shell_Passes));
+      if Shell_Passes = 1 then
+         P1 := P;
+      elsif D = 0.0 then
+         P1 := P / (N - (N - 1.0) * P);
+      else
+         H := Exp_M1 (Ln_1p (P * D / (1.0 - P)) / N);
+         P1 := H / (H + D);
+      end if;
       S := Sqrt (1.0 + R * R);
       Lo := 2.0 - P1 * (R + 1.0 + S);
       if Lo <= 0.0 then
@@ -113,24 +102,15 @@ package body Ricemath_Correction is
       if not Check.Ok then
          return Check;
       end if;
-      case A.Kind is
-         when Shell_Tube           =>
-            return Shell_Tube_Correction_Factor (P, R, A.Shell_Passes);
-
-         when Crossflow_Both_Mixed =>
-            return
-              Failure
-                (Invalid
-                   ("arrangement",
-                    "no correction factor for crossflow with both fluids mixed"));
-
-         when Counterflow          =>
-            return Value (1.0);
-
-         when others               =>
-            null;
-      end case;
-      if P = 0.0 then
+      if A.Kind = Shell_Tube then
+         return Shell_Tube_Correction_Factor (P, R, A.Shell_Passes);
+      elsif A.Kind = Crossflow_Both_Mixed then
+         return
+           Failure
+             (Invalid
+                ("arrangement",
+                 "no correction factor for crossflow with both fluids mixed"));
+      elsif A.Kind = Counterflow or else P = 0.0 then
          return Value (1.0);
       end if;
       V := (if R <= 1.0 then P else P * R);
@@ -149,9 +129,6 @@ package body Ricemath_Correction is
            when Crossflow_Cmax_Mixed => Mixed.Crossflow_Cmax_Mixed_Ntu (V, Cr),
            when others               =>
              Mixed.Crossflow_Cmin_Mixed_Ntu (V, Cr));
-      if not Na.Ok then
-         return Na;
-      end if;
-      return Value (Nc.Value / Na.Value);
+      return (if not Na.Ok then Na else Value (Nc.Value / Na.Value));
    end Correction_Factor;
 end Ricemath_Correction;
