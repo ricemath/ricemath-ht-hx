@@ -18,3 +18,4 @@ Gate stopped at Go staticcheck because the default cache is read-only. Retrying 
 Writable-cache gate retry has passed the Rust and SIMD checks again; no code changes were needed after the successful Ada tests.
 The cache retry resolved Go staticcheck: lint reports zero issues and race tests pass. Gate is now in cross-builds before Ada checks.
 Gate Ada build and format pass; gnatcheck is unavailable and skipped by the gate. SPARK proof and remaining wrapper checks are running.
+SPARK proves all 27 checks. Gate reached the AUnit run for Float and Long_Float; no code failures remain.
