@@ -38,22 +38,29 @@ fn fixture_rows<T: Float>(text: &str) -> Vec<[T; 4]> {
 #[test]
 fn fixture_rows_f64() {
     let rows = fixture_rows::<f64>(include_str!("data/mean_difference.tsv"));
-    assert!(!rows.is_empty());
+    assert_ne!(rows.len(), 0);
     run(&rows);
 }
 
 #[test]
 fn fixture_rows_f32() {
     let rows = fixture_rows::<f32>(include_str!("data/mean_difference_f32.tsv"));
-    assert!(!rows.is_empty());
+    assert_ne!(rows.len(), 0);
     run(&rows);
 }
 
 #[test]
 fn lane_counts() {
-    for n in [0_usize, 1, 63, 64, 65, 200] {
+    for n in [0_u32, 1, 63, 64, 65, 200] {
         let rows: Vec<[f64; 4]> = (0..n)
-            .map(|i| [20.0 + i as f64 * 0.1, 40.0 + i as f64 * 0.3, 100.0, 80.0])
+            .map(|i| {
+                [
+                    20.0 + f64::from(i) * 0.1,
+                    40.0 + f64::from(i) * 0.3,
+                    100.0,
+                    80.0,
+                ]
+            })
             .collect();
         run(&rows);
     }
