@@ -10,41 +10,14 @@ procedure Fixture_Tests is
    use AUnit.Assertions;
    generic
       type Real is digits <>;
-   procedure Check;
-
-   procedure Check is
+   procedure Float_Checks;
+   procedure Float_Checks is
       package Math is new Ricemath_Floats (Real);
       package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package Fixtures is new Fixture_Support (Real, Types);
       use Fixtures;
       Small : constant Real := 2.0 ** (-30);
-      function Phase (Variant : String; Args : Real_Array) return Types.Result is
-         pragma Unreferenced (Variant);
-      begin
-         if not Math.Is_Finite (Args (1)) or else Args (1) < 0.0 then
-            return Types.Failure (Ricemath_Ht_Hx.Invalid ("ntu", "invalid"));
-         end if;
-         return Types.Success (-Math.Exp_M1 (-Args (1)));
-      end Phase;
-      procedure Replay_Phase is new Replay (Phase);
-      function Wrong (Variant : String; Args : Real_Array) return Types.Result is
-         Got : constant Types.Result := Phase (Variant, Args);
-      begin
-         if Got.Ok then
-            return Types.Success (Got.Value + 0.01);
-         end if;
-         return Types.Success (0.0);
-      end Wrong;
-      procedure Replay_Wrong is new Replay (Wrong);
-      R : Report;
-      File_Name : constant String :=
-        (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv");
-      T : constant Table := Read ("../tests/fixtures/" & File_Name);
    begin
-      --  Given each fixture, reading preserves the Go reader's row counts and columns.
-      Assert (Natural (T.Rows.Length) =
-        (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
-      Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
       Assert (Math.Sqrt (4.0) = 2.0 and Math.Sqrt (9.0) = 3.0, "Go sqrt values");
       Assert (Math.Exp (0.0) = 1.0 and Math.Ln (1.0) = 0.0, "Go exp/log values");
       Assert (Math.Exp_M1 (0.0) = 0.0 and Math.Ln_1p (0.0) = 0.0, "zero");
@@ -63,9 +36,62 @@ procedure Fixture_Tests is
       Assert (Number ("-inf") < 0.0 and Number ("1.25") = 1.25, "scalar parser");
       Assert (Math.Minimum (Number ("nan"), 2.0) = 2.0, "NaN minimum");
       Assert (Math.Is_Nan (Math.Maximum (2.0, Number ("nan"))), "NaN maximum");
+   end Float_Checks;
+   generic
+      type Real is digits <>;
+   procedure Check;
+
+   procedure Check is
+      package Math is new Ricemath_Floats (Real);
+      package Types is new Ricemath_Ht_Hx.Real_Types (Real);
+      package Fixtures is new Fixture_Support (Real, Types);
+      use Fixtures;
+      procedure Check_Math is new Float_Checks (Real);
+      function Phase (Variant : String; Args : Real_Array) return Types.Result is
+         pragma Unreferenced (Variant);
+      begin
+         if not Math.Is_Finite (Args (1)) or else Args (1) < 0.0 then
+            return Types.Failure (Ricemath_Ht_Hx.Invalid ("ntu", "invalid"));
+         end if;
+         return Types.Success (-Math.Exp_M1 (-Args (1)));
+      end Phase;
+      procedure Replay_Phase is new Replay (Phase);
+      function Inverse (Variant : String; Args : Real_Array) return Types.Result is
+         pragma Unreferenced (Variant);
+         use Ricemath_Ht_Hx;
+      begin
+         if not Math.Is_Finite (Args (1)) or else Args (1) < 0.0 or else Args (1) > 1.0 then
+            return Types.Failure (Invalid ("effectiveness", "invalid"));
+         elsif Args (1) = 1.0 then
+            return Types.Failure (No_Value_Error ("limit"));
+         end if;
+         return Types.Success (-Math.Ln_1p (-Args (1)));
+      end Inverse;
+      procedure Replay_Inverse is new Replay (Inverse);
+      function Wrong (Variant : String; Args : Real_Array) return Types.Result is
+         Got : constant Types.Result := Phase (Variant, Args);
+      begin
+         if Got.Ok then
+            return Types.Success (Got.Value + 0.01);
+         end if;
+         return Types.Success (0.0);
+      end Wrong;
+      procedure Replay_Wrong is new Replay (Wrong);
+      R : Report;
+      File_Name : constant String :=
+        (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv");
+      T : constant Table := Read ("../tests/fixtures/" & File_Name);
+   begin
+      --  Given each fixture, reading preserves the Go reader's row counts and columns.
+      Assert (Natural (T.Rows.Length) =
+        (if Real'Machine_Mantissa = 24 then 3017 else 3107), "Go row count");
+      Assert (Column (T, "function") = 1 and Column (T, "mono") = 14, "columns");
+      Check_Math;
       --  Given phase-change rows, replay checks O, X, errors, and monotonicity.
       Replay_Phase (T, "phase_change_effectiveness", R);
       Assert (R.Rows = 19 and R.X_Rows > 0 and R.Mono_Steps > 0, "replay coverage");
+      Replay_Inverse (T, "phase_change_ntu", R);
+      Assert (R.Rows = (if Real'Machine_Mantissa = 24 then 15 else 17), "inverse replay");
       --  Given incorrect results or a missing function, replay must reject the run.
       begin
          Replay_Wrong (T, "phase_change_effectiveness", R);
