@@ -22,10 +22,16 @@ is
    is (if Is_Finite (V) then Success (V) else Failure (Nonfinite));
    function Inputs (A, Cr : Real; Inverse : Boolean := False) return Result
    is (if not Is_Finite (A) or else A < 0.0 or else (Inverse and then A > 1.0)
-       then Failure (Invalid ((if Inverse then "effectiveness" else "ntu"),
-         (if Inverse then Range_Reason else "must be finite and at least 0")))
+       then
+         Failure
+           (Invalid
+              ((if Inverse then "effectiveness" else "ntu"),
+               (if Inverse
+                then Range_Reason
+                else "must be finite and at least 0")))
        elsif not Is_Finite (Cr) or else Cr < 0.0 or else Cr > 1.0
-       then Failure (Invalid ("cr", Range_Reason)) else Success (0.0));
+       then Failure (Invalid ("cr", Range_Reason))
+       else Success (0.0));
    type Mixing is (Cmax, Cmin, Both);
    function Polynomial (T : Real; Derivative : Boolean := False) return Real;
    function Polynomial (T : Real; Derivative : Boolean := False) return Real is
@@ -65,8 +71,10 @@ is
       end if;
       A := Cr * Ntu;
       C := (if A = 0.0 then 1.0 / Ntu else Cr / (-Exp_M1 (-A)));
-      H := (if Ntu < 1.0 / F (8.0) then Polynomial (Ntu) * Ntu + Half
-            else 1.0 / (-Exp_M1 (-Ntu)) - 1.0 / Ntu);
+      H :=
+        (if Ntu < 1.0 / F (8.0)
+         then Polynomial (Ntu) * Ntu + Half
+         else 1.0 / (-Exp_M1 (-Ntu)) - 1.0 / Ntu);
       return Value (1.0 / (H + C));
    end Forward;
    function Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr : Real) return Result
@@ -112,10 +120,7 @@ is
          if Cr * E = 1.0 then
             return Above_Largest;
          end if;
-         B :=
-           (if Cr = 0.0
-            then E
-            else -Ln_1p (-(Cr * E)) / Cr);
+         B := (if Cr = 0.0 then E else -Ln_1p (-(Cr * E)) / Cr);
          return (if B >= 1.0 then Above_Largest else Value (-Ln_1p (-B)));
       elsif E = 1.0 then
          return Above_Largest;
@@ -247,8 +252,10 @@ is
          return (Ok => False, Failure => N.Failure);
       end if;
       E := Forward (N.Value, Cr, Both);
-      return (if E.Ok then (Ok => True, Ntu => N.Value, Effectiveness => E.Value)
-              else (Ok => False, Failure => E.Failure));
+      return
+        (if E.Ok
+         then (Ok => True, Ntu => N.Value, Effectiveness => E.Value)
+         else (Ok => False, Failure => E.Failure));
    end Crossflow_Both_Mixed_Peak;
    function Crossflow_Both_Mixed_Ntu (Effectiveness, Cr : Real) return Result
    is
