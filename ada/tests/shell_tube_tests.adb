@@ -6,8 +6,10 @@ with Ricemath_Shell_Tube;
 procedure Shell_Tube_Tests with SPARK_Mode => Off is
    --  Floating arithmetic checks the fixture bounds in each precision.
    generic type Real is digits <>;
-   procedure Checks;
-   procedure Checks is
+   package Checks is
+      procedure Run;
+   end Checks;
+   package body Checks is
       package Types is new Ricemath_Ht_Hx.Real_Types (Real);
       package Math is new Ricemath_Floats (Real);
       package F is new Fixture_Support (Real, Types);
@@ -63,11 +65,9 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
       end Replay_File;
       type Reals is array (Positive range <>) of Real;
       type Counts is array (Positive range <>) of S.Count;
-      E, U, Total, Parallel, Counter, D, W : Real;
-   begin
-      --  Given both fixture files, when replayed, then O/X bounds and error names hold.
-      Replay_File ("../tests/fixtures/values", False);
-      Replay_File ("../tests/data/series_units", True);
+      procedure Properties is
+         E, U, Total, Parallel, Counter, D, W : Real;
+      begin
       for Shells of Counts'[1, 2, 3, 4, 8, 32] loop
          for Cr of Reals'[0.0, 0.5, Real (1.0 - 2.0**(-20)), 1.0] loop
             for Nt of Reals'[1.0e-6, 0.1, 1.0, 3.0] loop
@@ -103,6 +103,10 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
             Assert (Got (Shell_Tube_Effectiveness (Nt, 0.0, Shells)) = -Math.Exp_M1 (-Nt), "cr zero");
          end loop;
       end loop;
+      end Properties;
+      procedure Limits is
+         W, E, Total : Real;
+      begin
       Bad (Shell_Tube_Effectiveness (-1.0, 2.0, 0), "ntu");
       Bad (Shell_Tube_Effectiveness (0.0, 2.0, 0), "cr");
       Bad (Shell_Tube_Effectiveness (1.0, 0.5, 0), "shell_passes");
@@ -127,9 +131,17 @@ procedure Shell_Tube_Tests with SPARK_Mode => Off is
          Bad (Series_Parallel_Effectiveness (1.0 / (1.0 + Cr), Cr, 1));
          Bad (Series_Parallel_Unit_Effectiveness (1.0 / (1.0 + Cr), Cr, 1));
       end loop;
+      end Limits;
+      procedure Run is
+      begin
+         --  Given both fixture files, when replayed, then O/X bounds and error names hold.
+         Replay_File ("../tests/fixtures/values", False);
+         Replay_File ("../tests/data/series_units", True);
+         Properties; Limits;
+      end Run;
    end Checks;
-   procedure F32 is new Checks (Float);
-   procedure F64 is new Checks (Long_Float);
+   package F32 is new Checks (Float);
+   package F64 is new Checks (Long_Float);
 begin
-   F64; F32;
+   F64.Run; F32.Run;
 end Shell_Tube_Tests;

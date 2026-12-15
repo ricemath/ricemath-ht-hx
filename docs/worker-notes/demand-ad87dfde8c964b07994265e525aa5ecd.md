@@ -9,3 +9,4 @@ Focused compilation is still running without diagnostics. Formatting only the ne
 The compiler found required forward declarations for private helper bodies; added them and restarted the focused build. New package formatting passes.
 Focused build now passes warnings-as-errors and formatting. Running AUnit for both precisions; separate suite registration makes shell/series coverage visible in gate output.
 Both-precision fixture and property tests pass. Added full-u32-count endpoint checks and the Rust Cr=1 supremum identity; full gate is running.
+Refactored test groups into short subprograms to meet the 80-line limit. Full gate has passed fixture integrity, specs, Rust clippy and C lint; remaining stages continue.
