@@ -1,2 +1,3 @@
 Plan: doc.go (move comment from hthx.go), README install/versions/licence inside present headings, INSTALL, CHANGELOG, CONTRIBUTING, docs/go.md, root README, docs tests.
 Conflict: readme_test.go allows exactly 2 whole programs; so first docs:start example becomes ExampleRate = README Quick start program.
+- 2026-12-15T03:03:58Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-3bb3fed0a2e34bd588767ddcf863bab1.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/example_test.go, go/hthx.go.
