@@ -125,7 +125,8 @@ Every function takes `float64` or `float32` values. Go finds the type from the a
 - [`Ntu`](#ntu)
 - [`SizeUa`](#sizeua)
 
-Not in this language: from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+The batch functions are in the Rust library only.
 The Rust functions that work on number types are not in Go, because Go already has them.
 
 ### `CounterflowEffectiveness`

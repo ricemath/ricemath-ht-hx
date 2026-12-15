@@ -1,0 +1,106 @@
+//! Batch API: each lane has the bits or the error of the scalar function.
+
+use ricemath_ht_hx::batch::{BatchError, batch_kernel, p_and_r_batch};
+use ricemath_ht_hx::lmtd::p_and_r;
+use ricemath_ht_hx::{Error, Float};
+
+type Lane<T> = Result<[T; 2], Error>;
+
+fn same<T: Float>(a: &Lane<T>, b: &Lane<T>) -> bool {
+    match (a, b) {
+        (Ok(x), Ok(y)) => {
+            x[0].to_f64().to_bits() == y[0].to_f64().to_bits()
+                && x[1].to_f64().to_bits() == y[1].to_f64().to_bits()
+        }
+        _ => a == b,
+    }
+}
+
+fn run<T: Float>(rows: &[[T; 4]]) {
+    let col = |i: usize| rows.iter().map(|r| r[i]).collect::<Vec<T>>();
+    let (a, b, c, d) = (col(0), col(1), col(2), col(3));
+    let mut out = vec![Ok([T::ZERO; 2]); rows.len()];
+    p_and_r_batch(&a, &b, &c, &d, &mut out).unwrap();
+    for (i, r) in rows.iter().enumerate() {
+        assert!(same(&out[i], &p_and_r(r[0], r[1], r[2], r[3])), "lane {i}");
+    }
+}
+
+fn fixture_rows<T: Float>(text: &str) -> Vec<[T; 4]> {
+    text.lines()
+        .filter(|s| !s.starts_with('#'))
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|f| f[0] == "p_and_r")
+        .map(|f| [2, 3, 4, 5].map(|i| T::from_f64(f[i].parse().unwrap())))
+        .collect()
+}
+
+#[test]
+fn fixture_rows_f64() {
+    let rows = fixture_rows::<f64>(include_str!("data/mean_difference.tsv"));
+    assert_ne!(rows.len(), 0);
+    run(&rows);
+}
+
+#[test]
+fn fixture_rows_f32() {
+    let rows = fixture_rows::<f32>(include_str!("data/mean_difference_f32.tsv"));
+    assert_ne!(rows.len(), 0);
+    run(&rows);
+}
+
+#[test]
+fn lane_counts() {
+    for n in [0_u32, 1, 63, 64, 65, 200] {
+        let rows: Vec<[f64; 4]> = (0..n)
+            .map(|i| {
+                [
+                    20.0 + f64::from(i) * 0.1,
+                    40.0 + f64::from(i) * 0.3,
+                    100.0,
+                    80.0,
+                ]
+            })
+            .collect();
+        run(&rows);
+    }
+}
+
+#[test]
+fn bad_lane_only() {
+    let mut rows = vec![[20.0_f64, 40.0, 100.0, 80.0]; 70];
+    rows[3][0] = f64::NAN;
+    rows[66][1] = f64::INFINITY;
+    rows[10] = [20.0, 20.0, 100.0, 80.0];
+    run(&rows);
+    let mut out = vec![Ok([0.0_f64; 2]); 70];
+    let mut d = vec![80.0_f64; 70];
+    d[5] = f64::NAN;
+    let (a, b, c) = (vec![20.0_f64; 70], vec![40.0_f64; 70], vec![100.0_f64; 70]);
+    p_and_r_batch(&a, &b, &c, &d, &mut out).unwrap();
+    assert!(out[5].is_err());
+    assert_eq!(out[4], Ok([0.25, 1.0]));
+    assert_eq!(out[6], Ok([0.25, 1.0]));
+}
+
+#[test]
+fn length_errors_write_nothing() {
+    let three = [1.0_f64; 3];
+    let two = [1.0_f64; 2];
+    let mark: Lane<f64> = Ok([7.0; 2]);
+    for bad in 0..5 {
+        let mut out = [mark; 3];
+        let mut out_short = [mark; 2];
+        let s = |i: usize| if i == bad { &two[..] } else { &three[..] };
+        let o: &mut [Lane<f64>] = if bad == 4 { &mut out_short } else { &mut out };
+        let r = p_and_r_batch(s(0), s(1), s(2), s(3), o);
+        let (expected, got) = if bad == 0 { (2, 3) } else { (3, 2) };
+        assert_eq!(r, Err(BatchError::LengthMismatch { expected, got }));
+        assert!(out.iter().chain(out_short.iter()).all(|x| *x == mark));
+    }
+}
+
+#[test]
+fn kernel_name() {
+    assert_eq!(batch_kernel(), "scalar");
+}

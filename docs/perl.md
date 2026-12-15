@@ -140,7 +140,8 @@ Every function is in the module `Math::RiceMath::HtHx`. Arguments are positional
 - [`ntu`](#ntu)
 - [`size_ua`](#size_ua)
 
-Not in this language: from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+The batch functions are in the Rust library only.
 The Rust functions that work on number types are not in Perl, because Perl already has them.
 
 ### `counterflow_effectiveness`
