@@ -27,6 +27,15 @@ procedure Fixture_Tests is
          return Types.Success (-Math.Exp_M1 (-Args (1)));
       end Phase;
       procedure Replay_Phase is new Replay (Phase);
+      function Wrong (Variant : String; Args : Real_Array) return Types.Result is
+         Got : constant Types.Result := Phase (Variant, Args);
+      begin
+         if Got.Ok then
+            return Types.Success (Got.Value + 0.01);
+         end if;
+         return Types.Success (0.0);
+      end Wrong;
+      procedure Replay_Wrong is new Replay (Wrong);
       R : Report;
       File_Name : constant String :=
         (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv");
@@ -42,6 +51,12 @@ procedure Fixture_Tests is
       Assert (abs (Math.Exp_M1 (Small) - Small) <= 2.0 * Small * Small, "small expm1");
       Assert (abs (Math.Ln_1p (Small) - Small) <= Small * Small, "small log1p");
       Assert (Math.Abs_Value (-2.5) = 2.5, "absolute value");
+      Assert (Math.To_F64 (Math.From_F64 (0.5)) = 0.5, "Go conversions");
+      Assert (Math.From_F64 (0.1) = Real (Long_Float'(0.1)), "rounded conversion");
+      Assert (Math.Epsilon = 2.0 ** (1 - Real'Machine_Mantissa), "Go epsilon");
+      Assert (Math.Abs_Value (-0.0) = 0.0 and Math.Is_Finite (0.0), "zero");
+      Assert (Real'Copy_Sign (1.0, Math.Minimum (0.0, -0.0)) < 0.0, "min zero sign");
+      Assert (Real'Copy_Sign (1.0, Math.Maximum (0.0, -0.0)) < 0.0, "max zero sign");
       Assert (Math.Minimum (1.0, 2.0) = 1.0 and Math.Maximum (1.0, 2.0) = 2.0, "selection");
       Assert (Math.Is_Nan (Number ("nan")), "NaN parser");
       Assert (not Math.Is_Finite (Number ("inf")), "infinity parser");
@@ -51,6 +66,21 @@ procedure Fixture_Tests is
       --  Given phase-change rows, replay checks O, X, errors, and monotonicity.
       Replay_Phase (T, "phase_change_effectiveness", R);
       Assert (R.Rows = 19 and R.X_Rows > 0 and R.Mono_Steps > 0, "replay coverage");
+      --  Given incorrect results or a missing function, replay must reject the run.
+      begin
+         Replay_Wrong (T, "phase_change_effectiveness", R);
+         Assert (False, "wrong results accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
+              "failed rows:") > 0, "failure diagnostic");
+      end;
+      begin
+         Replay_Phase (T, "missing_function", R);
+         Assert (False, "missing function accepted");
+      exception
+         when Fixture_Error => null;
+      end;
    end Check;
    procedure Check_Float is new Check (Float);
    procedure Check_Long is new Check (Long_Float);
