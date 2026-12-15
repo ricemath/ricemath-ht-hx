@@ -150,3 +150,15 @@ fn extreme_lanes() {
     check::<f32>();
     check::<f64>();
 }
+
+/// Given ARM64 with SIMD enabled, when queried, then NEON runs unless forced scalar.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn neon_kernel_selected() {
+    let expected = if option_env!("RICEMATH_HX_FORCE_SCALAR").is_some() {
+        "scalar"
+    } else {
+        "neon"
+    };
+    assert_eq!(batch_kernel(), expected);
+}
