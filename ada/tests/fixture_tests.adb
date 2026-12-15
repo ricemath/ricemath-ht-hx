@@ -128,7 +128,8 @@ procedure Fixture_Tests with SPARK_Mode => Off is
          begin
             for Row of Data.Rows loop
                declare
-                  Got : constant Types.Result := Evaluate ("", F.Arguments (Data, Row));
+                  Got : constant Types.Result := Evaluate ("", [F.Number (F.Get (Data, Row, "a1")),
+                    F.Number (F.Get (Data, Row, "a2"))]);
                   Err : constant String := F.Get (Data, Row, "error");
                   O : constant Long_Float := (if Err = "-" then F.Oracle (F.Get (Data, Row, "o")) else 0.0);
                   X : constant Long_Float := (if Err = "-" then F.Oracle (F.Get (Data, Row, "x")) else 0.0);
