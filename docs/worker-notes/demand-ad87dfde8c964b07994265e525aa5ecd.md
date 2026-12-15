@@ -17,3 +17,4 @@ Final Ada rerun passes all six cases. Full gate continues successfully through S
 Gate stopped at Go staticcheck because the default cache is read-only. Retrying with XDG_CACHE_HOME in writable /tmp; no repository configuration changes.
 Writable-cache gate retry has passed the Rust and SIMD checks again; no code changes were needed after the successful Ada tests.
 The cache retry resolved Go staticcheck: lint reports zero issues and race tests pass. Gate is now in cross-builds before Ada checks.
+Gate Ada build and format pass; gnatcheck is unavailable and skipped by the gate. SPARK proof and remaining wrapper checks are running.
