@@ -46,3 +46,7 @@ Status on 2026-12-15: **left out**. No code was added. No function was built.
 ## C ABI and wasm/TypeScript
 
 Status on 2026-12-15: nothing is built for X19, so `capi/` and `wasm/` have no X19 export; none was added.
+
+## Python (ctypes and pyo3)
+
+Status on 2026-12-15: nothing is built for X19, so the Python part has no X19 binding; none was added.
