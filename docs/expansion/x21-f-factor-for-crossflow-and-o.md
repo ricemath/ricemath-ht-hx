@@ -18,3 +18,5 @@ Searched `src/` for `crossflow`, `correction`, `tema`, `F factor`. Evidence: `sr
 ## Notes for later tasks
 
 Bindings in other languages expose only `correction_factor` and the shell-and-tube functions. No new public function exists.
+
+C ABI and wasm/TypeScript part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-C): nothing built here, because the list above has nothing built.
