@@ -1,0 +1,2 @@
+- Run start: read x20 doc and layout; plan: if doc lists nothing built, add one line and stop.
+- Doc lists nothing built; added one line for C/wasm part. Next: run tools/gate.sh, commit.
