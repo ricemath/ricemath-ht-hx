@@ -38,3 +38,5 @@ which describes the N-shell, 1-2 exchanger `F` factor (`shell_tube_correction_fa
 Task HX-X20-FOULING-RESISTANCE-TABLES-C (C and wasm/TypeScript part): nothing built, so no C ABI (capi/) or wasm/TypeScript export was added for fouling resistance tables or the TEMA F factors.
 
 C and wasm/TypeScript part (HX-X20-FOULING-RESISTANCE-TABLES-C): nothing listed as built above, so no C ABI (capi/) or wasm/TypeScript export was added.
+
+Python part (HX-X20-FOULING-RESISTANCE-TABLES-PY): nothing listed as built above, so no ctypes or pyo3 binding was added for fouling resistance tables or the TEMA F factors.
