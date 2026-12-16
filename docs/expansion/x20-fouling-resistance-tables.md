@@ -36,3 +36,5 @@ which describes the N-shell, 1-2 exchanger `F` factor (`shell_tube_correction_fa
 `tools/gate.sh` was run on this head; see the result line in the final message of the run.
 
 Task HX-X20-FOULING-RESISTANCE-TABLES-C (C and wasm/TypeScript part): nothing built, so no C ABI (capi/) or wasm/TypeScript export was added for fouling resistance tables or the TEMA F factors.
+
+C and wasm/TypeScript part (HX-X20-FOULING-RESISTANCE-TABLES-C): nothing listed as built above, so no C ABI (capi/) or wasm/TypeScript export was added.
