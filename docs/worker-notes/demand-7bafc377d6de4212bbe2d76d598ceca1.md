@@ -9,3 +9,4 @@ Plan: add that line to docs/expansion/x21-f-factor-for-crossflow-and-o.md, run t
 - 2026-12-16T07:32:22Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/expansion/x21-f-factor-for-crossflow-and-o.md, docs/worker-notes/demand-7bafc377d6de4212bbe2d76d598ceca1.md.
 - 2026-12-16T07:33:22Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/expansion/x21-f-factor-for-crossflow-and-o.md, docs/worker-notes/demand-7bafc377d6de4212bbe2d76d598ceca1.md.
 - 2026-12-16T07:34:23Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/expansion/x21-f-factor-for-crossflow-and-o.md, docs/worker-notes/demand-7bafc377d6de4212bbe2d76d598ceca1.md.
+Done: added the Python-part line to the X21 doc; tools/gate.sh ended GATE GREEN. Nothing else to do.
