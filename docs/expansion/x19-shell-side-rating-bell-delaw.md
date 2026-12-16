@@ -42,3 +42,7 @@ Status on 2026-12-15: **left out**. No code was added. No function was built.
 - Decide whether the coefficient tables may be included, or only closed-form correlations.
 - Add oracle routes to `tools/oracle` (a separate row), then split the work into bounded rows
   (ideal bank, J factors, pressure drop).
+
+## C ABI and wasm/TypeScript
+
+Status on 2026-12-15: nothing is built for X19, so `capi/` and `wasm/` have no X19 export; none was added.
