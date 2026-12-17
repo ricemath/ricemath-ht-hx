@@ -4,6 +4,7 @@ The expansion note says nothing was built for fouling resistance tables or the e
 
 - Minute 0: read AGENTS.md, PLAN.md, and the expansion note. Confirmed the Rust, C, and Python parts all recorded "nothing built". Next: append the Ada and Perl line and start the gate.
 - Minute 1: appended the Ada and Perl line to docs/expansion/x20-fouling-resistance-tables.md. No ada/ or perl/ code, because nothing is listed as built. Next: run tools/gate.sh.
+- Minute 2: tools/gate.sh passed every step through the C library release smoke test, then the 30 minute command limit killed it during "C library: no_std static library". No gate error. About 5 minutes of session time may remain. Next: rerun tools/gate.sh; compiled artifacts should make the early steps faster.
 - 2026-12-17T00:16:03Z launcher: no commit for 61 s; 124 s elapsed. Files changed so far: docs/expansion/x20-fouling-resistance-tables.md, docs/worker-notes/demand-6d6cbce2fb8b46cd87e31a0fc34b4d45.md.
 - 2026-12-17T00:17:08Z launcher: no commit for 60 s; 189 s elapsed. Files changed so far: docs/expansion/x20-fouling-resistance-tables.md, docs/worker-notes/demand-6d6cbce2fb8b46cd87e31a0fc34b4d45.md.
 - 2026-12-17T00:18:10Z launcher: no commit for 60 s; 251 s elapsed. Files changed so far: docs/expansion/x20-fouling-resistance-tables.md, docs/worker-notes/demand-6d6cbce2fb8b46cd87e31a0fc34b4d45.md.
