@@ -39,6 +39,21 @@ fn file_name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
+const GENERATED_ENDS: &[&str] = &[
+    ".o",
+    ".obj",
+    ".ali",
+    ".a",
+    ".so",
+    ".dylib",
+    ".dll",
+    ".bexch",
+    ".adb.stderr",
+    ".adb.stdout",
+    ".ads.stderr",
+    ".ads.stdout",
+];
+
 fn is_generated(path: &str) -> bool {
     let name = file_name(path);
     if name == "octave-workspace" || name == "octave-workspace~" {
@@ -49,21 +64,7 @@ fn is_generated(path: &str) -> bool {
     if in_ada_object_tree {
         return true;
     }
-    const ENDS: &[&str] = &[
-        ".o",
-        ".obj",
-        ".ali",
-        ".a",
-        ".so",
-        ".dylib",
-        ".dll",
-        ".bexch",
-        ".adb.stderr",
-        ".adb.stdout",
-        ".ads.stderr",
-        ".ads.stdout",
-    ];
-    ENDS.iter().any(|end| name.ends_with(end))
+    GENERATED_ENDS.iter().any(|end| name.ends_with(end))
 }
 
 fn contains_user_home(bytes: &[u8]) -> bool {
