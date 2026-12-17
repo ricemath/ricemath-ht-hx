@@ -13,3 +13,22 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# GNAT object trees: objects, binder output, library info, compiler logs and built programs.
+# The gate sets RICEMATH_ADA_OBJ to target/ada. A default build writes these folders.
+/ada/**/obj/
+# Compiler products and built libraries, wherever a local build drops them.
+*.o
+*.obj
+*.ali
+*.a
+*.so
+*.dylib
+*.dll
+*.bexch
+*.adb.stderr
+*.adb.stdout
+*.ads.stderr
+*.ads.stdout
+# Octave session scratch written in the working directory.
+/octave-workspace
+/octave-workspace~
