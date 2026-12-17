@@ -1,0 +1,5 @@
+# The header folder and the folder of the C library come from the environment.
+RICEMATH_HT_HX_INCLUDE ?= ../../capi/include
+RICEMATH_HT_HX_LIBDIR ?= ../../target/release
+PKG_CPPFLAGS = -I$(RICEMATH_HT_HX_INCLUDE)
+PKG_LIBS = -L$(RICEMATH_HT_HX_LIBDIR) -lricemath_ht_hx_capi -Wl,-rpath,$(RICEMATH_HT_HX_LIBDIR)
