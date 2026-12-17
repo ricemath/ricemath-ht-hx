@@ -73,6 +73,7 @@ sub bits_of {
 
 sub _number {
     my ($hex) = @_;
+    no warnings q(portable);    ## no critic (ProhibitNoWarnings)
     return unpack 'd<', pack 'Q<', hex $hex;
 }
 
