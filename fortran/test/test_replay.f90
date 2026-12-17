@@ -5,6 +5,7 @@ program test_replay
   use ricemath_hx
   implicit none
   character(len=4096) :: path, line
+  character(len=:), allocatable :: text
   integer :: unit, ios, rows, total, failures, key, index, status
   logical :: seen(0:73)
 
@@ -22,11 +23,13 @@ program test_replay
     if (line(1:4) == 'END ') read (line(5:), *) total
     if (line(1:2) /= 'R' // achar(9)) cycle
     rows = rows + 1
-    read (part(line, 3), *) index
+    text = part(line, 3)
+    read (text, *) index
     key = 2 * index
     if (part(line, 2) == 'f32') key = key + 1
     seen(key) = .true.
-    read (part(line, 7), *) status
+    text = part(line, 7)
+    read (text, *) status
     call replay(key, part(line, 4), part(line, 5), part(line, 6), status, part(line, 8))
   end do
   close (unit)
