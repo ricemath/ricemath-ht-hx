@@ -7,3 +7,4 @@ Added r-base to gate-setup.sh and providers map; rerun gate
 - 2026-12-17T05:42:03Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-a41156bfb8bb4164aaf15c5bafe079ab.md.
 - 2026-12-17T05:43:03Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-a41156bfb8bb4164aaf15c5bafe079ab.md.
 - 2026-12-17T05:44:04Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-a41156bfb8bb4164aaf15c5bafe079ab.md.
+- 2026-12-17T05:45:04Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-a41156bfb8bb4164aaf15c5bafe079ab.md.
