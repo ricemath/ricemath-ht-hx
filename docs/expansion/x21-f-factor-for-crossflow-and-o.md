@@ -26,3 +26,5 @@ Python (ctypes and pyo3) part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-PY): nothing 
 Go part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-GO): nothing built here, because the list above has nothing built.
 
 Ada and Perl part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-ADAPL): nothing built here, because the list above has nothing built.
+
+MATLAB/Octave and Excel (Office.js and XLL) part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-MLXL): nothing built here, because the list above has nothing built.
