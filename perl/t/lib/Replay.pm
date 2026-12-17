@@ -73,7 +73,10 @@ sub bits_of {
 
 sub _number {
     my ($hex) = @_;
-    return unpack 'd<', pack 'Q<', hex $hex;
+    # Parse the hex digits as bytes, not with hex(), so 64-bit values stay portable.
+    my $digits = sprintf '%016s', $hex;
+    $digits =~ tr/ /0/;
+    return unpack 'd<', reverse pack 'H16', $digits;
 }
 
 # Returns ( $status, $field, $bits ) of one row called through the public sub.
