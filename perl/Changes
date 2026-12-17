@@ -1,3 +1,6 @@
+v0.1.2  2026-12-17
+    Release with the version of the Rust crate; no change to the Perl code.
+
 v0.1.1  2026-12-14
     Add native library discovery for Linux, macOS and Windows.
     Add CPAN metadata and standalone distribution checks.

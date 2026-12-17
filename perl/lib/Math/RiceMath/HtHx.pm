@@ -8,7 +8,7 @@ use File::Basename qw(dirname);
 use Cwd            qw(abs_path);
 use File::Spec;
 use Math::RiceMath::HtHx::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my $ffi;
 my $repository_root
@@ -211,7 +211,7 @@ Math::RiceMath::HtHx - Heat exchanger design and rating calculations (effectiven
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
