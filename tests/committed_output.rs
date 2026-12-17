@@ -44,8 +44,8 @@ fn is_generated(path: &str) -> bool {
     if name == "octave-workspace" || name == "octave-workspace~" {
         return true;
     }
-    let in_ada_object_tree = path.split('/').next() == Some("ada")
-        && path.split('/').any(|part| part == "obj");
+    let in_ada_object_tree =
+        path.split('/').next() == Some("ada") && path.split('/').any(|part| part == "obj");
     if in_ada_object_tree {
         return true;
     }
@@ -68,7 +68,10 @@ fn is_generated(path: &str) -> bool {
 
 fn contains_user_home(bytes: &[u8]) -> bool {
     // Split so this source is a pattern, not a home path of a real user.
-    let marks = [concat!("/ho", "me/").as_bytes(), concat!("/Us", "ers/").as_bytes()];
+    let marks = [
+        concat!("/ho", "me/").as_bytes(),
+        concat!("/Us", "ers/").as_bytes(),
+    ];
     for mark in marks {
         let mut start = 0;
         while let Some(found) = find_at(bytes, mark, start) {
@@ -106,7 +109,10 @@ fn user_then_slash(bytes: &[u8], start: usize) -> bool {
 
 #[test]
 fn given_the_index_when_listed_then_no_generated_output() {
-    let generated: Vec<_> = tracked_paths().into_iter().filter(|path| is_generated(path)).collect();
+    let generated: Vec<_> = tracked_paths()
+        .into_iter()
+        .filter(|path| is_generated(path))
+        .collect();
     assert!(
         generated.is_empty(),
         "git tracks generated output: {generated:?}"
@@ -126,7 +132,10 @@ fn given_tracked_files_when_read_then_no_user_home_path() {
             hits.push(path);
         }
     }
-    assert!(hits.is_empty(), "tracked files hold a user home path: {hits:?}");
+    assert!(
+        hits.is_empty(),
+        "tracked files hold a user home path: {hits:?}"
+    );
 }
 
 #[test]
@@ -149,7 +158,10 @@ fn given_ignore_rules_when_a_new_build_product_is_added_then_status_stays_clean(
         );
         // A path still in the index is a deletion in progress. Do not write it back.
         let listed = git(&["ls-files", "--", relative]);
-        assert!(listed.status.success(), "git ls-files failed for {relative}");
+        assert!(
+            listed.status.success(),
+            "git ls-files failed for {relative}"
+        );
         if !listed.stdout.is_empty() {
             continue;
         }
@@ -159,7 +171,13 @@ fn given_ignore_rules_when_a_new_build_product_is_added_then_status_stays_clean(
         }
         fs::write(&path, b"probe\n").unwrap_or_else(|_| panic!("write {relative}"));
         created.paths.push(path);
-        let status = git(&["status", "--porcelain", "--untracked-files=all", "--", relative]);
+        let status = git(&[
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            relative,
+        ]);
         assert!(status.status.success(), "git status failed for {relative}");
         assert!(
             status.stdout.is_empty(),
