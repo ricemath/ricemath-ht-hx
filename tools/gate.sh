@@ -512,6 +512,28 @@ RICEMATH_HT_HX_INCLUDE="$PWD/capi/include" RICEMATH_HT_HX_LIBDIR="$PWD/target/re
 R_LIBS="$PWD/target/r-lib" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_results.tsv" \
   Rscript -e 'library(testthat); library(ricemathhthx); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
+step "Fortran: build and fpm tests from a copy (fortran/), example output as in the README"
+require_tool gfortran
+require_tool fpm
+mkdir -p target/fortran/lib
+FORTRAN_DIR=$(mktemp -d "$PWD/target/fortran/build.XXXXXX")
+cp -r fortran/fpm.toml fortran/src fortran/test fortran/example "$FORTRAN_DIR/"
+cp target/release/libricemath_ht_hx_capi.a target/fortran/lib/
+cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/fortran/fixture_results.tsv
+FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror -fimplicit-none -fcheck=all"
+(cd "$FORTRAN_DIR" && RICEMATH_HT_HX_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
+  fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib")
+awk '
+  $0 == "<!-- expected output of fortran/example/rate_exchanger.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/fortran/example.expected
+test -s target/fortran/example.expected
+(cd "$FORTRAN_DIR" && fpm build --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib" >/dev/null &&
+  fpm run --example rate_exchanger --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib" > example.actual)
+diff -u target/fortran/example.expected "$FORTRAN_DIR/example.actual"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
