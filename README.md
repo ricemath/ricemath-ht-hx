@@ -1,6 +1,6 @@
 # ricemath-ht-hx
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how much heat moves between two flowing liquids or gases.
 A heat exchanger is a device that moves heat from one flow to another.
@@ -17,7 +17,7 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 
 - `no_std`: disable the default `std` feature.
 - No allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- Unsafe code is forbidden unless the optional `simd` feature is enabled.
 - `f32` and `f64` through the sealed `Float` trait.
 - Same bits on every platform: all transcendental math uses `libm`.
 - One dependency: `libm`.
@@ -25,6 +25,8 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 ## Install
 
 For Perl, run `cpanm Math::RiceMath::HtHx`. See [docs/perl.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) for the steps.
+
+For Ada, run `alr with ricemath_ht_hx`. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) for the steps.
 
 For Rust, run this command in your project:
 
@@ -44,17 +46,32 @@ For `no_std`, set `default-features = false`:
 ricemath-ht-hx = { version = "0.1", default-features = false }
 ```
 
+Enable the optional `simd` feature for batch calculations:
+
+```toml
+ricemath-ht-hx = { version = "0.1", features = ["simd"] }
+```
+
+The feature is off by default. It runs `batch::p_and_r_batch` with AVX2
+on supported x86-64 processors and NEON on ARM64. Other targets use scalar code.
+On x86-64, AVX2 selection needs `std`; without `std`, the batch uses scalar code.
+Each result has the same bits as the scalar function, for both `f32` and `f64`.
+The batch functions do not allocate. See [batch measurements](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/benchmarks.md)
+for measured times and the command to repeat them.
+
 Supported versions and platforms:
 
 - Rust 1.85 or newer (edition 2024).
-- Any platform that Rust supports. The crate has no unsafe code and no platform-specific code.
+- Any platform that Rust supports. The default build uses scalar code.
 - The crate builds for bare-metal targets without the standard library (for example `thumbv7em-none-eabihf`).
 - The crate builds for `wasm32-unknown-unknown`.
 
 Import the functions that you need from the crate root:
 
 ```text
-use ricemath_ht_hx::{counterflow_effectiveness, rate, Arrangement, Error};
+use ricemath_ht_hx::{
+    counterflow_effectiveness, rate, Arrangement, Error,
+};
 ```
 
 ## Quick start
@@ -70,9 +87,20 @@ fn main() -> Result<(), ricemath_ht_hx::Error> {
     let eps = counterflow_effectiveness(ntu, cr)?;
     println!("effectiveness {eps}");
     // Inlets in degrees C; capacity rates and UA in W/K.
-    let rated = rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+    let rated = rate(
+        Arrangement::Counterflow,
+        100.0,
+        20.0,
+        2.0,
+        2.0,
+        2.0,
+    )?;
     println!("duty {} W", rated.duty);
-    println!("hot out {}, cold out {}", rated.t_hot_out, rated.t_cold_out);
+    println!(
+        "hot out {}, cold out {}",
+        rated.t_hot_out,
+        rated.t_cold_out,
+    );
     Ok(())
 }
 ```
@@ -94,7 +122,9 @@ fn main() {
     // Cr must be in [0, 1]. Here Cmax / Cmin = 2 was given by mistake.
     match counterflow_effectiveness(1.5_f64, 2.0) {
         Ok(eps) => println!("effectiveness {eps:.4}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("bad {name}: {reason}");
+        }
         Err(other) => println!("error: {other}"),
     }
 }
@@ -159,29 +189,28 @@ Words to know:
 
 Index of the functions at the crate root:
 
-| Function | Returns (units) | Main inputs (units) | Note |
-| [`shell_tube_correction_factor`](#shell_tube_correction_factor) | Correction factor F (dimensionless) | P, R (dimensionless); shell_passes (count) | N shells in counterflow series; Q = UA F LMTD_counterflow. |
-| [`shell_tube_max_p`](#shell_tube_max_p) | Limiting P (dimensionless) | R (dimensionless); shell_passes (count) | Upper P boundary for the correction factor. |
-| [`crossflow_unmixed_ntu`](#crossflow_unmixed_ntu) | NTU (dimensionless) | eps, Cr (dimensionless) | Both streams unmixed; bounded numerical inverse. |
-| [`crossflow_both_mixed_effectiveness`](#crossflow_both_mixed_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless) | Both streams mixed; has a maximum in NTU, so no inverse is provided. |
-| [`crossflow_cmax_mixed_effectiveness`](#crossflow_cmax_mixed_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless) | Stream with larger capacity rate is mixed. |
-| [`crossflow_cmax_mixed_ntu`](#crossflow_cmax_mixed_ntu) | NTU (dimensionless) | eps, Cr (dimensionless) | Inverse for the Cmax-mixed arrangement. |
-| [`crossflow_cmin_mixed_effectiveness`](#crossflow_cmin_mixed_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless) | Stream with smaller capacity rate is mixed. |
-| [`crossflow_cmin_mixed_ntu`](#crossflow_cmin_mixed_ntu) | NTU (dimensionless) | eps, Cr (dimensionless) | Inverse for the Cmin-mixed arrangement. |
-| [`crossflow_unmixed_effectiveness`](#crossflow_unmixed_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless) | Exact series; NTU must not exceed 1e6. |
-| [`counterflow_effectiveness`](#counterflow_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless) | Opposing flow directions; handles Cr = 1. |
-| [`parallel_flow_effectiveness`](#parallel_flow_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless) | Same flow direction; limiting eps = 1 / (1 + Cr). |
-| [`phase_change_effectiveness`](#phase_change_effectiveness) | eps (dimensionless) | NTU (dimensionless) | Cr = 0: condenser or evaporator. |
-| [`counterflow_ntu`](#counterflow_ntu) | NTU (dimensionless) | eps, Cr (dimensionless) | Counterflow inverse; eps must be below 1. |
-| [`parallel_flow_ntu`](#parallel_flow_ntu) | NTU (dimensionless) | eps, Cr (dimensionless) | Parallel-flow inverse; eps must be below 1 / (1 + Cr). |
-| [`phase_change_ntu`](#phase_change_ntu) | NTU (dimensionless) | eps (dimensionless) | Cr = 0 inverse; eps must be below 1. |
-| [`counterflow_lmtd`](#counterflow_lmtd) | LMTD (K) | t_hot_in, t_hot_out, t_cold_in, t_cold_out (degrees C or K) | Uses opposing end temperature differences. |
-| [`log_mean_temperature_difference`](#log_mean_temperature_difference) | LMTD (K) | dt_a, dt_b (K) | Log mean of two positive end differences; equal differences are supported. |
-| [`parallel_flow_lmtd`](#parallel_flow_lmtd) | LMTD (K) | t_hot_in, t_hot_out, t_cold_in, t_cold_out (degrees C or K) | Uses inlet and outlet temperature differences. |
-| [`effectiveness`](#effectiveness) | eps (dimensionless) | Arrangement; NTU, Cr (dimensionless) | Dispatches to the selected arrangement. |
-| [`rate`](#rate) | Rating: duty (W), t_hot_out and t_cold_out (degrees C or K) | Arrangement; inlet temperatures (degrees C or K); c_hot, c_cold, ua (W/K) | Energy balance from inlet conditions and UA. |
-| [`shell_tube_effectiveness`](#shell_tube_effectiveness) | eps (dimensionless) | NTU, Cr (dimensionless); shell_passes (count) | N shells in counterflow series; each has 1 shell pass and 2, 4, ... tube passes. |
-| [`shell_tube_ntu`](#shell_tube_ntu) | NTU (dimensionless) | eps, Cr (dimensionless); shell_passes (count) | Inverse of the N-shell relation; target must be below its limit. |
+- [`shell_tube_correction_factor`](#shell_tube_correction_factor): returns Correction factor F (dimensionless); inputs P, R (dimensionless); shell_passes (count). N shells in counterflow series; Q = UA F LMTD_counterflow.
+- [`shell_tube_max_p`](#shell_tube_max_p): returns Limiting P (dimensionless); inputs R (dimensionless); shell_passes (count). Upper P boundary for the correction factor.
+- [`crossflow_unmixed_ntu`](#crossflow_unmixed_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless). Both streams unmixed; bounded numerical inverse.
+- [`crossflow_both_mixed_effectiveness`](#crossflow_both_mixed_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless). Both streams mixed; has a maximum in NTU, so no inverse is provided.
+- [`crossflow_cmax_mixed_effectiveness`](#crossflow_cmax_mixed_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless). Stream with larger capacity rate is mixed.
+- [`crossflow_cmax_mixed_ntu`](#crossflow_cmax_mixed_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless). Inverse for the Cmax-mixed arrangement.
+- [`crossflow_cmin_mixed_effectiveness`](#crossflow_cmin_mixed_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless). Stream with smaller capacity rate is mixed.
+- [`crossflow_cmin_mixed_ntu`](#crossflow_cmin_mixed_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless). Inverse for the Cmin-mixed arrangement.
+- [`crossflow_unmixed_effectiveness`](#crossflow_unmixed_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless). Exact series; NTU must not exceed 1e6.
+- [`counterflow_effectiveness`](#counterflow_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless). Opposing flow directions; handles Cr = 1.
+- [`parallel_flow_effectiveness`](#parallel_flow_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless). Same flow direction; limiting eps = 1 / (1 + Cr).
+- [`phase_change_effectiveness`](#phase_change_effectiveness): returns eps (dimensionless); inputs NTU (dimensionless). Cr = 0: condenser or evaporator.
+- [`counterflow_ntu`](#counterflow_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless). Counterflow inverse; eps must be below 1.
+- [`parallel_flow_ntu`](#parallel_flow_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless). Parallel-flow inverse; eps must be below 1 / (1 + Cr).
+- [`phase_change_ntu`](#phase_change_ntu): returns NTU (dimensionless); inputs eps (dimensionless). Cr = 0 inverse; eps must be below 1.
+- [`counterflow_lmtd`](#counterflow_lmtd): returns LMTD (K); inputs t_hot_in, t_hot_out, t_cold_in, t_cold_out (degrees C or K). Uses opposing end temperature differences.
+- [`log_mean_temperature_difference`](#log_mean_temperature_difference): returns LMTD (K); inputs dt_a, dt_b (K). Log mean of two positive end differences; equal differences are supported.
+- [`parallel_flow_lmtd`](#parallel_flow_lmtd): returns LMTD (K); inputs t_hot_in, t_hot_out, t_cold_in, t_cold_out (degrees C or K). Uses inlet and outlet temperature differences.
+- [`effectiveness`](#effectiveness): returns eps (dimensionless); inputs Arrangement; NTU, Cr (dimensionless). Dispatches to the selected arrangement.
+- [`rate`](#rate): returns Rating: duty (W), t_hot_out and t_cold_out (degrees C or K); inputs Arrangement; inlet temperatures (degrees C or K); c_hot, c_cold, ua (W/K). Energy balance from inlet conditions and UA.
+- [`shell_tube_effectiveness`](#shell_tube_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless); shell_passes (count). N shells in counterflow series; each has 1 shell pass and 2, 4, ... tube passes.
+- [`shell_tube_ntu`](#shell_tube_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless); shell_passes (count). Inverse of the N-shell relation; target must be below its limit.
 
 Other public functions, with their module:
 
@@ -195,6 +224,7 @@ Other public functions, with their module:
 - [`counterflow_temperatures_at`](#counterflow_temperatures_at) in `ricemath_ht_hx::flow`
 - [`parallel_flow_temperatures_at`](#parallel_flow_temperatures_at) in `ricemath_ht_hx::flow`
 - [`p_and_r`](#p_and_r) in `ricemath_ht_hx::lmtd`
+- [`p_and_r_batch`](#p_and_r_batch) in `ricemath_ht_hx::batch`
 - [`mean_temperature_difference`](#mean_temperature_difference) in `ricemath_ht_hx::lmtd`
 - [`ua_from_temperatures`](#ua_from_temperatures) in `ricemath_ht_hx::lmtd`
 - [`correction_factor`](#correction_factor) in `ricemath_ht_hx::correction`
@@ -375,7 +405,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `ntu` (`T` (`f32` or `f64`), no unit): exchanger size as NTU. Limits: finite and at least 0.
   - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-  - `shell_passes` (`u32`, unit count, no unit): number of equal casings. Limits: integer in 1.=4294967295.
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness, with no unit.
 
@@ -785,7 +815,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `effectiveness` (`T` (`f32` or `f64`), no unit): requested share of the largest possible duty. Limits: finite in [0, 1].
   - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-  - `shell_passes` (`u32`, unit count, no unit): number of equal casings. Limits: integer in 1.=4294967295.
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. NTU, with no unit; multiply by Cmin to obtain conductance.
 
@@ -1063,7 +1093,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `unit_effectiveness` (`T` (`f32` or `f64`), no unit): one-unit effectiveness. Limits: finite in [0, 1].
   - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-  - `units` (`u32`, unit count, no unit): number of equal units. Limits: integer in 1.=4294967295.
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of the group, with no unit.
 
@@ -1111,7 +1141,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `effectiveness` (`T` (`f32` or `f64`), no unit): whole-group effectiveness. Limits: finite in [0, 1].
   - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-  - `units` (`u32`, unit count, no unit): number of equal units. Limits: integer in 1.=4294967295.
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of one unit, with no unit.
 
@@ -1159,7 +1189,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `unit_effectiveness` (`T` (`f32` or `f64`), no unit): one-unit effectiveness. Limits: finite in [0, 1].
   - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-  - `units` (`u32`, unit count, no unit): number of equal units. Limits: integer in 1.=4294967295.
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of the group, with no unit.
 
@@ -1207,7 +1237,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `effectiveness` (`T` (`f32` or `f64`), no unit): whole-group effectiveness. Limits: finite in [0, 1].
   - `cr` (`T` (`f32` or `f64`), no unit): smaller divided by larger heat capacity rate. Limits: finite in [0, 1].
-  - `units` (`u32`, unit count, no unit): number of equal units. Limits: integer in 1.=4294967295.
+  - `units` (`u32`, unit count): number of equal units. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Effectiveness of one unit, with no unit.
 
@@ -1542,6 +1572,46 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Method:** Forms P and R from the two stream temperature changes and the inlet difference.
 
+### `p_and_r_batch`
+
+- **In plain words:** Runs `p_and_r` for many sets of four temperatures in one call. Each result has the same bits as the single call. A bad set gives its own error and does not stop the others.
+
+- **Call:**
+
+  ```rust
+  pub fn p_and_r_batch<T: Float>(
+      t_in: &[T],
+      t_out: &[T],
+      t_other_in: &[T],
+      t_other_out: &[T],
+      out: &mut [Result<[T; 2], Error>],
+  ) -> Result<(), BatchError>
+  ```
+
+  Import it with `use ricemath_ht_hx::batch::p_and_r_batch`.
+
+- **Inputs:**
+
+  - `t_in`, `t_out`, `t_other_in`, `t_other_out`: slices of temperatures, as for `p_and_r`. Use one temperature unit for all four slices.
+  - `out`: a mutable slice of `Result<[T; 2], Error>` values. All five slices must have the same length. Empty slices are valid.
+
+- **Result:** `Result<(), BatchError>`. On success, fills `out` with one `[p, r]` pair or one error for each set. P and R have no unit.
+
+- **Errors:** `BatchError::LengthMismatch` when a slice length differs; then `out` is not written. A bad set holds the error of `p_and_r` in its own place.
+
+- **Example:**
+
+  Put these lines in a function that returns `Result<(), ricemath_ht_hx::batch::BatchError>`.
+
+  ```rust
+  use ricemath_ht_hx::batch::p_and_r_batch;
+  let mut out = [Ok([0.0_f64; 2]); 1];
+  p_and_r_batch(&[20.0], &[40.0], &[100.0], &[80.0], &mut out)?;
+  assert_eq!(out[0], Ok([0.25, 1.0]));
+  ```
+
+- **Method:** Runs the single call for each set, in chunks of at most 64 sets. Batch functions are in the Rust library only.
+
 ### `mean_temperature_difference`
 
 - **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
@@ -1682,7 +1752,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
   - `p` (`T` (`f32` or `f64`), no unit): chosen stream temperature ratio P. Limits: finite in [0, 1].
   - `r` (`T` (`f32` or `f64`), no unit): ratio R of the stream temperature changes. Limits: finite and at least 0.
-  - `shell_passes` (`u32`, unit count, no unit): number of equal casings. Limits: integer in 1.=4294967295.
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. Correction factor F, with no unit.
 
@@ -1728,7 +1798,7 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 - **Inputs:**
 
   - `r` (`T` (`f32` or `f64`), no unit): ratio R of the stream temperature changes. Limits: finite and at least 0.
-  - `shell_passes` (`u32`, unit count, no unit): number of equal casings. Limits: integer in 1.=4294967295.
+  - `shell_passes` (`u32`, unit count): number of equal casings. Limits: integer in 1..=4294967295.
 
 - **Result:** `T`. The limiting P, with no unit; use a smaller P when R is positive.
 
@@ -2590,7 +2660,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx
 
 The repository also has a C library and bindings for Perl, MATLAB and Octave, and Excel.
 Build these from a checkout; they have no package-registry release.
-Go also needs a checkout build; `go get` does not work yet.
+Install the Go module with `go get ricemath.com/ht-hx@latest`. Its package page is https://pkg.go.dev/ricemath.com/ht-hx.
 See [the Go build instructions](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/go.md).
 
 ## Help

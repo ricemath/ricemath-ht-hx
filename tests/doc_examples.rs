@@ -137,7 +137,7 @@ fn readme_indexes_every_root_function_with_units() {
     // Given the root re-exports, when reading the index, then every function has a row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
-    assert!(readme.contains("| Function | Returns (units) | Main inputs (units) | Note |"));
+    assert!(readme.contains("Index of the functions at the crate root:"));
     let exports = root
         .split("// Every public function, at the crate root.")
         .nth(1)
@@ -150,7 +150,7 @@ fn readme_indexes_every_root_function_with_units() {
             .filter(|s| !s.is_empty())
         {
             assert!(
-                readme.contains(&format!("| [`{name}`](#{name}) |")),
+                readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                 "missing {name}"
             );
         }
@@ -372,6 +372,7 @@ fn heat_exchanger_duty_and_outlet_temperatures_block_1() -> Result<(), ricemath_
 // README examples: each block is copied into a function below and run.
 // A test compares the README block with the copy and the printed result.
 
+#[rustfmt::skip]
 fn readme_run_quick_start_result() -> String {
     use core::fmt::Write as _;
     let mut out = String::new();
@@ -388,15 +389,27 @@ fn readme_run_quick_start_result() -> String {
         let eps = counterflow_effectiveness(ntu, cr)?;
         println!("effectiveness {eps}");
         // Inlets in degrees C; capacity rates and UA in W/K.
-        let rated = rate(Arrangement::Counterflow, 100.0, 20.0, 2.0, 2.0, 2.0)?;
+        let rated = rate(
+            Arrangement::Counterflow,
+            100.0,
+            20.0,
+            2.0,
+            2.0,
+            2.0,
+        )?;
         println!("duty {} W", rated.duty);
-        println!("hot out {}, cold out {}", rated.t_hot_out, rated.t_cold_out);
+        println!(
+            "hot out {}, cold out {}",
+            rated.t_hot_out,
+            rated.t_cold_out,
+        );
         Ok(())
         // readme-example quick_start_result end
     };
     run().unwrap();
     out
 }
+#[rustfmt::skip]
 fn readme_run_quick_start_error() -> String {
     use core::fmt::Write as _;
     let mut out = String::new();
@@ -411,7 +424,9 @@ fn readme_run_quick_start_error() -> String {
         // Cr must be in [0, 1]. Here Cmax / Cmin = 2 was given by mistake.
         match counterflow_effectiveness(1.5_f64, 2.0) {
             Ok(eps) => println!("effectiveness {eps:.4}"),
-            Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+            Err(Error::InvalidInput { name, reason }) => {
+                println!("bad {name}: {reason}");
+            }
             Err(other) => println!("error: {other}"),
         }
         // readme-example quick_start_error end
@@ -1554,4 +1569,44 @@ fn readme_examples_run_and_give_the_printed_result() {
             "README example {id} prints other text"
         );
     }
+}
+
+/// Given benchmark docs, when read, then each size and type has all three timings.
+#[test]
+fn benchmark_document_table() {
+    let doc = std::fs::read_to_string("docs/benchmarks.md").unwrap();
+    assert!(doc.contains("cargo bench --offline --locked -j 2 --bench batch"));
+    assert!(doc.contains("RICEMATH_HX_FORCE_SCALAR=1"));
+    assert!(doc.contains("rustc "));
+    assert!(doc.contains("Processor family:"));
+    assert!(doc.contains("| Function | Type | Elements | Scalar loop (ns/element) | Batch scalar (ns/element) | Batch SIMD (ns/element) |"));
+    let rows: Vec<_> = doc
+        .lines()
+        .filter(|l| l.starts_with("| p_and_r_batch |"))
+        .collect();
+    assert_eq!(rows.len(), 6);
+    for kind in ["f32", "f64"] {
+        for count in ["64", "1000", "100000"] {
+            let prefix = format!("| p_and_r_batch | {kind} | {count} |");
+            let found: Vec<_> = rows.iter().filter(|r| r.starts_with(&prefix)).collect();
+            assert_eq!(found.len(), 1);
+            let cells: Vec<_> = found[0].split('|').map(str::trim).collect();
+            assert_eq!(cells.len(), 8);
+            for cell in &cells[4..7] {
+                let timing: f64 = cell.parse().unwrap();
+                assert!(timing.is_finite() && timing > 0.0);
+            }
+        }
+    }
+}
+
+/// Given the README, when read, then it explains SIMD selection and identical bits.
+#[test]
+fn readme_simd_feature() {
+    let doc = std::fs::read_to_string("README.md").unwrap();
+    assert!(doc.contains("features = [\"simd\"]"));
+    assert!(doc.contains("p_and_r_batch"));
+    assert!(doc.contains("AVX2") && doc.contains("NEON"));
+    assert!(doc.contains("same bits as the scalar function"));
+    assert!(doc.contains("docs/benchmarks.md"));
 }

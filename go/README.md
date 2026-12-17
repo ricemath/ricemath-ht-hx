@@ -1,6 +1,8 @@
 # hthx, for Go
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb)
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/ht-hx.svg)](https://pkg.go.dev/ricemath.com/ht-hx)
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how much heat moves between two flowing liquids or gases.
 A heat exchanger is a device that moves heat from one flow to another.
@@ -12,18 +14,16 @@ The library gives numbers that your program can use.
 
 ## Install
 
-Go has no release today. `go get` does not work yet. Build from a checkout of the repository.
-
-- Go version: 1.24 or newer. The package uses only the Go standard library. It needs no C library and no cgo.
-- Platforms: the package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- Steps: clone the repository. Then add these lines to the `go.mod` of your program. Replace the path with your clone:
+Run this command in your module:
 
 ```text
-require ricemath.com/ht-hx v0.0.0
-
-replace ricemath.com/ht-hx => /path/to/ricemath-ht-hx-rust/go
+go get ricemath.com/ht-hx@latest
 ```
 
+- Go version: 1.24 or newer. The package uses only the Go standard library. It needs no C compiler, no cgo and no other module.
+- Platforms: the package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
+- Use a fixed version with `go get ricemath.com/ht-hx@v0.1.1`. The `go.mod` of your program then has no `replace` line.
+- Read [INSTALL.md](INSTALL.md) for more steps, for example offline builds.
 - Import line: `import hthx "ricemath.com/ht-hx"`
 
 ## Quick start
@@ -125,7 +125,8 @@ Every function takes `float64` or `float32` values. Go finds the type from the a
 - [`Ntu`](#ntu)
 - [`SizeUa`](#sizeua)
 
-Not in this language: from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+The batch functions are in the Rust library only.
 The Rust functions that work on number types are not in Go, because Go already has them.
 
 ### `CounterflowEffectiveness`
@@ -1451,12 +1452,17 @@ The largest error in the shared validation report is 16.5 times the machine epsi
 ## Release notes
 
 - Rust 0.1.0 and 0.1.1 (2026-12-08) set the calculations that this library holds. They are all in this page.
-- This language has no release of its own today.
+- A release of this module is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The number is the version of the Rust crate.
+- Version 0 makes no promise of a stable interface.
+- The constant `hthx.Version` holds the version.
+- The list of Go releases is in [CHANGELOG.md](CHANGELOG.md).
 - The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).
 
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
+The package page is https://pkg.go.dev/ricemath.com/ht-hx. The guide is https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/go.md. To change the code, read [CONTRIBUTING.md](CONTRIBUTING.md).
+The licence is MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

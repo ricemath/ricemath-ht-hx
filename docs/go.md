@@ -18,13 +18,13 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/ht-hx`; its package name is `hthx`. The module is not published. Clone this repository, then add a local replacement in your application's `go.mod` (replace the path with your clone):
+Use Go 1.24 or newer. The module path is `ricemath.com/ht-hx`; its package name is `hthx`. Install it from the module proxy:
 
-```go
-require ricemath.com/ht-hx v0.0.0
-
-replace ricemath.com/ht-hx => /path/to/ricemath-ht-hx-rust/go
+```text
+go get ricemath.com/ht-hx@latest
 ```
+
+The module needs no C compiler and no other module. The page [go/README.md](../go/README.md) is the page that pkg.go.dev shows. It has an example for each function. [go/INSTALL.md](../go/INSTALL.md) has more install steps.
 
 Import `ricemath.com/ht-hx` as `hthx`.
 
@@ -160,12 +160,13 @@ go test -race -run 'Example|Docs' -v ./...
 These bodies are copied from `go/example_test.go` between `// docs:start` and `// docs:end`; use them inside a function, with the imports shown above and `errors` and `fmt` from the standard library. Values print to 10 significant digits. Each numeric example uses its function's first good row in `tests/fixtures/values.tsv`; these rows exercise the zero-input limits. The error example uses the first error row, `InvalidInput:ntu` for counterflow.
 
 ```go
-value, err := hthx.CrossflowCmaxMixedEffectiveness(0.0, 0.0)
+hot, cold := 100.0, 20.0 // inlet temperatures, degrees C
+result, err := hthx.Rate(hthx.Counterflow(), hot, cold, 2.0, 3.0, 4.0)
 if err != nil {
-	fmt.Printf("error: %v\n", err)
+	fmt.Println("error:", err)
 	return
 }
-fmt.Printf("crossflow Cmax mixed effectiveness: %.10g\n", value)
+fmt.Printf("duty %.6f W, hot outlet %.6f C, cold outlet %.6f C\n", result.Duty, result.THotOut, result.TColdOut)
 ```
 
 ```go
@@ -180,7 +181,7 @@ fmt.Printf("error: %v\n", err)
 
 <!-- expected output of go/example_test.go -->
 ```text
-crossflow Cmax mixed effectiveness: 0
+duty 118.368050 W, hot outlet 40.815975 C, cold outlet 59.456017 C
 invalid input: true
 argument: ntu; reason: must be finite and at least 0
 error: invalid input ntu: must be finite and at least 0

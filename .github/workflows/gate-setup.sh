@@ -4,10 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 # Use one archive snapshot for fixed versions of the distribution tools.
 sudo apt-get --snapshot 20261201T000000Z update
-sudo apt-get --snapshot 20261201T000000Z install -y build-essential clang-tidy cppcheck libffi-platypus-perl \
+sudo apt-get --snapshot 20261201T000000Z install -y gcc-aarch64-linux-gnu qemu-user libc6-dev-arm64-cross build-essential clang-tidy cppcheck libffi-platypus-perl \
   octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy \
-  gcc-mingw-w64-x86-64 wine python3-dev python3-pip python3-venv
-rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
+  gcc-mingw-w64-x86-64 wine python3-dev python3-pip python3-venv r-base r-cran-testthat
+rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 rustup component add rustfmt clippy
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-save --package-lock=false \
