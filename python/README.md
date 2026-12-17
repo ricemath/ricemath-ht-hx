@@ -45,7 +45,7 @@ print(hx.__version__)
 Output:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 ## Quick start
