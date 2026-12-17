@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -26,7 +26,7 @@ require_target() {
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prettier prove python3 ruff rustup staticcheck tsc; do
+  prettier prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for module in typescript typescript-eslint @types/node; do
@@ -38,6 +38,7 @@ require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -501,6 +502,15 @@ cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "R: install the package from a copy and run testthat (r/)"
+rm -rf target/r-build target/r-lib
+mkdir -p target/r-build target/r-lib
+cp -R r/. target/r-build/
+RICEMATH_HT_HX_INCLUDE="$PWD/capi/include" RICEMATH_HT_HX_LIBDIR="$PWD/target/release" \
+  R CMD INSTALL --no-docs --library="$PWD/target/r-lib" target/r-build
+R_LIBS="$PWD/target/r-lib" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathhthx); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
