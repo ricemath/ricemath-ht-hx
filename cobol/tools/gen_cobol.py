@@ -50,15 +50,15 @@ def types(header: str) -> str:
            "*> Do not edit by hand.",
            "*> Detail record of the C library: 208 bytes, pass it BY REFERENCE (or pass NULL).",
            "01 RM-HX-ERROR-DETAIL.",
-           "   05 RM-HX-DETAIL-CODE BINARY-LONG.",
-           "   05 RM-HX-DETAIL-SET BINARY-LONG UNSIGNED.",
-           "   05 RM-HX-DETAIL-EXPECTED BINARY-DOUBLE UNSIGNED.",
-           "   05 RM-HX-DETAIL-FOUND BINARY-DOUBLE UNSIGNED.",
-           "   05 RM-HX-DETAIL-INDEX BINARY-DOUBLE UNSIGNED.",
-           "   05 RM-HX-DETAIL-EXPECTED-VALUE COMP-2.",
-           "   05 RM-HX-DETAIL-FOUND-VALUE COMP-2.",
-           "   05 RM-HX-DETAIL-FIELD PIC X(32).",
-           "   05 RM-HX-DETAIL-REASON PIC X(128)."]
+           "   05 RM-HX-ERR-CODE BINARY-LONG.",
+           "   05 RM-HX-ERR-SET BINARY-LONG UNSIGNED.",
+           "   05 RM-HX-ERR-EXPECTED BINARY-DOUBLE UNSIGNED.",
+           "   05 RM-HX-ERR-FOUND BINARY-DOUBLE UNSIGNED.",
+           "   05 RM-HX-ERR-INDEX BINARY-DOUBLE UNSIGNED.",
+           "   05 RM-HX-ERR-EXPECTED-VALUE COMP-2.",
+           "   05 RM-HX-ERR-FOUND-VALUE COMP-2.",
+           "   05 RM-HX-ERR-FIELD PIC X(32).",
+           "   05 RM-HX-ERR-REASON PIC X(128)."]
     for struct, kind in (("RM-HX-RATING", "COMP-2"), ("RM-HX-RATING-F32", "COMP-1")):
         out.append(f"01 {struct}.")
         out += [f"   05 {struct}-{f} {kind}." for f in ("DUTY", "T-HOT-OUT", "T-COLD-OUT")]
@@ -144,7 +144,8 @@ def table(header: str) -> str:
             out.append(f"   CALL \"rm_hx_{name}\" USING")
             if call:
                 out.append(f"       BY VALUE {' '.join(call)}")
-            out.append(f"       BY REFERENCE {area} RM-HX-ERROR-DETAIL")
+            ref = area + ("(1)" if area.endswith(("-D", "-F")) else "")
+            out.append(f"       BY REFERENCE {ref} RM-HX-ERROR-DETAIL")
             out.append("       RETURNING RM-HX-STATUS")
             out.append("   END-CALL")
             out.append(f"   MOVE {count} TO RM-HX-COUNT")
