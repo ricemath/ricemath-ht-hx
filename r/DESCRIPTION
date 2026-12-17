@@ -2,7 +2,7 @@ Package: ricemathhthx
 Type: Package
 Title: Heat Exchanger Calculations
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Calculates the thermal performance of heat exchangers with the
     effectiveness-NTU method and the LMTD method. It calls the ricemath-ht-hx
     C library.
