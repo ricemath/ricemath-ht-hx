@@ -44,3 +44,5 @@ Python part (HX-X20-FOULING-RESISTANCE-TABLES-PY): nothing listed as built above
 Go part (HX-X20-FOULING-RESISTANCE-TABLES-GO): nothing listed as built above, so no Go function was added to go/.
 
 Ada and Perl part (HX-X20-FOULING-RESISTANCE-TABLES-ADAPL): nothing listed as built above, so no native Ada port (ada/) or Perl binding (perl/) was added for fouling resistance tables or the TEMA F factors.
+
+MATLAB/Octave and Excel part (HX-X20-FOULING-RESISTANCE-TABLES-MLXL): nothing listed as built above, so no MATLAB/Octave function (matlab/) and no Excel Office.js or XLL function (excel/, excel-xll/) was added for fouling resistance tables or the TEMA F factors.
