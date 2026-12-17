@@ -1,0 +1,110 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatyy
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_floats%b	ricemath_floats.adb	f90f1520 NE OO PK GE
+
+U ricemath_floats%s	ricemath_floats.ads	0e308ea2 BN NE OO PU PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_floats.ads	20261217001318 5b36ffcc ricemath_floats%s
+D ricemath_floats.adb	20261217001318 a239eaec ricemath_floats%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [ricemath_floats standard 5 9 none]
+X 1 ada.ads
+16K9*Ada 20e8 12|1r6 33r30
+X 2 a-numeri.ads
+16K13*Numerics 35e17 12|1r10 33r34
+X 9 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 12|1w19 33r43
+53V13 Sqrt 12|34r60[33]
+76V13 Log 12|36r58[33]
+84V13 Exp 12|35r59[33]
+X 12 ricemath_floats.ads
+4F9 Real 7r31 8r31 9r31 10r31 12r31 12r39 13r31 13r39 14r31 14r39 15r31 15r39
+. 16r43 18r46 19r8 20r25 22r28 22r41 24r29 24r42 26r29 26r42 28r25 30r28
+. 31r13 31r33 33r73 34r23 34r36 35r22 35r35 36r21 36r34 37r25 37r38 38r24
+. 38r37 13|5r25 5r38 6r14 7r14 8r14 14r30 22r24 22r37 23r20
+5k9*Ricemath_Floats 4z9 39l5 39e20 13|1b14 31l5 31t20
+7*4*Zero{4F9}
+8*4*One{4F9}
+9*4*Two{4F9}
+10*4*Half{4F9}
+11f4*Pi_64{long_float} 12r45
+12*4*Pi{4F9}
+13*4*Epsilon{4F9}
+14*4*Max_Value{4F9}
+15*4*Min_Positive{4F9}
+16i4*Mantissa_Digits{positive}
+18V13*From_F64{4F9} 18>23
+18f23 X{long_float} 19r14
+20V13*To_F64{long_float} 20>21
+20*21 X{4F9} 21r20
+22V13*Abs_Value{4F9} 22>24
+22*24 X{4F9} 23r12
+24V13*Minimum{4F9} 24>22 24>25
+24*22 X{4F9} 25r11 25r22
+24*25 Y{4F9} 25r15 25r29
+26V13*Maximum{4F9} 26>22 26>25
+26*22 X{4F9} 27r11 27r22
+26*25 Y{4F9} 27r15 27r29
+28V13*Is_Nan{boolean} 28>21
+28*21 X{4F9} 29r8 29r13
+30V13*Is_Finite{boolean} 30>24
+30*24 X{4F9} 31r8 31r28
+33K12*Elementary[9|39] 34r49 35r48 36r47
+34V13*Sqrt=34:60
+34*19 X
+35V13*Exp=35:59 13|11s17
+35*18 X
+36V13*Ln=36:58 13|29s14
+36*17 X
+37V13*Exp_M1{4F9} 37>21 13|5b13 20l8 20t14
+37*21 X{4F9} 13|5b21 6r22 7r22 10r14 11r22 14r26
+38V13*Ln_1p{4F9} 38>20 13|22b13 30l8 30t13
+38*20 X{4F9} 13|22b20 23r34 26r17 29r24
+X 13 ricemath_floats.adb
+6*7 Term{12|4F9} 14m10 14r18 15r24
+7*7 Sum{12|4F9} 15r18 16r27 17m10 19r14
+8*7 Next{12|4F9} 15m10 16r20 17r17
+13i11 N{integer} 14r36
+23*7 U{12|4F9} 25r10 29r18 29r29
+

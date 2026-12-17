@@ -1,0 +1,43 @@
+with Ricemath_Ht_Hx;
+
+generic
+   type Real is digits <>;
+   with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
+package Ricemath_Lmtd with SPARK_Mode => Off, Pure is
+   --  Floating arithmetic uses Ada elementary functions.
+   subtype Result is Types.Result;
+   --  (dt_a-dt_b)/ln(dt_a/dt_b), or dt_a at equality; temperature intervals.
+   --  Invalid_Input: dt_a then dt_b finite and positive. No_Value: nonfinite result.
+   function Log_Mean_Temperature_Difference (Dt_A, Dt_B : Real) return Result;
+   --  Log mean of thi-tco and tho-tci (temperature interval); inputs use one scale.
+   --  Invalid_Input: nonfinite inputs in order. No_Value: nonpositive/nonfinite ends or result.
+   function Counterflow_Lmtd
+     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result;
+   --  Log mean of thi-tci and tho-tco; same units and errors as Counterflow_Lmtd.
+   function Parallel_Flow_Lmtd
+     (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result;
+   type Pr_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            P, R : Real := 0.0;
+
+         when False =>
+            Failure : Ricemath_Ht_Hx.Error;
+      end case;
+   end record;
+   --  P=(tout-tin)/(other_in-tin), R=(other_in-other_out)/(tout-tin), dimensionless.
+   --  One temperature scale. Invalid_Input: inputs in order. No_Value: invalid ratios/differences.
+   function P_And_R
+     (T_In, T_Out, T_Other_In, T_Other_Out : Real) return Pr_Result;
+   --  F*counterflow LMTD (temperature interval), using cold-stream P and R.
+   --  Invalid_Input: temperatures in order, then arrangement. Ratio, F and LMTD errors propagate.
+   function Mean_Temperature_Difference
+     (A                                          : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Real) return Result;
+   --  duty/(F*LMTD), e.g. W/K. Invalid_Input: temperatures, then nonnegative finite duty.
+   --  Mean_Temperature_Difference errors propagate. No_Value: nonfinite quotient.
+   function Ua_From_Temperatures
+     (A                                                :
+        Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Real) return Result;
+end Ricemath_Lmtd;
