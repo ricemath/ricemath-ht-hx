@@ -118,6 +118,9 @@ fn given_tracked_files_when_read_then_no_user_home_path() {
     let mut hits = Vec::new();
     for path in tracked_paths() {
         let absolute = repo().join(&path);
+        if !absolute.is_file() {
+            continue;
+        }
         let bytes = fs::read(&absolute).unwrap_or_else(|_| panic!("read {path}"));
         if contains_user_home(&bytes) {
             hits.push(path);
@@ -134,22 +137,28 @@ fn given_ignore_rules_when_a_new_build_product_is_added_then_status_stays_clean(
         "ada/tests/obj/bin/fresh-runner",
         "ada/tests/obj/tests/fresh.adb.stderr",
         "octave-workspace",
-        "libfresh.a",
-        "libfresh.so",
+        "fortran/libfresh.a",
+        "r/src/libfresh.so",
     ];
-    let mut created = Vec::new();
+    let mut created = ProbeGuard::default();
     for relative in probes {
-        let path = repo().join(relative);
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).unwrap_or_else(|_| panic!("mkdir {}", parent.display()));
-        }
-        fs::write(&path, b"probe\n").unwrap_or_else(|_| panic!("write {relative}"));
-        created.push(path);
         let ignored = git(&["check-ignore", "--no-index", "-q", "--", relative]);
         assert!(
             ignored.status.success(),
             "{relative} is not ignored by .gitignore"
         );
+        // A path still in the index is a deletion in progress. Do not write it back.
+        let listed = git(&["ls-files", "--", relative]);
+        assert!(listed.status.success(), "git ls-files failed for {relative}");
+        if !listed.stdout.is_empty() {
+            continue;
+        }
+        let path = repo().join(relative);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).unwrap_or_else(|_| panic!("mkdir {}", parent.display()));
+        }
+        fs::write(&path, b"probe\n").unwrap_or_else(|_| panic!("write {relative}"));
+        created.paths.push(path);
         let status = git(&["status", "--porcelain", "--untracked-files=all", "--", relative]);
         assert!(status.status.success(), "git status failed for {relative}");
         assert!(
@@ -158,8 +167,18 @@ fn given_ignore_rules_when_a_new_build_product_is_added_then_status_stays_clean(
             String::from_utf8_lossy(&status.stdout)
         );
     }
-    for path in created {
-        remove_probe(&path);
+}
+
+#[derive(Default)]
+struct ProbeGuard {
+    paths: Vec<PathBuf>,
+}
+
+impl Drop for ProbeGuard {
+    fn drop(&mut self) {
+        for path in self.paths.drain(..) {
+            remove_probe(&path);
+        }
     }
 }
 
