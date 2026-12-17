@@ -58,3 +58,7 @@ Status on 2026-12-16: nothing is built for X19, so the Ada and Perl parts have n
 ## Go (go/)
 
 Status on 2026-12-16: nothing is built for X19, so the Go part (`go/`) has no X19 function; none was added.
+
+## MATLAB/Octave and Excel (Office.js and XLL)
+
+Status on 2026-12-16: nothing is built for X19, so the MATLAB/Octave part (`matlab/`) and the Excel parts (`excel/`, `excel-xll/`) have no X19 function; none was added.
