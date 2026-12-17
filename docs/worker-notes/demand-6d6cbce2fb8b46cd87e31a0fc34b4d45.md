@@ -1,0 +1,6 @@
+# HX-X20-FOULING-RESISTANCE-TABLES-ADAPL
+
+The expansion note says nothing was built for fouling resistance tables or the extra TEMA F factors. No public function is listed as built, so Ada and Perl must not gain a new binding. I will add one line to docs/expansion/x20-fouling-resistance-tables.md that records that, then run tools/gate.sh and require its last line to be GATE GREEN.
+
+- Minute 0: read AGENTS.md, PLAN.md, and the expansion note. Confirmed the Rust, C, and Python parts all recorded "nothing built". Next: append the Ada and Perl line and start the gate.
+- Minute 1: appended the Ada and Perl line to docs/expansion/x20-fouling-resistance-tables.md. No ada/ or perl/ code, because nothing is listed as built. Next: run tools/gate.sh.
