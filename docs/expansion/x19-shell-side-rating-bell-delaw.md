@@ -51,6 +51,10 @@ Status on 2026-12-15: nothing is built for X19, so `capi/` and `wasm/` have no X
 
 Status on 2026-12-15: nothing is built for X19, so the Python part has no X19 binding; none was added.
 
+## Ada and Perl
+
+Status on 2026-12-16: nothing is built for X19, so the Ada and Perl parts have no X19 port or binding; none was added.
+
 ## Go (go/)
 
 Status on 2026-12-16: nothing is built for X19, so the Go part (`go/`) has no X19 function; none was added.
