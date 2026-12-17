@@ -22,7 +22,7 @@ go get ricemath.com/ht-hx@latest
 
 - Go version: 1.24 or newer. The package uses only the Go standard library. It needs no C compiler, no cgo and no other module.
 - Platforms: the package builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- Use a fixed version with `go get ricemath.com/ht-hx@v0.1.1`. The `go.mod` of your program then has no `replace` line.
+- Use a fixed version with `go get ricemath.com/ht-hx@v0.1.2`. The `go.mod` of your program then has no `replace` line.
 - Read [INSTALL.md](INSTALL.md) for more steps, for example offline builds.
 - Import line: `import hthx "ricemath.com/ht-hx"`
 

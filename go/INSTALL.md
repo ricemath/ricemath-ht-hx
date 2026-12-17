@@ -16,7 +16,7 @@ go get ricemath.com/ht-hx@latest
 To use a fixed version, run this command:
 
 ```text
-go get ricemath.com/ht-hx@v0.1.1
+go get ricemath.com/ht-hx@v0.1.2
 ```
 
 Import the package in your code:
