@@ -73,7 +73,7 @@ sub bits_of {
 
 sub _number {
     my ($hex) = @_;
-    no warnings q(portable);    ## no critic (ProhibitNoWarnings)
+    no warnings q(portable);    ## no critic (ProhibitNoWarnings) -- 64-bit hex literals warn as non-portable on 32-bit perls
     return unpack 'd<', pack 'Q<', hex $hex;
 }
 
