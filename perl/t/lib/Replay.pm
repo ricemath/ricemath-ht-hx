@@ -73,6 +73,7 @@ sub bits_of {
 
 sub _number {
     my ($hex) = @_;
+
     # Parse the hex digits as bytes, not with hex(), so 64-bit values stay portable.
     my $digits = sprintf '%016s', $hex;
     $digits =~ tr/ /0/;
