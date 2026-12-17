@@ -1,2 +1,3 @@
 Go Version is 0.1.2 and go/CHANGELOG.md top entry is [0.1.2] naming go/v0.1.2; `go test ./...` in go/ passes.
 No source change needed. Running the full gate (tools/gate.sh) to confirm the earlier Ada failure is gone.
+- 2026-12-17T16:34:57Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-d84442ccbd1a483eb1c0bbaf5d0f6d2c.md, fortran/.gitignore.
