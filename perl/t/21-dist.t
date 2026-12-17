@@ -55,7 +55,7 @@ sub run_commands {
 }
 run_commands( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] );
 my $name = 'Math-RiceMath-HtHx-' . $Math::RiceMath::HtHx::VERSION;
-is( $name, 'Math-RiceMath-HtHx-v0.1.1', 'strict release archive name' );
+is( $name, 'Math-RiceMath-HtHx-v0.1.2', 'strict release archive name' );
 my $tar = Archive::Tar->new( "$name.tar.gz", 1 );
 ok( $tar, 'distribution tarball is readable' );
 if ($tar) {

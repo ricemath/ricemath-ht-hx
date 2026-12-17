@@ -1,7 +1,7 @@
 name = "ricemath_ht_hx"
 description = "Heat exchanger effectiveness-NTU and LMTD relations in Ada"
 long-description = """Heat exchanger relations for Ada programs. Use the library to find how much heat a device moves between two streams, how warm each stream is when it leaves, and how large a device must be for the heat share that you want. The main functions cover counterflow, parallel flow, shell-and-tube and crossflow devices: effectiveness from NTU, NTU from effectiveness, log mean temperature difference, correction factors, and rating from inlet temperatures. Functions return a value or an error, and never raise an exception. More at https://ricemath.com/hx"""
-version = "0.1.1"
+version = "0.1.2"
 licenses = "MIT OR Apache-2.0"
 website = "https://ricemath.com/hx"
 authors = ["Kevin J. Rice"]

@@ -1353,7 +1353,7 @@ disp(ricemath.hthx.version())
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Reads the version text of the C library.
@@ -1377,7 +1377,7 @@ The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/doc
 ## Release notes
 
 - MATLAB and Octave have no release in a package registry. Build the package from a checkout (see Install).
-- The package follows the library version 0.1.1.
+- The package follows the library version 0.1.2.
 - The library has these registry releases: Rust 0.1.1 and 0.1.0 (2026-12-08), Python 0.1.1 (2026-12-11), JavaScript and TypeScript 0.1.1 (2026-12-12).
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).

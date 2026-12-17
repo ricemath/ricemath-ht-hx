@@ -12,7 +12,7 @@ use Math::RiceMath::HtHx ();
 
 # Given the release version, when parsed strictly, then it retains its CPAN form.
 ok( version::is_strict($Math::RiceMath::HtHx::VERSION), 'strict version' );
-is( $Math::RiceMath::HtHx::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::HtHx::VERSION, 'v0.1.2', 'release version' );
 
 # Given each platform, when filenames are requested, then native suffixes are used.
 for my $case (
