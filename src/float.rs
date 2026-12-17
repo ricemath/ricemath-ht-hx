@@ -292,10 +292,19 @@ mod tests {
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
         assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
-        assert_eq!((<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(), 1.0_f64.to_bits());
-        assert_eq!((<f64 as Float>::PI).to_bits(), (core::f64::consts::PI).to_bits());
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            (<f64 as Float>::PI).to_bits(),
+            (core::f64::consts::PI).to_bits()
+        );
         assert_eq!((<f32 as Float>::MAX).to_bits(), (f32::MAX).to_bits());
-        assert_eq!((<f64 as Float>::MIN_POSITIVE).to_bits(), (f64::MIN_POSITIVE).to_bits());
+        assert_eq!(
+            (<f64 as Float>::MIN_POSITIVE).to_bits(),
+            (f64::MIN_POSITIVE).to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }

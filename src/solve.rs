@@ -38,7 +38,10 @@ pub(crate) enum Grow {
     /// `hi = lo`, `lo = lo / 2` until the target is inside (a branch that ends at 0).
     #[cfg_attr(
         not(test),
-        expect(dead_code, reason = "no relation grows a bracket toward 0 yet; the variant is the tested contract of solve_monotone")
+        expect(
+            dead_code,
+            reason = "no relation grows a bracket toward 0 yet; the variant is the tested contract of solve_monotone"
+        )
     )]
     Down,
 }
