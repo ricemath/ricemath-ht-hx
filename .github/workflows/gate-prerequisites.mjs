@@ -303,6 +303,7 @@ const providers = {
   'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
   R: 'r-base', Rscript: 'r-base',
+  gfortran: 'gfortran', fpm: 'fpm',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', wine: 'wine',
   maturin: 'maturin', ruff: 'ruff', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',

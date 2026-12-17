@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck eslint fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
   maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prettier prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
@@ -513,6 +513,8 @@ R_LIBS="$PWD/target/r-lib" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_resu
   Rscript -e 'library(testthat); library(ricemathhthx); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
 step "Fortran: build and fpm tests from a copy (fortran/), example output as in the README"
+require_tool gfortran
+require_tool fpm
 mkdir -p target/fortran/lib
 FORTRAN_DIR=$(mktemp -d "$PWD/target/fortran/build.XXXXXX")
 cp -r fortran/fpm.toml fortran/src fortran/test fortran/example "$FORTRAN_DIR/"
