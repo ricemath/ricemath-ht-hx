@@ -42,3 +42,5 @@ C and wasm/TypeScript part (HX-X20-FOULING-RESISTANCE-TABLES-C): nothing listed 
 Python part (HX-X20-FOULING-RESISTANCE-TABLES-PY): nothing listed as built above, so no ctypes or pyo3 binding was added for fouling resistance tables or the TEMA F factors.
 
 Go part (HX-X20-FOULING-RESISTANCE-TABLES-GO): nothing listed as built above, so no Go function was added to go/.
+
+Ada and Perl part (HX-X20-FOULING-RESISTANCE-TABLES-ADAPL): nothing listed as built above, so no native Ada port (ada/) or Perl binding (perl/) was added for fouling resistance tables or the TEMA F factors.

@@ -22,3 +22,7 @@ Bindings in other languages expose only `correction_factor` and the shell-and-tu
 C ABI and wasm/TypeScript part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-C): nothing built here, because the list above has nothing built.
 
 Python (ctypes and pyo3) part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-PY): nothing built here, because the list above has nothing built.
+
+Go part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-GO): nothing built here, because the list above has nothing built.
+
+Ada and Perl part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-ADAPL): nothing built here, because the list above has nothing built.
