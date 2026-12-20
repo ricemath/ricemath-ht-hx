@@ -73,7 +73,9 @@ pub(crate) fn internal() {}
 pub(super) fn parent() {}
 pub(in crate::module) fn restricted() {}
 "####,
-    ) else { return };
+    ) else {
+        return;
+    };
     assert!(output.status.success(), "{output:?}");
 }
 
@@ -84,7 +86,9 @@ fn given_fenced_or_unattached_headings_when_checked_then_docs_still_fail() {
         "/// # Usage\n/// # Examples\n/// # See also\nfn private() {}\n",
         "//! # Usage\n//! # Examples\n//! # See also\n",
     ] {
-        let Some(output) = check(&format!("{docs}pub fn missing() {{}}")) else { return };
+        let Some(output) = check(&format!("{docs}pub fn missing() {{}}")) else {
+            return;
+        };
         assert_eq!(output.status.code(), Some(1));
         assert!(
             String::from_utf8(output.stdout)

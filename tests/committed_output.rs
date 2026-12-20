@@ -16,6 +16,15 @@ fn repo() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
 
+/// True when git starts. Otherwise print a SKIP reason, so the caller can return.
+fn git_available() -> bool {
+    let ok = Command::new("git").arg("--version").output().is_ok();
+    if !ok {
+        eprintln!("SKIP: git cannot start");
+    }
+    ok
+}
+
 fn git(args: &[&str]) -> Output {
     Command::new("git")
         .args(args)
@@ -110,6 +119,9 @@ fn user_then_slash(bytes: &[u8], start: usize) -> bool {
 
 #[test]
 fn given_the_index_when_listed_then_no_generated_output() {
+    if !git_available() {
+        return;
+    }
     let generated: Vec<_> = tracked_paths()
         .into_iter()
         .filter(|path| is_generated(path))
@@ -122,6 +134,9 @@ fn given_the_index_when_listed_then_no_generated_output() {
 
 #[test]
 fn given_tracked_files_when_read_then_no_user_home_path() {
+    if !git_available() {
+        return;
+    }
     let mut hits = Vec::new();
     for path in tracked_paths() {
         let absolute = repo().join(&path);
@@ -141,6 +156,9 @@ fn given_tracked_files_when_read_then_no_user_home_path() {
 
 #[test]
 fn given_ignore_rules_when_a_new_build_product_is_added_then_status_stays_clean() {
+    if !git_available() {
+        return;
+    }
     let probes = [
         "ada/obj/lib/fresh.o",
         "ada/examples/obj/example/fresh.ali",
