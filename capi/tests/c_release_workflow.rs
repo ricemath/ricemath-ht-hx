@@ -57,7 +57,7 @@ fn workflow_errors(workflow: &str) -> Vec<&'static str> {
     for required in [
         "    needs: build",
         "      contents: write",
-        "sha256sum * > SHA256SUMS.txt",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
         "gh release create",
@@ -73,10 +73,10 @@ fn workflow_errors(workflow: &str) -> Vec<&'static str> {
         "permissions:\n  contents: read",
         "fail-fast: false",
         "cargo build --offline --locked --release --target",
-        "cp capi/include/ricemath_hx.h",
+        "cp capi/include/\"$LIB_HEADER\"",
         "cp LICENSE-MIT LICENSE-APACHE NOTICE",
-        "tar -czf",
-        "Compress-Archive",
+        "gzip.GzipFile",
+        "zipfile.ZipFile",
         "if-no-files-found: error",
     ] {
         if !build.contains(required) {
