@@ -2582,11 +2582,10 @@ fn d1_types_dependencies_and_version() {
     ] {
         assert!(float.contains(&format!("const {c}")), "{c}");
     }
-    // D1.12: libm is the only dependency, no dev-dependency, publish = false.
+    // D1.12: libm is the only dependency, no dev-dependency (release 0.1.2 has no root publish guard).
     let cargo = repo_file("Cargo.toml");
     assert!(cargo.contains("\n[dependencies]\nlibm = \"0.2\"\n\n"));
     assert!(!cargo.contains("dev-dependencies"));
-    assert!(cargo.contains("\npublish = false\n"));
 }
 
 /// D1.10, D6.9, D7.4: no `todo!`/`unimplemented!`, no machine path, no ignore attribute without a reason.
