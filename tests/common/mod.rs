@@ -24,7 +24,10 @@ use std::path::PathBuf;
 use ricemath_ht_hx::{Arrangement, Error, Float, Rating};
 
 /// Extracts a parsed fixture value, preserving a contextual assertion on failure.
-fn checked<T: Default, E: core::fmt::Display>(result: Result<T, E>, context: &str) -> T {
+fn checked<T: Default, E: core::fmt::Display>(
+    result: Result<T, E>,
+    context: impl core::fmt::Display,
+) -> T {
     assert!(
         result.is_ok(),
         "{context}: {}",
@@ -37,14 +40,19 @@ fn checked<T: Default, E: core::fmt::Display>(result: Result<T, E>, context: &st
     result.unwrap_or_default()
 }
 
+/// Requires a fixture field before using its value; the fallback is never returned for `None`.
+fn required<T>(value: Option<T>, fallback: T, context: impl core::fmt::Display) -> T {
+    assert!(value.is_some(), "{context}");
+    value.unwrap_or(fallback)
+}
+
 /// Gets a field only after checking the row bounds.
 fn cell(row: &[String], index: usize) -> &str {
-    assert!(
-        index < row.len(),
-        "fixture column {index} outside row of length {}",
-        row.len()
-    );
-    row.get(index).map_or("", String::as_str)
+    required(
+        row.get(index).map(String::as_str),
+        "",
+        format_args!("fixture column {index} outside row of length {}", row.len()),
+    )
 }
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
@@ -69,24 +77,13 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = checked(fs::read_to_string(&path), &path.display().to_string());
+        let text = checked(fs::read_to_string(&path), path.display());
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<String> = lines
-            .next()
-            .map_or_else(
-                || {
-                    assert!(!text.is_empty(), "{name}: no column line");
-                    assert!(
-                        text.lines().any(|line| !line.starts_with('#')),
-                        "{name}: no column line"
-                    );
-                    ""
-                },
-                |line| line,
-            )
-            .split('\t')
-            .map(str::to_string)
-            .collect();
+        let columns: Vec<String> =
+            required(lines.next(), "", format_args!("{name}: no column line"))
+                .split('\t')
+                .map(str::to_string)
+                .collect();
         let rows: Vec<Vec<String>> = lines
             .map(|l| {
                 let f: Vec<String> = l.split('\t').map(str::to_string).collect();
@@ -103,23 +100,17 @@ impl Table {
 
     /// The index of a column.
     pub(crate) fn col(&self, column: &str) -> usize {
-        self.columns.iter().position(|c| c == column).map_or_else(
-            || {
-                assert!(
-                    self.columns.iter().any(|c| c == column),
-                    "{}: no column {column}",
-                    self.name
-                );
-                0
-            },
-            |index| index,
+        required(
+            self.columns.iter().position(|c| c == column),
+            0,
+            format_args!("{}: no column {column}", self.name),
         )
     }
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
 pub(crate) fn num(field: &str) -> f64 {
-    checked(field.parse(), &format!("bad number {field:?}"))
+    checked(field.parse(), format_args!("bad number {field:?}"))
 }
 
 /// An optional number field (`-` is none).
@@ -151,7 +142,7 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 pub(crate) fn passes(variant: &str) -> u32 {
     checked(
         variant.parse(),
-        &format!("not a shell pass count: {variant}"),
+        format_args!("not a shell pass count: {variant}"),
     )
 }
 
@@ -165,36 +156,37 @@ pub(crate) fn arrangement(variant: &str) -> Arrangement {
             shell_passes: passes(n),
         };
     }
-    match tag {
-        "counterflow" => Arrangement::Counterflow,
-        "parallel_flow" => Arrangement::ParallelFlow,
-        "crossflow_unmixed" => Arrangement::CrossflowUnmixed,
-        "crossflow_cmax_mixed" => Arrangement::CrossflowCmaxMixed,
-        "crossflow_cmin_mixed" => Arrangement::CrossflowCminMixed,
-        "crossflow_both_mixed" => Arrangement::CrossflowBothMixed,
-        other => {
-            assert_eq!(other, "counterflow", "not an arrangement: {other}");
-            Arrangement::Counterflow
-        }
-    }
+    let parsed = match tag {
+        "counterflow" => Some(Arrangement::Counterflow),
+        "parallel_flow" => Some(Arrangement::ParallelFlow),
+        "crossflow_unmixed" => Some(Arrangement::CrossflowUnmixed),
+        "crossflow_cmax_mixed" => Some(Arrangement::CrossflowCmaxMixed),
+        "crossflow_cmin_mixed" => Some(Arrangement::CrossflowCminMixed),
+        "crossflow_both_mixed" => Some(Arrangement::CrossflowBothMixed),
+        _ => None,
+    };
+    required(
+        parsed,
+        Arrangement::Counterflow,
+        format_args!("not an arrangement: {tag}"),
+    )
 }
 
 /// The field of a [`Rating`] that the column `variant` names after `/` (`duty`,
 /// `t_hot_out`, `t_cold_out`).
 pub(crate) fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
-    match variant.split('/').nth(1) {
-        Some("duty") => rating.duty,
-        Some("t_hot_out") => rating.t_hot_out,
-        Some("t_cold_out") => rating.t_cold_out,
-        other => {
-            assert_eq!(
-                other,
-                Some("duty"),
-                "not a rating field: {other:?} in {variant}"
-            );
-            rating.duty
-        }
-    }
+    let tag = variant.split('/').nth(1);
+    let value = match tag {
+        Some("duty") => Some(rating.duty),
+        Some("t_hot_out") => Some(rating.t_hot_out),
+        Some("t_cold_out") => Some(rating.t_cold_out),
+        _ => None,
+    };
+    required(
+        value,
+        rating.duty,
+        format_args!("not a rating field: {tag:?} in {variant}"),
+    )
 }
 
 /// The numeric arguments of a row, in the order of the signature: `a1` .. `a5` (each one
@@ -327,6 +319,40 @@ pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checked_fixture_values_preserve_values_and_reject_errors() {
+        assert_eq!(checked::<u32, &str>(Ok(7), "parse"), 7);
+        assert!(std::panic::catch_unwind(|| checked::<u32, _>(Err("bad"), "parse")).is_err());
+        assert_eq!(required(Some(7), 0, "missing"), 7);
+        assert!(std::panic::catch_unwind(|| required::<u32>(None, 0, "missing")).is_err());
+    }
+
+    #[test]
+    fn malformed_fields_panic_instead_of_returning_fallbacks() {
+        assert!(std::panic::catch_unwind(|| num("bad number")).is_err());
+        assert!(std::panic::catch_unwind(|| passes("-1")).is_err());
+        assert!(std::panic::catch_unwind(|| arrangement("unknown")).is_err());
+        let rating = Rating {
+            duty: 1.0_f64,
+            t_hot_out: 2.0,
+            t_cold_out: 3.0,
+        };
+        for tag in ["counterflow", "counterflow/unknown"] {
+            assert!(std::panic::catch_unwind(|| field(tag, rating)).is_err());
+        }
+        let row = vec!["value".to_string()];
+        assert_eq!(cell(&row, 0), "value");
+        assert!(std::panic::catch_unwind(|| cell(&row, 1)).is_err());
+        assert!(std::panic::catch_unwind(|| cell(&[], 0)).is_err());
+        let table = Table {
+            name: "test".to_string(),
+            columns: vec!["a1".to_string()],
+            rows: Vec::new(),
+        };
+        assert_eq!(table.col("a1"), 0);
+        assert!(std::panic::catch_unwind(|| table.col("missing")).is_err());
+    }
 
     #[test]
     fn variant_helpers_select_arrangements_and_rating_fields() {
