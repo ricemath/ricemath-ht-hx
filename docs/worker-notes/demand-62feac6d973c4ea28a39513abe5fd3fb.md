@@ -8,3 +8,4 @@ The first gate run stopped because staticcheck tried to write its cache outside 
 The writable-cache rerun passed Go staticcheck and golangci-lint with 0 issues. The gate is now running the Go race tests and remaining language bindings.
 Go race tests, benchmarks, cross-builds and isolated module tests passed. The gate is running Ada proof checks; its own gnatcheck step reports SKIPPED. The source and API comparisons remain clean.
 - 2026-12-21T03:25:04Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-62feac6d973c4ea28a39513abe5fd3fb.md.
+Ada passed 8 tests with no failed assertions, and WebAssembly replay passed 10082 fixture rows with equal bits. The gate is checking Excel XLL and the remaining bindings.
