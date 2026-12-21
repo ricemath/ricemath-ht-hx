@@ -2,3 +2,4 @@ I will inspect the retained solve/test-helper lint refactor and the repository r
 I will keep changes within the authorized source and baseline paths, preserving arithmetic and public signatures.
 I will check the reported scope findings against the checkout, then run focused lint checks and the project gate.
 The retained implementation already removes all four exceptions; the diff from d71cae67 contains only src/solve.rs, tests/common/mod.rs and tools/lint/baseline.txt. The lint checker passes; solver tests, all-features clippy and the gate are running.
+All 16 solver tests and all-features workspace clippy pass. Direct comparisons prove all 15 review paths, public API files and fixtures unchanged from d71cae67; baseline counts fell 1 to 0 and 3 to 0. The full gate has passed native Rust tests and is checking cross-platform bindings.
