@@ -10,3 +10,4 @@ The gate passed workspace tests, lint checks, manifest checks, and the unchanged
 Gate reached Go lint after Rust/no_std/SIMD/C passed, then staticcheck failed to write its read-only home cache. Rerunning the same gate with XDG and golangci cache paths under writable /tmp.
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
+The gate rerun with writable temporary caches is still running; no further source changes were needed.
