@@ -1,12 +1,3 @@
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::panic,
-        clippy::print_stderr,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 //! The fixture reader and the replay helper, shared by every test file (`mod common;`).
 //!
 //! [`replay`] runs one function over all its rows of `tests/fixtures/values.tsv` (f64) or
@@ -27,9 +18,42 @@
 
 use std::collections::HashMap;
 use std::fs;
+use std::io::{self, Write};
 use std::path::PathBuf;
 
 use ricemath_ht_hx::{Arrangement, Error, Float, Rating};
+
+/// Extracts a parsed fixture value, preserving a contextual assertion on failure.
+fn checked<T: Default, E: core::fmt::Display>(
+    result: Result<T, E>,
+    context: impl core::fmt::Display,
+) -> T {
+    assert!(
+        result.is_ok(),
+        "{context}: {}",
+        result
+            .as_ref()
+            .err()
+            .map(ToString::to_string)
+            .unwrap_or_default()
+    );
+    result.unwrap_or_default()
+}
+
+/// Requires a fixture field before using its value; the fallback is never returned for `None`.
+fn required<T>(value: Option<T>, fallback: T, context: impl core::fmt::Display) -> T {
+    assert!(value.is_some(), "{context}");
+    value.unwrap_or(fallback)
+}
+
+/// Gets a field only after checking the row bounds.
+fn cell(row: &[String], index: usize) -> &str {
+    required(
+        row.get(index).map(String::as_str),
+        "",
+        format_args!("fixture column {index} outside row of length {}", row.len()),
+    )
+}
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 pub(crate) struct Table {
@@ -53,14 +77,13 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let text = checked(fs::read_to_string(&path), path.display());
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<String> = lines
-            .next()
-            .unwrap_or_else(|| panic!("{name}: no column line"))
-            .split('\t')
-            .map(str::to_string)
-            .collect();
+        let columns: Vec<String> =
+            required(lines.next(), "", format_args!("{name}: no column line"))
+                .split('\t')
+                .map(str::to_string)
+                .collect();
         let rows: Vec<Vec<String>> = lines
             .map(|l| {
                 let f: Vec<String> = l.split('\t').map(str::to_string).collect();
@@ -77,18 +100,17 @@ impl Table {
 
     /// The index of a column.
     pub(crate) fn col(&self, column: &str) -> usize {
-        self.columns
-            .iter()
-            .position(|c| c == column)
-            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+        required(
+            self.columns.iter().position(|c| c == column),
+            0,
+            format_args!("{}: no column {column}", self.name),
+        )
     }
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
 pub(crate) fn num(field: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    checked(field.parse(), format_args!("bad number {field:?}"))
 }
 
 /// An optional number field (`-` is none).
@@ -118,9 +140,10 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 
 /// The shell pass count of the column `variant` (`1`, `2`, `4`; `0` in an error row).
 pub(crate) fn passes(variant: &str) -> u32 {
-    variant
-        .parse()
-        .unwrap_or_else(|e| panic!("not a shell pass count: {variant}: {e}"))
+    checked(
+        variant.parse(),
+        format_args!("not a shell pass count: {variant}"),
+    )
 }
 
 /// The arrangement of the column `variant` (`counterflow`, `parallel_flow`, `shell_tube_<N>`,
@@ -133,26 +156,37 @@ pub(crate) fn arrangement(variant: &str) -> Arrangement {
             shell_passes: passes(n),
         };
     }
-    match tag {
-        "counterflow" => Arrangement::Counterflow,
-        "parallel_flow" => Arrangement::ParallelFlow,
-        "crossflow_unmixed" => Arrangement::CrossflowUnmixed,
-        "crossflow_cmax_mixed" => Arrangement::CrossflowCmaxMixed,
-        "crossflow_cmin_mixed" => Arrangement::CrossflowCminMixed,
-        "crossflow_both_mixed" => Arrangement::CrossflowBothMixed,
-        other => panic!("not an arrangement: {other}"),
-    }
+    let parsed = match tag {
+        "counterflow" => Some(Arrangement::Counterflow),
+        "parallel_flow" => Some(Arrangement::ParallelFlow),
+        "crossflow_unmixed" => Some(Arrangement::CrossflowUnmixed),
+        "crossflow_cmax_mixed" => Some(Arrangement::CrossflowCmaxMixed),
+        "crossflow_cmin_mixed" => Some(Arrangement::CrossflowCminMixed),
+        "crossflow_both_mixed" => Some(Arrangement::CrossflowBothMixed),
+        _ => None,
+    };
+    required(
+        parsed,
+        Arrangement::Counterflow,
+        format_args!("not an arrangement: {tag}"),
+    )
 }
 
 /// The field of a [`Rating`] that the column `variant` names after `/` (`duty`,
 /// `t_hot_out`, `t_cold_out`).
 pub(crate) fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
-    match variant.split('/').nth(1) {
-        Some("duty") => rating.duty,
-        Some("t_hot_out") => rating.t_hot_out,
-        Some("t_cold_out") => rating.t_cold_out,
-        other => panic!("not a rating field: {other:?} in {variant}"),
-    }
+    let tag = variant.split('/').nth(1);
+    let value = match tag {
+        Some("duty") => Some(rating.duty),
+        Some("t_hot_out") => Some(rating.t_hot_out),
+        Some("t_cold_out") => Some(rating.t_cold_out),
+        _ => None,
+    };
+    required(
+        value,
+        rating.duty,
+        format_args!("not a rating field: {tag:?} in {variant}"),
+    )
 }
 
 /// The numeric arguments of a row, in the order of the signature: `a1` .. `a5` (each one
@@ -160,7 +194,7 @@ pub(crate) fn field<T: Float>(variant: &str, rating: Rating<T>) -> T {
 pub(crate) fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
     ["a1", "a2", "a3", "a4", "a5"]
         .iter()
-        .filter_map(|c| opt(&r[t.col(c)]).map(T::from_f64))
+        .filter_map(|c| opt(cell(r, t.col(c))).map(T::from_f64))
         .collect()
 }
 
@@ -206,17 +240,17 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut last: HashMap<(String, String), (f64, f64)> = HashMap::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
+    for r in t.rows.iter().filter(|r| cell(r, cf) == function) {
         report.rows += 1;
         let a = args::<T>(&t, r);
         let at = format!(
             "{} {function} variant={} args={:?}",
             t.name,
-            r[cv],
+            cell(r, cv),
             a.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
         );
-        let got = f(&r[cv], &a);
-        let error = r[ce].as_str();
+        let got = f(cell(r, cv), &a);
+        let error = cell(r, ce);
         if error != "-" {
             report.error_rows += 1;
             let ok = match error.strip_prefix("InvalidInput:") {
@@ -228,7 +262,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
             }
             continue;
         }
-        let o = num(&r[co]);
+        let o = num(cell(r, co));
         let y = match got {
             Ok(y) => y.to_f64(),
             Err(err) => {
@@ -236,8 +270,8 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
                 continue;
             }
         };
-        let unit = eps::<T>() * num(&r[cs]);
-        let bound = num(&r[ck]) * unit;
+        let unit = eps::<T>() * num(cell(r, cs));
+        let bound = num(cell(r, ck)) * unit;
         if unit > 0.0 {
             report.worst = report.worst.max((y - o).abs() / unit);
         }
@@ -247,14 +281,14 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
                 (y - o).abs()
             ));
         }
-        if let Some(x) = opt(&r[cx]) {
+        if let Some(x) = opt(cell(r, cx)) {
             report.x_rows += 1;
             if !within((y - x).abs(), bound + (x - o).abs()) {
                 failures.push(format!("{at}: route X: got {y:e}, numpy {x:e}"));
             }
         }
-        if r[cm] == "up" {
-            let key = (r[cv].clone(), r[ca2].clone());
+        if cell(r, cm) == "up" {
+            let key = (cell(r, cv).to_string(), cell(r, ca2).to_string());
             if let Some(&(py, pb)) = last.get(&key) {
                 report.mono_steps += 1;
                 if !within(py - y, 2.0 * bound.max(pb)) {
@@ -266,7 +300,10 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    checked(
+        writeln!(io::stderr(), "{} {function}: {report:?}", t.name),
+        "failed printing to stderr",
+    );
     report
 }
 
@@ -282,6 +319,40 @@ pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checked_fixture_values_preserve_values_and_reject_errors() {
+        assert_eq!(checked::<u32, &str>(Ok(7), "parse"), 7);
+        assert!(std::panic::catch_unwind(|| checked::<u32, _>(Err("bad"), "parse")).is_err());
+        assert_eq!(required(Some(7), 0, "missing"), 7);
+        assert!(std::panic::catch_unwind(|| required::<u32>(None, 0, "missing")).is_err());
+    }
+
+    #[test]
+    fn malformed_fields_panic_instead_of_returning_fallbacks() {
+        assert!(std::panic::catch_unwind(|| num("bad number")).is_err());
+        assert!(std::panic::catch_unwind(|| passes("-1")).is_err());
+        assert!(std::panic::catch_unwind(|| arrangement("unknown")).is_err());
+        let rating = Rating {
+            duty: 1.0_f64,
+            t_hot_out: 2.0,
+            t_cold_out: 3.0,
+        };
+        for tag in ["counterflow", "counterflow/unknown"] {
+            assert!(std::panic::catch_unwind(|| field(tag, rating)).is_err());
+        }
+        let row = vec!["value".to_string()];
+        assert_eq!(cell(&row, 0), "value");
+        assert!(std::panic::catch_unwind(|| cell(&row, 1)).is_err());
+        assert!(std::panic::catch_unwind(|| cell(&[], 0)).is_err());
+        let table = Table {
+            name: "test".to_string(),
+            columns: vec!["a1".to_string()],
+            rows: Vec::new(),
+        };
+        assert_eq!(table.col("a1"), 0);
+        assert!(std::panic::catch_unwind(|| table.col("missing")).is_err());
+    }
 
     #[test]
     fn variant_helpers_select_arrangements_and_rating_fields() {
