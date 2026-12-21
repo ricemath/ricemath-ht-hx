@@ -6,3 +6,4 @@ All 16 solver tests and all-features workspace clippy pass. Direct comparisons p
 The gate passed no_std host tests, documentation, microcontroller builds, C smoke checks (572), and C examples; it is now checking Go. No source change is needed for the retained review findings.
 The first gate run stopped because staticcheck tried to write its cache outside the sandbox. I will rerun with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
 The writable-cache rerun passed Go staticcheck and golangci-lint with 0 issues. The gate is now running the Go race tests and remaining language bindings.
+Go race tests, benchmarks, cross-builds and isolated module tests passed. The gate is running Ada proof checks; its own gnatcheck step reports SKIPPED. The source and API comparisons remain clean.
