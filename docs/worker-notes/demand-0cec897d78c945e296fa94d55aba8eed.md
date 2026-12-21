@@ -8,3 +8,4 @@ All four exceptions are removed and both baseline entries are gone. Default-feat
 Focused tests passed (16 solver, 15 replay/helper); all-feature workspace clippy passed. Comparing with base d71cae67 confirms API files and generated fixtures are byte-identical and counts fall 1->0 and 3->0.
 The gate passed workspace tests, lint checks, manifest checks, and the unchanged validation-report comparison; it is now checking SIMD configurations. Diff whitespace checks passed.
 Gate reached Go lint after Rust/no_std/SIMD/C passed, then staticcheck failed to write its read-only home cache. Rerunning the same gate with XDG and golangci cache paths under writable /tmp.
+The gate rerun with writable temporary caches is still running; no further source changes were needed.
