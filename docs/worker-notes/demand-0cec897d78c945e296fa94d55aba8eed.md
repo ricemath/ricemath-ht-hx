@@ -12,3 +12,4 @@ The gate rerun with writable temporary caches is still running; no further sourc
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
+Finished: the full gate exited 0 with final line GATE GREEN using temporary writable caches. All four exceptions are removed; focused tests and both clippy configurations passed, and API/fixture files are unchanged.
