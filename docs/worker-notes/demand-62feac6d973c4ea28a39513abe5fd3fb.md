@@ -5,3 +5,4 @@ The retained implementation already removes all four exceptions; the diff from d
 All 16 solver tests and all-features workspace clippy pass. Direct comparisons prove all 15 review paths, public API files and fixtures unchanged from d71cae67; baseline counts fell 1 to 0 and 3 to 0. The full gate has passed native Rust tests and is checking cross-platform bindings.
 The gate passed no_std host tests, documentation, microcontroller builds, C smoke checks (572), and C examples; it is now checking Go. No source change is needed for the retained review findings.
 The first gate run stopped because staticcheck tried to write its cache outside the sandbox. I will rerun with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
+The writable-cache rerun passed Go staticcheck and golangci-lint with 0 issues. The gate is now running the Go race tests and remaining language bindings.
