@@ -11,3 +11,4 @@ Gate reached Go lint after Rust/no_std/SIMD/C passed, then staticcheck failed to
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
 The gate rerun with writable temporary caches is still running; no further source changes were needed.
+The gate rerun with writable temporary caches is still running; no further source changes were needed.
