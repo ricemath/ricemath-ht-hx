@@ -133,15 +133,7 @@ fn grow_bracket<T: Float, F: Fn(T) -> Result<T, Error>>(
         if grow == Grow::No || steps > GROWTH_STEPS {
             return Err(no_value());
         }
-        if grow != Grow::Down {
-            lo = hi;
-            f_lo = f_hi;
-            hi = hi * T::TWO;
-            if !hi.is_finite() {
-                return Err(no_value());
-            }
-            f_hi = f(hi)?;
-        } else {
+        if grow == Grow::Down {
             hi = lo;
             f_hi = f_lo;
             lo = lo * T::HALF;
@@ -149,6 +141,14 @@ fn grow_bracket<T: Float, F: Fn(T) -> Result<T, Error>>(
                 return Err(no_value());
             }
             f_lo = f(lo)?;
+        } else {
+            lo = hi;
+            f_lo = f_hi;
+            hi = hi * T::TWO;
+            if !hi.is_finite() {
+                return Err(no_value());
+            }
+            f_hi = f(hi)?;
         }
     }
     Ok((lo, hi, f_lo, f_hi))
