@@ -36,13 +36,6 @@ pub(crate) enum Grow {
     /// `lo = hi`, `hi = 2 * hi` until the target is inside (a branch that ends at infinity).
     Up,
     /// `hi = lo`, `lo = lo / 2` until the target is inside (a branch that ends at 0).
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "no relation grows a bracket toward 0 yet; the variant is the tested contract of solve_monotone"
-        )
-    )]
     Down,
 }
 
@@ -140,7 +133,7 @@ fn grow_bracket<T: Float, F: Fn(T) -> Result<T, Error>>(
         if grow == Grow::No || steps > GROWTH_STEPS {
             return Err(no_value());
         }
-        if grow == Grow::Up {
+        if grow != Grow::Down {
             lo = hi;
             f_lo = f_hi;
             hi = hi * T::TWO;

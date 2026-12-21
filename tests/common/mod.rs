@@ -1,12 +1,3 @@
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::panic,
-        clippy::print_stderr,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 //! The fixture reader and the replay helper, shared by every test file (`mod common;`).
 //!
 //! [`replay`] runs one function over all its rows of `tests/fixtures/values.tsv` (f64) or
