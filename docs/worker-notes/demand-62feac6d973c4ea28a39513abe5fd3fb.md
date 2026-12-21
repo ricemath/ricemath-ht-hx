@@ -10,3 +10,5 @@ Go race tests, benchmarks, cross-builds and isolated module tests passed. The ga
 - 2026-12-21T03:25:04Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-62feac6d973c4ea28a39513abe5fd3fb.md.
 Ada passed 8 tests with no failed assertions, and WebAssembly replay passed 10082 fixture rows with equal bits. The gate is checking Excel XLL and the remaining bindings.
 Excel XLL replay reported 0 differences and registration reported 0 failures. Python extension checks are running; the retained source remains unchanged.
+Python passed 978 package tests plus 16 installed-wheel tests; Perl passed 652 tests. R passed, and Fortran and MATLAB each replayed 10082 cases with 0 differences. The gate is at Excel TypeScript/lint/format checks.
+Final: the writable-cache gate completed with GATE GREEN (exit 0). All four exceptions were already removed, public API and fixtures remain unchanged, and all 15 retained scope findings are absent relative to d71cae67. No implementation edit was needed.
