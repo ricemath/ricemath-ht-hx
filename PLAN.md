@@ -48,7 +48,7 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
 
 Later, not in 0.1: shell-side rating (Bell-Delaware and similar), plate heat exchanger correlations,
 fouling resistance tables (databases), the `F` factor of other TEMA shells (E with odd
-tube passes, G, H, J with two tube passes; F, J with one tube pass and X are in the Unreleased notes), unit types, the Python package (its own repository), calculator pages,
+tube passes, G, H, J with two tube passes; F, J with one tube pass and X are in the Unreleased notes; the both-mixed crossflow `F` is done), unit types, the Python package (its own repository), calculator pages,
 other languages, a comparison with an independent package or printed tables, the platform matrix of
 the owner decision of 2026-11-28 (a row of its own after 0.1).
 

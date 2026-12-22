@@ -18,7 +18,7 @@
 //! Every function module is written. Each public function is available on its module path,
 //! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 31 functions of the
 //! release 0.1 core and the F/J/X shell extension are re-exported at the crate root, for example
-//! [`counterflow_effectiveness`]. The other 16 functions (`series_*`, `*_temperatures_at`,
+//! [`counterflow_effectiveness`]. The other 17 functions (`series_*`, `*_temperatures_at`,
 //! `p_and_r`, `mean_temperature_difference`, `ua_from_temperatures`, `correction_factor`,
 //! `ntu`, `size_ua`, `crossflow_unmixed_effectiveness_approx`, `crossflow_both_mixed_peak`
 //! `crossflow_both_mixed_ntu` and `batch::p_and_r_batch`) are only on their module path.
@@ -84,6 +84,7 @@ mod simd;
 
 pub mod batch;
 pub mod correction;
+pub mod crossflow_both_mixed_f;
 pub mod crossflow_inverse;
 pub mod crossflow_mixed;
 pub mod crossflow_unmixed;

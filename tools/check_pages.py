@@ -109,6 +109,16 @@ def check_sections(path: str, main: str, reference: dict[str, str],
     return faults
 
 
+def note_rust_only(root: Path) -> set[str]:
+    """Names that an expansion note lists on a 'Rust only until the language tasks:' line."""
+    names: set[str] = set()
+    for note in sorted((root / "docs/expansion").glob("*.md")):
+        for line in note.read_text().splitlines():
+            if line.startswith("Rust only until the language tasks: "):
+                names.update(re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1]))
+    return names
+
+
 def required_functions(path: str, functions: set[str], rust_only: set[str]) -> set[str]:
     """Require the full Rust API on Rust pages and shared functions on binding pages."""
     if path in {"README.md", "docs/pages/functions.md"}:
@@ -140,12 +150,13 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    pending = note_rust_only(root) | rust_only
     for page in paths:
         if page.is_file():
             faults += check_page(page.relative_to(root).as_posix(), page.read_text(), reference,
                                  required_functions(page.relative_to(root).as_posix(),
                                                     {normal(name) for name in functions},
-                                                    rust_only))
+                                                    {normal(name) for name in pending}))
     return faults
 
 

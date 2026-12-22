@@ -1,0 +1,22 @@
+name: crossflow_both_mixed_f
+module: crossflow_both_mixed_f
+status: implemented
+row: HX-F-FACTOR-MIXED-E-G-RS
+functions: [crossflow_both_mixed_correction_factor]
+signatures: "pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error>"
+summary: "LMTD correction factor F of crossflow with both fluids mixed, from P and R"
+fixture: ../data/both_mixed_f.tsv crossflow_both_mixed_correction_factor
+formula: "F = NTU_counterflow(v, cr) / NTU_both_mixed(v, cr); r<=1: v=p, cr=r; r>1: v=p r, cr=1/r; NTU_both_mixed is the rising-branch root of eps = 1/(1/(1-e^-N) + cr/(1-e^(-cr N)) - 1/N)"
+range_note: "p in [0,1], r >= 0, checked in that order; p=0: 1; v >= 1 or above the peak effectiveness: NoValue"
+citations:
+  - source: "Crossflow both fluids mixed, derived from the energy balances; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/crossflow_both_mixed_f.rs
+  - route: X
+    test: tests/crossflow_both_mixed_f.rs
+  - route: P
+    test: tests/crossflow_both_mixed_f.rs
+types: [f32, f64]

@@ -2297,6 +2297,47 @@ fn d5_fixture_functions() -> std::collections::BTreeSet<String> {
         .collect()
 }
 
+/// Read the same explicit pending-language marker as `tools/check_pages.py`.
+fn d5_pending_bindings() -> std::collections::BTreeSet<String> {
+    let mut pending = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(d5_root().join("docs/expansion")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            for line in std::fs::read_to_string(path).unwrap().lines() {
+                if let Some(names) = line.strip_prefix("Rust only until the language tasks: ") {
+                    pending.extend(
+                        names
+                            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                            .filter(|name| !name.is_empty())
+                            .map(str::to_string),
+                    );
+                }
+            }
+        }
+    }
+    pending
+}
+
+/// Given deferred language bindings, the Rust spec still includes their functions.
+#[test]
+fn d5_rust_only_functions_remain_in_spec_inventory() {
+    let pending = d5_pending_bindings();
+    assert!(pending.contains("crossflow_both_mixed_correction_factor"));
+    let functions = d5_spec_functions();
+    for name in pending {
+        assert!(
+            functions.contains(&name),
+            "pending binding lacks a spec: {name}"
+        );
+        for (binding, src, _) in D5_BINDINGS {
+            assert!(
+                !d5_tokens(&d5_text(src)).contains(&name.replace('_', "")),
+                "{binding} exposes {name}; update its expansion note and binding report"
+            );
+        }
+    }
+}
+
 /// One inventory line per binding, in the form that docs/sverif/report.md records.
 fn d5_inventory() -> Vec<String> {
     // The report covers shared scalar bindings; canonical docs identify Rust-only additions.
@@ -2307,9 +2348,14 @@ fn d5_inventory() -> Vec<String> {
         .filter(|section| section.contains("**Availability:** Rust only."))
         .map(|section| section.lines().next().unwrap())
         .collect();
+    let pending = d5_pending_bindings();
     let functions: Vec<_> = d5_spec_functions()
         .into_iter()
-        .filter(|name| name != "p_and_r_batch" && !rust_only.contains(&name.as_str()))
+        .filter(|name| {
+            name != "p_and_r_batch"
+                && !rust_only.contains(&name.as_str())
+                && !pending.contains(name)
+        })
         .collect();
     let fixture = d5_fixture_functions();
     let mut lines = Vec::new();
@@ -2361,7 +2407,7 @@ fn d5_inventory() -> Vec<String> {
 /// D5.1 to D5.20: the report records the inventory of every binding, as this test computes it.
 #[test]
 fn d5_binding_inventory_matches_report() {
-    assert_eq!(d5_spec_functions().len(), 47, "spec/ lists 47 functions");
+    assert_eq!(d5_spec_functions().len(), 48, "spec/ lists 48 functions");
     let report = std::fs::read_to_string(d5_root().join("docs/sverif/report.md")).unwrap();
     let mut missing = Vec::new();
     for line in d5_inventory() {
@@ -2512,19 +2558,19 @@ fn d1_1_scope_functions_are_root_reexports() {
     }
 }
 
-/// D1.4 to D1.7 and D1.11: the spec names and the `pub fn` names are the same set (47), and
+/// D1.4 to D1.7 and D1.11: the spec names and the `pub fn` names are the same set (48), and
 /// every spec signature equals the source signature (white space, trailing commas and the
 /// `crate::` prefix ignored).
 #[test]
 fn d1_4_spec_signatures_equal_public_fns() {
     let (names, sigs) = spec_entries();
     let fns = public_fns();
-    assert_eq!(names.len(), 47, "{names:?}");
-    assert_eq!(fns.len(), 47);
+    assert_eq!(names.len(), 48, "{names:?}");
+    assert_eq!(fns.len(), 48);
     for (name, _, _) in &fns {
         assert!(names.contains(name), "pub fn {name} has no spec");
     }
-    assert_eq!(sigs.len(), 47, "{sigs:?}");
+    assert_eq!(sigs.len(), 48, "{sigs:?}");
     let mut differ = Vec::new();
     for sig in &sigs {
         let name: String = sig["pub fn ".len()..]
@@ -2692,7 +2738,7 @@ fn d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation() {
             count += 1;
         }
     }
-    assert_eq!(count, 47);
+    assert_eq!(count, 48);
 }
 
 #[test]
