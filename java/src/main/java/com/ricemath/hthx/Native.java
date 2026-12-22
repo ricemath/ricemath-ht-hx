@@ -1,0 +1,216 @@
+// Copyright (c) 2026 Kevin J. Rice
+package com.ricemath.hthx;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** The loader of the C library and the one place that calls it. */
+@SuppressWarnings("restricted")
+final class Native {
+    static final String PROPERTY = "ricemath.ht-hx.lib";
+    static final String ENVIRONMENT = "RICEMATH_HT_HX_LIB";
+    static final String LIBRARY = "ricemath_ht_hx_capi";
+
+    private static final long DETAIL_SIZE = 208L;
+    private static final long DETAIL_FIELD = 48L;
+    private static final long DETAIL_REASON = 80L;
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final SymbolLookup LOOKUP =
+            open(System.getProperty(PROPERTY), System.getenv(ENVIRONMENT));
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES =
+            new ConcurrentHashMap<>();
+
+    private Native() {}
+
+    static String fileName() {
+        return System.mapLibraryName(LIBRARY);
+    }
+
+    /** Finds the library by the four ways of the loader. */
+    static SymbolLookup open(String property, String environment) {
+        String file = fileName();
+        if (property != null && !property.isEmpty()) {
+            return fromPath(Path.of(property), PROPERTY + " names " + property);
+        }
+        if (environment != null && !environment.isEmpty()) {
+            return fromPath(Path.of(environment), ENVIRONMENT + " names " + environment);
+        }
+        Path packed = unpack(file);
+        if (packed != null) {
+            return fromPath(packed, "the library packed in the jar");
+        }
+        try {
+            return SymbolLookup.libraryLookup(file, Arena.global());
+        } catch (IllegalArgumentException | UnsatisfiedLinkError error) {
+            throw new HtHxException(
+                    ErrorKind.LIBRARY_NOT_FOUND,
+                    "cannot find the native library "
+                            + file
+                            + ": set the system property "
+                            + PROPERTY
+                            + " or the environment variable "
+                            + ENVIRONMENT
+                            + " to the full path of "
+                            + file);
+        }
+    }
+
+    private static SymbolLookup fromPath(Path path, String origin) {
+        try {
+            return SymbolLookup.libraryLookup(path, Arena.global());
+        } catch (IllegalArgumentException | UnsatisfiedLinkError error) {
+            throw new HtHxException(
+                    ErrorKind.LIBRARY_NOT_FOUND,
+                    "cannot load the native library ("
+                            + origin
+                            + "): the system property "
+                            + PROPERTY
+                            + " or the environment variable "
+                            + ENVIRONMENT
+                            + " must name the file "
+                            + fileName());
+        }
+    }
+
+    private static Path unpack(String file) {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String resource = "/native/" + os + "-" + arch + "/" + file;
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                return null;
+            }
+            Path target = Files.createTempFile("ricemath-ht-hx", file);
+            target.toFile().deleteOnExit();
+            Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return target;
+        } catch (IOException error) {
+            return null;
+        }
+    }
+
+    static String version() {
+        MethodHandle handle =
+                HANDLES.computeIfAbsent(
+                        "rm_hx_version",
+                        name ->
+                                LINKER.downcallHandle(
+                                        symbol(name), FunctionDescriptor.of(ValueLayout.ADDRESS)));
+        try {
+            MemorySegment text = (MemorySegment) handle.invoke();
+            return text.reinterpret(256L).getString(0L);
+        } catch (Throwable error) {
+            throw rethrow(error);
+        }
+    }
+
+    private static MemorySegment symbol(String name) {
+        return LOOKUP.find(name)
+                .orElseThrow(
+                        () ->
+                                new HtHxException(
+                                        ErrorKind.LIBRARY_NOT_FOUND,
+                                        "the native library has no function " + name));
+    }
+
+    private static RuntimeException rethrow(Throwable error) {
+        if (error instanceof RuntimeException runtime) {
+            return runtime;
+        }
+        if (error instanceof Error fatal) {
+            throw fatal;
+        }
+        return new IllegalStateException(error);
+    }
+
+    private static MemoryLayout layoutOf(Object value) {
+        if (value instanceof Double) {
+            return ValueLayout.JAVA_DOUBLE;
+        }
+        if (value instanceof Float) {
+            return ValueLayout.JAVA_FLOAT;
+        }
+        return ValueLayout.JAVA_INT;
+    }
+
+    /** One call: a confined arena that holds the result and the error detail. */
+    static final class Call implements AutoCloseable {
+        private final Arena arena = Arena.ofConfined();
+        private final MemorySegment out;
+        private final MemorySegment detail;
+
+        Call(long outSize) {
+            out = arena.allocate(outSize, 8L);
+            detail = arena.allocate(DETAIL_SIZE, 8L);
+        }
+
+        MemorySegment run(String name, Object... args) {
+            MemoryLayout[] layouts = new MemoryLayout[args.length + 2];
+            Object[] all = new Object[args.length + 2];
+            for (int i = 0; i < args.length; i++) {
+                layouts[i] = layoutOf(args[i]);
+                all[i] = args[i];
+            }
+            layouts[args.length] = ValueLayout.ADDRESS;
+            layouts[args.length + 1] = ValueLayout.ADDRESS;
+            all[args.length] = out;
+            all[args.length + 1] = detail;
+            MethodHandle handle =
+                    HANDLES.computeIfAbsent(
+                            name,
+                            key ->
+                                    LINKER.downcallHandle(
+                                            symbol(key),
+                                            FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts)));
+            int status;
+            try {
+                status = (int) handle.invokeWithArguments(all);
+            } catch (Throwable error) {
+                throw rethrow(error);
+            }
+            if (status != 0) {
+                throw failure(status);
+            }
+            return out;
+        }
+
+        private HtHxException failure(int status) {
+            ErrorKind kind = ErrorKind.of(status & 255);
+            int position = (status >> 8) - 1;
+            int set = detail.get(ValueLayout.JAVA_INT, 4L);
+            long[] counts = {-1, -1, -1};
+            double[] values = {Double.NaN, Double.NaN};
+            for (int i = 0; i < 3; i++) {
+                if ((set & (1 << i)) != 0) {
+                    counts[i] = detail.get(ValueLayout.JAVA_LONG, 8L + 8L * i);
+                }
+            }
+            if ((set & 8) != 0) {
+                values[0] = detail.get(ValueLayout.JAVA_DOUBLE, 32L);
+            }
+            if ((set & 16) != 0) {
+                values[1] = detail.get(ValueLayout.JAVA_DOUBLE, 40L);
+            }
+            String field = detail.getString(DETAIL_FIELD);
+            String reason = detail.getString(DETAIL_REASON);
+            return new HtHxException(kind, position, field, reason, counts, values);
+        }
+
+        @Override
+        public void close() {
+            arena.close();
+        }
+    }
+}
