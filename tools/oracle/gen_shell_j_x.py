@@ -11,19 +11,23 @@ p = (shell inlet - shell outlet) / (shell inlet - tube inlet).
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterable
 import datetime as dt
 import pathlib
 import platform
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
+
+from gen_crossflow_approximation import exact
 
 GRID_NTU = [0, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1, 2, 5, 10]
 GRID_R = [0, 1e-6, 0.25, 0.5, 1, 1.5, 2, 3, 10]
 
 
 def segment(
-    kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf
-) -> tuple[mp.mpf, mp.mpf]:
+    kind: str, n_s: mpf, n_t: mpf, s_in: mpf, t_in: mpf
+) -> tuple[mpf, mpf]:
     """Solve one segment of unit length along the tube; return (shell out, tube out).
 
     Balances along x (the tube flows toward +x): dt/dx = n_t (s - t); the shell stream flows
@@ -38,7 +42,7 @@ def segment(
     return m[0, 0] * s_in + m[0, 1] * t_in, m[1, 0] * s_in + m[1, 1] * t_in
 
 
-def j_shell_p(ntu: mp.mpf, r: mp.mpf) -> mp.mpf:
+def j_shell_p(ntu: mpf, r: mpf) -> mpf:
     """P of the J shell, one tube pass, shell inlet at the middle nozzle.
 
     Each half has area UA/2 and shell flow Cs/2, so n_s = ntu and n_t = ntu r / 2. The tube
@@ -46,36 +50,24 @@ def j_shell_p(ntu: mp.mpf, r: mp.mpf) -> mp.mpf:
     (parallel). The shell outlet is the mixture of both halves (equal flows).
     """
     n_s, n_t = ntu, ntu * r / 2
-    s_left, t_mid = segment("counter", n_s, n_t, mp.mpf(1), mp.mpf(0))
-    s_right, _ = segment("parallel", n_s, n_t, mp.mpf(1), t_mid)
+    s_left, t_mid = segment("counter", n_s, n_t, mpf(1), mpf(0))
+    s_right, _ = segment("parallel", n_s, n_t, mpf(1), t_mid)
     return 1 - (s_left + s_right) / 2
 
 
-def x_shell_p(ntu: mp.mpf, r: mp.mpf) -> mp.mpf:
+def x_shell_p(ntu: mpf, r: mpf) -> mpf:
     """P of the X shell (both fluids unmixed) from the exact crossflow series."""
     if ntu == 0:
-        return mp.mpf(0)
+        return mpf(0)
     if r == 0:
         return 1 - mp.exp(-ntu)
     if r <= 1:
-        return series(ntu, r)
-    return series(ntu * r, 1 / r) / r
+        return exact(ntu, r)
+    return exact(ntu * r, 1 / r) / r
 
 
-def series(x: mp.mpf, cr: mp.mpf) -> mp.mpf:
-    """Effectiveness of crossflow, both unmixed, as the gamma series (NTU on Cmin)."""
-    y = cr * x
 
-    def term(n: mp.mpf) -> mp.mpf:
-        k = int(n)
-        px = mp.gammainc(k + 1, 0, x, regularized=True)
-        py = mp.gammainc(k + 1, 0, y, regularized=True)
-        return px * py / y
-
-    return mp.nsum(term, [0, mp.inf])
-
-
-def counter_ntu(p: mp.mpf, r: mp.mpf) -> mp.mpf:
+def counter_ntu(p: mpf, r: mpf) -> mpf:
     """NTU1 of pure counterflow for p and r (textbook form, reference only)."""
     if r == 1:
         return p / (1 - p)
@@ -92,34 +84,34 @@ def rows() -> list[str]:
         ):
             for ntu in grid_n:
                 for r in grid_r:
-                    x, rr = mp.mpf(float(ntu)), mp.mpf(float(r))
+                    x, rr = mpf(ntu), mpf(r)
                     p = fun(x, rr)
                     out.append(f"{name}_p\t{ntu!r}\t{r!r}\t{mp.nstr(p, 30)}\t64")
-                    pmax = min(mp.mpf(1), 1 / rr) if rr > 0 else mp.mpf(1)
+                    pmax = min(mpf(1), 1 / rr) if rr > 0 else mpf(1)
                     small = name == "shell_j" or ntu <= 2
-                    if 0 < ntu <= 5 and p < pmax * mp.mpf("0.99") and small:
+                    if 0 < ntu <= 5 and p < pmax * mpf("0.99") and small:
                         pf = float(p)
                         out.append(f"{name}_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
-                        f_val = counter_ntu(mp.mpf(pf), rr) / x
+                        f_val = counter_ntu(mpf(pf), rr) / x
                         fs = mp.nstr(f_val, 30)
                         row = f"{name}_correction_factor\t{pf!r}\t{r!r}\t{fs}\t1000000"
                         out.append(row)
     return out
 
 
-def main() -> None:
-    """Write tests/data/shell_j_x.tsv."""
+def write_reference(stem: str, data: Iterable[str]) -> None:
+    """Write shell reference rows with a common header and date option."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", default=dt.datetime.now(tz=dt.UTC).date().isoformat())
     args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parents[2]
     header = (
-        f"# gen_shell_j_x.py 1.0; {args.date}; Python {platform.python_version()}; "
+        f"# gen_{stem}.py 1.0; {args.date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}; 40 dps; ODE balances by matrix exponential; bound k eps |o|"
     )
-    text = "\n".join([header, "function\ta1\ta2\to\tk", *rows()]) + "\n"
-    (root / "tests/data/shell_j_x.tsv").write_text(text)
+    text = "\n".join([header, "function\ta1\ta2\to\tk", *data]) + "\n"
+    (root / f"tests/data/{stem}.tsv").write_text(text)
 
 
 if __name__ == "__main__":
-    main()
+    write_reference("shell_j_x", rows())
