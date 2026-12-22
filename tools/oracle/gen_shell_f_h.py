@@ -70,10 +70,10 @@ def rows(dtype_name: str) -> list[str]:
                 if 0 < ntu <= 5 and p < pmax * mp.mpf("0.999"):
                     pf = float(p)
                     pf_mp = mp.mpf(pf)
-                    # inverse row: the argument is the rounded p, the value its own NTU1
-                    n_back = counter_ntu(pf_mp, rr)
-                    out.append(f"shell_f_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(n_back, 30)}\t1000000")
-                    out.append(f"shell_f_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(counter_ntu(pf_mp, rr) / n_back, 30)}\t1000000")
+                    # inverse rows: the argument is the rounded p; the value is the grid NTU1
+                    # that made it (the ODE solution), and F = counterflow NTU1 / NTU1
+                    out.append(f"shell_f_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
+                    out.append(f"shell_f_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(counter_ntu(pf_mp, rr) / x, 30)}\t1000000")
     return out
 
 
