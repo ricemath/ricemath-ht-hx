@@ -109,7 +109,7 @@ def check_sections(path: str, main: str, reference: dict[str, str],
     return faults
 
 
-def rust_only(root: Path) -> set[str]:
+def note_rust_only(root: Path) -> set[str]:
     """Names that an expansion note lists on a 'Rust only until the language tasks:' line."""
     names: set[str] = set()
     for note in sorted((root / "docs/expansion").glob("*.md")):
@@ -150,7 +150,7 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
-    pending = rust_only(root)
+    pending = note_rust_only(root) | rust_only
     for page in paths:
         if page.is_file():
             faults += check_page(page.relative_to(root).as_posix(), page.read_text(), reference,
