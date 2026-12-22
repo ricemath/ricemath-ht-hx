@@ -100,6 +100,8 @@ def rows() -> list[str]:
         check_scipy([(0.5, 0.5), (1.0, 1.0), (2.0, 2.0), (5.0, 0.25)])
         for ntu in GRID_NTU:
             for r in GRID_R:
+                if ntu * (1 + r) > 60:
+                    continue  # outside the domain of the crate function
                 x, rr = mp.mpf(ntu), mp.mpf(r)
                 p = p_mp(x, rr)
                 # the balances grow like exp(ntu (1 + r)): the bound k grows with that conditioning

@@ -116,8 +116,8 @@ pub use lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_
 pub use rating::{effectiveness, rate};
 pub use shell_f_h::{shell_f_correction_factor, shell_f_ntu1, shell_f_p};
 pub use shell_j_x::{
-    shell_j2_correction_factor, shell_j2_ntu1, shell_j2_p, shell_j_correction_factor, shell_j_ntu1,
-    shell_j_p, shell_x_correction_factor, shell_x_ntu1, shell_x_p,
+    shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_correction_factor, shell_j2_ntu1,
+    shell_j2_p, shell_x_correction_factor, shell_x_ntu1, shell_x_p,
 };
 pub use shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
 

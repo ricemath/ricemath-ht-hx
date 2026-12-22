@@ -319,8 +319,10 @@ pub fn shell_x_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
 // J shell, two tube passes
 // ---------------------------------------------------------------------------------------------
 
-/// Largest `ntu1` accepted by the J shell with two tube passes (the balances grow like `exp(ntu1)`).
+/// Largest `ntu1` accepted by the J shell with two tube passes.
 const J2_NTU_MAX: f64 = 50.0;
+/// Largest `ntu1 (1 + r)`: the balances grow like `exp` of it and the accuracy falls above it.
+const J2_STIFF_MAX: f64 = 60.0;
 
 type Mat3<T> = [[T; 3]; 3];
 
@@ -395,13 +397,25 @@ fn j2_p<T: Float>(ntu1: T, r: T) -> T {
     let n = ntu1;
     let z = T::ZERO;
     // half A integrated backward (from the middle to x = 0), half B forward
-    let ma = expm3(&[[a * T::HALF, z, -a * T::HALF], [z, -a * T::HALF, a * T::HALF], [n * T::HALF, n * T::HALF, -n]]);
-    let mb = expm3(&[[-a * T::HALF, z, a * T::HALF], [z, a * T::HALF, -a * T::HALF], [n * T::HALF, n * T::HALF, -n]]);
+    let ma = expm3(&[
+        [a * T::HALF, z, -a * T::HALF],
+        [z, -a * T::HALF, a * T::HALF],
+        [n * T::HALF, n * T::HALF, -n],
+    ]);
+    let mb = expm3(&[
+        [-a * T::HALF, z, a * T::HALF],
+        [z, a * T::HALF, -a * T::HALF],
+        [n * T::HALF, n * T::HALF, -n],
+    ]);
     // ma = exp(-M_A h), mb = exp(M_B h), h = 1/2; w = (t1m, t2m, 1)
     // t1(0) = 0:  ma[0][0] t1m + ma[0][1] t2m + ma[0][2] = 0
     // t2(1) = t1(1): (mb[1][0] - mb[0][0]) t1m + (mb[1][1] - mb[0][1]) t2m + (mb[1][2] - mb[0][2]) = 0
     let (a11, a12, b1) = (ma[0][0], ma[0][1], -ma[0][2]);
-    let (a21, a22, b2) = (mb[1][0] - mb[0][0], mb[1][1] - mb[0][1], mb[0][2] - mb[1][2]);
+    let (a21, a22, b2) = (
+        mb[1][0] - mb[0][0],
+        mb[1][1] - mb[0][1],
+        mb[0][2] - mb[1][2],
+    );
     let det = a11 * a22 - a12 * a21;
     let t1m = (b1 * a22 - a12 * b2) / det;
     let t2m = (a11 * b2 - a21 * b1) / det;
@@ -418,6 +432,12 @@ fn j2_check<T: Float>(ntu1: T, r: T) -> Result<(), Error> {
             reason: "must be at most 50 for the J shell with two tube passes",
         });
     }
+    if ntu1 * (T::ONE + r) > T::from_f64(J2_STIFF_MAX) {
+        return Err(Error::InvalidInput {
+            name: "ntu1",
+            reason: "ntu1 (1 + r) must be at most 60 for the J shell with two tube passes",
+        });
+    }
     Ok(())
 }
 
@@ -427,7 +447,8 @@ fn j2_check<T: Float>(ntu1: T, r: T) -> Result<(), Error> {
 /// search over `[0, 50]` finds the peak.
 fn j2_peak<T: Float>(r: T) -> (T, T) {
     let g = T::from_f64(0.618_033_988_749_894_9);
-    let (mut lo, mut hi) = (T::ZERO, T::from_f64(J2_NTU_MAX));
+    let top = T::from_f64(J2_NTU_MAX).min(T::from_f64(J2_STIFF_MAX) / (T::ONE + r));
+    let (mut lo, mut hi) = (T::ZERO, top);
     let mut x1 = hi - g * (hi - lo);
     let mut x2 = lo + g * (hi - lo);
     let (mut f1, mut f2) = (j2_p(x1, r), j2_p(x2, r));
@@ -477,8 +498,8 @@ fn j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Call `shell_j2_p(ntu1, r)` with the shell fluid as side 1; `ntu1` in `[0, 50]`, `r` finite and
-/// at least 0.
+/// Call `shell_j2_p(ntu1, r)` with the shell fluid as side 1; `ntu1` in `[0, 50]` with `ntu1 (1 + r)` at
+/// most 60, `r` finite and at least 0.
 ///
 /// # Errors
 ///
