@@ -319,16 +319,17 @@ step "Java: build with javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all, e
 cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/java
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/java/fixture_results.tsv
-mkdir -p target/java/classes target/java/test-classes target/java/doc
-javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/hthx/*.java
-javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test-classes \
+JAVA_CLASSES=$(mktemp -d "$PWD/target/java/classes.XXXXXX")
+mkdir -p target/java/test-classes target/java/doc
+javac -Xlint:all -Werror --release 22 -d "$JAVA_CLASSES" java/src/main/java/com/ricemath/hthx/*.java
+javac -Xlint:all -Werror --release 22 -cp "$JAVA_CLASSES" -d target/java/test-classes \
   java/src/test/java/com/ricemath/hthx/*.java java/examples/Example.java
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.ht-hx.lib=$PWD/target/release/libricemath_ht_hx_capi.so"
 for test in ErrorTest ReplayTest CoverageTest; do
   $JAVA_RUN -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
-    -Dhx.readme="$PWD/java/README.md" -cp target/java/classes:target/java/test-classes "com.ricemath.hthx.$test"
+    -Dhx.readme="$PWD/java/README.md" -cp "$JAVA_CLASSES:target/java/test-classes" "com.ricemath.hthx.$test"
 done
-$JAVA_RUN -cp target/java/classes:target/java/test-classes Example > target/java/example.actual
+$JAVA_RUN -cp "$JAVA_CLASSES:target/java/test-classes" Example > target/java/example.actual
 awk '$0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' java/README.md > target/java/example.expected
 diff -u target/java/example.expected target/java/example.actual
 javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/hthx/*.java 2>&1 | tee target/java/javadoc.log
@@ -342,7 +343,7 @@ case "$(uname -m)" in
 esac
 mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/extraction
 cp target/release/libricemath_ht_hx_capi.so "target/java/resources/native/linux-$JAVA_ARCH/"
-jar --create --file target/java/ricemath-ht-hx.jar -C target/java/classes com -C target/java/resources native
+jar --create --file target/java/ricemath-ht-hx.jar -C "$JAVA_CLASSES" com -C target/java/resources native
 for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
   env -u RICEMATH_HT_HX_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
