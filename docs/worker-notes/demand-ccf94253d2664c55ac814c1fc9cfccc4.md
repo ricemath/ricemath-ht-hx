@@ -1,0 +1,4 @@
+Implement HX-JAVA-2: package native libraries in the Java jar and add Maven release metadata and workflow.
+Read the repository plan and provenance before changing the existing Java loader and offline gate.
+Verify jar replay without loader overrides, missing-platform diagnostics, and Maven/workflow metadata.
+Run the declared project gate; do not publish, tag, or change git metadata.
