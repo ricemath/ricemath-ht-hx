@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const workflow = () => readFileSync('.github/workflows/maven.yml', 'utf8');
@@ -58,4 +59,51 @@ test('publication guard checks reject manual publishing, short pins and external
     assert.ok(text.includes(old));
     assert.throws(() => guards(text.replace(old, replacement)), assert.AssertionError);
   }
+});
+
+// Given Central responses, when the version check runs, then only a missing version permits upload.
+test('Central version check skips existing versions and fails closed on errors or a wrong tag', () => {
+  const block = workflow().split("<<'PYCENTRAL'\n")[1].split('\n          PYCENTRAL')[0];
+  const script = block.split('\n').map((line) => line.slice(10)).join('\n');
+  const harness = `
+import contextlib
+import io
+import os
+import pathlib
+import tempfile
+import urllib.error
+import urllib.request
+
+script = ${JSON.stringify(script)}
+with tempfile.TemporaryDirectory() as directory:
+    os.chdir(directory)
+    pathlib.Path('Cargo.toml').write_text('[package]\\nversion = "0.1.2"\\n'.replace('\\n', '\n'))
+    os.environ['GITHUB_OUTPUT'] = 'output'
+    for status, tag, expected in [(200, 'v0.1.2', 'true'), (404, 'v0.1.2', 'false'),
+                                  (500, 'v0.1.2', None), (404, 'v9.9.9', None)]:
+        os.environ['GITHUB_REF_NAME'] = tag
+        calls = []
+        def request(value, timeout):
+            calls.append(value)
+            assert value.method == 'HEAD'
+            assert value.full_url.endswith('/0.1.2/ricemath-ht-hx-0.1.2.pom')
+            if status != 200:
+                raise urllib.error.HTTPError(value.full_url, status, 'test response', {}, None)
+            return contextlib.nullcontext()
+        urllib.request.urlopen = request
+        pathlib.Path('output').write_text('')
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                exec(compile(script, 'central-version', 'exec'), {})
+        except (SystemExit, urllib.error.HTTPError):
+            assert expected is None
+            assert pathlib.Path('output').read_text() == ''
+        else:
+            assert expected is not None
+            assert pathlib.Path('output').read_text() == 'exists=' + expected + '\n'
+        if tag != 'v0.1.2':
+            assert calls == []
+`;
+  const result = spawnSync('python3', ['-I', '-c', harness], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(result.status, 0, result.stderr);
 });
