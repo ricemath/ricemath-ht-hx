@@ -23,8 +23,8 @@
 
 use crate::crossflow_mixed::crossflow_both_mixed_ntu;
 use crate::error::{Error, check_non_negative, value};
-use crate::flow_inverse::counterflow_ntu;
 use crate::float::Float;
+use crate::flow_inverse::counterflow_ntu;
 
 /// The LMTD correction factor `F` for crossflow with both fluids mixed, from `P` and `R`.
 ///
