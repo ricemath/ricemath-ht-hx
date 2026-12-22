@@ -91,6 +91,8 @@ pub mod flow;
 pub mod flow_inverse;
 pub mod lmtd;
 pub mod rating;
+pub mod shell_f_h;
+pub mod shell_j_x;
 pub mod shell_tube;
 
 pub use arrangement::{Arrangement, Rating};
@@ -111,6 +113,11 @@ pub use flow::{
 pub use flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
 pub use lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
 pub use rating::{effectiveness, rate};
+pub use shell_f_h::{shell_f_correction_factor, shell_f_ntu1, shell_f_p};
+pub use shell_j_x::{
+    shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_x_correction_factor, shell_x_ntu1,
+    shell_x_p,
+};
 pub use shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
 
 /// The crate version, from `Cargo.toml`.
