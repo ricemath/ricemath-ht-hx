@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Select the runner's installed JDK (22 or later)
         run: |
-          for variable in JAVA_HOME_25_X64 JAVA_HOME_25_ARM64 JAVA_HOME_22_X64 JAVA_HOME_22_ARM64; do
+          for variable in JAVA_HOME_25_${RUNNER_ARCH} JAVA_HOME_22_${RUNNER_ARCH}; do
             if [[ -n "${!variable:-}" ]]; then
               echo "JAVA_HOME=${!variable}" >> "$GITHUB_ENV"
               echo "${!variable}/bin" >> "$GITHUB_PATH"
@@ -142,7 +142,7 @@ jobs:
           toolchain: 1.100.1
       - name: Select the runner's installed JDK (22 or later)
         run: |
-          for variable in JAVA_HOME_25_X64 JAVA_HOME_25_ARM64 JAVA_HOME_22_X64 JAVA_HOME_22_ARM64; do
+          for variable in JAVA_HOME_25_${RUNNER_ARCH} JAVA_HOME_22_${RUNNER_ARCH}; do
             if [[ -n "${!variable:-}" ]]; then
               echo "JAVA_HOME=${!variable}" >> "$GITHUB_ENV"
               echo "${!variable}/bin" >> "$GITHUB_PATH"

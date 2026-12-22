@@ -11,18 +11,47 @@ It needs Java 22 or later and no other package.
 
 ## Install
 
-Get the native archive for your system from [GitHub Releases](https://github.com/ricemath/ricemath-ht-hx/releases).
-Extract it and keep the shared library: `libricemath_ht_hx_capi.so` on Linux, `libricemath_ht_hx_capi.dylib` on macOS, `ricemath_ht_hx_capi.dll` on Windows.
-Add the jar to your class path.
-Tell the package where the library is. It looks in this order:
+Add one dependency. The jar includes the native C library, so there is no separate native installation.
+Java 22 or later is required.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-ht-hx</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-ht-hx:0.1.2")
+```
+
+The jar supports Linux (glibc) and macOS on x86_64 and aarch64, and Windows on x86_64.
+Windows aarch64 is not bundled.
+It reads `native/<os>-<arch>/<file>` from the jar, extracts the library to a private temporary
+directory for this process, and unloads and removes it at normal process exit.
+An abrupt process termination can leave the temporary directory behind.
+
+For a custom build, the loader looks in this order:
 
 1. The system property `ricemath.ht-hx.lib`, a full file path.
 2. The environment variable `RICEMATH_HT_HX_LIB`, a full file path.
-3. A library packed in the jar.
+3. The library packed in the jar for this platform.
 4. The system library path.
 
-If none works, the error names the property and the file name that it expects.
-Start Java with `--enable-native-access=ALL-UNNAMED` so that Java does not warn about native access.
+If none works, the error names the platform, property and expected library file.
+Start Java with `--enable-native-access=ALL-UNNAMED` to allow native access.
+
+The Maven workflow builds and replays all five platforms on their native runners.
+A manual run builds and tests only. A `v*` tag can publish from the `maven-central`
+environment, after the tag matches the package version and all jar replays pass.
+An existing version on Maven Central is skipped. Publishing requires environment secrets
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` and
+`MAVEN_GPG_PASSPHRASE`. No credentials are needed for a manual build.
 
 ## Example
 

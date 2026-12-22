@@ -32,6 +32,6 @@ test('Maven builds and replays all C release targets', () => {
   assert.equal(expected.length, 5);
   assert.deepEqual(targets(text), [...expected, ...expected]);
   assert.match(text, /merge-multiple: true/);
-  assert.match(text, /com\.ricemath\.hthx\.ReplayTest/);
-  assert.match(text, /com\.ricemath\.hthx\.LoaderTest/);
+  assert.match(text, /for test in LoaderTest ErrorTest ReplayTest CoverageTest/);
+  assert.match(text, /com\.ricemath\.hthx\.\$test/);
 });

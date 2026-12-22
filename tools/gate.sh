@@ -25,7 +25,7 @@ require_target() {
 }
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  java javac javadoc jar maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prettier prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
@@ -72,6 +72,41 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins; Python version is the crate version"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
+
+step "Java Maven metadata and release workflow"
+node --test java/tests/packaging.test.mjs
+python3 -I - <<'CHECK_POM'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+pom = ET.parse('java/pom.xml').getroot()
+ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+
+def field(path):
+    value = pom.findtext('/'.join('m:' + part for part in path.split('/')), namespaces=ns)
+    if not value or not value.strip():
+        raise SystemExit('gate: ERROR: missing Maven field ' + path)
+    return value
+
+assert field('modelVersion') == '4.0.0'
+assert field('groupId') == 'com.ricemath'
+assert field('artifactId') == 'ricemath-ht-hx'
+assert field('version') == tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+assert field('url') == 'https://ricemath.com'
+for name in ('name', 'description', 'developers/developer/name', 'developers/developer/id',
+             'scm/connection', 'scm/developerConnection', 'scm/url'):
+    field(name)
+licenses = pom.findall('m:licenses/m:license', ns)
+assert {entry.findtext('m:name', namespaces=ns) for entry in licenses} == {'MIT', 'Apache-2.0'}
+assert all(entry.findtext('m:url', namespaces=ns) for entry in licenses)
+assert not pom.findall('.//m:dependency', ns), 'Java jar must have no dependencies'
+assert field('properties/maven.compiler.release') == '22'
+plugins = {entry.findtext('m:artifactId', namespaces=ns): entry for entry in pom.findall('m:build/m:plugins/m:plugin', ns)}
+for name, goal in (('maven-source-plugin', 'jar-no-fork'), ('maven-javadoc-plugin', 'jar')):
+    assert goal in [item.text for item in plugins[name].findall('.//m:goal', ns)]
+print('Maven metadata: valid; version matches Cargo.toml')
+CHECK_POM
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'CHECK_RELEASE'
@@ -284,20 +319,42 @@ step "Java: build with javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all, e
 cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/java
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/java/fixture_results.tsv
-rm -rf target/java/classes target/java/doc
-mkdir -p target/java/classes target/java/doc
-javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/hthx/*.java \
+mkdir -p target/java/classes target/java/test-classes target/java/doc
+javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/hthx/*.java
+javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test-classes \
   java/src/test/java/com/ricemath/hthx/*.java java/examples/Example.java
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.ht-hx.lib=$PWD/target/release/libricemath_ht_hx_capi.so"
 for test in ErrorTest ReplayTest CoverageTest; do
   $JAVA_RUN -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
-    -Dhx.readme="$PWD/java/README.md" -cp target/java/classes "com.ricemath.hthx.$test"
+    -Dhx.readme="$PWD/java/README.md" -cp target/java/classes:target/java/test-classes "com.ricemath.hthx.$test"
 done
-$JAVA_RUN -cp target/java/classes Example > target/java/example.actual
+$JAVA_RUN -cp target/java/classes:target/java/test-classes Example > target/java/example.actual
 awk '$0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' java/README.md > target/java/example.expected
 diff -u target/java/example.expected target/java/example.actual
 javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/hthx/*.java 2>&1 | tee target/java/javadoc.log
 test ! -s target/java/javadoc.log
+
+step "Java jar: bundled library replay with no property or library path; cleanup at exit"
+case "$(uname -m)" in
+  x86_64|amd64) JAVA_ARCH=x86_64 ;;
+  aarch64|arm64) JAVA_ARCH=aarch64 ;;
+  *) fail "unsupported Java gate architecture" ;;
+esac
+mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/extraction
+cp target/release/libricemath_ht_hx_capi.so "target/java/resources/native/linux-$JAVA_ARCH/"
+jar --create --file target/java/ricemath-ht-hx.jar -C target/java/classes com -C target/java/resources native
+for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
+  env -u RICEMATH_HT_HX_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+    -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$PWD/target/java/extraction" \
+    -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
+    -Dhx.readme="$PWD/java/README.md" -cp target/java/ricemath-ht-hx.jar:target/java/test-classes "com.ricemath.hthx.$test"
+done
+python3 -I - <<'CHECK_EXTRACTION'
+from pathlib import Path
+assert not list(Path('target/java/extraction').iterdir()), 'jar extraction was not removed at exit'
+print('Jar extraction cleanup: passed')
+CHECK_EXTRACTION
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
