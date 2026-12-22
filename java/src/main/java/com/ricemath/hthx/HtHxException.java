@@ -6,13 +6,20 @@ import java.util.OptionalLong;
 
 /** Thrown when the library rejects an input or cannot be loaded. */
 public final class HtHxException extends RuntimeException {
+    /** The serial version. */
     private static final long serialVersionUID = 1L;
 
+    /** The kind of the error. */
     private final ErrorKind kind;
+    /** The position of the input at fault, or -1. */
     private final int inputPosition;
+    /** The name of the input at fault. */
     private final String field;
+    /** The reason of the library. */
     private final String reason;
+    /** Expected, found and index, or -1 for none. */
     private final long[] counts;
+    /** Expected value and found value, or NaN for none. */
     private final double[] values;
 
     HtHxException(
