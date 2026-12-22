@@ -858,6 +858,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### shell_f_p
 
+**Availability:** Rust only.
+
 **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
 
 **Inputs:**
@@ -872,6 +874,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** Counterflow relation at ntu1 and r.
 
 ### shell_f_ntu1
+
+**Availability:** Rust only.
 
 **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
 
@@ -888,6 +892,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### shell_f_correction_factor
 
+**Availability:** Rust only.
+
 **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
 
 **Inputs:**
@@ -902,6 +908,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** Checks the range, then returns 1.
 
 ### shell_j_p
+
+**Availability:** Rust only.
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
 
@@ -918,6 +926,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### shell_j_ntu1
 
+**Availability:** Rust only.
+
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
 
 **Inputs:**
@@ -932,6 +942,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** Bracketed root search on the increasing relation of shell_j_p.
 
 ### shell_j_correction_factor
+
+**Availability:** Rust only.
 
 **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
 
@@ -948,6 +960,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### shell_x_p
 
+**Availability:** Rust only.
+
 **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
 
 **Inputs:**
@@ -963,6 +977,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### shell_x_ntu1
 
+**Availability:** Rust only.
+
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
 
 **Inputs:**
@@ -977,6 +993,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** crossflow_unmixed_ntu with the same conversion.
 
 ### shell_x_correction_factor
+
+**Availability:** Rust only.
 
 **In plain words:** Gives the correction factor of a TEMA X shell.
 
