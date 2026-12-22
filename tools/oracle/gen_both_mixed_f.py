@@ -27,7 +27,7 @@ def peak(cr: Any) -> Any:
     return mp.findroot(d, (hi / 2, hi), solver="bisect", maxsteps=300)
 
 
-def counter_ntu(v: mp.mpf, cr: Any) -> Any:
+def counter_ntu(v: Any, cr: Any) -> Any:
     """Counterflow NTU from the effectiveness."""
     if cr == 1:
         return v / (1 - v)
