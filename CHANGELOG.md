@@ -11,6 +11,7 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- Add the TEMA F, J (one tube pass) and X shells in P-NTU form: `shell_f_*`, `shell_j_*`, `shell_x_*` (P, NTU1 and F factor); H and J with two tube passes are not yet in.
 - Add optional AVX2 kernels for `batch::p_and_r_batch` with the `simd` feature.
 - Add ARM64 NEON kernels for the same function, with and without `std`.
 - Check AVX2 support at run time with `std`. Keep scalar kernels on x86 without `std`.

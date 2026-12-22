@@ -1,0 +1,28 @@
+name: shell_f_h
+module: shell_f_h
+status: implemented
+row: HX-F-FACTOR-F-H-J-X-RS
+functions: [shell_f_p, shell_f_ntu1, shell_f_correction_factor]
+signatures: |
+  pub fn shell_f_p<T: Float>(ntu1: T, r: T) -> Result<T, Error>
+  pub fn shell_f_ntu1<T: Float>(p: T, r: T) -> Result<T, Error>
+  pub fn shell_f_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error>
+summary: "TEMA F shell, two tube passes, in P-NTU form (shell fluid is side 1)"
+fixture: ../data/shell_f_h.tsv shell_f_p
+formula: "P = counterflow P(ntu1, r) with ntu1 = UA/Cs, r = Cs/Ct; F = 1"
+range_note: "ntu1 and r finite and at least 0; p in [0, 1] and below min(1, 1/r) for the inverse"
+citations:
+  - source: "Derived from the differential energy balances of the two shell passes (method name: energy-balance derivation)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath matrix exponential of the coupled balances of the two shell passes, 40 digits"
+    test: tests/shell_f_h.rs
+  - route: X
+    what: "counterflow NTU of the rounded P divided by the grid NTU1 gives F"
+    test: tests/shell_f_h.rs
+  - route: P
+    what: "equals counterflow_effectiveness for r <= 1; named errors for each argument"
+    test: tests/shell_f_h.rs
+types: [f32, f64]

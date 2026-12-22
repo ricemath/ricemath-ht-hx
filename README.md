@@ -211,6 +211,15 @@ Index of the functions at the crate root:
 - [`rate`](#rate): returns Rating: duty (W), t_hot_out and t_cold_out (degrees C or K); inputs Arrangement; inlet temperatures (degrees C or K); c_hot, c_cold, ua (W/K). Energy balance from inlet conditions and UA.
 - [`shell_tube_effectiveness`](#shell_tube_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless); shell_passes (count). N shells in counterflow series; each has 1 shell pass and 2, 4, ... tube passes.
 - [`shell_tube_ntu`](#shell_tube_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless); shell_passes (count). Inverse of the N-shell relation; target must be below its limit.
+- [`shell_f_p`](#shell_f_p): returns P (dimensionless); inputs ntu1 = UA/Cs, r = Cs/Ct (dimensionless). TEMA F shell, two tube passes; shell fluid is side 1.
+- [`shell_f_ntu1`](#shell_f_ntu1): returns ntu1 (dimensionless); inputs p, r (dimensionless). Inverse for the TEMA F shell, two tube passes; p must be below its limit.
+- [`shell_f_correction_factor`](#shell_f_correction_factor): returns F (dimensionless); inputs p, r (dimensionless). F factor of the TEMA F shell, two tube passes.
+- [`shell_j_p`](#shell_j_p): returns P (dimensionless); inputs ntu1 = UA/Cs, r = Cs/Ct (dimensionless). TEMA J shell, one tube pass; shell fluid is side 1.
+- [`shell_j_ntu1`](#shell_j_ntu1): returns ntu1 (dimensionless); inputs p, r (dimensionless). Inverse for the TEMA J shell, one tube pass; p must be below its limit.
+- [`shell_j_correction_factor`](#shell_j_correction_factor): returns F (dimensionless); inputs p, r (dimensionless). F factor of the TEMA J shell, one tube pass.
+- [`shell_x_p`](#shell_x_p): returns P (dimensionless); inputs ntu1 = UA/Cs, r = Cs/Ct (dimensionless). TEMA X shell, crossflow; shell fluid is side 1.
+- [`shell_x_ntu1`](#shell_x_ntu1): returns ntu1 (dimensionless); inputs p, r (dimensionless). Inverse for the TEMA X shell, crossflow; p must be below its limit.
+- [`shell_x_correction_factor`](#shell_x_correction_factor): returns F (dimensionless); inputs p, r (dimensionless). F factor of the TEMA X shell, crossflow.
 
 Other public functions, with their module:
 
@@ -2623,6 +2632,163 @@ The mpmath library (BSD-3-Clause) supplies reference values. The numpy and scipy
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-ht-hx/blob/main/Cargo.toml).
 See [LICENSE-MIT](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT), [LICENSE-APACHE](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE) and [NOTICE](https://github.com/ricemath/ricemath-ht-hx/blob/main/NOTICE).
+
+## TEMA F, J and X shells
+
+These functions are available in Rust. Other language bindings are planned.
+
+### shell_f_p
+
+**Availability:** Rust only.
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+
+**Result:** P, no unit, in [0, min(1, 1/r)].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Counterflow relation at ntu1 and r.
+
+### shell_f_ntu1
+
+**Availability:** Rust only.
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Inverse counterflow relation.
+
+### shell_f_correction_factor
+
+**Availability:** Rust only.
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit; always 1.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Checks the range, then returns 1.
+
+### shell_j_p
+
+**Availability:** Rust only.
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+### shell_j_ntu1
+
+**Availability:** Rust only.
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Bracketed root search on the increasing relation of shell_j_p.
+
+### shell_j_correction_factor
+
+**Availability:** Rust only.
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Counterflow ntu1 divided by the J ntu1.
+
+### shell_x_p
+
+**Availability:** Rust only.
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+### shell_x_ntu1
+
+**Availability:** Rust only.
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** crossflow_unmixed_ntu with the same conversion.
+
+### shell_x_correction_factor
+
+**Availability:** Rust only.
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Counterflow ntu1 divided by the X ntu1.
 
 ## Release notes
 

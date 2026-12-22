@@ -24,6 +24,8 @@ MODULES = [
     "correction",
     "rating",
     "batch",
+    "shell_f_h",
+    "shell_j_x",
 ]
 KEYS = [
     "name",
