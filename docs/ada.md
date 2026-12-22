@@ -938,7 +938,7 @@ Layout : constant Ricemath_Ht_Hx.Arrangement := (Kind => Ricemath_Ht_Hx.Counterf
 Outcome : constant Rating.Rating_Result := Rating.Rate (Layout, 100.0, 20.0, 2.0, 3.0, 4.0);
 ```
 
-Not in this language: counterflow_temperatures_at, parallel_flow_temperatures_at, p_and_r_batch, ntu, size_ua, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+Not in this language: crossflow_both_mixed_correction_factor, counterflow_temperatures_at, parallel_flow_temperatures_at, p_and_r_batch, ntu, size_ua, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite
 
 The Ada library has no temperature profile, batch, sizing or float-method functions. It has the float type as a generic parameter instead.
 

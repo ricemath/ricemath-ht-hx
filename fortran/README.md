@@ -108,7 +108,7 @@ Counts (`shell_passes`, `units`) and arrangement codes are ordinary integers.
 
 Temperatures are in one unit, °C or K. Heat capacity rates and conductance are in one set of units, for example W/K.
 
-Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
+Not in this language: crossflow_both_mixed_correction_factor, p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite.
 
 ### counterflow_effectiveness
 
