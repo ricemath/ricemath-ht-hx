@@ -108,9 +108,11 @@ def rows(counter_ntu: Callable[[mp.mpf, mp.mpf], mp.mpf]) -> list[str]:
                 p = p_mp(x, rr)
                 # the balances grow like exp(ntu (1 + r)): the bound k grows with that conditioning
                 k = 2000 if ntu * (1 + r) <= 20 else 200000
+                if 0 < ntu < 0.01:
+                    k = max(k, int(20 / ntu))  # 1 - (s_a + s_b) / 2 loses about eps / ntu
                 out.append(f"shell_j2_p\t{ntu!r}\t{r!r}\t{mp.nstr(p, 30)}\t{k}")
-                # inverse and F only on the rising branch: ntu1 up to 1 (P below its peak for all r)
-                if 0 < ntu <= 1:
+                # inverse and F only where P still rises clearly beyond ntu1 (the rising branch)
+                if 0 < ntu <= 1 and p_mp(x * mp.mpf(3) / 2, rr) > p * mp.mpf("1.05"):
                     pf = float(p)
                     out.append(f"shell_j2_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
                     f_val = counter_ntu(mp.mpf(pf), rr) / x

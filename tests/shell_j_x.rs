@@ -11,6 +11,9 @@ fn call<T: Float>(name: &str, x: T, y: T) -> Result<T, Error> {
         "shell_x_p" => shell_x_p(x, y),
         "shell_x_ntu1" => shell_x_ntu1(x, y),
         "shell_x_correction_factor" => shell_x_correction_factor(x, y),
+        "shell_j2_p" => shell_j2_p(x, y),
+        "shell_j2_ntu1" => shell_j2_ntu1(x, y),
+        "shell_j2_correction_factor" => shell_j2_correction_factor(x, y),
         other => panic!("unknown function {other}"),
     }
 }
@@ -22,7 +25,7 @@ fn replay<T: Float>(data: &str, forward_only: bool) -> usize {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
         let c: Vec<&str> = line.split('\t').collect();
-        if forward_only && !c[0].ends_with("_p") {
+        if forward_only && (!c[0].ends_with("_p") || c[0].starts_with("shell_j2")) {
             continue;
         }
         let (a1, a2, o, k): (f64, f64, f64, f64) = (
@@ -105,9 +108,9 @@ fn given_invalid_arguments_when_called_then_named_error() {
 
 fn replay_j2<T: Float>(rel: f64) -> usize {
     let mut count = 0;
-    for line in include_str!("data/shell_j2.tsv")
+    for line in include_str!("data/shell_j_x.tsv")
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| l.starts_with("shell_j2_p\t"))
     {
         let c: Vec<&str> = line.split('\t').collect();
         let (a1, a2, o, k): (f64, f64, f64, f64) = (
@@ -179,4 +182,28 @@ fn given_j2_shell_when_p_is_above_peak_then_no_value_and_bad_input_is_named() {
     assert_eq!(name(shell_j2_p(1.0, -1.0)), "r");
     assert_eq!(name(shell_j2_ntu1(1.5, 1.0)), "p");
     assert_eq!(name(shell_j2_correction_factor(0.3, f64::NAN)), "r");
+}
+
+#[test]
+fn given_j2_inverse_rows_when_replayed_then_within_bound() {
+    let mut count = 0;
+    for line in include_str!("data/shell_j_x.tsv")
+        .lines()
+        .filter(|l| l.starts_with("shell_j2_ntu1\t") || l.starts_with("shell_j2_correction"))
+    {
+        let c: Vec<&str> = line.split('\t').collect();
+        let (a1, a2, o, k): (f64, f64, f64, f64) = (
+            c[1].parse().unwrap(),
+            c[2].parse().unwrap(),
+            c[3].parse().unwrap(),
+            c[4].parse().unwrap(),
+        );
+        let got = call(c[0], a1, a2).unwrap();
+        assert!(
+            (got - o).abs() <= k * f64::EPSILON * o.abs(),
+            "{line}: got {got}"
+        );
+        count += 1;
+    }
+    assert!(count > 50);
 }

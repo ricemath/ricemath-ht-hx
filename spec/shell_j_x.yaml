@@ -23,7 +23,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath J: matrix exponential of the balances of the two halves; X: exact gamma series of the crossflow equations; 40 digits"
+    what: "mpmath J (one pass; two passes by the coupled balances of both halves and both tube passes, tools/oracle/gen_shell_j2.py, checked with scipy solve_bvp): matrix exponential of the balances of the two halves; X: exact gamma series of the crossflow equations; 40 digits"
     test: tests/shell_f_h.rs
   - route: X
     what: "counterflow NTU of the rounded P divided by the grid NTU1 gives F; the grid NTU1 is the inverse value"
@@ -31,7 +31,4 @@ validation:
   - route: P
     what: "X equals crossflow_unmixed_effectiveness; P rises with NTU and stays below its largest value; named errors for each argument"
     test: tests/shell_f_h.rs
-  - route: O
-    what: "J two passes: mpmath matrix exponential of the coupled balances of both shell halves and both tube passes, 60 digits (tools/oracle/gen_shell_j2.py, tests/data/shell_j2.tsv); the generator checks it against scipy solve_bvp in float64"
-    test: tests/shell_j_x.rs
 types: [f32, f64]
