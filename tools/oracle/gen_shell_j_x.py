@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 import mpmath as mp
 from gen_crossflow_approximation import exact
+from gen_shell_j2 import rows as j2_rows
 
 # mpmath builds scalar arithmetic dynamically; its values have no static public type.
 MPScalar: TypeAlias = Any
@@ -99,6 +100,7 @@ def rows() -> list[str]:
                         fs = mp.nstr(f_val, 30)
                         row = f"{name}_correction_factor\t{pf!r}\t{r!r}\t{fs}\t1000000"
                         out.append(row)
+    out.extend(j2_rows(counter_ntu))
     return out
 
 

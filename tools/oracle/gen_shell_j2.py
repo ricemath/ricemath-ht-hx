@@ -11,14 +11,13 @@ shell half has flow Cs/2 and meets both passes.
 
 from __future__ import annotations
 
-import argparse
-import datetime as dt
-import pathlib
-import platform
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
-import scipy
 from scipy.integrate import solve_bvp
 
 GRID_NTU = [0, 1e-4, 0.01, 0.1, 0.5, 1, 2, 3, 5, 10, 20]
@@ -93,8 +92,11 @@ def check_scipy(points: list[tuple[float, float]]) -> None:
         assert abs(ref - other) < 1e-7, (ntu, r, ref, other)
 
 
-def rows() -> list[str]:
-    """Return the data rows."""
+def rows(counter_ntu: Callable[[mp.mpf, mp.mpf], mp.mpf]) -> list[str]:
+    """Return the data rows (forward P, inverse ntu1 and F on the rising branch).
+
+    `counter_ntu(p, r)` is the textbook counterflow NTU1 used for the F reference.
+    """
     out = []
     with mp.workdps(60):
         check_scipy([(0.5, 0.5), (1.0, 1.0), (2.0, 2.0), (5.0, 0.25)])
@@ -107,23 +109,11 @@ def rows() -> list[str]:
                 # the balances grow like exp(ntu (1 + r)): the bound k grows with that conditioning
                 k = 2000 if ntu * (1 + r) <= 20 else 200000
                 out.append(f"shell_j2_p\t{ntu!r}\t{r!r}\t{mp.nstr(p, 30)}\t{k}")
+                # inverse and F only on the rising branch: ntu1 up to 1 (P below its peak for all r)
+                if 0 < ntu <= 1:
+                    pf = float(p)
+                    out.append(f"shell_j2_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
+                    f_val = counter_ntu(mp.mpf(pf), rr) / x
+                    row = f"shell_j2_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(f_val, 30)}\t1000000"
+                    out.append(row)
     return out
-
-
-def main() -> None:
-    """Write tests/data/shell_j2.tsv."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", default=dt.datetime.now(tz=dt.UTC).date().isoformat())
-    args = parser.parse_args()
-    root = pathlib.Path(__file__).resolve().parents[2]
-    header = (
-        f"# gen_shell_j2.py 1.0; {args.date}; Python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; scipy {scipy.__version__}; numpy {np.__version__}; 60 dps; "
-        "balances by matrix exponential, checked with solve_bvp; bound k eps |o|"
-    )
-    text = "\n".join([header, "function\ta1\ta2\to\tk", *rows()]) + "\n"
-    (root / "tests/data/shell_j2.tsv").write_text(text)
-
-
-if __name__ == "__main__":
-    main()
