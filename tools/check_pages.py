@@ -109,6 +109,16 @@ def check_sections(path: str, main: str, reference: dict[str, str],
     return faults
 
 
+def rust_only(root: Path) -> set[str]:
+    """Names that an expansion note lists on a 'Rust only until the language tasks:' line."""
+    names: set[str] = set()
+    for note in sorted((root / "docs/expansion").glob("*.md")):
+        for line in note.read_text().splitlines():
+            if line.startswith("Rust only until the language tasks: "):
+                names.update(re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1]))
+    return names
+
+
 def check(root: Path) -> list[str]:
     """Validate canonical coverage and every opted-in page."""
     canonical = "docs/pages/functions.md"
@@ -130,10 +140,11 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    pending = rust_only(root)
     for page in paths:
         if page.is_file():
             faults += check_page(page.relative_to(root).as_posix(), page.read_text(), reference,
-                                 {normal(name) for name in functions})
+                                 {normal(name) for name in functions - pending})
     return faults
 
 
