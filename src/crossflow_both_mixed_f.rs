@@ -60,7 +60,7 @@ use crate::flow_inverse::counterflow_ntu;
 /// # See also
 ///
 /// - [`crate::crossflow_mixed::crossflow_both_mixed_ntu`]: the NTU on the rising branch.
-/// - [`crate::correction_factor`]: other arrangements.
+/// - [`crate::correction::correction_factor`]: other arrangements.
 pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     if !(p.is_finite() && p >= T::ZERO && p <= T::ONE) {
         return Err(Error::InvalidInput {
