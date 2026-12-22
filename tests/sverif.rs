@@ -2351,7 +2351,11 @@ fn d5_inventory() -> Vec<String> {
     let pending = d5_pending_bindings();
     let functions: Vec<_> = d5_spec_functions()
         .into_iter()
-        .filter(|name| name != "p_and_r_batch" && !rust_only.contains(&name.as_str()) && !pending.contains(name))
+        .filter(|name| {
+            name != "p_and_r_batch"
+                && !rust_only.contains(&name.as_str())
+                && !pending.contains(name)
+        })
         .collect();
     let fixture = d5_fixture_functions();
     let mut lines = Vec::new();
