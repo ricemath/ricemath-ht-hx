@@ -135,6 +135,9 @@ pub(crate) fn check_p_r<T: Float>(p: T, r: T) -> Result<(), Error> {
 ///
 /// - [`shell_f_ntu1`]: the inverse.
 /// - [`crate::counterflow_effectiveness`]: the same relation with `Cmin` as the base.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_f_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     value(counter_p(ntu1, r))
@@ -165,6 +168,9 @@ pub fn shell_f_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_f_p`]: the forward relation.
 /// - [`crate::counterflow_ntu`]: the same relation with `Cmin` as the base.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_f_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     counter_ntu_p(p, r)
@@ -195,6 +201,9 @@ pub fn shell_f_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_f_ntu1`]: the NTU of the same case.
 /// - [`crate::shell_tube_correction_factor`]: the factor of the 1-2 and N-shell exchangers.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_f_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     counter_ntu_p(p, r)?;

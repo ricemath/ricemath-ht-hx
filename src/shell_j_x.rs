@@ -106,6 +106,9 @@ fn j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_j_ntu1`]: the inverse.
 /// - [`crate::shell_f_h::shell_f_p`]: the F shell.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_j_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     value(j_p(ntu1, r))
@@ -136,6 +139,9 @@ pub fn shell_j_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_j_p`]: the forward relation.
 /// - [`shell_j_correction_factor`]: the `F` factor.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     j_ntu1(p, r)
@@ -166,6 +172,9 @@ pub fn shell_j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_j_ntu1`]: the NTU of the same case.
 /// - [`crate::shell_tube_correction_factor`]: the 1-2 and N-shell factor.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_j_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     if p == T::ZERO {
@@ -220,6 +229,9 @@ fn x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_x_ntu1`]: the inverse.
 /// - [`crate::crossflow_unmixed_effectiveness`]: the function it equals.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     x_p(ntu1, r)
@@ -250,6 +262,9 @@ pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_x_p`]: the forward relation.
 /// - [`crate::crossflow_unmixed_ntu`]: the function it equals.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     x_ntu1(p, r)
@@ -280,6 +295,9 @@ pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// - [`shell_x_ntu1`]: the NTU of the same case.
 /// - [`crate::correction::correction_factor`]: the same factor with the `Cmin` convention.
+///
+/// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
+/// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
 pub fn shell_x_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     if p == T::ZERO {
