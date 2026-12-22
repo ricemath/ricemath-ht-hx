@@ -2297,12 +2297,55 @@ fn d5_fixture_functions() -> std::collections::BTreeSet<String> {
         .collect()
 }
 
+/// Read the same explicit pending-language marker as tools/check_pages.py.
+fn d5_pending_bindings() -> std::collections::BTreeSet<String> {
+    let mut pending = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(d5_root().join("docs/expansion")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            for line in std::fs::read_to_string(path).unwrap().lines() {
+                if let Some(names) = line.strip_prefix("Rust only until the language tasks: ") {
+                    pending.extend(
+                        names
+                            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                            .filter(|name| !name.is_empty())
+                            .map(str::to_string),
+                    );
+                }
+            }
+        }
+    }
+    pending
+}
+
+/// Given deferred language bindings, the Rust spec still includes their functions.
+#[test]
+fn d5_rust_only_functions_remain_in_spec_inventory() {
+    let pending = d5_pending_bindings();
+    assert!(pending.contains("crossflow_both_mixed_correction_factor"));
+    let functions = d5_spec_functions();
+    for name in pending {
+        assert!(
+            functions.contains(&name),
+            "pending binding lacks a spec: {name}"
+        );
+        for (binding, src, _) in D5_BINDINGS {
+            assert!(
+                !d5_tokens(&d5_text(src)).contains(&name.replace('_', "")),
+                "{binding} exposes {name}; update its expansion note and binding report"
+            );
+        }
+    }
+}
+
 /// One inventory line per binding, in the form that docs/sverif/report.md records.
 fn d5_inventory() -> Vec<String> {
-    // Batch functions are Rust-only; this report covers the scalar bindings.
+    // This report covers scalar bindings; expansion notes name functions whose
+    // language bindings belong to later tasks. Keep them in the Rust spec checks.
+    let pending = d5_pending_bindings();
     let functions: Vec<_> = d5_spec_functions()
         .into_iter()
-        .filter(|name| name != "p_and_r_batch")
+        .filter(|name| name != "p_and_r_batch" && !pending.contains(name))
         .collect();
     let fixture = d5_fixture_functions();
     let mut lines = Vec::new();
