@@ -17,9 +17,9 @@ import numpy as np
 from formulas import both_mixed_eff as eff
 
 
-def peak(cr: Any) -> Any:
+def peak(cr: mp.mpf) -> mp.mpf:
     """Zero of d eps / d NTU for cr > 0, found by bisection on the numeric derivative."""
-    def d(n: Any) -> Any:
+    def d(n: mp.mpf) -> mp.mpf:
         return mp.diff(lambda t: eff(t, cr), n)
     hi = mp.mpf(2)
     while d(hi) > 0:
@@ -27,7 +27,7 @@ def peak(cr: Any) -> Any:
     return mp.findroot(d, (hi / 2, hi), solver="bisect", maxsteps=300)
 
 
-def counter_ntu(v: Any, cr: Any) -> Any:
+def counter_ntu(v: mp.mpf, cr: mp.mpf) -> mp.mpf:
     """Counterflow NTU from the effectiveness."""
     if cr == 1:
         return v / (1 - v)
@@ -35,6 +35,7 @@ def counter_ntu(v: Any, cr: Any) -> Any:
 
 
 def generate(date: str, rounded: Callable[..., Any]) -> str:
+    """Return the whole TSV text for one run date."""
     rows: list[str] = [(f"# gen_both_mixed_f.py v1.0; {date}; Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; 70 dps; "
             "O: findroot on both_mixed_eff; S: bisection; F = NTU_counter/NTU_both_mixed."),
@@ -52,7 +53,7 @@ def generate(date: str, rounded: Callable[..., Any]) -> str:
             v = mp.mpf(p) if rf <= 1 else mp.mpf(p) * mp.mpf(rf)
             if v >= top or v >= 1:
                 continue
-            def g(t: Any, cr: Any = cr, v: Any = v) -> Any:
+            def g(t: mp.mpf, cr: mp.mpf = cr, v: mp.mpf = v) -> mp.mpf:
                 return eff(t, cr) - v
 
             o = mp.findroot(g, (0, n_peak), solver="bisect", maxsteps=300)
