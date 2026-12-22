@@ -14,18 +14,24 @@ import argparse
 import datetime as dt
 import pathlib
 import platform
-from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any, TypeAlias
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 import mpmath as mp
 from gen_crossflow_approximation import exact
+
+# mpmath builds scalar arithmetic dynamically; its values have no static public type.
+MPScalar: TypeAlias = Any
 
 GRID_NTU = [0, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1, 2, 5, 10]
 GRID_R = [0, 1e-6, 0.25, 0.5, 1, 1.5, 2, 3, 10]
 
 
 def segment(
-    kind: str, n_s, n_t, s_in, t_in
-):
+    kind: str, n_s: MPScalar, n_t: MPScalar, s_in: MPScalar, t_in: MPScalar
+) -> tuple[MPScalar, MPScalar]:
     """Solve one segment of unit length along the tube; return (shell out, tube out).
 
     Balances along x (the tube flows toward +x): dt/dx = n_t (s - t); the shell stream flows
@@ -40,7 +46,7 @@ def segment(
     return m[0, 0] * s_in + m[0, 1] * t_in, m[1, 0] * s_in + m[1, 1] * t_in
 
 
-def j_shell_p(ntu, r):
+def j_shell_p(ntu: MPScalar, r: MPScalar) -> MPScalar:
     """P of the J shell, one tube pass, shell inlet at the middle nozzle.
 
     Each half has area UA/2 and shell flow Cs/2, so n_s = ntu and n_t = ntu r / 2. The tube
@@ -53,7 +59,7 @@ def j_shell_p(ntu, r):
     return 1 - (s_left + s_right) / 2
 
 
-def x_shell_p(ntu, r):
+def x_shell_p(ntu: MPScalar, r: MPScalar) -> MPScalar:
     """P of the X shell (both fluids unmixed) from the exact crossflow series."""
     if ntu == 0:
         return mp.mpf(0)
@@ -64,7 +70,7 @@ def x_shell_p(ntu, r):
     return exact(ntu * r, 1 / r) / r
 
 
-def counter_ntu(p, r):
+def counter_ntu(p: MPScalar, r: MPScalar) -> MPScalar:
     """NTU1 of pure counterflow for p and r (textbook form, reference only)."""
     if r == 1:
         return p / (1 - p)

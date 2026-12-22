@@ -9,17 +9,17 @@ p = (shell inlet - shell outlet) / (shell inlet - tube inlet).
 from __future__ import annotations
 
 import mpmath as mp
-from gen_shell_j_x import counter_ntu, segment, write_reference
+from gen_shell_j_x import MPScalar, counter_ntu, segment, write_reference
 
 GRID_NTU = [0, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1, 2, 5, 10]
 GRID_R = [0, 1e-6, 0.25, 0.5, 1, 1.5, 2, 3, 10]
 
 
-def f_shell_p(ntu, r):
+def f_shell_p(ntu: MPScalar, r: MPScalar) -> MPScalar:
     """P of the F shell: shell pass A then B; the tube fluid meets B first, then A."""
     n_s, n_t = ntu / 2, ntu * r / 2
 
-    def tube_out(u):
+    def tube_out(u: MPScalar) -> MPScalar:
         s_a, _ = segment("counter", n_s, n_t, mp.mpf(1), u)
         _, t_b = segment("counter", n_s, n_t, s_a, mp.mpf(0))
         return t_b
