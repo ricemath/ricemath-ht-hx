@@ -77,7 +77,7 @@ import urllib.request
 script = ${JSON.stringify(script)}
 with tempfile.TemporaryDirectory() as directory:
     os.chdir(directory)
-    pathlib.Path('Cargo.toml').write_text('[package]\\nversion = "0.1.2"\\n'.replace('\\n', '\n'))
+    pathlib.Path('Cargo.toml').write_text('[package]' + chr(10) + 'version = "0.1.2"' + chr(10))
     os.environ['GITHUB_OUTPUT'] = 'output'
     for status, tag, expected in [(200, 'v0.1.2', 'true'), (404, 'v0.1.2', 'false'),
                                   (500, 'v0.1.2', None), (404, 'v9.9.9', None)]:
@@ -100,7 +100,7 @@ with tempfile.TemporaryDirectory() as directory:
             assert pathlib.Path('output').read_text() == ''
         else:
             assert expected is not None
-            assert pathlib.Path('output').read_text() == 'exists=' + expected + '\n'
+            assert pathlib.Path('output').read_text() == 'exists=' + expected + chr(10)
         if tag != 'v0.1.2':
             assert calls == []
 `;
