@@ -211,6 +211,15 @@ Index of the functions at the crate root:
 - [`rate`](#rate): returns Rating: duty (W), t_hot_out and t_cold_out (degrees C or K); inputs Arrangement; inlet temperatures (degrees C or K); c_hot, c_cold, ua (W/K). Energy balance from inlet conditions and UA.
 - [`shell_tube_effectiveness`](#shell_tube_effectiveness): returns eps (dimensionless); inputs NTU, Cr (dimensionless); shell_passes (count). N shells in counterflow series; each has 1 shell pass and 2, 4, ... tube passes.
 - [`shell_tube_ntu`](#shell_tube_ntu): returns NTU (dimensionless); inputs eps, Cr (dimensionless); shell_passes (count). Inverse of the N-shell relation; target must be below its limit.
+- [`shell_f_p`](#shell_f_p): returns P (dimensionless); inputs ntu1 = UA/Cs, r = Cs/Ct (dimensionless). TEMA F shell, two tube passes; shell fluid is side 1.
+- [`shell_f_ntu1`](#shell_f_ntu1): returns ntu1 (dimensionless); inputs p, r (dimensionless). Inverse for the TEMA F shell, two tube passes; p must be below its limit.
+- [`shell_f_correction_factor`](#shell_f_correction_factor): returns F (dimensionless); inputs p, r (dimensionless). F factor of the TEMA F shell, two tube passes.
+- [`shell_j_p`](#shell_j_p): returns P (dimensionless); inputs ntu1 = UA/Cs, r = Cs/Ct (dimensionless). TEMA J shell, one tube pass; shell fluid is side 1.
+- [`shell_j_ntu1`](#shell_j_ntu1): returns ntu1 (dimensionless); inputs p, r (dimensionless). Inverse for the TEMA J shell, one tube pass; p must be below its limit.
+- [`shell_j_correction_factor`](#shell_j_correction_factor): returns F (dimensionless); inputs p, r (dimensionless). F factor of the TEMA J shell, one tube pass.
+- [`shell_x_p`](#shell_x_p): returns P (dimensionless); inputs ntu1 = UA/Cs, r = Cs/Ct (dimensionless). TEMA X shell, crossflow; shell fluid is side 1.
+- [`shell_x_ntu1`](#shell_x_ntu1): returns ntu1 (dimensionless); inputs p, r (dimensionless). Inverse for the TEMA X shell, crossflow; p must be below its limit.
+- [`shell_x_correction_factor`](#shell_x_correction_factor): returns F (dimensionless); inputs p, r (dimensionless). F factor of the TEMA X shell, crossflow.
 
 Other public functions, with their module:
 

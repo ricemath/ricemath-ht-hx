@@ -10,6 +10,9 @@ fn replay<T: Float>(data: &str, tol32: bool) -> usize {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
         let c: Vec<&str> = line.split('\t').collect();
+        if tol32 && c[0] != "shell_f_p" {
+            continue;
+        }
         let (a1, a2, o, k): (f64, f64, f64, f64) = (
             c[1].parse().unwrap(),
             c[2].parse().unwrap(),
@@ -44,12 +47,7 @@ fn given_ode_rows_when_f64_replayed_then_within_bound() {
 #[test]
 fn given_ode_rows_when_f32_replayed_then_close() {
     // f32 only for the forward rows: the inverse of a rounded p is ill-conditioned.
-    let data: String = include_str!("data/shell_f_h.tsv")
-        .lines()
-        .filter(|l| l.starts_with("shell_f_p") || l.starts_with('#'))
-        .map(|l| format!("{l}\n"))
-        .collect();
-    assert!(replay::<f32>(&data, true) > 50);
+    assert!(replay::<f32>(include_str!("data/shell_f_h.tsv"), true) > 50);
 }
 
 #[test]
