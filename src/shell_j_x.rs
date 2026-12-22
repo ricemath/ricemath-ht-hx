@@ -328,13 +328,15 @@ type Mat3<T> = [[T; 3]; 3];
 
 fn mat_mul<T: Float>(a: &Mat3<T>, b: &Mat3<T>) -> Mat3<T> {
     let mut c = [[T::ZERO; 3]; 3];
-    for i in 0..3 {
-        for j in 0..3 {
+    for (crow, arow) in c.iter_mut().zip(a.iter()) {
+        for (j, cv) in crow.iter_mut().enumerate() {
             let mut s = T::ZERO;
-            for k in 0..3 {
-                s = s + a[i][k] * b[k][j];
+            for (av, brow) in arow.iter().zip(b.iter()) {
+                if let Some(bv) = brow.get(j) {
+                    s = s + *av * *bv;
+                }
             }
-            c[i][j] = s;
+            *cv = s;
         }
     }
     c
@@ -371,10 +373,10 @@ fn expm3<T: Float>(a: &Mat3<T>) -> Mat3<T> {
     let mut k = T::ONE;
     for _ in 0..24 {
         term = mat_mul(&term, &x);
-        for i in 0..3 {
-            for j in 0..3 {
-                term[i][j] = term[i][j] / k;
-                sum[i][j] = sum[i][j] + term[i][j];
+        for (trow, srow) in term.iter_mut().zip(sum.iter_mut()) {
+            for (tv, sv) in trow.iter_mut().zip(srow.iter_mut()) {
+                *tv = *tv / k;
+                *sv = *sv + *tv;
             }
         }
         k = k + T::ONE;
