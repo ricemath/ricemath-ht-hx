@@ -8,16 +8,19 @@ import argparse
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
+
 from formulas import both_mixed_eff as eff
 
 
-def peak(cr: mp.mpf) -> mp.mpf:
+def peak(cr: Any) -> Any:
     """Zero of d eps / d NTU for cr > 0, found by bisection on the numeric derivative."""
-    def d(n: mp.mpf) -> mp.mpf:
+    def d(n: Any) -> Any:
         return mp.diff(lambda t: eff(t, cr), n)
     hi = mp.mpf(2)
     while d(hi) > 0:
@@ -25,17 +28,17 @@ def peak(cr: mp.mpf) -> mp.mpf:
     return mp.findroot(d, (hi / 2, hi), solver="bisect", maxsteps=300)
 
 
-def counter_ntu(v: mp.mpf, cr: mp.mpf) -> mp.mpf:
+def counter_ntu(v: mp.mpf, cr: Any) -> Any:
     """Counterflow NTU from the effectiveness."""
     if cr == 1:
         return v / (1 - v)
     return mp.log((1 - cr * v) / (1 - v)) / (1 - cr)
 
 
-def generate(date: str, rounded: type) -> str:
-    rows = [f"# gen_both_mixed_f.py v1.0; {date}; Python {platform.python_version()}; "
+def generate(date: str, rounded: Callable[..., Any]) -> str:
+    rows: list[str] = [(f"# gen_both_mixed_f.py v1.0; {date}; Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; 70 dps; "
-            "O: findroot on both_mixed_eff; S: bisection; F = NTU_counter/NTU_both_mixed.",
+            "O: findroot on both_mixed_eff; S: bisection; F = NTU_counter/NTU_both_mixed."),
             "function\tvariant\tp\tr\terror\to\to_dec"]
     fn = "crossflow_both_mixed_correction_factor"
     for r in (0.0, 0.25, 0.5, 1.0, 2.0, 4.0):
@@ -50,22 +53,25 @@ def generate(date: str, rounded: type) -> str:
             v = mp.mpf(p) if rf <= 1 else mp.mpf(p) * mp.mpf(rf)
             if v >= top or v >= 1:
                 continue
-            o = mp.findroot(lambda t: eff(t, cr) - v, (0, n_peak), solver="bisect", maxsteps=300)
-            s = mp.findroot(lambda t: eff(t, cr) - v, (o / 2, min(o * 2, n_peak)),
-                            solver="bisect", maxsteps=300)
+            def g(t: Any, cr: Any = cr, v: Any = v) -> Any:
+                return eff(t, cr) - v
+
+            o = mp.findroot(g, (0, n_peak), solver="bisect", maxsteps=300)
+            s = mp.findroot(g, (o / 2, min(o * 2, n_peak)), solver="bisect", maxsteps=300)
             assert abs(o - s) < mp.mpf("1e-40") * o
             f = counter_ntu(v, cr) / o
-            rows.append("\t".join([fn, "value", repr(p), repr(rf), "-",
-                                   repr(float(f)), mp.nstr(f, 72)]))
+            rows.append(f"{fn}\tvalue\t{p!r}\t{rf!r}\t-\t{float(f)!r}\t{mp.nstr(f, 72)}")
         if cr:
             above = float(rounded(float(top))) if rf <= 1 else float(rounded(float(top / rf)))
-            if mp.mpf(above) * (1 if rf <= 1 else rf) <= top:
+            if mp.mpf(above) * max(1, rf) <= top:
                 above = float(np.nextafter(rounded(above), rounded(2)))
             if above <= 1:
-                rows.append("\t".join([fn, "peak", repr(above), repr(rf), "NoValue", "-", "-"]))
-    rows.append("\t".join([fn, "zero", "0.0", "0.5", "-", "1.0", "1"]))
-    rows.append("\t".join([fn, "order", "-1.0", "-1.0", "InvalidInput:p", "-", "-"]))
-    rows.append("\t".join([fn, "order", "0.5", "-1.0", "InvalidInput:r", "-", "-"]))
+                rows.append(f"{fn}\tpeak\t{above!r}\t{rf!r}\tNoValue\t-\t-")
+    rows.extend((
+        f"{fn}\tzero\t0.0\t0.5\t-\t1.0\t1",
+        f"{fn}\torder\t-1.0\t-1.0\tInvalidInput:p\t-\t-",
+        f"{fn}\torder\t0.5\t-1.0\tInvalidInput:r\t-\t-",
+    ))
     return "\n".join([*rows, ""])
 
 
