@@ -343,7 +343,9 @@ case "$(uname -m)" in
 esac
 mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/extraction
 cp target/release/libricemath_ht_hx_capi.so "target/java/resources/native/linux-$JAVA_ARCH/"
-jar --create --file target/java/ricemath-ht-hx.jar -C "$JAVA_CLASSES" com -C target/java/resources native
+mkdir -p target/java/resources/META-INF
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
+jar --create --file target/java/ricemath-ht-hx.jar -C "$JAVA_CLASSES" com -C target/java/resources .
 for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
   env -u RICEMATH_HT_HX_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
@@ -353,6 +355,11 @@ for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
 done
 python3 -I - <<'CHECK_EXTRACTION'
 from pathlib import Path
+from zipfile import ZipFile
+with ZipFile('target/java/ricemath-ht-hx.jar') as archive:
+    assert not any(name.endswith('Test.class') for name in archive.namelist()), 'test class leaked into jar'
+    assert 'META-INF/LICENSE-MIT' in archive.namelist()
+    assert 'META-INF/LICENSE-APACHE' in archive.namelist()
 assert not list(Path('target/java/extraction').iterdir()), 'jar extraction was not removed at exit'
 print('Jar extraction cleanup: passed')
 CHECK_EXTRACTION
