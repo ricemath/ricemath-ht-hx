@@ -1,2 +1,3 @@
 Plan: java/ FFM binding (Hthx.java + tests as plain mains), gate steps, README page, check_pages update. Building capi + results first.
 - 2026-12-22T17:30:11Z launcher: no commit for 61 s; 277 s elapsed. Files changed so far: README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-1a6d4ba530924c2ca8c0eddaebcbbac5.md, fortran/README.md, go/README.md, java/README.md.
+Done: FFM binding, tests (replay 10082 rows ok), README generated, check_pages updated, gate step added. Running the Java gate step; then full gate if time.
