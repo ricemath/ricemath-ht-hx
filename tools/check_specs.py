@@ -19,11 +19,14 @@ MODULES = [
     "shell_tube",
     "crossflow_unmixed",
     "crossflow_mixed",
+    "crossflow_both_mixed_f",
     "crossflow_inverse",
     "lmtd",
     "correction",
     "rating",
     "batch",
+    "shell_f_h",
+    "shell_j_x",
 ]
 KEYS = [
     "name",

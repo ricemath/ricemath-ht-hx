@@ -113,8 +113,8 @@ fn every_function_section_has_the_same_parts() {
         }
         count += 1;
     }
-    // The public API has 38 free functions and 12 Float methods.
-    assert_eq!(count, 50, "function section count");
+    // The public API has 39 free functions and 12 Float methods.
+    assert_eq!(count, 51, "function section count");
 }
 
 #[test]

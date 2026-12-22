@@ -28,3 +28,27 @@ Go part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-GO): nothing built here, because th
 Ada and Perl part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-ADAPL): nothing built here, because the list above has nothing built.
 
 MATLAB/Octave and Excel (Office.js and XLL) part (HX-X21-F-FACTOR-FOR-CROSSFLOW-AND-O-MLXL): nothing built here, because the list above has nothing built.
+
+## Task HX-F-FACTOR-MIXED-E-G-RS (2026-12-22)
+
+New signature (module `ricemath_ht_hx::crossflow_both_mixed_f`, not at the crate root):
+
+```text
+pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error>
+```
+
+`F = NTU_counterflow / NTU_both_mixed` with the rising-branch inverse; NoValue above the peak
+effectiveness. Spec `spec/crossflow_both_mixed_f.yaml`, reference `tools/oracle/gen_both_mixed_f.py`,
+data `tests/data/both_mixed_f*.tsv`. The effectiveness and the inverse for both-mixed already exist
+(`crossflow_both_mixed_effectiveness`, `crossflow_both_mixed_ntu`); `correction_factor` is unchanged.
+
+Left out (not built in this run; the derivation and the independent ODE reference did not fit the run):
+
+| Item | Reason |
+|---|---|
+| TEMA E, three tube passes (effectiveness, inverse, F) | The 1-3 balances are a 4-state linear system with a cubic characteristic polynomial; closed form and mpmath ODE reference not derived yet. |
+| TEMA G, one and two tube passes (effectiveness, inverse, F) | Split-flow shell balances not derived yet; no source was read and no constant is written from memory. |
+
+Later tasks for other languages: bind only the one signature above.
+
+Rust only until the language tasks: crossflow_both_mixed_correction_factor

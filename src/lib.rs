@@ -16,9 +16,9 @@
 //! effectiveness, `P`, `R` and `F` have no unit.
 //!
 //! Every function module is written. Each public function is available on its module path,
-//! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 22 functions of the
-//! release 0.1 core are also re-exported at the crate root (design point C11), for example
-//! [`counterflow_effectiveness`]. The other 16 functions (`series_*`, `*_temperatures_at`,
+//! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 31 functions of the
+//! release 0.1 core and the F/J/X shell extension are re-exported at the crate root, for example
+//! [`counterflow_effectiveness`]. The other 17 functions (`series_*`, `*_temperatures_at`,
 //! `p_and_r`, `mean_temperature_difference`, `ua_from_temperatures`, `correction_factor`,
 //! `ntu`, `size_ua`, `crossflow_unmixed_effectiveness_approx`, `crossflow_both_mixed_peak`
 //! `crossflow_both_mixed_ntu` and `batch::p_and_r_batch`) are only on their module path.
@@ -84,6 +84,7 @@ mod simd;
 
 pub mod batch;
 pub mod correction;
+pub mod crossflow_both_mixed_f;
 pub mod crossflow_inverse;
 pub mod crossflow_mixed;
 pub mod crossflow_unmixed;
@@ -91,6 +92,8 @@ pub mod flow;
 pub mod flow_inverse;
 pub mod lmtd;
 pub mod rating;
+pub mod shell_f_h;
+pub mod shell_j_x;
 pub mod shell_tube;
 
 pub use arrangement::{Arrangement, Rating};
@@ -111,6 +114,11 @@ pub use flow::{
 pub use flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
 pub use lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
 pub use rating::{effectiveness, rate};
+pub use shell_f_h::{shell_f_correction_factor, shell_f_ntu1, shell_f_p};
+pub use shell_j_x::{
+    shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_x_correction_factor, shell_x_ntu1,
+    shell_x_p,
+};
 pub use shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
 
 /// The crate version, from `Cargo.toml`.

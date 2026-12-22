@@ -109,6 +109,23 @@ def check_sections(path: str, main: str, reference: dict[str, str],
     return faults
 
 
+def note_rust_only(root: Path) -> set[str]:
+    """Names that an expansion note lists on a 'Rust only until the language tasks:' line."""
+    names: set[str] = set()
+    for note in sorted((root / "docs/expansion").glob("*.md")):
+        for line in note.read_text().splitlines():
+            if line.startswith("Rust only until the language tasks: "):
+                names.update(re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1]))
+    return names
+
+
+def required_functions(path: str, functions: set[str], rust_only: set[str]) -> set[str]:
+    """Require the full Rust API on Rust pages and shared functions on binding pages."""
+    if path in {"README.md", "docs/pages/functions.md"}:
+        return functions
+    return functions - rust_only
+
+
 def check(root: Path) -> list[str]:
     """Validate canonical coverage and every opted-in page."""
     canonical = "docs/pages/functions.md"
@@ -118,8 +135,11 @@ def check(root: Path) -> list[str]:
     functions = inventory(root)
     source = path.read_text()
     reference = {}
+    rust_only = set()
     faults = []
     for heading, body in sections(source):
+        if "**Availability:** Rust only." in body.splitlines():
+            rust_only.add(normal(heading.strip("`")))
         reference[normal(heading.strip("`"))] = plain(body)
         faults.extend(f"{canonical}: {heading}: missing {label}"
                       for label in ("In plain words", "Inputs", "Result", "It fails when", "Method")
@@ -130,10 +150,13 @@ def check(root: Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    pending = note_rust_only(root) | rust_only
     for page in paths:
         if page.is_file():
             faults += check_page(page.relative_to(root).as_posix(), page.read_text(), reference,
-                                 {normal(name) for name in functions})
+                                 required_functions(page.relative_to(root).as_posix(),
+                                                    {normal(name) for name in functions},
+                                                    {normal(name) for name in pending}))
     return faults
 
 
@@ -170,6 +193,21 @@ def self_test() -> None:
     assert sections("### one\nbody\n## Group\n### two\nbody") == expected
     assert not check_page("docs/pages/functions.md", page.replace("## Release notes", ""),
                           reference, set(reference))
+    # Given a Rust-only addition, require its docs on Rust pages and shared API elsewhere.
+    functions = {"shared", "rustonly"}
+    rust_only = {"rustonly"}
+    assert required_functions("README.md", functions, rust_only) == functions
+    assert required_functions("docs/pages/functions.md", functions, rust_only) == functions
+    assert required_functions("python/README.md", functions, rust_only) == {"shared"}
+    assert required_functions("python/README.md", functions, set()) == functions
+    reference = {"shared": "Shared calculation.", "rustonly": "Rust calculation."}
+    shared_page = "### shared\n\n**In plain words:** Shared calculation.\n"
+    for path in ("README.md", "docs/pages/functions.md", "python/README.md"):
+        results = check_sections(path, shared_page, reference,
+                                 required_functions(path, functions, rust_only))
+        assert bool(results) == (path != "python/README.md")
+        assert check_sections(path, "", reference,
+                              required_functions(path, functions, rust_only))
     assert not check(ROOT), "repository pages must meet the shared contract"
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
     for key in ("r", "kotlin", "csharp", "php", "swift", "vb"):
