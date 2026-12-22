@@ -11,6 +11,7 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- Add `crossflow_both_mixed_f::crossflow_both_mixed_correction_factor`, the F factor of crossflow with both fluids mixed.
 - Add optional AVX2 kernels for `batch::p_and_r_batch` with the `simd` feature.
 - Add ARM64 NEON kernels for the same function, with and without `std`.
 - Check AVX2 support at run time with `std`. Keep scalar kernels on x86 without `std`.

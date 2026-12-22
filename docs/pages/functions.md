@@ -605,6 +605,23 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **Method:** Uses the shell relation or the ratio of counterflow NTU to the selected arrangement NTU.
 
+### crossflow_both_mixed_correction_factor
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+**Inputs:**
+
+- `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
+- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
+
+**Result:** Correction factor F, with no unit.
+
+**It fails when:** `p` or `r` is outside its range (`InvalidInput`), or the requested heat share is at or above 1 or above the peak of this arrangement (`NoValue`). P = 0 gives 1.
+
+**Example:** `crossflow_both_mixed_correction_factor(0.3_f64, 0.5)` gives a value in (0, 1].
+
+**Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
+
 ## Select a device and find duty or size — rating module
 
 ### effectiveness

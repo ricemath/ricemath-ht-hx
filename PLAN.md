@@ -47,8 +47,8 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
    gamma-function form and the double integral of the crossflow series) takes that place.
 
 Later, not in 0.1: shell-side rating (Bell-Delaware and similar), plate heat exchanger correlations,
-fouling resistance tables (databases), the `F` factor of crossflow and of other TEMA shells (E with odd
-tube passes, F, G, H, J, X), unit types, the Python package (its own repository), calculator pages,
+fouling resistance tables (databases), the `F` factor of other TEMA shells (E with odd
+tube passes, F, G, H, J, X; the both-mixed crossflow `F` is done), unit types, the Python package (its own repository), calculator pages,
 other languages, a comparison with an independent package or printed tables, the platform matrix of
 the owner decision of 2026-11-28 (a row of its own after 0.1).
 
