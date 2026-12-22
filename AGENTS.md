@@ -106,3 +106,5 @@
 - The code gives the C argument position; `field` gives the core name; `set` is 0 for every fault of this crate.
 - The library stores no error between calls: no `thread_local`, `static mut` or lock.
 9. The Ada crate `ada/` (`ricemath_ht_hx`, Ada 2022) ports the public API; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, and keep the Ada steps of `tools/gate.sh` green (they build in `target/ada`; later Ada rows do not edit the gate). Write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");` with a reason, or `pragma Warnings (Off, "<text>", Reason => "<reason>");`. Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
+
+9. The Java package `java/` (`com.ricemath.hthx`) binds the C library with the Foreign Function and Memory API (Java 22 or later, no JNI, no other package); Java rows edit only `java/` (the document row also `README.md`), keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, plain-Java tests with a `main`, `javadoc -Xdoclint:all` without a warning).
