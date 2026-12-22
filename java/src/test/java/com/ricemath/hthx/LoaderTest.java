@@ -18,6 +18,21 @@ public final class LoaderTest {
         String os = System.getProperty("os.name");
         String arch = System.getProperty("os.arch");
         try {
+            String[][] aliases = {
+                {"Linux", "amd64", "linux-x86_64"},
+                {"Linux", "aarch64", "linux-aarch64"},
+                {"Mac OS X", "x86_64", "macos-x86_64"},
+                {"Darwin", "arm64", "macos-aarch64"},
+                {"Windows 11", "amd64", "windows-x86_64"},
+                {"Windows 11", "aarch64", "windows-aarch64"}
+            };
+            for (String[] alias : aliases) {
+                System.setProperty("os.name", alias[0]);
+                System.setProperty("os.arch", alias[1]);
+                if (!Native.platform().equals(alias[2])) {
+                    throw new AssertionError("platform alias: " + Native.platform());
+                }
+            }
             System.setProperty("os.name", "AbsentOS");
             System.setProperty("os.arch", "absentarch");
             Native.open(null, null);

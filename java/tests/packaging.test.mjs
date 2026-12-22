@@ -35,3 +35,27 @@ test('Maven builds and replays all C release targets', () => {
   assert.match(text, /for test in LoaderTest ErrorTest ReplayTest CoverageTest/);
   assert.match(text, /com\.ricemath\.hthx\.\$test/);
 });
+
+// Given edits to publication guards, when checked, then unsafe workflows are rejected.
+test('publication guard checks reject manual publishing, short pins and external workflows', () => {
+  const text = workflow();
+  const guards = (value) => {
+    assert.match(value, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+    assert.match(value, /environment: maven-central/);
+    for (const line of value.split('\n').filter((entry) => /uses:/.test(entry))) {
+      assert.match(line, /uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # /);
+      assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+    }
+  };
+  guards(text);
+  for (const [old, replacement] of [
+    ["if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", 'if: always()'],
+    ['environment: maven-central', 'environment: other'],
+    ['checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'checkout@main'],
+    ['actions/checkout@', 'ricemath/checkout@'],
+    ['actions/checkout@', 'other/repo/.github/workflows/build.yml@'],
+  ]) {
+    assert.ok(text.includes(old));
+    assert.throws(() => guards(text.replace(old, replacement)), assert.AssertionError);
+  }
+});
