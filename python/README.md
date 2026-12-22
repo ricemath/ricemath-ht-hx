@@ -144,7 +144,7 @@ The Errors section describes unexpected failures shared by all calls.
 | Units in series | [`series_counterflow_effectiveness`](#series_counterflow_effectiveness), [`series_counterflow_effectiveness_f32`](#series_counterflow_effectiveness), [`series_counterflow_unit_effectiveness`](#series_counterflow_unit_effectiveness), [`series_counterflow_unit_effectiveness_f32`](#series_counterflow_unit_effectiveness), [`series_parallel_effectiveness`](#series_parallel_effectiveness), [`series_parallel_effectiveness_f32`](#series_parallel_effectiveness), [`series_parallel_unit_effectiveness`](#series_parallel_unit_effectiveness), [`series_parallel_unit_effectiveness_f32`](#series_parallel_unit_effectiveness) |
 | Temperature differences | [`log_mean_temperature_difference`](#log_mean_temperature_difference), [`log_mean_temperature_difference_f32`](#log_mean_temperature_difference), [`mean_temperature_difference`](#mean_temperature_difference), [`mean_temperature_difference_f32`](#mean_temperature_difference), [`ua_from_temperatures`](#ua_from_temperatures), [`ua_from_temperatures_f32`](#ua_from_temperatures), [`p_and_r`](#p_and_r), [`p_and_r_f32`](#p_and_r), [`correction_factor`](#correction_factor), [`correction_factor_f32`](#correction_factor) |
 
-Not in this language: `crossflow_both_mixed_correction_factor`, `p_and_r_batch`, `abs`, `exp`, `exp_m1`, `from_f64`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `max`, `min`, `sqrt`, `to_f64`.
+Not in this language: `p_and_r_batch`, `abs`, `exp`, `exp_m1`, `from_f64`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `max`, `min`, `sqrt`, `to_f64`.
 The batch functions are in the Rust library only.
 Python supplies its own number operations.
 

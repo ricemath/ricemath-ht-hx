@@ -155,7 +155,7 @@ Arrangement codes: 0 counterflow, 1 parallel flow, 2 shell-and-tube, 3 crossflow
 - **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
 - **Solver:** a calculation that tries successive values until it finds the requested answer.
 
-Not in this language: crossflow_both_mixed_correction_factor, p_and_r_batch, abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, max, min, sqrt, to_f64
+Not in this language: p_and_r_batch, abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, max, min, sqrt, to_f64
 The batch functions are in the Rust library only.
 
 | Excel name | Inputs in order | Section |
