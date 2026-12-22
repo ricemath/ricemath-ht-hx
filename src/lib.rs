@@ -84,6 +84,7 @@ mod simd;
 
 pub mod batch;
 pub mod correction;
+pub mod crossflow_both_mixed_f;
 pub mod crossflow_inverse;
 pub mod crossflow_mixed;
 pub mod crossflow_unmixed;
@@ -99,6 +100,7 @@ pub use float::Float;
 
 // Every public function, at the crate root. Names are unique (design point C4).
 pub use correction::{shell_tube_correction_factor, shell_tube_max_p};
+pub use crossflow_both_mixed_f::crossflow_both_mixed_correction_factor;
 pub use crossflow_inverse::crossflow_unmixed_ntu;
 pub use crossflow_mixed::{
     crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness,

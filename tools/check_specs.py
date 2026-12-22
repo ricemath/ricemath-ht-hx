@@ -19,6 +19,7 @@ MODULES = [
     "shell_tube",
     "crossflow_unmixed",
     "crossflow_mixed",
+    "crossflow_both_mixed_f",
     "crossflow_inverse",
     "lmtd",
     "correction",
