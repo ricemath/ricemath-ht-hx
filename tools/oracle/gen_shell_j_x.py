@@ -1,7 +1,7 @@
 """Generate reference rows for the TEMA J shell (one tube pass) and the TEMA X shell.
 
-J rows come from the differential energy balances of the two halves, solved with the
-matrix exponential of the linear balance system (mpmath); X rows from the exact series of the
+J rows: differential energy balances of the two halves, solved with the
+matrix exponential (mpmath); X rows: exact series of the
 crossflow partial differential equation (regularized incomplete gamma functions). No crate code and no closed form
 of the crate is used. Convention: shell fluid is side 1; ntu1 = UA / Cs, r = Cs / Ct;
 p = (shell inlet - shell outlet) / (shell inlet - tube inlet).
@@ -20,7 +20,8 @@ GRID_NTU = [0, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1, 2, 5, 10]
 GRID_R = [0, 1e-6, 0.25, 0.5, 1, 1.5, 2, 3, 10]
 
 
-def segment(kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf):
+def segment(kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf
+) -> tuple[mp.mpf, mp.mpf]:
     """Solve one segment of unit length along the tube; return (shell out, tube out).
 
     Balances along x (the tube flows toward +x): dt/dx = n_t (s - t); the shell stream flows
@@ -91,10 +92,12 @@ def rows() -> list[str]:
                     p = fun(x, rr)
                     out.append(f"{name}_p\t{ntu!r}\t{r!r}\t{mp.nstr(p, 30)}\t64")
                     pmax = min(mp.mpf(1), 1 / rr) if rr > 0 else mp.mpf(1)
-                    if 0 < ntu <= 5 and p < pmax * mp.mpf("0.99") and (name == "shell_j" or ntu <= 2):
+                    small = name == "shell_j" or ntu <= 2
+                    if 0 < ntu <= 5 and p < pmax * mp.mpf("0.99") and small:
                         pf = float(p)
                         out.append(f"{name}_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
-                        out.append(f"{name}_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(counter_ntu(mp.mpf(pf), rr) / x, 30)}\t1000000")
+                        f_val = counter_ntu(mp.mpf(pf), rr) / x
+                        out.append(f"{name}_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(f_val, 30)}\t1000000")
     return out
 
 

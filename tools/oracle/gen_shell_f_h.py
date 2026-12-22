@@ -19,7 +19,8 @@ GRID_NTU = [0, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1, 2, 5, 10]
 GRID_R = [0, 1e-6, 0.25, 0.5, 1, 1.5, 2, 3, 10]
 
 
-def segment(kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf):
+def segment(kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf
+) -> tuple[mp.mpf, mp.mpf]:
     """Solve one segment of unit length along the tube; return (shell out, tube out).
 
     Balances along x (the tube flows toward +x): dt/dx = n_t (s - t); the shell stream flows
@@ -57,7 +58,7 @@ def counter_ntu(p: mp.mpf, r: mp.mpf) -> mp.mpf:
     return mp.log((1 - r * p) / (1 - p)) / (1 - r)
 
 
-def rows(dtype_name: str) -> list[str]:
+def rows() -> list[str]:
     """Return the data rows."""
     out = []
     with mp.workdps(40):
@@ -73,7 +74,8 @@ def rows(dtype_name: str) -> list[str]:
                     # inverse rows: the argument is the rounded p; the value is the grid NTU1
                     # that made it (the ODE solution), and F = counterflow NTU1 / NTU1
                     out.append(f"shell_f_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
-                    out.append(f"shell_f_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(counter_ntu(pf_mp, rr) / x, 30)}\t1000000")
+                    f_val = counter_ntu(pf_mp, rr) / x
+                    out.append(f"shell_f_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(f_val, 30)}\t1000000")
     return out
 
 
@@ -87,7 +89,7 @@ def main() -> None:
         f"# gen_shell_f_h.py 1.0; {args.date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}; 40 dps; ODE balances by matrix exponential; bound k eps |o|"
     )
-    text = "\n".join([header, "function\ta1\ta2\to\tk", *rows("f64")]) + "\n"
+    text = "\n".join([header, "function\ta1\ta2\to\tk", *rows()]) + "\n"
     (root / "tests/data/shell_f_h.tsv").write_text(text)
 
 
