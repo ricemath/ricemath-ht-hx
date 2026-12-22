@@ -10,7 +10,7 @@
 //! Derivation in short form. For constant `U` and constant heat capacity rates, the
 //! energy balance over a mixed cross-section of each fluid gives the effectiveness
 //! `eps(NTU, Cr) = 1 / (1 / (1 - e^-NTU) + Cr / (1 - e^(-Cr NTU)) - 1 / NTU)`
-//! (implemented by [`crate::crossflow_both_mixed_effectiveness`]); the counterflow balance
+//! (implemented by [`crate::crossflow_mixed::crossflow_both_mixed_effectiveness`]); the counterflow balance
 //! gives `NTU_c = ln((1 - Cr v) / (1 - v)) / (1 - Cr)` (`v / (1 - v)` at `Cr = 1`). The LMTD
 //! correction factor is the ratio of the NTU values at the same `v` and `Cr`:
 //! `F = NTU_c / NTU_both_mixed`. The NTU is the rising-branch root of `eps`
@@ -52,14 +52,14 @@ use crate::float::Float;
 /// # Examples
 ///
 /// ```
-/// use ricemath_ht_hx::crossflow_both_mixed_correction_factor;
+/// use ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor;
 /// let f = crossflow_both_mixed_correction_factor(0.3_f64, 0.5).unwrap();
 /// assert!(f > 0.0 && f <= 1.0);
 /// ```
 ///
 /// # See also
 ///
-/// - [`crate::crossflow_both_mixed_ntu`]: the NTU on the rising branch.
+/// - [`crate::crossflow_mixed::crossflow_both_mixed_ntu`]: the NTU on the rising branch.
 /// - [`crate::correction_factor`]: other arrangements.
 pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     if !(p.is_finite() && p >= T::ZERO && p <= T::ONE) {
