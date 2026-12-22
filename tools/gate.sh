@@ -25,7 +25,7 @@ require_target() {
 }
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
-  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  java javac javadoc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prettier prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
@@ -279,6 +279,25 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Java: build with javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all, example of java/README.md"
+cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
+mkdir -p target/java
+cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/java/fixture_results.tsv
+rm -rf target/java/classes target/java/doc
+mkdir -p target/java/classes target/java/doc
+javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/hthx/*.java \
+  java/src/test/java/com/ricemath/hthx/*.java java/examples/Example.java
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.ht-hx.lib=$PWD/target/release/libricemath_ht_hx_capi.so"
+for test in ErrorTest ReplayTest CoverageTest; do
+  $JAVA_RUN -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
+    -Dhx.readme="$PWD/java/README.md" -cp target/java/classes "com.ricemath.hthx.$test"
+done
+$JAVA_RUN -cp target/java/classes Example > target/java/example.actual
+awk '$0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' java/README.md > target/java/example.expected
+diff -u target/java/example.expected target/java/example.actual
+javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/hthx/*.java 2>&1 | tee target/java/javadoc.log
+test ! -s target/java/javadoc.log
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1

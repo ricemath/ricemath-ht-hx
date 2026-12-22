@@ -11,7 +11,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
         ("Perl", "docs/perl.md"),
-        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         *((f"{label} (under construction)", f"docs/pages/under-construction.md#{key}")
           for key, label in (("kotlin", "Kotlin"),)),
@@ -128,7 +128,7 @@ def check(root: Path) -> list[str]:
                   for name in sorted(functions) if not reference.get(normal(name)))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md")]
+              "fortran/README.md", "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for page in paths:
         if page.is_file():
@@ -172,7 +172,7 @@ def self_test() -> None:
                           reference, set(reference))
     assert not check(ROOT), "repository pages must meet the shared contract"
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
-    for key in ("r", "java", "kotlin", "csharp", "php", "swift", "vb"):
+    for key in ("r", "kotlin", "csharp", "php", "swift", "vb"):
         body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
         assert "Under construction" in body
         assert not re.search(r"\b20\d\d\b", body.split("---")[0])
