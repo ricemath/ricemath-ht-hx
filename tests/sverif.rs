@@ -2297,7 +2297,7 @@ fn d5_fixture_functions() -> std::collections::BTreeSet<String> {
         .collect()
 }
 
-/// Read the same explicit pending-language marker as tools/check_pages.py.
+/// Read the same explicit pending-language marker as `tools/check_pages.py`.
 fn d5_pending_bindings() -> std::collections::BTreeSet<String> {
     let mut pending = std::collections::BTreeSet::new();
     for entry in std::fs::read_dir(d5_root().join("docs/expansion")).unwrap() {
