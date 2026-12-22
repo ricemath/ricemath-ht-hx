@@ -1067,6 +1067,45 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Method:** Solves for zero slope of the both-mixed relation and evaluates effectiveness there.
 
+### `crossflow_both_mixed_correction_factor`
+
+- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+- **Call:**
+
+  ```rust
+  pub fn crossflow_both_mixed_correction_factor<T: Float>(
+      p: T,
+      r: T,
+  ) -> Result<T, Error>
+  ```
+
+  Import it with `use ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor`.
+
+- **Inputs:**
+
+  - `p` (`T` (`f32` or `f64`), no unit): chosen stream temperature ratio P. Limits: finite in [0, 1].
+  - `r` (`T` (`f32` or `f64`), no unit): ratio R of the stream temperature changes. Limits: finite and at least 0.
+
+- **Result:** `T`. Correction factor F, with no unit.
+
+- **Errors:**
+
+  - `InvalidInput`: an input is outside its allowed range or is not a finite number. The error names the input. Change that input to a value inside the limits.
+  - `NoValue`: the heat share is at or above 1, or above the peak of this arrangement. Use a smaller P or R.
+
+- **Example:**
+
+  Put these lines in a function that returns `Result<(), ricemath_ht_hx::Error>`.
+
+  ```rust
+  use ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor;
+  let f = crossflow_both_mixed_correction_factor(0.3_f64, 0.5)?;
+  assert!(f > 0.0 && f <= 1.0);
+  ```
+
+- **Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
+
 #### Several equal units — shell_tube module
 
 ### `series_counterflow_effectiveness`
