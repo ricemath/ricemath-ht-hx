@@ -975,6 +975,57 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** Counterflow ntu1 divided by the J ntu1.
 
+### shell_j2_p
+
+**Availability:** Rust only.
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
+
+### shell_j2_ntu1
+
+**Availability:** Rust only.
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+### shell_j2_correction_factor
+
+**Availability:** Rust only.
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+**Method:** Counterflow ntu1 divided by the J two-pass ntu1.
+
 ### shell_x_p
 
 **Availability:** Rust only.
