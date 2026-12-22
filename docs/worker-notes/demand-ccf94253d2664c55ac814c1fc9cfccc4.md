@@ -4,3 +4,4 @@ Verify jar replay without loader overrides, missing-platform diagnostics, and Ma
 Run the declared project gate; do not publish, tag, or change git metadata.
 Confirmed regression tests fail on the base (missing Maven workflow and jar-native load); added platform normalization, private extraction, unload-before-cleanup, and dependency-free Maven metadata.
 Added the five-target native build/merged jar/replay workflow and protected tag-only Central publishing; integrated XML metadata validation and jar replay/cleanup into the offline gate. Workflow regression tests now pass.
+Adjusted workflow assertions for its shell test loop; both Node checks now pass. Focused Java compile/replay/javadoc/jar cleanup checks are running; Maven XML validation and workflow inline Python syntax pass.
