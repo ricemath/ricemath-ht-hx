@@ -2,8 +2,9 @@
 
 J rows: differential energy balances of the two halves, solved with the
 matrix exponential (mpmath); X rows: exact series of the
-crossflow partial differential equation (regularized incomplete gamma functions). No crate code and no closed form
-of the crate is used. Convention: shell fluid is side 1; ntu1 = UA / Cs, r = Cs / Ct;
+crossflow partial differential equation (regularized incomplete gamma functions).
+No crate code and no closed form of the crate is used. Convention: shell fluid is side 1;
+ntu1 = UA / Cs, r = Cs / Ct;
 p = (shell inlet - shell outlet) / (shell inlet - tube inlet).
 """
 
@@ -20,7 +21,8 @@ GRID_NTU = [0, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1, 2, 5, 10]
 GRID_R = [0, 1e-6, 0.25, 0.5, 1, 1.5, 2, 3, 10]
 
 
-def segment(kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf
+def segment(
+    kind: str, n_s: mp.mpf, n_t: mp.mpf, s_in: mp.mpf, t_in: mp.mpf
 ) -> tuple[mp.mpf, mp.mpf]:
     """Solve one segment of unit length along the tube; return (shell out, tube out).
 
@@ -66,7 +68,9 @@ def series(x: mp.mpf, cr: mp.mpf) -> mp.mpf:
 
     def term(n: mp.mpf) -> mp.mpf:
         k = int(n)
-        return mp.gammainc(k + 1, 0, x, regularized=True) * mp.gammainc(k + 1, 0, y, regularized=True) / y
+        px = mp.gammainc(k + 1, 0, x, regularized=True)
+        py = mp.gammainc(k + 1, 0, y, regularized=True)
+        return px * py / y
 
     return mp.nsum(term, [0, mp.inf])
 
@@ -97,7 +101,9 @@ def rows() -> list[str]:
                         pf = float(p)
                         out.append(f"{name}_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
                         f_val = counter_ntu(mp.mpf(pf), rr) / x
-                        out.append(f"{name}_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(f_val, 30)}\t1000000")
+                        fs = mp.nstr(f_val, 30)
+                        row = f"{name}_correction_factor\t{pf!r}\t{r!r}\t{fs}\t1000000"
+                        out.append(row)
     return out
 
 
