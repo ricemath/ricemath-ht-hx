@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from mpmath import diff, exp, log, mp, mpf, nstr
 
 if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import mpf as MpFloat
+    from mpmath.ctx_mp_python import _mpf
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,17 +87,17 @@ def public_functions() -> dict[str, str]:
     return found
 
 
-def counterflow(ntu: MpFloat, cr: MpFloat) -> MpFloat:
+def counterflow(ntu: _mpf, cr: _mpf) -> _mpf:
     """Calculate counterflow effectiveness from its main formula."""
     return (1 - exp(-ntu * (1 - cr))) / (1 - cr * exp(-ntu * (1 - cr)))
 
 
-def lmtd(a: MpFloat, b: MpFloat) -> MpFloat:
+def lmtd(a: _mpf, b: _mpf) -> _mpf:
     """Calculate the log mean difference from its main formula."""
     return (a - b) / log(a / b)
 
 
-def seam_rows() -> list[tuple[str, str, MpFloat, MpFloat, MpFloat, str]]:
+def seam_rows() -> list[tuple[str, str, _mpf, _mpf, _mpf, str]]:
     """Calculate steps and slopes at two closed-form seams at 50 digits."""
     rows = []
     h = mpf(10) ** -20
