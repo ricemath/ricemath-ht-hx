@@ -27,7 +27,7 @@ fn explain_each_computation_and_connect_related_functions() {
         .skip(1)
         .map(|body| body.lines().next().unwrap())
         .collect();
-    assert!(!names.is_empty());
+    assert_ne!(names.len(), 0);
     for body in source.split("\n### ").skip(1) {
         let name = body.lines().next().unwrap();
         let labels = [
@@ -75,7 +75,7 @@ fn explain_each_computation_and_connect_related_functions() {
 #[test]
 fn accessible_referenced_drawings_are_safe_and_legible() {
     // Given referenced drawings, when parsed as XML, then accessibility and safety hold.
-    let script = r#"
+    let script = r"
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -102,7 +102,7 @@ for alt, link in images:
             assert float(node.attrib['font-size']) >= 12
     assert root.find('s:rect', ns).attrib['fill'] == '#ffffff'
 print('SVG XML, accessibility, size and safety: passed')
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -139,9 +139,53 @@ fn terminology_has_visible_definitions_and_english_links() {
     for tail in source.split("<abbr ").skip(1) {
         let (attributes, visible) = tail.split_once('>').unwrap();
         assert!(attributes.contains("title=\""));
-        assert!(!visible.split("</abbr>").next().unwrap().trim().is_empty());
+        assert_ne!(visible.split("</abbr>").next().unwrap().trim(), "");
     }
     for tail in source.split("https://en.wikipedia.org/").skip(1) {
         assert!(tail.starts_with("wiki/"));
     }
+}
+
+#[test]
+#[ignore = "requires network access; run explicitly when checking Wikipedia destinations"]
+fn wikipedia_destinations_resolve_to_english_articles() {
+    // Given the page links, when fetched, then each resolves to an English article with HTTP 200.
+    let script = r"
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+import urllib.parse
+import urllib.request
+page = Path('docs/pages/functions.md').read_text()
+links = sorted(set(re.findall(r'\]\((https://en.wikipedia.org/wiki/(?:[^()\s]|\([^()]*\))*)\)', page)))
+assert links
+
+def check(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'DocumentationLinkCheck/1.0'})
+    try:
+        with urllib.request.urlopen(request, timeout=5) as response:
+            final = urllib.parse.urlsplit(response.url)
+            assert response.status == 200, (url, response.status)
+            assert final.hostname == 'en.wikipedia.org', (url, response.url)
+            assert final.path.startswith('/wiki/'), (url, response.url)
+            assert ':' not in urllib.parse.unquote(final.path[len('/wiki/'):]), response.url
+            return None
+    except Exception as error:
+        return f'{url}: {error}'
+with ThreadPoolExecutor(max_workers=12) as pool:
+    faults = [fault for fault in pool.map(check, links) if fault]
+assert not faults, '\n'.join(faults)
+print(f'Wikipedia destinations: {len(links)} English articles returned HTTP 200')
+";
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    println!("{}", String::from_utf8_lossy(&output.stdout));
 }
