@@ -197,11 +197,17 @@ public static class Program
     {
         string? self = Environment.ProcessPath;
         Check(self != null, "no process path");
-        ProcessStartInfo start = new ProcessStartInfo(self!, "loader-probe")
+        ProcessStartInfo start = new ProcessStartInfo(self!)
         {
             RedirectStandardError = true,
             UseShellExecute = false,
         };
+        if (string.Equals(Path.GetFileNameWithoutExtension(self), "dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            start.ArgumentList.Add(typeof(Program).Assembly.Location);
+        }
+
+        start.ArgumentList.Add("loader-probe");
         start.Environment["RICEMATH_HT_HX_LIB"] = "/nonexistent/ricemath_missing_file";
         using Process process = Process.Start(start)!;
         string text = process.StandardError.ReadToEnd();
