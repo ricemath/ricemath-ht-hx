@@ -36,8 +36,7 @@ def partials(f: Fn, x: list[mp.mpf]) -> list[mp.mpf]:
     """Return all first partial derivatives of f at x."""
     point = tuple(x)
     return [
-        mp.diff(f, point, tuple(1 if j == i else 0 for j in range(len(x))))
-        for i in range(len(x))
+        mp.diff(f, point, tuple(1 if j == i else 0 for j in range(len(x)))) for i in range(len(x))
     ]
 
 
@@ -83,9 +82,8 @@ def shell_rows() -> list[list[str]]:
     for n in (1, 2, 4):
         fwd = partial(fm.shell_eff, N=n)
         for a, b in FORWARD_POINTS:
-            out.append(
-                row3(f"p3:shell_tube_effectiveness:{n}:-", [a, b], partials(fwd, [mp.mpf(a), mp.mpf(b)]))
-            )
+            key = f"p3:shell_tube_effectiveness:{n}:-"
+            out.append(row3(key, [a, b], partials(fwd, [mp.mpf(a), mp.mpf(b)])))
         for a, b in INVERSE_POINTS:
             e, c = mp.mpf(a), mp.mpf(b)
             x = mp.findroot(lambda t, c=c, e=e, fwd=fwd: fwd(t, c) - e, mp.mpf("0.5"))
@@ -175,10 +173,11 @@ def rating_rows() -> list[list[str]]:
             for k, label in enumerate(("duty", "t_hot_out", "t_cold_out")):
                 f = partial(rate_output, tag=tag, k=k)
                 out.append(row3(f"p3:rate:{arr}:{label}", p, partials(f, [mp.mpf(v) for v in p])))
-    for p in (["100", "20", "2", "3", "100"], ["100", "20", "5", "3", "120"]):
-        out.append(
-            row3("p3:size_ua:counterflow:-", p, partials(size_counterflow, [mp.mpf(v) for v in p]))
-        )
+    sizes = (["100", "20", "2", "3", "100"], ["100", "20", "5", "3", "120"])
+    out.extend(
+        row3("p3:size_ua:counterflow:-", p, partials(size_counterflow, [mp.mpf(v) for v in p]))
+        for p in sizes
+    )
     return out
 
 
