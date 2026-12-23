@@ -42,40 +42,78 @@ You give the library the flow conditions and the size of the device. It gives ba
 
 ## Words to know
 
-- **Stream:** one flow of liquid or gas through the exchanger.
-- **Inlet and outlet:** the places where a stream enters and leaves the exchanger.
+- **[Stream](https://en.wikipedia.org/wiki/Fluid_dynamics):** one flow of liquid or gas through the exchanger.
+- **[Inlet and outlet](https://en.wikipedia.org/wiki/Heat_exchanger):** the places where a stream enters and leaves the exchanger.
 - **[Temperature](https://en.wikipedia.org/wiki/Temperature):** a measure of how hot a stream is, for example in degrees Celsius (°C).
-- **Temperature difference:** the amount by which two temperatures differ, in kelvins (K) or degrees Celsius.
+- **[Temperature difference](https://en.wikipedia.org/wiki/Temperature):** the amount by which two temperatures differ, in kelvins (K) or degrees Celsius.
 - **[Heat duty](https://en.wikipedia.org/wiki/Heat_transfer):** heat moved per second, for example in watts (W).
 - **[Heat capacity rate](https://en.wikipedia.org/wiki/Heat_capacity_rate):** heat needed per second to warm a stream by one degree, for example in W/K.
-- **Cmin and Cmax:** the smaller and larger heat capacity rates of the two streams.
-- **Capacity ratio (Cr):** Cmin divided by Cmax, with no unit.
-- **Conductance (UA):** the ability of the whole exchanger to pass heat, for example in W/K.
+- **[Cmin and Cmax](https://en.wikipedia.org/wiki/Heat_capacity_rate):** the smaller and larger heat capacity rates of the two streams.
+- **[Capacity ratio (Cr)](https://en.wikipedia.org/wiki/Heat_capacity_rate):** Cmin divided by Cmax, with no unit.
+- **[Conductance (UA)](https://en.wikipedia.org/wiki/Thermal_conductance_and_resistance):** the ability of the whole exchanger to pass heat, for example in W/K.
 - **[Number of transfer units (NTU)](https://en.wikipedia.org/wiki/NTU_method):** conductance divided by Cmin, a measure of exchanger size with no unit.
 - **[Effectiveness](https://en.wikipedia.org/wiki/Heat_exchanger_effectiveness):** the actual heat duty divided by the largest possible duty for the inlet conditions.
-- **[Counterflow](https://en.wikipedia.org/wiki/Counterflow):** the two streams move in opposite directions.
-- **Parallel flow:** the two streams move in the same direction.
+- **[Counterflow](https://en.wikipedia.org/wiki/Countercurrent_exchange):** the two streams move in opposite directions.
+- **[Parallel flow](https://en.wikipedia.org/wiki/Heat_exchanger):** the two streams move in the same direction.
 - **[Crossflow](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger):** the two streams move across each other's direction.
-- **Mixed stream:** a stream that can mix across its width inside the exchanger.
-- **Unmixed stream:** a stream kept in separate channels across its width inside the exchanger.
+- **[Mixed stream](https://en.wikipedia.org/wiki/Heat_exchanger):** a stream that can mix across its width inside the exchanger.
+- **[Unmixed stream](https://en.wikipedia.org/wiki/Heat_exchanger):** a stream kept in separate channels across its width inside the exchanger.
 - **[Phase change](https://en.wikipedia.org/wiki/Phase_transition):** a liquid becomes a gas, or a gas becomes a liquid, at a fixed temperature in this model.
 - **[Shell and tube](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger):** one stream moves inside tubes and the other moves around them inside a casing.
-- **Shell pass:** one passage through a casing; this library models equal casings in counterflow series.
-- **Tube pass:** one passage through the tubes; each casing here has an even number of tube passes.
-- **Series:** several exchanger units connected so each stream passes through them in turn.
+- **[Shell pass](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger):** one passage through a casing; this library models equal casings in counterflow series.
+- **[Tube pass](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger):** one passage through the tubes; the shell_tube functions use an even number, while the later TEMA functions specify their own pass count.
+- **[Series](https://en.wikipedia.org/wiki/Heat_exchanger):** several exchanger units connected so each stream passes through them in turn.
 - **[Log mean temperature difference (LMTD)](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference):** a mean of the two end temperature differences that accounts for their change along an exchanger.
-- **Correction factor (F):** a number that adjusts counterflow LMTD for another flow arrangement.
-- **P:** the temperature change of a chosen stream divided by the difference between the other inlet and its inlet.
-- **R:** the temperature change of the other stream divided by that of the chosen stream.
-- **Arrangement:** the selected flow direction and mixing pattern.
-- **[Finite number](https://en.wikipedia.org/wiki/Finite_number):** a number that is neither infinity nor NaN, the special value for an undefined number.
+- **[Correction factor (F)](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference):** a number that adjusts counterflow LMTD for another flow arrangement.
+- **[P](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference):** the temperature change of a chosen stream divided by the difference between the other inlet and its inlet.
+- **[R](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference):** the temperature change of the other stream divided by that of the chosen stream.
+- **[Arrangement](https://en.wikipedia.org/wiki/Heat_exchanger):** the selected flow direction and mixing pattern.
+- **[Finite number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number that is neither infinity nor NaN, the special value for an undefined number.
 - **[Floating point](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a computer number format with limited accuracy; Rust offers `f32` and the more precise `f64` here.
-- **Float:** the Rust trait that supplies number operations for `f32` and `f64`.
+- **[Float](https://en.wikipedia.org/wiki/Trait_(computer_programming)):** the Rust trait that supplies number operations for `f32` and `f64`.
 - **[Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) and [exponential](https://en.wikipedia.org/wiki/Exponential_function):** inverse number operations based on the mathematical constant e, about 2.718.
-- **libm:** the math package used for square roots, logarithms and exponentials.
-- **Solver:** a calculation that tries successive values until it finds the requested answer.
+- **[libm](https://en.wikipedia.org/wiki/C_mathematical_functions):** the math package used for square roots, logarithms and exponentials.
+- **[Solver](https://en.wikipedia.org/wiki/Root-finding_algorithms):** a calculation that tries successive values until it finds the requested answer.
+
+- **[Heat balance](https://en.wikipedia.org/wiki/Conservation_of_energy):** heat lost by the hot stream equals heat gained by the cold stream in this model.
+- **[Inverse](https://en.wikipedia.org/wiki/Inverse_function):** a calculation that works backward from a result to the input that produces it.
+- **[Unitless or dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity):** a ratio whose units cancel, such as NTU, Cr, P or R.
+- **[Poisson tails](https://en.wikipedia.org/wiki/Poisson_distribution):** sums of probabilities above a chosen count; here they are a way to evaluate the exact crossflow series, not random heat-flow inputs.
+- **[Power series](https://en.wikipedia.org/wiki/Power_series):** a sum of terms made from successive powers of a number.
+- **[Cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation):** loss of useful digits when nearly equal computed numbers are subtracted.
+- **[Root and bracket](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods):** a root makes a calculated difference zero; a bracket is an interval whose endpoints enclose that root.
+- **[Slope and peak](https://en.wikipedia.org/wiki/Derivative):** slope measures how a result changes with its input; a peak is a highest value on the range being searched.
+- **[Rising branch](https://en.wikipedia.org/wiki/Monotonic_function):** the part of a curve where the result increases as the input increases.
+- **[Golden-section search](https://en.wikipedia.org/wiki/Golden-section_search):** a search that narrows an interval around a peak or a minimum using two interior trial points.
+- **[Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential):** the exponential operation extended to an array of numbers, used here to solve linked temperature balances.
+- **[TEMA](https://en.wikipedia.org/wiki/Tubular_Exchanger_Manufacturers_Association):** the Tubular Exchanger Manufacturers Association; F, J and X name shell flow patterns, not correction-factor values.
+- **[Baffle](https://en.wikipedia.org/wiki/Baffle_(heat_transfer)):** a partition that guides a stream along a chosen path inside a shell.
+- **[Shell-side convention](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger):** Cs is the shell heat capacity rate and Ct the tube heat capacity rate; ntu1 = UA / Cs and r = Cs / Ct, so r may exceed 1.
+- **[NaN](https://en.wikipedia.org/wiki/NaN):** not a number, the floating-point value used for undefined numerical results.
+- **[Infinity](https://en.wikipedia.org/wiki/Infinity):** a special floating-point value beyond finite numbers; it can also represent overflow.
+- **[Rounding](https://en.wikipedia.org/wiki/Rounding):** replacing a number by a nearby value that the chosen format can store; ties to even selects the value with an even last stored bit.
+- **[Overflow and underflow](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** overflow exceeds the largest finite magnitude; underflow produces a very small value that may lose precision or round to zero.
+- **[Sign bit](https://en.wikipedia.org/wiki/Signed_number_representations):** the binary digit that records whether a floating-point number has a negative sign.
+- **[Square root](https://en.wikipedia.org/wiki/Square_root):** the nonnegative number whose square equals the input, for a nonnegative input.
+- **[Absolute value](https://en.wikipedia.org/wiki/Absolute_value):** the magnitude of a number without a negative sign.
+- **[Minimum and maximum](https://en.wikipedia.org/wiki/Maximum_and_minimum):** the smaller and larger of two numbers, subject here to the stated NaN rules.
+- **[Scalar and batch](https://en.wikipedia.org/wiki/Array_data_structure):** a scalar call handles one set of inputs; a batch call handles a sequence of sets.
+- **[Slice](https://en.wikipedia.org/wiki/Array_data_structure):** a view of a sequence of values; all slices in the batch call must have matching lengths.
+- **[Trait](https://en.wikipedia.org/wiki/Trait_(computer_programming)):** a Rust interface that lists operations supplied by a number type; Float accepts only f32 and f64.
+- **[f32 and f64](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** the 32-bit and 64-bit floating-point formats; f64 usually retains more significant digits.
+- **[Bit](https://en.wikipedia.org/wiki/Bit):** one binary digit; matching bits means the stored results are identical.
+- **[Dispatcher](https://en.wikipedia.org/wiki/Dispatch_table):** a function that selects another calculation from an arrangement value.
+- **[Temperature profile](https://en.wikipedia.org/wiki/Temperature):** the temperature of each stream as position changes along the exchanger.
+- **[Exponential small-argument operation](https://en.wikipedia.org/wiki/Exponential_function):** exp_m1 computes exp(x) minus 1 while retaining accuracy near x = 0.
+- **[Logarithm small-argument operation](https://en.wikipedia.org/wiki/Natural_logarithm):** ln_1p computes ln(1 + x) while retaining accuracy near x = 0.
 
 ## How the parts fit together
+
+![Rating goes from conductance to duty and outlet temperatures; sizing goes from required duty to conductance.](../images/rating-and-sizing.svg)
+
+The top row follows [`rate`](#rate): known conductance gives NTU, then effectiveness, then duty and outlets.
+The bottom row follows [`size_ua`](#size_ua): required duty gives effectiveness, then NTU, then conductance.
+These steps are also listed below, so the map is usable without the picture.
 
 - **Start with a choice of arrangement.** The [arrangement](https://en.wikipedia.org/wiki/Heat_exchanger) (counterflow, parallel flow, crossflow or shell and tube) decides which function you call.
 - **Effectiveness group.** The functions in [Heat moved for a known size](#heat-moved-for-a-known-size--flow-shell_tube-and-crossflow-modules) take NTU and Cr. They return effectiveness.
@@ -1251,7 +1289,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
 
-**More detail:** The result is the shell stream's temperature-change share for two tube passes. The [matrix exponential method](https://en.wikipedia.org/wiki/Matrix_exponential) solves the linked heat balances of the two shell halves and both tube passes using a 3 by 3 matrix. The method accounts for their shared temperatures rather than averaging independent one-pass exchangers. The share can reach a peak before size grows without bound.
+**More detail:** The result is the shell stream's temperature-change share for two tube passes. The [matrix exponential method](https://en.wikipedia.org/wiki/Matrix_exponential) solves the linked heat balances of the two shell halves and both tube passes using a 3 by 3 matrix. The method accounts for their shared temperatures rather than averaging independent one-pass exchangers. The accepted range is ntu1 at most 50 and ntu1 times (1 + r) at most 60. The share can reach a peak within this model.
 
 **How it fits:** Use [`shell_j2_ntu1`](#shell_j2_ntu1) to find the smaller size on the rising branch. Compare with [`shell_j_p`](#shell_j_p) for one tube pass.
 
@@ -1272,7 +1310,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
 
-**More detail:** The result selects the smaller size that reaches P before the peak. A [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) first locates the peak, then a bracketed root search solves on the rising branch. A target at or above the largest attainable P has no finite inverse in this interface.
+**More detail:** The result selects the smaller size that reaches P before the peak. A [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) first locates the peak, then a bracketed root search solves on the rising branch. The search stays within ntu1 at most 50 and ntu1 times (1 + r) at most 60. A target at or above the largest P found within that range is rejected.
 
 **How it fits:** The forward model is [`shell_j2_p`](#shell_j2_p). Use [`shell_j2_correction_factor`](#shell_j2_correction_factor) to obtain the associated LMTD adjustment.
 
@@ -1293,7 +1331,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
 
-**More detail:** The result uses the rising-branch size of the two-tube-pass J shell. The [LMTD calculation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides the counterflow size by that J-shell size at the same P and r. Zero P returns 1, while other targets must satisfy the inverse's peak limit.
+**More detail:** The result uses the rising-branch size of the two-tube-pass J shell. The [LMTD calculation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides the counterflow size by that J-shell size at the same P and r. Zero P returns 1, while other targets must satisfy the inverse's peak and size limits.
 
 **How it fits:** This relies on [`shell_j2_ntu1`](#shell_j2_ntu1). Use [`shell_j_correction_factor`](#shell_j_correction_factor) for one tube pass.
 

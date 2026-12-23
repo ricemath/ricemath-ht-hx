@@ -41,16 +41,19 @@ fn explain_each_computation_and_connect_related_functions() {
         ];
         let positions: Vec<_> = labels
             .iter()
-            .map(|label| body.find(label).unwrap_or_else(|| panic!("{name}: {label}")))
+            .map(|label| {
+                body.find(label)
+                    .unwrap_or_else(|| panic!("{name}: {label}"))
+            })
             .collect();
         assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{name}");
-        for (label, minimum, maximum) in [
-            ("**More detail:**", 2, 6),
-            ("**How it fits:**", 1, 3),
-        ] {
+        for (label, minimum, maximum) in [("**More detail:**", 2, 6), ("**How it fits:**", 1, 3)] {
             let text = paragraph(body, label);
             let count = text.matches(". ").count() + usize::from(text.ends_with('.'));
-            assert!((minimum..=maximum).contains(&count), "{name}: {label}: {count}");
+            assert!(
+                (minimum..=maximum).contains(&count),
+                "{name}: {label}: {count}"
+            );
         }
         assert!(paragraph(body, "**More detail:**").contains("https://en.wikipedia.org/wiki/"));
         let related = paragraph(body, "**How it fits:**");
@@ -61,7 +64,10 @@ fn explain_each_computation_and_connect_related_functions() {
             .collect();
         assert!(!targets.is_empty(), "{name}: missing related function");
         for target in targets {
-            assert!(target != name && names.contains(&target), "{name}: {target}");
+            assert!(
+                target != name && names.contains(&target),
+                "{name}: {target}"
+            );
         }
     }
 }
@@ -102,16 +108,32 @@ print('SVG XML, accessibility, size and safety: passed')
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
 fn terminology_has_visible_definitions_and_english_links() {
     // Given hover definitions, when hover is unavailable, then visible terms still remain.
     let source = page();
-    let glossary = source.split("## Words to know\n").nth(1).unwrap()
-        .split("\n## ").next().unwrap();
-    for term in ["Poisson", "bracket", "cancellation", "matrix exponential", "TEMA", "NaN"] {
+    let glossary = source
+        .split("## Words to know\n")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
+    for term in [
+        "Poisson",
+        "bracket",
+        "cancellation",
+        "matrix exponential",
+        "TEMA",
+        "NaN",
+    ] {
         assert!(glossary.contains(term), "missing glossary entry: {term}");
     }
     for tail in source.split("<abbr ").skip(1) {
