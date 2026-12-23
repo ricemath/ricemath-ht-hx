@@ -103,7 +103,8 @@ def macro(line: str) -> list[str]:
 def function(name: str, params: str, result: str) -> list[str]:
     """Map a concrete export and validate the optional detail on templates too."""
     if name.startswith("rm_ht_hx_"):
-        arguments = [declaration(kind, arg) for arg, kind in (p.split(": ") for p in params.split(", "))]
+        pairs = (p.split(": ") for p in params.split(", "))
+        arguments = [declaration(kind, arg) for arg, kind in pairs]
         text = declaration(result, name) + f"({', '.join(arguments)});"
         if text not in (ROOT / UNCERTAIN_HEADER).read_text(encoding="utf-8"):
             message = f"{UNCERTAIN_HEADER} does not declare: {text}"
