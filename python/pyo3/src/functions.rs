@@ -194,6 +194,34 @@ arranged!(ricemath_ht_hx::rating::rate, rating, arrangement, rate, rate_f32, t_h
 #[rustfmt::skip]
 arranged!(ricemath_ht_hx::rating::size_ua, value, arrangement, size_ua, size_ua_f32, t_hot_in, t_cold_in, c_hot, c_cold, duty);
 
+// F, J, X, J2 and both-mixed correction factors
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor, value, crossflow_both_mixed_correction_factor, crossflow_both_mixed_correction_factor_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_f_h::shell_f_p, value, shell_f_p, shell_f_p_f32, ntu1, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_f_h::shell_f_ntu1, value, shell_f_ntu1, shell_f_ntu1_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_f_h::shell_f_correction_factor, value, shell_f_correction_factor, shell_f_correction_factor_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_j_p, value, shell_j_p, shell_j_p_f32, ntu1, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_j_ntu1, value, shell_j_ntu1, shell_j_ntu1_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_j_correction_factor, value, shell_j_correction_factor, shell_j_correction_factor_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_x_p, value, shell_x_p, shell_x_p_f32, ntu1, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_x_ntu1, value, shell_x_ntu1, shell_x_ntu1_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_x_correction_factor, value, shell_x_correction_factor, shell_x_correction_factor_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_j2_p, value, shell_j2_p, shell_j2_p_f32, ntu1, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_j2_ntu1, value, shell_j2_ntu1, shell_j2_ntu1_f32, p, r);
+#[rustfmt::skip]
+plain!(ricemath_ht_hx::shell_j_x::shell_j2_correction_factor, value, shell_j2_correction_factor, shell_j2_correction_factor_f32, p, r);
+
 /// Adds each named function, in its `f64` and `f32` forms, to the module.
 macro_rules! add {
     ($m:ident, $($f64:ident $f32:ident),+ $(,)?) => {
@@ -245,6 +273,19 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         ntu ntu_f32,
         rate rate_f32,
         size_ua size_ua_f32,
+        crossflow_both_mixed_correction_factor crossflow_both_mixed_correction_factor_f32,
+        shell_f_p shell_f_p_f32,
+        shell_f_ntu1 shell_f_ntu1_f32,
+        shell_f_correction_factor shell_f_correction_factor_f32,
+        shell_j_p shell_j_p_f32,
+        shell_j_ntu1 shell_j_ntu1_f32,
+        shell_j_correction_factor shell_j_correction_factor_f32,
+        shell_x_p shell_x_p_f32,
+        shell_x_ntu1 shell_x_ntu1_f32,
+        shell_x_correction_factor shell_x_correction_factor_f32,
+        shell_j2_p shell_j2_p_f32,
+        shell_j2_ntu1 shell_j2_ntu1_f32,
+        shell_j2_correction_factor shell_j2_correction_factor_f32,
     );
     Ok(())
 }
