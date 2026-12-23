@@ -180,7 +180,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
@@ -224,10 +224,8 @@ type Case = (
     Option<f64>,
 );
 
-#[test]
-fn monte_carlo_agrees_for_five_functions_one_with_correlation() {
+fn mc_cases(a: Arrangement) -> Vec<Case> {
     let s2 = vec![0.02, 0.01];
-    let a = Arrangement::ShellTube { shell_passes: 2 };
     let cases: Vec<Case> = vec![
         (
             "shell_tube_effectiveness",
@@ -271,51 +269,62 @@ fn monte_carlo_agrees_for_five_functions_one_with_correlation() {
             None,
         ),
     ];
+    cases
+}
+
+fn got_std(name: &str, a: Arrangement, v: &[f64], s: &[f64]) -> f64 {
+    match name {
+        "shell_tube_effectiveness" => {
+            u::shell_tube_effectiveness_u(m(v[0], s[0]), m(v[1], s[1]), 2)
+                .unwrap()
+                .std_dev
+        }
+        "series_parallel_effectiveness" => {
+            let c = [[1.0, 0.6], [0.6, 1.0]];
+            u::series_parallel_effectiveness_propagate([v[0], v[1]], [s[0], s[1]], Some(&c), 3)
+                .unwrap()
+                .output
+                .std_dev
+        }
+        "effectiveness" => {
+            u::effectiveness_u(a, m(v[0], s[0]), m(v[1], s[1]))
+                .unwrap()
+                .std_dev
+        }
+        "rate" => {
+            let r = u::rate_u(
+                Arrangement::Counterflow,
+                m(v[0], s[0]),
+                m(v[1], s[1]),
+                m(v[2], s[2]),
+                m(v[3], s[3]),
+                m(v[4], s[4]),
+            )
+            .unwrap();
+            r.duty.unwrap().std_dev
+        }
+        _ => {
+            let r = u::parallel_flow_temperatures_at_u(
+                m(v[0], s[0]),
+                m(v[1], s[1]),
+                m(v[2], s[2]),
+                m(v[3], s[3]),
+                m(v[4], s[4]),
+                m(v[5], s[5]),
+            )
+            .unwrap();
+            r[1].unwrap().std_dev
+        }
+    }
+}
+
+#[test]
+fn monte_carlo_agrees_for_five_functions_one_with_correlation() {
+    let a = Arrangement::ShellTube { shell_passes: 2 };
+    let cases = mc_cases(a);
     for (name, plain, v, s, rho) in cases {
         let want = mc(&*plain, &v, &s, rho.map(|r| (0, 1, r)));
-        let got = match name {
-            "shell_tube_effectiveness" => {
-                u::shell_tube_effectiveness_u(m(v[0], s[0]), m(v[1], s[1]), 2)
-                    .unwrap()
-                    .std_dev
-            }
-            "series_parallel_effectiveness" => {
-                let c = [[1.0, 0.6], [0.6, 1.0]];
-                u::series_parallel_effectiveness_propagate([v[0], v[1]], [s[0], s[1]], Some(&c), 3)
-                    .unwrap()
-                    .output
-                    .std_dev
-            }
-            "effectiveness" => {
-                u::effectiveness_u(a, m(v[0], s[0]), m(v[1], s[1]))
-                    .unwrap()
-                    .std_dev
-            }
-            "rate" => {
-                let r = u::rate_u(
-                    Arrangement::Counterflow,
-                    m(v[0], s[0]),
-                    m(v[1], s[1]),
-                    m(v[2], s[2]),
-                    m(v[3], s[3]),
-                    m(v[4], s[4]),
-                )
-                .unwrap();
-                r.duty.unwrap().std_dev
-            }
-            _ => {
-                let r = u::parallel_flow_temperatures_at_u(
-                    m(v[0], s[0]),
-                    m(v[1], s[1]),
-                    m(v[2], s[2]),
-                    m(v[3], s[3]),
-                    m(v[4], s[4]),
-                    m(v[5], s[5]),
-                )
-                .unwrap();
-                r[1].unwrap().std_dev
-            }
-        };
+        let got = got_std(name, a, &v, &s);
         assert!((got - want).abs() <= 0.06 * want, "{name}: {got} vs {want}");
     }
 }
