@@ -51,7 +51,7 @@ static int coverage(const char *path) {
     while (fgets(line, sizeof line, file) != NULL) {
         char name[128]; char symbol[128];
         int i; int found = 0;
-        if (sscanf(line, "int32_t rm_hx_%127[a-z_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        if (sscanf(line, "int32_t rm_hx_%127[a-z0-9_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         (void)snprintf(symbol, sizeof symbol, "xll_%.*s", 120, name);
         for (i = 0; i < registered; ++i) { if (strcmp(symbol, registered_names[i]) == 0) { found = 1; } }
         if (!found) { fprintf(stderr, "missing UDF: rm_hx_%s\n", name); ++missing; }
@@ -82,10 +82,10 @@ int main(int argc, char **argv) {
     { FARPROC proc = GetProcAddress(library, "xlAutoClose"); memcpy((void *)&close_fn, (const void *)&proc, sizeof close_fn); }
     if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
     failures += coverage(argv[4]);
-    failures += registered != 37;
+    failures += registered != 50;
     failures += docs_check(library, registered, (const char (*)[128])registered_names);
     failures += replay(library, argv[2]);
-    if (registered == 37) { failures += invalid_integer_checks(); }
+    if (registered == 50) { failures += invalid_integer_checks(); }
     failures += !close_fn(); failures += unregistered != registered;
     if (!FreeLibrary(library)) { ++failures; }
     printf("XLL registration: %d rows; %d failures\n", registered, failures);
