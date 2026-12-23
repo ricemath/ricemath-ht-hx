@@ -1357,9 +1357,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Counterflow ntu1 divided by the X ntu1.
 
-### `phase_change_ntu_u`
+### phase_change_ntu_u
 
 **In plain words:** Same as `phase_change_ntu`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`phase_change_ntu`](#phase_change_ntu) for the plain call. Use [`phase_change_ntu_propagate`](#phase_change_ntu_propagate) for arrays and correlated inputs.
 
 **Inputs:** One measured number (value, std_dev) for each real input of `phase_change_ntu`, in the same order.
 
@@ -1369,9 +1373,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `phase_change_ntu_propagate`
+### phase_change_ntu_propagate
 
 **In plain words:** Same as `phase_change_ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`phase_change_ntu_u`](#phase_change_ntu_u) for one measured number for each input. Use [`phase_change_ntu`](#phase_change_ntu) for the plain call.
 
 **Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
 
@@ -1381,9 +1389,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
-### `shell_tube_max_p_u`
+### shell_tube_max_p_u
 
 **In plain words:** Same as `shell_tube_max_p`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`shell_tube_max_p`](#shell_tube_max_p) for the plain call. Use [`shell_tube_max_p_propagate`](#shell_tube_max_p_propagate) for arrays and correlated inputs.
 
 **Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_max_p`, in the same order.
 
@@ -1393,9 +1405,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `shell_tube_max_p_propagate`
+### shell_tube_max_p_propagate
 
 **In plain words:** Same as `shell_tube_max_p_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`shell_tube_max_p_u`](#shell_tube_max_p_u) for one measured number for each input. Use [`shell_tube_max_p`](#shell_tube_max_p) for the plain call.
 
 **Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
 
@@ -1405,9 +1421,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
-### `shell_tube_correction_factor_u`
+### shell_tube_correction_factor_u
 
 **In plain words:** Same as `shell_tube_correction_factor`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`shell_tube_correction_factor`](#shell_tube_correction_factor) for the plain call. Use [`shell_tube_correction_factor_propagate`](#shell_tube_correction_factor_propagate) for arrays and correlated inputs.
 
 **Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_correction_factor`, in the same order.
 
@@ -1417,9 +1437,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `shell_tube_correction_factor_propagate`
+### shell_tube_correction_factor_propagate
 
 **In plain words:** Same as `shell_tube_correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`shell_tube_correction_factor_u`](#shell_tube_correction_factor_u) for one measured number for each input. Use [`shell_tube_correction_factor`](#shell_tube_correction_factor) for the plain call.
 
 **Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
 
@@ -1429,9 +1453,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
-### `crossflow_both_mixed_correction_factor_u`
+### crossflow_both_mixed_correction_factor_u
 
 **In plain words:** Same as `crossflow_both_mixed_correction_factor`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`crossflow_both_mixed_correction_factor`](#crossflow_both_mixed_correction_factor) for the plain call. Use [`crossflow_both_mixed_correction_factor_propagate`](#crossflow_both_mixed_correction_factor_propagate) for arrays and correlated inputs.
 
 **Inputs:** One measured number (value, std_dev) for each real input of `crossflow_both_mixed_correction_factor`, in the same order.
 
@@ -1441,9 +1469,13 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `crossflow_both_mixed_correction_factor_propagate`
+### crossflow_both_mixed_correction_factor_propagate
 
 **In plain words:** Same as `crossflow_both_mixed_correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`crossflow_both_mixed_correction_factor_u`](#crossflow_both_mixed_correction_factor_u) for one measured number for each input. Use [`crossflow_both_mixed_correction_factor`](#crossflow_both_mixed_correction_factor) for the plain call.
 
 **Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
 
