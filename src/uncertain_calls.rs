@@ -303,7 +303,7 @@ implicit2!(
 /// `NTU = w`, which has no `cr` term; the derivative there is the limit `NTU = w - w^2 d / 2`
 /// (`d = 1 - cr`), so that branch keeps the slope of `cr`.
 fn counterflow_ntu_dual(e: Dual<2>, cr: Dual<2>) -> Result<Dual<2>, Error> {
-    if cr.to_f64() == 1.0 && e.to_f64() < 1.0 {
+    if cr.to_f64() >= 1.0 && e.to_f64() < 1.0 {
         counterflow_ntu::<Dual<2>>(e, cr)?;
         let w = e / (Dual::<2>::ONE - e);
         let d = Dual::<2>::ONE - cr;
@@ -702,7 +702,7 @@ fn correction_factor_gradient(arrangement: Arrangement, v: [f64; 2]) -> Result<[
         Arrangement::Counterflow => return Ok([0.0, 0.0]),
         _ => {}
     }
-    if v[0] == 0.0 {
+    if v[0] <= 0.0 {
         return Ok([0.0, 0.0]);
     }
     let (e, cr) = if v[1] <= 1.0 {

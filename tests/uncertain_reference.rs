@@ -1,4 +1,4 @@
-//! Replays tests/data/uncertain_reference.tsv (mpmath, 50 digits) against the gradient of each
+//! Replays `tests/data/uncertain_reference.tsv` (mpmath, 50 digits) against the gradient of each
 //! `_propagate` function of part 1, at relative tolerance 1e-9 for f64.
 use ricemath_ht_hx::uncertain_calls as u;
 
