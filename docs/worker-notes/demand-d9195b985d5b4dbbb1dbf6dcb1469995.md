@@ -2,3 +2,4 @@ Start: fix gate failures (check_pages self_test, lint baseline counts) for uncer
 Baseline uncertain.rs 6->7; rerunning gate.
 - 2026-12-23T11:31:08Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d9195b985d5b4dbbb1dbf6dcb1469995.md, tools/lint/baseline.txt.
 Added More detail/How it fits to 8 uncertain entries; rerun gate
+README/functions fixed; now tests/sverif.rs 3 failures with uncertain_calls.rs
