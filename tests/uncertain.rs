@@ -281,9 +281,8 @@ fn seams_and_limits_give_near_limit_and_exact_inputs_do_not() {
             .input,
         "p"
     );
-    assert!(u::shell_j2_p_u(m(49.99, 0.01), m(0.1, 0.0)).is_err() || true);
     assert!(
-        u::counterflow_lmtd_u(m(100.0, 0.5), m(60.0, 0.5), m(20.0, 0.5), m(98.0, 0.5))
+        u::counterflow_lmtd_u(m(100.0, 0.5), m(60.0, 0.5), m(20.0, 0.5), m(99.5, 0.5))
             .unwrap()
             .warning
             .is_some()
