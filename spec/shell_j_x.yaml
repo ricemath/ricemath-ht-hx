@@ -1,8 +1,8 @@
 name: shell_j_x
 module: shell_j_x
 status: implemented
-row: HX-F-FACTOR-F-H-J-X-RS
-functions: [shell_j_p, shell_j_ntu1, shell_j_correction_factor, shell_x_p, shell_x_ntu1, shell_x_correction_factor]
+row: HX-F-FACTOR-F-H-J-X-RS, HX-F-FACTOR-J-TWO-PASSES-RS
+functions: [shell_j_p, shell_j_ntu1, shell_j_correction_factor, shell_x_p, shell_x_ntu1, shell_x_correction_factor, shell_j2_p, shell_j2_ntu1, shell_j2_correction_factor]
 signatures: |
   pub fn shell_j_p<T: Float>(ntu1: T, r: T) -> Result<T, Error>
   pub fn shell_j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error>
@@ -10,6 +10,9 @@ signatures: |
   pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error>
   pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error>
   pub fn shell_x_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error>
+  pub fn shell_j2_p<T: Float>(ntu1: T, r: T) -> Result<T, Error>
+  pub fn shell_j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error>
+  pub fn shell_j2_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error>
 summary: "TEMA J shell (one tube pass) and X shell in P-NTU form (shell fluid is side 1)"
 fixture: ../data/shell_j_x.tsv shell_j_p
 formula: "J: P = (Pc + Pp (1 - (r/2) Pc)) / 2 with Pc, Pp of counterflow and parallel flow at (ntu1, r/2); X: crossflow both unmixed (r > 1: eps(ntu1 r, 1/r) / r)"
@@ -20,7 +23,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath J: matrix exponential of the balances of the two halves; X: exact gamma series of the crossflow equations; 40 digits"
+    what: "mpmath J (one pass; two passes by the coupled balances of both halves and both tube passes, tools/oracle/gen_shell_j2.py, checked with scipy solve_bvp): matrix exponential of the balances of the two halves; X: exact gamma series of the crossflow equations; 40 digits"
     test: tests/shell_f_h.rs
   - route: X
     what: "counterflow NTU of the rounded P divided by the grid NTU1 gives F; the grid NTU1 is the inverse value"

@@ -16,7 +16,7 @@
 //! effectiveness, `P`, `R` and `F` have no unit.
 //!
 //! Every function module is written. Each public function is available on its module path,
-//! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 31 functions of the
+//! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 34 functions of the
 //! release 0.1 core and the F/J/X shell extension are re-exported at the crate root, for example
 //! [`counterflow_effectiveness`]. The other 17 functions (`series_*`, `*_temperatures_at`,
 //! `p_and_r`, `mean_temperature_difference`, `ua_from_temperatures`, `correction_factor`,
@@ -116,8 +116,8 @@ pub use lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_
 pub use rating::{effectiveness, rate};
 pub use shell_f_h::{shell_f_correction_factor, shell_f_ntu1, shell_f_p};
 pub use shell_j_x::{
-    shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_x_correction_factor, shell_x_ntu1,
-    shell_x_p,
+    shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_correction_factor, shell_j2_ntu1,
+    shell_j2_p, shell_x_correction_factor, shell_x_ntu1, shell_x_p,
 };
 pub use shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
 
