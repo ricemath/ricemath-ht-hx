@@ -435,7 +435,14 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
     if cr == T::ZERO {
         return Err(above_largest());
     }
-    let derivative = |n: T| {
+    let derivative = |n: T| peak_condition(n, cr);
+    let n = solve_monotone(derivative, T::ONE, T::TWO, Grow::Up, T::ZERO)?;
+    Ok([value(n)?, crossflow_both_mixed_effectiveness(n, cr)?])
+}
+
+/// The log of the condition that the peak solves: it is zero where the effectiveness has its
+/// maximum with respect to `ntu`. It is also the equation that gives the derivative of the peak.
+pub(crate) fn peak_condition<T: Float>(n: T, cr: T) -> Result<T, Error> {
         let t = cr * n;
         let h1 = if t < T::ONE / T::from_f64(8.0) {
             let t2 = t * t;
@@ -449,10 +456,7 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
             (T::ONE / t) * (T::ONE / t) - (-t).exp() / (a * a)
         };
         value(cr.ln() + T::HALF * h1.ln() + n * T::HALF + (-(-n).exp_m1()).ln())
-    };
-    let n = solve_monotone(derivative, T::ONE, T::TWO, Grow::Up, T::ZERO)?;
-    Ok([value(n)?, crossflow_both_mixed_effectiveness(n, cr)?])
-}
+    }
 
 /// Rising-branch NTU for finite inputs in `[0, 1]`; at `cr = 0`, `-ln(1-e)`.
 ///
