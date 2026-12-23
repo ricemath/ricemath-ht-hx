@@ -132,7 +132,7 @@ All numbers are plain numbers. Use one temperature scale in a call. Use units th
 - **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
 - **Solver:** a calculation that tries successive values until it finds the requested answer.
 
-Not in this language: p_and_r_batch, abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, max, min, sqrt, to_f64, phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate, correction_factor_u, correction_factor_propagate.
+Not in this language: p_and_r_batch, abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, max, min, sqrt, to_f64, phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate, correction_factor_u, correction_factor_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, mean_temperature_difference_u, mean_temperature_difference_propagate, p_and_r_u, p_and_r_propagate, ua_from_temperatures_u, ua_from_temperatures_propagate
 The batch functions are in the Rust library only.
 
 | Function | Inputs in order | Result | Section |
