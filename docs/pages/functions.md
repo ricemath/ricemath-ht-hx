@@ -1453,6 +1453,134 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
+### log_mean_temperature_difference_u
+
+**In plain words:** Same as `log_mean_temperature_difference`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`log_mean_temperature_difference`](#log_mean_temperature_difference) for the plain call. Use [`log_mean_temperature_difference_propagate`](#log_mean_temperature_difference_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `log_mean_temperature_difference`, in the same order.
+
+**Result:** The log mean temperature difference, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### log_mean_temperature_difference_propagate
+
+**In plain words:** Same as `log_mean_temperature_difference_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`log_mean_temperature_difference_u`](#log_mean_temperature_difference_u) for one measured number for each input. Use [`log_mean_temperature_difference`](#log_mean_temperature_difference) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `log_mean_temperature_difference_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### mean_temperature_difference_u
+
+**In plain words:** Same as `mean_temperature_difference`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`mean_temperature_difference`](#mean_temperature_difference) for the plain call. Use [`mean_temperature_difference_propagate`](#mean_temperature_difference_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `mean_temperature_difference`, in the same order.
+
+**Result:** The mean temperature difference, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### mean_temperature_difference_propagate
+
+**In plain words:** Same as `mean_temperature_difference_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`mean_temperature_difference_u`](#mean_temperature_difference_u) for one measured number for each input. Use [`mean_temperature_difference`](#mean_temperature_difference) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `mean_temperature_difference_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### p_and_r_u
+
+**In plain words:** Same as `p_and_r`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`p_and_r`](#p_and_r) for the plain call. Use [`p_and_r_propagate`](#p_and_r_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `p_and_r`, in the same order.
+
+**Result:** P and R, each with its std_dev; an output is unavailable, with a reason, where its slope has no single value.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### p_and_r_propagate
+
+**In plain words:** Same as `p_and_r_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`p_and_r_u`](#p_and_r_u) for one measured number for each input. Use [`p_and_r`](#p_and_r) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `p_and_r_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### ua_from_temperatures_u
+
+**In plain words:** Same as `ua_from_temperatures`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`ua_from_temperatures`](#ua_from_temperatures) for the plain call. Use [`ua_from_temperatures_propagate`](#ua_from_temperatures_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `ua_from_temperatures`, in the same order.
+
+**Result:** The UA value, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### ua_from_temperatures_propagate
+
+**In plain words:** Same as `ua_from_temperatures_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`ua_from_temperatures_u`](#ua_from_temperatures_u) for one measured number for each input. Use [`ua_from_temperatures`](#ua_from_temperatures) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `ua_from_temperatures_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
 ### crossflow_both_mixed_correction_factor_u
 
 **In plain words:** Same as `crossflow_both_mixed_correction_factor`, and it also gives the uncertainty of the result.
