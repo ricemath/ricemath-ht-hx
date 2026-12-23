@@ -98,11 +98,11 @@ fn series_cf_grad(inverse: bool, x: f64, cr: f64, n: u32) -> Result<[f64; 2], Er
     if n == 1 || x == 0.0 {
         return Ok([1.0, 0.0]);
     }
-    if x == 1.0 {
+    if x.to_bits() == 1.0_f64.to_bits() {
         // At the end of the range: the slope of the series is 1/n at cr = 1 and 0 below it; the
         // inverse has the reciprocal slope, which is infinite below cr = 1.
         let f = f64::from(n);
-        return Ok(match (inverse, cr == 1.0) {
+        return Ok(match (inverse, cr.to_bits() == 1.0_f64.to_bits()) {
             (false, true) => [1.0 / f, 0.0],
             (false, false) => [0.0, 0.0],
             (true, true) => [f, 0.0],
@@ -165,7 +165,7 @@ pub(crate) fn eff_grad(a: Arrangement, x: f64, cr: f64) -> Result<(f64, [f64; 2]
     let d = seed([x, cr]);
     let g = match a {
         Arrangement::Counterflow => {
-            if cr == 1.0 {
+            if cr.to_bits() == 1.0_f64.to_bits() {
                 let t = 1.0 + x;
                 [1.0 / (t * t), -x * x / (2.0 * t * t)]
             } else {
@@ -1020,10 +1020,10 @@ fn phi_d<const N: usize>(s: Dual<N>) -> Dual<N> {
 
 fn profile_d(
     parallel: bool,
-    v: [Dual<6>; 6],
+    v: &[Dual<6>; 6],
     hot_min: bool,
 ) -> Result<[Dual<6>; 2], Error> {
-    let [thi, tci, ch, cc, ua, z] = v;
+    let [thi, tci, ch, cc, ua, z] = *v;
     let one = Dual::<6>::ONE;
     if parallel {
         let b = ua * (one / ch + one / cc);
@@ -1078,7 +1078,7 @@ macro_rules! profile {
             }
             sided(
                 |v| $plain::<T>(v[0], v[1], v[2], v[3], v[4], v[5]),
-                |v, side| profile_d($parallel, seed(v), side).map(grads),
+                |v, side| profile_d($parallel, &seed(v), side).map(grads),
                 values,
                 std_devs,
                 correlation,
