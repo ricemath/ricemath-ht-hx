@@ -225,9 +225,9 @@ pub extern "C" fn rm_hx_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-/// Note kind: near_limit.
+/// Note kind: `near_limit`.
 pub const RM_HT_HX_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind: unavailable.
+/// Note kind: `unavailable`.
 pub const RM_HT_HX_NOTE_UNAVAILABLE: i32 = 2;
 /// Returns static nul-terminated text for an output note: kind + 256 * (position + 1).
 /// The text names the kind and the zero-based input position (positions 0 to 15 are named).
