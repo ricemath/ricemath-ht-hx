@@ -257,6 +257,7 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// ```
 /// # See also
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
+///
 /// [`series_counterflow_unit_effectiveness`].
 pub fn series_counterflow_effectiveness<T: Float>(
     unit_effectiveness: T,
@@ -295,6 +296,7 @@ pub fn series_counterflow_effectiveness<T: Float>(
 /// ```
 /// # See also
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
+///
 /// [`series_counterflow_effectiveness`].
 pub fn series_counterflow_unit_effectiveness<T: Float>(
     effectiveness: T,
@@ -332,6 +334,7 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 /// ```
 /// # See also
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
+///
 /// [`series_parallel_unit_effectiveness`].
 pub fn series_parallel_effectiveness<T: Float>(
     unit_effectiveness: T,
@@ -368,6 +371,7 @@ pub fn series_parallel_effectiveness<T: Float>(
 /// ```
 /// # See also
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
+///
 /// [`series_parallel_effectiveness`].
 pub fn series_parallel_unit_effectiveness<T: Float>(
     effectiveness: T,

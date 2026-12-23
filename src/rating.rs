@@ -221,6 +221,7 @@ pub fn rate<T: Float>(
 /// # See also
 ///
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
+///
 /// [`effectiveness`] evaluates the forward relation; [`size_ua`] sizes from duty.
 ///
 /// f32 rule: computes in the caller's number type (`f32` or `f64`); for the arrangement
@@ -283,6 +284,7 @@ pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Resul
 /// # See also
 ///
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
+///
 /// [`rate`] computes duty from UA; [`ntu`] supplies the dimensionless inverse.
 ///
 /// f32 rule: computes in the caller's number type (`f32` or `f64`); for the arrangement
