@@ -47,7 +47,7 @@ def p_scipy(ntu: float, r: float) -> float:
     a = ntu * r / 2
 
     # Two domains: x in [0, 1/2] (A) and [1/2, 1] (B), mapped to u in [0, 1] with 6 unknowns.
-    def f(u: np.ndarray, y: np.ndarray) -> np.ndarray:
+    def f(_u: np.ndarray, y: np.ndarray) -> np.ndarray:
         t1a, t2a, sa, t1b, t2b, sb = y
         da = 2 * sa - t1a - t2a
         db = 2 * sb - t1b - t2b
@@ -116,6 +116,7 @@ def rows(counter_ntu: Callable[[mp.mpf, mp.mpf], mp.mpf]) -> list[str]:
                     pf = float(p)
                     out.append(f"shell_j2_ntu1\t{pf!r}\t{r!r}\t{mp.nstr(x, 30)}\t1000000")
                     f_val = counter_ntu(mp.mpf(pf), rr) / x
-                    row = f"shell_j2_correction_factor\t{pf!r}\t{r!r}\t{mp.nstr(f_val, 30)}\t1000000"
+                    val = mp.nstr(f_val, 30)
+                    row = f"shell_j2_correction_factor\t{pf!r}\t{r!r}\t{val}\t1000000"
                     out.append(row)
     return out
