@@ -33,18 +33,117 @@ fn cases() -> Vec<(&'static str, Plain, Prop, Vec<[f64; 2]>)> {
         ),
         ("j_p", sj::shell_j_p, u::shell_j_p_propagate, fwd.clone()),
         (
-            "f_ntu1",
-            sf::shell_f_ntu1,
-            u::shell_f_ntu1_propagate,
-            [0.4, 0.8],
-            0.0,
+            "j_ntu1",
+            sj::shell_j_ntu1,
+            u::shell_j_ntu1_propagate,
+            inv.clone(),
         ),
         (
-            "j2_p",
-            sj::shell_j2_p,
-            u::shell_j2_p_propagate,
-            [1.5, 0.8],
-            0.0,
+            "j_cf",
+            sj::shell_j_correction_factor,
+            u::shell_j_correction_factor_propagate,
+            inv.clone(),
+        ),
+        ("x_p", sj::shell_x_p, u::shell_x_p_propagate, fwd.clone()),
+        (
+            "x_ntu1",
+            sj::shell_x_ntu1,
+            u::shell_x_ntu1_propagate,
+            inv.clone(),
+        ),
+        (
+            "x_cf",
+            sj::shell_x_correction_factor,
+            u::shell_x_correction_factor_propagate,
+            inv.clone(),
+        ),
+        ("j2_p", sj::shell_j2_p, u::shell_j2_p_propagate, fwd),
+        (
+            "j2_ntu1",
+            sj::shell_j2_ntu1,
+            u::shell_j2_ntu1_propagate,
+            vec![[0.3, 0.6], [0.2, 1.0]],
+        ),
+    ]
+}
+
+/// Central difference with Richardson extrapolation, for a smooth plain function.
+fn diff(f: &dyn Fn(f64) -> f64, x: f64) -> f64 {
+    let c = |h: f64| (f(x + h) - f(x - h)) / (2.0 * h);
+    let h = 1e-3 * x.abs().max(1e-2);
+    (4.0 * c(h / 2.0) - c(h)) / 3.0
+}
+
+fn near(a: f64, b: f64, tol: f64, what: &str) {
+    assert!(
+        (a - b).abs() <= tol * b.abs().max(1e-3),
+        "{what}: got {a}, want {b}"
+    );
+}
+
+#[test]
+fn shell_gradient_matches_plain_and_value_has_plain_bits() {
+    for (name, plain, prop, pts) in cases() {
+        for [a, b] in pts {
+            let p = prop([a, b], [0.0, 0.0], None).unwrap();
+            assert_eq!(
+                p.output.value.to_bits(),
+                plain(a, b).unwrap().to_bits(),
+                "{name}"
+            );
+            assert_eq!(p.output.std_dev, 0.0, "{name}");
+            let ga = diff(&|x| plain(x, b).unwrap(), a);
+            let gb = diff(&|x| plain(a, x).unwrap(), b);
+            near(p.gradient[0], ga, 2e-5, &format!("{name} d/da at {a},{b}"));
+            near(p.gradient[1], gb, 2e-5, &format!("{name} d/db at {a},{b}"));
+        }
+    }
+}
+
+#[test]
+fn std_dev_is_the_quadrature_sum_and_follows_the_correlation() {
+    let (g, v) = (
+        u::shell_j_p_propagate([1.5, 0.8], [0.0; 2], None)
+            .unwrap()
+            .gradient,
+        [1.5, 0.8],
+    );
+    let s = [0.02, 0.01];
+    let p = u::shell_j_p_propagate(v, s, None).unwrap();
+    near(
+        p.output.std_dev,
+        ((g[0] * s[0]).powi(2) + (g[1] * s[1]).powi(2)).sqrt(),
+        1e-12,
+        "indep",
+    );
+    let c = [[1.0, 0.5], [0.5, 1.0]];
+    let q = u::shell_j_p_propagate(v, s, Some(&c)).unwrap();
+    let var = (g[0] * s[0]).powi(2) + (g[1] * s[1]).powi(2) + 2.0 * 0.5 * g[0] * g[1] * s[0] * s[1];
+    near(q.output.std_dev, var.sqrt(), 1e-12, "corr");
+    let bad = [[1.0, 0.5], [0.4, 1.0]];
+    assert!(matches!(
+        u::shell_j_p_propagate(v, s, Some(&bad)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
+    let e = u::shell_j_p_propagate(v, [-1.0, 0.0], None).unwrap_err();
+    assert!(e.to_string().contains("std_dev"));
+}
+
+#[test]
+fn lmtd_gradients_and_bits() {
+    let t = [100.0, 60.0, 20.0, 50.0];
+    type P4 = fn(f64, f64, f64, f64) -> Result<f64, Error>;
+    type U4 = fn(
+        [f64; 4],
+        [f64; 4],
+        Option<&[[f64; 4]; 4]>,
+    ) -> Result<ricemath_ht_hx::uncertain::Propagated<f64, 4>, UncertainError>;
+    let pairs: [(bool, P4, U4); 2] = [
+        (false, lmtd::counterflow_lmtd, u::counterflow_lmtd_propagate),
+        (
+            true,
+            lmtd::parallel_flow_lmtd,
+            u::parallel_flow_lmtd_propagate,
         ),
     ];
     for (par, plain, prop) in pairs {
@@ -131,14 +230,12 @@ fn mean_difference_ua_and_p_and_r_gradients() {
 #[test]
 fn seams_and_limits_give_near_limit_and_exact_inputs_do_not() {
     let m = |x, s| Measured::new(x, s).unwrap();
-    // seam dt_a = dt_b
     let r = u::log_mean_temperature_difference_u(m(40.0, 0.4), m(40.1, 0.4)).unwrap();
     assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
     let r = u::log_mean_temperature_difference_u(m(40.0, 0.4), m(60.0, 0.4)).unwrap();
     assert!(r.warning.is_none());
     let r = u::log_mean_temperature_difference_u(m(40.0, 0.0), m(40.0, 0.0)).unwrap();
     assert!(r.warning.is_none() && r.std_dev == 0.0);
-    // seam r = 1 (F and X), r = 2 (J)
     for r1 in [0.99, 1.01] {
         assert!(
             u::shell_f_p_u(m(2.0, 0.01), m(r1, 0.01))
@@ -165,7 +262,6 @@ fn seams_and_limits_give_near_limit_and_exact_inputs_do_not() {
             .warning
             .is_none()
     );
-    // limits
     assert_eq!(
         u::shell_f_p_u(m(0.01, 0.01), m(0.5, 0.01))
             .unwrap()
@@ -188,7 +284,6 @@ fn seams_and_limits_give_near_limit_and_exact_inputs_do_not() {
             .warning
             .is_some()
     );
-    // a nominal value outside the range is an error as in the plain call
     assert!(u::shell_f_ntu1_u(m(1.5, 0.01), m(0.5, 0.01)).is_err());
     assert!(
         u::counterflow_lmtd_u(m(100.0, 0.5), m(60.0, 0.5), m(20.0, 0.5), m(110.0, 0.5)).is_err()
@@ -274,17 +369,17 @@ fn monte_carlo_agrees_for_five_functions_one_with_correlation() {
             0.0,
         ),
         (
-            "j_ntu1",
-            sj::shell_j_ntu1,
-            u::shell_j_ntu1_propagate,
+            "f_ntu1",
+            sf::shell_f_ntu1,
+            u::shell_f_ntu1_propagate,
             [0.4, 0.8],
             0.0,
         ),
         (
-            "x_cf",
-            sj::shell_x_correction_factor,
-            u::shell_x_correction_factor_propagate,
-            [0.4, 0.8],
+            "j2_p",
+            sj::shell_j2_p,
+            u::shell_j2_p_propagate,
+            [1.5, 0.8],
             0.0,
         ),
     ];
