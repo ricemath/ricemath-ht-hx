@@ -311,6 +311,188 @@ static int32_t call_rate(const double *a, bool single, double *v,
         return status;
     }
 }
+static int32_t call_crossflow_both_mixed_correction_factor(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_crossflow_both_mixed_correction_factor_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_crossflow_both_mixed_correction_factor((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_f_p(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_f_p_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_f_p((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_f_ntu1(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_f_ntu1_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_f_ntu1((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_f_correction_factor(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_f_correction_factor_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_f_correction_factor((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_j_p(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_j_p_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_j_p((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_j_ntu1(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_j_ntu1_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_j_ntu1((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_j_correction_factor(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_j_correction_factor_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_j_correction_factor((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_x_p(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_x_p_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_x_p((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_x_ntu1(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_x_ntu1_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_x_ntu1((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_x_correction_factor(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_x_correction_factor_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_x_correction_factor((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_j2_p(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_j2_p_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_j2_p((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_j2_ntu1(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_j2_ntu1_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_j2_ntu1((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
+static int32_t call_shell_j2_correction_factor(const double *a, bool single, double *v,
+                              rm_hx_error_detail *detail) {
+    if (single) {
+        float out[2] = {0};
+        const int32_t status = rm_hx_shell_j2_correction_factor_f32((float)a[0], (float)a[1], out, detail);
+        v[0] = (double)out[0];
+        return status;
+    } else {
+        double out[2] = {0};
+        const int32_t status = rm_hx_shell_j2_correction_factor((double)a[0], (double)a[1], out, detail);
+        v[0] = out[0];
+        return status;
+    }
+}
 static int32_t call_p_and_r(const double *a, bool single, double *v,
                               rm_hx_error_detail *detail) {
     if (single) {
@@ -552,6 +734,19 @@ static const Binding bindings[] = {
     {"shell_tube_max_p", "DU", 1, {NULL}, call_shell_tube_max_p},
     {"effectiveness", "IUDD", 1, {NULL}, call_effectiveness},
     {"rate", "IUDDDDD", 3, {"duty", "t_hot_out", "t_cold_out"}, call_rate},
+    {"crossflow_both_mixed_correction_factor", "DD", 1, {NULL}, call_crossflow_both_mixed_correction_factor},
+    {"shell_f_p", "DD", 1, {NULL}, call_shell_f_p},
+    {"shell_f_ntu1", "DD", 1, {NULL}, call_shell_f_ntu1},
+    {"shell_f_correction_factor", "DD", 1, {NULL}, call_shell_f_correction_factor},
+    {"shell_j_p", "DD", 1, {NULL}, call_shell_j_p},
+    {"shell_j_ntu1", "DD", 1, {NULL}, call_shell_j_ntu1},
+    {"shell_j_correction_factor", "DD", 1, {NULL}, call_shell_j_correction_factor},
+    {"shell_x_p", "DD", 1, {NULL}, call_shell_x_p},
+    {"shell_x_ntu1", "DD", 1, {NULL}, call_shell_x_ntu1},
+    {"shell_x_correction_factor", "DD", 1, {NULL}, call_shell_x_correction_factor},
+    {"shell_j2_p", "DD", 1, {NULL}, call_shell_j2_p},
+    {"shell_j2_ntu1", "DD", 1, {NULL}, call_shell_j2_ntu1},
+    {"shell_j2_correction_factor", "DD", 1, {NULL}, call_shell_j2_correction_factor},
     {"p_and_r", "DDDD", 2, {NULL}, call_p_and_r},
     {"mean_temperature_difference", "IUDDDD", 1, {NULL}, call_mean_temperature_difference},
     {"ua_from_temperatures", "IUDDDDD", 1, {NULL}, call_ua_from_temperatures},
