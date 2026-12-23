@@ -62,6 +62,7 @@ use crate::rating::rate;
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::counterflow_ntu`]: inverse relation.
 /// - [`crate::parallel_flow_effectiveness`]: same-direction flow.
 /// - [`crate::phase_change_effectiveness`]: zero capacity ratio.
@@ -114,6 +115,7 @@ pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::parallel_flow_ntu`]: inverse relation.
 /// - [`crate::counterflow_effectiveness`]: opposite-direction flow.
 pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
@@ -160,6 +162,7 @@ pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> 
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::phase_change_ntu`]: inverse relation.
 /// - [`crate::counterflow_effectiveness`]: nonzero capacity ratio in counterflow.
 pub fn phase_change_effectiveness<T: Float>(ntu: T) -> Result<T, Error> {
@@ -206,6 +209,7 @@ fn phi<T: Float>(s: T) -> T {
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`parallel_flow_temperatures_at`]: same-direction flow.
 pub fn counterflow_temperatures_at<T: Float>(
     t_hot_in: T,
@@ -275,6 +279,7 @@ pub fn counterflow_temperatures_at<T: Float>(
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`counterflow_temperatures_at`]: opposite-direction flow.
 pub fn parallel_flow_temperatures_at<T: Float>(
     t_hot_in: T,

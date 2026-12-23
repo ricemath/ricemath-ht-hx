@@ -133,6 +133,7 @@ pub(crate) fn check_p_r<T: Float>(p: T, r: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_f_ntu1`]: the inverse.
 /// - [`crate::counterflow_effectiveness`]: the same relation with `Cmin` as the base.
 ///
@@ -166,6 +167,7 @@ pub fn shell_f_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_f_p`]: the forward relation.
 /// - [`crate::counterflow_ntu`]: the same relation with `Cmin` as the base.
 ///
@@ -199,6 +201,7 @@ pub fn shell_f_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`shell_f_ntu1`]: the NTU of the same case.
 /// - [`crate::shell_tube_correction_factor`]: the factor of the 1-2 and N-shell exchangers.
 ///

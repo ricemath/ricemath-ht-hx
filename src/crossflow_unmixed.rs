@@ -147,6 +147,7 @@ fn window(z: f64) -> (u32, u32, f64, f64) {
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_unmixed_ntu`]: inverse relation.
 /// - [`crate::crossflow_cmax_mixed_effectiveness`]: larger-capacity stream mixed.
 /// - [`crate::effectiveness`]: arrangement dispatcher.
@@ -270,6 +271,7 @@ fn series(x: f64, cr: f64) -> f64 {
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crossflow_unmixed_effectiveness`]: exact series.
 pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;

@@ -103,6 +103,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_tube_ntu`]: invert the combined effectiveness to total NTU.
 /// - [`crate::effectiveness`]: select an arrangement at runtime.
 /// - [`crate::shell_tube_correction_factor`]: find the LMTD correction from P and R.
@@ -178,6 +179,7 @@ pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> R
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_tube_effectiveness`]: compute combined effectiveness from total NTU.
 /// - [`crate::counterflow_ntu`]: invert the ideal counterflow relation instead.
 /// - [`crate::rate`]: compute duty and outlets from UA and capacity rates.
@@ -254,6 +256,7 @@ fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// assert_eq!(series_counterflow_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
 /// # See also
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// [`series_counterflow_unit_effectiveness`].
 pub fn series_counterflow_effectiveness<T: Float>(
     unit_effectiveness: T,
@@ -291,6 +294,7 @@ pub fn series_counterflow_effectiveness<T: Float>(
 /// assert_eq!(series_counterflow_unit_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
 /// # See also
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// [`series_counterflow_effectiveness`].
 pub fn series_counterflow_unit_effectiveness<T: Float>(
     effectiveness: T,
@@ -327,6 +331,7 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 /// assert_eq!(series_parallel_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
 /// # See also
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// [`series_parallel_unit_effectiveness`].
 pub fn series_parallel_effectiveness<T: Float>(
     unit_effectiveness: T,
@@ -362,6 +367,7 @@ pub fn series_parallel_effectiveness<T: Float>(
 /// assert_eq!(series_parallel_unit_effectiveness(0.25_f64, 0.5, 1), Ok(0.25));
 /// ```
 /// # See also
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// [`series_parallel_effectiveness`].
 pub fn series_parallel_unit_effectiveness<T: Float>(
     effectiveness: T,

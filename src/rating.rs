@@ -84,6 +84,7 @@ use crate::{Arrangement, Error, Float, Rating};
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`rate`]: compute duty and outlet temperatures from dimensional inputs.
 /// - [`crate::counterflow_effectiveness`]: evaluate counterflow directly.
 /// - [`crate::shell_tube_effectiveness`]: evaluate shells in series directly.
@@ -157,6 +158,7 @@ pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Resul
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`effectiveness`]: compute only the dimensionless effectiveness.
 /// - [`crate::counterflow_lmtd`]: compute LMTD from known end temperatures.
 /// - [`crate::shell_tube_ntu`]: find total shell-and-tube NTU from effectiveness.
@@ -218,6 +220,7 @@ pub fn rate<T: Float>(
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// [`effectiveness`] evaluates the forward relation; [`size_ua`] sizes from duty.
 ///
 /// f32 rule: computes in the caller's number type (`f32` or `f64`); for the arrangement
@@ -279,6 +282,7 @@ pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Resul
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// [`rate`] computes duty from UA; [`ntu`] supplies the dimensionless inverse.
 ///
 /// f32 rule: computes in the caller's number type (`f32` or `f64`); for the arrangement
