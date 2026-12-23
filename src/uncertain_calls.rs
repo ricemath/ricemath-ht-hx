@@ -269,7 +269,11 @@ direct2!(
     counterflow_ntu_propagate,
     counterflow_ntu,
     EFF,
-    CR
+    CR,
+    |v: [f64; 2]| {
+        let d = seed(v);
+        counterflow_ntu_dual(d[0], d[1]).map(|x| x.gradient())
+    }
 );
 direct2!(
     /// Uncertain form of [`parallel_flow_ntu`] (`effectiveness`, `cr`).
@@ -294,6 +298,21 @@ implicit2!(
     crossflow_unmixed_ntu_plain,
     crate::crossflow_unmixed::effectiveness_gradient
 );
+
+/// `counterflow_ntu` on forward-mode numbers. At `cr = 1` the plain code takes the branch
+/// `NTU = w`, which has no `cr` term; the derivative there is the limit `NTU = w - w^2 d / 2`
+/// (`d = 1 - cr`), so that branch keeps the slope of `cr`.
+fn counterflow_ntu_dual(e: Dual<2>, cr: Dual<2>) -> Result<Dual<2>, Error> {
+    if cr.to_f64() == 1.0 && e.to_f64() < 1.0 {
+        let n = counterflow_ntu::<Dual<2>>(e, cr)?;
+        let w = e / (Dual::<2>::ONE - e);
+        let d = Dual::<2>::ONE - cr;
+        let half = Dual::<2>::from_f64(0.5);
+        let _ = n;
+        return Ok(w - w * w * d * half);
+    }
+    counterflow_ntu::<Dual<2>>(e, cr)
+}
 
 fn both_mixed_forward_gradient(x: f64, cr: f64) -> Result<[f64; 2], Error> {
     let d = seed([x, cr]);
@@ -577,7 +596,7 @@ pub fn crossflow_both_mixed_correction_factor_propagate<T: Float>(
             } else {
                 (p * r, Dual::<2>::ONE / r)
             };
-            let ntu_c = counterflow_ntu::<Dual<2>>(e, cr)?;
+            let ntu_c = counterflow_ntu_dual(e, cr)?;
             let n = crossflow_both_mixed_ntu::<f64>(e.to_f64(), cr.to_f64())?;
             let fwd = crossflow_both_mixed_effectiveness::<Dual<2>>(
                 Dual::variable(n, 0),
@@ -692,7 +711,7 @@ fn correction_factor_gradient(arrangement: Arrangement, v: [f64; 2]) -> Result<[
     } else {
         (p * r, Dual::<2>::ONE / r)
     };
-    let ntu_c = counterflow_ntu::<Dual<2>>(e, cr)?;
+    let ntu_c = counterflow_ntu_dual(e, cr)?;
     let ntu_a = match arrangement {
         Arrangement::ParallelFlow => parallel_flow_ntu::<Dual<2>>(e, cr)?,
         Arrangement::CrossflowCmaxMixed => crossflow_cmax_mixed_ntu::<Dual<2>>(e, cr)?,
