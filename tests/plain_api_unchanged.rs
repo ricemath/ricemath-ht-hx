@@ -11,12 +11,6 @@
 //! `capi/include/ricemath_hx.h`), and `val<TAB>type<TAB>name<TAB>arrangement<TAB>count<TAB>
 //! inputs<TAB>results` with all numbers as hex bits. A new function is allowed; a changed or
 //! missing pinned item fails and names the function.
-#![expect(
-    clippy::too_many_lines,
-    clippy::cognitive_complexity,
-    reason = "the dispatch and point tables are long flat lists of functions"
-)]
-
 use core::fmt::Write as _;
 use ricemath_ht_hx::{Arrangement, Float};
 use ricemath_ht_hx::{batch, correction, crossflow_both_mixed_f as cbf, crossflow_inverse as cinv};
