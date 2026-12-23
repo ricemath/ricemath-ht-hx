@@ -1152,8 +1152,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | chosen stream temperature ratio P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | ratio R of the stream temperature changes | finite and at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | chosen stream temperature ratio P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | ratio R of the stream temperature changes | finite and at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1182,8 +1182,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs, shell-side heat capacity rate | finite, at least 0 |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 (may exceed 1) |
+| `ntu1` | real numeric array (`double` or `single`) | no unit | UA / Cs, shell-side heat capacity rate | finite, at least 0 |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 (may exceed 1) |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1212,8 +1212,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1242,8 +1242,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1272,8 +1272,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs | finite, at least 0 |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `ntu1` | real numeric array (`double` or `single`) | no unit | UA / Cs | finite, at least 0 |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1302,8 +1302,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1332,8 +1332,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1362,8 +1362,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs | finite, at least 0 |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `ntu1` | real numeric array (`double` or `single`) | no unit | UA / Cs | finite, at least 0 |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1392,8 +1392,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1422,8 +1422,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1452,8 +1452,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60 |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `ntu1` | real numeric array (`double` or `single`) | no unit | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60 |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1482,8 +1482,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
@@ -1512,8 +1512,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
-| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+| `p` | real numeric array (`double` or `single`) | no unit | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | Cs / Ct | finite, at least 0 |
 
   Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
 
