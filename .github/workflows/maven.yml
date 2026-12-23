@@ -1,0 +1,263 @@
+name: Maven Central
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_ht_hx_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_ht_hx_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_ht_hx_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_ht_hx_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_ht_hx_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - run: cargo fetch --locked --target '${{ matrix.target }}'
+      - run: nice -n 10 cargo build --offline --locked -j 2 --release --target '${{ matrix.target }}' -p ricemath-ht-hx-capi
+      - name: Stage the jar resource
+        run: |
+          mkdir -p 'stage/native/${{ matrix.platform }}'
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'stage/native/${{ matrix.platform }}/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.target }}
+          path: stage/native
+          if-no-files-found: error
+
+  jar:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the runner's installed JDK (22 or later)
+        run: |
+          for variable in JAVA_HOME_25_${RUNNER_ARCH} JAVA_HOME_22_${RUNNER_ARCH}; do
+            if [[ -n "${!variable:-}" ]]; then
+              echo "JAVA_HOME=${!variable}" >> "$GITHUB_ENV"
+              echo "${!variable}/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+          done
+          echo 'ERROR: the runner needs an installed JDK 22 or later' >&2
+          exit 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Package one dependency with all native libraries, sources and javadoc
+        run: |
+          python3 - <<'PYMETA'
+          import pathlib
+          import tomllib
+          import xml.etree.ElementTree as ET
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml')
+          assert pom.findtext('{*}version') == version, 'POM and Cargo versions differ'
+          PYMETA
+          mvn -B -f java/pom.xml -DskipTests package
+          node --test java/tests/packaging.test.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-jars
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_ht_hx_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_ht_hx_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_ht_hx_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_ht_hx_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_ht_hx_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - name: Select the runner's installed JDK (22 or later)
+        run: |
+          for variable in JAVA_HOME_25_${RUNNER_ARCH} JAVA_HOME_22_${RUNNER_ARCH}; do
+            if [[ -n "${!variable:-}" ]]; then
+              echo "JAVA_HOME=${!variable}" >> "$GITHUB_ENV"
+              echo "${!variable}/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+          done
+          echo 'ERROR: the runner needs an installed JDK 22 or later' >&2
+          exit 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jars
+          path: target/java/jars
+      - name: Replay the jar on the real platform with no library overrides
+        run: |
+          cargo fetch --locked
+          nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/java/fixture_results.tsv
+          mkdir -p target/java/test-classes
+          jarfile=$(find target/java/jars -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar')
+          javac -Xlint:all -Werror --release 22 -cp "$jarfile" -d target/java/test-classes java/src/test/java/com/ricemath/hthx/*.java
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; else separator=':'; fi
+          unset RICEMATH_HT_HX_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Dhx.results=target/java/fixture_results.tsv -Dhx.header=capi/include/ricemath_hx.h -Dhx.readme=java/README.md -cp "$jarfile${separator}target/java/test-classes" "com.ricemath.hthx.$test"
+          done
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jars
+          path: target/java/jars
+      - name: Check the tag and skip an existing Central version
+        id: central
+        run: |
+          python3 - <<'PYCENTRAL'
+          import os
+          import pathlib
+          import tomllib
+          import urllib.error
+          import urllib.request
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          if os.environ['GITHUB_REF_NAME'] != 'v' + version:
+              raise SystemExit('ERROR: tag does not match the Cargo and Maven version')
+          url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-ht-hx/{version}/ricemath-ht-hx-{version}.pom'
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url, method='HEAD'), timeout=30):
+                  exists = True
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              exists = False
+          if exists:
+              print(f'Version {version} is already on Maven Central; nothing to publish')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('exists=' + str(exists).lower() + '\n')
+          PYCENTRAL
+      - name: Sign and publish the tested jars to Maven Central
+        if: steps.central.outputs.exists == 'false'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          for variable in CENTRAL_USERNAME CENTRAL_PASSWORD SIGNING_KEY SIGNING_PASSWORD; do
+            [[ -n "${!variable}" ]] || { echo "ERROR: Maven Central secrets are not set ($variable)" >&2; exit 1; }
+          done
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          chmod 700 "$GNUPGHOME"
+          printf '%s' "$SIGNING_KEY" | gpg --batch --import
+          python3 - <<'PYPUBLISH'
+          import base64
+          import hashlib
+          import os
+          import pathlib
+          import subprocess
+          import tomllib
+          import urllib.request
+          import uuid
+          import zipfile
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          root = pathlib.Path('target/java/bundle/com/ricemath/ricemath-ht-hx') / version
+          root.mkdir(parents=True, exist_ok=True)
+          name = 'ricemath-ht-hx-' + version
+          (root / (name + '.pom')).write_bytes(pathlib.Path('java/pom.xml').read_bytes())
+          for suffix in ('.jar', '-sources.jar', '-javadoc.jar'):
+              (root / (name + suffix)).write_bytes(pathlib.Path('target/java/jars', name + suffix).read_bytes())
+          for path in sorted(root.iterdir()):
+              subprocess.run(['gpg', '--batch', '--yes', '--armor', '--detach-sign',
+                              '--pinentry-mode', 'loopback', '--passphrase-fd', '0', str(path)],
+                             input=os.environ['SIGNING_PASSWORD'].encode(), check=True)
+              for algorithm in ('md5', 'sha1'):
+                  digest = hashlib.new(algorithm, path.read_bytes()).hexdigest()
+                  path.with_name(path.name + '.' + algorithm).write_text(digest)
+          bundle = pathlib.Path('target/java/central.zip')
+          with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as archive:
+              for path in sorted(root.iterdir()):
+                  archive.write(path, path.relative_to('target/java/bundle').as_posix())
+          boundary = uuid.uuid4().hex
+          body = (f'--{boundary}\r\nContent-Disposition: form-data; name="bundle"; filename="central.zip"\r\n'
+                  'Content-Type: application/zip\r\n\r\n').encode() + bundle.read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
+          token = base64.b64encode((os.environ['CENTRAL_USERNAME'] + ':' + os.environ['CENTRAL_PASSWORD']).encode()).decode()
+          request = urllib.request.Request(
+              'https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC',
+              data=body, headers={'Authorization': 'Bearer ' + token,
+                                  'Content-Type': 'multipart/form-data; boundary=' + boundary}, method='POST')
+          with urllib.request.urlopen(request, timeout=120) as response:
+              print('Maven Central deployment id:', response.read().decode())
+          PYPUBLISH

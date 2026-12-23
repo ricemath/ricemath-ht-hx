@@ -13,6 +13,7 @@ import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -47,9 +48,10 @@ final class Native {
         if (environment != null && !environment.isEmpty()) {
             return fromPath(Path.of(environment), ENVIRONMENT + " names " + environment);
         }
-        Path packed = unpack(file);
+        String platform = platform();
+        SymbolLookup packed = unpack(platform, file);
         if (packed != null) {
-            return fromPath(packed, "the library packed in the jar");
+            return packed;
         }
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
@@ -58,6 +60,8 @@ final class Native {
                     ErrorKind.LIBRARY_NOT_FOUND,
                     "cannot find the native library "
                             + file
+                            + " for platform "
+                            + platform
                             + ": set the system property "
                             + PROPERTY
                             + " or the environment variable "
@@ -84,20 +88,70 @@ final class Native {
         }
     }
 
-    private static Path unpack(String file) {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.startsWith("linux")) {
+            os = "linux";
+        } else if (os.startsWith("mac") || os.startsWith("darwin")) {
+            os = "macos";
+        } else if (os.startsWith("windows")) {
+            os = "windows";
+        }
         String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String resource = "/native/" + os + "-" + arch + "/" + file;
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static SymbolLookup unpack(String platform, String file) {
+        String resource = "/native/" + platform + "/" + file;
+        Path directory = null;
+        Path target = null;
+        Arena arena = Arena.ofShared();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
+                arena.close();
                 return null;
             }
-            Path target = Files.createTempFile("ricemath-ht-hx", file);
-            target.toFile().deleteOnExit();
-            Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            return target;
-        } catch (IOException error) {
-            return null;
+            if (Path.of(System.getProperty("java.io.tmpdir")).getFileSystem()
+                    .supportedFileAttributeViews().contains("posix")) {
+                directory = Files.createTempDirectory("ricemath-ht-hx-",
+                        PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+            } else {
+                directory = Files.createTempDirectory("ricemath-ht-hx-");
+            }
+            target = directory.resolve(file);
+            Files.copy(in, target);
+            SymbolLookup lookup = SymbolLookup.libraryLookup(target, arena);
+            Path extracted = target;
+            Path folder = directory;
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                arena.close(); // Unload before removing the DLL on Windows.
+                cleanup(extracted, folder);
+            }, "ricemath-ht-hx-cleanup"));
+            return lookup;
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
+            arena.close();
+            cleanup(target, directory);
+            throw new HtHxException(ErrorKind.LIBRARY_NOT_FOUND,
+                    "cannot extract or load " + resource + "; set the system property " + PROPERTY
+                            + " to a native library path (" + error.getMessage() + ")");
+        }
+    }
+
+    private static void cleanup(Path file, Path directory) {
+        try {
+            if (file != null) {
+                Files.deleteIfExists(file);
+            }
+            if (directory != null) {
+                Files.deleteIfExists(directory);
+            }
+        } catch (IOException ignored) {
+            // Shutdown cleanup is best effort when the operating system retains a library handle.
         }
     }
 
