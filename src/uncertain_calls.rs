@@ -9,15 +9,16 @@
 use crate::correction::{shell_tube_correction_factor, shell_tube_max_p};
 use crate::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor;
 use crate::crossflow_mixed::{
-    crossflow_both_mixed_effectiveness, crossflow_both_mixed_ntu, crossflow_cmax_mixed_effectiveness,
-    crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
+    crossflow_both_mixed_effectiveness, crossflow_both_mixed_ntu,
+    crossflow_cmax_mixed_effectiveness, crossflow_cmax_mixed_ntu,
+    crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
 };
 use crate::crossflow_unmixed::{
     crossflow_unmixed_effectiveness, crossflow_unmixed_effectiveness_approx,
 };
 use crate::error::Error;
-use crate::flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
 use crate::float::Float;
+use crate::flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
 use crate::uncertain::{
     Dual, Limit, Measured, Propagated, Uncertain, UncertainError, propagate_with, seed, split,
 };
@@ -496,8 +497,7 @@ pub fn shell_tube_correction_factor_propagate<T: Float>(
         |v| shell_tube_correction_factor::<T>(v[0], v[1], shell_passes),
         |v| {
             let d = seed(v);
-            shell_tube_correction_factor::<Dual<2>>(d[0], d[1], shell_passes)
-                .map(|x| x.gradient())
+            shell_tube_correction_factor::<Dual<2>>(d[0], d[1], shell_passes).map(|x| x.gradient())
         },
         values,
         std_devs,

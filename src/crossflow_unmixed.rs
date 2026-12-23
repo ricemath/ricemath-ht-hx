@@ -220,8 +220,16 @@ pub(crate) fn effectiveness_gradient(ntu: f64, cr: f64) -> Result<[f64; 2], Erro
             ry = ry * f64::from(m) / y;
         }
         let (qx, qy) = (tx / tot_x, ty / tot_y);
-        let px = if lo_x < m && m - 1 <= hi_x { rx / tot_x } else { 0.0 };
-        let py = if lo_y < m && m - 1 <= hi_y { ry / tot_y } else { 0.0 };
+        let px = if lo_x < m && m - 1 <= hi_x {
+            rx / tot_x
+        } else {
+            0.0
+        };
+        let py = if lo_y < m && m - 1 <= hi_y {
+            ry / tot_y
+        } else {
+            0.0
+        };
         s += qx * qy;
         sx += px * qy;
         sy += qx * py;

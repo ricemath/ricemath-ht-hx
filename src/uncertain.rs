@@ -61,7 +61,7 @@ impl<T: Float> Measured<T> {
     ///
     /// ```
     /// use ricemath_ht_hx::uncertain::Measured;
-        /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
     ///
     /// # See also
@@ -85,7 +85,7 @@ impl<T: Float> Measured<T> {
     ///
     /// ```
     /// use ricemath_ht_hx::uncertain::Measured;
-        /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
     /// ```
     ///
     /// # See also
@@ -106,7 +106,7 @@ impl<T: Float> Measured<T> {
     ///
     /// ```
     /// use ricemath_ht_hx::uncertain::Measured;
-        /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
     ///
     /// # See also
@@ -247,7 +247,10 @@ pub(crate) struct Dual<const N: usize> {
 }
 
 impl<const N: usize> Dual<N> {
-    #[expect(clippy::indexing_slicing, reason = "loops run over 0..N on arrays of length N")]
+    #[expect(
+        clippy::indexing_slicing,
+        reason = "loops run over 0..N on arrays of length N"
+    )]
     pub(crate) fn variable(v: f64, i: usize) -> Self {
         let mut d = [0.0; N];
         d[i] = 1.0;
@@ -262,7 +265,10 @@ impl<const N: usize> Dual<N> {
         Self { v, d }
     }
 
-    #[expect(clippy::indexing_slicing, reason = "loops run over 0..N on arrays of length N")]
+    #[expect(
+        clippy::indexing_slicing,
+        reason = "loops run over 0..N on arrays of length N"
+    )]
     fn zip(self, o: Self, v: f64, a: f64, b: f64) -> Self {
         let mut d = [0.0; N];
         for (k, out) in d.iter_mut().enumerate() {
@@ -370,10 +376,18 @@ impl<const N: usize> Float for Dual<N> {
         if self.v < 0.0 { -self } else { self }
     }
     fn min(self, o: Self) -> Self {
-        if o.v < self.v || self.v.is_nan() { o } else { self }
+        if o.v < self.v || self.v.is_nan() {
+            o
+        } else {
+            self
+        }
     }
     fn max(self, o: Self) -> Self {
-        if o.v > self.v || self.v.is_nan() { o } else { self }
+        if o.v > self.v || self.v.is_nan() {
+            o
+        } else {
+            self
+        }
     }
     fn sqrt(self) -> Self {
         let r = Float::sqrt(self.v);
@@ -412,7 +426,9 @@ pub(crate) type Limit = (&'static str, f64, f64);
     clippy::float_cmp,
     reason = "loops run over 0..N on arrays of length N; the diagonal and symmetry checks are exact"
 )]
-fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<[[f64; N]; N], UncertainError> {
+fn check_correlation<T: Float, const N: usize>(
+    r: &[[T; N]; N],
+) -> Result<[[f64; N]; N], UncertainError> {
     let mut m = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..N {
@@ -471,7 +487,10 @@ fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<[[f64;
 /// `plain` gives the value (so the bits equal the plain call). `grad` gives the full gradient
 /// in f64. A gradient that is not finite makes the output unavailable when an input with
 /// `std_dev > 0` has it (`strict`: also for an exact input, as `_propagate` promises it).
-#[expect(clippy::indexing_slicing, reason = "loops run over 0..N on arrays of length N")]
+#[expect(
+    clippy::indexing_slicing,
+    reason = "loops run over 0..N on arrays of length N"
+)]
 pub(crate) fn propagate_with<T: Float, const N: usize>(
     plain: impl FnOnce([T; N]) -> Result<T, Error>,
     grad: impl FnOnce([f64; N]) -> Result<[f64; N], Error>,
@@ -549,7 +568,10 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
 }
 
 /// The identity correlation, from measured numbers.
-#[expect(clippy::indexing_slicing, reason = "loops run over 0..N on arrays of length N")]
+#[expect(
+    clippy::indexing_slicing,
+    reason = "loops run over 0..N on arrays of length N"
+)]
 pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
     let mut v = [T::ZERO; N];
     let mut s = [T::ZERO; N];
@@ -561,7 +583,10 @@ pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [
 }
 
 /// Seeds the inputs as [`Dual`] variables.
-#[expect(clippy::indexing_slicing, reason = "loops run over 0..N on arrays of length N")]
+#[expect(
+    clippy::indexing_slicing,
+    reason = "loops run over 0..N on arrays of length N"
+)]
 pub(crate) fn seed<const N: usize>(v: [f64; N]) -> [Dual<N>; N] {
     let mut out = [Dual::<N>::from_f64(0.0); N];
     for i in 0..N {
