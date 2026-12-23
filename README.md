@@ -2883,7 +2883,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Counterflow ntu1 divided by the X ntu1.
 
-### `phase_change_ntu_u`
+### phase_change_ntu_u
 
 **In plain words:** Same as `phase_change_ntu`, and it also gives the uncertainty of the result.
 
@@ -2895,7 +2895,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `phase_change_ntu_propagate`
+### phase_change_ntu_propagate
 
 **In plain words:** Same as `phase_change_ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
 
@@ -2907,7 +2907,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
-### `shell_tube_max_p_u`
+### shell_tube_max_p_u
 
 **In plain words:** Same as `shell_tube_max_p`, and it also gives the uncertainty of the result.
 
@@ -2919,7 +2919,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `shell_tube_max_p_propagate`
+### shell_tube_max_p_propagate
 
 **In plain words:** Same as `shell_tube_max_p_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
 
@@ -2931,7 +2931,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
-### `shell_tube_correction_factor_u`
+### shell_tube_correction_factor_u
 
 **In plain words:** Same as `shell_tube_correction_factor`, and it also gives the uncertainty of the result.
 
@@ -2943,7 +2943,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `shell_tube_correction_factor_propagate`
+### shell_tube_correction_factor_propagate
 
 **In plain words:** Same as `shell_tube_correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
 
@@ -2955,7 +2955,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
-### `crossflow_both_mixed_correction_factor_u`
+### crossflow_both_mixed_correction_factor_u
 
 **In plain words:** Same as `crossflow_both_mixed_correction_factor`, and it also gives the uncertainty of the result.
 
@@ -2967,7 +2967,7 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the input std_dev values.
 
-### `crossflow_both_mixed_correction_factor_propagate`
+### crossflow_both_mixed_correction_factor_propagate
 
 **In plain words:** Same as `crossflow_both_mixed_correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
 
