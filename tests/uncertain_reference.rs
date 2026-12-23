@@ -17,6 +17,9 @@ fn close(got: f64, want: f64, what: &str) {
 fn gradients_agree_with_mpmath() {
     let mut rows = 0;
     for line in TSV.lines().filter(|l| !l.is_empty()) {
+        if line.starts_with("p3:") {
+            continue; // part 3 rows: replayed by tests/uncertain_part3.rs
+        }
         let f: Vec<&str> = line.split('\t').collect();
         let x0: f64 = f[1].parse().unwrap();
         if f[0] == "phase_change_ntu" {

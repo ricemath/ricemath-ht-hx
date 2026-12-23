@@ -73,9 +73,130 @@ def rows() -> list[list[str]]:
     return out
 
 
+def partials(f, x: list[mp.mpf]) -> list[mp.mpf]:
+    """All first partial derivatives of f at x, by mpmath numerical differentiation."""
+    out = []
+    for i in range(len(x)):
+        order = tuple(1 if j == i else 0 for j in range(len(x)))
+        out.append(mp.diff(f, tuple(x), order))
+    return out
+
+
+def row3(key: str, x: list[str], g: list[mp.mpf]) -> list[str]:
+    """A part 3 row: key `p3:function:variant:output`, inputs and gradient, comma separated."""
+    return [key, ",".join(x), ",".join(mp.nstr(v, DIGITS) for v in g)]
+
+
+def series_parallel(e: mp.mpf, c: mp.mpf, n: int) -> mp.mpf:
+    """Effectiveness of n units in parallel-series: (1 - (1 - e s)^n) / s with s = 1 + Cr."""
+    s = 1 + c
+    return (1 - (1 - e * s) ** n) / s
+
+
+def implicit(fwd, e: mp.mpf, c: mp.mpf, x0: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    """Derivatives of the inverse n(e, c) of e = fwd(n, c): 1 / f_n and -f_c / f_n."""
+    n = mp.findroot(lambda t: fwd(t, c) - e, x0)
+    fn = mp.diff(fwd, (n, c), (1, 0))
+    fc = mp.diff(fwd, (n, c), (0, 1))
+    return 1 / fn, -fc / fn
+
+
+def rows3() -> list[list[str]]:
+    """The rows of part 3."""
+    mp.mp.dps = DIGITS
+    out: list[list[str]] = []
+    mpf = mp.mpf
+    fpts = [("0.5", "0.5"), ("2", "0.3"), ("3", "0.8"), ("1.2", "0.0")]
+    ipts = [("0.3", "0.5"), ("0.5", "0.25"), ("0.2", "0.8")]
+    for name, f in (("counterflow_effectiveness", fm.cf_eff), ("parallel_flow_effectiveness", fm.pf_eff)):
+        for a, b in fpts:
+            out.append(row3(f"p3:{name}:-:-", [a, b], partials(lambda n, c: f(n, c), [mpf(a), mpf(b)])))
+    for a in ("0.2", "1.5", "4"):
+        out.append(row3("p3:phase_change_effectiveness:-:-", [a], [mp.exp(-mpf(a))]))
+    for n in (1, 2, 4):
+        for a, b in fpts:
+            g = partials(lambda x, c: fm.shell_eff(x, c, n), [mpf(a), mpf(b)])
+            out.append(row3(f"p3:shell_tube_effectiveness:{n}:-", [a, b], g))
+        for a, b in ipts:
+            e, c = mpf(a), mpf(b)
+            g = implicit(lambda x, cc: fm.shell_eff(x, cc, n), e, c, mpf("0.5"))
+            out.append(row3(f"p3:shell_tube_ntu:{n}:-", [a, b], list(g)))
+    for n in (2, 3):
+        for a, b in ipts:
+            e, c = mpf(a), mpf(b)
+            out.append(row3(f"p3:series_counterflow_effectiveness:{n}:-", [a, b],
+                            partials(lambda x, cc: fm.combine_shells(x, cc, n), [e, c])))
+            # inverse: e1 with combine_shells(e1, c, n) = e, implicit derivative
+            e1 = mp.findroot(lambda t: fm.combine_shells(t, c, n) - e, e * mpf("0.8"))
+            fe = mp.diff(lambda t, cc: fm.combine_shells(t, cc, n), (e1, c), (1, 0))
+            fc = mp.diff(lambda t, cc: fm.combine_shells(t, cc, n), (e1, c), (0, 1))
+            out.append(row3(f"p3:series_counterflow_unit_effectiveness:{n}:-", [a, b], [1 / fe, -fc / fe]))
+    for n in (2, 3):
+        for a, b in (("0.3", "0.5"), ("0.2", "0.8"), ("0.4", "0.25")):
+            e, c = mpf(a), mpf(b)
+            out.append(row3(f"p3:series_parallel_effectiveness:{n}:-", [a, b],
+                            partials(lambda x, cc: series_parallel(x, cc, n), [e, c])))
+            s = 1 + c
+            e1 = (1 - (1 - e * s) ** (mpf(1) / n)) / s
+            fe = mp.diff(lambda t, cc: series_parallel(t, cc, n), (e1, c), (1, 0))
+            fc = mp.diff(lambda t, cc: series_parallel(t, cc, n), (e1, c), (0, 1))
+            out.append(row3(f"p3:series_parallel_unit_effectiveness:{n}:-", [a, b], [1 / fe, -fc / fe]))
+
+    def hot_cold(parallel: bool, x: list[mp.mpf]) -> list[mp.mpf]:
+        """Hot and cold temperature at z, from the two energy balances along the exchanger."""
+        thi, tci, ch, cc, ua, z = x
+        cmin, cmax = (ch, cc) if ch <= cc else (cc, ch)
+        cr = cmin / cmax
+        dt = thi - tci
+        if parallel:
+            b = ua * (1 / ch + 1 / cc)
+            k = (1 - mp.exp(-b * z)) / b
+            return [thi - ua / ch * dt * k, tci + ua / cc * dt * k]
+        e = fm.cf_eff(ua / cmin, cr)
+        tco = tci + e * cmin / cc * dt
+        a = ua * (1 / ch - 1 / cc)
+        k = (1 - mp.exp(-a * z)) / a
+        return [thi - ua / ch * (thi - tco) * k, tco - ua / cc * (thi - tco) * k]
+
+    pts = [["100", "20", "2", "3", "4", "0.4"], ["100", "20", "3", "2", "4", "0.4"], ["90", "30", "1.5", "4", "2.5", "0.7"]]
+    for parallel, name in ((False, "counterflow_temperatures_at"), (True, "parallel_flow_temperatures_at")):
+        for p in pts:
+            x = [mpf(v) for v in p]
+            for k, label in enumerate(("hot", "cold")):
+                out.append(row3(f"p3:{name}:-:{label}", p,
+                                partials(lambda *t: hot_cold(parallel, list(t))[k], x)))
+
+    def rate_out(arr: str, x: list[mp.mpf]) -> list[mp.mpf]:
+        """Duty and the two outlet temperatures."""
+        thi, tci, ch, cc, ua = x
+        cmin, cmax = (ch, cc) if ch <= cc else (cc, ch)
+        e = fm.arrangement_eff(arr, ua / cmin, cmin / cmax)
+        dt = thi - tci
+        return [e * cmin * dt, thi - e * cmin / ch * dt, tci + e * cmin / cc * dt]
+
+    for arr, tag in (("counterflow", "counterflow"), ("shell2", "shell_tube_2"), ("crossflow_unmixed", "crossflow_unmixed")):
+        for p in (["100", "20", "2", "3", "4"], ["100", "20", "5", "3", "4"]):
+            x = [mpf(v) for v in p]
+            for k, label in enumerate(("duty", "t_hot_out", "t_cold_out")):
+                out.append(row3(f"p3:rate:{arr}:{label}", p, partials(lambda *t: rate_out(tag, list(t))[k], x)))
+
+    def size(x: list[mp.mpf]) -> mp.mpf:
+        """UA of a counterflow exchanger from the duty."""
+        thi, tci, ch, cc, duty = x
+        cmin, cmax = (ch, cc) if ch <= cc else (cc, ch)
+        e = duty / (cmin * (thi - tci))
+        cr = cmin / cmax
+        return cmin * mp.log((1 - cr * e) / (1 - e)) / (1 - cr)
+
+    for p in (["100", "20", "2", "3", "100"], ["100", "20", "5", "3", "120"]):
+        x = [mpf(v) for v in p]
+        out.append(row3("p3:size_ua:counterflow:-", p, partials(lambda *t: size(list(t)), x)))
+    return out
+
+
 def main() -> None:
     """Write the reference file."""
-    lines = ["\t".join(r) for r in rows()]
+    lines = ["\t".join(r) for r in rows() + rows3()]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n")
 
