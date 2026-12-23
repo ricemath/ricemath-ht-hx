@@ -25,8 +25,9 @@ var referenceGradients = map[string]func(v []float64) (Result[float64], error){
 
 func parseFloats(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		x, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -60,12 +61,15 @@ func TestUncertainReference(t *testing.T) {
 			}
 		} else {
 			name = f[0]
-			n := (len(f) - 1) / 2
-			if len(f) == 3 { // one input: value, gradient
-				n = 1
+			var cells []string
+			for _, c := range f[1:] {
+				if c != "" {
+					cells = append(cells, c)
+				}
 			}
-			x = parseFloats(t, strings.Join(f[1:1+n], ","))
-			w = parseFloats(t, strings.Join(f[1+n:], ","))
+			n := len(cells) / 2
+			x = parseFloats(t, strings.Join(cells[:n], ","))
+			w = parseFloats(t, strings.Join(cells[n:], ","))
 		}
 		fn, ok := referenceGradients[name]
 		if !ok {

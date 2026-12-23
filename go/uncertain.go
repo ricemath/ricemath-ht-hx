@@ -109,7 +109,6 @@ func (a dual) zip(b dual, v, p, q float64) dual {
 }
 
 func (a dual) add(b dual) dual { return a.zip(b, a.v+b.v, 1, 1) }
-func (a dual) sub(b dual) dual { return a.zip(b, a.v-b.v, 1, -1) }
 func (a dual) mul(b dual) dual { return a.zip(b, a.v*b.v, b.v, a.v) }
 func (a dual) div(b dual) dual {
 	q := a.v / b.v
@@ -195,11 +194,12 @@ func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 // gradient, then applies: variance = sum g[i] g[j] u[i] u[j] r[i][j]. strict
 // makes a gradient that is not finite an error also for an exact input.
 func propagate[T Float](plain func() (T, error), grad func([]float64) ([]float64, error),
-	values, stdDevs []T, corr [][]T, limits []limit, strict bool) (Result[T], error) {
+	values, stdDevs []T, corr [][]T, limits []limit, strict bool,
+) (Result[T], error) {
 	n := len(values)
 	fail := func(err error) (Result[T], error) { return Result[T]{Err: err}, err }
 	for i := 0; i < n; i++ {
-		if !(isFinite(stdDevs[i]) && stdDevs[i] >= 0) {
+		if !isFinite(stdDevs[i]) || stdDevs[i] < 0 {
 			return fail(&BadStdDevError{Input: limits[i].name})
 		}
 	}
@@ -229,9 +229,29 @@ func propagate[T Float](plain func() (T, error), grad func([]float64) ([]float64
 			return fail(&UnavailableError{Reason: limits[i].name})
 		}
 	}
-	variance := 0.0
+	variance := outputVariance(g, u, r)
+	sd := 0.0
+	if variance > 0 {
+		sd = math.Sqrt(variance)
+	}
+	if math.IsNaN(sd) || math.IsInf(sd, 0) {
+		return fail(&UnavailableError{Reason: "the standard deviation is not finite"})
+	}
+	res := Result[T]{Value: val, StdDev: T(sd), Gradient: make([]T, n)}
+	res.Warning = nearLimit(v64, u, limits)
 	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
+		if !math.IsNaN(g[i]) && !math.IsInf(g[i], 0) {
+			res.Gradient[i] = T(g[i])
+		}
+	}
+	return res, nil
+}
+
+// outputVariance is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]; r nil is the identity.
+func outputVariance(g, u []float64, r [][]float64) float64 {
+	variance := 0.0
+	for i := range g {
+		for j := range g {
 			if u[i] == 0 || u[j] == 0 {
 				continue
 			}
@@ -245,26 +265,17 @@ func propagate[T Float](plain func() (T, error), grad func([]float64) ([]float64
 			variance += g[i] * g[j] * u[i] * u[j] * rij
 		}
 	}
-	sd := 0.0
-	if variance > 0 {
-		sd = math.Sqrt(variance)
-	}
-	if math.IsNaN(sd) || math.IsInf(sd, 0) {
-		return fail(&UnavailableError{Reason: "the standard deviation is not finite"})
-	}
-	res := Result[T]{Value: val, StdDev: T(sd), Gradient: make([]T, n)}
-	for i := 0; i < n; i++ {
-		if u[i] > 0 && (v64[i]-2*u[i] < limits[i].lo || v64[i]+2*u[i] > limits[i].hi) {
-			res.Warning = "near_limit: " + limits[i].name
-			break
+	return variance
+}
+
+// nearLimit names the first input whose nominal value +/- 2 standard deviations leaves its range.
+func nearLimit(v, u []float64, limits []limit) string {
+	for i := range v {
+		if u[i] > 0 && (v[i]-2*u[i] < limits[i].lo || v[i]+2*u[i] > limits[i].hi) {
+			return "near_limit: " + limits[i].name
 		}
 	}
-	for i := 0; i < n; i++ {
-		if !math.IsNaN(g[i]) && !math.IsInf(g[i], 0) {
-			res.Gradient[i] = T(g[i])
-		}
-	}
-	return res, nil
+	return ""
 }
 
 func splitMeasured[T Float](m ...Measured[T]) (v, s []T) {
