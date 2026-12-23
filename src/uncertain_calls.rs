@@ -304,11 +304,10 @@ implicit2!(
 /// (`d = 1 - cr`), so that branch keeps the slope of `cr`.
 fn counterflow_ntu_dual(e: Dual<2>, cr: Dual<2>) -> Result<Dual<2>, Error> {
     if cr.to_f64() == 1.0 && e.to_f64() < 1.0 {
-        let n = counterflow_ntu::<Dual<2>>(e, cr)?;
+        counterflow_ntu::<Dual<2>>(e, cr)?;
         let w = e / (Dual::<2>::ONE - e);
         let d = Dual::<2>::ONE - cr;
         let half = Dual::<2>::from_f64(0.5);
-        let _ = n;
         return Ok(w - w * w * d * half);
     }
     counterflow_ntu::<Dual<2>>(e, cr)
