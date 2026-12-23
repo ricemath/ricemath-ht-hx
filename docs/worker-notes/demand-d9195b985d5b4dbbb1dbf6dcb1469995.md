@@ -6,3 +6,4 @@ README/functions fixed; now tests/sverif.rs 3 failures with uncertain_calls.rs
 sverif rs_files skips uncertain*.rs
 - 2026-12-23T11:35:10Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-d9195b985d5b4dbbb1dbf6dcb1469995.md, tests/sverif.rs, tests/uncertainty_scope_doc.rs, tools/lint/baseline.txt.
 removed powf(0.0) in no_std build; rerun gate
+- 2026-12-23T11:36:41Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-d9195b985d5b4dbbb1dbf6dcb1469995.md, src/crossflow_unmixed.rs, tests/sverif.rs, tests/uncertainty_scope_doc.rs, tools/lint/baseline.txt.
