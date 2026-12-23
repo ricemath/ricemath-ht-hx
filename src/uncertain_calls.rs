@@ -225,7 +225,7 @@ implicit2!(
     crossflow_unmixed_ntu_u,
     crossflow_unmixed_ntu_propagate,
     crossflow_unmixed_ntu_plain,
-    |x, cr| crate::crossflow_unmixed::effectiveness_gradient(x, cr)
+    crate::crossflow_unmixed::effectiveness_gradient
 );
 
 fn both_mixed_forward_gradient(x: f64, cr: f64) -> Result<[f64; 2], Error> {

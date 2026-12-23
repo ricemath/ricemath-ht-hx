@@ -1,5 +1,5 @@
 //! Uncertain forms of part 1: bits of the value, exact gradient (checked against a central
-//! difference of the plain function), exact inputs, near_limit, bad inputs.
+//! difference of the plain function), exact inputs, `near_limit`, bad inputs.
 use ricemath_ht_hx::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_ht_hx::uncertain_calls as u;
 use ricemath_ht_hx::{crossflow_inverse as cinv, crossflow_mixed as cm, crossflow_unmixed as cu};
