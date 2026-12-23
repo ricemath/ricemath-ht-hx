@@ -22,7 +22,7 @@ Wikipedia links offer background reading; the method and limit descriptions belo
 - Find the size a device needs for a wanted heat share with [`counterflow_ntu`](#counterflow_ntu) or [`ntu`](#ntu).
 - Find the <abbr title="Conductance (UA) is the ability of the whole exchanger to pass heat, in W/K.">conductance</abbr> a device needs for a wanted <abbr title="heat moved per second">heat duty</abbr> with [`size_ua`](#size_ua).
 - Find a <abbr title="A mean of the two end temperature differences that accounts for their change along the exchanger.">mean temperature difference</abbr> from the two end differences with [`log_mean_temperature_difference`](#log_mean_temperature_difference).
-- Adjust that mean for a shell and tube device with [`shell_tube_correction_factor`](#shell_tube_correction_factor).
+- Adjust that mean for a <abbr title="One stream flows inside tubes; the other flows around them inside a casing.">shell and tube</abbr> device with [`shell_tube_correction_factor`](#shell_tube_correction_factor).
 
 **Who uses it:**
 
@@ -57,7 +57,7 @@ These steps are also listed below, so the map is usable without the picture.
 - **<abbr title="a calculation that works backward from a result to the input that produces it">Inverse</abbr> group.** The functions in [Size for a requested heat share](#size-for-a-requested-heat-share--flow_inverse-shell_tube-and-crossflow-modules) take effectiveness and Cr. They return NTU. They undo the effectiveness group.
 - **Several equal units.** The functions in [Several equal units](#several-equal-units--shell_tube-module) take the same inputs as the <abbr title="an exchanger with one stream in tubes and another around them in a casing">shell-and-tube</abbr> functions and return the result for units in series.
 - **Temperatures inside a device.** The functions in [Temperatures inside a device](#temperatures-inside-a-device--flow-module) take the <abbr title="where a stream enters">inlet</abbr> temperatures, the heat capacity rates, <abbr title="whole-device conductance">UA</abbr> and a position, and give both stream temperatures at that position.
-- **Temperature-difference group.** The functions in [Mean temperature difference](#mean-temperature-difference--lmtd-module) turn measured inlet and <abbr title="where a stream leaves">outlet</abbr> temperatures into <abbr title="log mean temperature difference: the logarithmic mean of the two end gaps">LMTD</abbr>, P, R and UA. The [correction group](#correct-the-temperature-difference--correction-module) takes P and R and returns F.
+- **Temperature-difference group.** The functions in [Mean temperature difference](#mean-temperature-difference--lmtd-module) turn measured inlet and <abbr title="where a stream leaves">outlet</abbr> temperatures into <abbr title="log mean temperature difference: the logarithmic mean of the two end gaps">LMTD</abbr>, <abbr title="The chosen stream temperature change divided by its difference from the other inlet.">P</abbr>, <abbr title="The other stream temperature change divided by the chosen stream temperature change.">R</abbr> and UA. The [correction group](#correct-the-temperature-difference--correction-module) takes P and R and returns F.
 - **Rating group.** The functions in [Select a device and find duty or size](#select-a-device-and-find-duty-or-size--rating-module) call the groups above for you.
 - **Usual order for rating a known device:** compute Cr from the two heat capacity rates, compute NTU from UA and <abbr title="the smaller of the two heat capacity rates">Cmin</abbr>, call an effectiveness function, then multiply effectiveness by Cmin and the inlet temperature difference to get the duty. [`rate`](#rate) does all of this in one call.
 - **Usual order for sizing a new device:** choose the duty and the inlet temperatures, compute the needed effectiveness, call an NTU function, then multiply NTU by Cmin to get UA. [`size_ua`](#size_ua) does all of this in one call.
@@ -75,6 +75,11 @@ The `Float` operations return values directly and do not return these errors.
 Function headers use Rust names; some functions need their module path as shown by the group.
 
 ## Heat moved for a known size — flow, shell_tube and crossflow modules
+
+A <abbr title="One passage through a casing.">shell pass</abbr> is one passage through a casing.
+A <abbr title="One passage through the tubes.">tube pass</abbr> is one passage through the tubes.
+The shell_tube functions model one shell pass and an even number of tube passes per casing.
+In a <abbr title="One stream changes between liquid and gas while its temperature stays fixed in this model.">phase change</abbr>, one stream boils or condenses at a fixed temperature.
 
 ### counterflow_effectiveness
 
@@ -1364,7 +1369,7 @@ The F shell pattern differs from the correction factor also named F.
 - **[Capacity ratio (Cr)](https://en.wikipedia.org/wiki/Heat_capacity_rate):** Cmin divided by Cmax, with no unit.
 - **[Conductance (UA)](https://en.wikipedia.org/wiki/Thermal_conductance_and_resistance):** the ability of the whole exchanger to pass heat, for example in W/K.
 - **[Number of transfer units (NTU)](https://en.wikipedia.org/wiki/NTU_method):** conductance divided by Cmin, a measure of exchanger size with no unit.
-- **[Effectiveness](https://en.wikipedia.org/wiki/Heat_exchanger_effectiveness):** the actual heat duty divided by the largest possible duty for the inlet conditions.
+- **[Effectiveness](https://en.wikipedia.org/wiki/NTU_method):** the actual heat duty divided by the largest possible duty for the inlet conditions.
 - **[Counterflow](https://en.wikipedia.org/wiki/Countercurrent_exchange):** the two streams move in opposite directions.
 - **[Parallel flow](https://en.wikipedia.org/wiki/Heat_exchanger):** the two streams move in the same direction.
 - **[Crossflow](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger):** the two streams move across each other's direction.
