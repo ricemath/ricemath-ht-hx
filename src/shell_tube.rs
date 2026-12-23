@@ -223,7 +223,7 @@ pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> R
 
 /// Supremum of the effectiveness as NTU grows: one shell at `coth -> 1`, then the
 /// forward N-shell combination. Not attained at a finite NTU.
-fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
+pub(crate) fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
     let n = T::from_f64(f64::from(shell_passes));
     let s = (T::ONE + cr * cr).sqrt();
     let e1 = T::TWO / (T::ONE + cr + s);
