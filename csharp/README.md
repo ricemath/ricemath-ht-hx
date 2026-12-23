@@ -17,6 +17,11 @@ Add the package to your project:
 dotnet add package RiceMath.HtHx
 ```
 
+The package holds the C library for these platforms, in `runtimes/<rid>/native/`, so you install no C library:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+There is no library for `win-arm64`: the C archive workflow does not build that platform. On it, build the library
+yourself and set `RICEMATH_HT_HX_LIB`.
+
 The native C library `ricemath_ht_hx_capi` must be found at run time. The loader looks in this order:
 
 1. The environment variable `RICEMATH_HT_HX_LIB`, a full file path.

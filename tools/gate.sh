@@ -377,6 +377,7 @@ env RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" \
   dotnet target/csharp/bin/RiceMath.HtHx.Tests/Release/net10.0/RiceMath.HtHx.Tests.dll
 
 step "C#: pack the NuGet package for this platform and replay it from a local folder"
+node --test csharp/tests/packaging.test.mjs
 python3 -I - <<'CHECK_NUGET_VERSION'
 import pathlib
 import re
