@@ -4,7 +4,8 @@
 
 ## In plain words
 
-This library tells you how much heat moves between two flows of liquid or gas.
+This library helps you calculate how much heat moves between two flowing liquids or gases.
+
 It also tells you how warm each flow is when it leaves.
 Think of a car radiator: hot engine water gives heat to the cooler air that passes by.
 A <abbr title="A device that moves heat from one flow of liquid or gas to another.">[heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger)</abbr> does this job.
