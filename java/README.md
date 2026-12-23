@@ -131,6 +131,19 @@ The Rust functions that work on number types are not in Java, because Java alrea
 - [`crossflowCmaxMixedNtu`](#crossflowcmaxmixedntu)
 - [`crossflowCminMixedNtu`](#crossflowcminmixedntu)
 - [`crossflowBothMixedNtu`](#crossflowbothmixedntu)
+- [`crossflowBothMixedCorrectionFactor`](#crossflowbothmixedcorrectionfactor)
+- [`shellFP`](#shellfp)
+- [`shellFNtu1`](#shellfntu1)
+- [`shellFCorrectionFactor`](#shellfcorrectionfactor)
+- [`shellJP`](#shelljp)
+- [`shellJNtu1`](#shelljntu1)
+- [`shellJCorrectionFactor`](#shelljcorrectionfactor)
+- [`shellXP`](#shellxp)
+- [`shellXNtu1`](#shellxntu1)
+- [`shellXCorrectionFactor`](#shellxcorrectionfactor)
+- [`shellJ2P`](#shellj2p)
+- [`shellJ2Ntu1`](#shellj2ntu1)
+- [`shellJ2CorrectionFactor`](#shellj2correctionfactor)
 - [`crossflowBothMixedPeak`](#crossflowbothmixedpeak)
 - [`seriesCounterflowEffectiveness`](#seriescounterfloweffectiveness)
 - [`seriesCounterflowUnitEffectiveness`](#seriescounterflowuniteffectiveness)
@@ -385,6 +398,201 @@ The Rust functions that work on number types are not in Java, because Java alrea
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. For positive `cr`, the requested effectiveness is at or above the peak; at `cr = 0`, effectiveness 1 has no finite NTU. A solver can also reach its step limit. Java throws `HtHxException`.
+
+### `crossflowBothMixedCorrectionFactor`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: crossflow both mixed correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.crossflowBothMixedCorrectionFactor(0.5, 0.5)`.
+
+### `shellFP`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell f p (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellFP(1.0, 0.5)`.
+
+### `shellFNtu1`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell f ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellFNtu1(0.5, 0.5)`.
+
+### `shellFCorrectionFactor`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell f correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellFCorrectionFactor(0.5, 0.5)`.
+
+### `shellJP`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j p (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJP(1.0, 0.5)`.
+
+### `shellJNtu1`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJNtu1(0.5, 0.5)`.
+
+### `shellJCorrectionFactor`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJCorrectionFactor(0.5, 0.5)`.
+
+### `shellXP`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell x p (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellXP(1.0, 0.5)`.
+
+### `shellXNtu1`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell x ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellXNtu1(0.5, 0.5)`.
+
+### `shellXCorrectionFactor`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell x correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellXCorrectionFactor(0.5, 0.5)`.
+
+### `shellJ2P`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j2 p (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJ2P(1.0, 0.5)`.
+
+### `shellJ2Ntu1`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j2 ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJ2Ntu1(0.5, 0.5)`.
+
+### `shellJ2CorrectionFactor`
+
+**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j2 correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJ2CorrectionFactor(0.5, 0.5)`.
 
 ### `crossflowBothMixedPeak`
 
