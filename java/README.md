@@ -131,6 +131,19 @@ The Rust functions that work on number types are not in Java, because Java alrea
 - [`crossflowCmaxMixedNtu`](#crossflowcmaxmixedntu)
 - [`crossflowCminMixedNtu`](#crossflowcminmixedntu)
 - [`crossflowBothMixedNtu`](#crossflowbothmixedntu)
+- [`crossflowBothMixedCorrectionFactor`](#crossflowbothmixedcorrectionfactor)
+- [`shellFP`](#shellfp)
+- [`shellFNtu1`](#shellfntu1)
+- [`shellFCorrectionFactor`](#shellfcorrectionfactor)
+- [`shellJP`](#shelljp)
+- [`shellJNtu1`](#shelljntu1)
+- [`shellJCorrectionFactor`](#shelljcorrectionfactor)
+- [`shellXP`](#shellxp)
+- [`shellXNtu1`](#shellxntu1)
+- [`shellXCorrectionFactor`](#shellxcorrectionfactor)
+- [`shellJ2P`](#shellj2p)
+- [`shellJ2Ntu1`](#shellj2ntu1)
+- [`shellJ2CorrectionFactor`](#shellj2correctionfactor)
 - [`crossflowBothMixedPeak`](#crossflowbothmixedpeak)
 - [`seriesCounterflowEffectiveness`](#seriescounterfloweffectiveness)
 - [`seriesCounterflowUnitEffectiveness`](#seriescounterflowuniteffectiveness)
@@ -385,6 +398,201 @@ The Rust functions that work on number types are not in Java, because Java alrea
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. For positive `cr`, the requested effectiveness is at or above the peak; at `cr = 0`, effectiveness 1 has no finite NTU. A solver can also reach its step limit. Java throws `HtHxException`.
+
+### `crossflowBothMixedCorrectionFactor`
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.crossflowBothMixedCorrectionFactor(0.5, 0.5)`.
+
+### `shellFP`
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellFP(1.0, 0.5)`.
+
+### `shellFNtu1`
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellFNtu1(0.5, 0.5)`.
+
+### `shellFCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellFCorrectionFactor(0.5, 0.5)`.
+
+### `shellJP`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJP(1.0, 0.5)`.
+
+### `shellJNtu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJNtu1(0.5, 0.5)`.
+
+### `shellJCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJCorrectionFactor(0.5, 0.5)`.
+
+### `shellXP`
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellXP(1.0, 0.5)`.
+
+### `shellXNtu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellXNtu1(0.5, 0.5)`.
+
+### `shellXCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellXCorrectionFactor(0.5, 0.5)`.
+
+### `shellJ2P`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Inputs:**
+
+- `ntu1`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJ2P(1.0, 0.5)`.
+
+### `shellJ2Ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJ2Ntu1(0.5, 0.5)`.
+
+### `shellJ2CorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Inputs:**
+
+- `p`: no unit; finite, see the Rust function of the same name for the range.
+- `r`: no unit; ratio of heat capacity rates; finite and positive.
+
+**Result:** a dimensionless number.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite, or the value lies at or above the largest reachable P. Java throws `HtHxException`.
+
+**Example:** `Hthx.shellJ2CorrectionFactor(0.5, 0.5)`.
 
 ### `crossflowBothMixedPeak`
 

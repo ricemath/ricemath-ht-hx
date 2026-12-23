@@ -139,8 +139,8 @@ def generate(source: str) -> str:
               structure(source, r"RmHxPeak<T>", "rm_hx_peak_f32", "f32"),
               structure(source, "RmHxErrorDetail", "rm_hx_error_detail")]
     names = re.findall(r"\b(rm_hx_\w+)\(", "\n".join(exports))
-    if (len(names), len(set(names))) != (77, 77):
-        fail(1, "expected 77 distinct exported functions")
+    if (len(names), len(set(names))) != (103, 103):
+        fail(1, "expected 103 distinct exported functions")
     return "\n".join([*lines, *exports, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 def main() -> int:
