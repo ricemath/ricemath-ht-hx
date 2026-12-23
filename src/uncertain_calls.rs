@@ -239,6 +239,23 @@ fn crossflow_unmixed_ntu_plain<T: Float>(e: T, cr: T) -> Result<T, Error> {
 
 /// Uncertain form of [`phase_change_ntu`] (`effectiveness`).
 ///
+/// # Usage
+///
+/// Use it for `phase_change_ntu` when the inputs are measured numbers with a standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain::Measured;
+/// use ricemath_ht_hx::uncertain_calls::phase_change_ntu_u;
+/// let r = phase_change_ntu_u(Measured::new(0.5, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`phase_change_ntu`] for the plain call, and [`phase_change_ntu_propagate`] for the gradient.
+///
 /// # Errors
 /// [`UncertainError`], as for the `_propagate` form.
 pub fn phase_change_ntu_u<T: Float>(e: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -248,6 +265,21 @@ pub fn phase_change_ntu_u<T: Float>(e: Measured<T>) -> Result<Uncertain<T>, Unce
 
 /// The `_propagate` form of [`phase_change_ntu`]: arrays of one value and one standard
 /// deviation, an optional correlation matrix, and the gradient.
+///
+/// # Usage
+///
+/// Use it when you need the gradient or a correlation matrix for `phase_change_ntu`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain_calls::phase_change_ntu_propagate;
+/// let _ = phase_change_ntu_propagate::<f64>;
+/// ```
+///
+/// # See also
+///
+/// [`phase_change_ntu`] for the plain call, and [`phase_change_ntu_u`] for the simple form.
 ///
 /// # Errors
 /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
@@ -273,6 +305,23 @@ pub fn phase_change_ntu_propagate<T: Float>(
 
 /// Uncertain form of [`shell_tube_max_p`] (`r`; `shell_passes` stays plain).
 ///
+/// # Usage
+///
+/// Use it for `shell_tube_max_p` when the inputs are measured numbers with a standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain::Measured;
+/// use ricemath_ht_hx::uncertain_calls::shell_tube_max_p_u;
+/// let r = shell_tube_max_p_u(Measured::new(1.0, 0.01).unwrap(), 1).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`shell_tube_max_p`] for the plain call, and [`shell_tube_max_p_propagate`] for the gradient.
+///
 /// # Errors
 /// [`UncertainError`], as for the `_propagate` form.
 pub fn shell_tube_max_p_u<T: Float>(
@@ -284,6 +333,21 @@ pub fn shell_tube_max_p_u<T: Float>(
 }
 
 /// The `_propagate` form of [`shell_tube_max_p`].
+///
+/// # Usage
+///
+/// Use it when you need the gradient or a correlation matrix for `shell_tube_max_p`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain_calls::shell_tube_max_p_propagate;
+/// let _ = shell_tube_max_p_propagate::<f64>;
+/// ```
+///
+/// # See also
+///
+/// [`shell_tube_max_p`] for the plain call, and [`shell_tube_max_p_u`] for the simple form.
 ///
 /// # Errors
 /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
@@ -310,6 +374,23 @@ pub fn shell_tube_max_p_propagate<T: Float>(
 
 /// Uncertain form of [`shell_tube_correction_factor`] (`p`, `r`; `shell_passes` stays plain).
 ///
+/// # Usage
+///
+/// Use it for `shell_tube_correction_factor` when the inputs are measured numbers with a standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain::Measured;
+/// use ricemath_ht_hx::uncertain_calls::shell_tube_correction_factor_u;
+/// let r = shell_tube_correction_factor_u(Measured::new(0.3, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap(), 1).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`shell_tube_correction_factor`] for the plain call, and [`shell_tube_correction_factor_propagate`] for the gradient.
+///
 /// # Errors
 /// [`UncertainError`], as for the `_propagate` form.
 pub fn shell_tube_correction_factor_u<T: Float>(
@@ -322,6 +403,21 @@ pub fn shell_tube_correction_factor_u<T: Float>(
 }
 
 /// The `_propagate` form of [`shell_tube_correction_factor`].
+///
+/// # Usage
+///
+/// Use it when you need the gradient or a correlation matrix for `shell_tube_correction_factor`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain_calls::shell_tube_correction_factor_propagate;
+/// let _ = shell_tube_correction_factor_propagate::<f64>;
+/// ```
+///
+/// # See also
+///
+/// [`shell_tube_correction_factor`] for the plain call, and [`shell_tube_correction_factor_u`] for the simple form.
 ///
 /// # Errors
 /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
@@ -349,6 +445,23 @@ pub fn shell_tube_correction_factor_propagate<T: Float>(
 
 /// Uncertain form of [`crossflow_both_mixed_correction_factor`] (`p`, `r`).
 ///
+/// # Usage
+///
+/// Use it for `crossflow_both_mixed_correction_factor` when the inputs are measured numbers with a standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain::Measured;
+/// use ricemath_ht_hx::uncertain_calls::crossflow_both_mixed_correction_factor_u;
+/// let r = crossflow_both_mixed_correction_factor_u(Measured::new(0.3, 0.01).unwrap(), Measured::new(1.0, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`crossflow_both_mixed_correction_factor`] for the plain call, and [`crossflow_both_mixed_correction_factor_propagate`] for the gradient.
+///
 /// # Errors
 /// [`UncertainError`], as for the `_propagate` form.
 pub fn crossflow_both_mixed_correction_factor_u<T: Float>(
@@ -361,6 +474,21 @@ pub fn crossflow_both_mixed_correction_factor_u<T: Float>(
 
 /// The `_propagate` form of [`crossflow_both_mixed_correction_factor`]. The NTU of the
 /// both-mixed arrangement comes from a root search, so its derivative is the implicit one.
+///
+/// # Usage
+///
+/// Use it when you need the gradient or a correlation matrix for `crossflow_both_mixed_correction_factor`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_hx::uncertain_calls::crossflow_both_mixed_correction_factor_propagate;
+/// let _ = crossflow_both_mixed_correction_factor_propagate::<f64>;
+/// ```
+///
+/// # See also
+///
+/// [`crossflow_both_mixed_correction_factor`] for the plain call, and [`crossflow_both_mixed_correction_factor_u`] for the simple form.
 ///
 /// # Errors
 /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
