@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet eslint g++ gcc go gofumpt goimports golangci-lint \
   java javac javadoc jar maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prettier prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
@@ -363,6 +363,18 @@ with ZipFile('target/java/ricemath-ht-hx.jar') as archive:
 assert not list(Path('target/java/extraction').iterdir()), 'jar extraction was not removed at exit'
 print('Jar extraction cleanup: passed')
 CHECK_EXTRACTION
+
+step "C#: build with warnings as errors (no package source), format check, tests"
+mkdir -p target/csharp
+cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/csharp/fixture_results.tsv
+printf '<?xml version="1.0" encoding="utf-8"?>\n<configuration><packageSources><clear /></packageSources></configuration>\n' > target/csharp/nuget.config
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet restore csharp/tests/RiceMath.HtHx.Tests.csproj --configfile target/csharp/nuget.config
+dotnet build csharp/tests/RiceMath.HtHx.Tests.csproj --no-restore -warnaserror -c Release
+dotnet format csharp/tests/RiceMath.HtHx.Tests.csproj --verify-no-changes --no-restore
+env RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" \
+  RICEMATH_HT_HX_RESULTS="$PWD/target/csharp/fixture_results.tsv" \
+  dotnet target/csharp/bin/RiceMath.HtHx.Tests/Release/net10.0/RiceMath.HtHx.Tests.dll
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
