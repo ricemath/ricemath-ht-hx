@@ -2616,6 +2616,71 @@ The [specifications](https://github.com/ricemath/ricemath-ht-hx/blob/main/spec/)
 
 - **Method:** Uses the number format finite-value check.
 
+### correction_factor_u
+
+**In plain words:** Same as `correction_factor`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`correction_factor`](#correction_factor) for the plain call. Use [`correction_factor_propagate`](#correction_factor_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for p and for r, in the same order; the arrangement stays plain.
+
+**Result:** The correction factor with its std_dev and a near_limit warning when p or r is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### correction_factor_propagate
+
+**In plain words:** Same as `correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`correction_factor_u`](#correction_factor_u) for one measured number for each input. Use [`correction_factor`](#correction_factor) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `correction_factor_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix; a root search uses the implicit derivative.
+
+### crossflow_both_mixed_peak_u
+
+**In plain words:** Same as `crossflow_both_mixed_peak`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak) for the plain call. Use [`crossflow_both_mixed_peak_propagate`](#crossflow_both_mixed_peak_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for cr.
+
+**Result:** The NTU and the effectiveness at the peak, each with its std_dev; an output with no finite single derivative is unavailable with a reason and the other stays normal.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### crossflow_both_mixed_peak_propagate
+
+**In plain words:** Same as `crossflow_both_mixed_peak_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`crossflow_both_mixed_peak_u`](#crossflow_both_mixed_peak_u) for one measured number for each input. Use [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `crossflow_both_mixed_peak_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix; a root search uses the implicit derivative.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -3019,67 +3084,3 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-### correction_factor_u
-
-**In plain words:** Same as `correction_factor`, and it also gives the uncertainty of the result.
-
-**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
-
-**How it fits:** Use [`correction_factor`](#correction_factor) for the plain call. Use [`correction_factor_propagate`](#correction_factor_propagate) for arrays and correlated inputs.
-
-**Inputs:** One measured number (value, std_dev) for p and for r, in the same order; the arrangement stays plain.
-
-**Result:** The correction factor with its std_dev and a near_limit warning when p or r is close to its limit.
-
-**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
-
-**Method:** Propagates the exact derivatives with the input std_dev values.
-
-### correction_factor_propagate
-
-**In plain words:** Same as `correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
-
-**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
-
-**How it fits:** Use [`correction_factor_u`](#correction_factor_u) for one measured number for each input. Use [`correction_factor`](#correction_factor) for the plain call.
-
-**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
-
-**Result:** The result of `correction_factor_u` and the full gradient.
-
-**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
-
-**Method:** Propagates the exact derivatives with the correlation matrix; a root search uses the implicit derivative.
-
-### crossflow_both_mixed_peak_u
-
-**In plain words:** Same as `crossflow_both_mixed_peak`, and it also gives the uncertainty of the result.
-
-**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
-
-**How it fits:** Use [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak) for the plain call. Use [`crossflow_both_mixed_peak_propagate`](#crossflow_both_mixed_peak_propagate) for arrays and correlated inputs.
-
-**Inputs:** One measured number (value, std_dev) for cr.
-
-**Result:** The NTU and the effectiveness at the peak, each with its std_dev; an output with no finite single derivative is unavailable with a reason and the other stays normal.
-
-**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
-
-**Method:** Propagates the exact derivatives with the input std_dev values.
-
-### crossflow_both_mixed_peak_propagate
-
-**In plain words:** Same as `crossflow_both_mixed_peak_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
-
-**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
-
-**How it fits:** Use [`crossflow_both_mixed_peak_u`](#crossflow_both_mixed_peak_u) for one measured number for each input. Use [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak) for the plain call.
-
-**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
-
-**Result:** The result of `crossflow_both_mixed_peak_u` and the full gradient.
-
-**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
-
-**Method:** Propagates the exact derivatives with the correlation matrix; a root search uses the implicit derivative.
