@@ -6,3 +6,4 @@ Plan: read uncertain.rs/uncertain_calls.rs from part 1, add _u and _propagate fo
 - 2026-12-23T19:44:42Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-81becbc0ce1949cab63ea21bb1ec5867.md.
 - module src/uncertain_hx.rs compiles (turn ~16). Next: tests/uncertain.rs (fd gradient, bits, MC), oracle tsv, Go/C#, docs
 - 2026-12-23T19:47:55Z launcher: no commit for 60 s; 467 s elapsed. Files changed so far: docs/worker-notes/demand-81becbc0ce1949cab63ea21bb1ec5867.md, src/lib.rs, src/shell_j_x.rs, src/uncertain_calls.rs, src/uncertain_hx.rs, tests/uncertain.rs.
+- 2026-12-23T19:49:00Z launcher: no commit for 62 s; 532 s elapsed. Files changed so far: docs/worker-notes/demand-81becbc0ce1949cab63ea21bb1ec5867.md, src/lib.rs, src/shell_j_x.rs, src/uncertain_calls.rs, src/uncertain_hx.rs, tests/uncertain.rs.
