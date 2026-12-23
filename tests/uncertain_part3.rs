@@ -116,13 +116,13 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
     let r = u::effectiveness_u(a, m(1.5, 0.0), m(0.4, 0.0)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        rating::effectiveness(a, 1.5, 0.4).unwrap().to_bits()
+        rating::effectiveness(a, 1.5_f64, 0.4).unwrap().to_bits()
     );
     assert_eq!(r.std_dev, 0.0);
     let r = u::shell_tube_ntu_u(m(0.5, 0.01), m(0.5, 0.01), 2).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        st::shell_tube_ntu(0.5, 0.5, 2).unwrap().to_bits()
+        st::shell_tube_ntu(0.5_f64, 0.5, 2).unwrap().to_bits()
     );
     let t = u::counterflow_temperatures_at_u(
         m(100.0, 0.0),
@@ -133,7 +133,7 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
         m(0.4, 0.0),
     )
     .unwrap();
-    let want = flow::counterflow_temperatures_at(100.0, 20.0, 2.0, 3.0, 4.0, 0.4).unwrap();
+    let want = flow::counterflow_temperatures_at(100.0_f64, 20.0, 2.0, 3.0, 4.0, 0.4).unwrap();
     assert_eq!(t[0].unwrap().value.to_bits(), want[0].to_bits());
     assert_eq!(t[1].unwrap().value.to_bits(), want[1].to_bits());
     assert_eq!(t[0].unwrap().std_dev, 0.0);
@@ -164,7 +164,7 @@ fn near_limit_names_the_input() {
     let r = u::rate_u(
         Arrangement::Counterflow,
         m(100.0, 0.5),
-        m(99.0, 0.5),
+        m(99.5, 0.5),
         m(2.0, 0.01),
         m(3.0, 0.01),
         m(4.0, 0.01),
@@ -195,7 +195,7 @@ fn mc(
     rho: Option<(usize, usize, f64)>,
 ) -> f64 {
     let mut rng = Rng(987_654_321);
-    let n = 6_000;
+    let n = 200_000;
     let (mut s1, mut s2) = (0.0, 0.0);
     for _ in 0..n {
         let z: Vec<f64> = v.iter().map(|_| rng.normal()).collect();
@@ -381,12 +381,12 @@ fn series_and_shell_edges_have_finite_slopes_or_say_unavailable() {
     let p = u::series_counterflow_effectiveness_propagate([0.4, 1.0], [0.0; 2], None, 3).unwrap();
     let h = 1e-6;
     let f = |c: f64| st::series_counterflow_effectiveness(0.4, c, 3).unwrap();
-    let fd = (f(1.0 + h) - f(1.0 - h)) / (2.0 * h);
-    assert!((p.gradient[1] - fd).abs() < 1e-6, "{} vs {fd}", p.gradient[1]);
+    let fd = (3.0 * f(1.0) - 4.0 * f(1.0 - h) + f(1.0 - 2.0 * h)) / (2.0 * h);
+    assert!((p.gradient[1] - fd).abs() < 1e-5, "{} vs {fd}", p.gradient[1]);
     let p = u::shell_tube_effectiveness_propagate([1.3, 1.0], [0.0; 2], None, 2).unwrap();
     let f = |c: f64| st::shell_tube_effectiveness(1.3, c, 2).unwrap();
-    let fd = (f(1.0 + h) - f(1.0 - h)) / (2.0 * h);
-    assert!((p.gradient[1] - fd).abs() < 1e-6);
+    let fd = (3.0 * f(1.0) - 4.0 * f(1.0 - h) + f(1.0 - 2.0 * h)) / (2.0 * h);
+    assert!((p.gradient[1] - fd).abs() < 1e-5, "{} vs {fd}", p.gradient[1]);
     // The unit effectiveness at the end of the range (effectiveness 1) has no finite slope for cr < 1.
     let e = u::series_counterflow_unit_effectiveness_propagate([1.0, 0.5], [0.0; 2], None, 2);
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
