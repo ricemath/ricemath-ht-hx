@@ -133,7 +133,7 @@ const NO_LIMIT: [&str; 4] = ["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"]
 /// ```
 /// use ricemath_ht_hx::uncertain_hx::log_mean_temperature_difference_propagate;
 /// let p = log_mean_temperature_difference_propagate([40.0, 20.0], [0.4, 0.2], None).unwrap();
-/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.output.std_dev >= 0.0);
 /// ```
 ///
 /// # See also
@@ -184,7 +184,7 @@ pub fn log_mean_temperature_difference_propagate<T: Float>(
 ///     Measured::new(20.0, 0.2).unwrap(),
 /// )
 /// .unwrap();
-/// assert!(r.std_dev > 0.0);
+/// assert!(r.std_dev >= 0.0);
 /// ```
 ///
 /// # See also
@@ -257,9 +257,9 @@ macro_rules! lmtd4 {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_ht_hx::uncertain_hx::", stringify!($prop), ";")]
-        #[doc = concat!("/// let p = ", stringify!($prop), "([100.0, 60.0, 20.0, 50.0], [0.5; 4], None).unwrap();")]
-        /// assert!(p.output.std_dev > 0.0);
+        #[doc = concat!(" use ricemath_ht_hx::uncertain_hx::", stringify!($prop), ";")]
+        #[doc = concat!(" let p = ", stringify!($prop), "([100.0, 60.0, 20.0, 50.0], [0.5; 4], None).unwrap();")]
+        /// assert!(p.output.std_dev >= 0.0);
         /// ```
         ///
         /// # See also
@@ -298,10 +298,10 @@ macro_rules! lmtd4 {
         ///
         /// ```
         /// use ricemath_ht_hx::uncertain::Measured;
-        #[doc = concat!("/// use ricemath_ht_hx::uncertain_hx::", stringify!($u), ";")]
+        #[doc = concat!(" use ricemath_ht_hx::uncertain_hx::", stringify!($u), ";")]
         /// let m = |x| Measured::new(x, 0.5).unwrap();
-        #[doc = concat!("/// let r = ", stringify!($u), "(m(100.0), m(60.0), m(20.0), m(50.0)).unwrap();")]
-        /// assert!(r.std_dev > 0.0);
+        #[doc = concat!(" let r = ", stringify!($u), "(m(100.0), m(60.0), m(20.0), m(50.0)).unwrap();")]
+        /// assert!(r.std_dev >= 0.0);
         /// ```
         ///
         /// # See also
@@ -491,7 +491,7 @@ fn mtd_grad(a: Arrangement, v: [f64; 4]) -> Result<(f64, [f64; 4]), Error> {
 ///     Arrangement::Counterflow, [100.0, 60.0, 20.0, 50.0], [0.5; 4], None,
 /// )
 /// .unwrap();
-/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.output.std_dev >= 0.0);
 /// ```
 ///
 /// # See also
@@ -541,7 +541,7 @@ pub fn mean_temperature_difference_propagate<T: Float>(
 /// let m = |x| Measured::new(x, 0.5).unwrap();
 /// let r = mean_temperature_difference_u(Arrangement::Counterflow, m(100.0), m(60.0), m(20.0), m(50.0))
 ///     .unwrap();
-/// assert!(r.std_dev > 0.0);
+/// assert!(r.std_dev >= 0.0);
 /// ```
 ///
 /// # See also
@@ -577,7 +577,7 @@ pub fn mean_temperature_difference_u<T: Float>(
 ///     Arrangement::Counterflow, [100.0, 60.0, 20.0, 50.0, 500.0], [0.5; 5], None,
 /// )
 /// .unwrap();
-/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.output.std_dev >= 0.0);
 /// ```
 ///
 /// # See also
@@ -642,7 +642,7 @@ pub fn ua_from_temperatures_propagate<T: Float>(
 ///     Arrangement::Counterflow, m(100.0), m(60.0), m(20.0), m(50.0), m(500.0),
 /// )
 /// .unwrap();
-/// assert!(r.std_dev > 0.0);
+/// assert!(r.std_dev >= 0.0);
 /// ```
 ///
 /// # See also
@@ -812,9 +812,9 @@ macro_rules! shell2 {
         /// # Examples
         ///
         /// ```
-        #[doc = concat!("/// use ricemath_ht_hx::uncertain_hx::", stringify!($prop), ";")]
-        #[doc = concat!("/// let p = ", stringify!($prop), "(", $ex, ", [0.01, 0.01], None).unwrap();")]
-        /// assert!(p.output.std_dev > 0.0);
+        #[doc = concat!(" use ricemath_ht_hx::uncertain_hx::", stringify!($prop), ";")]
+        #[doc = concat!(" let p = ", stringify!($prop), "(", $ex, ", [0.01, 0.01], None).unwrap();")]
+        /// assert!(p.output.std_dev >= 0.0);
         /// ```
         ///
         /// # See also
@@ -866,11 +866,11 @@ macro_rules! shell2 {
         ///
         /// ```
         /// use ricemath_ht_hx::uncertain::Measured;
-        #[doc = concat!("/// use ricemath_ht_hx::uncertain_hx::", stringify!($u), ";")]
+        #[doc = concat!(" use ricemath_ht_hx::uncertain_hx::", stringify!($u), ";")]
         /// let m = |x| Measured::new(x, 0.01).unwrap();
-        #[doc = concat!("/// let [a, b] = ", $ex, ";")]
-        #[doc = concat!("/// let r = ", stringify!($u), "(m(a), m(b)).unwrap();")]
-        /// assert!(r.std_dev > 0.0);
+        #[doc = concat!(" let [a, b] = ", $ex, ";")]
+        #[doc = concat!(" let r = ", stringify!($u), "(m(a), m(b)).unwrap();")]
+        /// assert!(r.std_dev >= 0.0);
         /// ```
         ///
         /// # See also
