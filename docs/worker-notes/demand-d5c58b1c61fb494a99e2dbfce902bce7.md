@@ -3,3 +3,4 @@ Plan: rewrite overview, expand glossary links, add How the parts fit together in
 - 2026-12-23T04:09:29Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
 - 2026-12-23T04:10:30Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
 - 2026-12-23T04:11:33Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
+- 2026-12-23T04:12:34Z launcher: no commit for 60 s; 367 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
