@@ -3,7 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>RiceMath.HtHx</AssemblyName>
     <RootNamespace>RiceMath.HtHx</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
+    <PackageId>RiceMath.HtHx</PackageId>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -13,5 +14,18 @@
     <Description>Heat exchanger calculations over the RiceMath C library.</Description>
     <Authors>Kevin J. Rice</Authors>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-ht-hx</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>Copyright (c) 2026 Kevin J. Rice</Copyright>
+    <PackageTags>heat-exchanger;ntu;lmtd;heat-transfer</PackageTags>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeDir holds runtimes/<rid>/native/<library>; the pack puts those files in the package. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

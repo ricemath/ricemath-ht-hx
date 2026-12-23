@@ -376,6 +376,49 @@ env RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" \
   RICEMATH_HT_HX_RESULTS="$PWD/target/csharp/fixture_results.tsv" \
   dotnet target/csharp/bin/RiceMath.HtHx.Tests/Release/net10.0/RiceMath.HtHx.Tests.dll
 
+step "C#: pack the NuGet package for this platform and replay it from a local folder"
+python3 -I - <<'CHECK_NUGET_VERSION'
+import pathlib
+import re
+import tomllib
+version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+project = pathlib.Path('csharp/src/RiceMath.HtHx.csproj').read_text()
+found = re.search(r'<Version>([^<]+)</Version>', project)
+assert found and found.group(1) == version, 'csproj version differs from Cargo.toml'
+CHECK_NUGET_VERSION
+NUGET_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/native target/csharp/pkg target/csharp/pkg-cache
+mkdir -p target/csharp/native/runtimes/linux-x64/native target/csharp/pkg target/csharp/pkg-cache
+cp target/release/libricemath_ht_hx_capi.so target/csharp/native/runtimes/linux-x64/native/
+dotnet pack csharp/src/RiceMath.HtHx.csproj -c Release -p:NativeDir="$PWD/target/csharp/native" -o target/csharp/pkg
+python3 -I - "$NUGET_VERSION" <<'CHECK_NUGET_PACKAGE'
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+version = sys.argv[1]
+with zipfile.ZipFile(f'target/csharp/pkg/RiceMath.HtHx.{version}.nupkg') as archive:
+    names = archive.namelist()
+    spec = ET.fromstring(archive.read('RiceMath.HtHx.nuspec'))
+ns = {'n': spec.tag.split('}')[0][1:]}
+meta = spec.find('n:metadata', ns)
+assert meta.findtext('n:id', namespaces=ns) == 'RiceMath.HtHx'
+assert meta.findtext('n:version', namespaces=ns) == version
+assert meta.find('n:license', ns).text == 'MIT OR Apache-2.0'
+assert meta.findtext('n:readme', namespaces=ns) == 'README.md'
+assert meta.find('n:repository', ns).get('url')
+assert meta.findtext('n:projectUrl', namespaces=ns) == 'https://ricemath.com'
+assert meta.find('n:dependencies', ns) is None or not list(meta.iter('{%s}dependency' % ns['n']))
+assert 'runtimes/linux-x64/native/libricemath_ht_hx_capi.so' in names
+assert 'README.md' in names
+assert any(name.endswith('RiceMath.HtHx.xml') for name in names), 'XML documentation missing'
+print('NuGet package metadata: passed')
+CHECK_NUGET_PACKAGE
+printf '<?xml version="1.0" encoding="utf-8"?>\n<configuration><packageSources><clear /><add key="local" value="%s" /></packageSources></configuration>\n' "$PWD/target/csharp/pkg" > target/csharp/nuget-package.config
+dotnet restore csharp/tests/RiceMath.HtHx.Tests.csproj --configfile target/csharp/nuget-package.config --packages target/csharp/pkg-cache -p:HtHxPackageVersion="$NUGET_VERSION"
+dotnet build csharp/tests/RiceMath.HtHx.Tests.csproj --no-restore -warnaserror -c Release -p:HtHxPackageVersion="$NUGET_VERSION"
+env -u RICEMATH_HT_HX_LIB RICEMATH_HT_HX_RESULTS="$PWD/target/csharp/fixture_results.tsv" \
+  dotnet target/csharp/bin/RiceMath.HtHx.Tests-package/Release/net10.0/RiceMath.HtHx.Tests.dll
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
