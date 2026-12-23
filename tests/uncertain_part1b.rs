@@ -77,7 +77,7 @@ fn peak_value_bits_and_gradient() {
         let (dn, de) = ((hi[0] - lo[0]) / (2.0 * h), (hi[1] - lo[1]) / (2.0 * h));
         let gn = p.ntu.unwrap().gradient[0];
         let ge = p.effectiveness.unwrap().gradient[0];
-        assert!((gn - dn).abs() < 1e-4 * (1.0 + dn.abs()), "{} {}", gn, dn);
-        assert!((ge - de).abs() < 1e-4 * (1.0 + de.abs()), "{} {}", ge, de);
+        assert!((gn - dn).abs() < 1e-4 * (1.0 + dn.abs()), "{gn} {dn}");
+        assert!((ge - de).abs() < 1e-4 * (1.0 + de.abs()), "{ge} {de}");
     }
 }

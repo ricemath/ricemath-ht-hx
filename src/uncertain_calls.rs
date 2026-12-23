@@ -793,7 +793,7 @@ pub fn crossflow_both_mixed_peak_propagate<T: Float>(
 ) -> Result<PeakPropagated<T>, UncertainError> {
     let one = |k: usize| {
         propagate_with(
-            |v| crossflow_both_mixed_peak::<T>(v[0]).map(|o| o[k]),
+            |v| crossflow_both_mixed_peak::<T>(v[0]).map(|[n, e]| if k == 0 { n } else { e }),
             |v| {
                 let [n, e] = crossflow_both_mixed_peak::<f64>(v[0])?;
                 let c = peak_condition::<Dual<2>>(Dual::variable(n, 0), Dual::variable(v[0], 1))?
