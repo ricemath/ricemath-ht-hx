@@ -36,9 +36,9 @@ fn grad2(key: &str, n: u32, v: [f64; 2]) -> [f64; 2] {
         "series_parallel_effectiveness" => {
             g(u::series_parallel_effectiveness_propagate(v, s, None, n))
         }
-        "series_parallel_unit_effectiveness" => g(
-            u::series_parallel_unit_effectiveness_propagate(v, s, None, n),
-        ),
+        "series_parallel_unit_effectiveness" => g(u::series_parallel_unit_effectiveness_propagate(
+            v, s, None, n,
+        )),
         other => panic!("function {other}"),
     }
 }
@@ -382,11 +382,19 @@ fn series_and_shell_edges_have_finite_slopes_or_say_unavailable() {
     let h = 1e-6;
     let f = |c: f64| st::series_counterflow_effectiveness(0.4, c, 3).unwrap();
     let fd = (3.0 * f(1.0) - 4.0 * f(1.0 - h) + f(1.0 - 2.0 * h)) / (2.0 * h);
-    assert!((p.gradient[1] - fd).abs() < 1e-5, "{} vs {fd}", p.gradient[1]);
+    assert!(
+        (p.gradient[1] - fd).abs() < 1e-5,
+        "{} vs {fd}",
+        p.gradient[1]
+    );
     let p = u::shell_tube_effectiveness_propagate([1.3, 1.0], [0.0; 2], None, 2).unwrap();
     let f = |c: f64| st::shell_tube_effectiveness(1.3, c, 2).unwrap();
     let fd = (3.0 * f(1.0) - 4.0 * f(1.0 - h) + f(1.0 - 2.0 * h)) / (2.0 * h);
-    assert!((p.gradient[1] - fd).abs() < 1e-5, "{} vs {fd}", p.gradient[1]);
+    assert!(
+        (p.gradient[1] - fd).abs() < 1e-5,
+        "{} vs {fd}",
+        p.gradient[1]
+    );
     // The unit effectiveness at the end of the range (effectiveness 1) has no finite slope for cr < 1.
     let e = u::series_counterflow_unit_effectiveness_propagate([1.0, 0.5], [0.0; 2], None, 2);
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));

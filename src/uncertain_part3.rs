@@ -23,12 +23,12 @@ use crate::flow::{
 };
 use crate::rating::{effectiveness, ntu, rate, size_ua};
 use crate::shell_tube::{
-    largest_effectiveness, series_counterflow_effectiveness,
-    series_counterflow_unit_effectiveness, series_parallel_effectiveness,
-    series_parallel_unit_effectiveness, shell_tube_effectiveness, shell_tube_ntu,
+    largest_effectiveness, series_counterflow_effectiveness, series_counterflow_unit_effectiveness,
+    series_parallel_effectiveness, series_parallel_unit_effectiveness, shell_tube_effectiveness,
+    shell_tube_ntu,
 };
 use crate::uncertain::{
-    Dual, Field, Limit, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning,
+    Dual, Field, Limit, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind, propagate_with, seed, split,
 };
 use crate::uncertain_calls::{counterflow_ntu_dual, crossflow_unmixed_ntu_plain};
@@ -215,9 +215,11 @@ pub(crate) fn ntu_grad(a: Arrangement, e: f64, cr: f64) -> Result<(f64, [f64; 2]
         Arrangement::CrossflowCminMixed => {
             cm::crossflow_cmin_mixed_ntu::<Dual<2>>(d[0], d[1])?.gradient()
         }
-        Arrangement::CrossflowBothMixed => return Err(ntu::<f64>(a, e, cr).err().unwrap_or(
-            Error::NoValue { reason: "no inverse" },
-        )),
+        Arrangement::CrossflowBothMixed => {
+            return Err(ntu::<f64>(a, e, cr).err().unwrap_or(Error::NoValue {
+                reason: "no inverse",
+            }));
+        }
     };
     Ok((v, g))
 }
@@ -438,25 +440,25 @@ pair_n!(series_counterflow_unit_effectiveness_u, series_counterflow_unit_effecti
     limits: |_, _| [(EFF, 0.0, 1.0), CR],
     grad: |v, n| series_cf_grad(true, v[0], v[1], n));
 pair_n!(series_parallel_effectiveness_u, series_parallel_effectiveness_propagate,
-    series_parallel_effectiveness, unit_effectiveness, cr, "[0.3, 0.5]",
-    limits: |v, _| [("unit_effectiveness", 0.0, 1.0 / (1.0 + v[1])), CR],
-    grad: |v, n| {
-        series_parallel_effectiveness::<f64>(v[0], v[1], n)?;
-        let d = seed(v);
-        let s = Dual::<2>::ONE + d[1];
-        let t = -((-d[0] * s).ln_1p() * k::<2>(f64::from(n))).exp_m1() / s;
-        Ok(t.gradient())
-    });
+series_parallel_effectiveness, unit_effectiveness, cr, "[0.3, 0.5]",
+limits: |v, _| [("unit_effectiveness", 0.0, 1.0 / (1.0 + v[1])), CR],
+grad: |v, n| {
+    series_parallel_effectiveness::<f64>(v[0], v[1], n)?;
+    let d = seed(v);
+    let s = Dual::<2>::ONE + d[1];
+    let t = -((-d[0] * s).ln_1p() * k::<2>(f64::from(n))).exp_m1() / s;
+    Ok(t.gradient())
+});
 pair_n!(series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate,
-    series_parallel_unit_effectiveness, effectiveness, cr, "[0.3, 0.5]",
-    limits: |v, _| [(EFF, 0.0, 1.0 / (1.0 + v[1])), CR],
-    grad: |v, n| {
-        series_parallel_unit_effectiveness::<f64>(v[0], v[1], n)?;
-        let d = seed(v);
-        let s = Dual::<2>::ONE + d[1];
-        let t = -((-d[0] * s).ln_1p() / k::<2>(f64::from(n))).exp_m1() / s;
-        Ok(t.gradient())
-    });
+series_parallel_unit_effectiveness, effectiveness, cr, "[0.3, 0.5]",
+limits: |v, _| [(EFF, 0.0, 1.0 / (1.0 + v[1])), CR],
+grad: |v, n| {
+    series_parallel_unit_effectiveness::<f64>(v[0], v[1], n)?;
+    let d = seed(v);
+    let s = Dual::<2>::ONE + d[1];
+    let t = -((-d[0] * s).ln_1p() / k::<2>(f64::from(n))).exp_m1() / s;
+    Ok(t.gradient())
+});
 
 pair!(counterflow_effectiveness_u, counterflow_effectiveness_propagate,
     counterflow_effectiveness, ntu, cr, "[2.0, 0.5]",
@@ -751,7 +753,13 @@ fn sided<T: Float, const N: usize, const M: usize>(
         warning: None,
     };
     if seam {
-        apply_checks(&mut dummy, &values, &std_devs, correlation, &cap_seam::<N>());
+        apply_checks(
+            &mut dummy,
+            &values,
+            &std_devs,
+            correlation,
+            &cap_seam::<N>(),
+        );
     }
     let at_seam = dummy.warning.is_some();
     let mut outs: [Out<T, N>; M] = [Err(Unavailable { reason: "" }); M];
@@ -760,7 +768,10 @@ fn sided<T: Float, const N: usize, const M: usize>(
     for (m, slot) in outs.iter_mut().enumerate() {
         let run = |side: bool| {
             propagate_with(
-                |v| plain(v).and_then(|a| a.get(m).copied().ok_or(Error::NoValue { reason: "output" })),
+                |v| {
+                    plain(v)
+                        .and_then(|a| a.get(m).copied().ok_or(Error::NoValue { reason: "output" }))
+                },
                 |v| grad(v, side).map(|g| g.get(m).copied().unwrap_or([0.0; N])),
                 values,
                 std_devs,
@@ -1018,11 +1029,7 @@ fn phi_d<const N: usize>(s: Dual<N>) -> Dual<N> {
     -(-s).exp_m1() / s
 }
 
-fn profile_d(
-    parallel: bool,
-    v: &[Dual<6>; 6],
-    hot_min: bool,
-) -> Result<[Dual<6>; 2], Error> {
+fn profile_d(parallel: bool, v: &[Dual<6>; 6], hot_min: bool) -> Result<[Dual<6>; 2], Error> {
     let [thi, tci, ch, cc, ua, z] = *v;
     let one = Dual::<6>::ONE;
     if parallel {
@@ -1124,7 +1131,15 @@ macro_rules! profile {
     };
 }
 
-profile!(counterflow_temperatures_at_u, counterflow_temperatures_at_propagate,
-    counterflow_temperatures_at, false);
-profile!(parallel_flow_temperatures_at_u, parallel_flow_temperatures_at_propagate,
-    parallel_flow_temperatures_at, true);
+profile!(
+    counterflow_temperatures_at_u,
+    counterflow_temperatures_at_propagate,
+    counterflow_temperatures_at,
+    false
+);
+profile!(
+    parallel_flow_temperatures_at_u,
+    parallel_flow_temperatures_at_propagate,
+    parallel_flow_temperatures_at,
+    true
+);
