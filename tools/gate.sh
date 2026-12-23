@@ -296,6 +296,15 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: optional uncertainty header, layout and inclusion tests"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_layout.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_layout
+target/capi/uncertain_layout
+for f in uncertain_coexist uncertain_coexist_rev; do
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/$f.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/$f
+  target/capi/$f
+done
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain_coexist.cpp target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_coexist_cpp
+target/capi/uncertain_coexist_cpp
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-ht-hx-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_ht_hx_capi.a
