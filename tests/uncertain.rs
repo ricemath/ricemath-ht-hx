@@ -129,15 +129,16 @@ fn std_dev_is_the_quadrature_sum_and_follows_the_correlation() {
     assert!(e.to_string().contains("std_dev"));
 }
 
+type P4 = fn(f64, f64, f64, f64) -> Result<f64, Error>;
+type U4 = fn(
+    [f64; 4],
+    [f64; 4],
+    Option<&[[f64; 4]; 4]>,
+) -> Result<ricemath_ht_hx::uncertain::Propagated<f64, 4>, UncertainError>;
+
 #[test]
 fn lmtd_gradients_and_bits() {
     let t = [100.0, 60.0, 20.0, 50.0];
-    type P4 = fn(f64, f64, f64, f64) -> Result<f64, Error>;
-    type U4 = fn(
-        [f64; 4],
-        [f64; 4],
-        Option<&[[f64; 4]; 4]>,
-    ) -> Result<ricemath_ht_hx::uncertain::Propagated<f64, 4>, UncertainError>;
     let pairs: [(bool, P4, U4); 2] = [
         (false, lmtd::counterflow_lmtd, u::counterflow_lmtd_propagate),
         (
@@ -312,18 +313,18 @@ fn small_p_and_r_equal_one_have_no_nan() {
     assert_eq!(g, [0.0, 0.0]);
 }
 
-/// Fixed-seed Monte Carlo: the std_dev of the uncertain call agrees with the sample.
+/// Fixed-seed Monte Carlo: the `std_dev` of the uncertain call agrees with the sample.
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> f64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 

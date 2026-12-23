@@ -387,7 +387,7 @@ pub fn p_and_r_propagate<T: Float>(
 ) -> Result<[Propagated<T, 4>; 2], crate::uncertain::UncertainError> {
     let one = |k: usize| -> Result<Propagated<T, 4>, crate::uncertain::UncertainError> {
         let mut p = propagate_with(
-            |v| p_and_r::<T>(v[0], v[1], v[2], v[3]).map(|o| o[k.min(1)]),
+            |v| p_and_r::<T>(v[0], v[1], v[2], v[3]).map(|[p, r]| if k == 0 { p } else { r }),
             |v| pr_grads(v).map(|(_, _, gp, gr)| if k == 0 { gp } else { gr }),
             values,
             std_devs,
@@ -976,12 +976,11 @@ shell2!(shell_j2_ntu1_u, shell_j2_ntu1_propagate, shell_j2_ntu1, p, r, "[0.4, 0.
     grad: |v: [f64; 2]| j2_ntu_grad(v[0], v[1]).map(|x| x.1),
     seam: None);
 
+/// An NTU function with its gradient.
+type NtuGradFn = fn(f64, f64) -> Result<(f64, [f64; 2]), Error>;
+
 /// The gradient of the correction factor `F = N_f / N` for the NTU function `other`.
-fn ratio_grad(
-    p: f64,
-    r: f64,
-    other: fn(f64, f64) -> Result<(f64, [f64; 2]), Error>,
-) -> Result<[f64; 2], Error> {
+fn ratio_grad(p: f64, r: f64, other: NtuGradFn) -> Result<[f64; 2], Error> {
     counter_ntu_p::<f64>(p, r)?;
     if p <= 0.0 {
         // F = 1 for every r, and the slope in p is 0 (both NTU series start x + (1 + r) x^2 / 2).
