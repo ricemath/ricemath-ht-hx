@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from mpmath import diff, exp, log, mp, mpf, nstr
 
 if TYPE_CHECKING:
+    # The context creates mpf dynamically; its concrete base is available to type checkers.
     from mpmath.ctx_mp_python import _mpf
 
 mp.dps = 50
@@ -94,7 +95,7 @@ def counterflow(ntu: _mpf, cr: _mpf) -> _mpf:
 
 def lmtd(a: _mpf, b: _mpf) -> _mpf:
     """Calculate the log mean difference from its main formula."""
-    return (a - b) / log(a / b)
+    return (a - b) / log(mp.fdiv(a, b))
 
 
 def seam_rows() -> list[tuple[str, str, _mpf, _mpf, _mpf, str]]:
