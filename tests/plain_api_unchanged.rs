@@ -11,14 +11,18 @@
 //! `capi/include/ricemath_hx.h`), and `val<TAB>type<TAB>name<TAB>arrangement<TAB>count<TAB>
 //! inputs<TAB>results` with all numbers as hex bits. A new function is allowed; a changed or
 //! missing pinned item fails and names the function.
-#![expect( clippy::too_many_lines, clippy::cognitive_complexity, reason = "the dispatch and point tables are long flat lists of functions" )]
+#![expect(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "the dispatch and point tables are long flat lists of functions"
+)]
 
+use core::fmt::Write as _;
 use ricemath_ht_hx::{Arrangement, Float};
 use ricemath_ht_hx::{batch, correction, crossflow_both_mixed_f as cbf, crossflow_inverse as cinv};
 use ricemath_ht_hx::{crossflow_mixed as cm, crossflow_unmixed as cu, flow, flow_inverse as fi};
 use ricemath_ht_hx::{lmtd, rating, shell_f_h as sf, shell_j_x as sj, shell_tube as st};
 use std::collections::BTreeMap;
-use core::fmt::Write as _;
 use std::fs;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
@@ -56,7 +60,9 @@ fn arrangement(code: &str, count: u32) -> Option<Arrangement> {
     Some(match code {
         "0" => Arrangement::Counterflow,
         "1" => Arrangement::ParallelFlow,
-        "2" => Arrangement::ShellTube { shell_passes: count },
+        "2" => Arrangement::ShellTube {
+            shell_passes: count,
+        },
         "3" => Arrangement::CrossflowUnmixed,
         "4" => Arrangement::CrossflowCmaxMixed,
         "5" => Arrangement::CrossflowCminMixed,
@@ -227,9 +233,7 @@ fn points(name: &str) -> Vec<Point> {
         "phase_change_effectiveness" | "phase_change_ntu" | "crossflow_both_mixed_peak" => {
             mk(one_in, false, false)
         }
-        "counterflow_temperatures_at" | "parallel_flow_temperatures_at" => {
-            mk(rate6, false, false)
-        }
+        "counterflow_temperatures_at" | "parallel_flow_temperatures_at" => mk(rate6, false, false),
         "log_mean_temperature_difference" => {
             mk(&[&[70.0, 40.0], &[50.0, 20.0], &[30.0, 45.0]], false, false)
         }
@@ -254,42 +258,77 @@ fn points(name: &str) -> Vec<Point> {
         | "shell_j2_ntu1" => mk(p_r, false, false),
         "shell_f_p" | "shell_j_p" | "shell_x_p" | "shell_j2_p" => mk(ntu1_r, false, false),
         "shell_tube_effectiveness" => mk(ntu_cr, false, true),
-        "series_counterflow_effectiveness" => {
-            mk(eff_cr, false, true)
-        }
+        "series_counterflow_effectiveness" => mk(eff_cr, false, true),
         "shell_tube_ntu" | "series_counterflow_unit_effectiveness" => mk(eff_cr, false, true),
-        "series_parallel_effectiveness" | "series_parallel_unit_effectiveness" | "parallel_flow_ntu" => {
-            mk(&[&[0.2, 0.5], &[0.3, 0.8], &[0.4, 0.25]], false, true)
-        }
+        "series_parallel_effectiveness"
+        | "series_parallel_unit_effectiveness"
+        | "parallel_flow_ntu" => mk(&[&[0.2, 0.5], &[0.3, 0.8], &[0.4, 0.25]], false, true),
         n if n.ends_with("_ntu") => mk(eff_cr, false, false),
         _ => mk(ntu_cr, false, false),
     }
 }
 
 const NAMES: &[&str] = &[
-    "counterflow_effectiveness", "parallel_flow_effectiveness", "phase_change_effectiveness",
-    "counterflow_ntu", "parallel_flow_ntu", "phase_change_ntu", "counterflow_temperatures_at",
-    "parallel_flow_temperatures_at", "log_mean_temperature_difference", "counterflow_lmtd",
-    "parallel_flow_lmtd", "p_and_r", "mean_temperature_difference", "ua_from_temperatures",
-    "effectiveness", "ntu", "rate", "size_ua", "shell_tube_correction_factor",
-    "shell_tube_max_p", "correction_factor", "crossflow_both_mixed_correction_factor",
-    "crossflow_unmixed_ntu", "crossflow_cmax_mixed_effectiveness",
-    "crossflow_cmin_mixed_effectiveness", "crossflow_both_mixed_effectiveness",
-    "crossflow_cmax_mixed_ntu", "crossflow_cmin_mixed_ntu", "crossflow_both_mixed_peak",
-    "crossflow_both_mixed_ntu", "crossflow_unmixed_effectiveness",
-    "crossflow_unmixed_effectiveness_approx", "shell_f_p", "shell_f_ntu1",
-    "shell_f_correction_factor", "shell_j_p", "shell_j_ntu1", "shell_j_correction_factor",
-    "shell_x_p", "shell_x_ntu1", "shell_x_correction_factor", "shell_j2_p", "shell_j2_ntu1",
-    "shell_j2_correction_factor", "shell_tube_effectiveness", "shell_tube_ntu",
-    "series_counterflow_effectiveness", "series_counterflow_unit_effectiveness",
-    "series_parallel_effectiveness", "series_parallel_unit_effectiveness",
+    "counterflow_effectiveness",
+    "parallel_flow_effectiveness",
+    "phase_change_effectiveness",
+    "counterflow_ntu",
+    "parallel_flow_ntu",
+    "phase_change_ntu",
+    "counterflow_temperatures_at",
+    "parallel_flow_temperatures_at",
+    "log_mean_temperature_difference",
+    "counterflow_lmtd",
+    "parallel_flow_lmtd",
+    "p_and_r",
+    "mean_temperature_difference",
+    "ua_from_temperatures",
+    "effectiveness",
+    "ntu",
+    "rate",
+    "size_ua",
+    "shell_tube_correction_factor",
+    "shell_tube_max_p",
+    "correction_factor",
+    "crossflow_both_mixed_correction_factor",
+    "crossflow_unmixed_ntu",
+    "crossflow_cmax_mixed_effectiveness",
+    "crossflow_cmin_mixed_effectiveness",
+    "crossflow_both_mixed_effectiveness",
+    "crossflow_cmax_mixed_ntu",
+    "crossflow_cmin_mixed_ntu",
+    "crossflow_both_mixed_peak",
+    "crossflow_both_mixed_ntu",
+    "crossflow_unmixed_effectiveness",
+    "crossflow_unmixed_effectiveness_approx",
+    "shell_f_p",
+    "shell_f_ntu1",
+    "shell_f_correction_factor",
+    "shell_j_p",
+    "shell_j_ntu1",
+    "shell_j_correction_factor",
+    "shell_x_p",
+    "shell_x_ntu1",
+    "shell_x_correction_factor",
+    "shell_j2_p",
+    "shell_j2_ntu1",
+    "shell_j2_correction_factor",
+    "shell_tube_effectiveness",
+    "shell_tube_ntu",
+    "series_counterflow_effectiveness",
+    "series_counterflow_unit_effectiveness",
+    "series_parallel_effectiveness",
+    "series_parallel_unit_effectiveness",
 ];
 
 fn hexes(v: &[u64]) -> String {
     if v.is_empty() {
         return "err".to_string();
     }
-    v.iter().map(|b| format!("{b:x}")).collect::<Vec<_>>().join(",")
+    v.iter()
+        .map(|b| format!("{b:x}"))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 /// Public `pub fn` signatures of `src/` (top level), by name.
@@ -317,7 +356,11 @@ fn source_signatures() -> BTreeMap<String, String> {
                 let sig = sig.split('{').next().unwrap();
                 let sig = sig.split_whitespace().collect::<Vec<_>>().join(" ");
                 let sig = sig.replace("( ", "(").replace(", )", ")");
-                let name = sig["pub fn ".len()..].split(['<', '(']).next().unwrap().to_string();
+                let name = sig["pub fn ".len()..]
+                    .split(['<', '('])
+                    .next()
+                    .unwrap()
+                    .to_string();
                 out.insert(name, sig);
             }
         }
@@ -334,7 +377,13 @@ fn header_declarations() -> BTreeMap<String, String> {
         if (line.starts_with("int32_t rm_hx_") || line.starts_with("const char *rm_hx_"))
             && line.ends_with(");")
         {
-            let name = line.split('(').next().unwrap().rsplit([' ', '*']).next().unwrap();
+            let name = line
+                .split('(')
+                .next()
+                .unwrap()
+                .rsplit([' ', '*'])
+                .next()
+                .unwrap();
             out.insert(name.to_string(), line.to_string());
         }
     }
@@ -383,7 +432,9 @@ fn check_value<T: Bits>(f: &[&str], failures: &mut Vec<String>) {
         if s == "err" {
             Vec::new()
         } else {
-            s.split(',').map(|h| u64::from_str_radix(h, 16).unwrap()).collect()
+            s.split(',')
+                .map(|h| u64::from_str_radix(h, 16).unwrap())
+                .collect()
         }
     };
     let inputs: Vec<T> = parse(f[5]).into_iter().map(T::from_bits_u64).collect();
@@ -407,7 +458,10 @@ fn plain_signatures_and_results_are_pinned() {
     let sigs = source_signatures();
     let decls = header_declarations();
     let (mut failures, mut counts) = (Vec::new(), [0usize; 3]);
-    for line in data.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
+    for line in data
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    {
         let f: Vec<&str> = line.split('\t').collect();
         match f[0] {
             "sig" => {
@@ -433,8 +487,15 @@ fn plain_signatures_and_results_are_pinned() {
             other => failures.push(format!("unknown line kind {other}")),
         }
     }
-    assert!(failures.is_empty(), "plain API changed:\n{}", failures.join("\n"));
-    assert!(counts[0] >= 50 && counts[1] >= 70 && counts[2] >= 300, "{counts:?}");
+    assert!(
+        failures.is_empty(),
+        "plain API changed:\n{}",
+        failures.join("\n")
+    );
+    assert!(
+        counts[0] >= 50 && counts[1] >= 70 && counts[2] >= 300,
+        "{counts:?}"
+    );
 }
 
 #[test]
