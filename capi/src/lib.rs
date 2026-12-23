@@ -396,6 +396,32 @@ arranged!("Duty in capacity-rate times temperature units; outlets in inlet tempe
 arranged!("Effectiveness by arrangement code (dimensionless).", rm_hx_effectiveness_f32, f32, f32, ricemath_ht_hx::rating::effectiveness, 4, ntu, cr);
 #[rustfmt::skip]
 arranged!("Duty in capacity-rate times temperature units; outlets in inlet temperature units.", rm_hx_rate_f32, f32, RmHxRating<f32>, ricemath_ht_hx::rating::rate, 7, t_hot_in, t_cold_in, c_hot, c_cold, ua);
+#[rustfmt::skip]
+two!("Crossflow both mixed correction factor (dimensionless).", rm_hx_crossflow_both_mixed_correction_factor, rm_hx_crossflow_both_mixed_correction_factor_f32, ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor, p, r);
+#[rustfmt::skip]
+two!("Shell f p (dimensionless).", rm_hx_shell_f_p, rm_hx_shell_f_p_f32, ricemath_ht_hx::shell_f_h::shell_f_p, ntu1, r);
+#[rustfmt::skip]
+two!("Shell f ntu1 (dimensionless).", rm_hx_shell_f_ntu1, rm_hx_shell_f_ntu1_f32, ricemath_ht_hx::shell_f_h::shell_f_ntu1, p, r);
+#[rustfmt::skip]
+two!("Shell f correction factor (dimensionless).", rm_hx_shell_f_correction_factor, rm_hx_shell_f_correction_factor_f32, ricemath_ht_hx::shell_f_h::shell_f_correction_factor, p, r);
+#[rustfmt::skip]
+two!("Shell j p (dimensionless).", rm_hx_shell_j_p, rm_hx_shell_j_p_f32, ricemath_ht_hx::shell_j_x::shell_j_p, ntu1, r);
+#[rustfmt::skip]
+two!("Shell j ntu1 (dimensionless).", rm_hx_shell_j_ntu1, rm_hx_shell_j_ntu1_f32, ricemath_ht_hx::shell_j_x::shell_j_ntu1, p, r);
+#[rustfmt::skip]
+two!("Shell j correction factor (dimensionless).", rm_hx_shell_j_correction_factor, rm_hx_shell_j_correction_factor_f32, ricemath_ht_hx::shell_j_x::shell_j_correction_factor, p, r);
+#[rustfmt::skip]
+two!("Shell x p (dimensionless).", rm_hx_shell_x_p, rm_hx_shell_x_p_f32, ricemath_ht_hx::shell_j_x::shell_x_p, ntu1, r);
+#[rustfmt::skip]
+two!("Shell x ntu1 (dimensionless).", rm_hx_shell_x_ntu1, rm_hx_shell_x_ntu1_f32, ricemath_ht_hx::shell_j_x::shell_x_ntu1, p, r);
+#[rustfmt::skip]
+two!("Shell x correction factor (dimensionless).", rm_hx_shell_x_correction_factor, rm_hx_shell_x_correction_factor_f32, ricemath_ht_hx::shell_j_x::shell_x_correction_factor, p, r);
+#[rustfmt::skip]
+two!("Shell j2 p (dimensionless).", rm_hx_shell_j2_p, rm_hx_shell_j2_p_f32, ricemath_ht_hx::shell_j_x::shell_j2_p, ntu1, r);
+#[rustfmt::skip]
+two!("Shell j2 ntu1 (dimensionless).", rm_hx_shell_j2_ntu1, rm_hx_shell_j2_ntu1_f32, ricemath_ht_hx::shell_j_x::shell_j2_ntu1, p, r);
+#[rustfmt::skip]
+two!("Shell j2 correction factor (dimensionless).", rm_hx_shell_j2_correction_factor, rm_hx_shell_j2_correction_factor_f32, ricemath_ht_hx::shell_j_x::shell_j2_correction_factor, p, r);
 macro_rules! series {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $k:expr, $($arg:ident),+) => {
         series!(@one $doc, $f64, f64, $core, $k, $($arg),+);

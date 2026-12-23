@@ -115,6 +115,45 @@ int32_t rm_hx_rate(int32_t arrangement, uint32_t shell_passes, double t_hot_in, 
 int32_t rm_hx_effectiveness_f32(int32_t arrangement, uint32_t shell_passes, float ntu, float cr, float *out, rm_hx_error_detail *detail);
 /* rating: Duty in capacity-rate times temperature units; outlets in inlet temperature units. */
 int32_t rm_hx_rate_f32(int32_t arrangement, uint32_t shell_passes, float t_hot_in, float t_cold_in, float c_hot, float c_cold, float ua, rm_hx_rating_f32 *out, rm_hx_error_detail *detail);
+/* crossflow_both_mixed_f: Crossflow both mixed correction factor (dimensionless). */
+int32_t rm_hx_crossflow_both_mixed_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_crossflow_both_mixed_correction_factor_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_f_h: Shell f p (dimensionless). */
+int32_t rm_hx_shell_f_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_f_p_f32(float ntu1, float r, float *out, rm_hx_error_detail *detail);
+/* shell_f_h: Shell f ntu1 (dimensionless). */
+int32_t rm_hx_shell_f_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_f_ntu1_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_f_h: Shell f correction factor (dimensionless). */
+int32_t rm_hx_shell_f_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_f_correction_factor_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell j p (dimensionless). */
+int32_t rm_hx_shell_j_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_j_p_f32(float ntu1, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell j ntu1 (dimensionless). */
+int32_t rm_hx_shell_j_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_j_ntu1_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell j correction factor (dimensionless). */
+int32_t rm_hx_shell_j_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_j_correction_factor_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell x p (dimensionless). */
+int32_t rm_hx_shell_x_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_x_p_f32(float ntu1, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell x ntu1 (dimensionless). */
+int32_t rm_hx_shell_x_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_x_ntu1_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell x correction factor (dimensionless). */
+int32_t rm_hx_shell_x_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_x_correction_factor_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell j2 p (dimensionless). */
+int32_t rm_hx_shell_j2_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_j2_p_f32(float ntu1, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell j2 ntu1 (dimensionless). */
+int32_t rm_hx_shell_j2_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_j2_ntu1_f32(float p, float r, float *out, rm_hx_error_detail *detail);
+/* shell_j_x: Shell j2 correction factor (dimensionless). */
+int32_t rm_hx_shell_j2_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+int32_t rm_hx_shell_j2_correction_factor_f32(float p, float r, float *out, rm_hx_error_detail *detail);
 /* lmtd: P and R of the temperatures; `out` holds two values, P then R (dimensionless). */
 int32_t rm_hx_p_and_r(double t_in, double t_out, double t_other_in, double t_other_out, double *out, rm_hx_error_detail *detail);
 int32_t rm_hx_p_and_r_f32(float t_in, float t_out, float t_other_in, float t_other_out, float *out, rm_hx_error_detail *detail);
