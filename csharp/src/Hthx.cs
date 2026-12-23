@@ -973,4 +973,342 @@ public static class Hthx
 
         return result;
     }
+
+    /// <summary>shell: CrossflowBothMixedCorrectionFactor (64-bit form).</summary>
+    public static double CrossflowBothMixedCorrectionFactor(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_crossflow_both_mixed_correction_factor(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: CrossflowBothMixedCorrectionFactor (32-bit form).</summary>
+    public static float CrossflowBothMixedCorrectionFactor(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_crossflow_both_mixed_correction_factor_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellFP (64-bit form).</summary>
+    public static double ShellFP(double ntu1, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_f_p(ntu1, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellFP (32-bit form).</summary>
+    public static float ShellFP(float ntu1, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_f_p_f32(ntu1, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellFNtu1 (64-bit form).</summary>
+    public static double ShellFNtu1(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_f_ntu1(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellFNtu1 (32-bit form).</summary>
+    public static float ShellFNtu1(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_f_ntu1_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellFCorrectionFactor (64-bit form).</summary>
+    public static double ShellFCorrectionFactor(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_f_correction_factor(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellFCorrectionFactor (32-bit form).</summary>
+    public static float ShellFCorrectionFactor(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_f_correction_factor_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJP (64-bit form).</summary>
+    public static double ShellJP(double ntu1, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j_p(ntu1, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJP (32-bit form).</summary>
+    public static float ShellJP(float ntu1, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j_p_f32(ntu1, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJNtu1 (64-bit form).</summary>
+    public static double ShellJNtu1(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j_ntu1(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJNtu1 (32-bit form).</summary>
+    public static float ShellJNtu1(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j_ntu1_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJCorrectionFactor (64-bit form).</summary>
+    public static double ShellJCorrectionFactor(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j_correction_factor(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJCorrectionFactor (32-bit form).</summary>
+    public static float ShellJCorrectionFactor(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j_correction_factor_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellXP (64-bit form).</summary>
+    public static double ShellXP(double ntu1, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_x_p(ntu1, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellXP (32-bit form).</summary>
+    public static float ShellXP(float ntu1, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_x_p_f32(ntu1, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellXNtu1 (64-bit form).</summary>
+    public static double ShellXNtu1(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_x_ntu1(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellXNtu1 (32-bit form).</summary>
+    public static float ShellXNtu1(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_x_ntu1_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellXCorrectionFactor (64-bit form).</summary>
+    public static double ShellXCorrectionFactor(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_x_correction_factor(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellXCorrectionFactor (32-bit form).</summary>
+    public static float ShellXCorrectionFactor(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_x_correction_factor_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJ2P (64-bit form).</summary>
+    public static double ShellJ2P(double ntu1, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j2_p(ntu1, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJ2P (32-bit form).</summary>
+    public static float ShellJ2P(float ntu1, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j2_p_f32(ntu1, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJ2Ntu1 (64-bit form).</summary>
+    public static double ShellJ2Ntu1(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j2_ntu1(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJ2Ntu1 (32-bit form).</summary>
+    public static float ShellJ2Ntu1(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j2_ntu1_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJ2CorrectionFactor (64-bit form).</summary>
+    public static double ShellJ2CorrectionFactor(double p, double r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j2_correction_factor(p, r, out double result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>shell: ShellJ2CorrectionFactor (32-bit form).</summary>
+    public static float ShellJ2CorrectionFactor(float p, float r)
+    {
+        ErrorDetail detail = default;
+        int status = Native.rm_hx_shell_j2_correction_factor_f32(p, r, out float result, ref detail);
+        if (status != 0)
+        {
+            throw HtHxException.FromStatus(status, in detail);
+        }
+
+        return result;
+    }
 }
