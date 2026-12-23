@@ -1,7 +1,8 @@
 <Project>
   <PropertyGroup>
+    <CsharpVariant Condition="'$(HtHxPackageVersion)' != ''">-package</CsharpVariant>
     <CsharpTarget>$(MSBuildThisFileDirectory)../target/csharp/</CsharpTarget>
-    <BaseIntermediateOutputPath>$(CsharpTarget)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(CsharpTarget)bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(CsharpTarget)obj/$(MSBuildProjectName)$(CsharpVariant)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(CsharpTarget)bin/$(MSBuildProjectName)$(CsharpVariant)/</BaseOutputPath>
   </PropertyGroup>
 </Project>
