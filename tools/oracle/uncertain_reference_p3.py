@@ -12,8 +12,8 @@ import importlib
 import pathlib
 import sys
 from collections.abc import Callable
-from typing import Any
 from functools import partial
+from typing import Any
 
 import mpmath as mp
 
