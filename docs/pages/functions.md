@@ -105,6 +105,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
 
+**More detail:** The returned share multiplies the largest possible duty to give actual duty. The [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) uses an exponential for unequal capacity rates. At equal rates the share is NTU divided by one plus NTU, which avoids division by a vanishing difference.
+
+**How it fits:** Use this result in the heat balance performed by [`rate`](#rate). Use [`counterflow_ntu`](#counterflow_ntu) to work backward from a required share.
+
 **Inputs:**
 
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
@@ -119,6 +123,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### parallel_flow_effectiveness
 
 **In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
+
+**More detail:** The result is the fraction of possible duty for streams that enter at the same end. The [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) subtracts an exponential from one and divides by one plus Cr. For positive Cr the share approaches one divided by one plus Cr as NTU grows.
+
+**How it fits:** Compare with [`counterflow_effectiveness`](#counterflow_effectiveness) for opposite flow directions. Use [`parallel_flow_ntu`](#parallel_flow_ntu) for sizing.
 
 **Inputs:**
 
@@ -135,6 +143,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
 
+**More detail:** The result describes a stream exchanging heat with a fixed-temperature partner. The [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) gives one minus the exponential of negative NTU. The implementation uses the small-argument exponential operation to retain accuracy when NTU is small.
+
+**How it fits:** Every arrangement reduces to this relation at Cr = 0. Use [`phase_change_ntu`](#phase_change_ntu) to find the size from the share.
+
 **Inputs:**
 
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
@@ -148,6 +160,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### shell_tube_effectiveness
 
 **In plain words:** Tells you what share of the possible heat moves through equal shell-and-tube casings connected in turn. Use it when each casing has one shell pass and an even number of tube passes.
+
+**More detail:** The result covers the whole set of equal casings. The [shell-and-tube model](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) first evaluates one casing at total NTU divided by the shell count. It then joins their temperature balances in opposite stream order, with a separate form at Cr = 1.
+
+**How it fits:** Use [`shell_tube_ntu`](#shell_tube_ntu) to find the total size needed. For units whose individual heat shares are already known, use [`series_counterflow_effectiveness`](#series_counterflow_effectiveness).
 
 **Inputs:**
 
@@ -165,6 +181,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
 
+**More detail:** The result accounts for temperature variation across both streams. The exact [crossflow model](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger) adds positive terms formed from Poisson tails. Weights measured relative to the largest weight keep the sum usable at large NTU. Both number formats use an f64 calculation, with NTU limited to 1000000.
+
+**How it fits:** Use [`crossflow_unmixed_ntu`](#crossflow_unmixed_ntu) for the matching inverse. Use [`crossflow_unmixed_effectiveness_approx`](#crossflow_unmixed_effectiveness_approx) for a quicker estimate.
+
 **Inputs:**
 
 - `ntu`: no unit; exchanger size as NTU; finite in [0, 1000000].
@@ -179,6 +199,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### crossflow_unmixed_effectiveness_approx
 
 **In plain words:** Estimates what share of the possible heat moves when both crossing streams stay in separate channels. Use it when a quick estimate is sufficient.
+
+**More detail:** The result estimates the share without summing the exact series. This [effectiveness–NTU approximation](https://en.wikipedia.org/wiki/NTU_method) combines exponentials with NTU raised to powers 0.22 and 0.78. It is evaluated in f64 for both number formats. Its absolute difference from the exact series is below 0.04 on the tested grid through NTU = 50; this is not a bound for every accepted input.
+
+**How it fits:** Use [`crossflow_unmixed_effectiveness`](#crossflow_unmixed_effectiveness) when the exact model is needed. Its inverse is [`crossflow_unmixed_ntu`](#crossflow_unmixed_ntu), which inverts the exact series rather than this estimate.
 
 **Inputs:**
 
@@ -195,6 +219,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
 
+**More detail:** The result assumes the larger-capacity stream mixes across its width. The [effectiveness–NTU relation](https://en.wikipedia.org/wiki/NTU_method) applies two exponential heat-balance steps and divides by Cr. A separate zero-Cr case avoids division by zero.
+
+**How it fits:** Use [`crossflow_cmax_mixed_ntu`](#crossflow_cmax_mixed_ntu) to size this arrangement. Choose [`crossflow_cmin_mixed_effectiveness`](#crossflow_cmin_mixed_effectiveness) when the smaller-capacity stream mixes instead.
+
 **Inputs:**
 
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
@@ -210,6 +238,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the smaller heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
 
+**More detail:** The result assumes the smaller-capacity stream mixes across its width. The [effectiveness–NTU relation](https://en.wikipedia.org/wiki/NTU_method) combines two exponential steps with Cr inside the inner step. Small-argument exponential operations preserve small heat shares, and Cr = 0 uses the phase-change limit.
+
+**How it fits:** Use [`crossflow_cmin_mixed_ntu`](#crossflow_cmin_mixed_ntu) for sizing. Compare with [`crossflow_cmax_mixed_effectiveness`](#crossflow_cmax_mixed_effectiveness) if the other stream mixes.
+
 **Inputs:**
 
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
@@ -224,6 +256,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### crossflow_both_mixed_effectiveness
 
 **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
+
+**More detail:** The result can fall after reaching a largest heat share. The [effectiveness–NTU relation](https://en.wikipedia.org/wiki/NTU_method) combines the reciprocals of two exponential heat-transfer terms and subtracts the reciprocal of NTU. At small NTU the code uses a power series to avoid subtracting large nearly equal terms.
+
+**How it fits:** Find the turning point with [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak). Use [`crossflow_both_mixed_ntu`](#crossflow_both_mixed_ntu) only for the rising part of the curve.
 
 **Inputs:**
 
@@ -242,6 +278,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the size needed for a requested heat share when streams travel in opposite directions. Use it before choosing conductance.
 
+**More detail:** The result is the size measure that produces the requested share. The inverse [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) uses a logarithm, with the ratio of effectiveness to its remaining share at Cr = 1. Effectiveness 1 requires an unbounded size, so it has no finite result.
+
+**How it fits:** Check the result with [`counterflow_effectiveness`](#counterflow_effectiveness). Use [`size_ua`](#size_ua) to include the inlet conditions and return conductance directly.
+
 **Inputs:**
 
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
@@ -256,6 +296,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### parallel_flow_ntu
 
 **In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
+
+**More detail:** The result is the size measure for the requested same-direction heat share. The inverse [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) takes the negative logarithm of the remaining temperature-gap fraction and divides by one plus Cr. A target at or above one divided by one plus Cr has no finite size.
+
+**How it fits:** Check with [`parallel_flow_effectiveness`](#parallel_flow_effectiveness). Compare with [`counterflow_ntu`](#counterflow_ntu) to assess an opposite-direction alternative.
 
 **Inputs:**
 
@@ -272,6 +316,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
 
+**More detail:** The returned size applies when one stream stays at a fixed temperature. The inverse [effectiveness–NTU relation](https://en.wikipedia.org/wiki/NTU_method) is the negative natural logarithm of one minus effectiveness. The implementation uses the small-argument logarithm operation for accuracy near zero, while effectiveness 1 has no finite result.
+
+**How it fits:** Use [`phase_change_effectiveness`](#phase_change_effectiveness) to check the requested share. Multiply the size by Cmin as [`size_ua`](#size_ua) does to obtain conductance.
+
 **Inputs:**
 
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
@@ -285,6 +333,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### shell_tube_ntu
 
 **In plain words:** Finds the total size needed across equal shell-and-tube casings. Use it to reach a requested heat share with a known number of casings.
+
+**More detail:** The returned NTU is for all casings together. The inverse [shell-and-tube calculation](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) first finds the required share for one casing, then undoes the one-casing relation. A target at or above the limit of the selected shell count cannot give a finite size.
+
+**How it fits:** Verify with [`shell_tube_effectiveness`](#shell_tube_effectiveness). Use [`shell_tube_max_p`](#shell_tube_max_p) to inspect the related temperature-ratio limit.
 
 **Inputs:**
 
@@ -302,6 +354,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
 
+**More detail:** The result is the size whose exact series reaches the requested heat share. A [bracketed root search](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods) keeps the answer between two trial sizes and narrows that interval. For positive Cr, the target must remain below the forward value at NTU 1000000. Near a limiting share, small changes in the share can cause large size changes.
+
+**How it fits:** The trial values come from [`crossflow_unmixed_effectiveness`](#crossflow_unmixed_effectiveness). Use [`ntu`](#ntu) to select this inverse through an arrangement value.
+
 **Inputs:**
 
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
@@ -316,6 +372,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### crossflow_cmax_mixed_ntu
 
 **In plain words:** Finds the size needed when the crossing stream with the larger heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
+
+**More detail:** The returned size applies when the larger-capacity crossing stream mixes. The inverse [effectiveness–NTU relation](https://en.wikipedia.org/wiki/NTU_method) undoes two exponential steps with logarithms. The target must be below the forward relation's limiting share, with limit 1 at zero Cr.
+
+**How it fits:** Use [`crossflow_cmax_mixed_effectiveness`](#crossflow_cmax_mixed_effectiveness) to verify the result. Use [`crossflow_cmin_mixed_ntu`](#crossflow_cmin_mixed_ntu) if the smaller-capacity stream mixes.
 
 **Inputs:**
 
@@ -332,6 +392,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
 
+**More detail:** The returned size applies when the smaller-capacity crossing stream mixes. The inverse [effectiveness–NTU relation](https://en.wikipedia.org/wiki/NTU_method) undoes the nested exponential terms with logarithms. Extra precision in intermediate steps protects the calculation near the limiting heat share, but the limit itself has no finite size.
+
+**How it fits:** Verify with [`crossflow_cmin_mixed_effectiveness`](#crossflow_cmin_mixed_effectiveness). Use [`size_ua`](#size_ua) to turn a requested duty into conductance.
+
 **Inputs:**
 
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
@@ -347,6 +411,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
 
+**More detail:** The result selects the smaller size on the rising part of the heat-share curve. The [bracketed root search](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods) stops below the size at the peak rather than searching the falling part. For positive Cr the target must be strictly below that peak; zero Cr uses the phase-change inverse.
+
+**How it fits:** Find the upper search boundary with [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak). Verify the returned size with [`crossflow_both_mixed_effectiveness`](#crossflow_both_mixed_effectiveness).
+
 **Inputs:**
 
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
@@ -361,6 +429,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### crossflow_both_mixed_peak
 
 **In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
+
+**More detail:** The pair gives the size at the largest share and that share itself. The calculation finds a zero of the slope, using a [bracketed root search](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods), then evaluates the forward relation there. Zero Cr is excluded because the phase-change curve has no finite peak.
+
+**How it fits:** Use this pair to check a target before calling [`crossflow_both_mixed_ntu`](#crossflow_both_mixed_ntu). Use [`crossflow_both_mixed_effectiveness`](#crossflow_both_mixed_effectiveness) to inspect either side of the peak.
 
 **Inputs:**
 
@@ -378,6 +450,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in opposite order.
 
+**More detail:** The result is the heat share of the whole equal-unit group. The [counterflow series balance](https://en.wikipedia.org/wiki/NTU_method) repeats the same unit temperature relation as the streams pass through the units in opposite order. A separate equal-capacity form avoids a zero denominator, and zero and one are accepted as limits.
+
+**How it fits:** Use [`series_counterflow_unit_effectiveness`](#series_counterflow_unit_effectiveness) to reverse this calculation. Compare with [`series_parallel_effectiveness`](#series_parallel_effectiveness) when the streams pass through units in the other order.
+
 **Inputs:**
 
 - `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
@@ -393,6 +469,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### series_counterflow_unit_effectiveness
 
 **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
+
+**More detail:** The result is the required share for one unit of an equal group. The [counterflow series balance](https://en.wikipedia.org/wiki/NTU_method) undoes the same unit temperature relation as the streams pass through the units in opposite order. A separate equal-capacity form avoids a zero denominator, and zero and one are accepted as limits.
+
+**How it fits:** Use [`series_counterflow_effectiveness`](#series_counterflow_effectiveness) to reverse this calculation. Compare with [`series_parallel_effectiveness`](#series_parallel_effectiveness) when the streams pass through units in the other order.
 
 **Inputs:**
 
@@ -410,6 +490,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the heat share of a group from the heat share of one equal unit. Use it when the two streams pass through the units in the same order.
 
+**More detail:** The result is the heat share of the whole equal-unit group. The [parallel-flow series balance](https://en.wikipedia.org/wiki/NTU_method) raises to the unit count the fraction of the temperature gap left after heat transfer. It uses logarithms and exponentials to retain small changes, and requires the supplied share below one divided by one plus Cr.
+
+**How it fits:** Use [`series_parallel_unit_effectiveness`](#series_parallel_unit_effectiveness) to reverse this calculation. Compare with [`series_counterflow_effectiveness`](#series_counterflow_effectiveness) when the streams pass through units in the other order.
+
 **Inputs:**
 
 - `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
@@ -425,6 +509,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### series_parallel_unit_effectiveness
 
 **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
+
+**More detail:** The result is the required share for one unit of an equal group. The [parallel-flow series balance](https://en.wikipedia.org/wiki/NTU_method) takes the unit-count root of the fraction of the temperature gap left after heat transfer. It uses logarithms and exponentials to retain small changes, and requires the supplied share below one divided by one plus Cr.
+
+**How it fits:** Use [`series_parallel_effectiveness`](#series_parallel_effectiveness) to reverse this calculation. Compare with [`series_counterflow_effectiveness`](#series_counterflow_effectiveness) when the streams pass through units in the other order.
 
 **Inputs:**
 
@@ -444,6 +532,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for opposite flow directions.
 
+**More detail:** The pair gives local temperatures, not just the two outlets. The [heat balance](https://en.wikipedia.org/wiki/Conservation_of_energy) uses the total duty and an exponential temperature profile for unequal capacity rates, with a separate equal-rate form. Position follows the hot stream, so the cold inlet lies at z = 1. Only positions from 0 to 1 are accepted.
+
+**How it fits:** The total duty comes from [`rate`](#rate). Use [`parallel_flow_temperatures_at`](#parallel_flow_temperatures_at) for streams moving in the same direction.
+
 **Inputs:**
 
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
@@ -462,6 +554,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### parallel_flow_temperatures_at
 
 **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
+
+**More detail:** The pair gives the temperatures at the same position in both streams. The [heat balance](https://en.wikipedia.org/wiki/Conservation_of_energy) uses exponential decay of the difference between the streams. Both inlets lie at z = 0 and both outlets at z = 1, with no accepted positions outside that interval.
+
+**How it fits:** Use [`rate`](#rate) when only the outlets and duty are needed. Compare with [`counterflow_temperatures_at`](#counterflow_temperatures_at) for opposite stream directions.
 
 **Inputs:**
 
@@ -484,6 +580,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds one mean temperature difference from the differences at the two ends. Use it when you know how much warmer one stream is at each end.
 
+**More detail:** The result is the single temperature difference used in a whole-device heat balance. The [logarithmic mean](https://en.wikipedia.org/wiki/Logarithmic_mean) divides the difference between the two end gaps by the logarithm of their ratio. Equal gaps return that same gap, and nearby gaps use a form that avoids loss of accuracy. Both gaps must be positive.
+
+**How it fits:** Use [`counterflow_lmtd`](#counterflow_lmtd) or [`parallel_flow_lmtd`](#parallel_flow_lmtd) to form the gaps from four temperatures.
+
 **Inputs:**
 
 - `dt_a`: K or °C difference; first end difference; finite and greater than 0.
@@ -498,6 +598,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### counterflow_lmtd
 
 **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in opposite directions.
+
+**More detail:** The result averages the two gaps that drive heat through an opposite-direction device. The [LMTD method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) pairs hot inlet with cold outlet and hot outlet with cold inlet. Both gaps must stay positive, even when the cold outlet is warmer than the hot outlet.
+
+**How it fits:** This calls [`log_mean_temperature_difference`](#log_mean_temperature_difference) after pairing the temperatures. Use [`mean_temperature_difference`](#mean_temperature_difference) when another arrangement needs a correction.
 
 **Inputs:**
 
@@ -516,6 +620,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
 
+**More detail:** The result averages the gaps at the shared inlet end and shared outlet end. The [LMTD method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) pairs the two inlets and then the two outlets. A zero or reversed gap is rejected rather than treated as a usable driving difference.
+
+**How it fits:** This uses [`log_mean_temperature_difference`](#log_mean_temperature_difference) for the average. Use [`counterflow_lmtd`](#counterflow_lmtd) when the streams move in opposite directions.
+
 **Inputs:**
 
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
@@ -532,6 +640,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### p_and_r
 
 **In plain words:** Turns four stream temperatures into the two ratios used to correct the mean temperature difference. Choose either stream as the reference and keep that choice for all four inputs.
+
+**More detail:** The two ratios describe the end temperatures without retaining their temperature unit. For the [LMTD correction method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference), P divides the chosen stream change by the inlet gap and R compares the two stream changes. Undefined ratios, P outside [0, 1], and negative R are rejected.
+
+**How it fits:** Pass the pair to [`correction_factor`](#correction_factor) or [`shell_tube_correction_factor`](#shell_tube_correction_factor). Use [`p_and_r_batch`](#p_and_r_batch) for many temperature sets.
 
 **Inputs:**
 
@@ -550,6 +662,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Runs `p_and_r` for many sets of four temperatures in one call. Each result has the same bits as the single call. A bad set gives its own error and does not stop the others.
 
+**More detail:** The output contains a separate ratio pair or error for each input position. This batched [LMTD preparation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) applies the same scalar temperature-ratio calculation in chunks of at most 64 sets. It checks all slice lengths before writing, so a length mismatch leaves the output untouched.
+
+**How it fits:** Use [`p_and_r`](#p_and_r) for one set. Each successful pair can feed [`correction_factor`](#correction_factor).
+
 **Inputs:**
 
 - `t_in`, `t_out`, `t_other_in`, `t_other_out`: slices of temperatures, as for `p_and_r`; all must have the same length.
@@ -564,6 +680,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### mean_temperature_difference
 
 **In plain words:** Finds the mean temperature difference that drives heat through the selected device. Use it when you know all four end temperatures.
+
+**More detail:** The result is the effective temperature gap for the chosen arrangement. The [LMTD method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) multiplies the counterflow mean by F computed from the cold-stream P and R. Both counterflow end gaps must be positive, and this dispatcher excludes both-mixed crossflow.
+
+**How it fits:** It joins [`p_and_r`](#p_and_r), [`counterflow_lmtd`](#counterflow_lmtd) and [`correction_factor`](#correction_factor). Use [`ua_from_temperatures`](#ua_from_temperatures) to divide a known duty by this gap.
 
 **Inputs:**
 
@@ -582,6 +702,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### ua_from_temperatures
 
 **In plain words:** Finds the conductance needed to move a known heat duty between known end temperatures. Use it to assess a device from measured inlet and outlet temperatures.
+
+**More detail:** The result is the whole-device conductance implied by the measured temperatures and duty. The [LMTD sizing method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides duty by the corrected mean gap. The temperature-gap and arrangement limits of that correction still apply, including the exclusion of both-mixed crossflow.
+
+**How it fits:** This uses [`mean_temperature_difference`](#mean_temperature_difference). Use [`size_ua`](#size_ua) instead when the inlets and requested duty are known but the outlets are not.
 
 **Inputs:**
 
@@ -604,6 +728,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
 
+**More detail:** The result scales counterflow LMTD to the gap available in the shell arrangement. The [shell-and-tube LMTD calculation](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) reduces the whole-device P to a one-shell value and evaluates a logarithmic relation. Zero P or zero R gives the limiting factor 1; other targets must lie below the shell limit.
+
+**How it fits:** Form P and R with [`p_and_r`](#p_and_r). Check the limit with [`shell_tube_max_p`](#shell_tube_max_p).
+
 **Inputs:**
 
 - `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
@@ -620,6 +748,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
 
+**More detail:** The result is a limiting temperature ratio, not a finite-size design target. The [shell-and-tube calculation](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) finds the one-shell limit and combines the selected number of equal shells. At positive R a usable correction factor requires a smaller P.
+
+**How it fits:** Use the limit before calling [`shell_tube_correction_factor`](#shell_tube_correction_factor). Use [`shell_tube_ntu`](#shell_tube_ntu) when the target is expressed as effectiveness.
+
 **Inputs:**
 
 - `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
@@ -634,6 +766,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### correction_factor
 
 **In plain words:** Finds how much to adjust the counterflow mean temperature difference for a selected flow arrangement. Use it when you want one function for several device types.
+
+**More detail:** The result adjusts counterflow LMTD for the selected flow pattern. The [LMTD method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) uses the shell formula for shell-and-tube, or divides counterflow NTU by the selected arrangement NTU for the other supported patterns. Counterflow returns 1 for valid inputs; both-mixed crossflow is excluded from this dispatcher.
+
+**How it fits:** Get P and R from [`p_and_r`](#p_and_r). For both-mixed crossflow, call [`crossflow_both_mixed_correction_factor`](#crossflow_both_mixed_correction_factor) directly.
 
 **Inputs:**
 
@@ -650,6 +786,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### crossflow_both_mixed_correction_factor
 
 **In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+**More detail:** The result adjusts counterflow LMTD using the smaller-size solution for both-mixed crossflow. The [LMTD method](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides counterflow NTU by the rising-branch both-mixed NTU for the same heat share and Cr. At R above 1 it uses heat share P times R and Cr equal to one divided by R. A target at the peak is also rejected by the inverse, while zero P returns 1.
+
+**How it fits:** Use [`p_and_r`](#p_and_r) to obtain the temperature ratios. The denominator comes from [`crossflow_both_mixed_ntu`](#crossflow_both_mixed_ntu).
 
 **Inputs:**
 
@@ -670,6 +810,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
 
+**More detail:** The returned share has the same meaning for every arrangement. This [effectiveness–NTU dispatcher](https://en.wikipedia.org/wiki/NTU_method) selects the corresponding forward relation from the arrangement value. It inherits that relation's limits, including the both-unmixed cap of NTU 1000000.
+
+**How it fits:** Use [`rate`](#rate) to turn the share into duty and outlet temperatures. Use [`ntu`](#ntu) for the supported inverse choices.
+
 **Inputs:**
 
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
@@ -685,6 +829,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### rate
 
 **In plain words:** Finds how much heat a device moves and how warm both streams will be when they leave. Use it when you know the inlet conditions and conductance.
+
+**More detail:** The result contains duty and the two outlet temperatures for the known device. The [heat balance](https://en.wikipedia.org/wiki/Conservation_of_energy) multiplies effectiveness by Cmin and the inlet temperature difference, then divides duty by each capacity rate to find each stream's temperature change. The derived NTU must be finite and meet the selected arrangement's limits.
+
+**How it fits:** This calls [`effectiveness`](#effectiveness) after deriving NTU and Cr. Use [`size_ua`](#size_ua) to choose conductance from a required duty.
 
 **Inputs:**
 
@@ -705,6 +853,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
 
+**More detail:** The result is the size measure for the selected arrangement and heat share. The inverse [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) delegates to that arrangement's inverse and inherits its attainable-share limits. Both-mixed crossflow is rejected because choosing between its two possible sizes requires a separate call.
+
+**How it fits:** Use [`effectiveness`](#effectiveness) to check the result. For the smaller both-mixed solution, call [`crossflow_both_mixed_ntu`](#crossflow_both_mixed_ntu).
+
 **Inputs:**
 
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
@@ -720,6 +872,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### size_ua
 
 **In plain words:** Finds the conductance needed to move a requested heat duty. Use it when you know the inlet temperatures and flow capacities and need to choose a device size.
+
+**More detail:** The result is conductance rather than the unitless size NTU. The inverse [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) divides the requested duty by the largest possible duty, finds NTU, and multiplies it by Cmin. Equal inlet temperatures permit only zero duty, which gives zero conductance. Other cases inherit the inverse limits and exclude both-mixed crossflow.
+
+**How it fits:** This uses [`ntu`](#ntu) for the inverse step. Use [`rate`](#rate) with the returned conductance to compute the outlet temperatures.
 
 **Inputs:**
 
@@ -742,6 +898,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Converts a number to the number type used by your calculation. Use it to supply a constant to code that accepts either float type.
 
+**More detail:** The result represents the supplied number in the selected Float format. [Floating-point rounding](https://en.wikipedia.org/wiki/IEEE_754#Rounding_rules) chooses the nearest representable value and resolves halfway cases toward an even last bit. Conversion to f32 may lose precision or overflow to infinity; the operation returns no library error.
+
+**How it fits:** Use [`to_f64`](#to_f64) to widen a value for inspection. Use [`is_finite`](#is_finite) when overflow must be detected.
+
 **Inputs:**
 
 - `v`: any f64 value; units follow the quantity.
@@ -755,6 +915,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### to_f64
 
 **In plain words:** Converts your number to the wider number format. Use it when you need an f64 value.
+
+**More detail:** The result is the same numerical value represented as f64. This [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) is exact for every finite f32 value and leaves f64 unchanged. Widening does not recover digits lost in an earlier calculation.
+
+**How it fits:** Use [`from_f64`](#from_f64) to convert back to the selected format. Use [`is_nan`](#is_nan) when an undefined value must be detected.
 
 **Inputs:**
 
@@ -770,6 +934,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Removes the minus sign from a number. Use it to compare the size of a temperature difference or an error.
 
+**More detail:** The result is the magnitude of the input with a nonnegative sign. The [absolute-value operation](https://en.wikipedia.org/wiki/Absolute_value) clears the sign bit without rounding the magnitude. Negative zero becomes positive zero, while infinity and NaN remain special values.
+
+**How it fits:** This supports distance and error comparisons throughout the calculations. Pair it with [`max`](#max) to compare magnitudes on a common scale.
+
 **Inputs:**
 
 - `self`: any Float value; units follow the quantity.
@@ -783,6 +951,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### min
 
 **In plain words:** Selects the smaller of two numbers. Use it to choose the smaller heat capacity rate.
+
+**More detail:** The result is the first input only when it compares strictly less than the second. This [minimum operation](https://en.wikipedia.org/wiki/Maximum_and_minimum) otherwise returns the second input, including ties and comparisons involving NaN. It therefore does not promise to ignore NaN in both input positions.
+
+**How it fits:** Use [`max`](#max) to select the larger value. Check with [`is_nan`](#is_nan) first if either input may be undefined.
 
 **Inputs:**
 
@@ -799,6 +971,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Selects the larger of two numbers. Use it to choose the larger heat capacity rate.
 
+**More detail:** The result is the first input only when it compares strictly greater than the second. This [maximum operation](https://en.wikipedia.org/wiki/Maximum_and_minimum) otherwise returns the second input, including ties and comparisons involving NaN. Swapping inputs can therefore change which special value is returned.
+
+**How it fits:** Use [`min`](#min) for the smaller value. Use [`is_finite`](#is_finite) when only ordinary finite inputs are allowed.
+
 **Inputs:**
 
 - `self`: any Float value.
@@ -814,6 +990,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the number whose square gives your input. Use it when a relation needs a square root.
 
+**More detail:** The result is the nonnegative number whose square is the input. The [square-root operation](https://en.wikipedia.org/wiki/Square_root) is evaluated by libm in the selected number format. Negative finite inputs produce NaN rather than a library Error.
+
+**How it fits:** This supports the one-shell relation in [`shell_tube_effectiveness`](#shell_tube_effectiveness). Use [`is_nan`](#is_nan) to detect an undefined result in direct number work.
+
 **Inputs:**
 
 - `self`: any Float value; a real square root needs a nonnegative value.
@@ -827,6 +1007,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### exp
 
 **In plain words:** Finds the natural exponential of your number. Use it for changes that depend on the current temperature difference.
+
+**More detail:** The result is e raised to the input value. The [exponential function](https://en.wikipedia.org/wiki/Exponential_function) is evaluated by libm in the selected number format. Very large positive inputs may overflow to infinity, and very negative inputs may round to zero.
+
+**How it fits:** Use [`exp_m1`](#exp_m1) when the next step would subtract one. Use [`ln`](#ln) for the inverse operation on positive values.
 
 **Inputs:**
 
@@ -842,6 +1026,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the natural exponential less one. Use it when the input is small and subtracting one would lose accuracy.
 
+**More detail:** The result is the exponential of the input minus one. This [exponential evaluation](https://en.wikipedia.org/wiki/Exponential_function) uses libm's dedicated operation to avoid cancellation for inputs near zero. It retains small changes that can disappear if an exponential is rounded to one before subtraction.
+
+**How it fits:** This is the stable building block for [`phase_change_effectiveness`](#phase_change_effectiveness). Use [`exp`](#exp) when no subtraction of one is needed.
+
 **Inputs:**
 
 - `self`: any Float value, with no unit.
@@ -855,6 +1043,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### ln
 
 **In plain words:** Finds the natural logarithm of a number. Use it to undo a natural exponential.
+
+**More detail:** The result is the exponent to which e must be raised to obtain the input. The [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) is evaluated by libm in the selected format. Zero gives negative infinity and negative finite inputs give NaN rather than library errors.
+
+**How it fits:** Use [`exp`](#exp) for the inverse operation. Use [`ln_1p`](#ln_1p) for the logarithm of one plus a small value.
 
 **Inputs:**
 
@@ -870,6 +1062,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Finds the natural logarithm after adding one to your number. Use it for small changes where adding one first would lose accuracy.
 
+**More detail:** The result is the natural logarithm of one plus the input. The dedicated [logarithm evaluation](https://en.wikipedia.org/wiki/Natural_logarithm) avoids losing a small input when adding it to one. An input of negative one gives negative infinity, and a smaller input gives NaN.
+
+**How it fits:** This supplies the stable inverse calculation in [`phase_change_ntu`](#phase_change_ntu). Use [`ln`](#ln) when the input is already the full positive argument.
+
 **Inputs:**
 
 - `self`: any Float value, with no unit; a finite real result needs a value greater than -1.
@@ -884,6 +1080,10 @@ Function headers use Rust names; some functions need their module path as shown 
 
 **In plain words:** Checks whether a number marks an undefined result. Use it before using a result from a direct number operation.
 
+**More detail:** The result is true only for the special not-a-number value. The [NaN check](https://en.wikipedia.org/wiki/NaN) uses the number format rather than an approximate numerical comparison. Infinity is not NaN, so false does not imply a finite value.
+
+**How it fits:** Use [`is_finite`](#is_finite) when both infinity and NaN must be rejected. Check results from [`sqrt`](#sqrt) when a negative input is possible.
+
 **Inputs:**
 
 - `self`: any Float value; any unit.
@@ -897,6 +1097,10 @@ Function headers use Rust names; some functions need their module path as shown 
 ### is_finite
 
 **In plain words:** Checks whether a number can be used as a finite input. Use it to reject infinity and undefined results.
+
+**More detail:** The result says whether the input is neither infinity nor NaN. The [floating-point classification](https://en.wikipedia.org/wiki/IEEE_754#Formats) accepts zero and every finite representable magnitude. It checks the value category without changing or rounding the number.
+
+**How it fits:** Use this after [`exp`](#exp) if overflow is possible. Use [`is_nan`](#is_nan) to distinguish NaN from infinity.
 
 **Inputs:**
 
@@ -921,6 +1125,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
 
+**More detail:** The result is the shell stream's temperature-change share P. The ideal [shell-and-tube model](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) reduces this F shell with two tube passes to counterflow. Here ntu1 uses the shell capacity rate and r may exceed 1; no heat crosses the separating baffle in the model.
+
+**How it fits:** Use [`shell_f_ntu1`](#shell_f_ntu1) for the inverse. Use [`shell_f_correction_factor`](#shell_f_correction_factor) for the LMTD route.
+
 **Inputs:**
 
 - `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
@@ -937,6 +1145,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Availability:** Rust only.
 
 **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**More detail:** The result is UA divided by the shell capacity rate. The inverse [counterflow relation](https://en.wikipedia.org/wiki/NTU_method) uses a logarithm and a separate form at r = 1. A finite answer requires both P and P times r below 1.
+
+**How it fits:** Use [`shell_f_p`](#shell_f_p) to verify the result. The equivalent mean-gap correction is [`shell_f_correction_factor`](#shell_f_correction_factor).
 
 **Inputs:**
 
@@ -955,6 +1167,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
 
+**More detail:** The returned factor is 1 for inputs that pass the range checks. In the ideal [shell-and-tube model](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger), this two-pass F shell has the same temperature relation as counterflow. The code still rejects a temperature share that needs an unbounded size.
+
+**How it fits:** Use [`shell_f_p`](#shell_f_p) to predict P from a known size. Use [`shell_f_ntu1`](#shell_f_ntu1) to size from P.
+
 **Inputs:**
 
 - `p`: no unit; P; finite in [0, 1].
@@ -971,6 +1187,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Availability:** Rust only.
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**More detail:** The result averages the temperature changes of the two shell halves. The divided-flow [shell-and-tube model](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) combines a counterflow half and a parallel-flow half, each with capacity ratio r divided by two. It assumes a middle shell inlet, one tube pass and equal shell-flow splitting; r may exceed 1.
+
+**How it fits:** Use [`shell_j_ntu1`](#shell_j_ntu1) to size this arrangement. Use [`shell_j2_p`](#shell_j2_p) for the two-tube-pass model.
 
 **Inputs:**
 
@@ -989,6 +1209,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
 
+**More detail:** The result is the size based on the shell capacity rate. A [bracketed root search](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods) enlarges a trial interval and then narrows it around the requested P. The target must be below 2 divided by (2 + r) for r at most 2, or below one divided by r above 2.
+
+**How it fits:** Trial values come from [`shell_j_p`](#shell_j_p). Use [`shell_j_correction_factor`](#shell_j_correction_factor) when working from LMTD.
+
 **Inputs:**
 
 - `p`: no unit; requested P; finite in [0, 1].
@@ -1005,6 +1229,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Availability:** Rust only.
 
 **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**More detail:** The result is the fraction of counterflow LMTD available in the one-tube-pass J shell. The [LMTD calculation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides the counterflow shell-based size by the J-shell size at the same P and r. Zero P returns the limiting factor 1; other inputs must have a finite inverse.
+
+**How it fits:** This uses [`shell_j_ntu1`](#shell_j_ntu1). Use [`shell_j2_correction_factor`](#shell_j2_correction_factor) for two tube passes.
 
 **Inputs:**
 
@@ -1023,6 +1251,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
 
+**More detail:** The result is the shell stream's temperature-change share for two tube passes. The [matrix exponential method](https://en.wikipedia.org/wiki/Matrix_exponential) solves the linked heat balances of the two shell halves and both tube passes using a 3 by 3 matrix. The method accounts for their shared temperatures rather than averaging independent one-pass exchangers. The share can reach a peak before size grows without bound.
+
+**How it fits:** Use [`shell_j2_ntu1`](#shell_j2_ntu1) to find the smaller size on the rising branch. Compare with [`shell_j_p`](#shell_j_p) for one tube pass.
+
 **Inputs:**
 
 - `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
@@ -1039,6 +1271,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Availability:** Rust only.
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**More detail:** The result selects the smaller size that reaches P before the peak. A [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) first locates the peak, then a bracketed root search solves on the rising branch. A target at or above the largest attainable P has no finite inverse in this interface.
+
+**How it fits:** The forward model is [`shell_j2_p`](#shell_j2_p). Use [`shell_j2_correction_factor`](#shell_j2_correction_factor) to obtain the associated LMTD adjustment.
 
 **Inputs:**
 
@@ -1057,6 +1293,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
 
+**More detail:** The result uses the rising-branch size of the two-tube-pass J shell. The [LMTD calculation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides the counterflow size by that J-shell size at the same P and r. Zero P returns 1, while other targets must satisfy the inverse's peak limit.
+
+**How it fits:** This relies on [`shell_j2_ntu1`](#shell_j2_ntu1). Use [`shell_j_correction_factor`](#shell_j_correction_factor) for one tube pass.
+
 **Inputs:**
 
 - `p`: no unit; P; finite in [0, 1].
@@ -1073,6 +1313,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Availability:** Rust only.
 
 **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**More detail:** The result is the shell stream's temperature-change share in an unmixed crossflow model. The [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) uses the exact both-unmixed series directly for r at most 1. Above 1 it uses NTU equal to ntu1 times r and Cr equal to one divided by r, then divides the share by r. The transformed NTU must meet the series limit of 1000000.
+
+**How it fits:** This uses [`crossflow_unmixed_effectiveness`](#crossflow_unmixed_effectiveness). Use [`shell_x_ntu1`](#shell_x_ntu1) for sizing in the shell-based convention.
 
 **Inputs:**
 
@@ -1091,6 +1335,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
 
+**More detail:** The result is conductance divided by the shell capacity rate. The inverse [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) converts P and r to the Cmin convention, solves the exact unmixed model, and converts size back. It inherits the series size cap and the corresponding attainable-share limit.
+
+**How it fits:** This wraps [`crossflow_unmixed_ntu`](#crossflow_unmixed_ntu). Verify the shell-based result with [`shell_x_p`](#shell_x_p).
+
 **Inputs:**
 
 - `p`: no unit; requested P; finite in [0, 1].
@@ -1107,6 +1355,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Availability:** Rust only.
 
 **In plain words:** Gives the correction factor of a TEMA X shell.
+
+**More detail:** The result adjusts counterflow LMTD for the unmixed X-shell model. The [LMTD calculation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides counterflow ntu1 by X-shell ntu1 for the same P and r. Zero P returns 1; other inputs must admit a finite X-shell inverse within the series limit.
+
+**How it fits:** This uses [`shell_x_ntu1`](#shell_x_ntu1). Use [`shell_x_p`](#shell_x_p) to predict the shell temperature ratio from size.
 
 **Inputs:**
 
