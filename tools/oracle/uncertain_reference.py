@@ -15,6 +15,7 @@ import mpmath as mp
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
+p3 = importlib.import_module("uncertain_reference_p3")
 
 DIGITS = 50
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
@@ -75,7 +76,7 @@ def rows() -> list[list[str]]:
 
 def main() -> None:
     """Write the reference file."""
-    lines = ["\t".join(r) for r in rows()]
+    lines = ["\t".join(r) for r in rows() + p3.rows3()]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n")
 

@@ -302,7 +302,7 @@ implicit2!(
 /// `counterflow_ntu` on forward-mode numbers. At `cr = 1` the plain code takes the branch
 /// `NTU = w`, which has no `cr` term; the derivative there is the limit `NTU = w - w^2 d / 2`
 /// (`d = 1 - cr`), so that branch keeps the slope of `cr`.
-fn counterflow_ntu_dual(e: Dual<2>, cr: Dual<2>) -> Result<Dual<2>, Error> {
+pub(crate) fn counterflow_ntu_dual(e: Dual<2>, cr: Dual<2>) -> Result<Dual<2>, Error> {
     if cr.to_f64() >= 1.0 && e.to_f64() < 1.0 {
         counterflow_ntu::<Dual<2>>(e, cr)?;
         let w = e / (Dual::<2>::ONE - e);
@@ -318,7 +318,7 @@ fn both_mixed_forward_gradient(x: f64, cr: f64) -> Result<[f64; 2], Error> {
     Ok(crossflow_both_mixed_effectiveness::<Dual<2>>(d[0], d[1])?.gradient())
 }
 
-fn crossflow_unmixed_ntu_plain<T: Float>(e: T, cr: T) -> Result<T, Error> {
+pub(crate) fn crossflow_unmixed_ntu_plain<T: Float>(e: T, cr: T) -> Result<T, Error> {
     crate::crossflow_inverse::crossflow_unmixed_ntu(e, cr)
 }
 

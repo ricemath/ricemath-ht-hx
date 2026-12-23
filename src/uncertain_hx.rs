@@ -23,19 +23,19 @@ use crate::shell_f_h::{
     counter_ntu_p, parallel_p, shell_f_correction_factor, shell_f_ntu1, shell_f_p,
 };
 use crate::shell_j_x::{
-    j2_p, j2_peak, shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_ntu1, shell_j2_p,
-    shell_x_correction_factor, shell_x_ntu1, shell_x_p,
+    j2_p, j2_peak, shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_correction_factor,
+    shell_j2_ntu1, shell_j2_p, shell_x_correction_factor, shell_x_ntu1, shell_x_p,
 };
 use crate::uncertain::{
     Dual, Limit, Measured, Propagated, Uncertain, Warning, WarningKind, propagate_with, seed, split,
 };
 use crate::uncertain_calls::correction_factor_gradient;
 
-type Check<const N: usize> = ([f64; N], f64, &'static str, bool);
+pub(crate) type Check<const N: usize> = ([f64; N], f64, &'static str, bool);
 
 /// Adds a `near_limit` warning from linear tests: `coef . values + offset` is within 2 standard
 /// deviations of 0 (a seam, `true`), or its lower side leaves 0 (a limit, `false`).
-fn apply_checks<T: Float, const N: usize>(
+pub(crate) fn apply_checks<T: Float, const N: usize>(
     out: &mut Uncertain<T>,
     v: &[T; N],
     s: &[T; N],
@@ -991,3 +991,9 @@ fn ratio_grad(p: f64, r: f64, other: NtuGradFn) -> Result<[f64; 2], Error> {
     let k = n * n;
     Ok([(gf[0] * n - nf * g[0]) / k, (gf[1] * n - nf * g[1]) / k])
 }
+
+shell2!(shell_j2_correction_factor_u, shell_j2_correction_factor_propagate,
+    shell_j2_correction_factor, p, r, "[0.4, 0.8]",
+    limits: lim_p_r_j2,
+    grad: |v: [f64; 2]| ratio_grad(v[0], v[1], j2_ntu_grad),
+    seam: None);
