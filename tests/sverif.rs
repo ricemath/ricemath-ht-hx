@@ -2457,7 +2457,11 @@ fn rs_files(dir: &str) -> Vec<(String, String)> {
     let mut paths: Vec<_> = entries.filter_map(Result::ok).map(|e| e.path()).collect();
     paths.sort();
     for p in paths {
-        if p.extension().is_some_and(|x| x == "rs") {
+        // The uncertain `_u` and `_propagate` forms are outside the 51 plain functions of the specs.
+        let uncertain = p
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("uncertain"));
+        if p.extension().is_some_and(|x| x == "rs") && !uncertain {
             let text = std::fs::read_to_string(&p).unwrap();
             out.push((p.file_name().unwrap().to_string_lossy().into_owned(), text));
         }
