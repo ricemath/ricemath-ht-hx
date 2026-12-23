@@ -43,6 +43,22 @@ macro_rules! direct2 {
         /// Takes arrays of values and standard deviations and an optional correlation matrix
         /// (identity when `None`). The gradient holds the partial derivative of every input.
         ///
+        /// # Usage
+        ///
+        /// Use it when the inputs are measured numbers with a standard deviation.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_hx::uncertain::Measured;
+        /// let m = Measured::new(0.5_f64, 0.01).unwrap();
+        /// assert_eq!(m.value(), 0.5);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// The plain function of the same name without the suffix.
+        ///
         /// # Errors
         /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of
         /// the plain call, or an output that has no finite single derivative.
@@ -66,6 +82,22 @@ macro_rules! direct2 {
         ///
         /// One [`Measured`] for each real input, in the order of the plain function. The value
         /// has the bits of the plain result.
+        ///
+        /// # Usage
+        ///
+        /// Use it when the inputs are measured numbers with a standard deviation.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_hx::uncertain::Measured;
+        /// let m = Measured::new(0.5_f64, 0.01).unwrap();
+        /// assert_eq!(m.value(), 0.5);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// The plain function of the same name without the suffix.
         ///
         /// # Errors
         /// [`UncertainError`], as for the `_propagate` form.
@@ -98,6 +130,22 @@ macro_rules! implicit2 {
         /// (identity when `None`). The derivative is the implicit derivative of the equation
         /// that the root search solves.
         ///
+        /// # Usage
+        ///
+        /// Use it when the inputs are measured numbers with a standard deviation.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_hx::uncertain::Measured;
+        /// let m = Measured::new(0.5_f64, 0.01).unwrap();
+        /// assert_eq!(m.value(), 0.5);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// The plain function of the same name without the suffix.
+        ///
         /// # Errors
         /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of
         /// the plain call, or an output that has no finite single derivative.
@@ -125,6 +173,22 @@ macro_rules! implicit2 {
         ///
         /// One [`Measured`] for each real input, in the order of the plain function. The value
         /// has the bits of the plain result.
+        ///
+        /// # Usage
+        ///
+        /// Use it when the inputs are measured numbers with a standard deviation.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_hx::uncertain::Measured;
+        /// let m = Measured::new(0.5_f64, 0.01).unwrap();
+        /// assert_eq!(m.value(), 0.5);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// The plain function of the same name without the suffix.
         ///
         /// # Errors
         /// [`UncertainError`], as for the `_propagate` form.

@@ -29,6 +29,14 @@ impl<T: Float> Measured<T> {
     /// # Errors
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
     ///
+    /// # Usage
+    ///
+    /// Use it to build a measured number with a checked standard deviation.
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] for an exact number.
+    ///
     /// # Examples
     /// ```
     /// use ricemath_ht_hx::uncertain::Measured;
@@ -44,6 +52,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: the standard deviation is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use it to build or read a measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_hx::uncertain::Measured;
+        /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and its other methods.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -53,12 +76,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Use it to build or read a measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_hx::uncertain::Measured;
+        /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and its other methods.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Use it to build or read a measured number.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_hx::uncertain::Measured;
+        /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`] and its other methods.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
