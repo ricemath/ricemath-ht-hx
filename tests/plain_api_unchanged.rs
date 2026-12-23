@@ -75,33 +75,33 @@ fn two<T: Bits>(r: Result<[T; 2], ricemath_ht_hx::Error>) -> Vec<u64> {
 /// Call a public scalar function by name. `None`: the name is not a scalar function here.
 /// An empty vector is an error result.
 fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Option<Vec<u64>> {
+    call_group_0(name, arr, n, a)
+        .or_else(|| call_group_1(name, arr, n, a))
+        .or_else(|| call_group_2(name, arr, n, a))
+        .or_else(|| call_group_3(name, arr, n, a))
+        .or_else(|| call_group_4(name, arr, n, a))
+        .or_else(|| call_group_5(name, arr, n, a))
+        .or_else(|| call_group_6(name, arr, n, a))
+        .or_else(|| call_group_7(name, arr, n, a))
+        .or_else(|| call_group_8(name, arr, n, a))
+}
+
+fn call_group_0<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
     let g = |i: usize| a.get(i).copied();
     let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
     macro_rules! f2 {
         ($f:expr) => {
             Some(one($f(x0?, x1?)))
         };
     }
-    macro_rules! f2n {
-        ($f:expr) => {
-            Some(one($f(x0?, x1?, n)))
-        };
-    }
-    macro_rules! f4 {
-        ($f:expr) => {
-            Some(one($f(x0?, x1?, x2?, x3?)))
-        };
-    }
-    macro_rules! f5a {
-        ($f:expr) => {
-            Some(one($f(arr?, x0?, x1?, x2?, x3?)))
-        };
-    }
-    macro_rules! f6a {
-        ($f:expr) => {
-            Some(one($f(arr?, x0?, x1?, x2?, x3?, x4?)))
-        };
-    }
+
     match name {
         "counterflow_effectiveness" => f2!(flow::counterflow_effectiveness),
         "parallel_flow_effectiveness" => f2!(flow::parallel_flow_effectiveness),
@@ -109,6 +109,32 @@ fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Optio
         "counterflow_ntu" => f2!(fi::counterflow_ntu),
         "parallel_flow_ntu" => f2!(fi::parallel_flow_ntu),
         "phase_change_ntu" => Some(one(fi::phase_change_ntu(x0?))),
+        _ => None,
+    }
+}
+
+fn call_group_1<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?)))
+        };
+    }
+    macro_rules! f4 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?, x2?, x3?)))
+        };
+    }
+
+    match name {
         "counterflow_temperatures_at" => Some(two(flow::counterflow_temperatures_at(
             x0?, x1?, x2?, x3?, x4?, x5?,
         ))),
@@ -119,6 +145,32 @@ fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Optio
         "counterflow_lmtd" => f4!(lmtd::counterflow_lmtd),
         "parallel_flow_lmtd" => f4!(lmtd::parallel_flow_lmtd),
         "p_and_r" => Some(two(lmtd::p_and_r(x0?, x1?, x2?, x3?))),
+        _ => None,
+    }
+}
+
+fn call_group_2<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f5a {
+        ($f:expr) => {
+            Some(one($f(arr?, x0?, x1?, x2?, x3?)))
+        };
+    }
+    macro_rules! f6a {
+        ($f:expr) => {
+            Some(one($f(arr?, x0?, x1?, x2?, x3?, x4?)))
+        };
+    }
+
+    match name {
         "mean_temperature_difference" => f5a!(lmtd::mean_temperature_difference),
         "ua_from_temperatures" => f6a!(lmtd::ua_from_temperatures),
         "effectiveness" => Some(one(rating::effectiveness(arr?, x0?, x1?))),
@@ -128,6 +180,32 @@ fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Optio
             |r| vec![r.duty.bits(), r.t_hot_out.bits(), r.t_cold_out.bits()],
         )),
         "size_ua" => Some(one(rating::size_ua(arr?, x0?, x1?, x2?, x3?, x4?))),
+        _ => None,
+    }
+}
+
+fn call_group_3<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?)))
+        };
+    }
+    macro_rules! f2n {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?, n)))
+        };
+    }
+
+    match name {
         "shell_tube_correction_factor" => f2n!(correction::shell_tube_correction_factor),
         "shell_tube_max_p" => Some(one(correction::shell_tube_max_p(x0?, n))),
         "correction_factor" => Some(one(correction::correction_factor(arr?, x0?, x1?))),
@@ -136,12 +214,54 @@ fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Optio
         }
         "crossflow_unmixed_ntu" => f2!(cinv::crossflow_unmixed_ntu),
         "crossflow_cmax_mixed_effectiveness" => f2!(cm::crossflow_cmax_mixed_effectiveness),
+        _ => None,
+    }
+}
+
+fn call_group_4<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?)))
+        };
+    }
+
+    match name {
         "crossflow_cmin_mixed_effectiveness" => f2!(cm::crossflow_cmin_mixed_effectiveness),
         "crossflow_both_mixed_effectiveness" => f2!(cm::crossflow_both_mixed_effectiveness),
         "crossflow_cmax_mixed_ntu" => f2!(cm::crossflow_cmax_mixed_ntu),
         "crossflow_cmin_mixed_ntu" => f2!(cm::crossflow_cmin_mixed_ntu),
         "crossflow_both_mixed_peak" => Some(two(cm::crossflow_both_mixed_peak(x0?))),
         "crossflow_both_mixed_ntu" => f2!(cm::crossflow_both_mixed_ntu),
+        _ => None,
+    }
+}
+
+fn call_group_5<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?)))
+        };
+    }
+
+    match name {
         "crossflow_unmixed_effectiveness" => f2!(cu::crossflow_unmixed_effectiveness),
         "crossflow_unmixed_effectiveness_approx" => {
             f2!(cu::crossflow_unmixed_effectiveness_approx)
@@ -150,12 +270,59 @@ fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Optio
         "shell_f_ntu1" => f2!(sf::shell_f_ntu1),
         "shell_f_correction_factor" => f2!(sf::shell_f_correction_factor),
         "shell_j_p" => f2!(sj::shell_j_p),
+        _ => None,
+    }
+}
+
+fn call_group_6<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?)))
+        };
+    }
+
+    match name {
         "shell_j_ntu1" => f2!(sj::shell_j_ntu1),
         "shell_j_correction_factor" => f2!(sj::shell_j_correction_factor),
         "shell_x_p" => f2!(sj::shell_x_p),
         "shell_x_ntu1" => f2!(sj::shell_x_ntu1),
         "shell_x_correction_factor" => f2!(sj::shell_x_correction_factor),
         "shell_j2_p" => f2!(sj::shell_j2_p),
+        _ => None,
+    }
+}
+
+fn call_group_7<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2 {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?)))
+        };
+    }
+    macro_rules! f2n {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?, n)))
+        };
+    }
+
+    match name {
         "shell_j2_ntu1" => f2!(sj::shell_j2_ntu1),
         "shell_j2_correction_factor" => f2!(sj::shell_j2_correction_factor),
         "shell_tube_effectiveness" => f2n!(st::shell_tube_effectiveness),
@@ -164,6 +331,27 @@ fn call<T: Bits>(name: &str, arr: Option<Arrangement>, n: u32, a: &[T]) -> Optio
         "series_counterflow_unit_effectiveness" => {
             f2n!(st::series_counterflow_unit_effectiveness)
         }
+        _ => None,
+    }
+}
+
+fn call_group_8<T: Bits>(
+    name: &str,
+    arr: Option<Arrangement>,
+    n: u32,
+    a: &[T],
+) -> Option<Vec<u64>> {
+    let _ = (arr, n);
+    let g = |i: usize| a.get(i).copied();
+    let (x0, x1, x2, x3, x4, x5) = (g(0), g(1), g(2), g(3), g(4), g(5));
+    let _ = (x0, x1, x2, x3, x4, x5);
+    macro_rules! f2n {
+        ($f:expr) => {
+            Some(one($f(x0?, x1?, n)))
+        };
+    }
+
+    match name {
         "series_parallel_effectiveness" => f2n!(st::series_parallel_effectiveness),
         "series_parallel_unit_effectiveness" => f2n!(st::series_parallel_unit_effectiveness),
         _ => None,
@@ -175,24 +363,28 @@ type Point = (&'static str, u32, Vec<f64>);
 
 /// Input points of each scalar function. These are inputs only; the results come from the
 /// library when the data is written.
+fn make_points(rows: &[&[f64]], with_arr: bool, with_n: bool) -> Vec<Point> {
+    rows.iter()
+        .enumerate()
+        .map(|(i, r)| {
+            let code = if with_arr {
+                ["0", "2", "3"][i % 3]
+            } else {
+                "-"
+            };
+            let count = if with_arr && i % 3 == 1 {
+                2
+            } else if with_n {
+                [1u32, 2, 3][i % 3] + 1
+            } else {
+                0
+            };
+            (code, count, r.to_vec())
+        })
+        .collect()
+}
+
 fn points(name: &str) -> Vec<Point> {
-    let ar = |i: usize| ["0", "2", "3"][i % 3];
-    let mk = |rows: &[&[f64]], with_arr: bool, with_n: bool| -> Vec<Point> {
-        rows.iter()
-            .enumerate()
-            .map(|(i, r)| {
-                let code = if with_arr { ar(i) } else { "-" };
-                let count = if with_arr && i % 3 == 1 {
-                    2
-                } else if with_n {
-                    [1u32, 2, 3][i % 3] + 1
-                } else {
-                    0
-                };
-                (code, count, r.to_vec())
-            })
-            .collect()
-    };
     let ntu_cr: &[&[f64]] = &[&[0.5, 0.5], &[1.5, 0.8], &[3.0, 0.25]];
     let eff_cr: &[&[f64]] = &[&[0.3, 0.5], &[0.6, 0.8], &[0.8, 0.25]];
     let p_r: &[&[f64]] = &[&[0.2, 0.5], &[0.3, 0.8], &[0.15, 1.5]];
@@ -225,22 +417,24 @@ fn points(name: &str) -> Vec<Point> {
     let one_in: &[&[f64]] = &[&[0.3], &[0.6], &[0.8]];
     match name {
         "phase_change_effectiveness" | "phase_change_ntu" | "crossflow_both_mixed_peak" => {
-            mk(one_in, false, false)
+            make_points(one_in, false, false)
         }
-        "counterflow_temperatures_at" | "parallel_flow_temperatures_at" => mk(rate6, false, false),
+        "counterflow_temperatures_at" | "parallel_flow_temperatures_at" => {
+            make_points(rate6, false, false)
+        }
         "log_mean_temperature_difference" => {
-            mk(&[&[70.0, 40.0], &[50.0, 20.0], &[30.0, 45.0]], false, false)
+            make_points(&[&[70.0, 40.0], &[50.0, 20.0], &[30.0, 45.0]], false, false)
         }
-        "counterflow_lmtd" | "parallel_flow_lmtd" | "p_and_r" => mk(temps4, false, false),
-        "mean_temperature_difference" => mk(temps4, true, false),
-        "ua_from_temperatures" => mk(temps5, true, false),
-        "effectiveness" => mk(ntu_cr, true, false),
-        "ntu" => mk(eff_cr, true, false),
-        "rate" => mk(rate5, true, false),
-        "size_ua" => mk(size5, true, false),
-        "shell_tube_max_p" => mk(&[&[0.5], &[0.8], &[1.5]], false, true),
-        "shell_tube_correction_factor" => mk(p_r, false, true),
-        "correction_factor" => mk(p_r, true, false),
+        "counterflow_lmtd" | "parallel_flow_lmtd" | "p_and_r" => make_points(temps4, false, false),
+        "mean_temperature_difference" => make_points(temps4, true, false),
+        "ua_from_temperatures" => make_points(temps5, true, false),
+        "effectiveness" => make_points(ntu_cr, true, false),
+        "ntu" => make_points(eff_cr, true, false),
+        "rate" => make_points(rate5, true, false),
+        "size_ua" => make_points(size5, true, false),
+        "shell_tube_max_p" => make_points(&[&[0.5], &[0.8], &[1.5]], false, true),
+        "shell_tube_correction_factor" => make_points(p_r, false, true),
+        "correction_factor" => make_points(p_r, true, false),
         "crossflow_both_mixed_correction_factor"
         | "shell_f_correction_factor"
         | "shell_j_correction_factor"
@@ -249,18 +443,20 @@ fn points(name: &str) -> Vec<Point> {
         | "shell_f_ntu1"
         | "shell_j_ntu1"
         | "shell_x_ntu1"
-        | "shell_j2_ntu1" => mk(p_r, false, false),
-        "shell_f_p" | "shell_j_p" | "shell_x_p" | "shell_j2_p" => mk(ntu1_r, false, false),
-        "shell_tube_effectiveness" => mk(ntu_cr, false, true),
+        | "shell_j2_ntu1" => make_points(p_r, false, false),
+        "shell_f_p" | "shell_j_p" | "shell_x_p" | "shell_j2_p" => make_points(ntu1_r, false, false),
+        "shell_tube_effectiveness" => make_points(ntu_cr, false, true),
 
         "shell_tube_ntu"
         | "series_counterflow_effectiveness"
-        | "series_counterflow_unit_effectiveness" => mk(eff_cr, false, true),
+        | "series_counterflow_unit_effectiveness" => make_points(eff_cr, false, true),
         "series_parallel_effectiveness"
         | "series_parallel_unit_effectiveness"
-        | "parallel_flow_ntu" => mk(&[&[0.2, 0.5], &[0.3, 0.8], &[0.4, 0.25]], false, true),
-        n if n.ends_with("_ntu") => mk(eff_cr, false, false),
-        _ => mk(ntu_cr, false, false),
+        | "parallel_flow_ntu" => {
+            make_points(&[&[0.2, 0.5], &[0.3, 0.8], &[0.4, 0.25]], false, true)
+        }
+        n if n.ends_with("_ntu") => make_points(eff_cr, false, false),
+        _ => make_points(ntu_cr, false, false),
     }
 }
 
