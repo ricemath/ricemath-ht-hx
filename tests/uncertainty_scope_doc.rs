@@ -9,7 +9,11 @@ fn public_names() -> Vec<String> {
     for dir in ["src", "src/batch"] {
         for entry in fs::read_dir(format!("{ROOT}/{dir}")).unwrap() {
             let path = entry.unwrap().path();
-            if path.extension().is_some_and(|x| x == "rs") {
+            // The `_u` and `_propagate` forms belong to the row of their plain function.
+            let uncertain = path
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with("uncertain"));
+            if path.extension().is_some_and(|x| x == "rs") && !uncertain {
                 for line in fs::read_to_string(&path).unwrap().lines() {
                     if let Some(rest) = line.strip_prefix("pub fn ") {
                         names.push(rest.split(['<', '(']).next().unwrap().to_string());
