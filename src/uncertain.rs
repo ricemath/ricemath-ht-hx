@@ -31,7 +31,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # Examples
     /// ```
-    /// use ricemath_hx::uncertain::Measured;
+    /// use ricemath_ht_hx::uncertain::Measured;
     /// assert!(Measured::new(2.0_f64, 0.1).is_ok());
     /// assert!(Measured::new(2.0_f64, -0.1).is_err());
     /// ```
@@ -264,7 +264,7 @@ impl<const N: usize> Neg for Dual<N> {
     }
 }
 
-impl<const N: usize> crate::float::Sealed for Dual<N> {}
+impl<const N: usize> crate::float::private::Sealed for Dual<N> {}
 
 impl<const N: usize> Float for Dual<N> {
     const ZERO: Self = Self {
