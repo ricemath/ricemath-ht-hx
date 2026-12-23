@@ -12,6 +12,7 @@ import importlib
 import pathlib
 import sys
 from collections.abc import Callable
+from typing import Any
 from functools import partial
 
 import mpmath as mp
@@ -20,7 +21,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
 
 DIGITS = 50
-Fn = Callable[..., mp.mpf]
+Num = Any
+Fn = Callable[..., Num]
 FORWARD_POINTS = [("0.5", "0.5"), ("2", "0.3"), ("3", "0.8"), ("1.2", "0.0")]
 INVERSE_POINTS = [("0.3", "0.5"), ("0.5", "0.25"), ("0.2", "0.8")]
 SERIES_PARALLEL_POINTS = [("0.3", "0.5"), ("0.2", "0.8"), ("0.4", "0.25")]
@@ -32,7 +34,7 @@ TEMPERATURE_POINTS = [
 RATE_POINTS = [["100", "20", "2", "3", "4"], ["100", "20", "5", "3", "4"]]
 
 
-def partials(f: Fn, x: list[mp.mpf]) -> list[mp.mpf]:
+def partials(f: Fn, x: list[Num]) -> list[Num]:
     """Return all first partial derivatives of f at x."""
     point = tuple(x)
     return [
@@ -40,18 +42,18 @@ def partials(f: Fn, x: list[mp.mpf]) -> list[mp.mpf]:
     ]
 
 
-def row3(key: str, x: list[str], g: list[mp.mpf]) -> list[str]:
+def row3(key: str, x: list[str], g: list[Num]) -> list[str]:
     """Return a row: the key, the inputs and the gradient, comma separated."""
-    return [key, ",".join(x), ",".join(mp.nstr(v, DIGITS) for v in g)]
+    return [key, ",".join(x), ",".join(str(mp.nstr(v, DIGITS)) for v in g)]
 
 
-def series_parallel(e: mp.mpf, c: mp.mpf, n: int) -> mp.mpf:
+def series_parallel(e: Num, c: Num, n: int) -> Num:
     """Return the effectiveness of n units in parallel-series: (1 - (1 - e s)^n) / s."""
     s = 1 + c
     return (1 - (1 - e * s) ** n) / s
 
 
-def inverse_gradient(fwd: Fn, x: mp.mpf, c: mp.mpf) -> list[mp.mpf]:
+def inverse_gradient(fwd: Fn, x: Num, c: Num) -> list[Num]:
     """Return the implicit derivatives of the inverse of fwd(x, c) at the unit value x."""
     fx = mp.diff(fwd, (x, c), (1, 0))
     fc = mp.diff(fwd, (x, c), (0, 1))
@@ -114,7 +116,7 @@ def series_rows() -> list[list[str]]:
     return out
 
 
-def profile_output(*x: mp.mpf, parallel: bool, k: int) -> mp.mpf:
+def profile_output(*x: Num, parallel: bool, k: int) -> Num:
     """Return the hot (k = 0) or cold (k = 1) temperature at z from the energy balances."""
     thi, tci, ch, cc, ua, z = x
     dt = thi - tci
@@ -143,7 +145,7 @@ def profile_rows() -> list[list[str]]:
     return out
 
 
-def rate_output(*x: mp.mpf, tag: str, k: int) -> mp.mpf:
+def rate_output(*x: Num, tag: str, k: int) -> Num:
     """Return the duty (k = 0), the hot (1) or the cold (2) outlet temperature."""
     thi, tci, ch, cc, ua = x
     cmin, cmax = (ch, cc) if ch <= cc else (cc, ch)
@@ -152,7 +154,7 @@ def rate_output(*x: mp.mpf, tag: str, k: int) -> mp.mpf:
     return (e * cmin * dt, thi - e * cmin / ch * dt, tci + e * cmin / cc * dt)[k]
 
 
-def size_counterflow(*x: mp.mpf) -> mp.mpf:
+def size_counterflow(*x: Num) -> Num:
     """Return the UA of a counterflow exchanger from the duty."""
     thi, tci, ch, cc, duty = x
     cmin, cmax = (ch, cc) if ch <= cc else (cc, ch)
@@ -183,5 +185,5 @@ def rating_rows() -> list[list[str]]:
 
 def rows3() -> list[list[str]]:
     """Return all part 3 rows."""
-    mp.mp.dps = DIGITS
-    return flow_rows() + shell_rows() + series_rows() + profile_rows() + rating_rows()
+    with mp.workdps(DIGITS):
+        return flow_rows() + shell_rows() + series_rows() + profile_rows() + rating_rows()
