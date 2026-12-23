@@ -1,0 +1,1 @@
+Plan: rewrite overview, expand glossary links, add How the parts fit together in docs/pages/functions.md only. Worked example derived from NTU=1,Cr=1 counterflow (E=NTU/(1+NTU)=0.5). Wikipedia not fetched (offline); titles are standard.
