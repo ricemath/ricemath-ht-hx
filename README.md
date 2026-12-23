@@ -3140,6 +3140,390 @@ These functions are available in Rust. Other language bindings are planned.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
+### shell_j2_correction_factor_u
+
+**In plain words:** Same as `shell_j2_correction_factor`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `shell_j2_correction_factor`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The correction of the temperature difference for the TEMA J shell with two shell-side passes, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### shell_j2_correction_factor_propagate
+
+**In plain words:** Same as `shell_j2_correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `shell_j2_correction_factor_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### shell_tube_effectiveness_u
+
+**In plain words:** Same as `shell_tube_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of a shell-and-tube exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### shell_tube_effectiveness_propagate
+
+**In plain words:** Same as `shell_tube_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `shell_tube_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### shell_tube_ntu_u
+
+**In plain words:** Same as `shell_tube_ntu`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_ntu`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The number of transfer units of a shell-and-tube exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### shell_tube_ntu_propagate
+
+**In plain words:** Same as `shell_tube_ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `shell_tube_ntu_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_counterflow_effectiveness_u
+
+**In plain words:** Same as `series_counterflow_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_counterflow_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of exchanger units in counterflow series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_counterflow_effectiveness_propagate
+
+**In plain words:** Same as `series_counterflow_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_counterflow_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_counterflow_unit_effectiveness_u
+
+**In plain words:** Same as `series_counterflow_unit_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_counterflow_unit_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of one unit of a counterflow series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_counterflow_unit_effectiveness_propagate
+
+**In plain words:** Same as `series_counterflow_unit_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_counterflow_unit_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_parallel_effectiveness_u
+
+**In plain words:** Same as `series_parallel_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_parallel_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of exchanger units in parallel series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_parallel_effectiveness_propagate
+
+**In plain words:** Same as `series_parallel_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_parallel_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_parallel_unit_effectiveness_u
+
+**In plain words:** Same as `series_parallel_unit_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_parallel_unit_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of one unit of a parallel series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_parallel_unit_effectiveness_propagate
+
+**In plain words:** Same as `series_parallel_unit_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_parallel_unit_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### counterflow_effectiveness_u
+
+**In plain words:** Same as `counterflow_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `counterflow_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of a counterflow exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### counterflow_effectiveness_propagate
+
+**In plain words:** Same as `counterflow_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `counterflow_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### parallel_flow_effectiveness_u
+
+**In plain words:** Same as `parallel_flow_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `parallel_flow_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of a parallel-flow exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### parallel_flow_effectiveness_propagate
+
+**In plain words:** Same as `parallel_flow_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `parallel_flow_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### phase_change_effectiveness_u
+
+**In plain words:** Same as `phase_change_effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `phase_change_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of an exchanger with a phase change, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### phase_change_effectiveness_propagate
+
+**In plain words:** Same as `phase_change_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `phase_change_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### counterflow_temperatures_at_u
+
+**In plain words:** Same as `counterflow_temperatures_at`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `counterflow_temperatures_at`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** Each output (the two stream temperatures at a position of a counterflow exchanger), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### counterflow_temperatures_at_propagate
+
+**In plain words:** Same as `counterflow_temperatures_at_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `counterflow_temperatures_at_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### parallel_flow_temperatures_at_u
+
+**In plain words:** Same as `parallel_flow_temperatures_at`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `parallel_flow_temperatures_at`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** Each output (the two stream temperatures at a position of a parallel-flow exchanger), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### parallel_flow_temperatures_at_propagate
+
+**In plain words:** Same as `parallel_flow_temperatures_at_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `parallel_flow_temperatures_at_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### effectiveness_u
+
+**In plain words:** Same as `effectiveness`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of the chosen arrangement, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### effectiveness_propagate
+
+**In plain words:** Same as `effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### ntu_u
+
+**In plain words:** Same as `ntu`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `ntu`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The number of transfer units of the chosen arrangement, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### ntu_propagate
+
+**In plain words:** Same as `ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `ntu_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### rate_u
+
+**In plain words:** Same as `rate`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `rate`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** Each output (the duty and the two outlet temperatures), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### rate_propagate
+
+**In plain words:** Same as `rate_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `rate_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### size_ua_u
+
+**In plain words:** Same as `size_ua`, and it also gives the uncertainty of the result.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `size_ua`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The UA that gives a duty, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### size_ua_propagate
+
+**In plain words:** Same as `size_ua_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `size_ua_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md) lists the releases of all languages.
