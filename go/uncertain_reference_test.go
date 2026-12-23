@@ -1,0 +1,112 @@
+package hthx
+
+import (
+	"math"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+const referenceTable = "../tests/data/uncertain_reference.tsv"
+
+const referenceTol = 1e-9
+
+// referenceGradients maps a table function to its Go Propagate form. A table
+// function that is not here has no Go form yet; the test reports it by name.
+var referenceGradients = map[string]func(v []float64) (Result[float64], error){
+	"parallel_flow_effectiveness": func(v []float64) (Result[float64], error) {
+		return ParallelFlowEffectivenessPropagate(v, make([]float64, 2), nil)
+	},
+	"phase_change_effectiveness": func(v []float64) (Result[float64], error) {
+		return PhaseChangeEffectivenessPropagate(v, make([]float64, 1), nil)
+	},
+}
+
+func parseFloats(t *testing.T, s string) []float64 {
+	t.Helper()
+	var out []float64
+	for _, f := range strings.Split(s, ",") {
+		x, err := strconv.ParseFloat(f, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, x)
+	}
+	return out
+}
+
+func TestUncertainReference(t *testing.T) {
+	data, err := os.ReadFile(referenceTable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing := map[string]int{}
+	var order []string
+	rows := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		if line == "" {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		var name string
+		var x, w []float64
+		if strings.HasPrefix(f[0], "p3:") {
+			name = strings.Split(f[0], ":")[1]
+			x = parseFloats(t, f[1])
+			w = parseFloats(t, f[2])
+			if len(w) > len(x) { // the first number is the value, the rest the gradient
+				w = w[len(w)-len(x):]
+			}
+		} else {
+			name = f[0]
+			n := (len(f) - 1) / 2
+			if len(f) == 3 { // one input: value, gradient
+				n = 1
+			}
+			x = parseFloats(t, strings.Join(f[1:1+n], ","))
+			w = parseFloats(t, strings.Join(f[1+n:], ","))
+		}
+		fn, ok := referenceGradients[name]
+		if !ok {
+			if missing[name] == 0 {
+				order = append(order, name)
+			}
+			missing[name]++
+			continue
+		}
+		res, err := fn(x)
+		if err != nil {
+			t.Fatalf("%s %v: %v", name, x, err)
+		}
+		for i := range x {
+			want := w[len(w)-len(x)+i]
+			if math.Abs(res.Gradient[i]-want) > referenceTol*math.Max(math.Abs(want), 1e-12) {
+				t.Errorf("%s %v: gradient %d got %v want %v", name, x, i, res.Gradient[i], want)
+			}
+		}
+		rows++
+	}
+	if rows < 7 {
+		t.Fatalf("only %d rows replayed", rows)
+	}
+	for _, name := range order {
+		t.Run("missing/"+name, func(t *testing.T) {
+			t.Skipf("%s: no Go U form yet (%d table rows not replayed)", name, missing[name])
+		})
+	}
+}
+
+// TestReferenceCopyEqual: the module is inside the repository and the replay
+// test reads the original table, so no copy may exist in go/testdata.
+func TestReferenceCopyEqual(t *testing.T) {
+	if _, err := os.Stat(referenceTable); err != nil {
+		t.Fatal(err)
+	}
+	if copyData, err := os.ReadFile("testdata/uncertain_reference.tsv"); err == nil {
+		orig, _ := os.ReadFile(referenceTable)
+		if string(copyData) != string(orig) {
+			t.Fatal("copy differs from tests/data/uncertain_reference.tsv")
+		}
+	}
+}
