@@ -7,3 +7,4 @@ Plan: rewrite overview, expand glossary links, add How the parts fit together in
 Edits done and committed by snapshots; gate running (slow); Wikipedia links not fetched offline.
 - 2026-12-23T04:14:09Z launcher: no commit for 60 s; 462 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
 - 2026-12-23T04:15:12Z launcher: no commit for 60 s; 526 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
+- 2026-12-23T04:16:16Z launcher: no commit for 60 s; 589 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
