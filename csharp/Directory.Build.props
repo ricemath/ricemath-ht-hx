@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <CsharpTarget>$(MSBuildThisFileDirectory)../target/csharp/</CsharpTarget>
+    <BaseIntermediateOutputPath>$(CsharpTarget)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(CsharpTarget)bin/$(MSBuildProjectName)/</BaseOutputPath>
+  </PropertyGroup>
+</Project>
