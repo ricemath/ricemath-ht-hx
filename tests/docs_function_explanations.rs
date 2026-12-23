@@ -3,6 +3,13 @@
 use std::fs;
 use std::path::Path;
 
+// The source package omits repository documentation and tools.
+fn repository_checkout() -> bool {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/check_pages.py")
+        .is_file()
+}
+
 fn page() -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"))
         .unwrap()
@@ -20,6 +27,9 @@ fn paragraph<'a>(body: &'a str, label: &str) -> &'a str {
 
 #[test]
 fn explain_each_computation_and_connect_related_functions() {
+    if !repository_checkout() {
+        return;
+    }
     // Given every function, when read in order, then explanations precede the inputs.
     let source = page();
     let names: Vec<_> = source
@@ -74,6 +84,9 @@ fn explain_each_computation_and_connect_related_functions() {
 
 #[test]
 fn accessible_referenced_drawings_are_safe_and_legible() {
+    if !repository_checkout() {
+        return;
+    }
     // Given referenced drawings, when parsed as XML, then accessibility and safety hold.
     let script = r"
 from pathlib import Path
@@ -117,6 +130,9 @@ print('SVG XML, accessibility, size and safety: passed')
 
 #[test]
 fn terminology_has_visible_definitions_and_english_links() {
+    if !repository_checkout() {
+        return;
+    }
     // Given hover definitions, when hover is unavailable, then visible terms still remain.
     let source = page();
     let glossary = source
@@ -149,6 +165,9 @@ fn terminology_has_visible_definitions_and_english_links() {
 #[test]
 #[ignore = "requires network access; run explicitly when checking Wikipedia destinations"]
 fn wikipedia_destinations_resolve_to_english_articles() {
+    if !repository_checkout() {
+        return;
+    }
     // Given the page links, when fetched, then each resolves to an English article with HTTP 200.
     let script = r"
 from concurrent.futures import ThreadPoolExecutor

@@ -1237,7 +1237,7 @@ The F shell pattern differs from the correction factor also named F.
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
 
-**More detail:** The result is the shell stream's temperature-change share for two tube passes. The [matrix exponential method](https://en.wikipedia.org/wiki/Matrix_exponential) solves the linked heat balances of the two shell halves and both tube passes using a 3 by 3 matrix. The method accounts for their shared temperatures rather than averaging independent one-pass exchangers. The accepted range is ntu1 at most 50 and ntu1 times (1 + r) at most 60. The share can reach a peak within this model.
+**More detail:** The result is the shell stream's temperature-change share for two tube passes. The <abbr title="The exponential operation extended to a matrix, used to solve linked temperature balances.">[matrix exponential method](https://en.wikipedia.org/wiki/Matrix_exponential)</abbr> solves the linked heat balances of the two shell halves and both tube passes using a 3 by 3 matrix. The method accounts for their shared temperatures rather than averaging independent one-pass exchangers. The accepted range is ntu1 at most 50 and ntu1 times (1 + r) at most 60. The share can reach a peak within this model.
 
 **How it fits:** Use [`shell_j2_ntu1`](#shell_j2_ntu1) to find the smaller size on the <abbr title="the part of a curve where the result increases as the input increases">rising branch</abbr>. Compare with [`shell_j_p`](#shell_j_p) for one tube pass.
 
