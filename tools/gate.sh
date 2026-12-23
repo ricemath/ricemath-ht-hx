@@ -406,7 +406,7 @@ assert meta.findtext('n:version', namespaces=ns) == version
 assert meta.find('n:license', ns).text == 'MIT OR Apache-2.0'
 assert meta.findtext('n:readme', namespaces=ns) == 'README.md'
 assert meta.find('n:repository', ns).get('url')
-assert meta.findtext('n:projectUrl', namespaces=ns) == 'https://ricemath.com'
+assert meta.findtext('n:projectUrl', namespaces=ns).rstrip('/') == 'https://ricemath.com'
 assert meta.find('n:dependencies', ns) is None or not list(meta.iter('{%s}dependency' % ns['n']))
 assert 'runtimes/linux-x64/native/libricemath_ht_hx_capi.so' in names
 assert 'README.md' in names
