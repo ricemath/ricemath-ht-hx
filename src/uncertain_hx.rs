@@ -23,8 +23,8 @@ use crate::shell_f_h::{
     counter_ntu_p, parallel_p, shell_f_correction_factor, shell_f_ntu1, shell_f_p,
 };
 use crate::shell_j_x::{
-    j_p, j2_p, j2_peak, shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_ntu1,
-    shell_j2_p, shell_x_correction_factor, shell_x_ntu1, shell_x_p,
+    j2_p, j2_peak, shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_ntu1, shell_j2_p,
+    shell_x_correction_factor, shell_x_ntu1, shell_x_p,
 };
 use crate::uncertain::{
     Dual, Limit, Measured, Propagated, Uncertain, Warning, WarningKind, propagate_with, seed, split,

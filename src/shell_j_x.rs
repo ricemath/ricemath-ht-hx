@@ -57,7 +57,7 @@ use crate::float::Float;
 use crate::shell_f_h::{check_ntu1_r, check_p_r, counter_ntu_p, counter_p, parallel_p};
 use crate::solve::{Grow, solve_monotone};
 
-pub(crate) fn j_p<T: Float>(ntu1: T, r: T) -> T {
+fn j_p<T: Float>(ntu1: T, r: T) -> T {
     let rh = r * T::HALF;
     let pc = counter_p(ntu1, rh);
     let pp = parallel_p(ntu1, rh);
