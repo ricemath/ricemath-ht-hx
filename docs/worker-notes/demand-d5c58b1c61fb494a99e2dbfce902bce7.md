@@ -1,1 +1,2 @@
 Plan: rewrite overview, expand glossary links, add How the parts fit together in docs/pages/functions.md only. Worked example derived from NTU=1,Cr=1 counterflow (E=NTU/(1+NTU)=0.5). Wikipedia not fetched (offline); titles are standard.
+- 2026-12-23T04:08:28Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-d5c58b1c61fb494a99e2dbfce902bce7.md.
