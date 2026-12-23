@@ -1143,6 +1143,396 @@ Printed result:
 
 - **Method:** Uses the parallel series combination in reverse.
 
+### `crossflow_both_mixed_correction_factor`
+
+- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+- **Call:** `result = ricemath.hthx.crossflow_both_mixed_correction_factor(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | chosen stream temperature ratio P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | ratio R of the stream temperature changes | finite and at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** Correction factor F, with no unit. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** `p` or `r` is outside its range (`InvalidInput`), or the requested heat share is at or above 1 or above the peak of this arrangement (`NoValue`). P = 0 gives 1. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.crossflow_both_mixed_correction_factor(0.36034949476521505, 1.0));
+```
+
+Printed result:
+
+```text
+0.94431581977
+```
+
+- **Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
+
+### `shell_f_p`
+
+- **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+- **Call:** `result = ricemath.hthx.shell_f_p(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs, shell-side heat capacity rate | finite, at least 0 |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 (may exceed 1) |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** P, no unit, in [0, min(1, 1/r)]. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_f_p(0.5, 1.5));
+```
+
+Printed result:
+
+```text
+0.306710284394
+```
+
+- **Method:** Counterflow relation at ntu1 and r.
+
+### `shell_f_ntu1`
+
+- **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+- **Call:** `result = ricemath.hthx.shell_f_ntu1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** ntu1, no unit. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_f_ntu1(0.009876522887821456, 1.5));
+```
+
+Printed result:
+
+```text
+0.01
+```
+
+- **Method:** Inverse counterflow relation.
+
+### `shell_f_correction_factor`
+
+- **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+- **Call:** `result = ricemath.hthx.shell_f_correction_factor(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** F, no unit; always 1. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_f_correction_factor(0.38730016321971794, 2));
+```
+
+Printed result:
+
+```text
+1
+```
+
+- **Method:** Checks the range, then returns 1.
+
+### `shell_j_p`
+
+- **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+- **Call:** `result = ricemath.hthx.shell_j_p(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs | finite, at least 0 |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r]. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_j_p(0.5, 1.5));
+```
+
+Printed result:
+
+```text
+0.296942171602
+```
+
+- **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+### `shell_j_ntu1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+- **Call:** `result = ricemath.hthx.shell_j_ntu1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** ntu1, no unit. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_j_ntu1(0.009876279715915868, 1.5));
+```
+
+Printed result:
+
+```text
+0.01
+```
+
+- **Method:** Bracketed root search on the increasing relation of shell_j_p.
+
+### `shell_j_correction_factor`
+
+- **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+- **Call:** `result = ricemath.hthx.shell_j_correction_factor(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** F, no unit, in (0, 1]. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_j_correction_factor(0.39346926287831563, 1e-06));
+```
+
+Printed result:
+
+```text
+0.999999957809
+```
+
+- **Method:** Counterflow ntu1 divided by the J ntu1.
+
+### `shell_x_p`
+
+- **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+- **Call:** `result = ricemath.hthx.shell_x_p(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs | finite, at least 0 |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** P, no unit. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_x_p(2, 0.25));
+```
+
+Printed result:
+
+```text
+0.797422306438
+```
+
+- **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+### `shell_x_ntu1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+- **Call:** `result = ricemath.hthx.shell_x_ntu1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** ntu1, no unit. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_x_ntu1(0.3750944292799766, 0.25));
+```
+
+Printed result:
+
+```text
+0.5
+```
+
+- **Method:** crossflow_unmixed_ntu with the same conversion.
+
+### `shell_x_correction_factor`
+
+- **In plain words:** Gives the correction factor of a TEMA X shell.
+
+- **Call:** `result = ricemath.hthx.shell_x_correction_factor(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** F, no unit, in (0, 1]. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_x_correction_factor(0.588011326379337, 0.25));
+```
+
+Printed result:
+
+```text
+0.970347160206
+```
+
+- **Method:** Counterflow ntu1 divided by the X ntu1.
+
+### `shell_j2_p`
+
+- **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+- **Call:** `result = ricemath.hthx.shell_j2_p(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | real numeric array (`double` or `single`) | no unit | | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60 |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** P, no unit. P rises with ntu1 to a peak, then falls. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_j2_p(1, 3));
+```
+
+Printed result:
+
+```text
+0.266309616695
+```
+
+- **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
+
+### `shell_j2_ntu1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+- **Call:** `result = ricemath.hthx.shell_j2_ntu1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | requested P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** ntu1, no unit. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_j2_ntu1(0.009471118286881594, 10));
+```
+
+Printed result:
+
+```text
+0.01
+```
+
+- **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+### `shell_j2_correction_factor`
+
+- **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+- **Call:** `result = ricemath.hthx.shell_j2_correction_factor(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real numeric array (`double` or `single`) | no unit | | P | finite in [0, 1] |
+| `r` | real numeric array (`double` or `single`) | no unit | | Cs / Ct | finite, at least 0 |
+
+  Inputs may be arrays of one size, or scalars (a scalar is repeated). If any input is `single`, the whole call runs in single precision and the result is `single`. Otherwise the call runs in double precision.
+
+- **Result:** F, no unit, in (0, 1]. Class: `double` (or `single`). Shape: numeric array.
+- **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. MATLAB throws `ricemath:hthx:invalid_input` for an input outside its limits, or `ricemath:hthx:no_value` when no finite result exists. Correct the input that the message names. Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.hthx.shell_j2_correction_factor(0.09293321847466711, 0.5));
+```
+
+Printed result:
+
+```text
+0.999167343027
+```
+
+- **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
+
 ### `shell_tube_correction_factor`
 
 - **In plain words:** Finds how much to adjust the counterflow mean temperature difference for shell-and-tube casings. Use it when the end temperatures and number of casings are known.
