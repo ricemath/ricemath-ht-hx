@@ -33,8 +33,8 @@ public static class Program
 
     private static readonly Dictionary<string, string> NotMethods = new Dictionary<string, string>
     {
-        ["rm_hx_error_kind"] = "the package turns the status of a call into an ErrorKind for you",
-        ["rm_hx_error_kind_name"] = "the package turns the status of a call into an ErrorKind for you",
+        ["rm_hx_error_kind"] = "because the package turns the status of a call into an `ErrorKind` for you",
+        ["rm_hx_error_kind_name"] = "because the package turns the status of a call into an `ErrorKind` for you",
     };
 
     private static int failures;
@@ -244,10 +244,22 @@ public static class Program
         {
             double value = BitConverter.Int64BitsToDouble((long)ulong.Parse(given[i], NumberStyles.HexNumber, CultureInfo.InvariantCulture));
             Type type = types[i].ParameterType;
-            args[i] = type == typeof(Arrangement) ? (Arrangement)(int)value
-                : type == typeof(uint) ? (uint)value
-                : type == typeof(float) ? (float)value
-                : value;
+            if (type == typeof(Arrangement))
+            {
+                args[i] = (Arrangement)(int)value;
+            }
+            else if (type == typeof(uint))
+            {
+                args[i] = (uint)value;
+            }
+            else if (type == typeof(float))
+            {
+                args[i] = (float)value;
+            }
+            else
+            {
+                args[i] = value;
+            }
         }
 
         try
