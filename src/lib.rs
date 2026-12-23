@@ -73,6 +73,7 @@ mod float;
 mod solve;
 pub mod uncertain;
 pub mod uncertain_calls;
+pub mod uncertain_hx;
 
 #[cfg(feature = "simd")]
 #[cfg_attr(

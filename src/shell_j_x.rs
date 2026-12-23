@@ -57,7 +57,7 @@ use crate::float::Float;
 use crate::shell_f_h::{check_ntu1_r, check_p_r, counter_ntu_p, counter_p, parallel_p};
 use crate::solve::{Grow, solve_monotone};
 
-fn j_p<T: Float>(ntu1: T, r: T) -> T {
+pub(crate) fn j_p<T: Float>(ntu1: T, r: T) -> T {
     let rh = r * T::HALF;
     let pc = counter_p(ntu1, rh);
     let pp = parallel_p(ntu1, rh);
@@ -400,7 +400,7 @@ fn expm3<T: Float>(a: &Mat3<T>) -> Mat3<T> {
 /// `dt1/dx = (a/2)(s - t1)`, `dt2/dx = -(a/2)(s - t2)`, `ds/dx = +-ntu1 (2 s - t1 - t2)`, with
 /// `a = ntu1 r`. The unknown tube temperatures at the middle follow from `t1(0) = 0` and
 /// `t2(1) = t1(1)`; both halves start at the shell inlet `s = 1`.
-fn j2_p<T: Float>(ntu1: T, r: T) -> T {
+pub(crate) fn j2_p<T: Float>(ntu1: T, r: T) -> T {
     let a = ntu1 * r * T::HALF;
     let n = ntu1;
     let z = T::ZERO;
@@ -453,7 +453,7 @@ fn j2_check<T: Float>(ntu1: T, r: T) -> Result<(), Error> {
 ///
 /// `P` rises to one peak and then falls (a temperature cross in the tube loop); a golden-section
 /// search over `[0, 50]` finds the peak.
-fn j2_peak<T: Float>(r: T) -> (T, T) {
+pub(crate) fn j2_peak<T: Float>(r: T) -> (T, T) {
     let g = T::from_f64(0.618_033_988_749_894_9);
     let top = T::from_f64(J2_NTU_MAX).min(T::from_f64(J2_STIFF_MAX) / (T::ONE + r));
     let (mut lo, mut hi) = (T::ZERO, top);

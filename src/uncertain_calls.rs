@@ -693,7 +693,10 @@ pub fn correction_factor_propagate<T: Float>(
 }
 
 /// The gradient of `correction_factor` in f64, with the branches of the plain formula.
-fn correction_factor_gradient(arrangement: Arrangement, v: [f64; 2]) -> Result<[f64; 2], Error> {
+pub(crate) fn correction_factor_gradient(
+    arrangement: Arrangement,
+    v: [f64; 2],
+) -> Result<[f64; 2], Error> {
     let [p, r] = seed(v);
     match arrangement {
         Arrangement::ShellTube { shell_passes } => {
