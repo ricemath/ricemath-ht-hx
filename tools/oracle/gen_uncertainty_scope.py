@@ -5,10 +5,16 @@ Sources of numbers: mpmath only (see PROVENANCE.md). The crate is not called.
 The function list is read from src/; a function with no class here stops the run.
 """
 
+from __future__ import annotations
+
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from mpmath import diff, exp, log, mp, mpf, nstr
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import mpf as MpFloat
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,17 +87,17 @@ def public_functions() -> dict[str, str]:
     return found
 
 
-def counterflow(ntu: mpf, cr: mpf) -> mpf:
+def counterflow(ntu: MpFloat, cr: MpFloat) -> MpFloat:
     """Calculate counterflow effectiveness from its main formula."""
     return (1 - exp(-ntu * (1 - cr))) / (1 - cr * exp(-ntu * (1 - cr)))
 
 
-def lmtd(a: mpf, b: mpf) -> mpf:
+def lmtd(a: MpFloat, b: MpFloat) -> MpFloat:
     """Calculate the log mean difference from its main formula."""
     return (a - b) / log(a / b)
 
 
-def seam_rows() -> list[tuple[str, str, mpf, mpf, mpf, str]]:
+def seam_rows() -> list[tuple[str, str, MpFloat, MpFloat, MpFloat, str]]:
     """Calculate steps and slopes at two closed-form seams at 50 digits."""
     rows = []
     h = mpf(10) ** -20
