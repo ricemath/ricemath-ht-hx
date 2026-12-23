@@ -130,7 +130,7 @@ fn terminology_has_visible_definitions_and_english_links() {
         "Poisson",
         "bracket",
         "cancellation",
-        "matrix exponential",
+        "Matrix exponential",
         "TEMA",
         "NaN",
     ] {
