@@ -401,7 +401,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `crossflowBothMixedCorrectionFactor`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: crossflow both mixed correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
 
 **Inputs:**
 
@@ -416,7 +416,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellFP`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell f p (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
 
 **Inputs:**
 
@@ -431,7 +431,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellFNtu1`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell f ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
 
 **Inputs:**
 
@@ -446,7 +446,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellFCorrectionFactor`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell f correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
 
 **Inputs:**
 
@@ -461,7 +461,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellJP`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j p (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
 
 **Inputs:**
 
@@ -476,7 +476,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellJNtu1`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
 
 **Inputs:**
 
@@ -491,7 +491,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellJCorrectionFactor`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
 
 **Inputs:**
 
@@ -506,7 +506,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellXP`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell x p (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
 
 **Inputs:**
 
@@ -521,7 +521,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellXNtu1`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell x ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
 
 **Inputs:**
 
@@ -536,7 +536,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellXCorrectionFactor`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell x correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Gives the correction factor of a TEMA X shell.
 
 **Inputs:**
 
@@ -551,7 +551,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellJ2P`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j2 p (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
 
 **Inputs:**
 
@@ -566,7 +566,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellJ2Ntu1`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j2 ntu1 (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
 
 **Inputs:**
 
@@ -581,7 +581,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 
 ### `shellJ2CorrectionFactor`
 
-**In plain words:** F correction factor family of the shell-and-tube and crossflow arrangements: shell j2 correction factor (dimensionless). The plain call takes the two inputs and returns one number.
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
 
 **Inputs:**
 
