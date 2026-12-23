@@ -193,7 +193,8 @@ direct2!(
     crossflow_unmixed_effectiveness_approx_propagate,
     crossflow_unmixed_effectiveness_approx,
     NTU,
-    CR
+    CR,
+    |v: [f64; 2]| crate::crossflow_unmixed::approx_gradient(v[0], v[1])
 );
 direct2!(
     /// Uncertain form of [`counterflow_ntu`] (`effectiveness`, `cr`).

@@ -345,6 +345,31 @@ pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result
     value(T::from_f64(-Float::exp_m1(inner)))
 }
 
+/// The exact partial derivatives `[d/d ntu, d/d cr]` of
+/// [`crossflow_unmixed_effectiveness_approx`] in f64 (for the uncertain forms). At `ntu = 0`
+/// the slope in `ntu` is infinite (a power 0.22), which the caller turns into "unavailable".
+pub(crate) fn approx_gradient(n: f64, c: f64) -> Result<[f64; 2], Error> {
+    check_ntu(n)?;
+    check_capacity_ratio(c)?;
+    if n == 0.0 {
+        return Ok([f64::INFINITY, 0.0]);
+    }
+    let a = Float::exp(0.22 * Float::ln(n));
+    let p = Float::exp(0.78 * Float::ln(n));
+    if c == 0.0 {
+        let inner = -n;
+        let w = Float::exp(inner);
+        return Ok([w, -w * a * p * p / 2.0 / n.powf(0.0)]);
+    }
+    let b = Float::exp_m1(-(c * p));
+    let eb = Float::exp(-(c * p));
+    let inner = a * b / c;
+    let w = Float::exp(inner);
+    let dn = (0.22 * a / n * b + a * eb * (-c * 0.78 * p / n)) / c;
+    let dc = a * (-p * eb * c - b) / (c * c);
+    Ok([-w * dn, -w * dc])
+}
+
 #[cfg(test)]
 mod tests {
     use super::window;
