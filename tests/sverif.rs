@@ -2570,7 +2570,7 @@ fn d1_4_spec_signatures_equal_public_fns() {
     for (name, _, _) in &fns {
         assert!(names.contains(name), "pub fn {name} has no spec");
     }
-    assert_eq!(sigs.len(), 48, "{sigs:?}");
+    assert_eq!(sigs.len(), 51, "{sigs:?}");
     let mut differ = Vec::new();
     for sig in &sigs {
         let name: String = sig["pub fn ".len()..]
