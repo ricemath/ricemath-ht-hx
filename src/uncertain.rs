@@ -508,6 +508,11 @@ pub(crate) fn seed<const N: usize>(v: [f64; N]) -> [Dual<N>; N] {
 }
 
 impl<const N: usize> Dual<N> {
+    /// A number with the given partial derivatives.
+    pub(crate) fn with_gradient(self, d: [f64; N]) -> Self {
+        Self { v: self.v, d }
+    }
+
     /// The partial derivatives.
     pub(crate) fn gradient(&self) -> [f64; N] {
         self.d

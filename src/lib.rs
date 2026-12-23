@@ -71,6 +71,8 @@ mod arrangement;
 mod error;
 mod float;
 mod solve;
+pub mod uncertain;
+pub mod uncertain_calls;
 
 #[cfg(feature = "simd")]
 #[cfg_attr(

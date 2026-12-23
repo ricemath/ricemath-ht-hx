@@ -1,0 +1,401 @@
+//! The `_u` and `_propagate` forms of part 1: crossflow, inverse flow and correction functions.
+//!
+//! Each `_u` function takes one [`Measured`] for each real input, in the order of the plain
+//! function, and returns an [`Uncertain`]. Each `_propagate` function takes arrays of values and
+//! standard deviations, an optional correlation matrix, and also returns the full gradient.
+//! The value is the plain result. The gradient is exact: the plain formula runs on a
+//! forward-mode number. A result of a root search uses the implicit derivative.
+
+use crate::correction::{shell_tube_correction_factor, shell_tube_max_p};
+use crate::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor;
+use crate::crossflow_mixed::{
+    crossflow_both_mixed_effectiveness, crossflow_both_mixed_ntu, crossflow_cmax_mixed_effectiveness,
+    crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
+};
+use crate::crossflow_unmixed::{
+    crossflow_unmixed_effectiveness, crossflow_unmixed_effectiveness_approx,
+};
+use crate::error::Error;
+use crate::flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
+use crate::float::Float;
+use crate::uncertain::{
+    Dual, Limit, Measured, Propagated, Uncertain, UncertainError, propagate_with, seed, split,
+};
+
+const NTU: Limit = ("ntu", 0.0, f64::INFINITY);
+const CR: Limit = ("cr", 0.0, 1.0);
+const EFF: Limit = ("effectiveness", 0.0, 1.0);
+const P: Limit = ("p", 0.0, 1.0);
+const R: Limit = ("r", 0.0, f64::INFINITY);
+
+/// Defines `_propagate` and `_u` for a function of two real inputs whose formula runs on
+/// forward-mode numbers directly.
+macro_rules! direct2 {
+    ($(#[$m:meta])* $u:ident, $prop:ident, $plain:ident, $l0:expr, $l1:expr) => {
+        $(#[$m])*
+        ///
+        /// Takes arrays of values and standard deviations and an optional correlation matrix
+        /// (identity when `None`). The gradient holds the partial derivative of every input.
+        ///
+        /// # Errors
+        /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of
+        /// the plain call, or an output that has no finite single derivative.
+        pub fn $prop<T: Float>(
+            values: [T; 2],
+            std_devs: [T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+        ) -> Result<Propagated<T, 2>, UncertainError> {
+            propagate_with(
+                |v| $plain::<T>(v[0], v[1]),
+                |v| {
+                    let d = seed(v);
+                    $plain::<Dual<2>>(d[0], d[1]).map(|x| x.gradient())
+                },
+                values,
+                std_devs,
+                correlation,
+                [$l0, $l1],
+                true,
+            )
+        }
+
+        $(#[$m])*
+        ///
+        /// One [`Measured`] for each real input, in the order of the plain function. The value
+        /// has the bits of the plain result.
+        ///
+        /// # Errors
+        /// [`UncertainError`], as for the `_propagate` form.
+        pub fn $u<T: Float>(
+            a: Measured<T>,
+            b: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let (v, s) = split([a, b]);
+            propagate_with(
+                |v| $plain::<T>(v[0], v[1]),
+                |v| {
+                    let d = seed(v);
+                    $plain::<Dual<2>>(d[0], d[1]).map(|x| x.gradient())
+                },
+                v,
+                s,
+                None,
+                [$l0, $l1],
+                false,
+            )
+            .map(|p| p.output)
+        }
+    };
+}
+
+/// Defines the two forms for an inverse that a root search gives: the implicit derivative of
+/// `forward(x, cr) = effectiveness` at the solution.
+macro_rules! implicit2 {
+    ($(#[$m:meta])* $u:ident, $prop:ident, $plain:ident, $forward:ident) => {
+        $(#[$m])*
+        ///
+        /// Takes arrays of values and standard deviations and an optional correlation matrix
+        /// (identity when `None`). The derivative is the implicit derivative of the equation
+        /// that the root search solves.
+        ///
+        /// # Errors
+        /// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of
+        /// the plain call, or an output that has no finite single derivative.
+        pub fn $prop<T: Float>(
+            values: [T; 2],
+            std_devs: [T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+        ) -> Result<Propagated<T, 2>, UncertainError> {
+            propagate_with(
+                |v| $plain::<T>(v[0], v[1]),
+                |v| {
+                    let x = $plain::<f64>(v[0], v[1])?;
+                    let d = seed([x, v[1]]);
+                    let g = $forward::<Dual<2>>(d[0], d[1])?.gradient();
+                    Ok([1.0 / g[0], -g[1] / g[0]])
+                },
+                values,
+                std_devs,
+                correlation,
+                [EFF, CR],
+                true,
+            )
+        }
+
+        $(#[$m])*
+        ///
+        /// One [`Measured`] for each real input, in the order of the plain function. The value
+        /// has the bits of the plain result.
+        ///
+        /// # Errors
+        /// [`UncertainError`], as for the `_propagate` form.
+        pub fn $u<T: Float>(
+            a: Measured<T>,
+            b: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let (v, s) = split([a, b]);
+            $prop(v, s, None).map(|p| p.output)
+        }
+    };
+}
+
+direct2!(
+    /// Uncertain form of [`crossflow_cmax_mixed_effectiveness`] (`ntu`, `cr`).
+    crossflow_cmax_mixed_effectiveness_u,
+    crossflow_cmax_mixed_effectiveness_propagate,
+    crossflow_cmax_mixed_effectiveness,
+    NTU,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`crossflow_cmin_mixed_effectiveness`] (`ntu`, `cr`).
+    crossflow_cmin_mixed_effectiveness_u,
+    crossflow_cmin_mixed_effectiveness_propagate,
+    crossflow_cmin_mixed_effectiveness,
+    NTU,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`crossflow_both_mixed_effectiveness`] (`ntu`, `cr`).
+    crossflow_both_mixed_effectiveness_u,
+    crossflow_both_mixed_effectiveness_propagate,
+    crossflow_both_mixed_effectiveness,
+    NTU,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`crossflow_cmax_mixed_ntu`] (`effectiveness`, `cr`).
+    crossflow_cmax_mixed_ntu_u,
+    crossflow_cmax_mixed_ntu_propagate,
+    crossflow_cmax_mixed_ntu,
+    EFF,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`crossflow_cmin_mixed_ntu`] (`effectiveness`, `cr`).
+    crossflow_cmin_mixed_ntu_u,
+    crossflow_cmin_mixed_ntu_propagate,
+    crossflow_cmin_mixed_ntu,
+    EFF,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`crossflow_unmixed_effectiveness`] (`ntu`, `cr`).
+    crossflow_unmixed_effectiveness_u,
+    crossflow_unmixed_effectiveness_propagate,
+    crossflow_unmixed_effectiveness,
+    NTU,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`crossflow_unmixed_effectiveness_approx`] (`ntu`, `cr`).
+    crossflow_unmixed_effectiveness_approx_u,
+    crossflow_unmixed_effectiveness_approx_propagate,
+    crossflow_unmixed_effectiveness_approx,
+    NTU,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`counterflow_ntu`] (`effectiveness`, `cr`).
+    counterflow_ntu_u,
+    counterflow_ntu_propagate,
+    counterflow_ntu,
+    EFF,
+    CR
+);
+direct2!(
+    /// Uncertain form of [`parallel_flow_ntu`] (`effectiveness`, `cr`).
+    parallel_flow_ntu_u,
+    parallel_flow_ntu_propagate,
+    parallel_flow_ntu,
+    EFF,
+    CR
+);
+implicit2!(
+    /// Uncertain form of [`crossflow_both_mixed_ntu`] (`effectiveness`, `cr`).
+    crossflow_both_mixed_ntu_u,
+    crossflow_both_mixed_ntu_propagate,
+    crossflow_both_mixed_ntu,
+    crossflow_both_mixed_effectiveness
+);
+implicit2!(
+    /// Uncertain form of [`crate::crossflow_inverse::crossflow_unmixed_ntu`]
+    /// (`effectiveness`, `cr`).
+    crossflow_unmixed_ntu_u,
+    crossflow_unmixed_ntu_propagate,
+    crossflow_unmixed_ntu_plain,
+    crossflow_unmixed_effectiveness
+);
+
+fn crossflow_unmixed_ntu_plain<T: Float>(e: T, cr: T) -> Result<T, Error> {
+    crate::crossflow_inverse::crossflow_unmixed_ntu(e, cr)
+}
+
+/// Uncertain form of [`phase_change_ntu`] (`effectiveness`).
+///
+/// # Errors
+/// [`UncertainError`], as for the `_propagate` form.
+pub fn phase_change_ntu_u<T: Float>(e: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = split([e]);
+    phase_change_ntu_propagate(v, s, None).map(|p| p.output)
+}
+
+/// The `_propagate` form of [`phase_change_ntu`]: arrays of one value and one standard
+/// deviation, an optional correlation matrix, and the gradient.
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
+/// call, or an output that has no finite single derivative.
+pub fn phase_change_ntu_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    propagate_with(
+        |v| phase_change_ntu::<T>(v[0]),
+        |v| {
+            let d = seed(v);
+            phase_change_ntu::<Dual<1>>(d[0]).map(|x| x.gradient())
+        },
+        values,
+        std_devs,
+        correlation,
+        [EFF],
+        true,
+    )
+}
+
+/// Uncertain form of [`shell_tube_max_p`] (`r`; `shell_passes` stays plain).
+///
+/// # Errors
+/// [`UncertainError`], as for the `_propagate` form.
+pub fn shell_tube_max_p_u<T: Float>(
+    r: Measured<T>,
+    shell_passes: u32,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = split([r]);
+    shell_tube_max_p_propagate(v, s, None, shell_passes).map(|p| p.output)
+}
+
+/// The `_propagate` form of [`shell_tube_max_p`].
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
+/// call, or an output that has no finite single derivative.
+pub fn shell_tube_max_p_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+    shell_passes: u32,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    propagate_with(
+        |v| shell_tube_max_p::<T>(v[0], shell_passes),
+        |v| {
+            let d = seed(v);
+            shell_tube_max_p::<Dual<1>>(d[0], shell_passes).map(|x| x.gradient())
+        },
+        values,
+        std_devs,
+        correlation,
+        [R],
+        true,
+    )
+}
+
+/// Uncertain form of [`shell_tube_correction_factor`] (`p`, `r`; `shell_passes` stays plain).
+///
+/// # Errors
+/// [`UncertainError`], as for the `_propagate` form.
+pub fn shell_tube_correction_factor_u<T: Float>(
+    p: Measured<T>,
+    r: Measured<T>,
+    shell_passes: u32,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = split([p, r]);
+    shell_tube_correction_factor_propagate(v, s, None, shell_passes).map(|x| x.output)
+}
+
+/// The `_propagate` form of [`shell_tube_correction_factor`].
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
+/// call, or an output that has no finite single derivative.
+pub fn shell_tube_correction_factor_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    shell_passes: u32,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    propagate_with(
+        |v| shell_tube_correction_factor::<T>(v[0], v[1], shell_passes),
+        |v| {
+            let d = seed(v);
+            shell_tube_correction_factor::<Dual<2>>(d[0], d[1], shell_passes)
+                .map(|x| x.gradient())
+        },
+        values,
+        std_devs,
+        correlation,
+        [P, R],
+        true,
+    )
+}
+
+/// Uncertain form of [`crossflow_both_mixed_correction_factor`] (`p`, `r`).
+///
+/// # Errors
+/// [`UncertainError`], as for the `_propagate` form.
+pub fn crossflow_both_mixed_correction_factor_u<T: Float>(
+    p: Measured<T>,
+    r: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (v, s) = split([p, r]);
+    crossflow_both_mixed_correction_factor_propagate(v, s, None).map(|x| x.output)
+}
+
+/// The `_propagate` form of [`crossflow_both_mixed_correction_factor`]. The NTU of the
+/// both-mixed arrangement comes from a root search, so its derivative is the implicit one.
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, the error of the plain
+/// call, or an output that has no finite single derivative.
+pub fn crossflow_both_mixed_correction_factor_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    propagate_with(
+        |v| crossflow_both_mixed_correction_factor::<T>(v[0], v[1]),
+        |v| {
+            // The branch of the plain formula, then the chain rule through v and cr.
+            let [p, r] = seed(v);
+            if p.to_f64() == 0.0 {
+                return Ok([0.0, 0.0]);
+            }
+            let (e, cr) = if r.to_f64() <= 1.0 {
+                (p, r)
+            } else {
+                (p * r, Dual::<2>::ONE / r)
+            };
+            let ntu_c = counterflow_ntu::<Dual<2>>(e, cr)?;
+            let n = crossflow_both_mixed_ntu::<f64>(e.to_f64(), cr.to_f64())?;
+            let fwd = crossflow_both_mixed_effectiveness::<Dual<2>>(
+                Dual::variable(n, 0),
+                Dual::variable(cr.to_f64(), 1),
+            )?
+            .gradient();
+            // dn/de = 1 / E_n, dn/dcr = -E_cr / E_n; then through e and cr of (p, r).
+            let (dn_de, dn_dcr) = (1.0 / fwd[0], -fwd[1] / fwd[0]);
+            let ntu_b = Dual::<2>::from_f64(n).with_gradient([
+                dn_de * e.gradient()[0] + dn_dcr * cr.gradient()[0],
+                dn_de * e.gradient()[1] + dn_dcr * cr.gradient()[1],
+            ]);
+            Ok((ntu_c / ntu_b).gradient())
+        },
+        values,
+        std_devs,
+        correlation,
+        [P, R],
+        true,
+    )
+}
