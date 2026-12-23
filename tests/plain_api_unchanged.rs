@@ -258,8 +258,10 @@ fn points(name: &str) -> Vec<Point> {
         | "shell_j2_ntu1" => mk(p_r, false, false),
         "shell_f_p" | "shell_j_p" | "shell_x_p" | "shell_j2_p" => mk(ntu1_r, false, false),
         "shell_tube_effectiveness" => mk(ntu_cr, false, true),
-        "series_counterflow_effectiveness" => mk(eff_cr, false, true),
-        "shell_tube_ntu" | "series_counterflow_unit_effectiveness" => mk(eff_cr, false, true),
+
+        "shell_tube_ntu"
+        | "series_counterflow_effectiveness"
+        | "series_counterflow_unit_effectiveness" => mk(eff_cr, false, true),
         "series_parallel_effectiveness"
         | "series_parallel_unit_effectiveness"
         | "parallel_flow_ntu" => mk(&[&[0.2, 0.5], &[0.3, 0.8], &[0.4, 0.25]], false, true),

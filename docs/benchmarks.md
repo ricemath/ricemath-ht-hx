@@ -50,3 +50,33 @@ inputs, cold data, or every possible temperature range.
 `tests/doc_examples.rs::benchmark_document_table` checks the six rows and all
 three time columns. `tests/doc_examples.rs::readme_simd_feature` checks the
 README feature instructions and the statement about result bits.
+
+# Plain call timings
+
+These timings are the time per call of the three most used scalar functions at the
+head of the branch that added `benches/plain_calls.rs`. They are the reference for the
+rule that a caller who does not want uncertainty sees no change in speed.
+
+Processor family: Intel Xeon E5 v4 (Broadwell), x86-64.
+Compiler: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
+Measured on 2026-12-23 with the optimized Cargo bench profile and default `std`.
+
+| Function | Type | Time per call (ns) |
+|---|---|---:|
+| counterflow_effectiveness | f64 | 42.679 |
+| counterflow_ntu | f64 | 46.290 |
+| counterflow_lmtd | f64 | 34.886 |
+| counterflow_effectiveness | f32 | 29.942 |
+| counterflow_ntu | f32 | 29.814 |
+| counterflow_lmtd | f32 | 43.924 |
+
+Method: each sample makes 2,000,000 calls in a loop after one warm-up run of 200,000
+calls. The reported time is the median of seven samples. The inputs change a little on
+each call and pass through `black_box`, so the compiler cannot move the call out of the
+loop. Every call has valid inputs. The sum of the results is kept, so the call is not
+removed. The times include the loop and the input change. They change with processor
+load and compiler. Compare two runs on the same machine only.
+
+```sh
+nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --test --ignored --nocapture
+```
