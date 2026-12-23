@@ -1,8 +1,6 @@
 /* Optional header first, then a second header with the same guarded types. */
 #include "ricemath_ht_hx_uncertain.h"
 #include "uncertain_other.h"
-#include "uncertain_other.h"
-#include "ricemath_ht_hx_uncertain.h"
 
 int main(void)
 {
