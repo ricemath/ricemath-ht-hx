@@ -112,6 +112,7 @@ fn j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_j_ntu1`]: the inverse.
 /// - [`crate::shell_f_h::shell_f_p`]: the F shell.
 ///
@@ -145,6 +146,7 @@ pub fn shell_j_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_j_p`]: the forward relation.
 /// - [`shell_j_correction_factor`]: the `F` factor.
 ///
@@ -178,6 +180,7 @@ pub fn shell_j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`shell_j_ntu1`]: the NTU of the same case.
 /// - [`crate::shell_tube_correction_factor`]: the 1-2 and N-shell factor.
 ///
@@ -235,6 +238,7 @@ fn x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_x_ntu1`]: the inverse.
 /// - [`crate::crossflow_unmixed_effectiveness`]: the function it equals.
 ///
@@ -268,6 +272,7 @@ pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_x_p`]: the forward relation.
 /// - [`crate::crossflow_unmixed_ntu`]: the function it equals.
 ///
@@ -301,6 +306,7 @@ pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`shell_x_ntu1`]: the NTU of the same case.
 /// - [`crate::correction::correction_factor`]: the same factor with the `Cmin` convention.
 ///
@@ -518,6 +524,7 @@ fn j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_j2_ntu1`]: the inverse.
 /// - [`shell_j_p`]: the J shell with one tube pass.
 ///
@@ -552,6 +559,7 @@ pub fn shell_j2_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`shell_j2_p`]: the forward relation.
 /// - [`shell_j2_correction_factor`]: the `F` factor.
 ///
@@ -585,6 +593,7 @@ pub fn shell_j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`shell_j2_ntu1`]: the NTU of the same case.
 /// - [`shell_j_correction_factor`]: the J shell with one tube pass.
 ///

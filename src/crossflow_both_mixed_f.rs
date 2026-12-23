@@ -59,6 +59,7 @@ use crate::flow_inverse::counterflow_ntu;
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::crossflow_mixed::crossflow_both_mixed_ntu`]: the NTU on the rising branch.
 /// - [`crate::correction::correction_factor`]: other arrangements.
 pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {

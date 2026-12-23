@@ -72,6 +72,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::counterflow_effectiveness`]: forward relation.
 /// - [`crate::parallel_flow_ntu`]: same-direction flow.
 /// - [`crate::phase_change_ntu`]: zero capacity ratio.
@@ -127,6 +128,7 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::parallel_flow_effectiveness`]: forward relation.
 /// - [`crate::counterflow_ntu`]: opposite-direction flow.
 pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
@@ -176,6 +178,7 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 ///
 /// # See also
 ///
+/// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::phase_change_effectiveness`]: forward relation.
 /// - [`crate::counterflow_ntu`]: nonzero capacity ratio in counterflow.
 pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error> {

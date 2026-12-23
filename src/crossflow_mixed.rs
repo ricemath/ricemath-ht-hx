@@ -94,6 +94,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_cmax_mixed_ntu`]: inverse relation.
 /// - [`crate::crossflow_cmin_mixed_effectiveness`]: other stream mixed.
 pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
@@ -144,6 +145,7 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_cmin_mixed_ntu`]: inverse relation.
 /// - [`crate::crossflow_cmax_mixed_effectiveness`]: other stream mixed.
 pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
@@ -199,6 +201,7 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_cmax_mixed_effectiveness`]: only the larger-capacity stream mixed.
 /// - [`crate::crossflow_cmin_mixed_effectiveness`]: only the smaller-capacity stream mixed.
 /// - [`crate::crossflow_unmixed_effectiveness`]: neither stream mixed.
@@ -267,6 +270,7 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_cmax_mixed_effectiveness`]: forward relation.
 /// - [`crate::crossflow_cmin_mixed_ntu`]: other stream mixed.
 pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
@@ -326,6 +330,7 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_cmin_mixed_effectiveness`]: forward relation.
 /// - [`crate::crossflow_cmax_mixed_ntu`]: other stream mixed.
 pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
@@ -421,6 +426,8 @@ fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
+///
 /// [`crossflow_both_mixed_effectiveness`] evaluates the forward relation;
 /// [`crossflow_both_mixed_ntu`] selects the rising branch below this peak.
 pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
@@ -472,6 +479,8 @@ pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
 /// ```
 ///
 /// # See also
+///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 ///
 /// [`crossflow_both_mixed_peak`] gives the upper effectiveness bound;
 /// [`crossflow_both_mixed_effectiveness`] evaluates either NTU branch.

@@ -129,6 +129,7 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::shell_tube_max_p`]: limiting temperature effectiveness.
 /// - [`crate::counterflow_lmtd`]: reference LMTD before correction.
 /// - [`crate::shell_tube_effectiveness`]: effectiveness from NTU.
@@ -207,6 +208,7 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
 ///
 /// # See also
 ///
+/// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 /// - [`crate::shell_tube_correction_factor`]: correction below this limit.
 /// - [`crate::shell_tube_effectiveness`]: effectiveness at finite NTU.
 pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
@@ -267,6 +269,7 @@ pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`shell_tube_correction_factor`]: correction for shell-and-tube exchangers.
 /// - [`crate::counterflow_lmtd`]: counterflow reference LMTD.
 pub fn correction_factor<T: Float>(arrangement: Arrangement, p: T, r: T) -> Result<T, Error> {

@@ -56,6 +56,7 @@ impl fmt::Display for BatchError {
 /// # Ok::<(), ricemath_ht_hx::batch::BatchError>(())
 /// ```
 /// # See also
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::lmtd::p_and_r`]: the scalar function.
 pub fn p_and_r_batch<T: Float>(
     t_in: &[T],

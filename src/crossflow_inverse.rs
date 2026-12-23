@@ -75,6 +75,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
+/// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crate::crossflow_unmixed_effectiveness`]: forward relation.
 /// - [`crate::crossflow_cmax_mixed_ntu`]: larger-capacity stream mixed.
 /// - [`crate::crossflow_cmin_mixed_ntu`]: smaller-capacity stream mixed.

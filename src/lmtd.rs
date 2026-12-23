@@ -99,6 +99,7 @@ fn log_mean<T: Float>(a: T, b: T) -> T {
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::counterflow_lmtd`]: opposite-direction end pairing.
 /// - [`crate::parallel_flow_lmtd`]: same-direction end pairing.
 pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, Error> {
@@ -146,6 +147,7 @@ pub fn log_mean_temperature_difference<T: Float>(dt_a: T, dt_b: T) -> Result<T, 
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::parallel_flow_lmtd`]: same-direction flow.
 /// - [`crate::log_mean_temperature_difference`]: two differences directly.
 /// - [`crate::shell_tube_correction_factor`]: shell-and-tube correction.
@@ -210,6 +212,7 @@ pub fn counterflow_lmtd<T: Float>(
 ///
 /// # See also
 ///
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::counterflow_lmtd`]: opposite-direction flow.
 /// - [`crate::log_mean_temperature_difference`]: two differences directly.
 pub fn parallel_flow_lmtd<T: Float>(
@@ -254,6 +257,7 @@ pub fn parallel_flow_lmtd<T: Float>(
 /// assert_eq!(p_and_r(20.0_f64, 40.0, 100.0, 80.0), Ok([0.25, 1.0]));
 /// ```
 /// # See also
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`mean_temperature_difference`]: corrected mean from four temperatures.
 pub fn p_and_r<T: Float>(
     t_in: T,
@@ -314,6 +318,7 @@ fn check_temperatures<T: Float>(thi: T, tho: T, tci: T, tco: T) -> Result<(), Er
 /// assert_eq!(mean, 60.0);
 /// ```
 /// # See also
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`ua_from_temperatures`]: duty divided by this mean difference.
 pub fn mean_temperature_difference<T: Float>(
     a: crate::Arrangement,
@@ -350,6 +355,7 @@ pub fn mean_temperature_difference<T: Float>(
 ///     100.0_f64, 80.0, 20.0, 40.0, 120.0), Ok(2.0));
 /// ```
 /// # See also
+/// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::rate`]: compute duty and outlet temperatures from UA.
 pub fn ua_from_temperatures<T: Float>(
     a: crate::Arrangement,
