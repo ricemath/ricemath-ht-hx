@@ -8,12 +8,12 @@
 
 #include "ricemath_hx.h"
 
-static const int NARGS[] = {2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 3, 2, 4, 2, 4, 4, 4, 6, 7, 3, 3, 3, 3, 3, 3, 2, 2, 1, 6, 6, 4, 7, 4, 7};
-static const int NOUT[] = {1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 3, 1, 1};
-static const int ARR_AT[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0};
-static const int UINT_AT[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 2, 1, 1, -1, -1, -1, -1, 1, 1, 2, 2, 2, 2, 2, 2, -1, -1, -1, -1, -1, 1, 1, 1, 1};
+static const int NARGS[] = {2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 3, 2, 4, 2, 4, 4, 4, 6, 7, 3, 3, 3, 3, 3, 3, 2, 2, 1, 6, 6, 4, 7, 4, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+static const int NOUT[] = {1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+static const int ARR_AT[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+static const int UINT_AT[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 2, 1, 1, -1, -1, -1, -1, 1, 1, 2, 2, 2, 2, 2, 2, -1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
-#define NFN 37
+#define NFN 50
 
 /* The list of calls. K(number, name, arguments..., out) */
 #define CASES(K) \
@@ -53,7 +53,20 @@ static const int UINT_AT[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
   K(33, effectiveness, (int32_t)a[0], (uint32_t)a[1], X(2), X(3), o) \
   K(34, rate, (int32_t)a[0], (uint32_t)a[1], X(2), X(3), X(4), X(5), X(6), OR) \
   K(35, ntu, (int32_t)a[0], (uint32_t)a[1], X(2), X(3), o) \
-  K(36, size_ua, (int32_t)a[0], (uint32_t)a[1], X(2), X(3), X(4), X(5), X(6), o)
+  K(36, size_ua, (int32_t)a[0], (uint32_t)a[1], X(2), X(3), X(4), X(5), X(6), o) \
+  K(37, crossflow_both_mixed_correction_factor, X(0), X(1), o) \
+  K(38, shell_f_p, X(0), X(1), o) \
+  K(39, shell_f_ntu1, X(0), X(1), o) \
+  K(40, shell_f_correction_factor, X(0), X(1), o) \
+  K(41, shell_j_p, X(0), X(1), o) \
+  K(42, shell_j_ntu1, X(0), X(1), o) \
+  K(43, shell_j_correction_factor, X(0), X(1), o) \
+  K(44, shell_x_p, X(0), X(1), o) \
+  K(45, shell_x_ntu1, X(0), X(1), o) \
+  K(46, shell_x_correction_factor, X(0), X(1), o) \
+  K(47, shell_j2_p, X(0), X(1), o) \
+  K(48, shell_j2_ntu1, X(0), X(1), o) \
+  K(49, shell_j2_correction_factor, X(0), X(1), o)
 
 #define K64(i, name, ...) \
   case i: \

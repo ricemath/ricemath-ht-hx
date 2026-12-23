@@ -49,7 +49,20 @@ arrangement_codes <- c(counterflow = 0L, parallel_flow = 1L, shell_tube = 2L,
   "effectiveness|arrangement,shell_passes,ntu,cr",
   "rate|arrangement,shell_passes,t_hot_in,t_cold_in,c_hot,c_cold,ua",
   "ntu|arrangement,shell_passes,effectiveness,cr",
-  "size_ua|arrangement,shell_passes,t_hot_in,t_cold_in,c_hot,c_cold,duty"
+  "size_ua|arrangement,shell_passes,t_hot_in,t_cold_in,c_hot,c_cold,duty",
+  "crossflow_both_mixed_correction_factor|p,r",
+  "shell_f_p|ntu1,r",
+  "shell_f_ntu1|p,r",
+  "shell_f_correction_factor|p,r",
+  "shell_j_p|ntu1,r",
+  "shell_j_ntu1|p,r",
+  "shell_j_correction_factor|p,r",
+  "shell_x_p|ntu1,r",
+  "shell_x_ntu1|p,r",
+  "shell_x_correction_factor|p,r",
+  "shell_j2_p|ntu1,r",
+  "shell_j2_ntu1|p,r",
+  "shell_j2_correction_factor|p,r"
 )
 
 .result_names <- function(name) {

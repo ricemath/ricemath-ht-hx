@@ -76,6 +76,32 @@
 \alias{rate_f32}
 \alias{ntu_f32}
 \alias{size_ua_f32}
+\alias{crossflow_both_mixed_correction_factor}
+\alias{crossflow_both_mixed_correction_factor_f32}
+\alias{shell_f_p}
+\alias{shell_f_p_f32}
+\alias{shell_f_ntu1}
+\alias{shell_f_ntu1_f32}
+\alias{shell_f_correction_factor}
+\alias{shell_f_correction_factor_f32}
+\alias{shell_j_p}
+\alias{shell_j_p_f32}
+\alias{shell_j_ntu1}
+\alias{shell_j_ntu1_f32}
+\alias{shell_j_correction_factor}
+\alias{shell_j_correction_factor_f32}
+\alias{shell_x_p}
+\alias{shell_x_p_f32}
+\alias{shell_x_ntu1}
+\alias{shell_x_ntu1_f32}
+\alias{shell_x_correction_factor}
+\alias{shell_x_correction_factor_f32}
+\alias{shell_j2_p}
+\alias{shell_j2_p_f32}
+\alias{shell_j2_ntu1}
+\alias{shell_j2_ntu1_f32}
+\alias{shell_j2_correction_factor}
+\alias{shell_j2_correction_factor_f32}
 \title{Heat exchanger calculations}
 \description{
 Calculates heat moved, device size and outlet temperatures of heat exchangers.
@@ -157,6 +183,32 @@ ntu(arrangement, shell_passes, effectiveness, cr)
 ntu_f32(arrangement, shell_passes, effectiveness, cr)
 size_ua(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty)
 size_ua_f32(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty)
+crossflow_both_mixed_correction_factor(p, r)
+crossflow_both_mixed_correction_factor_f32(p, r)
+shell_f_p(ntu1, r)
+shell_f_p_f32(ntu1, r)
+shell_f_ntu1(p, r)
+shell_f_ntu1_f32(p, r)
+shell_f_correction_factor(p, r)
+shell_f_correction_factor_f32(p, r)
+shell_j_p(ntu1, r)
+shell_j_p_f32(ntu1, r)
+shell_j_ntu1(p, r)
+shell_j_ntu1_f32(p, r)
+shell_j_correction_factor(p, r)
+shell_j_correction_factor_f32(p, r)
+shell_x_p(ntu1, r)
+shell_x_p_f32(ntu1, r)
+shell_x_ntu1(p, r)
+shell_x_ntu1_f32(p, r)
+shell_x_correction_factor(p, r)
+shell_x_correction_factor_f32(p, r)
+shell_j2_p(ntu1, r)
+shell_j2_p_f32(ntu1, r)
+shell_j2_ntu1(p, r)
+shell_j2_ntu1_f32(p, r)
+shell_j2_correction_factor(p, r)
+shell_j2_correction_factor_f32(p, r)
 arrangement_codes
 hx_version()
 }
