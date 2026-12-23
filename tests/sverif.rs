@@ -2566,7 +2566,7 @@ fn d1_4_spec_signatures_equal_public_fns() {
     let (names, sigs) = spec_entries();
     let fns = public_fns();
     assert_eq!(names.len(), 51, "{names:?}");
-    assert_eq!(fns.len(), 48);
+    assert_eq!(fns.len(), 51);
     for (name, _, _) in &fns {
         assert!(names.contains(name), "pub fn {name} has no spec");
     }
