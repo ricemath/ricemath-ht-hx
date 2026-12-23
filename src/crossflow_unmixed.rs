@@ -180,6 +180,60 @@ pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Err
 /// (`sum over n of Pr[Y > n]` is `y`). It is computed as `sum over j of Pr[X = j] * G(j)`
 /// with `G(j) = sum over n >= j of Pr[Y > n]`: every term is positive, so the result near 1
 /// is accurate, at most 1 and does not fall as NTU rises (statements D4.1, D4.2, D4.3).
+/// The exact partial derivatives `[d/d ntu, d/d cr]` of [`crossflow_unmixed_effectiveness`] in
+/// f64, for the uncertain forms. With `Q(m; z) = Pr[Poisson(z) >= m]` the result is
+/// `S / y` with `S = sum Q(m; x) Q(m; y)`, `y = cr x`, and `dQ(m; z)/dz = pmf(m - 1; z)`: the
+/// same windows as `series`, with the weight of index `m - 1` as the density.
+pub(crate) fn effectiveness_gradient(ntu: f64, cr: f64) -> Result<[f64; 2], Error> {
+    check_ntu(ntu)?;
+    check_capacity_ratio(cr)?;
+    if ntu > 1e6 {
+        return Err(Error::InvalidInput {
+            name: "ntu",
+            reason: "must be at most 1e6",
+        });
+    }
+    if ntu == 0.0 {
+        return Ok([1.0, 0.0]);
+    }
+    let x = ntu;
+    if cr < f64::EPSILON {
+        let e = (-x).exp();
+        return Ok([e, -x * x * e / 2.0]);
+    }
+    let y = cr * x;
+    let (lo_x, hi_x, x_top_weight, tot_x) = window(x);
+    let (lo_y, hi_y, y_top_weight, tot_y) = window(y);
+    let top = hi_x.max(hi_y);
+    let floor_n = lo_x.min(lo_y);
+    let (mut rx, mut ry) = (x_top_weight, y_top_weight);
+    let (mut tx, mut ty) = (0.0, 0.0);
+    let (mut s, mut sx, mut sy) = (0.0, 0.0, 0.0);
+    let mut m = top;
+    while m > floor_n {
+        if lo_x <= m && m <= hi_x {
+            tx += rx;
+            rx = rx * f64::from(m) / x;
+        }
+        if lo_y <= m && m <= hi_y {
+            ty += ry;
+            ry = ry * f64::from(m) / y;
+        }
+        let (qx, qy) = (tx / tot_x, ty / tot_y);
+        let px = if lo_x < m && m - 1 <= hi_x { rx / tot_x } else { 0.0 };
+        let py = if lo_y < m && m - 1 <= hi_y { ry / tot_y } else { 0.0 };
+        s += qx * qy;
+        sx += px * qy;
+        sy += qx * py;
+        m -= 1;
+    }
+    s += f64::from(floor_n);
+    Ok([
+        (sx + cr * sy) / y - s * cr / (y * y),
+        x * sy / y - s * x / (y * y),
+    ])
+}
+
 fn series(x: f64, cr: f64) -> f64 {
     let y = cr * x;
     let (lo_x, hi_x, x_top_weight, tot_x) = window(x);

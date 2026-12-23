@@ -32,6 +32,12 @@ const R: Limit = ("r", 0.0, f64::INFINITY);
 /// forward-mode numbers directly.
 macro_rules! direct2 {
     ($(#[$m:meta])* $u:ident, $prop:ident, $plain:ident, $l0:expr, $l1:expr) => {
+        direct2!($(#[$m])* $u, $prop, $plain, $l0, $l1, |v: [f64; 2]| {
+            let d = seed(v);
+            $plain::<Dual<2>>(d[0], d[1]).map(|x| x.gradient())
+        });
+    };
+    ($(#[$m:meta])* $u:ident, $prop:ident, $plain:ident, $l0:expr, $l1:expr, $gr:expr) => {
         $(#[$m])*
         ///
         /// Takes arrays of values and standard deviations and an optional correlation matrix
@@ -47,10 +53,7 @@ macro_rules! direct2 {
         ) -> Result<Propagated<T, 2>, UncertainError> {
             propagate_with(
                 |v| $plain::<T>(v[0], v[1]),
-                |v| {
-                    let d = seed(v);
-                    $plain::<Dual<2>>(d[0], d[1]).map(|x| x.gradient())
-                },
+                $gr,
                 values,
                 std_devs,
                 correlation,
@@ -73,10 +76,7 @@ macro_rules! direct2 {
             let (v, s) = split([a, b]);
             propagate_with(
                 |v| $plain::<T>(v[0], v[1]),
-                |v| {
-                    let d = seed(v);
-                    $plain::<Dual<2>>(d[0], d[1]).map(|x| x.gradient())
-                },
+                $gr,
                 v,
                 s,
                 None,
@@ -91,7 +91,7 @@ macro_rules! direct2 {
 /// Defines the two forms for an inverse that a root search gives: the implicit derivative of
 /// `forward(x, cr) = effectiveness` at the solution.
 macro_rules! implicit2 {
-    ($(#[$m:meta])* $u:ident, $prop:ident, $plain:ident, $forward:ident) => {
+    ($(#[$m:meta])* $u:ident, $prop:ident, $plain:ident, $fg:expr) => {
         $(#[$m])*
         ///
         /// Takes arrays of values and standard deviations and an optional correlation matrix
@@ -110,8 +110,7 @@ macro_rules! implicit2 {
                 |v| $plain::<T>(v[0], v[1]),
                 |v| {
                     let x = $plain::<f64>(v[0], v[1])?;
-                    let d = seed([x, v[1]]);
-                    let g = $forward::<Dual<2>>(d[0], d[1])?.gradient();
+                    let g = $fg(x, v[1])?;
                     Ok([1.0 / g[0], -g[1] / g[0]])
                 },
                 values,
@@ -185,7 +184,8 @@ direct2!(
     crossflow_unmixed_effectiveness_propagate,
     crossflow_unmixed_effectiveness,
     NTU,
-    CR
+    CR,
+    |v: [f64; 2]| crate::crossflow_unmixed::effectiveness_gradient(v[0], v[1])
 );
 direct2!(
     /// Uncertain form of [`crossflow_unmixed_effectiveness_approx`] (`ntu`, `cr`).
@@ -216,7 +216,7 @@ implicit2!(
     crossflow_both_mixed_ntu_u,
     crossflow_both_mixed_ntu_propagate,
     crossflow_both_mixed_ntu,
-    crossflow_both_mixed_effectiveness
+    both_mixed_forward_gradient
 );
 implicit2!(
     /// Uncertain form of [`crate::crossflow_inverse::crossflow_unmixed_ntu`]
@@ -224,8 +224,13 @@ implicit2!(
     crossflow_unmixed_ntu_u,
     crossflow_unmixed_ntu_propagate,
     crossflow_unmixed_ntu_plain,
-    crossflow_unmixed_effectiveness
+    |x, cr| crate::crossflow_unmixed::effectiveness_gradient(x, cr)
 );
+
+fn both_mixed_forward_gradient(x: f64, cr: f64) -> Result<[f64; 2], Error> {
+    let d = seed([x, cr]);
+    Ok(crossflow_both_mixed_effectiveness::<Dual<2>>(d[0], d[1])?.gradient())
+}
 
 fn crossflow_unmixed_ntu_plain<T: Float>(e: T, cr: T) -> Result<T, Error> {
     crate::crossflow_inverse::crossflow_unmixed_ntu(e, cr)
