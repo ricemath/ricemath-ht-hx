@@ -17,7 +17,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
           for key, label in (("kotlin", "Kotlin"),)),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
-        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
         *((f"{label} (under construction)", f"docs/pages/under-construction.md#{key}")
           for key, label in (("php", "PHP"), ("swift", "Swift"), ("vb", "Visual Basic"))),
@@ -148,7 +148,7 @@ def check(root: Path) -> list[str]:
                   for name in sorted(functions) if not reference.get(normal(name)))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md", "java/README.md")]
+              "fortran/README.md", "java/README.md", "csharp/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     pending = note_rust_only(root) | rust_only
     for page in paths:
@@ -210,7 +210,7 @@ def self_test() -> None:
                               required_functions(path, functions, rust_only))
     assert not check(ROOT), "repository pages must meet the shared contract"
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
-    for key in ("r", "kotlin", "csharp", "php", "swift", "vb"):
+    for key in ("r", "kotlin", "php", "swift", "vb"):
         body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
         assert "Under construction" in body
         assert not re.search(r"\b20\d\d\b", body.split("---")[0])
