@@ -8,7 +8,7 @@
 //! Output variance = sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`, with `g` the partial
 //! derivatives, `u` the standard deviations and `r` the correlation matrix (identity when none
 //! is given). The derivatives are exact: the plain formula runs on a private forward-mode
-//! number ([`Dual`]), and a result of a root search uses the implicit derivative.
+//! number (`Dual`), and a result of a root search uses the implicit derivative.
 
 use crate::error::Error;
 use crate::float::Float;
