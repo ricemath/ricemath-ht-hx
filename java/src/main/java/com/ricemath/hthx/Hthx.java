@@ -1157,6 +1157,396 @@ public final class Hthx {
     }
 
     /**
+     * Crossflow both mixed correction factor (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double crossflowBothMixedCorrectionFactor(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_crossflow_both_mixed_correction_factor", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Crossflow both mixed correction factor (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float crossflowBothMixedCorrectionFactor(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_crossflow_both_mixed_correction_factor_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell f p (dimensionless) (double precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellFP(double ntu1, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_f_p", ntu1, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell f p (dimensionless) (single precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellFP(float ntu1, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_f_p_f32", ntu1, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell f ntu1 (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellFNtu1(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_f_ntu1", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell f ntu1 (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellFNtu1(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_f_ntu1_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell f correction factor (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellFCorrectionFactor(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_f_correction_factor", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell f correction factor (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellFCorrectionFactor(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_f_correction_factor_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell j p (dimensionless) (double precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellJP(double ntu1, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_j_p", ntu1, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell j p (dimensionless) (single precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellJP(float ntu1, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_j_p_f32", ntu1, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell j ntu1 (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellJNtu1(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_j_ntu1", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell j ntu1 (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellJNtu1(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_j_ntu1_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell j correction factor (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellJCorrectionFactor(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_j_correction_factor", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell j correction factor (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellJCorrectionFactor(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_j_correction_factor_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell x p (dimensionless) (double precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellXP(double ntu1, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_x_p", ntu1, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell x p (dimensionless) (single precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellXP(float ntu1, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_x_p_f32", ntu1, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell x ntu1 (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellXNtu1(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_x_ntu1", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell x ntu1 (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellXNtu1(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_x_ntu1_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell x correction factor (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellXCorrectionFactor(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_x_correction_factor", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell x correction factor (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellXCorrectionFactor(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_x_correction_factor_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell j2 p (dimensionless) (double precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellJ2P(double ntu1, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_j2_p", ntu1, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell j2 p (dimensionless) (single precision).
+     *
+     * @param ntu1 the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellJ2P(float ntu1, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_j2_p_f32", ntu1, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell j2 ntu1 (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellJ2Ntu1(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_j2_ntu1", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell j2 ntu1 (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellJ2Ntu1(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_j2_ntu1_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Shell j2 correction factor (dimensionless) (double precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static double shellJ2CorrectionFactor(double p, double r) {
+        try (var call = new Native.Call(8L)) {
+            MemorySegment out = call.run("rm_hx_shell_j2_correction_factor", p, r);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Shell j2 correction factor (dimensionless) (single precision).
+     *
+     * @param p the input value; see the page of this function
+     * @param r the input value; see the page of this function
+     * @return the result
+     * @throws HtHxException when the library rejects an input
+     */
+    public static float shellJ2CorrectionFactor(float p, float r) {
+        try (var call = new Native.Call(4L)) {
+            MemorySegment out = call.run("rm_hx_shell_j2_correction_factor_f32", p, r);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
      * Approximate unmixed effectiveness (dimensionless) (double precision).
      *
      * @param ntu the input value; see the page of this function

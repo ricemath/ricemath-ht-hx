@@ -2321,15 +2321,33 @@ fn d5_pending_bindings() -> std::collections::BTreeSet<String> {
 /// Given deferred language bindings, the Rust spec still includes their functions.
 #[test]
 fn d5_rust_only_functions_remain_in_spec_inventory() {
+    // Bindings that already expose the F factor function of HX-F-FACTOR-LANGUAGES. Add a name
+    // here when its language is done; empty the pending line when every binding is done.
+    const DONE: [&str; 3] = ["c", "excel-xll", "matlab"];
     let pending = d5_pending_bindings();
-    assert!(pending.contains("crossflow_both_mixed_correction_factor"));
     let functions = d5_spec_functions();
+    let both_mixed = "crossflow_both_mixed_correction_factor";
+    assert!(
+        functions.contains(&both_mixed.to_string()),
+        "F factor function lacks a spec"
+    );
+    for (binding, src, _) in D5_BINDINGS {
+        if DONE.contains(&binding) {
+            assert!(
+                d5_tokens(&d5_text(src)).contains(&both_mixed.replace('_', "")),
+                "{binding} must expose {both_mixed}"
+            );
+        }
+    }
     for name in pending {
         assert!(
             functions.contains(&name),
             "pending binding lacks a spec: {name}"
         );
         for (binding, src, _) in D5_BINDINGS {
+            if DONE.contains(&binding) {
+                continue;
+            }
             assert!(
                 !d5_tokens(&d5_text(src)).contains(&name.replace('_', "")),
                 "{binding} exposes {name}; update its expansion note and binding report"

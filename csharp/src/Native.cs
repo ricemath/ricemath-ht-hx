@@ -314,4 +314,108 @@ internal static partial class Native
     [LibraryImport(Library, EntryPoint = "rm_hx_correction_factor_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_hx_correction_factor_f32(int arrangement, uint shellPasses, float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_crossflow_both_mixed_correction_factor")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_crossflow_both_mixed_correction_factor(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_crossflow_both_mixed_correction_factor_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_crossflow_both_mixed_correction_factor_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_f_p")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_f_p(double ntu1, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_f_p_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_f_p_f32(float ntu1, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_f_ntu1")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_f_ntu1(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_f_ntu1_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_f_ntu1_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_f_correction_factor")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_f_correction_factor(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_f_correction_factor_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_f_correction_factor_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j_p")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j_p(double ntu1, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j_p_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j_p_f32(float ntu1, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j_ntu1")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j_ntu1(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j_ntu1_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j_ntu1_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j_correction_factor")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j_correction_factor(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j_correction_factor_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j_correction_factor_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_x_p")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_x_p(double ntu1, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_x_p_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_x_p_f32(float ntu1, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_x_ntu1")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_x_ntu1(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_x_ntu1_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_x_ntu1_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_x_correction_factor")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_x_correction_factor(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_x_correction_factor_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_x_correction_factor_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j2_p")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j2_p(double ntu1, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j2_p_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j2_p_f32(float ntu1, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j2_ntu1")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j2_ntu1(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j2_ntu1_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j2_ntu1_f32(float p, float r, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j2_correction_factor")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j2_correction_factor(double p, double r, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_hx_shell_j2_correction_factor_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_hx_shell_j2_correction_factor_f32(float p, float r, out float result, ref ErrorDetail detail);
 }
