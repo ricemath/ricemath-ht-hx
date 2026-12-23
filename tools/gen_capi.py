@@ -10,6 +10,7 @@ from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = Path("capi/include/ricemath_hx.h")
+UNCERTAIN_HEADER = Path("capi/include/ricemath_ht_hx_uncertain.h")
 TYPES = {"f64": "double", "f32": "float", "i32": "int32_t", "u32": "uint32_t",
          "u64": "uint64_t", "c_char": "char", "RmHxErrorDetail": "rm_hx_error_detail",
          "RmHxRating<f64>": "rm_hx_rating", "RmHxRating<f32>": "rm_hx_rating_f32",
@@ -101,6 +102,13 @@ def macro(line: str) -> list[str]:
 
 def function(name: str, params: str, result: str) -> list[str]:
     """Map a concrete export and validate the optional detail on templates too."""
+    if name.startswith("rm_ht_hx_"):
+        arguments = [declaration(kind, arg) for arg, kind in (p.split(": ") for p in params.split(", "))]
+        text = declaration(result, name) + f"({', '.join(arguments)});"
+        if text not in (ROOT / UNCERTAIN_HEADER).read_text(encoding="utf-8"):
+            message = f"{UNCERTAIN_HEADER} does not declare: {text}"
+            raise ValueError(message)
+        return []
     if name not in FIXED and not params.endswith("detail: *mut RmHxErrorDetail"):
         message = "missing last argument detail"
         raise ValueError(message)
