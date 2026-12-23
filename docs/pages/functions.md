@@ -5,47 +5,89 @@
 ## In plain words
 
 This library helps you calculate how much heat moves between two flowing liquids or gases.
-A heat exchanger is a device that moves heat from one flow to another.
-The library helps you choose its size or find how warm each flow will be when it leaves.
-Engineers and scientists can use these results when they design heating or cooling equipment.
-For example, you can find how much cold water warms as hot water flows past it in separate pipes.
-You supply the flow conditions and the ability of the device to pass heat.
-The library gives numbers that your program can use.
+
+It also tells you how warm each flow is when it leaves.
+Think of a car radiator: hot engine water gives heat to the cooler air that passes by.
+A <abbr title="A device that moves heat from one flow of liquid or gas to another.">[heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger)</abbr> does this job.
+You give the library the flow conditions and the size of the device. It gives back numbers that your program can use.
+
+**What you can do with it:**
+
+- Find the share of possible heat that a device moves with [`counterflow_effectiveness`](#counterflow_effectiveness) or [`effectiveness`](#effectiveness).
+- Find how much heat moves and how warm both flows leave with [`rate`](#rate).
+- Find the size a device needs for a wanted heat share with [`counterflow_ntu`](#counterflow_ntu) or [`ntu`](#ntu).
+- Find the <abbr title="Conductance (UA) is the ability of the whole exchanger to pass heat, in W/K.">conductance</abbr> a device needs for a wanted heat duty with [`size_ua`](#size_ua).
+- Find a <abbr title="A mean of the two end temperature differences that accounts for their change along the exchanger.">mean temperature difference</abbr> from the two end differences with [`log_mean_temperature_difference`](#log_mean_temperature_difference).
+- Adjust that mean for a shell and tube device with [`shell_tube_correction_factor`](#shell_tube_correction_factor).
+
+**Who uses it:**
+
+- Process engineers size a cooler that must bring a hot product down to a safe temperature.
+- Building engineers check that a heating or cooling coil can warm or cool the air in a building.
+- Power-plant engineers check how much heat a condenser can remove from steam.
+- Students and researchers compare flow arrangements in a program or a spreadsheet.
+
+**Main topics:**
+
+- [Effectiveness and NTU](#heat-moved-for-a-known-size--flow-shell_tube-and-crossflow-modules): the share of possible heat that a device of a known size moves; see [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
+- [Inverse sizing](#size-for-a-requested-heat-share--flow_inverse-shell_tube-and-crossflow-modules): the size needed for a share that you request; see [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger).
+- [Several equal units](#several-equal-units--shell_tube-module): units joined in a row; see [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
+- [Temperatures inside a device](#temperatures-inside-a-device--flow-module): the temperature of each flow along the device; see [temperature](https://en.wikipedia.org/wiki/Temperature).
+- [Mean temperature difference](#mean-temperature-difference--lmtd-module): one average difference that drives the heat; see [log mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
+- [Correction factor](#correct-the-temperature-difference--correction-module): an adjustment for flow arrangements other than counterflow; see [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger).
+- [Select a device and find duty or size](#select-a-device-and-find-duty-or-size--rating-module): one call for any supported arrangement; see [heat transfer](https://en.wikipedia.org/wiki/Heat_transfer).
+- [Number operations](#number-operations--float-trait): the number tools that the calculations use; see [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+
+**A short worked example:** Hot water at 80 °C and cold water at 20 °C flow in opposite directions (counterflow). Each stream has a heat capacity rate of 1000 W/K, so Cr is 1. The conductance is 1000 W/K, so NTU is 1000 / 1000 = 1. For counterflow with Cr = 1, effectiveness is NTU / (1 + NTU) = 0.5. The largest possible duty is 1000 W/K × (80 − 20) K = 60000 W, so the heat duty is 0.5 × 60000 W = 30000 W. Each stream changes by 30000 W / 1000 W/K = 30 K, so the hot water leaves at 50 °C and the cold water leaves at 50 °C. The function [`rate`](#rate) gives these results.
 
 ## Words to know
 
 - **Stream:** one flow of liquid or gas through the exchanger.
 - **Inlet and outlet:** the places where a stream enters and leaves the exchanger.
-- **Temperature:** a measure of how hot a stream is, for example in degrees Celsius (°C).
+- **[Temperature](https://en.wikipedia.org/wiki/Temperature):** a measure of how hot a stream is, for example in degrees Celsius (°C).
 - **Temperature difference:** the amount by which two temperatures differ, in kelvins (K) or degrees Celsius.
-- **Heat duty:** heat moved per second, for example in watts (W).
-- **Heat capacity rate:** heat needed per second to warm a stream by one degree, for example in W/K.
+- **[Heat duty](https://en.wikipedia.org/wiki/Heat_transfer):** heat moved per second, for example in watts (W).
+- **[Heat capacity rate](https://en.wikipedia.org/wiki/Heat_capacity_rate):** heat needed per second to warm a stream by one degree, for example in W/K.
 - **Cmin and Cmax:** the smaller and larger heat capacity rates of the two streams.
 - **Capacity ratio (Cr):** Cmin divided by Cmax, with no unit.
 - **Conductance (UA):** the ability of the whole exchanger to pass heat, for example in W/K.
-- **Number of transfer units (NTU):** conductance divided by Cmin, a measure of exchanger size with no unit.
-- **Effectiveness:** the actual heat duty divided by the largest possible duty for the inlet conditions.
-- **Counterflow:** the two streams move in opposite directions.
+- **[Number of transfer units (NTU)](https://en.wikipedia.org/wiki/NTU_method):** conductance divided by Cmin, a measure of exchanger size with no unit.
+- **[Effectiveness](https://en.wikipedia.org/wiki/Heat_exchanger_effectiveness):** the actual heat duty divided by the largest possible duty for the inlet conditions.
+- **[Counterflow](https://en.wikipedia.org/wiki/Counterflow):** the two streams move in opposite directions.
 - **Parallel flow:** the two streams move in the same direction.
-- **Crossflow:** the two streams move across each other's direction.
+- **[Crossflow](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger):** the two streams move across each other's direction.
 - **Mixed stream:** a stream that can mix across its width inside the exchanger.
 - **Unmixed stream:** a stream kept in separate channels across its width inside the exchanger.
-- **Phase change:** a liquid becomes a gas, or a gas becomes a liquid, at a fixed temperature in this model.
-- **Shell and tube:** one stream moves inside tubes and the other moves around them inside a casing.
+- **[Phase change](https://en.wikipedia.org/wiki/Phase_transition):** a liquid becomes a gas, or a gas becomes a liquid, at a fixed temperature in this model.
+- **[Shell and tube](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger):** one stream moves inside tubes and the other moves around them inside a casing.
 - **Shell pass:** one passage through a casing; this library models equal casings in counterflow series.
 - **Tube pass:** one passage through the tubes; each casing here has an even number of tube passes.
 - **Series:** several exchanger units connected so each stream passes through them in turn.
-- **Log mean temperature difference (LMTD):** a mean of the two end temperature differences that accounts for their change along an exchanger.
+- **[Log mean temperature difference (LMTD)](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference):** a mean of the two end temperature differences that accounts for their change along an exchanger.
 - **Correction factor (F):** a number that adjusts counterflow LMTD for another flow arrangement.
 - **P:** the temperature change of a chosen stream divided by the difference between the other inlet and its inlet.
 - **R:** the temperature change of the other stream divided by that of the chosen stream.
 - **Arrangement:** the selected flow direction and mixing pattern.
-- **Finite number:** a number that is neither infinity nor NaN, the special value for an undefined number.
-- **Floating point:** a computer number format with limited accuracy; Rust offers `f32` and the more precise `f64` here.
+- **[Finite number](https://en.wikipedia.org/wiki/Finite_number):** a number that is neither infinity nor NaN, the special value for an undefined number.
+- **[Floating point](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a computer number format with limited accuracy; Rust offers `f32` and the more precise `f64` here.
 - **Float:** the Rust trait that supplies number operations for `f32` and `f64`.
-- **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
+- **[Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) and [exponential](https://en.wikipedia.org/wiki/Exponential_function):** inverse number operations based on the mathematical constant e, about 2.718.
 - **libm:** the math package used for square roots, logarithms and exponentials.
 - **Solver:** a calculation that tries successive values until it finds the requested answer.
+
+## How the parts fit together
+
+- **Start with a choice of arrangement.** The [arrangement](https://en.wikipedia.org/wiki/Heat_exchanger) (counterflow, parallel flow, crossflow or shell and tube) decides which function you call.
+- **Effectiveness group.** The functions in [Heat moved for a known size](#heat-moved-for-a-known-size--flow-shell_tube-and-crossflow-modules) take NTU and Cr. They return effectiveness.
+- **Inverse group.** The functions in [Size for a requested heat share](#size-for-a-requested-heat-share--flow_inverse-shell_tube-and-crossflow-modules) take effectiveness and Cr. They return NTU. They undo the effectiveness group.
+- **Several equal units.** The functions in [Several equal units](#several-equal-units--shell_tube-module) take the same inputs as the shell-and-tube functions and return the result for units in series.
+- **Temperatures inside a device.** The functions in [Temperatures inside a device](#temperatures-inside-a-device--flow-module) take the inlet temperatures, the heat capacity rates, UA and a position, and give both stream temperatures at that position.
+- **Temperature-difference group.** The functions in [Mean temperature difference](#mean-temperature-difference--lmtd-module) turn measured inlet and outlet temperatures into LMTD, P, R and UA. The [correction group](#correct-the-temperature-difference--correction-module) takes P and R and returns F.
+- **Rating group.** The functions in [Select a device and find duty or size](#select-a-device-and-find-duty-or-size--rating-module) call the groups above for you.
+- **Usual order for rating a known device:** compute Cr from the two heat capacity rates, compute NTU from UA and Cmin, call an effectiveness function, then multiply effectiveness by Cmin and the inlet temperature difference to get the duty. [`rate`](#rate) does all of this in one call.
+- **Usual order for sizing a new device:** choose the duty and the inlet temperatures, compute the needed effectiveness, call an NTU function, then multiply NTU by Cmin to get UA. [`size_ua`](#size_ua) does all of this in one call.
+- **Alternative with LMTD:** compute the counterflow LMTD, multiply it by F from the correction group, then use duty = UA × F × LMTD to get duty or UA.
+- **Number operations.** The `Float` functions support every group; you rarely call them yourself.
 
 Use one temperature scale for all temperatures in a call.
 Use compatible units for duty, conductance and heat capacity rates.
