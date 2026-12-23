@@ -16,7 +16,7 @@
 //! effectiveness, `P`, `R` and `F` have no unit.
 //!
 //! Every function module is written. Each public function is available on its module path,
-//! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 31 functions of the
+//! for example `ricemath_ht_hx::flow::counterflow_effectiveness`. The 34 functions of the
 //! release 0.1 core and the F/J/X shell extension are re-exported at the crate root, for example
 //! [`counterflow_effectiveness`]. The other 17 functions (`series_*`, `*_temperatures_at`,
 //! `p_and_r`, `mean_temperature_difference`, `ua_from_temperatures`, `correction_factor`,

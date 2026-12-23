@@ -2407,7 +2407,7 @@ fn d5_inventory() -> Vec<String> {
 /// D5.1 to D5.20: the report records the inventory of every binding, as this test computes it.
 #[test]
 fn d5_binding_inventory_matches_report() {
-    assert_eq!(d5_spec_functions().len(), 48, "spec/ lists 48 functions");
+    assert_eq!(d5_spec_functions().len(), 51, "spec/ lists 51 functions");
     let report = std::fs::read_to_string(d5_root().join("docs/sverif/report.md")).unwrap();
     let mut missing = Vec::new();
     for line in d5_inventory() {
@@ -2565,7 +2565,7 @@ fn d1_1_scope_functions_are_root_reexports() {
 fn d1_4_spec_signatures_equal_public_fns() {
     let (names, sigs) = spec_entries();
     let fns = public_fns();
-    assert_eq!(names.len(), 48, "{names:?}");
+    assert_eq!(names.len(), 51, "{names:?}");
     assert_eq!(fns.len(), 48);
     for (name, _, _) in &fns {
         assert!(names.contains(name), "pub fn {name} has no spec");
@@ -2738,7 +2738,7 @@ fn d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation() {
             count += 1;
         }
     }
-    assert_eq!(count, 48);
+    assert_eq!(count, 51);
 }
 
 #[test]
