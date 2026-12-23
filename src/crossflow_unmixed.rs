@@ -367,7 +367,7 @@ pub(crate) fn approx_gradient(n: f64, c: f64) -> Result<[f64; 2], Error> {
     if c == 0.0 {
         let inner = -n;
         let w = Float::exp(inner);
-        return Ok([w, -w * a * p * p / 2.0 / n.powf(0.0)]);
+        return Ok([w, -w * a * p * p / 2.0]);
     }
     let b = Float::exp_m1(-(c * p));
     let eb = Float::exp(-(c * p));
