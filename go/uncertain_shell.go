@@ -306,6 +306,9 @@ func correctionFactorExact(a Arrangement, v []float64) ([]float64, error) {
 		return shellTubeCorrectionD(p, r, a.ShellPasses).d, nil
 	case ArrangementCounterflow:
 		return []float64{0, 0}, nil
+	case ArrangementParallelFlow, ArrangementCrossflowUnmixed, ArrangementCrossflowCmaxMixed,
+		ArrangementCrossflowCminMixed, ArrangementCrossflowBothMixed:
+		// the NTU ratio below
 	}
 	if v[0] <= 0 {
 		return []float64{0, 0}, nil
@@ -335,8 +338,10 @@ func correctionFactorExact(a Arrangement, v []float64) ([]float64, error) {
 			return nil, err
 		}
 		ntuA = compose(n, [2]float64{g[0], g[1]}, e, cr)
+	case ArrangementCounterflow, ArrangementShellTube, ArrangementCrossflowBothMixed:
+		return nil, &InvalidInputError{Name: "arrangement", Reason: "no NTU ratio for this arrangement"}
 	default:
-		return nil, &InvalidInputError{Name: "arrangement", Reason: "no correction factor for this arrangement"}
+		return nil, &InvalidInputError{Name: "arrangement", Reason: "unknown arrangement"}
 	}
 	return ntuC.div(ntuA).d, nil
 }
@@ -407,6 +412,8 @@ func ntuGrad(a Arrangement, e, cr float64) ([]float64, error) {
 		return cmaxMixedNtuDual(d[0], d[1]).d, nil
 	case ArrangementCrossflowCminMixed:
 		return cminMixedNtuDual(d[0], d[1]).d, nil
+	case ArrangementCrossflowBothMixed:
+		return nil, &InvalidInputError{Name: "arrangement", Reason: "no inverse for crossflow with both fluids mixed"}
 	}
 	return nil, &InvalidInputError{Name: "arrangement", Reason: "no inverse for this arrangement"}
 }
