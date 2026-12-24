@@ -1,4 +1,3 @@
-# ruff: noqa  -- a stand-alone scenario script run by tests/python_uncertain.rs, not a package module
 """Scenarios for the uncertain-number path of the Python package (no pytest, no network).
 
 Run: python3 -I check.py <repo root>. Each scenario prints `PASS <name>` or raises.
@@ -157,15 +156,19 @@ def seam():
     import pyrmathhthx._uncertain as mod
     real = mod._propagate
 
-    def fake(c_name, single, arranged, tail, n, m):
-        def call(vals, stds, corr, ov, os_, on, og, detail):
+    def fake(spec):
+        m = mod._OUTPUTS[spec.out_kind]
+
+        def call(*args):
+            ov, os_, on, og = args[-5:-1][0], args[-5:-1][1], args[-5:-1][2], args[-5:-1][3]
             for k in range(m):
                 ov[k], os_[k] = (0.5, 0.1) if k == 0 and m > 1 else (math.nan, math.nan)
                 on[k] = 0 if k == 0 and m > 1 else 2
-            for i in range(m * n):
+            for i in range(len(og)):
                 og[i] = 1.0
             return 0
-        return call, real(c_name, single, arranged, tail, n, m)[1]
+
+        return call, real(spec)[1]
 
     mod._propagate = fake
     try:
