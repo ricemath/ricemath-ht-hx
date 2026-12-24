@@ -53,7 +53,11 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                      Comma : constant Natural := Ada.Strings.Fixed.Index (Args, ",");
                      Ntu   : constant Real := Real'Value (Args (Args'First .. (if Comma = 0 then Args'Last else Comma - 1)));
                      Cr    : constant Real := (if Comma = 0 then 0.0 else Real'Value (Args (Comma + 1 .. Args'Last)));
-                     Want  : constant Real := Real'Value (Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1)));
+                     Cell  : constant String := Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1));
+                     Sep   : constant Natural := Ada.Strings.Fixed.Index (Cell, ",");
+                     Want1 : constant Real :=
+                       Real'Value (Cell (Cell'First .. (if Sep = 0 then Cell'Last else Sep - 1)));
+                     Want2 : constant Real := (if Sep = 0 then 0.0 else Real'Value (Cell (Sep + 1 .. Cell'Last)));
                      R     : constant Measured_Result :=
                        (if Name = "p3:counterflow_effectiveness:-:-"
                         then Counterflow_Effectiveness ((Ntu, 0.01), (Cr, 0.0))
@@ -69,7 +73,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                   begin
                      Assert (R.Ok and then P.Ok, "call ok " & Name);
                      Assert (Value (R) = P.Value, "same bits " & Name);
-                     Assert (Near (R.Grad (if Comma = 0 then 1 else 2), Want), "gradient " & Name);
+                     Assert (Near (R.Grad (1), Want1) and then Near (R.Grad (2), Want2), "gradient " & Name);
                      Seen := Seen + 1;
                   end;
                end if;
