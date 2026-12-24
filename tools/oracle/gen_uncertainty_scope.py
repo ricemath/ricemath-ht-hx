@@ -192,8 +192,9 @@ def main() -> None:
         "## Language status",
         "",
         (
-            "- Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` "
-            "and returns an `UncertainResult`. Plain calls do not change. See `java/README.md`."
+            "- Java: every in-scope method of `Hthx` has a same-name overload that "
+            "takes `Measured` and returns an `UncertainResult`. "
+            "Plain calls do not change. See `java/README.md`."
         ),
         "",
     ]
