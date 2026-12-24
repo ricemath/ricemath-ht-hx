@@ -708,6 +708,33 @@ Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp,
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit.
 
+## Numbers with an uncertainty (optional)
+
+You do not need this section to use the library. Add it when an input has a standard deviation.
+
+Use the module `ricemath_hx_uncertain` instead of `ricemath_hx`. It has every plain name, and a second form of each
+function takes one `hx_measured` (`value`, `std_dev`) per input, in the order of the plain call. The result is an
+`hx_uncertain` with `value`, `std_dev`, `gradient` and `note`. A correlation matrix is optional, last in the call; the
+default is the identity. A `std_dev` of 0 is exact.
+
+```fortran
+use ricemath_hx_uncertain
+type(hx_uncertain) :: u
+real(c_double) :: p
+call counterflow_effectiveness(2.0_c_double, 0.3_c_double, p, err)            ! plain
+call counterflow_effectiveness(hx_measured(2.0_c_double, 0.02_c_double), &
+                               hx_measured(0.3_c_double, 0.01_c_double), u, err)   ! uncertain
+! u%value has the same bits as p. u%std_dev and u%gradient(1:2) are the new numbers.
+```
+
+How to read the note: `hx_note_text(u)` is empty when there is nothing to report. A text that starts with `near_limit`
+means the call succeeded and gave the full result; the text names the input whose nominal value plus or minus 2
+`std_dev` leaves its range, or says that a seam lies within 2 `std_dev`. At a seam with a small step the `std_dev` is the
+larger side plus the step. A text that starts with `unavailable` means that output has no value. A bad `std_dev`
+(negative, infinite or NaN) gives an error whose `err%field` is `std_dev`.
+
+Plain calls do not change.
+
 ## Release notes
 
 - The Fortran module has no release in a package registry. Build it from a copy of the source (see Install).
