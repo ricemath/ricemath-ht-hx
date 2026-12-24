@@ -8,6 +8,10 @@ function [result, err] = ricemath_hthx_call(name, varargin)
     for index = 1:numel(varargin)
         value = varargin{index};
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
+            if any(cellfun(@isstruct, varargin))
+                [result, err] = ricemath_hthx_uncertain_call(name, [], varargin, nargout);
+                return
+            end
             error('ricemath:hthx:invalid_input', 'Inputs must be full real numeric arrays');
         end
         dims = size(value);

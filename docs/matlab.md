@@ -1764,6 +1764,24 @@ MATLAB and Octave do not calculate a formula again: the MEX file calls the C lib
 
 The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has 44 entries: 22 functions, each in double and single precision, 6124 rows in all. One reference route uses mpmath at 70 digits. A second route compares with numpy and scipy double values. The largest error in the report is 6.196 times the machine epsilon multiplied by the row scale. These numbers come from fixed test rows. They are not a bound for all inputs.
 
+## Uncertain inputs
+
+Each in-scope function also takes numbers with an uncertainty, under the same name. An argument is a number or a scalar struct with the fields `value` and `std_dev`; the two can be mixed. The wrapper looks for a struct only after the plain path has found that an argument is not a number, so plain calls do not change: same signature, same error messages, same return type, same result bits.
+
+| Plain call | Uncertain call |
+|---|---|
+| `ricemath.hthx.counterflow_effectiveness(2, 0.5)` gives `0.7746003264394359` | `ricemath.hthx.counterflow_effectiveness(struct('value', 2, 'std_dev', 0.01), 0.5)` gives a struct with `value`, `std_dev`, `gradient` and `unavailable`; `value` has the same bits as the plain result (`0.774600326439`), `std_dev` is `0.00138102343201` and `gradient` is `[0.138102343201 -0.203220051365]` |
+
+The inputs count as independent: this is next to the example because it is the usual error. The `std_dev` of the result is the root of the sum of `(gradient(i) * std_dev(i))` squared. For linked inputs there are two ways. Give the correlation matrix of the real inputs, in argument order, to `ricemath.hthx.propagate(name, correlation, arg1, arg2, ...)`; a plain number is an input with `std_dev` 0. Or take `gradient` and combine it with your own covariance: the variance is `gradient * covariance * gradient'`.
+
+- The result has `value`, `std_dev`, `gradient` (a row with one slope for each real input) and `unavailable`. A function with several results (`p_and_r`, `counterflow_temperatures_at`, `parallel_flow_temperatures_at`, `rate`, `crossflow_both_mixed_peak`) returns one such struct for each output name, and `unavailable` for the call.
+- An input within 2 standard deviations of its range limit gives the full result and a call of `warning` with the identifier `ricemath:hthx:near_limit`; the message names the input.
+- At a seam, a corner gives `std_dev = u + s` with the gradient scaled by `(u + s) / u` and the `near_limit` warning. A jump gives NaN for that output and a reason in `unavailable` (a struct that maps the output name to the reason); a function with no output left gives an error of kind `no_value`.
+- A negative, infinite or NaN `std_dev` gives an error that names `std_dev`. An array of structs gives an error. `arrangement`, `shell_passes` and `units` are exact and cannot be structs.
+- An Uncertain value from another library is a handle in a plain double. It cannot be recognized, and the call treats it as the plain number that it holds. Pass a struct with `value` and `std_dev` instead.
+
+Plain calls do not change.
+
 ## Release notes
 
 - MATLAB and Octave have no release in a package registry. Build the package from a checkout (see Install).

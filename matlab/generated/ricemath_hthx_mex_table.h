@@ -763,3 +763,340 @@ static const Binding bindings[] = {
     {"crossflow_unmixed_effectiveness_approx", "DD", 1, {NULL}, call_crossflow_unmixed_effectiveness_approx},
     {"correction_factor", "IUDD", 1, {NULL}, call_correction_factor},
 };
+static int32_t uncertain_correction_factor(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_correction_factor_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_counterflow_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_counterflow_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_counterflow_lmtd(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_counterflow_lmtd_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_counterflow_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_counterflow_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_counterflow_temperatures_at(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_counterflow_temperatures_at_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_both_mixed_correction_factor(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_both_mixed_correction_factor_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_both_mixed_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_both_mixed_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_both_mixed_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_both_mixed_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_both_mixed_peak(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_both_mixed_peak_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_cmax_mixed_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_cmax_mixed_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_cmax_mixed_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_cmax_mixed_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_cmin_mixed_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_cmin_mixed_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_cmin_mixed_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_cmin_mixed_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_unmixed_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_unmixed_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_unmixed_effectiveness_approx(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_unmixed_effectiveness_approx_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_crossflow_unmixed_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_crossflow_unmixed_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_effectiveness(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_effectiveness_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_log_mean_temperature_difference(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_log_mean_temperature_difference_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_mean_temperature_difference(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_mean_temperature_difference_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_ntu(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_ntu_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_p_and_r(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_p_and_r_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_parallel_flow_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_parallel_flow_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_parallel_flow_lmtd(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_parallel_flow_lmtd_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_parallel_flow_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_parallel_flow_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_parallel_flow_temperatures_at(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_parallel_flow_temperatures_at_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_phase_change_effectiveness(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_phase_change_effectiveness_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_phase_change_ntu(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_phase_change_ntu_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_rate(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_rate_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_series_counterflow_effectiveness(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_series_counterflow_effectiveness_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_series_counterflow_unit_effectiveness(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_series_counterflow_unit_effectiveness_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_series_parallel_effectiveness(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_series_parallel_effectiveness_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_series_parallel_unit_effectiveness(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_series_parallel_unit_effectiveness_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_f_correction_factor(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_f_correction_factor_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_f_ntu1(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_f_ntu1_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_f_p(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_f_p_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_j2_correction_factor(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_j2_correction_factor_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_j2_ntu1(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_j2_ntu1_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_j2_p(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_j2_p_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_j_correction_factor(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_j_correction_factor_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_j_ntu1(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_j_ntu1_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_j_p(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_j_p_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_tube_correction_factor(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_shell_tube_correction_factor_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_tube_effectiveness(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_shell_tube_effectiveness_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_tube_max_p(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_shell_tube_max_p_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_tube_ntu(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_shell_tube_ntu_propagate(v, s, c, (uint32_t)pre[0], ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_x_correction_factor(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_x_correction_factor_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_x_ntu1(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_x_ntu1_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_shell_x_p(const double *unused, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    (void)unused;
+    return rm_hx_shell_x_p_propagate(v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_size_ua(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_size_ua_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static int32_t uncertain_ua_from_temperatures(const double *pre, const double *v, const double *s,
+    const double *c, double *ov, double *os, int32_t *on, double *og,
+    rm_hx_error_detail *detail) {
+    return rm_hx_ua_from_temperatures_propagate((int32_t)pre[0], (uint32_t)pre[1], v, s, c, ov, os, on, og, detail);
+}
+static const UncertainBinding uncertain_bindings[] = {
+    {"correction_factor", "IU", 2, 1, uncertain_correction_factor},
+    {"counterflow_effectiveness", "", 2, 1, uncertain_counterflow_effectiveness},
+    {"counterflow_lmtd", "", 4, 1, uncertain_counterflow_lmtd},
+    {"counterflow_ntu", "", 2, 1, uncertain_counterflow_ntu},
+    {"counterflow_temperatures_at", "", 6, 2, uncertain_counterflow_temperatures_at},
+    {"crossflow_both_mixed_correction_factor", "", 2, 1, uncertain_crossflow_both_mixed_correction_factor},
+    {"crossflow_both_mixed_effectiveness", "", 2, 1, uncertain_crossflow_both_mixed_effectiveness},
+    {"crossflow_both_mixed_ntu", "", 2, 1, uncertain_crossflow_both_mixed_ntu},
+    {"crossflow_both_mixed_peak", "", 1, 2, uncertain_crossflow_both_mixed_peak},
+    {"crossflow_cmax_mixed_effectiveness", "", 2, 1, uncertain_crossflow_cmax_mixed_effectiveness},
+    {"crossflow_cmax_mixed_ntu", "", 2, 1, uncertain_crossflow_cmax_mixed_ntu},
+    {"crossflow_cmin_mixed_effectiveness", "", 2, 1, uncertain_crossflow_cmin_mixed_effectiveness},
+    {"crossflow_cmin_mixed_ntu", "", 2, 1, uncertain_crossflow_cmin_mixed_ntu},
+    {"crossflow_unmixed_effectiveness", "", 2, 1, uncertain_crossflow_unmixed_effectiveness},
+    {"crossflow_unmixed_effectiveness_approx", "", 2, 1, uncertain_crossflow_unmixed_effectiveness_approx},
+    {"crossflow_unmixed_ntu", "", 2, 1, uncertain_crossflow_unmixed_ntu},
+    {"effectiveness", "IU", 2, 1, uncertain_effectiveness},
+    {"log_mean_temperature_difference", "", 2, 1, uncertain_log_mean_temperature_difference},
+    {"mean_temperature_difference", "IU", 4, 1, uncertain_mean_temperature_difference},
+    {"ntu", "IU", 2, 1, uncertain_ntu},
+    {"p_and_r", "", 4, 2, uncertain_p_and_r},
+    {"parallel_flow_effectiveness", "", 2, 1, uncertain_parallel_flow_effectiveness},
+    {"parallel_flow_lmtd", "", 4, 1, uncertain_parallel_flow_lmtd},
+    {"parallel_flow_ntu", "", 2, 1, uncertain_parallel_flow_ntu},
+    {"parallel_flow_temperatures_at", "", 6, 2, uncertain_parallel_flow_temperatures_at},
+    {"phase_change_effectiveness", "", 1, 1, uncertain_phase_change_effectiveness},
+    {"phase_change_ntu", "", 1, 1, uncertain_phase_change_ntu},
+    {"rate", "IU", 5, 3, uncertain_rate},
+    {"series_counterflow_effectiveness", "U", 2, 1, uncertain_series_counterflow_effectiveness},
+    {"series_counterflow_unit_effectiveness", "U", 2, 1, uncertain_series_counterflow_unit_effectiveness},
+    {"series_parallel_effectiveness", "U", 2, 1, uncertain_series_parallel_effectiveness},
+    {"series_parallel_unit_effectiveness", "U", 2, 1, uncertain_series_parallel_unit_effectiveness},
+    {"shell_f_correction_factor", "", 2, 1, uncertain_shell_f_correction_factor},
+    {"shell_f_ntu1", "", 2, 1, uncertain_shell_f_ntu1},
+    {"shell_f_p", "", 2, 1, uncertain_shell_f_p},
+    {"shell_j2_correction_factor", "", 2, 1, uncertain_shell_j2_correction_factor},
+    {"shell_j2_ntu1", "", 2, 1, uncertain_shell_j2_ntu1},
+    {"shell_j2_p", "", 2, 1, uncertain_shell_j2_p},
+    {"shell_j_correction_factor", "", 2, 1, uncertain_shell_j_correction_factor},
+    {"shell_j_ntu1", "", 2, 1, uncertain_shell_j_ntu1},
+    {"shell_j_p", "", 2, 1, uncertain_shell_j_p},
+    {"shell_tube_correction_factor", "U", 2, 1, uncertain_shell_tube_correction_factor},
+    {"shell_tube_effectiveness", "U", 2, 1, uncertain_shell_tube_effectiveness},
+    {"shell_tube_max_p", "U", 1, 1, uncertain_shell_tube_max_p},
+    {"shell_tube_ntu", "U", 2, 1, uncertain_shell_tube_ntu},
+    {"shell_x_correction_factor", "", 2, 1, uncertain_shell_x_correction_factor},
+    {"shell_x_ntu1", "", 2, 1, uncertain_shell_x_ntu1},
+    {"shell_x_p", "", 2, 1, uncertain_shell_x_p},
+    {"size_ua", "IU", 5, 1, uncertain_size_ua},
+    {"ua_from_temperatures", "IU", 5, 1, uncertain_ua_from_temperatures},
+};

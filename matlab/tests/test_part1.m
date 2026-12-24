@@ -47,7 +47,9 @@ function test_part1()
     [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status == 0);
     names = strsplit(strtrim(listing), '\n');
-    assert(isequal(sort(names(:)), sort(ricemath_hthx_mex('functions'))));
+    % propagate is a gateway kind with its own wrapper, not a listed function.
+    plain_names = names(~strcmp(names, 'propagate'));
+    assert(isequal(sort(plain_names(:)), sort(ricemath_hthx_mex('functions'))));
     for index = 1:numel(names)
         assert(exist(fullfile('matlab/generated/+ricemath/+hthx', [names{index} '.m']), ...
                      'file') == 2);
