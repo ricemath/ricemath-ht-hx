@@ -32,10 +32,12 @@ def uncertain_entries(plain: dict[str, list[tuple[str, str]]]) -> tuple[str, str
         call += [f"({t})pre[{len(lead) + i}]" for i, t in enumerate(trail)]
         call += ["ov", "os", "on", "og", "detail"]
         kinds = "".join(CTYPES[t] for t in lead + trail)
+        pre_name = "pre" if kinds else "unused"
         adapters.append(
-            f"static int32_t uncertain_{name}(const double *pre, const double *v, const double *s,\n"
+            f"static int32_t uncertain_{name}(const double *{pre_name}, const double *v, const double *s,\n"
             "    const double *c, double *ov, double *os, int32_t *on, double *og,\n"
             "    rm_hx_error_detail *detail) {\n"
+            + ("" if kinds else "    (void)unused;\n") +
             f"    return rm_hx_{name}_propagate({', '.join(call)});\n}}")
         kinds_all = "".join(CTYPES[t] for t, _ in plain[name])
         reals = [n for t, n in plain[name] if t == "double"]
