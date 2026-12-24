@@ -55,6 +55,8 @@ package body Ricemath_Measured_Flow is
       Grad : Gradient := G;
       Sd   : Real;
 
+      procedure Add (Text : String);
+
       procedure Add (Text : String) is
          Joined : constant String := Join (Note (1 .. Last), Text);
       begin
