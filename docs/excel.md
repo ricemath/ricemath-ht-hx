@@ -1277,6 +1277,67 @@ Cell value:
 
 - **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
 
+## Uncertainty
+
+Use this part when each input is a measured number with a standard deviation. Skip it if you have only plain numbers. Every formula in the Functions part works as before: existing formulas do not change.
+
+A cell holds one number, so the same name cannot give a value and a standard deviation. Each function above has a second function with `_U` at the end. It takes the same inputs in the same order, then one standard deviation for each real input in the same order. A whole-number input (an arrangement code, a shell count or a unit count) is exact and has no standard deviation. A standard deviation has the unit of its input; for a temperature it is a temperature difference. An empty standard deviation cell counts as 0, which is an exact input.
+
+The result is a row of three cells for each output: value, std_dev, note. A function with more than one output fills one row for each output. The value has the same bits as the plain formula.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=HX.COUNTERFLOW_EFFECTIVENESS(2, 0.5)` | `=HX.COUNTERFLOW_EFFECTIVENESS_U(2, 0.5, 0.1, 0.02)` |
+| 0.774600326439 | 0.774600326439 \| 0.0143958996831 \| (empty) |
+
+The note cell is empty, or it has the text `near_limit: cr` when the input `cr` is within 2 standard deviations of its range limit. The result is still complete. `=HX.COUNTERFLOW_EFFECTIVENESS_U(2, 0.99, 0.1, 0.02)` gives 0.668888864165, 0.0120355530717 and `near_limit: cr`.
+
+An output can have no value because the formula changes across a seam by more than 1 % of its standard deviation. Then the first two cells show `#N/A` and the note cell gives the reason. The other outputs are normal. If no output is left, the formula shows an error.
+
+A refused call (a negative, infinite or NaN standard deviation, or an input outside its range) shows the error of a plain call, for example `#NUM!` with the name of the input in the hover message.
+
+| Function | Arguments |
+|---|---|
+| `HX.CROSSFLOW_CMAX_MIXED_EFFECTIVENESS_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.CROSSFLOW_CMIN_MIXED_EFFECTIVENESS_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.CROSSFLOW_BOTH_MIXED_EFFECTIVENESS_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.CROSSFLOW_CMAX_MIXED_NTU_U` | effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.CROSSFLOW_CMIN_MIXED_NTU_U` | effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.CROSSFLOW_BOTH_MIXED_PEAK_U` | cr, sd_cr |
+| `HX.CROSSFLOW_BOTH_MIXED_NTU_U` | effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.CROSSFLOW_UNMIXED_EFFECTIVENESS_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.CROSSFLOW_UNMIXED_NTU_U` | effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.COUNTERFLOW_NTU_U` | effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.PARALLEL_FLOW_NTU_U` | effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.PHASE_CHANGE_NTU_U` | effectiveness, sd_effectiveness |
+| `HX.SHELL_TUBE_CORRECTION_FACTOR_U` | p, r, shell_passes, sd_p, sd_r |
+| `HX.SHELL_TUBE_MAX_P_U` | r, shell_passes, sd_r |
+| `HX.CORRECTION_FACTOR_U` | arrangement, shell_passes, p, r, sd_p, sd_r |
+| `HX.LOG_MEAN_TEMPERATURE_DIFFERENCE_U` | dt_a, dt_b, sd_dt_a, sd_dt_b |
+| `HX.COUNTERFLOW_LMTD_U` | t_hot_in, t_hot_out, t_cold_in, t_cold_out, sd_t_hot_in, sd_t_hot_out, sd_t_cold_in, sd_t_cold_out |
+| `HX.PARALLEL_FLOW_LMTD_U` | t_hot_in, t_hot_out, t_cold_in, t_cold_out, sd_t_hot_in, sd_t_hot_out, sd_t_cold_in, sd_t_cold_out |
+| `HX.P_AND_R_U` | t_in, t_out, t_other_in, t_other_out, sd_t_in, sd_t_out, sd_t_other_in, sd_t_other_out |
+| `HX.MEAN_TEMPERATURE_DIFFERENCE_U` | a, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, sd_t_hot_in, sd_t_hot_out, sd_t_cold_in, sd_t_cold_out |
+| `HX.UA_FROM_TEMPERATURES_U` | a, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty, sd_t_hot_in, sd_t_hot_out, sd_t_cold_in, sd_t_cold_out, sd_duty |
+| `HX.SHELL_TUBE_EFFECTIVENESS_U` | ntu, cr, shell_passes, sd_ntu, sd_cr |
+| `HX.SHELL_TUBE_NTU_U` | effectiveness, cr, shell_passes, sd_effectiveness, sd_cr |
+| `HX.SERIES_COUNTERFLOW_EFFECTIVENESS_U` | unit_effectiveness, cr, units, sd_unit_effectiveness, sd_cr |
+| `HX.SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS_U` | effectiveness, cr, units, sd_effectiveness, sd_cr |
+| `HX.SERIES_PARALLEL_EFFECTIVENESS_U` | unit_effectiveness, cr, units, sd_unit_effectiveness, sd_cr |
+| `HX.SERIES_PARALLEL_UNIT_EFFECTIVENESS_U` | effectiveness, cr, units, sd_effectiveness, sd_cr |
+| `HX.COUNTERFLOW_EFFECTIVENESS_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.PARALLEL_FLOW_EFFECTIVENESS_U` | ntu, cr, sd_ntu, sd_cr |
+| `HX.PHASE_CHANGE_EFFECTIVENESS_U` | ntu, sd_ntu |
+| `HX.COUNTERFLOW_TEMPERATURES_AT_U` | t_hot_in, t_cold_in, c_hot, c_cold, ua, z, sd_t_hot_in, sd_t_cold_in, sd_c_hot, sd_c_cold, sd_ua, sd_z |
+| `HX.PARALLEL_FLOW_TEMPERATURES_AT_U` | t_hot_in, t_cold_in, c_hot, c_cold, ua, z, sd_t_hot_in, sd_t_cold_in, sd_c_hot, sd_c_cold, sd_ua, sd_z |
+| `HX.EFFECTIVENESS_U` | arrangement, shell_passes, ntu, cr, sd_ntu, sd_cr |
+| `HX.RATE_U` | arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua, sd_t_hot_in, sd_t_cold_in, sd_c_hot, sd_c_cold, sd_ua |
+| `HX.NTU_U` | arrangement, shell_passes, effectiveness, cr, sd_effectiveness, sd_cr |
+| `HX.SIZE_UA_U` | arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty, sd_t_hot_in, sd_t_cold_in, sd_c_hot, sd_c_cold, sd_duty |
+
+The Excel add-in has no function for these functions of the library, so they have no `_U` form: `crossflow_both_mixed_correction_factor`, `shell_f_p`, `shell_f_ntu1`, `shell_f_correction_factor`, `shell_j_p`, `shell_j_ntu1`, `shell_j_correction_factor`, `shell_x_p`, `shell_x_ntu1`, `shell_x_correction_factor`, `shell_j2_p`, `shell_j2_ntu1`, `shell_j2_correction_factor`.
+
 ## Errors
 
 The cell shows an Excel error. Hover over the cell's error indicator to read

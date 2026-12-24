@@ -1108,6 +1108,1685 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CROSSFLOW_CMAX_MIXED_EFFECTIVENESS_U",
+      "name": "CROSSFLOW_CMAX_MIXED_EFFECTIVENESS_U",
+      "description": "Effectiveness of crossflow with only the larger-capacity stream mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_CMIN_MIXED_EFFECTIVENESS_U",
+      "name": "CROSSFLOW_CMIN_MIXED_EFFECTIVENESS_U",
+      "description": "Effectiveness of crossflow with only the smaller-capacity stream mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_EFFECTIVENESS_U",
+      "name": "CROSSFLOW_BOTH_MIXED_EFFECTIVENESS_U",
+      "description": "Effectiveness of crossflow with both streams mixed; it can fall after its maximum. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_CMAX_MIXED_NTU_U",
+      "name": "CROSSFLOW_CMAX_MIXED_NTU_U",
+      "description": "NTU of crossflow with only the larger-capacity stream mixed, from effectiveness. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Dimensionless, finite in [0, 1], below (1-exp(-cr))/cr, or 1 at cr=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_CMIN_MIXED_NTU_U",
+      "name": "CROSSFLOW_CMIN_MIXED_NTU_U",
+      "description": "NTU with the smaller-capacity stream mixed; effectiveness below 1-exp(-1/cr). Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_PEAK_U",
+      "name": "CROSSFLOW_BOTH_MIXED_PEAK_U",
+      "description": "Maximum effectiveness and its NTU for crossflow with both streams mixed. Uncertain form: one row for each output (ntu, effectiveness) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_NTU_U",
+      "name": "CROSSFLOW_BOTH_MIXED_NTU_U",
+      "description": "Lower-branch NTU for both-mixed crossflow; effectiveness strictly below the peak. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_UNMIXED_EFFECTIVENESS_U",
+      "name": "CROSSFLOW_UNMIXED_EFFECTIVENESS_U",
+      "description": "Exact effectiveness of crossflow with neither stream mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite in [0, 1e6].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX_U",
+      "name": "CROSSFLOW_UNMIXED_EFFECTIVENESS_APPROX_U",
+      "description": "Approximate effectiveness of crossflow with neither stream mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_UNMIXED_NTU_U",
+      "name": "CROSSFLOW_UNMIXED_NTU_U",
+      "description": "NTU of unmixed crossflow; target below the forward value at NTU 1e6 for cr>0. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_NTU_U",
+      "name": "COUNTERFLOW_NTU_U",
+      "description": "NTU of counterflow from effectiveness strictly below 1. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_NTU_U",
+      "name": "PARALLEL_FLOW_NTU_U",
+      "description": "NTU of parallel flow from effectiveness strictly below 1/(1+cr). Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHASE_CHANGE_NTU_U",
+      "name": "PHASE_CHANGE_NTU_U",
+      "description": "NTU at zero capacity ratio from effectiveness strictly below 1. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_CORRECTION_FACTOR_U",
+      "name": "SHELL_TUBE_CORRECTION_FACTOR_U",
+      "description": "Shell-and-tube LMTD correction below the maximum P and with P R below 1. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_MAX_P_U",
+      "name": "SHELL_TUBE_MAX_P_U",
+      "description": "Largest temperature effectiveness P of shells in counterflow series. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRECTION_FACTOR_U",
+      "name": "CORRECTION_FACTOR_U",
+      "description": "LMTD correction for an arrangement; both-mixed crossflow is unsupported. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOG_MEAN_TEMPERATURE_DIFFERENCE_U",
+      "name": "LOG_MEAN_TEMPERATURE_DIFFERENCE_U",
+      "description": "Log mean of two positive end temperature differences. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "dt_a",
+          "description": "Temperature interval in one common unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_b",
+          "description": "Temperature interval in one common unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_dt_a",
+          "description": "Standard deviation of dt_a, in the unit of dt_a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_dt_b",
+          "description": "Standard deviation of dt_b, in the unit of dt_b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_LMTD_U",
+      "name": "COUNTERFLOW_LMTD_U",
+      "description": "Counterflow LMTD; both counterflow end differences must be finite and positive. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_out",
+          "description": "Standard deviation of t_hot_out, in the unit of t_hot_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_out",
+          "description": "Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_LMTD_U",
+      "name": "PARALLEL_FLOW_LMTD_U",
+      "description": "Parallel-flow LMTD; both parallel end differences must be finite and positive. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_out",
+          "description": "Standard deviation of t_hot_out, in the unit of t_hot_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_out",
+          "description": "Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "P_AND_R_U",
+      "name": "P_AND_R_U",
+      "description": "Temperature effectiveness and capacity ratio; denominators must be nonzero. Uncertain form: one row for each output (p, r) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_other_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_other_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_in",
+          "description": "Standard deviation of t_in, in the unit of t_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_out",
+          "description": "Standard deviation of t_out, in the unit of t_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_other_in",
+          "description": "Standard deviation of t_other_in, in the unit of t_other_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_other_out",
+          "description": "Standard deviation of t_other_out, in the unit of t_other_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_TEMPERATURE_DIFFERENCE_U",
+      "name": "MEAN_TEMPERATURE_DIFFERENCE_U",
+      "description": "Corrected mean temperature difference; both-mixed crossflow is unsupported. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_out",
+          "description": "Standard deviation of t_hot_out, in the unit of t_hot_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_out",
+          "description": "Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UA_FROM_TEMPERATURES_U",
+      "name": "UA_FROM_TEMPERATURES_U",
+      "description": "Conductance from duty and end temperatures; both-mixed crossflow is unsupported. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_out",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duty",
+          "description": "Heat rate, W, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_out",
+          "description": "Standard deviation of t_hot_out, in the unit of t_hot_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_out",
+          "description": "Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_duty",
+          "description": "Standard deviation of duty, in the unit of duty; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_EFFECTIVENESS_U",
+      "name": "SHELL_TUBE_EFFECTIVENESS_U",
+      "description": "Effectiveness of equal shells in counterflow series, each with even tube passes. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_TUBE_NTU_U",
+      "name": "SHELL_TUBE_NTU_U",
+      "description": "Total NTU of equal shells in counterflow series from their effectiveness. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit for NTU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SERIES_COUNTERFLOW_EFFECTIVENESS_U",
+      "name": "SERIES_COUNTERFLOW_EFFECTIVENESS_U",
+      "description": "Combined effectiveness of equal units in counterflow series. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "unit_effectiveness",
+          "description": "Unit effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_unit_effectiveness",
+          "description": "Standard deviation of unit_effectiveness, in the unit of unit_effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS_U",
+      "name": "SERIES_COUNTERFLOW_UNIT_EFFECTIVENESS_U",
+      "description": "Unit effectiveness from the combined effectiveness of counterflow series. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Combined effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SERIES_PARALLEL_EFFECTIVENESS_U",
+      "name": "SERIES_PARALLEL_EFFECTIVENESS_U",
+      "description": "Combined effectiveness of parallel-flow series; unit effectiveness below 1/(1+cr). Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "unit_effectiveness",
+          "description": "Unit effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_unit_effectiveness",
+          "description": "Standard deviation of unit_effectiveness, in the unit of unit_effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SERIES_PARALLEL_UNIT_EFFECTIVENESS_U",
+      "name": "SERIES_PARALLEL_UNIT_EFFECTIVENESS_U",
+      "description": "Unit effectiveness of parallel-flow series; combined effectiveness below 1/(1+cr). Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "effectiveness",
+          "description": "Combined effectiveness, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "units",
+          "description": "Unit count, dimensionless integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_EFFECTIVENESS_U",
+      "name": "COUNTERFLOW_EFFECTIVENESS_U",
+      "description": "Effectiveness of streams flowing in opposite directions. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_EFFECTIVENESS_U",
+      "name": "PARALLEL_FLOW_EFFECTIVENESS_U",
+      "description": "Effectiveness of streams flowing in the same direction. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHASE_CHANGE_EFFECTIVENESS_U",
+      "name": "PHASE_CHANGE_EFFECTIVENESS_U",
+      "description": "Effectiveness at zero capacity ratio, with one stream changing phase. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu",
+          "description": "UA/Cmin, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNTERFLOW_TEMPERATURES_AT_U",
+      "name": "COUNTERFLOW_TEMPERATURES_AT_U",
+      "description": "Counterflow stream temperatures at an area fraction; hot inlet at least cold inlet. Uncertain form: one row for each output (hot, cold) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Conductance, W/K, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Area fraction from the hot inlet, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_hot",
+          "description": "Standard deviation of c_hot, in the unit of c_hot; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_cold",
+          "description": "Standard deviation of c_cold, in the unit of c_cold; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ua",
+          "description": "Standard deviation of ua, in the unit of ua; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_z",
+          "description": "Standard deviation of z, in the unit of z; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLEL_FLOW_TEMPERATURES_AT_U",
+      "name": "PARALLEL_FLOW_TEMPERATURES_AT_U",
+      "description": "Parallel stream temperatures at an area fraction; hot inlet at least cold inlet. Uncertain form: one row for each output (hot, cold) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Conductance, W/K, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Area fraction from the hot inlet, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_hot",
+          "description": "Standard deviation of c_hot, in the unit of c_hot; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_cold",
+          "description": "Standard deviation of c_cold, in the unit of c_cold; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ua",
+          "description": "Standard deviation of ua, in the unit of ua; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_z",
+          "description": "Standard deviation of z, in the unit of z; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EFFECTIVENESS_U",
+      "name": "EFFECTIVENESS_U",
+      "description": "Effectiveness for the selected exchanger arrangement. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ntu",
+          "description": "Total UA/Cmin, dimensionless, finite and nonnegative; unmixed crossflow at most 1e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu",
+          "description": "Standard deviation of ntu, in the unit of ntu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATE_U",
+      "name": "RATE_U",
+      "description": "Duty and outlets for an arrangement; hot inlet at least cold inlet. Uncertain form: one row for each output (duty, t_hot_out, t_cold_out) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Conductance, W/K, finite and nonnegative; unmixed UA/Cmin at most 1e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_hot",
+          "description": "Standard deviation of c_hot, in the unit of c_hot; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_cold",
+          "description": "Standard deviation of c_cold, in the unit of c_cold; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ua",
+          "description": "Standard deviation of ua, in the unit of ua; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NTU_U",
+      "name": "NTU_U",
+      "description": "NTU from effectiveness; both-mixed crossflow has no inverse. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "effectiveness",
+          "description": "Effectiveness, dimensionless, finite in [0, 1]; below the attainable limit for NTU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cr",
+          "description": "Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_effectiveness",
+          "description": "Standard deviation of effectiveness, in the unit of effectiveness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cr",
+          "description": "Standard deviation of cr, in the unit of cr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIZE_UA_U",
+      "name": "SIZE_UA_U",
+      "description": "Size conductance; hot inlet at least cold inlet; both-mixed crossflow unsupported. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "arrangement",
+          "description": "Code: 0 counterflow, 1 parallel, 2 shell-tube, 3 unmixed, 4 Cmax mixed, 5 Cmin mixed, 6 both mixed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shell_passes",
+          "description": "Shell count, dimensionless integer: 1..4294967295 for code 2, otherwise 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hot_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cold_in",
+          "description": "Temperature in one common scale, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_hot",
+          "description": "Hot capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_cold",
+          "description": "Cold capacity rate, W/K, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duty",
+          "description": "Heat rate, W, finite and nonnegative; must be attainable.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_hot_in",
+          "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t_cold_in",
+          "description": "Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_hot",
+          "description": "Standard deviation of c_hot, in the unit of c_hot; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_c_cold",
+          "description": "Standard deviation of c_cold, in the unit of c_cold; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_duty",
+          "description": "Standard deviation of duty, in the unit of duty; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
