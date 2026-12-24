@@ -307,6 +307,11 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests cap
 step "C library: C99 propagation tests (replay, links, limits, atomic errors, four threads)"
 cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate
 target/capi/uncertain_propagate
+step "C library: C99 measured-call tests (_u and _f32_u: replay, links, warnings, atomic errors, four threads)"
+cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_measured.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_measured
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
+target/capi/uncertain_measured
 target/capi/uncertain_coexist_cpp
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-ht-hx-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings

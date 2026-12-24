@@ -1905,6 +1905,48 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
+## Numbers with an uncertainty
+
+The optional header `ricemath_ht_hx_uncertain.h` adds a measured call for each function in scope. It includes the plain header and changes nothing in it. The measured call has the plain name with a `rm_ht_hx_` prefix and a `_u` suffix (`_f32_u` for single precision). The arguments keep the plain order. Each real input is one `rm_measured` with a `value` and a `std_dev`. An input that is not a real number (an arrangement code, a shell count or a unit count) keeps its place. A result struct holds one `rm_measured_out` for each field, and the error detail stays last.
+
+| Plain call | Measured call |
+|---|---|
+| `rm_hx_counterflow_effectiveness(ntu, cr, &out, &detail)` | `rm_ht_hx_counterflow_effectiveness_u(ntu, cr, &out, &detail)` |
+| `rm_hx_counterflow_effectiveness_f32(ntu, cr, &out, &detail)` | `rm_ht_hx_counterflow_effectiveness_f32_u(ntu, cr, &out, &detail)` |
+| `rm_hx_rate(arr, passes, ..., &rating, &detail)` | `rm_ht_hx_rate_u(arr, passes, ..., &rating_u, &detail)` |
+
+The inputs are independent. A status of 0 can still carry a warning, so read `note` after each call: 0 is nothing to report, kind 1 is `near_limit` (a limit is within two standard deviations) and kind 2 is `unavailable` (the value and `std_dev` of that output are NaN). The input position is `note / 256 - 1`. `rm_ht_hx_note_text` gives the text. A `std_dev` that is negative, infinite or NaN gives an invalid input status with the detail field `std_dev`. The output is written only when the status is 0.
+
+The example [capi/examples/measured.c](https://github.com/ricemath/ricemath-ht-hx/blob/main/capi/examples/measured.c) calls both forms and checks `note`:
+
+```c
+#include <stdio.h>
+#include "ricemath_ht_hx_uncertain.h"
+
+int main(void) {
+  rm_measured ntu = {2.0, 0.05};
+  rm_measured cr = {0.5, 0.01};
+  rm_measured_out e;
+  double plain = 0.0;
+  rm_hx_error_detail detail;
+  int32_t status = rm_hx_counterflow_effectiveness(2.0, 0.5, &plain, &detail);
+  if (status != 0) {
+    return 1;
+  }
+  status = rm_ht_hx_counterflow_effectiveness_u(ntu, cr, &e, &detail);
+  if (status != 0) {
+    return 1;
+  }
+  if (e.note != RM_HT_HX_NOTE_NONE) {
+    printf("note: %s\n", rm_ht_hx_note_text(e.note));
+  }
+  printf("plain %.6f, measured %.6f +/- %.6f\n", plain, e.value, e.std_dev);
+  return e.value == plain ? 0 : 1;
+}
+```
+
+For correlated inputs or the full gradient, use the lower-level form, `rm_hx_<name>_propagate` (and `_propagate_f32`). It takes `value[]` and `std_dev[]` for all real inputs in plain order, an optional row-major `corr` matrix (NULL for independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and an optional `out_grad`. The measured call runs this form with independent inputs.
+
 ## Technical notes
 
 - `capi/` is a thin C layer over the Rust crate. The calculation layer has no state and allocates nothing. The Rust crate forbids unsafe code. `capi/` uses unsafe code only at the C boundary. The C library is not published.
