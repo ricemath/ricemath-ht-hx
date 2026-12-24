@@ -61,8 +61,8 @@ public final class Propagate {
                 if (position >= 0) {
                     who = names != null && position < names.length ? names[position] : "input " + position;
                 }
-                String text = "near_limit " + who + ": " + raw.noteText()[o];
-                warnings.add(text.replace("near_limit  ", "near_limit "));
+                String text = "near_limit: " + (who.isEmpty() ? "an output" : "input " + who) + " is within 2 std_dev of a limit or seam";
+                warnings.add(text);
                 LOG.log(Logger.Level.WARNING, warnings.get(0));
             } else if (kind == 2) {
                 reason = raw.noteText()[o];

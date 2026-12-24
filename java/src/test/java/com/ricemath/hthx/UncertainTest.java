@@ -10,7 +10,6 @@ import java.util.logging.LogRecord;
 /** Measured, the result record and Propagate. */
 public final class UncertainTest {
     private static final String NTU = "rm_hx_counterflow_effectiveness_propagate";
-    private static final String F = "rm_hx_correction_factor_propagate";
 
     private UncertainTest() {}
 
@@ -86,8 +85,8 @@ public final class UncertainTest {
         }
 
         // Given a seam that is a corner (r = 1), then the result is complete with the near_limit warning.
-        UncertainResult seam = Propagate.run(F, new Object[] {2, 1}, new String[] {"p", "r"},
-                new double[] {0.2, 1.0}, new double[] {0.001, 0.001}, null, 1).get(0);
+        UncertainResult seam = Propagate.run("rm_hx_counterflow_lmtd_propagate", new Object[0], new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"},
+                new double[] {100, 60, 20, 60}, new double[] {0.1, 0.1, 0.1, 0.1}, null, 1).get(0);
         check(seam.isAvailable() && seam.warnings().size() == 1, "seam " + seam);
 
         // Given an unavailable output, then reading it throws the binding exception with the reason.

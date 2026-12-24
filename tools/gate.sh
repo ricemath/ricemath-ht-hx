@@ -342,7 +342,7 @@ javac -Xlint:all -Werror --release 22 -d "$JAVA_CLASSES" java/src/main/java/com/
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_CLASSES" -d target/java/test-classes \
   java/src/test/java/com/ricemath/hthx/*.java java/examples/Example.java
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.ht-hx.lib=$PWD/target/release/libricemath_ht_hx_capi.so"
-for test in ErrorTest ReplayTest CoverageTest; do
+for test in ErrorTest ReplayTest CoverageTest UncertainTest; do
   $JAVA_RUN -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
     -Dhx.readme="$PWD/java/README.md" -cp "$JAVA_CLASSES:target/java/test-classes" "com.ricemath.hthx.$test"
 done
@@ -363,7 +363,7 @@ cp target/release/libricemath_ht_hx_capi.so "target/java/resources/native/linux-
 mkdir -p target/java/resources/META-INF
 cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-ht-hx.jar -C "$JAVA_CLASSES" com -C target/java/resources .
-for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
+for test in LoaderTest ErrorTest ReplayTest CoverageTest UncertainTest; do
   env -u RICEMATH_HT_HX_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
     java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$PWD/target/java/extraction" \
