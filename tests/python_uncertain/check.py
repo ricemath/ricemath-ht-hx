@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1])
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathhthx as hx  # noqa: E402
+import pyrmathhthx as hx
 
 _ids = iter(range(10**9))
 
