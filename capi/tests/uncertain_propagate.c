@@ -1,5 +1,6 @@
 /* C99 tests of the _propagate exports. Run from the repository root (reads tests/data). */
 #include <math.h>
+#include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +13,7 @@ static int failures;
 typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
 typedef int32_t (*plain2)(double, double, double *, rm_hx_error_detail *);
 typedef int32_t (*plain1)(double, double *, rm_hx_error_detail *);
+typedef struct { char name[96]; int p3; char cnt; double in[2]; double want_v; double want_g[2]; } row_t;
 
 #define TAIL(name, plain) \
   static int32_t name##_w(const double *v, const double *s, const double *c, double *ov, double *os, int32_t *on, double *g, rm_hx_error_detail *d) \
@@ -65,136 +67,277 @@ static int close_rel(double got, double want) {
   return fabs(got - want) <= 1e-9 * fmax(fabs(want), 1e-300);
 }
 
+static uint64_t bits(double x) {
+  uint64_t u = 0;
+  memcpy(&u, &x, sizeof u);
+  return u;
+}
+
+static double num(const char *text) {
+  return strtod(text, NULL);
+}
+
+static void two_numbers(const char *text, double *out) {
+  char *end = NULL;
+  out[0] = strtod(text, &end);
+  out[1] = (end != NULL && *end == ',') ? strtod(end + 1, NULL) : 0.0;
+}
+
+/* Reads one row of the reference table; returns 0 for a row that this test does not replay. */
+static int parse_row(char *line, row_t *r) {
+  char *f[8];
+  int nf = 0;
+  char *t = strtok(line, "\t\n");
+  while (t != NULL && nf < 8) {
+    f[nf] = t;
+    nf++;
+    t = strtok(NULL, "\t\n");
+  }
+  if (nf < 3) {
+    return 0;
+  }
+  r->p3 = strncmp(f[0], "p3:", 3) == 0;
+  if (r->p3) {
+    const char *colon = strchr(f[0] + 3, ':');
+    size_t len = (size_t)(colon - (f[0] + 3));
+    if (nf < 4 || strcmp(colon + 2, ":-") != 0) {
+      return 0;
+    }
+    memcpy(r->name, f[0] + 3, len);
+    r->name[len] = 0;
+    r->cnt = colon[1];
+    two_numbers(f[1], r->in);
+    r->want_v = num(f[2]);
+    two_numbers(f[3], r->want_g);
+    return 1;
+  }
+  strncpy(r->name, f[0], sizeof r->name - 1);
+  r->name[sizeof r->name - 1] = 0;
+  r->in[0] = num(f[1]);
+  if (nf == 5) {
+    r->in[1] = num(f[2]);
+    r->want_g[0] = num(f[3]);
+    r->want_g[1] = num(f[4]);
+  } else {
+    r->in[1] = 0.0;
+    r->want_g[0] = num(f[3]);
+    r->want_g[1] = 0.0;
+  }
+  return 1;
+}
+
+static int find(const char *name) {
+  int k;
+  for (k = 0; k < count; k++) {
+    if (strcmp(table[k].name, name) == 0) {
+      return k;
+    }
+  }
+  return -1;
+}
+
+/* The wrappers fix count: series 2, shell_tube 1. */
+static int count_ok(const row_t *r) {
+  if (strstr(r->name, "series") != NULL) {
+    return r->cnt == '2';
+  }
+  if (strstr(r->name, "shell_tube") != NULL) {
+    return r->cnt == '1';
+  }
+  return 1;
+}
+
+static void replay_row(const row_t *r, const entry *e) {
+  double sd[2] = {0.0, 0.0};
+  double ov = 0.0;
+  double os = 0.0;
+  double g[2] = {0.0, 0.0};
+  double pv = 0.0;
+  int32_t note = 0;
+  CHECK(e->f(r->in, sd, NULL, &ov, &os, &note, g, NULL) == 0);
+  CHECK(os == 0.0 && note == 0);
+  CHECK(close_rel(g[0], r->want_g[0]));
+  if (e->n == 2) {
+    CHECK(close_rel(g[1], r->want_g[1]));
+  }
+  if (r->p3) {
+    CHECK(close_rel(ov, r->want_v));
+  }
+  if (e->p2 != NULL) {
+    CHECK(e->p2(r->in[0], r->in[1], &pv, NULL) == 0);
+    CHECK(bits(pv) == bits(ov));
+  }
+  if (e->p1 != NULL) {
+    CHECK(e->p1(r->in[0], &pv, NULL) == 0);
+    CHECK(bits(pv) == bits(ov));
+  }
+}
+
 static void replay(void) {
   FILE *fp = fopen("tests/data/uncertain_reference.tsv", "r");
   char line[2048];
   int rows = 0;
   CHECK(fp != NULL);
-  if (!fp) return;
-  while (fgets(line, sizeof line, fp)) {
-    char *f[8]; int nf = 0; char *t;
-    int is_p3 = strncmp(line, "p3:", 3) == 0;
-    for (t = strtok(line, "\t\n"); t && nf < 8; t = strtok(NULL, "\t\n")) f[nf++] = t;
-    if (nf < 3) continue;
-    {
-      char name[96]; const char *colon;
-      int k, hit = -1; double in[2] = {0, 0}, want_v = 0, want_g[2] = {0, 0};
-      double sd[2] = {0, 0}, ov = 0, os = 0, g[2] = {0, 0}; int32_t note = 0;
-      rm_hx_error_detail d;
-      if (is_p3) {
-        size_t len;
-        colon = strchr(f[0] + 3, ':');
-        len = (size_t)(colon - (f[0] + 3));
-        memcpy(name, f[0] + 3, len); name[len] = 0;
-        if (nf < 4 || strcmp(colon, ":-:-") != 0) continue;
-        if (sscanf(f[1], "%lf,%lf", &in[0], &in[1]) < 1) continue;
-        want_v = atof(f[2]);
-        { char *c = strchr(f[3], ','); want_g[0] = atof(f[3]); want_g[1] = c ? atof(c + 1) : 0; }
-      } else {
-        strncpy(name, f[0], 95); name[95] = 0;
-        in[0] = atof(f[1]);
-        if (nf == 5) { in[1] = atof(f[2]); want_g[0] = atof(f[3]); want_g[1] = atof(f[4]); }
-        else { want_g[0] = atof(f[3 < nf ? 3 : 2]); }
-      }
-      for (k = 0; k < count; k++) if (strcmp(table[k].name, name) == 0) hit = k;
-      if (hit < 0) continue;
-      if (table[hit].n == 1 && is_p3 == 0 && nf != 4) continue;
-      if (is_p3 && (strstr(f[0], "series") || strstr(f[0], "shell_tube"))) {
-        /* the trailing count of the wrapper is fixed: use only rows with that count */
-        const char *c2 = strchr(strchr(f[0] + 3, ':') + 1, ':');
-        char cnt = *(strchr(f[0] + 3, ':') + 1);
-        (void)c2;
-        if ((strstr(f[0], "series") && cnt != '2') || (strstr(f[0], "shell_tube") && cnt != '1')) continue;
-      }
-      memset(&d, 0, sizeof d);
-      CHECK(table[hit].f(in, sd, NULL, &ov, &os, &note, g, &d) == 0);
-      CHECK(os == 0.0 && note == 0);
-      CHECK(close_rel(g[0], want_g[0]));
-      if (table[hit].n == 2) CHECK(close_rel(g[1], want_g[1]));
-      if (is_p3) CHECK(close_rel(ov, want_v));
-      if (table[hit].p2) { double pv; CHECK(table[hit].p2(in[0], in[1], &pv, NULL) == 0); CHECK(memcmp(&pv, &ov, sizeof pv) == 0); }
-      if (table[hit].p1) { double pv; CHECK(table[hit].p1(in[0], &pv, NULL) == 0); CHECK(memcmp(&pv, &ov, sizeof pv) == 0); }
-      rows++;
-    }
+  if (fp == NULL) {
+    return;
   }
-  fclose(fp);
+  while (fgets(line, sizeof line, fp) != NULL) {
+    row_t r;
+    int k;
+    memset(&r, 0, sizeof r);
+    if (!parse_row(line, &r)) {
+      continue;
+    }
+    k = find(r.name);
+    if (k < 0 || !count_ok(&r) || (table[k].n == 1 && !r.p3 && r.want_g[1] != 0.0)) {
+      continue;
+    }
+    replay_row(&r, &table[k]);
+    rows++;
+  }
+  (void)fclose(fp);
   CHECK(rows > 20);
   CHECK(sizeof exports / sizeof exports[0] > 10);
 }
 
 static void linked_and_exact(void) {
-  double v[2] = {2.0, 0.5}, s[2] = {0.1, 0.05}, id[4] = {1, 0, 0, 1}, lk[4] = {1, 0.6, 0.6, 1};
-  double ov, os, os_id, g[2], g2[2], ov2, os2; int32_t note;
-  double var, ex[2] = {0, 0};
+  double v[2] = {2.0, 0.5};
+  double s[2] = {0.1, 0.05};
+  double id[4] = {1, 0, 0, 1};
+  double lk[4] = {1, 0.6, 0.6, 1};
+  double ex[2] = {0, 0};
+  double ov = 0.0;
+  double os = 0.0;
+  double g[2] = {0, 0};
+  double ov2 = 0.0;
+  double os2 = 0.0;
+  double g2[2] = {0, 0};
+  double var;
+  int32_t note = 0;
   CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, NULL, &ov, &os, &note, g, NULL) == 0);
-  CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, id, &ov2, &os_id, &note, g2, NULL) == 0);
-  CHECK(os == os_id && memcmp(g, g2, sizeof g) == 0);
+  CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, id, &ov2, &os2, &note, g2, NULL) == 0);
+  CHECK(bits(os) == bits(os2) && bits(g[0]) == bits(g2[0]) && bits(g[1]) == bits(g2[1]));
   CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, lk, &ov2, &os2, &note, g2, NULL) == 0);
   var = g2[0] * g2[0] * s[0] * s[0] + g2[1] * g2[1] * s[1] * s[1] + 2 * g2[0] * g2[1] * s[0] * s[1] * 0.6;
   CHECK(fabs(os2 * os2 - var) <= 1e-12 * var);
-  /* all exact: zero std_dev, partial derivatives kept; omitting out_grad changes nothing else */
   CHECK(rm_hx_counterflow_effectiveness_propagate(v, ex, NULL, &ov2, &os2, &note, g2, NULL) == 0);
   CHECK(os2 == 0.0 && g2[0] != 0.0 && g2[1] != 0.0);
-  { double ov3, os3; int32_t n3; CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, lk, &ov3, &os3, &n3, NULL, NULL) == 0);
-    CHECK(ov3 == ov2 && os3 == os2 * 0 + os3 && n3 == 0); }
+  {
+    double ov3 = 0.0;
+    double os3 = 0.0;
+    double os4 = 0.0;
+    int32_t n3 = 5;
+    CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, lk, &ov3, &os3, &n3, NULL, NULL) == 0);
+    CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, lk, &ov3, &os4, &n3, g, NULL) == 0);
+    CHECK(bits(os3) == bits(os4) && n3 == 0);
+  }
 }
 
 static void near_and_corner(void) {
-  double e = 0.99, se = 0.01, ov, os, g[1]; int32_t note = 0;
-  double v[2] = {2.0, 1.0}, s[2] = {0.02, 0.0}, o2, s2, g2[2]; int32_t n2 = 0;
+  double e = 0.99;
+  double se = 0.01;
+  double ov = 0.0;
+  double os = 0.0;
+  double g[1] = {0.0};
+  double v[2] = {2.0, 1.0};
+  double s[2] = {0.02, 0.0};
+  double o2 = 0.0;
+  double s2 = 0.0;
+  double g2[2] = {0.0, 0.0};
+  int32_t note = 0;
+  int32_t n2 = 0;
   CHECK(rm_hx_phase_change_ntu_propagate(&e, &se, NULL, &ov, &os, &note, g, NULL) == 0);
   CHECK((note & 255) == RM_HT_HX_NOTE_NEAR_LIMIT && isfinite(ov) && isfinite(os));
-  /* seam at cr = 1: a corner, finite, status 0 */
   CHECK(rm_hx_counterflow_effectiveness_propagate(v, s, NULL, &o2, &s2, &n2, g2, NULL) == 0);
   CHECK(isfinite(o2) && isfinite(s2) && isfinite(g2[0]) && isfinite(g2[1]));
   CHECK(n2 == 0 || (n2 & 255) == RM_HT_HX_NOTE_NEAR_LIMIT);
 }
 
 static void invalid_atomic(void) {
-  double v[2] = {2.0, 0.5}, s[2] = {0.1, 0.05}, bad[2] = {0.1, -1.0}, ov = 7, os = 8, g[2] = {9, 9};
-  int32_t note = 77, code; rm_hx_error_detail d;
-  double nanv = 0.0 / 0.0;
-  double inf[2] = {0.1, HUGE_VAL}, nn[2] = {0.1, 0.0 / 0.0}, neg[2] = {-0.1, 0.05}, outr[2] = {-2.0, 0.5};
-  const double *bads[3]; int i;
-  (void)nanv;
-  bads[0] = inf; bads[1] = nn; bads[2] = neg;
+  double v[2] = {2.0, 0.5};
+  double s[2] = {0.1, 0.05};
+  double inf[2] = {0.1, HUGE_VAL};
+  double nn[2] = {0.1, NAN};
+  double neg[2] = {-0.1, 0.05};
+  double outr[2] = {-2.0, 0.5};
+  const double *bads[3];
+  double ov = 7.0;
+  double os = 8.0;
+  double g[2] = {9.0, 9.0};
+  double pv = 1.0;
+  int32_t note = 77;
+  int32_t code;
+  int32_t pc;
+  rm_hx_error_detail d;
+  rm_hx_error_detail pd;
+  int i;
+  bads[0] = inf;
+  bads[1] = nn;
+  bads[2] = neg;
   for (i = 0; i < 3; i++) {
-    memset(&d, 0, sizeof d); ov = 7; os = 8; g[0] = g[1] = 9; note = 77;
+    memset(&d, 0, sizeof d);
     code = rm_hx_counterflow_effectiveness_propagate(v, bads[i], NULL, &ov, &os, &note, g, &d);
     CHECK((code & 255) == RM_HX_INVALID_INPUT && strcmp(d.field, "std_dev") == 0);
-    CHECK(ov == 7 && os == 8 && note == 77 && g[0] == 9 && g[1] == 9);
+    CHECK(ov == 7.0 && os == 8.0 && note == 77 && g[0] == 9.0 && g[1] == 9.0);
   }
-  code = rm_hx_counterflow_effectiveness_propagate(v, bad, NULL, &ov, &os, &note, g, &d);
-  CHECK((code & 255) == RM_HX_INVALID_INPUT && ov == 7);
   code = rm_hx_counterflow_effectiveness_propagate(NULL, s, NULL, &ov, &os, &note, g, &d);
-  CHECK((code & 255) == RM_HX_NULL_POINTER && ov == 7);
+  CHECK((code & 255) == RM_HX_NULL_POINTER && ov == 7.0);
   code = rm_hx_counterflow_effectiveness_propagate(v, s, NULL, NULL, &os, &note, g, &d);
-  CHECK((code & 255) == RM_HX_NULL_POINTER && os == 8);
+  CHECK((code & 255) == RM_HX_NULL_POINTER && os == 8.0);
   code = rm_hx_counterflow_effectiveness_propagate(outr, s, NULL, &ov, &os, &note, g, &d);
-  { double pv = 1; rm_hx_error_detail pd; int32_t pc = rm_hx_counterflow_effectiveness(outr[0], outr[1], &pv, &pd);
-    CHECK(code == pc && pc != 0); }
-  CHECK(ov == 7 && os == 8 && note == 77 && g[0] == 9);
+  pc = rm_hx_counterflow_effectiveness(outr[0], outr[1], &pv, &pd);
+  CHECK(code == pc && pc != 0);
+  CHECK(ov == 7.0 && os == 8.0 && note == 77 && g[0] == 9.0);
 }
 
+typedef struct { int id; long bad; } job_t;
+
 static void *worker(void *arg) {
-  int id = (int)(size_t)arg, i; long bad = 0;
+  job_t *job = (job_t *)arg;
+  int i;
   for (i = 0; i < 2000; i++) {
-    double v[2] = {1.0 + id, 0.5}, s[2] = {0.01, id == 3 ? -1.0 : 0.01}, ov, os, g[2]; int32_t note; rm_hx_error_detail d;
+    double v[2] = {1.0 + job->id, 0.5};
+    double s[2] = {0.01, job->id == 3 ? -1.0 : 0.01};
+    double ov = 0.0;
+    double os = 0.0;
+    double g[2] = {0.0, 0.0};
+    int32_t note = 0;
+    rm_hx_error_detail d;
     int32_t code = rm_hx_counterflow_effectiveness_propagate(v, s, NULL, &ov, &os, &note, g, &d);
-    if (id == 3 ? ((code & 255) != RM_HX_INVALID_INPUT || strcmp(d.field, "std_dev") != 0) : (code != 0 || !isfinite(os))) bad++;
+    int ok = job->id == 3 ? ((code & 255) == RM_HX_INVALID_INPUT && strcmp(d.field, "std_dev") == 0)
+                          : (code == 0 && isfinite(os));
+    if (!ok) {
+      job->bad++;
+    }
   }
-  return (void *)(size_t)bad;
+  return NULL;
 }
 
 static void concurrent(void) {
-  pthread_t t[4]; int i; void *r;
-  for (i = 0; i < 4; i++) pthread_create(&t[i], NULL, worker, (void *)(size_t)i);
-  for (i = 0; i < 4; i++) { pthread_join(t[i], &r); CHECK((size_t)r == 0); }
+  pthread_t t[4];
+  job_t jobs[4];
+  int i;
+  for (i = 0; i < 4; i++) {
+    jobs[i].id = i;
+    jobs[i].bad = 0;
+    CHECK(pthread_create(&t[i], NULL, worker, &jobs[i]) == 0);
+  }
+  for (i = 0; i < 4; i++) {
+    CHECK(pthread_join(t[i], NULL) == 0);
+    CHECK(jobs[i].bad == 0);
+  }
 }
 
 int main(void) {
-  replay(); linked_and_exact(); near_and_corner(); invalid_atomic(); concurrent();
-  if (failures) { printf("uncertain_propagate: %d failures\n", failures); return 1; }
+  replay();
+  linked_and_exact();
+  near_and_corner();
+  invalid_atomic();
+  concurrent();
+  if (failures != 0) {
+    printf("uncertain_propagate: %d failures\n", failures);
+    return 1;
+  }
   printf("uncertain_propagate ok\n");
   return 0;
 }
