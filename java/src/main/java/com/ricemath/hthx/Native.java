@@ -241,6 +241,10 @@ final class Native {
         }
 
         private HtHxException failure(int status) {
+            return failure(status, detail);
+        }
+
+        HtHxException failure(int status, MemorySegment detail) {
             ErrorKind kind = ErrorKind.of(status & 255);
             int position = (status >> 8) - 1;
             int set = detail.get(ValueLayout.JAVA_INT, 4L);
