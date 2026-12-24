@@ -1022,6 +1022,35 @@ target/ada/bin/hx_example_main
 
 Set `RICEMATH_ADA_OBJ=target/ada` first so that the build writes to that folder.
 
+## Numbers with an uncertainty (optional)
+
+You do not need this section to use the library. Add it when an input has a standard deviation.
+
+The package `Ricemath_Measured_Flow` has a function with the same name as the plain function for
+`Counterflow_Effectiveness`, `Parallel_Flow_Effectiveness` and `Phase_Change_Effectiveness`. Each input is a
+`Measured` (`Value`, `Std_Dev`), in the order of the plain function. A correlation matrix is optional; the
+default is the identity. `Std_Dev` 0 is exact.
+
+```ada
+package Plain   is new Ricemath_Flow (Long_Float, Types);
+package Meas    is new Ricemath_Measured (Long_Float);
+package Uncert  is new Ricemath_Measured_Flow (Long_Float, Types, Plain, Meas);
+...
+P : constant Types.Result := Plain.Counterflow_Effectiveness (2.0, 0.3);
+U : constant Meas.Measured_Result :=
+  Uncert.Counterflow_Effectiveness ((2.0, 0.02), (0.3, 0.01));
+--  Meas.Value (U) = P.Value, U.Std_Dev and U.Grad (1 .. 2) are the std_dev and the gradient.
+```
+
+How to read the note: `Meas.Image (U)` is empty when there is nothing to report. A text that starts with
+`near_limit` means the call succeeded and gave the full result; the text names the input whose nominal value
+plus or minus 2 `Std_Dev` leaves its range, or the seam (`cr = 1`) that lies within 2 `Std_Dev`. At a seam
+with a small step the `Std_Dev` is the larger side plus the step. A seam with a large step, and a bad
+`Std_Dev` (negative, infinite or NaN), give an error value. Reading `Meas.Value` of an unavailable output
+raises `Unavailable_Output`.
+
+Plain calls do not change.
+
 ## Tests
 
 Run the whole repository check from the root: `nice -n 10 tools/gate.sh`. Its Ada steps build the library with warnings as errors, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. The tests also check that this page lists every public function and that the example is the same as the code and output above. A tool that is not installed is shown as skipped.
