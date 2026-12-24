@@ -8,7 +8,7 @@ use super::{
 };
 use core::slice;
 use ricemath_ht_hx::Float;
-use ricemath_ht_hx::uncertain::{Propagated, Uncertain, UncertainError, Unavailable};
+use ricemath_ht_hx::uncertain::{Propagated, UncertainError, Unavailable};
 
 type Out<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
 
@@ -192,7 +192,7 @@ macro_rules! prop {
             let p = Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, pre: 0, trail: 0 };
             // SAFETY: the caller upholds the pointer contract above.
             let r = unsafe { exec::<$t, $n, $m>(&p, &[$($all),+], &[$($real),+],
-                |v, s, c| $core::<$t>(v, s, c).map($conv)) };
+                |v, s, c| $core(v, s, c).map($conv)) };
             // SAFETY: `detail` is null or valid for one write.
             unsafe { finish(r, detail) }
         }
@@ -210,7 +210,7 @@ macro_rules! prop {
             let p = Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, pre: 0, trail: 1 };
             // SAFETY: the caller upholds the pointer contract above.
             let r = unsafe { exec::<$t, $n, $m>(&p, &[$($all),+], &[$($real),+],
-                |v, s, c| $core::<$t>(v, s, c, count).map($conv)) };
+                |v, s, c| $core(v, s, c, count).map($conv)) };
             // SAFETY: `detail` is null or valid for one write.
             unsafe { finish(r, detail) }
         }
@@ -232,7 +232,7 @@ macro_rules! prop {
             let r = unsafe { exec::<$t, $n, $m>(&p, &[$($all),+], &[$($real),+],
                 |v, s, c| {
                     let a = crate::arrangement(arrangement, shell_passes).map_err(UncertainError::Plain)?;
-                    $core::<$t>(a, v, s, c).map($conv)
+                    $core(a, v, s, c).map($conv)
                 }) };
             // SAFETY: `detail` is null or valid for one write.
             unsafe { finish(r, detail) }
