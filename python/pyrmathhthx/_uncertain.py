@@ -10,6 +10,7 @@ import ctypes
 import math
 import warnings
 from collections.abc import Callable, Iterator
+from typing import Any
 from dataclasses import dataclass, fields, replace
 
 from pyrmathhthx._errors import NoValueError, check
@@ -93,7 +94,7 @@ def any_uncertain(values: list, exact: frozenset = frozenset()) -> bool:
     return False
 
 
-def _propagate(spec: Spec) -> tuple[Callable[..., int], type]:
+def _propagate(spec: Spec) -> tuple[Callable[..., int], Any]:
     """Return the C `_propagate` function with its argument types, and the float type."""
     base = spec.c_name.removesuffix("_f32")
     function = getattr(load(), f"{base}_propagate" + ("_f32" if spec.single else ""))
@@ -114,7 +115,7 @@ def _corr(xs: list, us: list) -> list | None:
     rows = [1.0 if i == j else 0.0 for i in range(n) for j in range(n)]
     found = False
     for i, j in ((i, j) for i in range(n) for j in range(n) if i != j):
-        cov = getattr(xs[i], "covariance", None)
+        cov: Any = getattr(xs[i], "covariance", None)
         if callable(cov) and us[i] > 0.0 and us[j] > 0.0 and xs[j] is not None:
             rows[i * n + j] = float(cov(xs[j])) / (us[i] * us[j])
             found = True
@@ -218,9 +219,8 @@ def uncertain_call(spec: Spec, values: list, rating_class: type) -> object:
         else:
             results.append(_one(inner, k, (xs, stds, rows, out)))
     if len(unavailable) == len(names):
-        detail = ErrorDetail()
-        detail.field = b"output"
-        detail.reason = "; ".join(f"{f}: {r}" for f, r in unavailable.items()).encode()[:127]
+        reason = "; ".join(f"{f}: {r}" for f, r in unavailable.items()).encode()[:127]
+        detail = ErrorDetail(field=b"output", reason=reason)
         raise NoValueError(2, detail)
     if len(names) == 1:
         return results[0]

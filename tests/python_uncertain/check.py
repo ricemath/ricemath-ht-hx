@@ -3,6 +3,7 @@
 Run: python3 -I check.py <repo root>. Each scenario prints `PASS <name>` or raises.
 Test class `U` has `nominal`, `std_dev`, the operators + - * and `covariance`.
 """
+import importlib
 import inspect
 import math
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1])
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathhthx as hx
+hx = importlib.import_module("pyrmathhthx")
 
 _ids = iter(range(10**9))
 
@@ -153,7 +154,7 @@ def seam():
     ok("python_uncertain_seam: corner")
     # jump: no real input of the library gives one in this sandbox, so a stand-in for the
     # C call writes note kind 2 (unavailable) for the second output, as the ABI says.
-    import pyrmathhthx._uncertain as mod
+    mod = importlib.import_module("pyrmathhthx._uncertain")
     real = mod._propagate
 
     def fake(spec):
@@ -202,7 +203,7 @@ def errors():
         raise AssertionError("uncertain count accepted")
     try:  # the plain path is unchanged for an array
         hx.counterflow_effectiveness([1.0, 2.0], 0.5)
-    except Exception as e:
+    except (TypeError, ValueError) as e:
         assert "list" in str(e), str(e)
     else:
         raise AssertionError("array accepted")
