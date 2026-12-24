@@ -203,11 +203,11 @@ static void replay(void) {
 }
 
 static void linked_and_exact(void) {
-  double v[2] = {2.0, 0.5};
-  double s[2] = {0.1, 0.05};
-  double id[4] = {1, 0, 0, 1};
-  double lk[4] = {1, 0.6, 0.6, 1};
-  double ex[2] = {0, 0};
+  const double v[2] = {2.0, 0.5};
+  const double s[2] = {0.1, 0.05};
+  const double id[4] = {1, 0, 0, 1};
+  const double lk[4] = {1, 0.6, 0.6, 1};
+  const double ex[2] = {0, 0};
   double ov = 0.0;
   double os = 0.0;
   double g[2] = {0, 0};
@@ -241,8 +241,8 @@ static void near_and_corner(void) {
   double ov = 0.0;
   double os = 0.0;
   double g[1] = {0.0};
-  double v[2] = {2.0, 1.0};
-  double s[2] = {0.02, 0.0};
+  const double v[2] = {2.0, 1.0};
+  const double s[2] = {0.02, 0.0};
   double o2 = 0.0;
   double s2 = 0.0;
   double g2[2] = {0.0, 0.0};
@@ -256,12 +256,12 @@ static void near_and_corner(void) {
 }
 
 static void invalid_atomic(void) {
-  double v[2] = {2.0, 0.5};
-  double s[2] = {0.1, 0.05};
-  double inf[2] = {0.1, HUGE_VAL};
-  double nn[2] = {0.1, NAN};
-  double neg[2] = {-0.1, 0.05};
-  double outr[2] = {-2.0, 0.5};
+  const double v[2] = {2.0, 0.5};
+  const double s[2] = {0.1, 0.05};
+  const double inf[2] = {0.1, HUGE_VAL};
+  const double nn[2] = {0.1, NAN};
+  const double neg[2] = {-0.1, 0.05};
+  const double outr[2] = {-2.0, 0.5};
   const double *bads[3];
   double ov = 7.0;
   double os = 8.0;
@@ -298,8 +298,8 @@ static void *worker(void *arg) {
   job_t *job = (job_t *)arg;
   int i;
   for (i = 0; i < 2000; i++) {
-    double v[2] = {1.0 + job->id, 0.5};
-    double s[2] = {0.01, job->id == 3 ? -1.0 : 0.01};
+    const double v[2] = {1.0 + job->id, 0.5};
+    const double s[2] = {0.01, job->id == 3 ? -1.0 : 0.01};
     double ov = 0.0;
     double os = 0.0;
     double g[2] = {0.0, 0.0};
