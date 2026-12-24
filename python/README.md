@@ -2502,6 +2502,32 @@ These checks give measured errors, not an accuracy bound for all possible inputs
 The report does not cover every function now in the package.
 The approximate crossflow function is an estimate; it does not have the exact series' accuracy.
 
+## Calls with uncertain numbers
+
+The plain call takes numbers and gives a number. It does not change.
+A number that has the attributes `nominal` and `std_dev` can go in the same place, under the same function name.
+
+```python
+import pyrmathhthx as hx
+
+# plain call
+print(hx.counterflow_effectiveness(2.0, 0.5))
+```
+
+```text
+0.7746003264394359
+```
+
+For an uncertain call, put a number with `nominal` and `std_dev` (from your uncertainty library) in place of `ntu`: `hx.counterflow_effectiveness(ntu_u, 0.5)`.
+
+| Plain call | Uncertain call |
+|---|---|
+| Takes floats. | Takes numbers with `nominal` and `std_dev`; plain and uncertain arguments can be mixed. |
+| Returns a float. | Returns the same value as an object of your uncertainty library, with its standard deviation. |
+
+Plain calls do not change.
+The package does not import an uncertainty package.
+
 ## Release notes
 
 **0.1.1 — 2026-12-11**

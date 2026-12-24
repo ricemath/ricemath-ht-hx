@@ -101,6 +101,13 @@ print(rating)
 print(hx.p_and_r(100.0, 60.0, 20.0, 40.0))
 ```
 
+## Uncertain numbers
+
+A number with the attributes `nominal` and `std_dev` is accepted by each in-scope function under the same name.
+Plain calls do not change; the plain path is tried first and the package does not import an uncertainty package.
+A bad `std_dev` raises an error that names it. Near a corner or input limit the result carries a `NearLimitWarning`.
+See [the uncertainty scope](uncertainty-scope.md).
+
 ## Threads and the GIL
 
 The compiled module releases the GIL while it runs the Rust code.

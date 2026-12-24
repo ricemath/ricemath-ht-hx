@@ -211,6 +211,12 @@ See the [C API](c-api.md) and [specifications](../spec/) for function domains.
 
 Each function that `docs/uncertainty-scope.md` marks as in scope also takes numbers with the attributes `nominal` and `std_dev`, under the same name. The plain call is unchanged and is tried first; the package does not import an uncertainty package. Plain and uncertain arguments can be mixed; a `std_dev` of 0 is an exact input. The result is made with the operators of the caller's objects: `value + sum(g[i] * (x[i] - x[i].nominal))`, so correlations stay. If the type has a `covariance(other)` method, the correlation of two inputs goes to the C call. A `std_dev` that is negative, infinite or not a number raises an error that names `std_dev`. A corner gives `NearLimitWarning` and the std_dev `u + s`; a jump gives `None` for that field and a reason in `unavailable`. A function with no output left raises `NoValueError`. A count (`shell_passes`, `units`) must be an exact integer.
 
+| Plain call | Uncertain call |
+|---|---|
+| `hx.counterflow_effectiveness(2.0, 0.5)` returns a float. | `hx.counterflow_effectiveness(ntu_u, 0.5)` returns the same value as a number of your library with the standard deviation of the result. |
+
+Plain calls do not change.
+
 ## Threads
 
 Calls may run concurrently. The C calculation layer has no state or stored
