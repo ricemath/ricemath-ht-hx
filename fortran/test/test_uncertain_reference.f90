@@ -34,7 +34,7 @@ contains
   !> Fields of a tab-separated line; blank fields are kept.
   subroutine split(text, fields, count)
     character(len=*), intent(in) :: text
-    character(len=64), intent(out) :: fields(8)
+    character(len=256), intent(out) :: fields(8)
     integer, intent(out) :: count
     integer :: start, i
     fields = ''
