@@ -1423,6 +1423,86 @@ fmt.Printf("%.6f\n", value)
 
 - **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
 
+### `PAndRU`
+
+**In plain words:** Same as `p_and_r`, and it also gives the uncertainty of the result.
+
+- **Call:** `func PAndRU[T Float](tIn, tOut, tOtherIn, tOtherOut Measured[T]) ([2]Result[T], error)`.
+- **Inputs:** One `Measured[T]` for each input of `PAndR`, in the same order.
+- **Result:** `[2]Result[T]`: P and R, each with its StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `PAndRPropagate`
+
+**In plain words:** Same as `p_and_r_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func PAndRPropagate[T Float](values, stdDevs []T, corr [][]T) ([2]Result[T], error)`.
+- **Inputs:** Slices of values and std_devs, and a correlation matrix (`nil` is the identity).
+- **Result:** `[2]Result[T]`: P and R, each with its StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `MeanTemperatureDifferenceU`
+
+**In plain words:** Same as `mean_temperature_difference`, and it also gives the uncertainty of the result.
+
+- **Call:** `func MeanTemperatureDifferenceU[T Float](arrangement Arrangement, tHotIn, tHotOut, tColdIn, tColdOut Measured[T]) (Result[T], error)`.
+- **Inputs:** The arrangement, and one `Measured[T]` for each temperature.
+- **Result:** `Result[T]` with StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `MeanTemperatureDifferencePropagate`
+
+**In plain words:** Same as `mean_temperature_difference_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func MeanTemperatureDifferencePropagate[T Float](arrangement Arrangement, values, stdDevs []T, corr [][]T) (Result[T], error)`.
+- **Inputs:** The arrangement, slices of values and std_devs, and a correlation matrix (`nil` is the identity).
+- **Result:** `Result[T]` with StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `PhaseChangeNtuU`
+
+**In plain words:** Same as `phase_change_ntu`, and it also gives the uncertainty of the result.
+
+- **Call:** `func PhaseChangeNtuU[T Float](effectiveness Measured[T]) (Result[T], error)`.
+- **Inputs:** One `Measured[T]` for `effectiveness`.
+- **Result:** `Result[T]` with StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `PhaseChangeNtuPropagate`
+
+**In plain words:** Same as `phase_change_ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func PhaseChangeNtuPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`.
+- **Inputs:** Slices of one value and one std_dev, and a correlation matrix (`nil` is the identity).
+- **Result:** `Result[T]` with StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `UaFromTemperaturesU`
+
+**In plain words:** Same as `ua_from_temperatures`, and it also gives the uncertainty of the result.
+
+- **Call:** `func UaFromTemperaturesU[T Float](arrangement Arrangement, tHotIn, tHotOut, tColdIn, tColdOut, duty Measured[T]) (Result[T], error)`.
+- **Inputs:** The arrangement, and one `Measured[T]` for each temperature and for the duty.
+- **Result:** `Result[T]` with StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `UaFromTemperaturesPropagate`
+
+**In plain words:** Same as `ua_from_temperatures_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func UaFromTemperaturesPropagate[T Float](arrangement Arrangement, values, stdDevs []T, corr [][]T) (Result[T], error)`.
+- **Inputs:** The arrangement, slices of five values and std_devs, and a correlation matrix (`nil` is the identity).
+- **Result:** `Result[T]` with StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
 ## Errors
 
 Every calculation returns `(result, error)`. The error is `nil` when the call works. Three values name the kinds of error:
