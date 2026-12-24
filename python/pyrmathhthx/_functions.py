@@ -9,10 +9,7 @@ from dataclasses import dataclass
 
 from pyrmathhthx._errors import check
 from pyrmathhthx._native import _KINDS, PROTOTYPES, ErrorDetail, load
-from pyrmathhthx._uncertain import RatingU, is_uncertain, uncertain_call
-
-
-_PLAIN = frozenset({float, int, bool})
+from pyrmathhthx._uncertain import RatingU, any_uncertain, uncertain_call
 
 
 class Arrangement(enum.IntEnum):
@@ -27,7 +24,7 @@ class Arrangement(enum.IntEnum):
     CROSSFLOW_BOTH_MIXED = 6
 
 
-_PLAIN = frozenset({*_PLAIN, Arrangement})
+_EXACT = frozenset({Arrangement})
 
 
 @dataclass(frozen=True)
@@ -111,19 +108,18 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         values = list(bound.arguments.values())
-        for v in values:  # plain numbers pass this check with one class test each
-            if v.__class__ not in _PLAIN and is_uncertain(v):
-                return uncertain_call(
-                    name + suffix,
-                    c_name,
-                    single,
-                    arranged,
-                    order,
-                    out_kind,
-                    list(signature.parameters),
-                    values,
-                    RatingU,
-                )
+        if any_uncertain(values, _EXACT):  # plain numbers pass with one class test each
+            return uncertain_call(
+                name + suffix,
+                c_name,
+                single,
+                arranged,
+                order,
+                out_kind,
+                list(signature.parameters),
+                values,
+                RatingU,
+            )
         if arranged:
             values = [int(values[0]), values.pop(), *values[1:]]
         out = _KINDS[out_kind]()

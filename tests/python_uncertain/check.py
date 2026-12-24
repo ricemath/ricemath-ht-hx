@@ -1,3 +1,4 @@
+# ruff: noqa  -- a stand-alone scenario script run by tests/python_uncertain.rs, not a package module
 """Scenarios for the uncertain-number path of the Python package (no pytest, no network).
 
 Run: python3 -I check.py <repo root>. Each scenario prints `PASS <name>` or raises.

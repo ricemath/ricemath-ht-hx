@@ -1,4 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917, FBT001, ARG001, SLOT001, PYI034
+# One call with many plain arguments; the C `_propagate` call has this shape by design.
 """Uncertain-number path of the public functions.
 
 The plain path of a function never imports or calls this module's work. Only when an
@@ -50,12 +52,23 @@ class TupleU(tuple):
         return f"TupleU({tuple.__repr__(self)}, unavailable={self.unavailable!r})"
 
 
+_PLAIN = frozenset({float, int, bool})
+
+
+def any_uncertain(values: list, exact: frozenset = frozenset()) -> bool:
+    """Find an argument that is not a plain number and has `nominal` and `std_dev`."""
+    for v in values:
+        if v.__class__ not in _PLAIN and v.__class__ not in exact and is_uncertain(v):
+            return True
+    return False
+
+
 def is_uncertain(value: object) -> bool:
-    """True when the object has the attributes `nominal` and `std_dev`."""
+    """Say whether the object has the attributes `nominal` and `std_dev`."""
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def _propagate(c_name: str, single: bool, arranged: bool, tail: bool, n: int, m: int):  # noqa: ANN202, FBT001
+def _propagate(c_name: str, single: bool, arranged: bool, tail: bool, n: int, m: int):  # noqa: ANN202
     lib = load()
     base = c_name.removesuffix("_f32")
     function = getattr(lib, f"{base}_propagate" + ("_f32" if single else ""))
@@ -89,13 +102,13 @@ def _corr(xs: list, us: list, n: int) -> list | None:
     return rows if found else None
 
 
-def uncertain_call(  # noqa: PLR0913, PLR0914
+def uncertain_call(
     name: str,
     c_name: str,
     single: bool,
     arranged: bool,
     kinds: str,
-    out_kind: str,  # noqa: FBT001
+    out_kind: str,
     names: list,
     values: list,
     rating_class: type,
@@ -153,7 +166,7 @@ def uncertain_call(  # noqa: PLR0913, PLR0914
     results, unavailable = [], {}
     for k in range(m):
         kind, pos = on[k] & 255, (on[k] >> 8) - 1
-        if kind == 2:  # noqa: PLR2004
+        if kind == 2:
             unavailable[outs[k]] = lib.rm_ht_hx_note_text(on[k]).decode()
             results.append(None)
             continue
