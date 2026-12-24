@@ -82,6 +82,7 @@ const DECODER = new TextDecoder();
  * Makes the precision object of one call export.
  * @param {WebAssembly.Exports} x The exports of the instance.
  * @param {string} callName Name of the call export.
+ * @param {string} callUName Name of the propagation call export.
  * @param {Map<string, number>} numbers Function number by name.
  */
 function precision(x, callName, numbers, callUName) {
