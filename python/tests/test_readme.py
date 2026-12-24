@@ -78,7 +78,9 @@ def test_each_function_has_a_complete_section() -> None:
     sections = dict(re.findall(r"(?ms)^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text))
     reference = dict(checker["sections"]((ROOT / "docs/pages/functions.md").read_text()))
     tree = ast.parse((ROOT / "python/pyrmathhthx/__init__.pyi").read_text())
-    stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    stubs = {  # the plain overload is first; reversed order keeps it
+        node.name: node for node in reversed(tree.body) if isinstance(node, ast.FunctionDef)
+    }
     assert set(sections) == {name for name in stubs if not name.endswith("_f32")}
     for name, stub in stubs.items():
         base = name.removesuffix("_f32")

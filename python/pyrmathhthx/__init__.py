@@ -5,6 +5,7 @@ import importlib
 
 from pyrmathhthx._functions import PUBLIC as _CTYPES_PUBLIC
 from pyrmathhthx._native import LibraryNotFoundError, load
+from pyrmathhthx._uncertain import NearLimitWarning, RatingU, TupleU
 
 _CLASSES = (
     "Arrangement",
@@ -41,11 +42,14 @@ __all__ = [
     "HtHxError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
     "PanicError",
     "Rating",
+    "RatingU",
+    "TupleU",
     "UnknownError",
     "__version__",
     "correction_factor",

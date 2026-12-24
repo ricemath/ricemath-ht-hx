@@ -1071,3 +1071,7 @@ The code for Java is in [the java folder](https://github.com/ricemath/ricemath-h
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertain overloads
+
+Every method that `docs/uncertainty-scope.md` marks as in scope has an overload with the same name whose real inputs are all `Measured` (a value and a standard deviation), in the plain order. Inputs that are exact (the arrangement, the passes, the number of units) keep their plain types. A method with one output returns an `UncertainResult`; a method with several outputs returns a `List<UncertainResult>` in the order of the plain result. The value has the bits of the plain result. A plain call with `double` or `float` arguments needs no cast.
