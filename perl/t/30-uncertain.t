@@ -60,7 +60,7 @@ subtest 'reference gradients' => sub {
         ( my $name = $f[0] ) =~ s/\Ap3:([a-z_]+):.*/$1/x;
         my ( @x, @want );
         if ( $f[0] =~ /\Ap3:/x ) { @x = split /,/x, $f[1]; @want = split /,/x, $f[2]; }
-        elsif ( @f == 3 )        { @x = ( $f[1] ); @want = ( $f[2] ); }
+        elsif ( $f[0] eq 'phase_change_ntu' ) { @x = ( $f[1] ); @want = ( $f[3] ); }
         else                     { @x = @f[ 1, 2 ]; @want = @f[ 3, 4 ]; }
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Call by name from the table.
         my $function = \&{ 'Math::RiceMath::HtHx::' . $name };
@@ -147,7 +147,7 @@ subtest 'bad inputs' => sub {
 subtest 'plain calls' => sub {
     is( ref( \counterflow_effectiveness( 2, 0.5 ) ), 'SCALAR', 'plain return is a number' );
     is( pack( 'd', phase_change_ntu(0.5) ), pack( 'd', phase_change_ntu(0.5) ), 'same bits' );
-    like( dies { counterflow_lmtd( 1, 2, 3 ) }, qr/expects 4 arguments/x, 'argument count message' );
+    like( dies { counterflow_lmtd( 1, 2, 3 ) }, qr/expects\ 4\ arguments/x, 'argument count message' );
 };
 
 done_testing;
