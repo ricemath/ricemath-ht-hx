@@ -1,6 +1,6 @@
 //! COBOL `-U` entries: `tests/features/cobol_uncertain.feature` (Given / When / Then).
 //!
-//! The test compiles the COBOL programs with GnuCOBOL (`cobc`) against the C library. It needs
+//! The test compiles the COBOL programs with `GnuCOBOL` (`cobc`) against the C library. It needs
 //! `cargo build --release -p ricemath-ht-hx-capi` first (the gate does that); without `cobc` or the
 //! library it says so and passes nothing silently.
 use std::path::PathBuf;
@@ -73,9 +73,9 @@ fn every_in_scope_function_has_an_entry() {
     assert_eq!(count, 50, "in-scope functions");
 }
 
-/// Given the reference table, near_limit and bad inputs, when the COBOL test program runs, then
+/// Given the reference table, `near_limit` and bad inputs, when the COBOL test program runs, then
 /// every gradient agrees, the value has the bits of the plain result, the note names the input and
-/// the status names std_dev for a negative, infinite or NaN std_dev.
+/// the status names `std_dev` for a negative, infinite or NaN `std_dev`.
 #[test]
 fn reference_notes_and_errors() {
     let Some(text) = build_and_run("cobol/test/uncertain.cob", "uncertain") else {
@@ -88,7 +88,7 @@ fn reference_notes_and_errors() {
 }
 
 /// Given the example programs, when they are compiled, then the old one gives its old output and
-/// the new one shows the plain call, the uncertain call, the near_limit note and the error.
+/// the new one shows the plain call, the uncertain call, the `near_limit` note and the error.
 #[test]
 fn examples_compile_and_run() {
     let Some(old) = build_and_run("cobol/example/rate-exchanger.cob", "rate-exchanger") else {
