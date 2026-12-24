@@ -304,11 +304,11 @@ def uncertain_calls() -> str:
         moves = " ".join(f'MOVE "{arg}" TO RM-HX-U-NAME({i})' for i, arg in enumerate(names, start=1))
         lead = "BY VALUE RM-HX-U-ARRANGEMENT RM-HX-U-SHELL-PASSES " if kind == "arr" else ""
         tail = "BY VALUE RM-HX-U-COUNT " if kind == "tail" else ""
-        out.append(f"RM-HX-{cobol_name(name)}-U. {moves} PERFORM RM-HX-U-SET-CORR")
-        out.append(f'    CALL "rm_hx_{name}_propagate" USING {lead}BY REFERENCE RM-HX-U-VALUE(1) '
-                   f"RM-HX-U-STD-DEV(1) BY VALUE RM-HX-U-CORR-PTR {tail}BY REFERENCE")
-        out.append("        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1) "
-                   "RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL.")
+        out.extend((f"RM-HX-{cobol_name(name)}-U. {moves} PERFORM RM-HX-U-SET-CORR",
+                    f'    CALL "rm_hx_{name}_propagate" USING {lead}BY REFERENCE RM-HX-U-VALUE(1) '
+                   f"RM-HX-U-STD-DEV(1) BY VALUE RM-HX-U-CORR-PTR {tail}BY REFERENCE",
+                    "        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1) "
+                    "RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL."))
     return "\n".join(out) + "\n"
 
 
@@ -354,7 +354,7 @@ def reference_rows() -> str:
             want = [w for w in want if w]
         if name not in exports:
             raise SystemExit(f"reference row for {name}: no _propagate export")
-        kind, n_in, n_out, _names = exports[name]
+        kind, n_in, _n_out, _names = exports[name]
         if len(xs) != n_in:
             raise SystemExit(f"{name}: row has {len(xs)} inputs, export has {n_in}")
         out_index = OUT_LABELS.get(name, ["-"]).index(label) if label != "-" else 0
@@ -365,8 +365,7 @@ def reference_rows() -> str:
             parts.append(f"MOVE {code} TO RM-HX-U-ARRANGEMENT MOVE {passes} TO RM-HX-U-SHELL-PASSES")
         if kind == "tail":
             parts.append(f"MOVE {int(tag)} TO RM-HX-U-COUNT")
-        parts.append(f"PERFORM RM-HX-{cobol_name(name)}-U")
-        parts.append(f"MOVE {out_index * n_in} TO WS-GRAD-BASE")
+        parts.extend((f"PERFORM RM-HX-{cobol_name(name)}-U", f"MOVE {out_index * n_in} TO WS-GRAD-BASE"))
         parts += [f"MOVE {cobol_float(w)} TO WS-WANT({j})" for j, w in enumerate(want, start=1)]
         parts.append(f"MOVE {len(want)} TO WS-NWANT PERFORM CHECK-ROW")
         out.append(wrap(parts))
