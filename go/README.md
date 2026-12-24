@@ -105,8 +105,6 @@ Every function takes `float64` or `float32` values. Go finds the type from the a
 - [`CrossflowCminMixedNtu`](#crossflowcminmixedntu)
 - [`CrossflowBothMixedNtu`](#crossflowbothmixedntu)
 - [`CrossflowBothMixedPeak`](#crossflowbothmixedpeak)
-- [`CrossflowBothMixedPeakU`](#crossflowbothmixedpeaku)
-- [`CrossflowBothMixedPeakPropagate`](#crossflowbothmixedpeakpropagate)
 - [`SeriesCounterflowEffectiveness`](#seriescounterfloweffectiveness)
 - [`SeriesCounterflowUnitEffectiveness`](#seriescounterflowuniteffectiveness)
 - [`SeriesParallelEffectiveness`](#seriesparalleleffectiveness)
@@ -741,26 +739,6 @@ fmt.Printf("%.6f %.6f\n", value[0], value[1])
 ```
 
 - **Method:** Solves for zero slope of the both-mixed relation and evaluates effectiveness there.
-
-### `CrossflowBothMixedPeakU`
-
-**In plain words:** Same as `crossflow_both_mixed_peak`, and it also gives the uncertainty of the result.
-
-- **Call:** `func CrossflowBothMixedPeakU[T Float](cr Measured[T]) ([2]Result[T], error)`.
-- **Inputs:** One `Measured` (value and standard deviation) for `cr`.
-- **Result:** One `Result` for the NTU and one for the effectiveness at the peak. An output with no finite derivative has an `ErrUnavailable` error in its `Err` and the other output stays normal.
-- **Errors:** A standard deviation that is negative, infinite or NaN (`ErrBadStdDev`), or the error of the plain call.
-- **Method:** Propagates the exact derivatives with the input standard deviation.
-
-### `CrossflowBothMixedPeakPropagate`
-
-**In plain words:** Same as `crossflow_both_mixed_peak_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
-
-- **Call:** `func CrossflowBothMixedPeakPropagate[T Float](values, stdDevs []T, corr [][]T) ([2]Result[T], error)`.
-- **Inputs:** Slices of value and standard deviation, and a correlation matrix (`nil` is the identity).
-- **Result:** The two results of `CrossflowBothMixedPeakU` and the gradient of each.
-- **Errors:** A bad standard deviation or correlation matrix (`ErrBadStdDev`, `ErrBadCorrelation`), or the error of the plain call.
-- **Method:** Propagates the exact derivatives with the correlation matrix; the NTU uses the implicit derivative of the root search.
 
 ### `SeriesCounterflowEffectiveness`
 
