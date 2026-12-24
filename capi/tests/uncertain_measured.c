@@ -43,6 +43,13 @@ static uint32_t bitsf(float x) {
   return u;
 }
 
+static int same(const rm_measured_out *a, const rm_measured_out *b) {
+  return bits(a->value) == bits(b->value) && bits(a->std_dev) == bits(b->std_dev) && a->note == b->note;
+}
+static int same_f(const rm_measured_out_f32 *a, const rm_measured_out_f32 *b) {
+  return bitsf(a->value) == bitsf(b->value) && bitsf(a->std_dev) == bitsf(b->std_dev) && a->note == b->note;
+}
+
 /* Scenario: Cover every measured C call. Taking the address links each export. */
 static const fnp exports[] = {
   (fnp)rm_ht_hx_correction_factor_u, (fnp)rm_ht_hx_correction_factor_f32_u,
@@ -155,7 +162,7 @@ static int parse_row(char *line, char *name, double *in, double *g) {
     g[1] = (*end == ',') ? strtod(end + 1, NULL) : 0.0;
     return 1;
   }
-  strcpy(name, f[0]);
+  strncpy(name, f[0], 95);
   in[0] = strtod(f[1], NULL);
   if (nf == 5) {
     in[1] = strtod(f[2], NULL);
@@ -249,8 +256,12 @@ static void lower_level(void) {
   const double s[2] = {0.1, 0.05};
   const float vf[2] = {2.0f, 0.5f};
   const float sf[2] = {0.1f, 0.05f};
-  double ov[3], os[3], g[6];
-  float ovf[3], osf[3], gf[6];
+  double ov[3];
+  double os[3];
+  double g[6];
+  float ovf[3];
+  float osf[3];
+  float gf[6];
   int32_t on[3];
   rm_measured_out o1;
   rm_measured_out_f32 o1f;
@@ -358,20 +369,20 @@ static void errors(void) {
       memset(&d, 0, sizeof d);
       code = rm_ht_hx_counterflow_effectiveness_u(M(2.0, 0.1), M(0.5, bad[i]), &o, &d);
       CHECK((code & 255) == RM_HX_INVALID_INPUT && (code >> 8) == 2 && strcmp(d.field, "std_dev") == 0);
-      CHECK(memcmp(&o, &keep, sizeof o) == 0);
+      CHECK(same(&o, &keep));
       code = rm_ht_hx_counterflow_effectiveness_f32_u(MF(2.0f, 0.1f), MF(0.5f, (float)bad[i]), &of, &d);
       CHECK((code & 255) == RM_HX_INVALID_INPUT && strcmp(d.field, "std_dev") == 0);
-      CHECK(memcmp(&of, &keepf, sizeof of) == 0);
+      CHECK(same_f(&of, &keepf));
       code = rm_ht_hx_rate_u(RM_HX_ARRANGEMENT_COUNTERFLOW, 1, M(400, bad[i]), M(300, 1), M(2, 0.1), M(3, 0.1),
                              M(1.5, 0.1), &rt, &d);
       CHECK((code & 255) == RM_HX_INVALID_INPUT && strcmp(d.field, "std_dev") == 0);
-      CHECK(memcmp(&rt, &keepr, sizeof rt) == 0);
+      CHECK(same(&rt.duty, &keepr.duty) && same(&rt.t_hot_out, &keepr.t_hot_out) && same(&rt.t_cold_out, &keepr.t_cold_out));
     }
     /* invalid nominal value: the status of the plain call */
     code = rm_ht_hx_counterflow_effectiveness_u(M(-2.0, 0.1), M(0.5, 0.05), &o, &d);
     pc = rm_hx_counterflow_effectiveness(-2.0, 0.5, &pv, &pd);
     CHECK(code == pc && pc != 0 && pv == 1.0);
-    CHECK(memcmp(&o, &keep, sizeof o) == 0);
+    CHECK(same(&o, &keep));
     /* null out: the position of out in the plain call */
     code = rm_ht_hx_counterflow_effectiveness_u(M(2.0, 0.1), M(0.5, 0.05), NULL, &d);
     CHECK((code & 255) == RM_HX_NULL_POINTER && (code >> 8) == 3);
@@ -396,7 +407,9 @@ static void *worker(void *arg) {
     rm_measured_out_f32 of;
     const double v[2] = {nt, 0.5};
     const double s[2] = {0.01, 0.01};
-    double ov = 0.0, os = 0.0, g[2];
+    double ov = 0.0;
+    double os = 0.0;
+    double g[2];
     int32_t note = 0;
     rm_hx_error_detail d;
     int32_t code = rm_ht_hx_counterflow_effectiveness_u(M(nt, 0.01), M(0.5, 0.01), &o, &d);
