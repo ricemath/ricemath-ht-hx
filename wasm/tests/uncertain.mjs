@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+import * as w from '../js/ht-hx.js';
+const m = await w.load(readFileSync('target/wasm/ht-hx.wasm'));
+const f = m.f64;
+const u = (v, s = 0.01) => ({ value: v, stdDev: s });
+const show = (t, g) => { try { const r = g(); console.log(t, JSON.stringify(r).slice(0, 300), JSON.stringify(r.unavailable)); } catch (e) { console.log(t, 'THROW', e.message); } };
+for (const cr of [0, 0.5, 1]) show('peak ' + cr, () => f.crossflowBothMixedPeak(u(cr)));
+for (const z of [0, 0.5, 1]) show('temps z' + z, () => f.counterflowTemperaturesAt(100, 20, 2, 3, 4, u(z)));
+for (const [a, b] of [[2, 2], [2, 3]]) show('rate ' + a, () => f.rate(0, 0, 100, 20, u(a), u(b), 4));
+show('pr', () => f.pAndR(u(100), u(60), u(20), u(50)));
+show('pr eq', () => f.pAndR(u(100), u(60), u(60), u(50)));
