@@ -3,6 +3,7 @@ package com.ricemath.hthx;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
+import java.util.List;
 
 /**
  * Heat exchanger calculations of the RiceMath C library.
@@ -1610,4 +1611,747 @@ public final class Hthx {
         }
     }
 
+    // Uncertain overloads: the same name, with a Measured for each real input in the plain order.
+    /**
+     * Uncertain form of {@link #counterflowEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult counterflowEffectiveness(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_counterflow_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #parallelFlowEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult parallelFlowEffectiveness(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_parallel_flow_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #phaseChangeEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult phaseChangeEffectiveness(Measured ntu) {
+        return Propagate.run("rm_hx_phase_change_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu"}, new double[] {ntu.value()},
+                new double[] {ntu.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #counterflowNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult counterflowNtu(Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_counterflow_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #parallelFlowNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult parallelFlowNtu(Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_parallel_flow_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #phaseChangeNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult phaseChangeNtu(Measured effectiveness) {
+        return Propagate.run("rm_hx_phase_change_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness"}, new double[] {effectiveness.value()},
+                new double[] {effectiveness.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #logMeanTemperatureDifference}: the value has the bits of the plain result.
+     *
+     * @param dtA the input with its standard deviation
+     * @param dtB the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult logMeanTemperatureDifference(Measured dtA, Measured dtB) {
+        return Propagate.run("rm_hx_log_mean_temperature_difference_propagate", new Object[] {}, new Object[] {},
+                new String[] {"dt_a", "dt_b"}, new double[] {dtA.value(), dtB.value()},
+                new double[] {dtA.stdDev(), dtB.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #counterflowLmtd}: the value has the bits of the plain result.
+     *
+     * @param tHotIn the input with its standard deviation
+     * @param tHotOut the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param tColdOut the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult counterflowLmtd(Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut) {
+        return Propagate.run("rm_hx_counterflow_lmtd_propagate", new Object[] {}, new Object[] {},
+                new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"}, new double[] {tHotIn.value(), tHotOut.value(), tColdIn.value(), tColdOut.value()},
+                new double[] {tHotIn.stdDev(), tHotOut.stdDev(), tColdIn.stdDev(), tColdOut.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #parallelFlowLmtd}: the value has the bits of the plain result.
+     *
+     * @param tHotIn the input with its standard deviation
+     * @param tHotOut the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param tColdOut the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult parallelFlowLmtd(Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut) {
+        return Propagate.run("rm_hx_parallel_flow_lmtd_propagate", new Object[] {}, new Object[] {},
+                new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"}, new double[] {tHotIn.value(), tHotOut.value(), tColdIn.value(), tColdOut.value()},
+                new double[] {tHotIn.stdDev(), tHotOut.stdDev(), tColdIn.stdDev(), tColdOut.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowUnmixedEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowUnmixedEffectiveness(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_unmixed_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowCmaxMixedEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowCmaxMixedEffectiveness(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_cmax_mixed_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowCminMixedEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowCminMixedEffectiveness(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_cmin_mixed_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowBothMixedEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowBothMixedEffectiveness(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_both_mixed_effectiveness_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowCmaxMixedNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowCmaxMixedNtu(Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_cmax_mixed_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowCminMixedNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowCminMixedNtu(Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_cmin_mixed_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowUnmixedNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowUnmixedNtu(Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_unmixed_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellTubeEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @param shellPasses the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellTubeEffectiveness(Measured ntu, Measured cr, int shellPasses) {
+        return Propagate.run("rm_hx_shell_tube_effectiveness_propagate", new Object[] {}, new Object[] {shellPasses},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellTubeNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @param shellPasses the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellTubeNtu(Measured effectiveness, Measured cr, int shellPasses) {
+        return Propagate.run("rm_hx_shell_tube_ntu_propagate", new Object[] {}, new Object[] {shellPasses},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellTubeCorrectionFactor}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @param shellPasses the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellTubeCorrectionFactor(Measured p, Measured r, int shellPasses) {
+        return Propagate.run("rm_hx_shell_tube_correction_factor_propagate", new Object[] {}, new Object[] {shellPasses},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellTubeMaxP}: the value has the bits of the plain result.
+     *
+     * @param r the input with its standard deviation
+     * @param shellPasses the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellTubeMaxP(Measured r, int shellPasses) {
+        return Propagate.run("rm_hx_shell_tube_max_p_propagate", new Object[] {}, new Object[] {shellPasses},
+                new String[] {"r"}, new double[] {r.value()},
+                new double[] {r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #effectiveness}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult effectiveness(Arrangement arrangement, int shellPasses, Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_effectiveness_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #rate}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param tHotIn the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param cHot the input with its standard deviation
+     * @param cCold the input with its standard deviation
+     * @param ua the input with its standard deviation
+     * @return one result for each of the 3 outputs
+     * @throws HtHxException when the library rejects an input
+     */
+    public static List<UncertainResult> rate(Arrangement arrangement, int shellPasses, Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured ua) {
+        return Propagate.run("rm_hx_rate_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"}, new double[] {tHotIn.value(), tColdIn.value(), cHot.value(), cCold.value(), ua.value()},
+                new double[] {tHotIn.stdDev(), tColdIn.stdDev(), cHot.stdDev(), cCold.stdDev(), ua.stdDev()}, null, 3);
+    }
+
+    /**
+     * Uncertain form of {@link #pAndR}: the value has the bits of the plain result.
+     *
+     * @param tIn the input with its standard deviation
+     * @param tOut the input with its standard deviation
+     * @param tOtherIn the input with its standard deviation
+     * @param tOtherOut the input with its standard deviation
+     * @return one result for each of the 2 outputs
+     * @throws HtHxException when the library rejects an input
+     */
+    public static List<UncertainResult> pAndR(Measured tIn, Measured tOut, Measured tOtherIn, Measured tOtherOut) {
+        return Propagate.run("rm_hx_p_and_r_propagate", new Object[] {}, new Object[] {},
+                new String[] {"t_in", "t_out", "t_other_in", "t_other_out"}, new double[] {tIn.value(), tOut.value(), tOtherIn.value(), tOtherOut.value()},
+                new double[] {tIn.stdDev(), tOut.stdDev(), tOtherIn.stdDev(), tOtherOut.stdDev()}, null, 2);
+    }
+
+    /**
+     * Uncertain form of {@link #meanTemperatureDifference}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param tHotIn the input with its standard deviation
+     * @param tHotOut the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param tColdOut the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult meanTemperatureDifference(Arrangement arrangement, int shellPasses, Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut) {
+        return Propagate.run("rm_hx_mean_temperature_difference_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"}, new double[] {tHotIn.value(), tHotOut.value(), tColdIn.value(), tColdOut.value()},
+                new double[] {tHotIn.stdDev(), tHotOut.stdDev(), tColdIn.stdDev(), tColdOut.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #uaFromTemperatures}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param tHotIn the input with its standard deviation
+     * @param tHotOut the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param tColdOut the input with its standard deviation
+     * @param duty the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult uaFromTemperatures(Arrangement arrangement, int shellPasses, Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut, Measured duty) {
+        return Propagate.run("rm_hx_ua_from_temperatures_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out", "duty"}, new double[] {tHotIn.value(), tHotOut.value(), tColdIn.value(), tColdOut.value(), duty.value()},
+                new double[] {tHotIn.stdDev(), tHotOut.stdDev(), tColdIn.stdDev(), tColdOut.stdDev(), duty.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #seriesCounterflowEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param unitEffectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @param units the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult seriesCounterflowEffectiveness(Measured unitEffectiveness, Measured cr, int units) {
+        return Propagate.run("rm_hx_series_counterflow_effectiveness_propagate", new Object[] {}, new Object[] {units},
+                new String[] {"unit_effectiveness", "cr"}, new double[] {unitEffectiveness.value(), cr.value()},
+                new double[] {unitEffectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #seriesCounterflowUnitEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @param units the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult seriesCounterflowUnitEffectiveness(Measured effectiveness, Measured cr, int units) {
+        return Propagate.run("rm_hx_series_counterflow_unit_effectiveness_propagate", new Object[] {}, new Object[] {units},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #seriesParallelEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param unitEffectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @param units the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult seriesParallelEffectiveness(Measured unitEffectiveness, Measured cr, int units) {
+        return Propagate.run("rm_hx_series_parallel_effectiveness_propagate", new Object[] {}, new Object[] {units},
+                new String[] {"unit_effectiveness", "cr"}, new double[] {unitEffectiveness.value(), cr.value()},
+                new double[] {unitEffectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #seriesParallelUnitEffectiveness}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @param units the exact input
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult seriesParallelUnitEffectiveness(Measured effectiveness, Measured cr, int units) {
+        return Propagate.run("rm_hx_series_parallel_unit_effectiveness_propagate", new Object[] {}, new Object[] {units},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #counterflowTemperaturesAt}: the value has the bits of the plain result.
+     *
+     * @param tHotIn the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param cHot the input with its standard deviation
+     * @param cCold the input with its standard deviation
+     * @param ua the input with its standard deviation
+     * @param z the input with its standard deviation
+     * @return one result for each of the 2 outputs
+     * @throws HtHxException when the library rejects an input
+     */
+    public static List<UncertainResult> counterflowTemperaturesAt(Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured ua, Measured z) {
+        return Propagate.run("rm_hx_counterflow_temperatures_at_propagate", new Object[] {}, new Object[] {},
+                new String[] {"t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"}, new double[] {tHotIn.value(), tColdIn.value(), cHot.value(), cCold.value(), ua.value(), z.value()},
+                new double[] {tHotIn.stdDev(), tColdIn.stdDev(), cHot.stdDev(), cCold.stdDev(), ua.stdDev(), z.stdDev()}, null, 2);
+    }
+
+    /**
+     * Uncertain form of {@link #parallelFlowTemperaturesAt}: the value has the bits of the plain result.
+     *
+     * @param tHotIn the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param cHot the input with its standard deviation
+     * @param cCold the input with its standard deviation
+     * @param ua the input with its standard deviation
+     * @param z the input with its standard deviation
+     * @return one result for each of the 2 outputs
+     * @throws HtHxException when the library rejects an input
+     */
+    public static List<UncertainResult> parallelFlowTemperaturesAt(Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured ua, Measured z) {
+        return Propagate.run("rm_hx_parallel_flow_temperatures_at_propagate", new Object[] {}, new Object[] {},
+                new String[] {"t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"}, new double[] {tHotIn.value(), tColdIn.value(), cHot.value(), cCold.value(), ua.value(), z.value()},
+                new double[] {tHotIn.stdDev(), tColdIn.stdDev(), cHot.stdDev(), cCold.stdDev(), ua.stdDev(), z.stdDev()}, null, 2);
+    }
+
+    /**
+     * Uncertain form of {@link #ntu}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult ntu(Arrangement arrangement, int shellPasses, Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_ntu_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #sizeUa}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param tHotIn the input with its standard deviation
+     * @param tColdIn the input with its standard deviation
+     * @param cHot the input with its standard deviation
+     * @param cCold the input with its standard deviation
+     * @param duty the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult sizeUa(Arrangement arrangement, int shellPasses, Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured duty) {
+        return Propagate.run("rm_hx_size_ua_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"}, new double[] {tHotIn.value(), tColdIn.value(), cHot.value(), cCold.value(), duty.value()},
+                new double[] {tHotIn.stdDev(), tColdIn.stdDev(), cHot.stdDev(), cCold.stdDev(), duty.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowBothMixedPeak}: the value has the bits of the plain result.
+     *
+     * @param cr the input with its standard deviation
+     * @return one result for each of the 2 outputs
+     * @throws HtHxException when the library rejects an input
+     */
+    public static List<UncertainResult> crossflowBothMixedPeak(Measured cr) {
+        return Propagate.run("rm_hx_crossflow_both_mixed_peak_propagate", new Object[] {}, new Object[] {},
+                new String[] {"cr"}, new double[] {cr.value()},
+                new double[] {cr.stdDev()}, null, 2);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowBothMixedNtu}: the value has the bits of the plain result.
+     *
+     * @param effectiveness the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowBothMixedNtu(Measured effectiveness, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_both_mixed_ntu_propagate", new Object[] {}, new Object[] {},
+                new String[] {"effectiveness", "cr"}, new double[] {effectiveness.value(), cr.value()},
+                new double[] {effectiveness.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowBothMixedCorrectionFactor}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowBothMixedCorrectionFactor(Measured p, Measured r) {
+        return Propagate.run("rm_hx_crossflow_both_mixed_correction_factor_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellFP}: the value has the bits of the plain result.
+     *
+     * @param ntu1 the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellFP(Measured ntu1, Measured r) {
+        return Propagate.run("rm_hx_shell_f_p_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu1", "r"}, new double[] {ntu1.value(), r.value()},
+                new double[] {ntu1.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellFNtu1}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellFNtu1(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_f_ntu1_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellFCorrectionFactor}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellFCorrectionFactor(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_f_correction_factor_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellJP}: the value has the bits of the plain result.
+     *
+     * @param ntu1 the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellJP(Measured ntu1, Measured r) {
+        return Propagate.run("rm_hx_shell_j_p_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu1", "r"}, new double[] {ntu1.value(), r.value()},
+                new double[] {ntu1.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellJNtu1}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellJNtu1(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_j_ntu1_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellJCorrectionFactor}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellJCorrectionFactor(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_j_correction_factor_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellXP}: the value has the bits of the plain result.
+     *
+     * @param ntu1 the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellXP(Measured ntu1, Measured r) {
+        return Propagate.run("rm_hx_shell_x_p_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu1", "r"}, new double[] {ntu1.value(), r.value()},
+                new double[] {ntu1.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellXNtu1}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellXNtu1(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_x_ntu1_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellXCorrectionFactor}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellXCorrectionFactor(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_x_correction_factor_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellJ2P}: the value has the bits of the plain result.
+     *
+     * @param ntu1 the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellJ2P(Measured ntu1, Measured r) {
+        return Propagate.run("rm_hx_shell_j2_p_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu1", "r"}, new double[] {ntu1.value(), r.value()},
+                new double[] {ntu1.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellJ2Ntu1}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellJ2Ntu1(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_j2_ntu1_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #shellJ2CorrectionFactor}: the value has the bits of the plain result.
+     *
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult shellJ2CorrectionFactor(Measured p, Measured r) {
+        return Propagate.run("rm_hx_shell_j2_correction_factor_propagate", new Object[] {}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #crossflowUnmixedEffectivenessApprox}: the value has the bits of the plain result.
+     *
+     * @param ntu the input with its standard deviation
+     * @param cr the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult crossflowUnmixedEffectivenessApprox(Measured ntu, Measured cr) {
+        return Propagate.run("rm_hx_crossflow_unmixed_effectiveness_approx_propagate", new Object[] {}, new Object[] {},
+                new String[] {"ntu", "cr"}, new double[] {ntu.value(), cr.value()},
+                new double[] {ntu.stdDev(), cr.stdDev()}, null, 1).get(0);
+    }
+
+    /**
+     * Uncertain form of {@link #correctionFactor}: the value has the bits of the plain result.
+     *
+     * @param arrangement the exact input
+     * @param shellPasses the exact input
+     * @param p the input with its standard deviation
+     * @param r the input with its standard deviation
+     * @return the result with its standard deviation and gradient
+     * @throws HtHxException when the library rejects an input
+     */
+    public static UncertainResult correctionFactor(Arrangement arrangement, int shellPasses, Measured p, Measured r) {
+        return Propagate.run("rm_hx_correction_factor_propagate", new Object[] {arrangement.code(), shellPasses}, new Object[] {},
+                new String[] {"p", "r"}, new double[] {p.value(), r.value()},
+                new double[] {p.stdDev(), r.stdDev()}, null, 1).get(0);
+    }
 }

@@ -20,7 +20,7 @@ public final class UncertainTest {
     }
 
     private static UncertainResult one(double[] v, double[] s, double[][] corr) {
-        return Propagate.run(NTU, new Object[0], new String[] {"ntu", "cr"}, v, s, corr, 1).get(0);
+        return Propagate.run(NTU, new Object[0], new Object[0], new String[] {"ntu", "cr"}, v, s, corr, 1).get(0);
     }
 
     public static void main(String[] arguments) {
@@ -85,7 +85,7 @@ public final class UncertainTest {
         }
 
         // Given a seam that is a corner (r = 1), then the result is complete with the near_limit warning.
-        UncertainResult seam = Propagate.run("rm_hx_counterflow_lmtd_propagate", new Object[0], new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"},
+        UncertainResult seam = Propagate.run("rm_hx_counterflow_lmtd_propagate", new Object[0], new Object[0], new String[] {"t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"},
                 new double[] {100, 60, 20, 60}, new double[] {0.1, 0.1, 0.1, 0.1}, null, 1).get(0);
         check(seam.isAvailable() && seam.warnings().size() == 1, "seam " + seam);
 
