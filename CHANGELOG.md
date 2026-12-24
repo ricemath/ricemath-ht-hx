@@ -11,6 +11,7 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` (value and standard deviation) and returns an `UncertainResult` with `value`, `stdDev`, `gradient` and `warnings`; plain calls do not change. A `near_limit` warning marks a result near a corner or input limit.
 - Fortran: add the module `ricemath_hx_uncertain` with `hx_measured`, `hx_uncertain` and same-name uncertain forms of the in-scope functions, with an optional correlation matrix. Plain calls do not change.
 - JavaScript: every function member of `@ricemath/ht-hx` accepts `{ value, stdDev }` arguments under the same name and returns `value`, `stdDev`, `gradient` and `warnings`; plain calls do not change. The `.d.ts` file has the uncertain overload after the plain signature. New module exports: `rm_hx_wasm_call_u` and `rm_hx_wasm_call_u_f32`.
 - JavaScript: a `near_limit` warning calls `console.warn`; a seam jump gives a null output with a reason in `unavailable`; a bad `stdDev` and an `Uncertain` object of the RiceMath uncertain library throw.

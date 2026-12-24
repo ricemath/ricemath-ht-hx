@@ -71,3 +71,7 @@ Rule: a seam is a corner when its step is at most 1 % of the std_dev that the ca
 | `log_mean_temperature_difference` | dt_a = dt_b = 40 | 2.0e-19 | 0.5 | 0.5 | d/d dt_a | corner |
 
 Seams marked `(pending)` above are listed from `src/` and their steps are not yet calculated; the next row adds them to this generator.
+
+## Language status
+
+- Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` and returns an `UncertainResult`. Plain calls do not change. See `java/README.md`.

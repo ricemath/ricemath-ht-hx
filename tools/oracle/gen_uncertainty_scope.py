@@ -122,7 +122,10 @@ def seam_rows() -> list[tuple[str, str, _mpf, _mpf, _mpf, str]]:
 
 def main() -> None:
     """Write the document."""
-    functions = public_functions()
+    functions = {
+        name: path for name, path in public_functions().items()
+        if not name.endswith(("_u", "_propagate"))
+    }
     lines = [
         "# Uncertainty scope of the public functions",
         "",
@@ -184,6 +187,14 @@ def main() -> None:
         (
             "Seams marked `(pending)` above are listed from `src/` and their steps are not yet "
             "calculated; the next row adds them to this generator."
+        ),
+        "",
+        "## Language status",
+        "",
+        (
+            "- Java: every in-scope method of `Hthx` has a same-name overload that "
+            "takes `Measured` and returns an `UncertainResult`. "
+            "Plain calls do not change. See `java/README.md`."
         ),
         "",
     ]
