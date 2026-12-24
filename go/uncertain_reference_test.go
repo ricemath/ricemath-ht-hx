@@ -20,6 +20,12 @@ var referenceGradients = map[string]func(v []float64) (Result[float64], error){
 	"parallel_flow_effectiveness": func(v []float64) (Result[float64], error) {
 		return ParallelFlowEffectivenessPropagate(v, make([]float64, 2), nil)
 	},
+	"counterflow_effectiveness": func(v []float64) (Result[float64], error) {
+		return CounterflowEffectivenessPropagate(v, make([]float64, 2), nil)
+	},
+	"log_mean_temperature_difference": func(v []float64) (Result[float64], error) {
+		return LogMeanTemperatureDifferencePropagate(v, make([]float64, 2), nil)
+	},
 	"phase_change_effectiveness": func(v []float64) (Result[float64], error) {
 		return PhaseChangeEffectivenessPropagate(v, make([]float64, 1), nil)
 	},
