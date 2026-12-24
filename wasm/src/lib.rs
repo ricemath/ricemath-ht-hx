@@ -2,6 +2,7 @@
 //! The host writes the arguments (f64) with `rm_hx_wasm_args`, calls `rm_hx_wasm_call` (or the f32 form, which
 //! rounds each float argument to f32) and reads the results (f64). Status 0 is success; any other status is the
 //! C code of a core error, or `RM_HX_WASM_BAD_CALL`. An integer argument is written as an f64 with an integer value.
+mod uncertain_call;
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_ht_hx::{self as hx, Error, Float};
@@ -191,7 +192,7 @@ fn run<T: Float>(function: u32) -> i32 {
 /// The exports, one per line.
 #[rustfmt::skip]
 mod exports {
-    use super::{address, index, run, FUNCTION_NAMES, MAX_VALUES, RM_HX_WASM_BAD_CALL, STATE};
+    use super::{address, index, run, uncertain_call, FUNCTION_NAMES, MAX_VALUES, RM_HX_WASM_BAD_CALL, STATE};
     /// Sets the argument list to `count` zeros and returns its address (0 above `MAX_VALUES`).
     #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_args(count: u32) -> u32 { STATE.with_borrow_mut(|s| { if index(count) > MAX_VALUES { return 0; } s.args.clear(); s.args.resize(index(count), 0.0); address(s.args.as_ptr()) }) }
     /// Calls function number `function` in f64 and returns the status.
