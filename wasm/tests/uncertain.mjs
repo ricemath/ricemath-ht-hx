@@ -46,7 +46,7 @@ function row(line) {
     args = [...args, Number(variant)];
     whole = [args.length - 1];
   }
-  return { member: camel(name), args, whole, field: field === '-' ? null : field, grad: c.slice(2).map(Number) };
+  return { member: camel(name), args, whole, field: field === '-' ? null : field, grad: c.slice(2).join(',').split(',').filter(Boolean).map(Number) };
 }
 const rows = () => tsv.split('\n').filter(Boolean).map(row);
 const reals = (r) => r.args.map((a, i) => i).filter((i) => !r.whole.includes(i));
@@ -133,7 +133,7 @@ test('an Uncertain object and a bad stdDev throw', () => {
   for (const bad of [-0.1, Infinity, NaN]) {
     assert.throws(() => f.counterflowNtu(rec(0.5, bad), 0.5), (e) => e.code === 'invalid_input' && e.input === 'std_dev' && /std_dev/.test(e.message));
   }
-  assert.throws(() => f.counterflowNtu({ value: 0.5 }, 0.5), /std_dev|record/);
+  assert.throws(() => f.counterflowNtu({ value: 0.5 }, 0.5), /stdDev/);
   assert.throws(() => f.rate(rec(0), 0, 100, 20, 2, 3, 4), (e) => e.status === w.STATUS.BAD_CALL);
 });
 
