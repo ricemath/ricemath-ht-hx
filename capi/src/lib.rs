@@ -225,6 +225,43 @@ pub extern "C" fn rm_hx_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
+/// Note kind: `near_limit`.
+pub const RM_HT_HX_NOTE_NEAR_LIMIT: i32 = 1;
+/// Note kind: `unavailable`.
+pub const RM_HT_HX_NOTE_UNAVAILABLE: i32 = 2;
+/// Returns static nul-terminated text for an output note: kind + 256 * (position + 1).
+/// The text names the kind and the zero-based input position (positions 0 to 15 are named).
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_ht_hx_note_text(note: i32) -> *const c_char {
+    macro_rules! texts {
+        ($kind:literal, $none:literal, $($n:literal)*) => {
+            [$none, $(concat!($kind, ": input position ", $n, "\0")),*]
+        };
+    }
+    const NEAR: [&str; 17] = texts!(
+        "near_limit",
+        "near_limit: no named input\0",
+        0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+    );
+    const UNAV: [&str; 17] = texts!(
+        "unavailable",
+        "unavailable: no named input; value and std_dev are NaN\0",
+        0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+    );
+    if note == 0 {
+        return c"no issue".as_ptr();
+    }
+    let table = match note & 255 {
+        RM_HT_HX_NOTE_NEAR_LIMIT if note > 0 => &NEAR,
+        RM_HT_HX_NOTE_UNAVAILABLE if note > 0 => &UNAV,
+        _ => return c"unknown note".as_ptr(),
+    };
+    match table.get(usize::try_from(note >> 8).unwrap_or(usize::MAX)) {
+        Some(text) => text.as_ptr().cast(),
+        None => c"note: input position beyond 15".as_ptr(),
+    }
+}
 /// Returns the static nul-terminated core version.
 #[must_use]
 #[unsafe(no_mangle)]
