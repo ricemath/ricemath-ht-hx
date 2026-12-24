@@ -1,6 +1,9 @@
 package hthx
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // Uncertain forms of the crossflow functions. They use the types and the
 // propagation of uncertain.go; the derivatives follow the Rust crate.
@@ -371,8 +374,8 @@ func peakPropagate[T Float](values, stdDevs []T, corr [][]T, strict bool) ([2]Re
 }
 
 func isUnavailable(err error) bool {
-	_, ok := err.(*UnavailableError)
-	return ok
+	var u *UnavailableError
+	return errors.As(err, &u)
 }
 
 // CrossflowBothMixedPeakU takes one Measured for cr and gives one Result for
