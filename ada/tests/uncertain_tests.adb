@@ -42,7 +42,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                T3   : constant Natural :=
                  (if T2 = 0 then 0 else Ada.Strings.Fixed.Index (Line, "" & ASCII.HT, T2 + 1));
             begin
-               if T1 > 0 and then T2 > 0 and then T3 > 0
+               if T1 > 0 and then T2 > 0
                  and then Line (Line'First .. T1 - 1) in
                    "p3:counterflow_effectiveness:-:-" | "p3:parallel_flow_effectiveness:-:-"
                    | "p3:phase_change_effectiveness:-:-"
@@ -53,7 +53,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                      Comma : constant Natural := Ada.Strings.Fixed.Index (Args, ",");
                      Ntu   : constant Real := Real'Value (Args (Args'First .. (if Comma = 0 then Args'Last else Comma - 1)));
                      Cr    : constant Real := (if Comma = 0 then 0.0 else Real'Value (Args (Comma + 1 .. Args'Last)));
-                     Want  : constant Real := Real'Value (Line (T2 + 1 .. T3 - 1));
+                     Want  : constant Real := Real'Value (Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1)));
                      R     : constant Measured_Result :=
                        (if Name = "p3:counterflow_effectiveness:-:-"
                         then Counterflow_Effectiveness ((Ntu, 0.01), (Cr, 0.0))
