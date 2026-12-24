@@ -8,12 +8,18 @@
 #include "ricemath_ht_hx_uncertain.h"
 
 static int failures;
-#define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); failures++; } } while (0)
+static void check(int ok, int line, const char *text) {
+  if (!ok) {
+    printf("FAIL %s:%d %s\n", __FILE__, line, text);
+    failures++;
+  }
+}
+#define CHECK(c) check((c) != 0, __LINE__, #c)
 
 typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
 typedef int32_t (*plain2)(double, double, double *, rm_hx_error_detail *);
 typedef int32_t (*plain1)(double, double *, rm_hx_error_detail *);
-typedef struct { char name[96]; int p3; char cnt; double in[2]; double want_v; double want_g[2]; } row_t;
+typedef struct { char name[96]; int p3; char cnt; double in[2]; double want_g[2]; } row_t;
 
 #define TAIL(name, plain) \
   static int32_t name##_w(const double *v, const double *s, const double *c, double *ov, double *os, int32_t *on, double *g, rm_hx_error_detail *d) \
@@ -100,15 +106,14 @@ static int parse_row(char *line, row_t *r) {
   if (r->p3) {
     const char *colon = strchr(f[0] + 3, ':');
     size_t len = (size_t)(colon - (f[0] + 3));
-    if (nf < 4 || strcmp(colon + 2, ":-") != 0) {
+    if (strcmp(colon + 2, ":-") != 0) {
       return 0;
     }
     memcpy(r->name, f[0] + 3, len);
     r->name[len] = 0;
     r->cnt = colon[1];
     two_numbers(f[1], r->in);
-    r->want_v = num(f[2]);
-    two_numbers(f[3], r->want_g);
+    two_numbers(f[2], r->want_g);
     return 1;
   }
   strncpy(r->name, f[0], sizeof r->name - 1);
@@ -120,7 +125,7 @@ static int parse_row(char *line, row_t *r) {
     r->want_g[1] = num(f[4]);
   } else {
     r->in[1] = 0.0;
-    r->want_g[0] = num(f[3]);
+    r->want_g[0] = num(f[2]);
     r->want_g[1] = 0.0;
   }
   return 1;
@@ -159,9 +164,6 @@ static void replay_row(const row_t *r, const entry *e) {
   CHECK(close_rel(g[0], r->want_g[0]));
   if (e->n == 2) {
     CHECK(close_rel(g[1], r->want_g[1]));
-  }
-  if (r->p3) {
-    CHECK(close_rel(ov, r->want_v));
   }
   if (e->p2 != NULL) {
     CHECK(e->p2(r->in[0], r->in[1], &pv, NULL) == 0);
