@@ -196,6 +196,14 @@ def main() -> None:
             "takes `Measured` and returns an `UncertainResult`. "
             "Plain calls do not change. See `java/README.md`."
         ),
+        (
+            "- Python: every in-scope function takes numbers with `nominal` and `std_dev` "
+            "under the same name. Plain calls do not change. See `docs/python.md`."
+        ),
+        (
+            "- R: every in-scope function takes objects of S3 class `uncertain` under the "
+            "same name. Plain calls do not change. See `r/README.md`."
+        ),
         "",
     ]
     OUT.write_text("\n".join(lines))
