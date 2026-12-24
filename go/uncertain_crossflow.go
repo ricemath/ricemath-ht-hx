@@ -5,9 +5,9 @@ import "math"
 // Uncertain forms of the crossflow functions. They use the types and the
 // propagation of uncertain.go; the derivatives follow the Rust crate.
 
-func (a dual) exp() dual   { e := math.Exp(a.v); return a.chain(e, e) }
-func (a dual) ln() dual    { return a.chain(math.Log(a.v), 1/a.v) }
-func (a dual) ln1p() dual  { return a.chain(math.Log1p(a.v), 1/(1+a.v)) }
+func (a dual) exp() dual            { e := math.Exp(a.v); return a.chain(e, e) }
+func (a dual) ln() dual             { return a.chain(math.Log(a.v), 1/a.v) }
+func (a dual) ln1p() dual           { return a.chain(math.Log1p(a.v), 1/(1+a.v)) }
 func (a dual) scale(k float64) dual { return a.chain(a.v*k, k) }
 func (a dual) shift(k float64) dual { return a.chain(a.v+k, 1) }
 
@@ -347,6 +347,10 @@ func peakGradient(k int) func(v []float64) ([]float64, error) {
 // peak; an output with no finite derivative has an UnavailableError in its Err
 // and the other output stays normal.
 func CrossflowBothMixedPeakPropagate[T Float](values, stdDevs []T, corr [][]T) ([2]Result[T], error) {
+	return peakPropagate(values, stdDevs, corr, true)
+}
+
+func peakPropagate[T Float](values, stdDevs []T, corr [][]T, strict bool) ([2]Result[T], error) {
 	var out [2]Result[T]
 	if err := checkLen(values, stdDevs, 1); err != nil {
 		out[0], out[1] = Result[T]{Err: err}, Result[T]{Err: err}
@@ -356,7 +360,7 @@ func CrossflowBothMixedPeakPropagate[T Float](values, stdDevs []T, corr [][]T) (
 		r, err := propagate(func() (T, error) {
 			p, e := CrossflowBothMixedPeak(values[0])
 			return p[k], e
-		}, peakGradient(k), values, stdDevs, corr, []limit{limCr}, true)
+		}, peakGradient(k), values, stdDevs, corr, []limit{limCr}, strict)
 		out[k] = r
 		if err != nil && !isUnavailable(err) {
 			out[1-k] = Result[T]{Err: err}
@@ -375,7 +379,7 @@ func isUnavailable(err error) bool {
 // each output (the NTU, then the effectiveness at the peak).
 func CrossflowBothMixedPeakU[T Float](cr Measured[T]) ([2]Result[T], error) {
 	v, s := splitMeasured(cr)
-	out, err := CrossflowBothMixedPeakPropagate(v, s, nil)
+	out, err := peakPropagate(v, s, nil, false)
 	for k := range out {
 		out[k].Gradient = nil
 	}
