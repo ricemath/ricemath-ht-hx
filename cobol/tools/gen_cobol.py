@@ -301,17 +301,14 @@ def uncertain_calls() -> str:
            "    SUBTRACT 1 FROM RM-HX-U-NOTE-INPUT.",
            ""]
     for name, kind, n_in, n_out, names in propagate_exports():
-        out.append(f"RM-HX-{cobol_name(name)}-U.")
-        out.append("    " + " ".join(f'MOVE "{arg}" TO RM-HX-U-NAME({i})'
-                                     for i, arg in enumerate(names, start=1)))
-        out.append("    PERFORM RM-HX-U-SET-CORR")
+        moves = " ".join(f'MOVE "{arg}" TO RM-HX-U-NAME({i})' for i, arg in enumerate(names, start=1))
         lead = "BY VALUE RM-HX-U-ARRANGEMENT RM-HX-U-SHELL-PASSES " if kind == "arr" else ""
         tail = "BY VALUE RM-HX-U-COUNT " if kind == "tail" else ""
-        out.append(f'    CALL "rm_hx_{name}_propagate" USING {lead}BY REFERENCE')
-        out.append(f"        RM-HX-U-VALUE(1) RM-HX-U-STD-DEV(1) BY VALUE RM-HX-U-CORR-PTR {tail}"
-                   "BY REFERENCE")
-        out.append("        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1)")
-        out.append("        RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL.")
+        out.append(f"RM-HX-{cobol_name(name)}-U. {moves} PERFORM RM-HX-U-SET-CORR")
+        out.append(f'    CALL "rm_hx_{name}_propagate" USING {lead}BY REFERENCE RM-HX-U-VALUE(1) '
+                   f"RM-HX-U-STD-DEV(1) BY VALUE RM-HX-U-CORR-PTR {tail}BY REFERENCE")
+        out.append("        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1) "
+                   "RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL.")
     return "\n".join(out) + "\n"
 
 
