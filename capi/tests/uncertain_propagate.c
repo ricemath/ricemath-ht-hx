@@ -47,17 +47,18 @@ static const entry table[] = {
 static const int count = (int)(sizeof table / sizeof table[0]);
 
 /* Every in-scope function has an export: taking the address links it. */
-static const void *const exports[] = {
-  (const void *)rm_hx_log_mean_temperature_difference_propagate, (const void *)rm_hx_counterflow_lmtd_propagate,
-  (const void *)rm_hx_parallel_flow_lmtd_propagate, (const void *)rm_hx_p_and_r_propagate,
-  (const void *)rm_hx_mean_temperature_difference_propagate, (const void *)rm_hx_ua_from_temperatures_propagate,
-  (const void *)rm_hx_effectiveness_propagate, (const void *)rm_hx_ntu_propagate, (const void *)rm_hx_rate_propagate,
-  (const void *)rm_hx_size_ua_propagate, (const void *)rm_hx_correction_factor_propagate,
-  (const void *)rm_hx_shell_tube_max_p_propagate, (const void *)rm_hx_shell_tube_correction_factor_propagate,
-  (const void *)rm_hx_crossflow_both_mixed_correction_factor_propagate, (const void *)rm_hx_crossflow_both_mixed_peak_propagate,
-  (const void *)rm_hx_shell_f_p_propagate, (const void *)rm_hx_shell_j2_correction_factor_propagate,
-  (const void *)rm_hx_counterflow_temperatures_at_propagate, (const void *)rm_hx_parallel_flow_temperatures_at_propagate,
-  (const void *)rm_hx_shell_x_ntu1_propagate_f32, (const void *)rm_hx_rate_propagate_f32,
+typedef void (*fnp)(void);
+static const fnp exports[] = {
+  (fnp)rm_hx_log_mean_temperature_difference_propagate, (fnp)rm_hx_counterflow_lmtd_propagate,
+  (fnp)rm_hx_parallel_flow_lmtd_propagate, (fnp)rm_hx_p_and_r_propagate,
+  (fnp)rm_hx_mean_temperature_difference_propagate, (fnp)rm_hx_ua_from_temperatures_propagate,
+  (fnp)rm_hx_effectiveness_propagate, (fnp)rm_hx_ntu_propagate, (fnp)rm_hx_rate_propagate,
+  (fnp)rm_hx_size_ua_propagate, (fnp)rm_hx_correction_factor_propagate,
+  (fnp)rm_hx_shell_tube_max_p_propagate, (fnp)rm_hx_shell_tube_correction_factor_propagate,
+  (fnp)rm_hx_crossflow_both_mixed_correction_factor_propagate, (fnp)rm_hx_crossflow_both_mixed_peak_propagate,
+  (fnp)rm_hx_shell_f_p_propagate, (fnp)rm_hx_shell_j2_correction_factor_propagate,
+  (fnp)rm_hx_counterflow_temperatures_at_propagate, (fnp)rm_hx_parallel_flow_temperatures_at_propagate,
+  (fnp)rm_hx_shell_x_ntu1_propagate_f32, (fnp)rm_hx_rate_propagate_f32,
 };
 
 static int close_rel(double got, double want) {
