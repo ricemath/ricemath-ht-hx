@@ -82,7 +82,7 @@ def _same(ours: object, theirs: object) -> bool:
         return (
             isinstance(ours, tuple)
             and len(ours) == len(theirs)
-            and all(_same(a, b) for a, b in zip(ours, theirs, strict=True))
+            and all(_same(a, b) for a, b in zip(ours, theirs, strict=True))  # noqa: FURB140
         )
     if isinstance(theirs, float) and math.isnan(theirs):
         return isinstance(ours, float) and math.isnan(ours)
@@ -157,7 +157,7 @@ def test_no_unsafe_and_no_numpy() -> None:
 
 def _run(code: str) -> str:
     """Run `code` in a new interpreter with the package on the path; return its output."""
-    env = {**os.environ, "PYTHONPATH": str(PYTHON), "PYTHONDONTWRITEBYTECODE": "1"}
+    env = os.environ | {"PYTHONPATH": str(PYTHON), "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
         [sys.executable, "-"], input=code, env=env, capture_output=True, text=True, check=True
     )
