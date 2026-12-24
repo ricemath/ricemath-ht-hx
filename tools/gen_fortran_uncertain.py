@@ -97,7 +97,7 @@ module ricemath_hx_uncertain
   end type u_detail
 
   abstract interface
-    function plain_fn(v, s, c, ov, os, on, og, d) result(status)
+    function plain_fn(v, s, c, ov, os, on, og, d) bind(c) result(status)
       import
       real(c_double), intent(in) :: v(*), s(*)
       type(c_ptr), value :: c
@@ -106,7 +106,7 @@ module ricemath_hx_uncertain
       type(u_detail), intent(inout) :: d
       integer(c_int32_t) :: status
     end function plain_fn
-    function arr_fn(a, p, v, s, c, ov, os, on, og, d) result(status)
+    function arr_fn(a, p, v, s, c, ov, os, on, og, d) bind(c) result(status)
       import
       integer(c_int32_t), value :: a, p
       real(c_double), intent(in) :: v(*), s(*)
@@ -116,7 +116,7 @@ module ricemath_hx_uncertain
       type(u_detail), intent(inout) :: d
       integer(c_int32_t) :: status
     end function arr_fn
-    function tail_fn(v, s, c, k, ov, os, on, og, d) result(status)
+    function tail_fn(v, s, c, k, ov, os, on, og, d) bind(c) result(status)
       import
       real(c_double), intent(in) :: v(*), s(*)
       type(c_ptr), value :: c
