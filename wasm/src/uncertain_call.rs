@@ -6,39 +6,43 @@ use super::{Cursor, RM_HX_WASM_BAD_CALL, STATE, blank};
 use ricemath_ht_hx::{Error, Float};
 use ricemath_ht_hx_capi::{RmHxErrorDetail, fault_of, uncertain as uc};
 
-/// Pointer-call signature of one `_propagate` export, after the whole-number arguments are bound.
-type Call<T> = unsafe fn(
-    u32,
-    [u32; 2],
-    *const T,
-    *const T,
-    *const T,
-    *mut T,
-    *mut T,
-    *mut i32,
-    *mut T,
-    *mut RmHxErrorDetail,
-) -> i32;
+/// The pointers of one call.
+struct Ptrs<T> {
+    ints: [u32; 2],
+    v: *const T,
+    s: *const T,
+    c: *const T,
+    ov: *mut T,
+    os: *mut T,
+    on: *mut i32,
+    og: *mut T,
+    d: *mut RmHxErrorDetail,
+}
+
+/// Pointer-call signature of one `_propagate` export family: function number and the pointers.
+type Call<T> = unsafe fn(u32, &Ptrs<T>) -> i32;
 
 macro_rules! invoke {
-    (plain, $f:path, $i:ident, $v:ident, $s:ident, $c:ident, $ov:ident, $os:ident, $on:ident, $og:ident, $d:ident) => {
-        $f($v, $s, $c, $ov, $os, $on, $og, $d)
+    (plain, $f:path, $p:ident) => {
+        $f($p.v, $p.s, $p.c, $p.ov, $p.os, $p.on, $p.og, $p.d)
     };
-    (tail, $f:path, $i:ident, $v:ident, $s:ident, $c:ident, $ov:ident, $os:ident, $on:ident, $og:ident, $d:ident) => {
-        $f($v, $s, $c, $i[0], $ov, $os, $on, $og, $d)
-    };
-    (arr, $f:path, $i:ident, $v:ident, $s:ident, $c:ident, $ov:ident, $os:ident, $on:ident, $og:ident, $d:ident) => {
+    (tail, $f:path, $p:ident) => {
         $f(
-            i32::try_from($i[0]).unwrap_or(-1),
-            $i[1],
-            $v,
-            $s,
-            $c,
-            $ov,
-            $os,
-            $on,
-            $og,
-            $d,
+            $p.v, $p.s, $p.c, $p.ints[0], $p.ov, $p.os, $p.on, $p.og, $p.d,
+        )
+    };
+    (arr, $f:path, $p:ident) => {
+        $f(
+            i32::try_from($p.ints[0]).unwrap_or(-1),
+            $p.ints[1],
+            $p.v,
+            $p.s,
+            $p.c,
+            $p.ov,
+            $p.os,
+            $p.on,
+            $p.og,
+            $p.d,
         )
     };
 }
@@ -61,18 +65,14 @@ macro_rules! table {
             match function { $($num => Some((count!($kind), $n, $m)),)* _ => None }
         }
         /// Calls the f64 export of a function number.
-        #[allow(clippy::too_many_arguments)]
-        unsafe fn call64(function: u32, i: [u32; 2], v: *const f64, s: *const f64, c: *const f64, ov: *mut f64,
-                         os: *mut f64, on: *mut i32, og: *mut f64, d: *mut RmHxErrorDetail) -> i32 {
+        unsafe fn call64(function: u32, p: &Ptrs<f64>) -> i32 {
             // SAFETY: the pointers come from `run_u`, which sizes them from `shape`.
-            unsafe { match function { $($num => invoke!($kind, uc::$f64, i, v, s, c, ov, os, on, og, d),)* _ => -1 } }
+            unsafe { match function { $($num => invoke!($kind, uc::$f64, p),)* _ => -1 } }
         }
         /// Calls the f32 export of a function number.
-        #[allow(clippy::too_many_arguments)]
-        unsafe fn call32(function: u32, i: [u32; 2], v: *const f32, s: *const f32, c: *const f32, ov: *mut f32,
-                         os: *mut f32, on: *mut i32, og: *mut f32, d: *mut RmHxErrorDetail) -> i32 {
+        unsafe fn call32(function: u32, p: &Ptrs<f32>) -> i32 {
             // SAFETY: the pointers come from `run_u`, which sizes them from `shape`.
-            unsafe { match function { $($num => invoke!($kind, uc::$f32, i, v, s, c, ov, os, on, og, d),)* _ => -1 } }
+            unsafe { match function { $($num => invoke!($kind, uc::$f32, p),)* _ => -1 } }
         }
     };
 }
@@ -135,8 +135,8 @@ struct Split<T> {
 fn prepare<T: Float>(function: u32, args: &[f64]) -> Result<Split<T>, &'static str> {
     let (k, n, m) = shape(function).ok_or("unknown function number")?;
     let flag = args.first().copied().ok_or("wrong argument count")?;
-    let corr = flag == 1.0;
-    if !corr && flag != 0.0 {
+    let corr = flag.to_bits() == 1.0_f64.to_bits();
+    if !corr && flag.to_bits() != 0.0_f64.to_bits() {
         return Err("the correlation flag must be 0 or 1");
     }
     if args.len() != 1 + k + 2 * n + if corr { n * n } else { 0 } {
@@ -187,20 +187,19 @@ fn run_u<T: Float>(function: u32, call: Call<T>) -> i32 {
                     core::ptr::null()
                 };
                 // SAFETY: each pointer is valid for the count that `shape` gives for this function.
-                let code = unsafe {
-                    call(
-                        function,
-                        p.ints,
-                        v.as_ptr(),
-                        sd.as_ptr(),
-                        cp,
-                        ov.as_mut_ptr(),
-                        os.as_mut_ptr(),
-                        on.as_mut_ptr(),
-                        og.as_mut_ptr(),
-                        &raw mut d,
-                    )
+                let ptrs = Ptrs {
+                    ints: p.ints,
+                    v: v.as_ptr(),
+                    s: sd.as_ptr(),
+                    c: cp,
+                    ov: ov.as_mut_ptr(),
+                    os: os.as_mut_ptr(),
+                    on: on.as_mut_ptr(),
+                    og: og.as_mut_ptr(),
+                    d: &raw mut d,
                 };
+                // SAFETY: each pointer is valid for the count that `shape` gives for this function.
+                let code = unsafe { call(function, &ptrs) };
                 if code == 0 {
                     s.result.extend(ov.iter().map(|x| x.to_f64()));
                     s.result.extend(os.iter().map(|x| x.to_f64()));
