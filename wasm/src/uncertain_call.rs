@@ -8,6 +8,7 @@ use ricemath_ht_hx_capi::{RmHxErrorDetail, fault_of, uncertain as uc};
 
 /// Pointer-call signature of one `_propagate` export, after the whole-number arguments are bound.
 type Call<T> = unsafe fn(
+    u32,
     [u32; 2],
     *const T,
     *const T,
@@ -173,6 +174,7 @@ fn run_u<T: Float>(function: u32, call: Call<T>) -> i32 {
                 // SAFETY: each pointer is valid for the count that `shape` gives for this function.
                 let code = unsafe {
                     call(
+                        function,
                         p.ints,
                         v.as_ptr(),
                         sd.as_ptr(),
