@@ -196,6 +196,10 @@ mod exports {
     #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_args(count: u32) -> u32 { STATE.with_borrow_mut(|s| { if index(count) > MAX_VALUES { return 0; } s.args.clear(); s.args.resize(index(count), 0.0); address(s.args.as_ptr()) }) }
     /// Calls function number `function` in f64 and returns the status.
     #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+    /// Calls the propagation export of function number `function` in f64 and returns the status.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call_u(function: u32) -> i32 { uncertain_call::run64(function) }
+    /// Calls the propagation export of function number `function` in f32 and returns the status.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call_u_f32(function: u32) -> i32 { uncertain_call::run32(function) }
     /// Calls function number `function` with each float argument rounded to f32; the status is as for f64.
     #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
     /// Returns the address of the result list (f64 values).
