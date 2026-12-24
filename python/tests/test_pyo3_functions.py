@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable
+from itertools import starmap
 from pathlib import Path
 from types import ModuleType
 
@@ -82,7 +83,7 @@ def _same(ours: object, theirs: object) -> bool:
         return (
             isinstance(ours, tuple)
             and len(ours) == len(theirs)
-            and all(_same(a, b) for a, b in zip(ours, theirs, strict=True))
+            and all(starmap(_same, zip(ours, theirs, strict=True)))
         )
     if isinstance(theirs, float) and math.isnan(theirs):
         return isinstance(ours, float) and math.isnan(ours)
