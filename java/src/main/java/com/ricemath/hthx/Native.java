@@ -199,6 +199,88 @@ final class Native {
         return ValueLayout.JAVA_INT;
     }
 
+    /** The raw result of one propagate call. */
+    record Raw(double[] values, double[] stdDevs, int[] notes, double[] gradient, String[] noteText) {}
+
+    /** Calls a function that ends in _propagate (double form); corr is row-major or null. */
+    static Raw propagate(
+            String name, Object[] lead, Object[] trail, double[] value, double[] stdDev, double[] corr, int outputs) {
+        int n = value.length;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, value);
+            MemorySegment s = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, stdDev);
+            MemorySegment c =
+                    corr == null ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, corr);
+            MemorySegment outValue = arena.allocate(8L * outputs, 8L);
+            MemorySegment outStd = arena.allocate(8L * outputs, 8L);
+            MemorySegment outNote = arena.allocate(4L * outputs, 8L);
+            MemorySegment outGrad = arena.allocate(8L * outputs * n, 8L);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8L);
+            int fixed = lead.length;
+            MemoryLayout[] layouts = new MemoryLayout[fixed + 8 + trail.length];
+            Object[] all = new Object[fixed + 8 + trail.length];
+            for (int i = 0; i < fixed; i++) {
+                layouts[i] = layoutOf(lead[i]);
+                all[i] = lead[i];
+            }
+            // The C order is value, std_dev, corr, the trailing arguments, then the outputs and the detail.
+            MemorySegment[] pointers = {v, s, c, outValue, outStd, outNote, outGrad, detail};
+            int at = fixed;
+            for (int i = 0; i < 8; i++) {
+                if (i == 3) {
+                    for (Object extra : trail) {
+                        layouts[at] = layoutOf(extra);
+                        all[at++] = extra;
+                    }
+                }
+                layouts[at] = ValueLayout.ADDRESS;
+                all[at++] = pointers[i];
+            }
+            MethodHandle handle =
+                    HANDLES.computeIfAbsent(
+                            name,
+                            key ->
+                                    LINKER.downcallHandle(
+                                            symbol(key),
+                                            FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts)));
+            int status;
+            try {
+                status = (int) handle.invokeWithArguments(all);
+            } catch (Throwable error) {
+                throw rethrow(error);
+            }
+            if (status != 0) {
+                try (Call call = new Call(8L)) {
+                    throw call.failure(status, detail);
+                }
+            }
+            int[] notes = outNote.toArray(ValueLayout.JAVA_INT);
+            String[] text = new String[outputs];
+            MethodHandle noteText =
+                    HANDLES.computeIfAbsent(
+                            "rm_ht_hx_note_text",
+                            key ->
+                                    LINKER.downcallHandle(
+                                            symbol(key),
+                                            FunctionDescriptor.of(
+                                                    ValueLayout.ADDRESS, ValueLayout.JAVA_INT)));
+            for (int i = 0; i < outputs; i++) {
+                try {
+                    MemorySegment t = (MemorySegment) noteText.invoke(notes[i]);
+                    text[i] = t.reinterpret(512L).getString(0L);
+                } catch (Throwable error) {
+                    throw rethrow(error);
+                }
+            }
+            return new Raw(
+                    outValue.toArray(ValueLayout.JAVA_DOUBLE),
+                    outStd.toArray(ValueLayout.JAVA_DOUBLE),
+                    notes,
+                    outGrad.toArray(ValueLayout.JAVA_DOUBLE),
+                    text);
+        }
+    }
+
     /** One call: a confined arena that holds the result and the error detail. */
     static final class Call implements AutoCloseable {
         private final Arena arena = Arena.ofConfined();
@@ -241,6 +323,10 @@ final class Native {
         }
 
         private HtHxException failure(int status) {
+            return failure(status, detail);
+        }
+
+        HtHxException failure(int status, MemorySegment detail) {
             ErrorKind kind = ErrorKind.of(status & 255);
             int position = (status >> 8) - 1;
             int set = detail.get(ValueLayout.JAVA_INT, 4L);

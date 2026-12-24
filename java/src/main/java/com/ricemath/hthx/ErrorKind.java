@@ -15,6 +15,8 @@ public enum ErrorKind {
     PANIC(5),
     /** The library returned an error that this binding does not know. */
     UNKNOWN_ERROR(6),
+    /** An output is unavailable (a seam that is a jump). */
+    UNAVAILABLE(-2),
     /** The native library could not be found or loaded. */
     LIBRARY_NOT_FOUND(-1);
 

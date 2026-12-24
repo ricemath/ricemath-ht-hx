@@ -172,6 +172,39 @@ rating: 86.83497679034954 56.58251160482523 48.94499226344984
 error: status=257 code=invalid_input input=ntu reason=must be finite and at least 0
 ```
 
+## Uncertain inputs
+
+Each function member also takes numbers with an uncertainty, under the same name. The plain signature is first; the
+uncertain overload is after it in `wasm/js/ht-hx.d.ts`. An argument is a number or `{ value, stdDev }`; the two can be
+mixed. The wrapper looks for a record only after the plain path has found that an argument is not a number, so plain
+calls do not change: same return type, same error messages, same result bits.
+
+| Plain call | Uncertain call |
+|---|---|
+| `m.f64.counterflowEffectiveness(2, 0.5)` gives `0.7746003264394359` | `m.f64.counterflowEffectiveness({ value: 2, stdDev: 0.01 }, 0.5)` gives `{ value, stdDev, gradient, warnings }` with the same `value` bits |
+
+The inputs count as independent: this is next to the example because it is the usual error. The `stdDev` of the result
+is the root of the sum of `(gradient[i] * stdDev[i])` squared. For linked inputs there are two ways. Give the
+correlation matrix of the real inputs, in argument order, as a last argument: `{ correlation: [[1, 1], [1, 1]] }`.
+Or take `gradient` and combine it with your own covariance: the variance is the sum over i and j of
+`gradient[i] * gradient[j] * covariance[i][j]`.
+
+- The result has `value`, `stdDev`, `gradient` (one slope for each real input) and `warnings`. A function with several
+  results has one such object for each field, and `unavailable` and `warnings` for the call.
+- An input within 2 standard deviations of its range limit gives a full result, a `near_limit` entry in `warnings` that
+  names the input, and a call of `console.warn`.
+- At a seam, a corner gives `stdDev = u + s` with the gradient scaled by `(u + s) / u` and the `near_limit` warning. A
+  jump gives `null` for that output and a reason in `unavailable`; a function with no output left throws.
+- A negative, infinite or NaN `stdDev` throws an error that names `std_dev`. An `Uncertain` object of the RiceMath
+  uncertain library throws an error. `arrangement`, `shell_passes` and `units` are exact and cannot be records.
+- Module exports: `rm_hx_wasm_call_u` and `rm_hx_wasm_call_u_f32` take the argument list
+  `[corr_flag, whole numbers, values, std_devs, correlation]` (the correlation only when `corr_flag` is 1) and return
+  `[values, std_devs, notes, gradient]`. They call the `_propagate` functions of the C library and have no formula.
+- The functions `shell_f_*`, `shell_j_*`, `shell_x_*` and `crossflow_both_mixed_correction_factor` are not in the
+  module; they have no uncertain form here.
+
+Plain calls do not change.
+
 ## Tests and proof of equal bits
 
 Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown` installed,
