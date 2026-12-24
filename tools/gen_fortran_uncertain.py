@@ -402,17 +402,18 @@ def test_case(p):
     n = len(reals)
     if kind == "arr" or n_out != 1 or n > 2:
         return []
-    a = ", ".join(f"{{}}({i + 1})" for i in range(n))
+    def a(v):
+        return ", ".join(f"{v}({i + 1})" for i in range(n))
     cnt = ", cnt" if kind == "tail" else ""
     ids, lks = ("id", "lk") if n == 2 else ("id(1:1, 1:1)", "lk(1:1, 1:1)")
     L = [f"    case ('{name}')"]
     if kind == "tail":
         L.append("      if (cnt == 0) return")
-    L += [f"      call {name}({a.format('m')}{cnt}, e, err)",
-          f"      call {name}({a.format('x')}{cnt}, plain, err)",
-          f"      call {name}({a.format('s')}{cnt}, u, err)",
-          f"      call {name}({a.format('s')}{cnt}, i, err, {ids})",
-          f"      call {name}({a.format('s')}{cnt}, l, err, {lks})",
+    L += [f"      call {name}({a('m')}{cnt}, e, err)",
+          f"      call {name}({a('x')}{cnt}, plain, err)",
+          f"      call {name}({a('s')}{cnt}, u, err)",
+          f"      call {name}({a('s')}{cnt}, i, err, {ids})",
+          f"      call {name}({a('s')}{cnt}, l, err, {lks})",
           f"      call judge({n}, g, e, plain, u, i, l, err)"]
     return L
 

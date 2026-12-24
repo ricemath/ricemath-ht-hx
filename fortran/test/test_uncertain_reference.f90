@@ -16,7 +16,7 @@ program test_uncertain_reference
   do
     read (unit, '(a)', iostat=ios) line
     if (ios /= 0) exit
-    call replay(line, rows, failures)
+    call replay(line)
   end do
   close (unit)
   print '(a, i0, a, i0, a)', 'replayed ', rows, ' rows, ', failures, ' differences'
@@ -31,22 +31,22 @@ contains
   end function close_rel
 
   !> Fields of a tab-separated line; blank fields are kept.
-  subroutine split(line, fields, count)
-    character(len=*), intent(in) :: line
+  subroutine split(text, fields, count)
+    character(len=*), intent(in) :: text
     character(len=64), intent(out) :: fields(8)
     integer, intent(out) :: count
     integer :: start, i
     fields = ''
     count = 1
     start = 1
-    do i = 1, len_trim(line)
-      if (line(i:i) == achar(9)) then
-        if (count <= 8) fields(count) = line(start:i - 1)
+    do i = 1, len_trim(text)
+      if (text(i:i) == achar(9)) then
+        if (count <= 8) fields(count) = text(start:i - 1)
         count = count + 1
         start = i + 1
       end if
     end do
-    if (count <= 8) fields(count) = line(start:len_trim(line))
+    if (count <= 8) fields(count) = text(start:len_trim(text))
   end subroutine split
 
   subroutine numbers(text, out)
@@ -63,16 +63,43 @@ contains
     end if
   end subroutine numbers
 
-  subroutine replay(line, rows, failures)
-    character(len=*), intent(in) :: line
-    integer, intent(inout) :: rows, failures
-    character(len=64) :: f(8)
-    character(len=64) :: name
-    integer :: nf, cnt, colon
-    real(c_double) :: x(2), g(2)
-    call split(line, f, nf)
+  !> Judges the five calls of one row: exact, plain, spread, spread with identity, spread with links.
+  subroutine judge(n, g, exact, plain, spread, ident, linked, err)
+    integer, intent(in) :: n
+    real(c_double), intent(in) :: g(2), plain
+    type(hx_uncertain), intent(in) :: exact, spread, ident, linked
+    type(hx_error), intent(in) :: err
+    rows = rows + 1
+    if (.not. err%ok()) call differ('status ' // trim(err%reason))
+    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
+    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
+    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
+    if (n == 2) then
+      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
+    end if
+    if (transfer(spread%std_dev, 1_8) /= transfer(ident%std_dev, 1_8)) call differ('identity matrix')
+    if (.not. (linked%std_dev >= 0.0_c_double)) call differ('std_dev with links')
+  end subroutine judge
+
+  subroutine differ(what)
+    character(len=*), intent(in) :: what
+    failures = failures + 1
+    print '(a)', 'DIFFERENT: ' // what
+  end subroutine differ
+
+  subroutine replay(text)
+    character(len=*), intent(in) :: text
+    character(len=64) :: f(8), name
+    integer :: nf, cnt, colon, k
+    real(c_double) :: x(2), g(2), plain
+    type(hx_measured) :: m(2), s(2)
+    type(hx_uncertain) :: e, u, i, l
+    type(hx_error) :: err
+    real(c_double) :: id(2, 2), lk(2, 2)
+    call split(text, f, nf)
     if (nf < 3) return
     cnt = 0
+    x = 0.0_c_double
     if (f(1)(1:3) == 'p3:') then
       colon = index(f(1)(4:), ':') + 3
       name = f(1)(4:colon - 1)
@@ -81,7 +108,6 @@ contains
       call numbers(f(3), g)
     else
       name = f(1)
-      x = 0.0_c_double
       read (f(2), *) x(1)
       if (nf == 5) then
         read (f(3), *) x(2)
@@ -92,964 +118,192 @@ contains
         g(2) = 0.0_c_double
       end if
     end if
+    do k = 1, 2
+      m(k) = hx_measured(x(k), 0.0_c_double)
+      s(k) = hx_measured(x(k), 0.01_c_double * abs(x(k)))
+    end do
+    id = reshape([1.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double], [2, 2])
+    lk = reshape([1.0_c_double, 0.6_c_double, 0.6_c_double, 1.0_c_double], [2, 2])
     select case (trim(name))
     case ('counterflow_effectiveness')
-      call check_counterflow_effectiveness(cnt, x, g)
+      call counterflow_effectiveness(m(1), m(2), e, err)
+      call counterflow_effectiveness(x(1), x(2), plain, err)
+      call counterflow_effectiveness(s(1), s(2), u, err)
+      call counterflow_effectiveness(s(1), s(2), i, err, id)
+      call counterflow_effectiveness(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('counterflow_ntu')
-      call check_counterflow_ntu(cnt, x, g)
+      call counterflow_ntu(m(1), m(2), e, err)
+      call counterflow_ntu(x(1), x(2), plain, err)
+      call counterflow_ntu(s(1), s(2), u, err)
+      call counterflow_ntu(s(1), s(2), i, err, id)
+      call counterflow_ntu(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_both_mixed_effectiveness')
-      call check_crossflow_both_mixed_effectiveness(cnt, x, g)
+      call crossflow_both_mixed_effectiveness(m(1), m(2), e, err)
+      call crossflow_both_mixed_effectiveness(x(1), x(2), plain, err)
+      call crossflow_both_mixed_effectiveness(s(1), s(2), u, err)
+      call crossflow_both_mixed_effectiveness(s(1), s(2), i, err, id)
+      call crossflow_both_mixed_effectiveness(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_both_mixed_ntu')
-      call check_crossflow_both_mixed_ntu(cnt, x, g)
+      call crossflow_both_mixed_ntu(m(1), m(2), e, err)
+      call crossflow_both_mixed_ntu(x(1), x(2), plain, err)
+      call crossflow_both_mixed_ntu(s(1), s(2), u, err)
+      call crossflow_both_mixed_ntu(s(1), s(2), i, err, id)
+      call crossflow_both_mixed_ntu(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_cmax_mixed_effectiveness')
-      call check_crossflow_cmax_mixed_effectiveness(cnt, x, g)
+      call crossflow_cmax_mixed_effectiveness(m(1), m(2), e, err)
+      call crossflow_cmax_mixed_effectiveness(x(1), x(2), plain, err)
+      call crossflow_cmax_mixed_effectiveness(s(1), s(2), u, err)
+      call crossflow_cmax_mixed_effectiveness(s(1), s(2), i, err, id)
+      call crossflow_cmax_mixed_effectiveness(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_cmax_mixed_ntu')
-      call check_crossflow_cmax_mixed_ntu(cnt, x, g)
+      call crossflow_cmax_mixed_ntu(m(1), m(2), e, err)
+      call crossflow_cmax_mixed_ntu(x(1), x(2), plain, err)
+      call crossflow_cmax_mixed_ntu(s(1), s(2), u, err)
+      call crossflow_cmax_mixed_ntu(s(1), s(2), i, err, id)
+      call crossflow_cmax_mixed_ntu(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_cmin_mixed_effectiveness')
-      call check_crossflow_cmin_mixed_effectiveness(cnt, x, g)
+      call crossflow_cmin_mixed_effectiveness(m(1), m(2), e, err)
+      call crossflow_cmin_mixed_effectiveness(x(1), x(2), plain, err)
+      call crossflow_cmin_mixed_effectiveness(s(1), s(2), u, err)
+      call crossflow_cmin_mixed_effectiveness(s(1), s(2), i, err, id)
+      call crossflow_cmin_mixed_effectiveness(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_cmin_mixed_ntu')
-      call check_crossflow_cmin_mixed_ntu(cnt, x, g)
+      call crossflow_cmin_mixed_ntu(m(1), m(2), e, err)
+      call crossflow_cmin_mixed_ntu(x(1), x(2), plain, err)
+      call crossflow_cmin_mixed_ntu(s(1), s(2), u, err)
+      call crossflow_cmin_mixed_ntu(s(1), s(2), i, err, id)
+      call crossflow_cmin_mixed_ntu(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_unmixed_effectiveness')
-      call check_crossflow_unmixed_effectiveness(cnt, x, g)
+      call crossflow_unmixed_effectiveness(m(1), m(2), e, err)
+      call crossflow_unmixed_effectiveness(x(1), x(2), plain, err)
+      call crossflow_unmixed_effectiveness(s(1), s(2), u, err)
+      call crossflow_unmixed_effectiveness(s(1), s(2), i, err, id)
+      call crossflow_unmixed_effectiveness(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_unmixed_effectiveness_approx')
-      call check_crossflow_unmixed_effectiveness_approx(cnt, x, g)
+      call crossflow_unmixed_effectiveness_approx(m(1), m(2), e, err)
+      call crossflow_unmixed_effectiveness_approx(x(1), x(2), plain, err)
+      call crossflow_unmixed_effectiveness_approx(s(1), s(2), u, err)
+      call crossflow_unmixed_effectiveness_approx(s(1), s(2), i, err, id)
+      call crossflow_unmixed_effectiveness_approx(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('crossflow_unmixed_ntu')
-      call check_crossflow_unmixed_ntu(cnt, x, g)
+      call crossflow_unmixed_ntu(m(1), m(2), e, err)
+      call crossflow_unmixed_ntu(x(1), x(2), plain, err)
+      call crossflow_unmixed_ntu(s(1), s(2), u, err)
+      call crossflow_unmixed_ntu(s(1), s(2), i, err, id)
+      call crossflow_unmixed_ntu(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('log_mean_temperature_difference')
-      call check_log_mean_temperature_difference(cnt, x, g)
+      call log_mean_temperature_difference(m(1), m(2), e, err)
+      call log_mean_temperature_difference(x(1), x(2), plain, err)
+      call log_mean_temperature_difference(s(1), s(2), u, err)
+      call log_mean_temperature_difference(s(1), s(2), i, err, id)
+      call log_mean_temperature_difference(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('parallel_flow_effectiveness')
-      call check_parallel_flow_effectiveness(cnt, x, g)
+      call parallel_flow_effectiveness(m(1), m(2), e, err)
+      call parallel_flow_effectiveness(x(1), x(2), plain, err)
+      call parallel_flow_effectiveness(s(1), s(2), u, err)
+      call parallel_flow_effectiveness(s(1), s(2), i, err, id)
+      call parallel_flow_effectiveness(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('parallel_flow_ntu')
-      call check_parallel_flow_ntu(cnt, x, g)
+      call parallel_flow_ntu(m(1), m(2), e, err)
+      call parallel_flow_ntu(x(1), x(2), plain, err)
+      call parallel_flow_ntu(s(1), s(2), u, err)
+      call parallel_flow_ntu(s(1), s(2), i, err, id)
+      call parallel_flow_ntu(s(1), s(2), l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('phase_change_effectiveness')
-      call check_phase_change_effectiveness(cnt, x, g)
+      call phase_change_effectiveness(m(1), e, err)
+      call phase_change_effectiveness(x(1), plain, err)
+      call phase_change_effectiveness(s(1), u, err)
+      call phase_change_effectiveness(s(1), i, err, id(1:1, 1:1))
+      call phase_change_effectiveness(s(1), l, err, lk(1:1, 1:1))
+      call judge(1, g, e, plain, u, i, l, err)
     case ('phase_change_ntu')
-      call check_phase_change_ntu(cnt, x, g)
+      call phase_change_ntu(m(1), e, err)
+      call phase_change_ntu(x(1), plain, err)
+      call phase_change_ntu(s(1), u, err)
+      call phase_change_ntu(s(1), i, err, id(1:1, 1:1))
+      call phase_change_ntu(s(1), l, err, lk(1:1, 1:1))
+      call judge(1, g, e, plain, u, i, l, err)
     case ('series_counterflow_effectiveness')
       if (cnt == 0) return
-      call check_series_counterflow_effectiveness(cnt, x, g)
+      call series_counterflow_effectiveness(m(1), m(2), cnt, e, err)
+      call series_counterflow_effectiveness(x(1), x(2), cnt, plain, err)
+      call series_counterflow_effectiveness(s(1), s(2), cnt, u, err)
+      call series_counterflow_effectiveness(s(1), s(2), cnt, i, err, id)
+      call series_counterflow_effectiveness(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('series_counterflow_unit_effectiveness')
       if (cnt == 0) return
-      call check_series_counterflow_unit_effectiveness(cnt, x, g)
+      call series_counterflow_unit_effectiveness(m(1), m(2), cnt, e, err)
+      call series_counterflow_unit_effectiveness(x(1), x(2), cnt, plain, err)
+      call series_counterflow_unit_effectiveness(s(1), s(2), cnt, u, err)
+      call series_counterflow_unit_effectiveness(s(1), s(2), cnt, i, err, id)
+      call series_counterflow_unit_effectiveness(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('series_parallel_effectiveness')
       if (cnt == 0) return
-      call check_series_parallel_effectiveness(cnt, x, g)
+      call series_parallel_effectiveness(m(1), m(2), cnt, e, err)
+      call series_parallel_effectiveness(x(1), x(2), cnt, plain, err)
+      call series_parallel_effectiveness(s(1), s(2), cnt, u, err)
+      call series_parallel_effectiveness(s(1), s(2), cnt, i, err, id)
+      call series_parallel_effectiveness(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('series_parallel_unit_effectiveness')
       if (cnt == 0) return
-      call check_series_parallel_unit_effectiveness(cnt, x, g)
+      call series_parallel_unit_effectiveness(m(1), m(2), cnt, e, err)
+      call series_parallel_unit_effectiveness(x(1), x(2), cnt, plain, err)
+      call series_parallel_unit_effectiveness(s(1), s(2), cnt, u, err)
+      call series_parallel_unit_effectiveness(s(1), s(2), cnt, i, err, id)
+      call series_parallel_unit_effectiveness(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('shell_tube_correction_factor')
       if (cnt == 0) return
-      call check_shell_tube_correction_factor(cnt, x, g)
+      call shell_tube_correction_factor(m(1), m(2), cnt, e, err)
+      call shell_tube_correction_factor(x(1), x(2), cnt, plain, err)
+      call shell_tube_correction_factor(s(1), s(2), cnt, u, err)
+      call shell_tube_correction_factor(s(1), s(2), cnt, i, err, id)
+      call shell_tube_correction_factor(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('shell_tube_effectiveness')
       if (cnt == 0) return
-      call check_shell_tube_effectiveness(cnt, x, g)
+      call shell_tube_effectiveness(m(1), m(2), cnt, e, err)
+      call shell_tube_effectiveness(x(1), x(2), cnt, plain, err)
+      call shell_tube_effectiveness(s(1), s(2), cnt, u, err)
+      call shell_tube_effectiveness(s(1), s(2), cnt, i, err, id)
+      call shell_tube_effectiveness(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case ('shell_tube_max_p')
       if (cnt == 0) return
-      call check_shell_tube_max_p(cnt, x, g)
+      call shell_tube_max_p(m(1), cnt, e, err)
+      call shell_tube_max_p(x(1), cnt, plain, err)
+      call shell_tube_max_p(s(1), cnt, u, err)
+      call shell_tube_max_p(s(1), cnt, i, err, id(1:1, 1:1))
+      call shell_tube_max_p(s(1), cnt, l, err, lk(1:1, 1:1))
+      call judge(1, g, e, plain, u, i, l, err)
     case ('shell_tube_ntu')
       if (cnt == 0) return
-      call check_shell_tube_ntu(cnt, x, g)
+      call shell_tube_ntu(m(1), m(2), cnt, e, err)
+      call shell_tube_ntu(x(1), x(2), cnt, plain, err)
+      call shell_tube_ntu(s(1), s(2), cnt, u, err)
+      call shell_tube_ntu(s(1), s(2), cnt, i, err, id)
+      call shell_tube_ntu(s(1), s(2), cnt, l, err, lk)
+      call judge(2, g, e, plain, u, i, l, err)
     case default
       return
     end select
   end subroutine replay
 
-  subroutine check_ok(err)
-    type(hx_error), intent(in) :: err
-    if (.not. err%ok()) call differ('status ' // trim(err%reason))
-  end subroutine check_ok
-
-  subroutine differ(what)
-    character(len=*), intent(in) :: what
-    failures = failures + 1
-    print '(a)', 'DIFFERENT: ' // what
-  end subroutine differ
-
-  subroutine check_counterflow_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call counterflow_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call counterflow_effectiveness(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call counterflow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call counterflow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call counterflow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_counterflow_effectiveness
-
-  subroutine check_counterflow_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call counterflow_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call counterflow_ntu(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call counterflow_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call counterflow_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call counterflow_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_counterflow_ntu
-
-  subroutine check_crossflow_both_mixed_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_both_mixed_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_both_mixed_effectiveness(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_both_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_both_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_both_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_both_mixed_effectiveness
-
-  subroutine check_crossflow_both_mixed_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_both_mixed_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_both_mixed_ntu(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_both_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_both_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_both_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_both_mixed_ntu
-
-  subroutine check_crossflow_cmax_mixed_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_cmax_mixed_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_cmax_mixed_effectiveness(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_cmax_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_cmax_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_cmax_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_cmax_mixed_effectiveness
-
-  subroutine check_crossflow_cmax_mixed_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_cmax_mixed_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_cmax_mixed_ntu(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_cmax_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_cmax_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_cmax_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_cmax_mixed_ntu
-
-  subroutine check_crossflow_cmin_mixed_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_cmin_mixed_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_cmin_mixed_effectiveness(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_cmin_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_cmin_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_cmin_mixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_cmin_mixed_effectiveness
-
-  subroutine check_crossflow_cmin_mixed_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_cmin_mixed_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_cmin_mixed_ntu(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_cmin_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_cmin_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_cmin_mixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_cmin_mixed_ntu
-
-  subroutine check_crossflow_unmixed_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_unmixed_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_unmixed_effectiveness(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_unmixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_unmixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_unmixed_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_unmixed_effectiveness
-
-  subroutine check_crossflow_unmixed_effectiveness_approx(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_unmixed_effectiveness_approx(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_unmixed_effectiveness_approx(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_unmixed_effectiveness_approx(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_unmixed_effectiveness_approx(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_unmixed_effectiveness_approx(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_unmixed_effectiveness_approx
-
-  subroutine check_crossflow_unmixed_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call crossflow_unmixed_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call crossflow_unmixed_ntu(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call crossflow_unmixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call crossflow_unmixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call crossflow_unmixed_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_crossflow_unmixed_ntu
-
-  subroutine check_log_mean_temperature_difference(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call log_mean_temperature_difference(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call log_mean_temperature_difference(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call log_mean_temperature_difference(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call log_mean_temperature_difference(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call log_mean_temperature_difference(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_log_mean_temperature_difference
-
-  subroutine check_parallel_flow_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call parallel_flow_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call parallel_flow_effectiveness(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call parallel_flow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call parallel_flow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call parallel_flow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_parallel_flow_effectiveness
-
-  subroutine check_parallel_flow_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call parallel_flow_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call parallel_flow_ntu(x(1), x(2), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call parallel_flow_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), spread, err)
-    call check_ok(err)
-    call parallel_flow_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call parallel_flow_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_parallel_flow_ntu
-
-  subroutine check_phase_change_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(1, 1), lk(1, 1)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 1
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 1
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call phase_change_effectiveness(hx_measured(x(1), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call phase_change_effectiveness(x(1), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (1 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call phase_change_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), spread, err)
-    call check_ok(err)
-    call phase_change_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call phase_change_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_phase_change_effectiveness
-
-  subroutine check_phase_change_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(1, 1), lk(1, 1)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 1
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 1
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call phase_change_ntu(hx_measured(x(1), 0.0_c_double), exact, err)
-    call check_ok(err)
-    call phase_change_ntu(x(1), plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (1 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call phase_change_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), spread, err)
-    call check_ok(err)
-    call phase_change_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call phase_change_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_phase_change_ntu
-
-  subroutine check_series_counterflow_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call series_counterflow_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call series_counterflow_effectiveness(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call series_counterflow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call series_counterflow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call series_counterflow_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_series_counterflow_effectiveness
-
-  subroutine check_series_counterflow_unit_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call series_counterflow_unit_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call series_counterflow_unit_effectiveness(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call series_counterflow_unit_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call series_counterflow_unit_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call series_counterflow_unit_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_series_counterflow_unit_effectiveness
-
-  subroutine check_series_parallel_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call series_parallel_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call series_parallel_effectiveness(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call series_parallel_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call series_parallel_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call series_parallel_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_series_parallel_effectiveness
-
-  subroutine check_series_parallel_unit_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call series_parallel_unit_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call series_parallel_unit_effectiveness(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call series_parallel_unit_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call series_parallel_unit_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call series_parallel_unit_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_series_parallel_unit_effectiveness
-
-  subroutine check_shell_tube_correction_factor(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call shell_tube_correction_factor(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call shell_tube_correction_factor(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call shell_tube_correction_factor(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call shell_tube_correction_factor(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call shell_tube_correction_factor(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_shell_tube_correction_factor
-
-  subroutine check_shell_tube_effectiveness(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call shell_tube_effectiveness(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call shell_tube_effectiveness(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call shell_tube_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call shell_tube_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call shell_tube_effectiveness(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_shell_tube_effectiveness
-
-  subroutine check_shell_tube_max_p(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(1, 1), lk(1, 1)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 1
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 1
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call shell_tube_max_p(hx_measured(x(1), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call shell_tube_max_p(x(1), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (1 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call shell_tube_max_p(hx_measured(x(1), 0.01_c_double * abs(x(1))), cnt, spread, err)
-    call check_ok(err)
-    call shell_tube_max_p(hx_measured(x(1), 0.01_c_double * abs(x(1))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call shell_tube_max_p(hx_measured(x(1), 0.01_c_double * abs(x(1))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_shell_tube_max_p
-
-  subroutine check_shell_tube_ntu(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id(2, 2), lk(2, 2)
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, 2
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, 2
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call shell_tube_ntu(hx_measured(x(1), 0.0_c_double), hx_measured(x(2), 0.0_c_double), cnt, exact, err)
-    call check_ok(err)
-    call shell_tube_ntu(x(1), x(2), cnt, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if (2 == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call shell_tube_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, spread, err)
-    call check_ok(err)
-    call shell_tube_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call shell_tube_ntu(hx_measured(x(1), 0.01_c_double * abs(x(1))), hx_measured(x(2), 0.01_c_double * abs(x(2))), cnt, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_shell_tube_ntu
 end program test_uncertain_reference

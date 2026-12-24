@@ -33,545 +33,185 @@ module ricemath_hx_uncertain
     character(kind=c_char) :: reason(128) = c_null_char
   end type u_detail
 
-  interface
-    function c_correction_factor_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_correction_factor_propagate") result(status)
+  abstract interface
+    function plain_fn(v, s, c, ov, os, on, og, d) result(status)
       import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
+      real(c_double), intent(in) :: v(*), s(*)
+      type(c_ptr), value :: c
+      real(c_double), intent(inout) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(inout) :: on(*)
+      type(u_detail), intent(inout) :: d
       integer(c_int32_t) :: status
-    end function c_correction_factor_u
-    function c_counterflow_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_counterflow_effectiveness_propagate") result(status)
+    end function plain_fn
+    function arr_fn(a, p, v, s, c, ov, os, on, og, d) result(status)
       import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
+      integer(c_int32_t), value :: a, p
+      real(c_double), intent(in) :: v(*), s(*)
+      type(c_ptr), value :: c
+      real(c_double), intent(inout) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(inout) :: on(*)
+      type(u_detail), intent(inout) :: d
       integer(c_int32_t) :: status
-    end function c_counterflow_effectiveness_u
-    function c_counterflow_lmtd_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_counterflow_lmtd_propagate") result(status)
+    end function arr_fn
+    function tail_fn(v, s, c, k, ov, os, on, og, d) result(status)
       import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
+      real(c_double), intent(in) :: v(*), s(*)
+      type(c_ptr), value :: c
+      integer(c_int32_t), value :: k
+      real(c_double), intent(inout) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(inout) :: on(*)
+      type(u_detail), intent(inout) :: d
       integer(c_int32_t) :: status
-    end function c_counterflow_lmtd_u
-    function c_counterflow_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_counterflow_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_counterflow_ntu_u
-    function c_counterflow_temperatures_at_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_counterflow_temperatures_at_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_counterflow_temperatures_at_u
-    function c_crossflow_both_mixed_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_both_mixed_effectiveness_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_both_mixed_effectiveness_u
-    function c_crossflow_both_mixed_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_both_mixed_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_both_mixed_ntu_u
-    function c_crossflow_both_mixed_peak_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_both_mixed_peak_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_both_mixed_peak_u
-    function c_crossflow_cmax_mixed_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_cmax_mixed_effectiveness_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_cmax_mixed_effectiveness_u
-    function c_crossflow_cmax_mixed_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_cmax_mixed_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_cmax_mixed_ntu_u
-    function c_crossflow_cmin_mixed_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_cmin_mixed_effectiveness_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_cmin_mixed_effectiveness_u
-    function c_crossflow_cmin_mixed_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_cmin_mixed_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_cmin_mixed_ntu_u
-    function c_crossflow_unmixed_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_unmixed_effectiveness_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_unmixed_effectiveness_u
-    function c_crossflow_unmixed_effectiveness_approx_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_unmixed_effectiveness_approx_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_unmixed_effectiveness_approx_u
-    function c_crossflow_unmixed_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_crossflow_unmixed_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_crossflow_unmixed_ntu_u
-    function c_effectiveness_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_effectiveness_propagate") result(status)
-      import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_effectiveness_u
-    function c_log_mean_temperature_difference_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_log_mean_temperature_difference_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_log_mean_temperature_difference_u
-    function c_mean_temperature_difference_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_mean_temperature_difference_propagate") result(status)
-      import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_mean_temperature_difference_u
-    function c_ntu_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_ntu_propagate") result(status)
-      import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_ntu_u
-    function c_p_and_r_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_p_and_r_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_p_and_r_u
-    function c_parallel_flow_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_parallel_flow_effectiveness_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_parallel_flow_effectiveness_u
-    function c_parallel_flow_lmtd_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_parallel_flow_lmtd_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_parallel_flow_lmtd_u
-    function c_parallel_flow_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_parallel_flow_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_parallel_flow_ntu_u
-    function c_parallel_flow_temperatures_at_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_parallel_flow_temperatures_at_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_parallel_flow_temperatures_at_u
-    function c_phase_change_effectiveness_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_phase_change_effectiveness_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_phase_change_effectiveness_u
-    function c_phase_change_ntu_u(w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_phase_change_ntu_propagate") result(status)
-      import
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_phase_change_ntu_u
-    function c_rate_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_rate_propagate") result(status)
-      import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_rate_u
-    function c_series_counterflow_effectiveness_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_series_counterflow_effectiveness_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_series_counterflow_effectiveness_u
-    function c_series_counterflow_unit_effectiveness_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_series_counterflow_unit_effectiveness_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_series_counterflow_unit_effectiveness_u
-    function c_series_parallel_effectiveness_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_series_parallel_effectiveness_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_series_parallel_effectiveness_u
-    function c_series_parallel_unit_effectiveness_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_series_parallel_unit_effectiveness_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_series_parallel_unit_effectiveness_u
-    function c_shell_tube_correction_factor_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_shell_tube_correction_factor_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_shell_tube_correction_factor_u
-    function c_shell_tube_effectiveness_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_shell_tube_effectiveness_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_shell_tube_effectiveness_u
-    function c_shell_tube_max_p_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_shell_tube_max_p_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_shell_tube_max_p_u
-    function c_shell_tube_ntu_u(w_v, w_s, w_c, count, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_shell_tube_ntu_propagate") result(status)
-      import
-      integer(c_int32_t), value :: count
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_shell_tube_ntu_u
-    function c_size_ua_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_size_ua_propagate") result(status)
-      import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_size_ua_u
-    function c_ua_from_temperatures_u(arrangement, shell_passes, w_v, w_s, w_c, w_ov, w_os, w_on, w_og, w_detail) bind(c, &
-        name="rm_hx_ua_from_temperatures_propagate") result(status)
-      import
-      integer(c_int32_t), value :: arrangement
-      integer(c_int32_t), value :: shell_passes
-      real(c_double), intent(in) :: w_v(*), w_s(*)
-      type(c_ptr), value :: w_c
-      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)
-      integer(c_int32_t), intent(inout) :: w_on(*)
-      type(u_detail), intent(inout) :: w_detail
-      integer(c_int32_t) :: status
-    end function c_ua_from_temperatures_u
+    end function tail_fn
   end interface
+
+  !> C exports `_propagate`, bound by their own names.
+  procedure(arr_fn), bind(c, name="rm_hx_correction_factor_propagate") :: c_correction_factor
+  procedure(plain_fn), bind(c, name="rm_hx_counterflow_effectiveness_propagate") :: c_counterflow_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_counterflow_lmtd_propagate") :: c_counterflow_lmtd
+  procedure(plain_fn), bind(c, name="rm_hx_counterflow_ntu_propagate") :: c_counterflow_ntu
+  procedure(plain_fn), bind(c, name="rm_hx_counterflow_temperatures_at_propagate") :: c_counterflow_temperatures_at
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_effectiveness_propagate") :: c_crossflow_both_mixed_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_ntu_propagate") :: c_crossflow_both_mixed_ntu
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_peak_propagate") :: c_crossflow_both_mixed_peak
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmax_mixed_effectiveness_propagate") :: c_crossflow_cmax_mixed_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmax_mixed_ntu_propagate") :: c_crossflow_cmax_mixed_ntu
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmin_mixed_effectiveness_propagate") :: c_crossflow_cmin_mixed_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmin_mixed_ntu_propagate") :: c_crossflow_cmin_mixed_ntu
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_unmixed_effectiveness_propagate") :: c_crossflow_unmixed_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_unmixed_effectiveness_approx_propagate") :: c_crossflow_unmixed_effectiveness_approx
+  procedure(plain_fn), bind(c, name="rm_hx_crossflow_unmixed_ntu_propagate") :: c_crossflow_unmixed_ntu
+  procedure(arr_fn), bind(c, name="rm_hx_effectiveness_propagate") :: c_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_log_mean_temperature_difference_propagate") :: c_log_mean_temperature_difference
+  procedure(arr_fn), bind(c, name="rm_hx_mean_temperature_difference_propagate") :: c_mean_temperature_difference
+  procedure(arr_fn), bind(c, name="rm_hx_ntu_propagate") :: c_ntu
+  procedure(plain_fn), bind(c, name="rm_hx_p_and_r_propagate") :: c_p_and_r
+  procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_effectiveness_propagate") :: c_parallel_flow_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_lmtd_propagate") :: c_parallel_flow_lmtd
+  procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_ntu_propagate") :: c_parallel_flow_ntu
+  procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_temperatures_at_propagate") :: c_parallel_flow_temperatures_at
+  procedure(plain_fn), bind(c, name="rm_hx_phase_change_effectiveness_propagate") :: c_phase_change_effectiveness
+  procedure(plain_fn), bind(c, name="rm_hx_phase_change_ntu_propagate") :: c_phase_change_ntu
+  procedure(arr_fn), bind(c, name="rm_hx_rate_propagate") :: c_rate
+  procedure(tail_fn), bind(c, name="rm_hx_series_counterflow_effectiveness_propagate") :: c_series_counterflow_effectiveness
+  procedure(tail_fn), bind(c, name="rm_hx_series_counterflow_unit_effectiveness_propagate") :: c_series_counterflow_unit_effectiveness
+  procedure(tail_fn), bind(c, name="rm_hx_series_parallel_effectiveness_propagate") :: c_series_parallel_effectiveness
+  procedure(tail_fn), bind(c, name="rm_hx_series_parallel_unit_effectiveness_propagate") :: c_series_parallel_unit_effectiveness
+  procedure(tail_fn), bind(c, name="rm_hx_shell_tube_correction_factor_propagate") :: c_shell_tube_correction_factor
+  procedure(tail_fn), bind(c, name="rm_hx_shell_tube_effectiveness_propagate") :: c_shell_tube_effectiveness
+  procedure(tail_fn), bind(c, name="rm_hx_shell_tube_max_p_propagate") :: c_shell_tube_max_p
+  procedure(tail_fn), bind(c, name="rm_hx_shell_tube_ntu_propagate") :: c_shell_tube_ntu
+  procedure(arr_fn), bind(c, name="rm_hx_size_ua_propagate") :: c_size_ua
+  procedure(arr_fn), bind(c, name="rm_hx_ua_from_temperatures_propagate") :: c_ua_from_temperatures
 
   interface correction_factor
     module procedure correction_factor_unc
   end interface correction_factor
-
   interface counterflow_effectiveness
     module procedure counterflow_effectiveness_unc
   end interface counterflow_effectiveness
-
   interface counterflow_lmtd
     module procedure counterflow_lmtd_unc
   end interface counterflow_lmtd
-
   interface counterflow_ntu
     module procedure counterflow_ntu_unc
   end interface counterflow_ntu
-
   interface counterflow_temperatures_at
     module procedure counterflow_temperatures_at_unc
   end interface counterflow_temperatures_at
-
   interface crossflow_both_mixed_effectiveness
     module procedure crossflow_both_mixed_effectiveness_unc
   end interface crossflow_both_mixed_effectiveness
-
   interface crossflow_both_mixed_ntu
     module procedure crossflow_both_mixed_ntu_unc
   end interface crossflow_both_mixed_ntu
-
   interface crossflow_both_mixed_peak
     module procedure crossflow_both_mixed_peak_unc
   end interface crossflow_both_mixed_peak
-
   interface crossflow_cmax_mixed_effectiveness
     module procedure crossflow_cmax_mixed_effectiveness_unc
   end interface crossflow_cmax_mixed_effectiveness
-
   interface crossflow_cmax_mixed_ntu
     module procedure crossflow_cmax_mixed_ntu_unc
   end interface crossflow_cmax_mixed_ntu
-
   interface crossflow_cmin_mixed_effectiveness
     module procedure crossflow_cmin_mixed_effectiveness_unc
   end interface crossflow_cmin_mixed_effectiveness
-
   interface crossflow_cmin_mixed_ntu
     module procedure crossflow_cmin_mixed_ntu_unc
   end interface crossflow_cmin_mixed_ntu
-
   interface crossflow_unmixed_effectiveness
     module procedure crossflow_unmixed_effectiveness_unc
   end interface crossflow_unmixed_effectiveness
-
   interface crossflow_unmixed_effectiveness_approx
     module procedure crossflow_unmixed_effectiveness_approx_unc
   end interface crossflow_unmixed_effectiveness_approx
-
   interface crossflow_unmixed_ntu
     module procedure crossflow_unmixed_ntu_unc
   end interface crossflow_unmixed_ntu
-
   interface effectiveness
     module procedure effectiveness_unc
   end interface effectiveness
-
   interface log_mean_temperature_difference
     module procedure log_mean_temperature_difference_unc
   end interface log_mean_temperature_difference
-
   interface mean_temperature_difference
     module procedure mean_temperature_difference_unc
   end interface mean_temperature_difference
-
   interface ntu
     module procedure ntu_unc
   end interface ntu
-
   interface p_and_r
     module procedure p_and_r_unc
   end interface p_and_r
-
   interface parallel_flow_effectiveness
     module procedure parallel_flow_effectiveness_unc
   end interface parallel_flow_effectiveness
-
   interface parallel_flow_lmtd
     module procedure parallel_flow_lmtd_unc
   end interface parallel_flow_lmtd
-
   interface parallel_flow_ntu
     module procedure parallel_flow_ntu_unc
   end interface parallel_flow_ntu
-
   interface parallel_flow_temperatures_at
     module procedure parallel_flow_temperatures_at_unc
   end interface parallel_flow_temperatures_at
-
   interface phase_change_effectiveness
     module procedure phase_change_effectiveness_unc
   end interface phase_change_effectiveness
-
   interface phase_change_ntu
     module procedure phase_change_ntu_unc
   end interface phase_change_ntu
-
   interface rate
     module procedure rate_unc
   end interface rate
-
   interface series_counterflow_effectiveness
     module procedure series_counterflow_effectiveness_unc
   end interface series_counterflow_effectiveness
-
   interface series_counterflow_unit_effectiveness
     module procedure series_counterflow_unit_effectiveness_unc
   end interface series_counterflow_unit_effectiveness
-
   interface series_parallel_effectiveness
     module procedure series_parallel_effectiveness_unc
   end interface series_parallel_effectiveness
-
   interface series_parallel_unit_effectiveness
     module procedure series_parallel_unit_effectiveness_unc
   end interface series_parallel_unit_effectiveness
-
   interface shell_tube_correction_factor
     module procedure shell_tube_correction_factor_unc
   end interface shell_tube_correction_factor
-
   interface shell_tube_effectiveness
     module procedure shell_tube_effectiveness_unc
   end interface shell_tube_effectiveness
-
   interface shell_tube_max_p
     module procedure shell_tube_max_p_unc
   end interface shell_tube_max_p
-
   interface shell_tube_ntu
     module procedure shell_tube_ntu_unc
   end interface shell_tube_ntu
-
   interface size_ua
     module procedure size_ua_unc
   end interface size_ua
-
   interface ua_from_temperatures
     module procedure ua_from_temperatures_unc
   end interface ua_from_temperatures
@@ -579,271 +219,74 @@ module ricemath_hx_uncertain
 contains
 
   subroutine correction_factor_unc(arrangement, shell_passes, p, r, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: p
-    type(hx_measured), intent(in) :: r
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: p, r
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'p', 'r']
-    w_v = [p%value, r%value]
-    w_s = [p%std_dev, r%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_correction_factor_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_correction_factor_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_arr(c_correction_factor, arrangement, shell_passes, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine correction_factor_unc
 
   subroutine counterflow_effectiveness_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_counterflow_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_counterflow_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_counterflow_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine counterflow_effectiveness_unc
 
   subroutine counterflow_lmtd_unc(t_hot_in, t_hot_out, t_cold_in, t_cold_out, value, err, corr)
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_hot_out
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: t_cold_out
+    type(hx_measured), intent(in) :: t_hot_in, t_hot_out, t_cold_in, t_cold_out
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(4), w_s(4), w_ov(1), w_os(1), w_og(4)
-    real(c_double), target :: w_c(16)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(4) = [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out']
-    w_v = [t_hot_in%value, t_hot_out%value, t_cold_in%value, t_cold_out%value]
-    w_s = [t_hot_in%std_dev, t_hot_out%std_dev, t_cold_in%std_dev, t_cold_out%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 4
-        do w_j = 1, 4
-          w_c((w_i - 1) * 4 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_counterflow_lmtd_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_counterflow_lmtd_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:4), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_counterflow_lmtd, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine counterflow_lmtd_unc
 
   subroutine counterflow_ntu_unc(effectiveness, cr, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_counterflow_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_counterflow_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_counterflow_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine counterflow_ntu_unc
 
   subroutine counterflow_temperatures_at_unc(t_hot_in, t_cold_in, c_hot, c_cold, ua, z, value, err, corr)
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: c_hot
-    type(hx_measured), intent(in) :: c_cold
-    type(hx_measured), intent(in) :: ua
-    type(hx_measured), intent(in) :: z
+    type(hx_measured), intent(in) :: t_hot_in, t_cold_in, c_hot, c_cold, ua, z
     type(hx_uncertain), intent(inout) :: value(2)
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(6), w_s(6), w_ov(2), w_os(2), w_og(12)
-    real(c_double), target :: w_c(36)
-    integer(c_int32_t) :: w_on(2), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(6) = [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z']
-    w_v = [t_hot_in%value, t_cold_in%value, c_hot%value, c_cold%value, ua%value, z%value]
-    w_s = [t_hot_in%std_dev, t_cold_in%std_dev, c_hot%std_dev, c_cold%std_dev, ua%std_dev, z%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 6 .or. size(corr, 2) /= 6) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 6
-        do w_j = 1, 6
-          w_c((w_i - 1) * 6 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_counterflow_temperatures_at_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_counterflow_temperatures_at_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:6), w_names, value(1))
-    call store(w_ov(2), w_os(2), w_on(2), w_og(7:12), w_names, value(2))
+    type(hx_uncertain) :: w(2)
+    call run_plain(c_counterflow_temperatures_at, [t_hot_in, t_cold_in, c_hot, c_cold, ua, z], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
+    if (err%ok()) value = w
   end subroutine counterflow_temperatures_at_unc
 
   subroutine crossflow_both_mixed_effectiveness_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_both_mixed_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_both_mixed_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_both_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_both_mixed_effectiveness_unc
 
   subroutine crossflow_both_mixed_ntu_unc(effectiveness, cr, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_both_mixed_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_both_mixed_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_both_mixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_both_mixed_ntu_unc
 
   subroutine crossflow_both_mixed_peak_unc(cr, value, err, corr)
@@ -851,646 +294,172 @@ contains
     type(hx_uncertain), intent(inout) :: value(2)
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(1), w_s(1), w_ov(2), w_os(2), w_og(2)
-    real(c_double), target :: w_c(1)
-    integer(c_int32_t) :: w_on(2), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(1) = [character(len=24) :: 'cr']
-    w_v = [cr%value]
-    w_s = [cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 1
-        do w_j = 1, 1
-          w_c((w_i - 1) * 1 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_both_mixed_peak_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_both_mixed_peak_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:1), w_names, value(1))
-    call store(w_ov(2), w_os(2), w_on(2), w_og(2:2), w_names, value(2))
+    type(hx_uncertain) :: w(2)
+    call run_plain(c_crossflow_both_mixed_peak, [cr], [character(len=24) :: 'cr'], corr, w, err)
+    if (err%ok()) value = w
   end subroutine crossflow_both_mixed_peak_unc
 
   subroutine crossflow_cmax_mixed_effectiveness_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_cmax_mixed_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_cmax_mixed_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_cmax_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_cmax_mixed_effectiveness_unc
 
   subroutine crossflow_cmax_mixed_ntu_unc(effectiveness, cr, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_cmax_mixed_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_cmax_mixed_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_cmax_mixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_cmax_mixed_ntu_unc
 
   subroutine crossflow_cmin_mixed_effectiveness_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_cmin_mixed_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_cmin_mixed_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_cmin_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_cmin_mixed_effectiveness_unc
 
   subroutine crossflow_cmin_mixed_ntu_unc(effectiveness, cr, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_cmin_mixed_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_cmin_mixed_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_cmin_mixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_cmin_mixed_ntu_unc
 
   subroutine crossflow_unmixed_effectiveness_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_unmixed_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_unmixed_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_unmixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_unmixed_effectiveness_unc
 
   subroutine crossflow_unmixed_effectiveness_approx_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_unmixed_effectiveness_approx_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_unmixed_effectiveness_approx_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_unmixed_effectiveness_approx, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_unmixed_effectiveness_approx_unc
 
   subroutine crossflow_unmixed_ntu_unc(effectiveness, cr, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_crossflow_unmixed_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_crossflow_unmixed_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_unmixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine crossflow_unmixed_ntu_unc
 
   subroutine effectiveness_unc(arrangement, shell_passes, ntu, cr, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_effectiveness_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_effectiveness_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_arr(c_effectiveness, arrangement, shell_passes, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine effectiveness_unc
 
   subroutine log_mean_temperature_difference_unc(dt_a, dt_b, value, err, corr)
-    type(hx_measured), intent(in) :: dt_a
-    type(hx_measured), intent(in) :: dt_b
+    type(hx_measured), intent(in) :: dt_a, dt_b
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'dt_a', 'dt_b']
-    w_v = [dt_a%value, dt_b%value]
-    w_s = [dt_a%std_dev, dt_b%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_log_mean_temperature_difference_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_log_mean_temperature_difference_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_log_mean_temperature_difference, [dt_a, dt_b], [character(len=24) :: 'dt_a', 'dt_b'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine log_mean_temperature_difference_unc
 
   subroutine mean_temperature_difference_unc(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_hot_out
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: t_cold_out
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: t_hot_in, t_hot_out, t_cold_in, t_cold_out
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(4), w_s(4), w_ov(1), w_os(1), w_og(4)
-    real(c_double), target :: w_c(16)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(4) = [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out']
-    w_v = [t_hot_in%value, t_hot_out%value, t_cold_in%value, t_cold_out%value]
-    w_s = [t_hot_in%std_dev, t_hot_out%std_dev, t_cold_in%std_dev, t_cold_out%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 4
-        do w_j = 1, 4
-          w_c((w_i - 1) * 4 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_mean_temperature_difference_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_mean_temperature_difference_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:4), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_arr(c_mean_temperature_difference, arrangement, shell_passes, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine mean_temperature_difference_unc
 
   subroutine ntu_unc(arrangement, shell_passes, effectiveness, cr, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_ntu_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_ntu_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_arr(c_ntu, arrangement, shell_passes, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine ntu_unc
 
   subroutine p_and_r_unc(t_in, t_out, t_other_in, t_other_out, value, err, corr)
-    type(hx_measured), intent(in) :: t_in
-    type(hx_measured), intent(in) :: t_out
-    type(hx_measured), intent(in) :: t_other_in
-    type(hx_measured), intent(in) :: t_other_out
+    type(hx_measured), intent(in) :: t_in, t_out, t_other_in, t_other_out
     type(hx_uncertain), intent(inout) :: value(2)
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(4), w_s(4), w_ov(2), w_os(2), w_og(8)
-    real(c_double), target :: w_c(16)
-    integer(c_int32_t) :: w_on(2), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(4) = [character(len=24) :: 't_in', 't_out', 't_other_in', 't_other_out']
-    w_v = [t_in%value, t_out%value, t_other_in%value, t_other_out%value]
-    w_s = [t_in%std_dev, t_out%std_dev, t_other_in%std_dev, t_other_out%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 4
-        do w_j = 1, 4
-          w_c((w_i - 1) * 4 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_p_and_r_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_p_and_r_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:4), w_names, value(1))
-    call store(w_ov(2), w_os(2), w_on(2), w_og(5:8), w_names, value(2))
+    type(hx_uncertain) :: w(2)
+    call run_plain(c_p_and_r, [t_in, t_out, t_other_in, t_other_out], [character(len=24) :: 't_in', 't_out', 't_other_in', 't_other_out'], corr, w, err)
+    if (err%ok()) value = w
   end subroutine p_and_r_unc
 
   subroutine parallel_flow_effectiveness_unc(ntu, cr, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_parallel_flow_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_parallel_flow_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_parallel_flow_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine parallel_flow_effectiveness_unc
 
   subroutine parallel_flow_lmtd_unc(t_hot_in, t_hot_out, t_cold_in, t_cold_out, value, err, corr)
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_hot_out
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: t_cold_out
+    type(hx_measured), intent(in) :: t_hot_in, t_hot_out, t_cold_in, t_cold_out
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(4), w_s(4), w_ov(1), w_os(1), w_og(4)
-    real(c_double), target :: w_c(16)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(4) = [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out']
-    w_v = [t_hot_in%value, t_hot_out%value, t_cold_in%value, t_cold_out%value]
-    w_s = [t_hot_in%std_dev, t_hot_out%std_dev, t_cold_in%std_dev, t_cold_out%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 4
-        do w_j = 1, 4
-          w_c((w_i - 1) * 4 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_parallel_flow_lmtd_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_parallel_flow_lmtd_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:4), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_parallel_flow_lmtd, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine parallel_flow_lmtd_unc
 
   subroutine parallel_flow_ntu_unc(effectiveness, cr, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_parallel_flow_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_parallel_flow_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_parallel_flow_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine parallel_flow_ntu_unc
 
   subroutine parallel_flow_temperatures_at_unc(t_hot_in, t_cold_in, c_hot, c_cold, ua, z, value, err, corr)
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: c_hot
-    type(hx_measured), intent(in) :: c_cold
-    type(hx_measured), intent(in) :: ua
-    type(hx_measured), intent(in) :: z
+    type(hx_measured), intent(in) :: t_hot_in, t_cold_in, c_hot, c_cold, ua, z
     type(hx_uncertain), intent(inout) :: value(2)
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(6), w_s(6), w_ov(2), w_os(2), w_og(12)
-    real(c_double), target :: w_c(36)
-    integer(c_int32_t) :: w_on(2), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(6) = [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z']
-    w_v = [t_hot_in%value, t_cold_in%value, c_hot%value, c_cold%value, ua%value, z%value]
-    w_s = [t_hot_in%std_dev, t_cold_in%std_dev, c_hot%std_dev, c_cold%std_dev, ua%std_dev, z%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 6 .or. size(corr, 2) /= 6) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 6
-        do w_j = 1, 6
-          w_c((w_i - 1) * 6 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_parallel_flow_temperatures_at_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_parallel_flow_temperatures_at_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:6), w_names, value(1))
-    call store(w_ov(2), w_os(2), w_on(2), w_og(7:12), w_names, value(2))
+    type(hx_uncertain) :: w(2)
+    call run_plain(c_parallel_flow_temperatures_at, [t_hot_in, t_cold_in, c_hot, c_cold, ua, z], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
+    if (err%ok()) value = w
   end subroutine parallel_flow_temperatures_at_unc
 
   subroutine phase_change_effectiveness_unc(ntu, value, err, corr)
@@ -1498,35 +467,9 @@ contains
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(1), w_s(1), w_ov(1), w_os(1), w_og(1)
-    real(c_double), target :: w_c(1)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(1) = [character(len=24) :: 'ntu']
-    w_v = [ntu%value]
-    w_s = [ntu%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 1
-        do w_j = 1, 1
-          w_c((w_i - 1) * 1 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_phase_change_effectiveness_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_phase_change_effectiveness_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:1), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_phase_change_effectiveness, [ntu], [character(len=24) :: 'ntu'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine phase_change_effectiveness_unc
 
   subroutine phase_change_ntu_unc(effectiveness, value, err, corr)
@@ -1534,467 +477,241 @@ contains
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(1), w_s(1), w_ov(1), w_os(1), w_og(1)
-    real(c_double), target :: w_c(1)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(1) = [character(len=24) :: 'effectiveness']
-    w_v = [effectiveness%value]
-    w_s = [effectiveness%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 1
-        do w_j = 1, 1
-          w_c((w_i - 1) * 1 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_phase_change_ntu_u(w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_phase_change_ntu_u(w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:1), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_phase_change_ntu, [effectiveness], [character(len=24) :: 'effectiveness'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine phase_change_ntu_unc
 
   subroutine rate_unc(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: c_hot
-    type(hx_measured), intent(in) :: c_cold
-    type(hx_measured), intent(in) :: ua
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: t_hot_in, t_cold_in, c_hot, c_cold, ua
     type(hx_uncertain), intent(inout) :: value(3)
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(5), w_s(5), w_ov(3), w_os(3), w_og(15)
-    real(c_double), target :: w_c(25)
-    integer(c_int32_t) :: w_on(3), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(5) = [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua']
-    w_v = [t_hot_in%value, t_cold_in%value, c_hot%value, c_cold%value, ua%value]
-    w_s = [t_hot_in%std_dev, t_cold_in%std_dev, c_hot%std_dev, c_cold%std_dev, ua%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 5
-        do w_j = 1, 5
-          w_c((w_i - 1) * 5 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_rate_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_rate_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:5), w_names, value(1))
-    call store(w_ov(2), w_os(2), w_on(2), w_og(6:10), w_names, value(2))
-    call store(w_ov(3), w_os(3), w_on(3), w_og(11:15), w_names, value(3))
+    type(hx_uncertain) :: w(3)
+    call run_arr(c_rate, arrangement, shell_passes, [t_hot_in, t_cold_in, c_hot, c_cold, ua], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua'], corr, w, err)
+    if (err%ok()) value = w
   end subroutine rate_unc
 
   subroutine series_counterflow_effectiveness_unc(unit_effectiveness, cr, units, value, err, corr)
-    type(hx_measured), intent(in) :: unit_effectiveness
-    type(hx_measured), intent(in) :: cr
     integer, intent(in) :: units
+    type(hx_measured), intent(in) :: unit_effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'unit_effectiveness', 'cr']
-    w_v = [unit_effectiveness%value, cr%value]
-    w_s = [unit_effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_series_counterflow_effectiveness_u(w_v, w_s, c_loc(w_c), int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_series_counterflow_effectiveness_u(w_v, w_s, c_null_ptr, int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_series_counterflow_effectiveness, [unit_effectiveness, cr], units, [character(len=24) :: 'unit_effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine series_counterflow_effectiveness_unc
 
   subroutine series_counterflow_unit_effectiveness_unc(effectiveness, cr, units, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
     integer, intent(in) :: units
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_series_counterflow_unit_effectiveness_u(w_v, w_s, c_loc(w_c), int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_series_counterflow_unit_effectiveness_u(w_v, w_s, c_null_ptr, int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_series_counterflow_unit_effectiveness, [effectiveness, cr], units, [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine series_counterflow_unit_effectiveness_unc
 
   subroutine series_parallel_effectiveness_unc(unit_effectiveness, cr, units, value, err, corr)
-    type(hx_measured), intent(in) :: unit_effectiveness
-    type(hx_measured), intent(in) :: cr
     integer, intent(in) :: units
+    type(hx_measured), intent(in) :: unit_effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'unit_effectiveness', 'cr']
-    w_v = [unit_effectiveness%value, cr%value]
-    w_s = [unit_effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_series_parallel_effectiveness_u(w_v, w_s, c_loc(w_c), int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_series_parallel_effectiveness_u(w_v, w_s, c_null_ptr, int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_series_parallel_effectiveness, [unit_effectiveness, cr], units, [character(len=24) :: 'unit_effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine series_parallel_effectiveness_unc
 
   subroutine series_parallel_unit_effectiveness_unc(effectiveness, cr, units, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
     integer, intent(in) :: units
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_series_parallel_unit_effectiveness_u(w_v, w_s, c_loc(w_c), int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_series_parallel_unit_effectiveness_u(w_v, w_s, c_null_ptr, int(max(units, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_series_parallel_unit_effectiveness, [effectiveness, cr], units, [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine series_parallel_unit_effectiveness_unc
 
   subroutine shell_tube_correction_factor_unc(p, r, shell_passes, value, err, corr)
-    type(hx_measured), intent(in) :: p
-    type(hx_measured), intent(in) :: r
     integer, intent(in) :: shell_passes
+    type(hx_measured), intent(in) :: p, r
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'p', 'r']
-    w_v = [p%value, r%value]
-    w_s = [p%std_dev, r%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_shell_tube_correction_factor_u(w_v, w_s, c_loc(w_c), int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_shell_tube_correction_factor_u(w_v, w_s, c_null_ptr, int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_shell_tube_correction_factor, [p, r], shell_passes, [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine shell_tube_correction_factor_unc
 
   subroutine shell_tube_effectiveness_unc(ntu, cr, shell_passes, value, err, corr)
-    type(hx_measured), intent(in) :: ntu
-    type(hx_measured), intent(in) :: cr
     integer, intent(in) :: shell_passes
+    type(hx_measured), intent(in) :: ntu, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'ntu', 'cr']
-    w_v = [ntu%value, cr%value]
-    w_s = [ntu%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_shell_tube_effectiveness_u(w_v, w_s, c_loc(w_c), int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_shell_tube_effectiveness_u(w_v, w_s, c_null_ptr, int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_shell_tube_effectiveness, [ntu, cr], shell_passes, [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine shell_tube_effectiveness_unc
 
   subroutine shell_tube_max_p_unc(r, shell_passes, value, err, corr)
-    type(hx_measured), intent(in) :: r
     integer, intent(in) :: shell_passes
+    type(hx_measured), intent(in) :: r
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(1), w_s(1), w_ov(1), w_os(1), w_og(1)
-    real(c_double), target :: w_c(1)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(1) = [character(len=24) :: 'r']
-    w_v = [r%value]
-    w_s = [r%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 1
-        do w_j = 1, 1
-          w_c((w_i - 1) * 1 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_shell_tube_max_p_u(w_v, w_s, c_loc(w_c), int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_shell_tube_max_p_u(w_v, w_s, c_null_ptr, int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:1), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_shell_tube_max_p, [r], shell_passes, [character(len=24) :: 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine shell_tube_max_p_unc
 
   subroutine shell_tube_ntu_unc(effectiveness, cr, shell_passes, value, err, corr)
-    type(hx_measured), intent(in) :: effectiveness
-    type(hx_measured), intent(in) :: cr
     integer, intent(in) :: shell_passes
+    type(hx_measured), intent(in) :: effectiveness, cr
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(2), w_s(2), w_ov(1), w_os(1), w_og(2)
-    real(c_double), target :: w_c(4)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(2) = [character(len=24) :: 'effectiveness', 'cr']
-    w_v = [effectiveness%value, cr%value]
-    w_s = [effectiveness%std_dev, cr%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 2
-        do w_j = 1, 2
-          w_c((w_i - 1) * 2 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_shell_tube_ntu_u(w_v, w_s, c_loc(w_c), int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_shell_tube_ntu_u(w_v, w_s, c_null_ptr, int(max(shell_passes, 0), c_int32_t), w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:2), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_tail(c_shell_tube_ntu, [effectiveness, cr], shell_passes, [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine shell_tube_ntu_unc
 
   subroutine size_ua_unc(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: c_hot
-    type(hx_measured), intent(in) :: c_cold
-    type(hx_measured), intent(in) :: duty
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: t_hot_in, t_cold_in, c_hot, c_cold, duty
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(5), w_s(5), w_ov(1), w_os(1), w_og(5)
-    real(c_double), target :: w_c(25)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(5) = [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'duty']
-    w_v = [t_hot_in%value, t_cold_in%value, c_hot%value, c_cold%value, duty%value]
-    w_s = [t_hot_in%std_dev, t_cold_in%std_dev, c_hot%std_dev, c_cold%std_dev, duty%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 5
-        do w_j = 1, 5
-          w_c((w_i - 1) * 5 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_size_ua_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_size_ua_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:5), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_arr(c_size_ua, arrangement, shell_passes, [t_hot_in, t_cold_in, c_hot, c_cold, duty], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'duty'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine size_ua_unc
 
   subroutine ua_from_temperatures_unc(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty, value, err, corr)
-    integer, intent(in) :: arrangement
-    integer, intent(in) :: shell_passes
-    type(hx_measured), intent(in) :: t_hot_in
-    type(hx_measured), intent(in) :: t_hot_out
-    type(hx_measured), intent(in) :: t_cold_in
-    type(hx_measured), intent(in) :: t_cold_out
-    type(hx_measured), intent(in) :: duty
+    integer, intent(in) :: arrangement, shell_passes
+    type(hx_measured), intent(in) :: t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
-    real(c_double) :: w_v(5), w_s(5), w_ov(1), w_os(1), w_og(5)
-    real(c_double), target :: w_c(25)
-    integer(c_int32_t) :: w_on(1), w_status
-    type(u_detail) :: w_detail
-    integer :: w_i, w_j
-    character(len=24), parameter :: w_names(5) = [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out', 'duty']
-    w_v = [t_hot_in%value, t_hot_out%value, t_cold_in%value, t_cold_out%value, duty%value]
-    w_s = [t_hot_in%std_dev, t_hot_out%std_dev, t_cold_in%std_dev, t_cold_out%std_dev, duty%std_dev]
-    w_ov = 0.0_c_double
-    w_os = 0.0_c_double
-    w_og = 0.0_c_double
-    w_on = 0_c_int32_t
-    if (present(corr)) then
-      if (size(corr, 1) /= 5 .or. size(corr, 2) /= 5) then
-        call corr_shape_error(err)
-        return
-      end if
-      do w_i = 1, 5
-        do w_j = 1, 5
-          w_c((w_i - 1) * 5 + w_j) = corr(w_i, w_j)
-        end do
-      end do
-      w_status = c_ua_from_temperatures_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_loc(w_c), w_ov, w_os, w_on, w_og, w_detail)
-    else
-      w_status = c_ua_from_temperatures_u(int(arrangement, c_int32_t), int(max(shell_passes, 0), c_int32_t), w_v, w_s, c_null_ptr, w_ov, w_os, w_on, w_og, w_detail)
-    end if
-    call error_from_detail(w_status, w_detail, err)
-    if (w_status /= 0) return
-    call store(w_ov(1), w_os(1), w_on(1), w_og(1:5), w_names, value)
+    type(hx_uncertain) :: w(1)
+    call run_arr(c_ua_from_temperatures, arrangement, shell_passes, [t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out', 'duty'], corr, w, err)
+    if (err%ok()) value = w(1)
   end subroutine ua_from_temperatures_unc
+
+  subroutine prepare(x, corr, v, s, c, err)
+    type(hx_measured), intent(in) :: x(:)
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double), intent(out) :: v(size(x)), s(size(x)), c(size(x) * size(x))
+    type(hx_error), intent(inout) :: err
+    integer :: i, j
+    v = x%value
+    s = x%std_dev
+    c = 0.0_c_double
+    if (.not. present(corr)) return
+    if (size(corr, 1) /= size(x) .or. size(corr, 2) /= size(x)) then
+      err%status = hx_invalid_input
+      err%kind = hx_invalid_input
+      err%kind_name = 'invalid_input'
+      err%field = 'corr'
+      err%reason = 'corr must have one row and one column per input'
+      return
+    end if
+    do i = 1, size(x)
+      do j = 1, size(x)
+        c((i - 1) * size(x) + j) = corr(i, j)
+      end do
+    end do
+  end subroutine prepare
+
+  subroutine run_plain(f, x, names, corr, out, err)
+    procedure(plain_fn) :: f
+    type(hx_measured), intent(in) :: x(:)
+    character(len=24), intent(in) :: names(:)
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain), intent(inout) :: out(:)
+    type(hx_error), intent(out) :: err
+    real(c_double) :: v(size(x)), s(size(x)), ov(size(out)), os(size(out)), og(size(out) * size(x))
+    real(c_double), target :: c(size(x) * size(x))
+    integer(c_int32_t) :: on(size(out)), status
+    type(u_detail) :: d
+    call prepare(x, corr, v, s, c, err)
+    if (err%status /= 0) return
+    status = f(v, s, merge(c_loc(c), c_null_ptr, present(corr)), ov, os, on, og, d)
+    call finish(status, d, ov, os, on, og, names, out, err)
+  end subroutine run_plain
+
+  subroutine run_arr(f, arrangement, passes, x, names, corr, out, err)
+    procedure(arr_fn) :: f
+    integer, intent(in) :: arrangement, passes
+    type(hx_measured), intent(in) :: x(:)
+    character(len=24), intent(in) :: names(:)
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain), intent(inout) :: out(:)
+    type(hx_error), intent(out) :: err
+    real(c_double) :: v(size(x)), s(size(x)), ov(size(out)), os(size(out)), og(size(out) * size(x))
+    real(c_double), target :: c(size(x) * size(x))
+    integer(c_int32_t) :: on(size(out)), status
+    type(u_detail) :: d
+    call prepare(x, corr, v, s, c, err)
+    if (err%status /= 0) return
+    status = f(int(arrangement, c_int32_t), int(max(passes, 0), c_int32_t), v, s, &
+        merge(c_loc(c), c_null_ptr, present(corr)), ov, os, on, og, d)
+    call finish(status, d, ov, os, on, og, names, out, err)
+  end subroutine run_arr
+
+  subroutine run_tail(f, x, count, names, corr, out, err)
+    procedure(tail_fn) :: f
+    integer, intent(in) :: count
+    type(hx_measured), intent(in) :: x(:)
+    character(len=24), intent(in) :: names(:)
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain), intent(inout) :: out(:)
+    type(hx_error), intent(out) :: err
+    real(c_double) :: v(size(x)), s(size(x)), ov(size(out)), os(size(out)), og(size(out) * size(x))
+    real(c_double), target :: c(size(x) * size(x))
+    integer(c_int32_t) :: on(size(out)), status
+    type(u_detail) :: d
+    call prepare(x, corr, v, s, c, err)
+    if (err%status /= 0) return
+    status = f(v, s, merge(c_loc(c), c_null_ptr, present(corr)), int(max(count, 0), c_int32_t), &
+        ov, os, on, og, d)
+    call finish(status, d, ov, os, on, og, names, out, err)
+  end subroutine run_tail
+
+  !> Sets err; on success stores each output with its note (the input is named in the text).
+  subroutine finish(status, d, ov, os, on, og, names, out, err)
+    integer(c_int32_t), intent(in) :: status, on(:)
+    type(u_detail), intent(in) :: d
+    real(c_double), intent(in) :: ov(:), os(:), og(:)
+    character(len=24), intent(in) :: names(:)
+    type(hx_uncertain), intent(inout) :: out(:)
+    type(hx_error), intent(inout) :: err
+    integer :: j, kind, pos
+    call hx_error_from_c(status, d%field, d%reason, err)
+    if (status /= 0) return
+    do j = 1, size(out)
+      out(j)%value = ov(j)
+      out(j)%std_dev = os(j)
+      out(j)%gradient = og((j - 1) * size(names) + 1:j * size(names))
+      out(j)%note = int(on(j))
+      out(j)%note_text = ''
+      if (on(j) == 0) cycle
+      kind = iand(int(on(j)), 255)
+      pos = int(on(j)) / 256
+      out(j)%note_text = merge('unavailable', 'near_limit ', kind == 2)
+      if (pos >= 1 .and. pos <= size(names)) then
+        out(j)%note_text = trim(out(j)%note_text) // ': input ' // trim(names(pos))
+      else
+        out(j)%note_text = trim(out(j)%note_text) // ': no named input'
+      end if
+      if (kind == 2) out(j)%note_text = trim(out(j)%note_text) // '; value and std_dev are NaN'
+    end do
+  end subroutine finish
 
   !> Text of the note of a result: blank when there is nothing to report.
   function hx_note_text(item) result(text)
@@ -2002,48 +719,5 @@ contains
     character(len=:), allocatable :: text
     text = trim(item%note_text)
   end function hx_note_text
-
-  subroutine store(w_value, w_std, w_note, w_grad, w_names, item)
-    real(c_double), intent(in) :: w_value, w_std, w_grad(:)
-    integer(c_int32_t), intent(in) :: w_note
-    character(len=24), intent(in) :: w_names(:)
-    type(hx_uncertain), intent(inout) :: item
-    integer :: w_kind, w_pos
-    item%value = w_value
-    item%std_dev = w_std
-    item%gradient = w_grad
-    item%note = int(w_note)
-    item%note_text = ''
-    if (w_note == 0) return
-    w_kind = iand(int(w_note), 255)
-    w_pos = int(w_note) / 256
-    if (w_kind == 2) then
-      item%note_text = 'unavailable'
-    else
-      item%note_text = 'near_limit'
-    end if
-    if (w_pos >= 1 .and. w_pos <= size(w_names)) then
-      item%note_text = trim(item%note_text) // ': input ' // trim(w_names(w_pos))
-    else
-      item%note_text = trim(item%note_text) // ': no named input'
-    end if
-    if (w_kind == 2) item%note_text = trim(item%note_text) // '; value and std_dev are NaN'
-  end subroutine store
-
-  subroutine error_from_detail(status, detail, err)
-    integer(c_int32_t), intent(in) :: status
-    type(u_detail), intent(in) :: detail
-    type(hx_error), intent(out) :: err
-    call hx_error_from_c(status, detail%field, detail%reason, err)
-  end subroutine error_from_detail
-
-  subroutine corr_shape_error(err)
-    type(hx_error), intent(out) :: err
-    err%status = hx_invalid_input
-    err%kind = hx_invalid_input
-    err%kind_name = 'invalid_input'
-    err%field = 'corr'
-    err%reason = 'corr must have one row and one column per input'
-  end subroutine corr_shape_error
 
 end module ricemath_hx_uncertain
