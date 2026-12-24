@@ -1,0 +1,3 @@
+HX-UNCERTAIN-07-GO-1: copy the reference table for the module alone
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
