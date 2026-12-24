@@ -125,7 +125,7 @@ Every function takes `float64` or `float32` values. Go finds the type from the a
 - [`Ntu`](#ntu)
 - [`SizeUa`](#sizeua)
 
-Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite, phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, correction_factor_u, correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, mean_temperature_difference_u, mean_temperature_difference_propagate, p_and_r_u, p_and_r_propagate, ua_from_temperatures_u, ua_from_temperatures_propagate, shell_j2_correction_factor_u, shell_j2_correction_factor_propagate, shell_tube_effectiveness_u, shell_tube_effectiveness_propagate, shell_tube_ntu_u, shell_tube_ntu_propagate, series_counterflow_effectiveness_u, series_counterflow_effectiveness_propagate, series_counterflow_unit_effectiveness_u, series_counterflow_unit_effectiveness_propagate, series_parallel_effectiveness_u, series_parallel_effectiveness_propagate, series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate, counterflow_effectiveness_u, counterflow_effectiveness_propagate, parallel_flow_effectiveness_u, parallel_flow_effectiveness_propagate, phase_change_effectiveness_u, phase_change_effectiveness_propagate, counterflow_temperatures_at_u, counterflow_temperatures_at_propagate, parallel_flow_temperatures_at_u, parallel_flow_temperatures_at_propagate, effectiveness_u, effectiveness_propagate, ntu_u, ntu_propagate, rate_u, rate_propagate, size_ua_u, size_ua_propagate
+Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, correction_factor_u, correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, shell_j2_correction_factor_u, shell_j2_correction_factor_propagate, shell_tube_effectiveness_u, shell_tube_effectiveness_propagate, shell_tube_ntu_u, shell_tube_ntu_propagate, series_counterflow_effectiveness_u, series_counterflow_effectiveness_propagate, series_counterflow_unit_effectiveness_u, series_counterflow_unit_effectiveness_propagate, series_parallel_effectiveness_u, series_parallel_effectiveness_propagate, series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate, counterflow_effectiveness_u, counterflow_effectiveness_propagate, parallel_flow_effectiveness_u, parallel_flow_effectiveness_propagate, phase_change_effectiveness_u, phase_change_effectiveness_propagate, effectiveness_u, effectiveness_propagate, ntu_u, ntu_propagate, rate_u, rate_propagate, size_ua_u, size_ua_propagate
 The batch functions are in the Rust library only.
 The Rust functions that work on number types are not in Go, because Go already has them.
 
@@ -1422,6 +1422,206 @@ fmt.Printf("%.6f\n", value)
 ```
 
 - **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
+
+### `PAndRU`
+
+**In plain words:** Same as `p_and_r`, and it also gives the uncertainty of the result.
+
+- **Call:** `func PAndRU[T Float](tIn, tOut, tOtherIn, tOtherOut Measured[T]) ([2]Result[T], error)`.
+- **Inputs:** One `Measured[T]` for each input of `PAndR`, in the same order.
+- **Result:** `[2]Result[T]`: P and R, each with its StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.PAndRU(hthx.Measured[float64]{Value: 20, StdDev: 0.5}, hthx.Measured[float64]{Value: 50, StdDev: 0.5}, hthx.Measured[float64]{Value: 100, StdDev: 0.5}, hthx.Measured[float64]{Value: 60, StdDev: 0.5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r[0].StdDev)
+```
+
+```text
+0.007734
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `PAndRPropagate`
+
+**In plain words:** Same as `p_and_r_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func PAndRPropagate[T Float](values, stdDevs []T, corr [][]T) ([2]Result[T], error)`.
+- **Inputs:** Slices of values and std_devs, and a correlation matrix (`nil` is the identity).
+- **Result:** `[2]Result[T]`: P and R, each with its StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.PAndRPropagate([]float64{20, 50, 100, 60}, []float64{0.5, 0.5, 0.5, 0.5}, nil)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r[1].Gradient[0])
+```
+
+```text
+0.044444
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `MeanTemperatureDifferenceU`
+
+**In plain words:** Same as `mean_temperature_difference`, and it also gives the uncertainty of the result.
+
+- **Call:** `func MeanTemperatureDifferenceU[T Float](arrangement Arrangement, tHotIn, tHotOut, tColdIn, tColdOut Measured[T]) (Result[T], error)`.
+- **Inputs:** The arrangement, and one `Measured[T]` for each temperature.
+- **Result:** `Result[T]` with StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.MeanTemperatureDifferenceU(hthx.Counterflow(), hthx.Measured[float64]{Value: 100, StdDev: 0.5}, hthx.Measured[float64]{Value: 60, StdDev: 0.5}, hthx.Measured[float64]{Value: 20, StdDev: 0.5}, hthx.Measured[float64]{Value: 50, StdDev: 0.5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r.StdDev)
+```
+
+```text
+0.503461
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `MeanTemperatureDifferencePropagate`
+
+**In plain words:** Same as `mean_temperature_difference_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func MeanTemperatureDifferencePropagate[T Float](arrangement Arrangement, values, stdDevs []T, corr [][]T) (Result[T], error)`.
+- **Inputs:** The arrangement, slices of values and std_devs, and a correlation matrix (`nil` is the identity).
+- **Result:** `Result[T]` with StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.MeanTemperatureDifferencePropagate(hthx.Counterflow(), []float64{100, 60, 20, 50}, []float64{0.5, 0.5, 0.5, 0.5}, nil)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r.Gradient[0])
+```
+
+```text
+0.464795
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `PhaseChangeNtuU`
+
+**In plain words:** Same as `phase_change_ntu`, and it also gives the uncertainty of the result.
+
+- **Call:** `func PhaseChangeNtuU[T Float](effectiveness Measured[T]) (Result[T], error)`.
+- **Inputs:** One `Measured[T]` for `effectiveness`.
+- **Result:** `Result[T]` with StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.PhaseChangeNtuU(hthx.Measured[float64]{Value: 0.5, StdDev: 0.01})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r.StdDev)
+```
+
+```text
+0.020000
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `PhaseChangeNtuPropagate`
+
+**In plain words:** Same as `phase_change_ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func PhaseChangeNtuPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`.
+- **Inputs:** Slices of one value and one std_dev, and a correlation matrix (`nil` is the identity).
+- **Result:** `Result[T]` with StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.PhaseChangeNtuPropagate([]float64{0.5}, []float64{0.01}, nil)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r.Gradient[0])
+```
+
+```text
+2.000000
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `UaFromTemperaturesU`
+
+**In plain words:** Same as `ua_from_temperatures`, and it also gives the uncertainty of the result.
+
+- **Call:** `func UaFromTemperaturesU[T Float](arrangement Arrangement, tHotIn, tHotOut, tColdIn, tColdOut, duty Measured[T]) (Result[T], error)`.
+- **Inputs:** The arrangement, and one `Measured[T]` for each temperature and for the duty.
+- **Result:** `Result[T]` with StdDev and Warning.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.UaFromTemperaturesU(hthx.Counterflow(), hthx.Measured[float64]{Value: 100, StdDev: 0.5}, hthx.Measured[float64]{Value: 60, StdDev: 0.5}, hthx.Measured[float64]{Value: 20, StdDev: 0.5}, hthx.Measured[float64]{Value: 50, StdDev: 0.5}, hthx.Measured[float64]{Value: 1000, StdDev: 10})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r.StdDev)
+```
+
+```text
+0.335615
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
+
+### `UaFromTemperaturesPropagate`
+
+**In plain words:** Same as `ua_from_temperatures_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+- **Call:** `func UaFromTemperaturesPropagate[T Float](arrangement Arrangement, values, stdDevs []T, corr [][]T) (Result[T], error)`.
+- **Inputs:** The arrangement, slices of five values and std_devs, and a correlation matrix (`nil` is the identity).
+- **Result:** `Result[T]` with StdDev, Warning and Gradient.
+- **Errors:** A std_dev or the correlation matrix that is not valid returns an error that matches `ErrBadStdDev` or `ErrBadCorrelation` with `errors.Is`; an error of the plain call is returned as it is; a result with no finite std_dev matches `ErrUnavailable`.
+- **Example:**
+
+```go
+r, err := hthx.UaFromTemperaturesPropagate(hthx.Counterflow(), []float64{100, 60, 20, 50, 1000}, []float64{0.5, 0.5, 0.5, 0.5, 10}, nil)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", r.Gradient[4])
+```
+
+```text
+0.022314
+```
+
+- **Method:** Propagates the exact derivatives with the input std_dev values (the correction factor of an arrangement without a closed form uses a central difference of the plain call).
 
 ## Errors
 
