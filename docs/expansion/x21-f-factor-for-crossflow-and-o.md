@@ -51,4 +51,4 @@ Left out (not built in this run; the derivation and the independent ODE referenc
 
 Later tasks for other languages: bind only the one signature above.
 
-Rust only until the language tasks: crossflow_both_mixed_correction_factor
+Python, Perl and R expose crossflow_both_mixed_correction_factor (part 2); the C header, Java, MATLAB and Excel XLL did in part 1.

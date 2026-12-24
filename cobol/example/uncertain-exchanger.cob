@@ -1,0 +1,61 @@
+IDENTIFICATION DIVISION.
+PROGRAM-ID. UNCERTAIN-EXCHANGER.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMHXCONST.
+COPY RMHXTYPES.
+COPY RMHXUDATA.
+01 WS-SHOW PIC -(5)9.9(6).
+01 WS-NTU COMP-2 VALUE 1.5.
+01 WS-CR COMP-2 VALUE 0.5.
+01 WS-EFFECTIVENESS COMP-2.
+
+PROCEDURE DIVISION.
+MAIN-PARAGRAPH.
+    *> The plain call: one number per input, one number back.
+    CALL "rm_hx_counterflow_effectiveness" USING
+        BY VALUE WS-NTU WS-CR
+        BY REFERENCE WS-EFFECTIVENESS RM-HX-ERROR-DETAIL
+        RETURNING RM-HX-STATUS
+    END-CALL
+    MOVE WS-EFFECTIVENESS TO WS-SHOW
+    DISPLAY "plain effectiveness " FUNCTION TRIM(WS-SHOW)
+
+    *> The uncertain call: the same inputs, each with a standard deviation.
+    MOVE 1.5 TO RM-HX-U-VALUE(1)
+    MOVE 0.05 TO RM-HX-U-STD-DEV(1)
+    MOVE 0.5 TO RM-HX-U-VALUE(2)
+    MOVE 0.02 TO RM-HX-U-STD-DEV(2)
+    PERFORM RM-HX-COUNTERFLOW-EFFECTIVENESS-U
+    PERFORM SHOW-RESULT
+
+    *> An input close to its limit: the result is complete, and the note names the input.
+    MOVE 0.01 TO RM-HX-U-VALUE(1)
+    MOVE 0.01 TO RM-HX-U-STD-DEV(1)
+    PERFORM RM-HX-COUNTERFLOW-EFFECTIVENESS-U
+    PERFORM SHOW-RESULT
+
+    *> A value outside the range is an error, as in the plain call.
+    MOVE -1 TO RM-HX-U-VALUE(1)
+    PERFORM RM-HX-COUNTERFLOW-EFFECTIVENESS-U
+    PERFORM SHOW-RESULT
+    STOP RUN.
+
+SHOW-RESULT.
+    IF RM-HX-STATUS NOT = RM-HX-OK
+        DISPLAY "error, status " RM-HX-STATUS
+    ELSE
+        MOVE RM-HX-U-OUT-VALUE(1) TO WS-SHOW
+        DISPLAY "effectiveness " FUNCTION TRIM(WS-SHOW) " +/- " NO ADVANCING
+        MOVE RM-HX-U-OUT-STD-DEV(1) TO WS-SHOW
+        DISPLAY FUNCTION TRIM(WS-SHOW)
+        IF RM-HX-U-OUT-NOTE(1) = 0
+            DISPLAY "note: none"
+        ELSE
+            MOVE RM-HX-U-OUT-NOTE(1) TO RM-HX-U-NOTE-CODE
+            PERFORM RM-HX-NOTE-TEXT-U
+            DISPLAY "note: " FUNCTION TRIM(RM-HX-U-NOTE-TEXT)
+        END-IF
+    END-IF.
+
+COPY RMHXUCALL.

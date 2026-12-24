@@ -88,17 +88,25 @@ arrangement_codes <- c(counterflow = 0L, parallel_flow = 1L, shell_tube = 2L,
 
 # Call the C library. Returns list(status, field, reason, values) and never stops on a bad input.
 .native <- function(index, single, args) {
+  uncertain <- FALSE
   values <- vapply(args, function(x) {
     if (!(is.numeric(x) || is.logical(x)) || length(x) != 1L) {
+      # Only here, after the plain path found a non-number, is the class looked at.
+      if (inherits(x, "uncertain")) {
+        uncertain <<- TRUE
+        return(NA_real_)
+      }
       stop("each input must be one number", call. = FALSE)
     }
     as.numeric(x)
   }, numeric(1))
+  if (uncertain) return(NULL)
   .Call(rm_r_call, as.integer(index), as.logical(single), unname(values))
 }
 
 .run <- function(index, single, args, name) {
   out <- .native(index, single, args)
+  if (is.null(out)) return(.uncertain_call(index, single, args, name))
   if (out[[1L]] != 0L) stop(.ricemath_error(out[[1L]], out[[2L]], out[[3L]]))
   names(out[[4L]]) <- .result_names(name)
   out[[4L]]

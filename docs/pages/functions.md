@@ -1357,6 +1357,18 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Counterflow ntu1 divided by the X ntu1.
 
+## Uncertain calls — the plain call and the call with uncertainty
+
+Each function above has an uncertain form. Plain calls do not change.
+The uncertain form takes a value and a standard deviation for each real input.
+It returns the value of the plain call, a standard deviation, the gradient and any warnings.
+A `near_limit` warning means that an input is near a corner or an input limit.
+
+| Plain call | Uncertain call |
+|---|---|
+| `counterflow_effectiveness(ntu, cr)` returns a number. | `counterflow_effectiveness_u(...)` returns the same number, a standard deviation, the gradient and warnings. |
+| `phase_change_ntu(effectiveness)` returns a number. | `phase_change_ntu_u(...)` returns the same number, a standard deviation, the gradient and warnings. |
+
 ### phase_change_ntu_u
 
 **In plain words:** Same as `phase_change_ntu`, and it also gives the uncertainty of the result.
@@ -2124,6 +2136,10 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
+
+## COBOL names
+
+In COBOL each function has the C name `rm_hx_<function>`. The uncertain form is the paragraph `RM-HX-<FUNCTION>-U`, which takes a value and a standard deviation for each input in the order of the plain call and sets a note field. The COBOL page is `cobol/README.md`. Plain calls do not change.
 
 ## Words to know
 

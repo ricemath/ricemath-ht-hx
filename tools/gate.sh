@@ -694,6 +694,11 @@ test -s target/fortran/example.expected
   fpm run --example rate_exchanger --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib" > example.actual)
 diff -u target/fortran/example.expected "$FORTRAN_DIR/example.actual"
 
+step "COBOL: generated copybooks current; -U entries, reference table, notes and examples (cobol/)"
+require_tool cobc
+python3 -I cobol/tools/gen_cobol.py --check
+cargo test --offline --locked $J --test cobol_uncertain
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

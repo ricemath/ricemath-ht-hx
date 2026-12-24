@@ -3,7 +3,8 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter       qw(import);
-use Carp           qw(croak);
+use Carp           qw(carp croak);
+use Scalar::Util   qw(blessed);
 use File::Basename qw(dirname);
 use Cwd            qw(abs_path);
 use File::Spec;
@@ -165,15 +166,152 @@ my %record_kinds = (
     crossflow_both_mixed_peak     => 'Peak',
 );
 
-for my $row (@functions) {
+# Uncertain calls: a plain call never reaches this code.
+my %output_names = (
+    p_and_r                       => [qw(p r)],
+    counterflow_temperatures_at   => [qw(hot cold)],
+    parallel_flow_temperatures_at => [qw(hot cold)],
+    rate                          => [qw(duty t_hot_out t_cold_out)],
+    crossflow_both_mixed_peak     => [qw(ntu effectiveness)],
+);
+my %whole_names = map { $_ => 1 } qw(arrangement a shell_passes units);
+
+sub _is_record {
+    my ($x) = @_;
+    return ref $x eq 'HASH' && exists $x->{value} && exists $x->{std_dev};
+}
+
+sub _is_correlation {
+    my ($x) = @_;
+    return ref $x eq 'HASH' && exists $x->{correlation} && !exists $x->{value};
+}
+
+# Splits the arguments into whole numbers, values and std_devs.
+sub _split_uncertain {
+    my ( $public, $args, $given ) = @_;
+    my %part = ( lead => [], tail => [], real => [], std => [], names => [] );
+    for my $i ( 0 .. $#{$args} ) {
+        my ( $name, $x ) = ( $args->[$i], $given->[$i] );
+        if ( $whole_names{$name} ) {
+            croak "$public: $name is exact and cannot carry std_dev\n" if ref $x eq 'HASH';
+            if ( $name eq 'arrangement' || $name eq 'a' ) {
+                push @{ $part{lead} }, ref $x eq 'ARRAY' ? @{$x} : ( $x, 0 );
+            }
+            else { push @{ $part{tail} }, $x; }
+            next;
+        }
+        if ( blessed $x ) {
+            croak
+                "$public: $name: an Uncertain object of the RiceMath uncertain library is not accepted;"
+                . " pass { value => ..., std_dev => ... }\n";
+        }
+        if ( ref $x && !_is_record($x) ) {
+            croak "$public: $name must be a number or { value => ..., std_dev => ... }\n";
+        }
+        push @{ $part{names} }, $name;
+        push @{ $part{real} },  _is_record($x) ? $x->{value}   : $x;
+        push @{ $part{std} },   _is_record($x) ? $x->{std_dev} : 0;
+    }
+    return \%part;
+}
+
+sub _uncertain_call {
+    my ( $call, $given, $correlation ) = @_;
+    my ( $public, $c_name, $narrow, $args ) = @{$call}{qw(public c_name narrow args)};
+    require FFI::Platypus::Buffer;
+    my $pack = $narrow ? 'f' : 'd';
+    my $size = $narrow ? 4   : 8;
+    my $part = _split_uncertain( $public, $args, $given );
+    my $n    = @{ $part->{real} };
+    my @flat;
+
+    if ( defined $correlation ) {
+        my $ok = ref $correlation eq 'ARRAY' && @{$correlation} == $n;
+        $ok &&= !grep { ref $_ ne 'ARRAY' || @{$_} != $n } @{$correlation};
+        croak "$public: correlation must be a $n by $n matrix of the real inputs\n" if !$ok;
+        @flat = map { @{$_} } @{$correlation};
+    }
+    my $base   = $public =~ s/_f32\z//rx;
+    my @fields = $output_names{$base} ? @{ $output_names{$base} } : ('value');
+    my $m      = @fields;
+    $ffi //= Math::RiceMath::HtHx::FFI::load();
+    my @lead  = @{ $part->{lead} };
+    my @tail  = @{ $part->{tail} };
+    my @types = (
+        ( @lead ? qw(sint32 uint32) : () ),
+        qw(opaque opaque opaque),
+        ( @tail ? 'uint32' : () ),
+        qw(opaque opaque opaque opaque),
+        'record(Math::RiceMath::HtHx::FFI::Detail)*'
+    );
+    my $function
+        = $ffi->function( $c_name . '_propagate' . ( $narrow ? '_f32' : q{} ), \@types, 'sint32' );
+    my %buf = (
+        v  => pack( "$pack*", @{ $part->{real} } ),
+        s  => pack( "$pack*", @{ $part->{std} } ),
+        c  => pack( "$pack*", @flat ),
+        ov => "\0" x ( $size * $m ),
+        os => "\0" x ( $size * $m ),
+        on => "\0" x ( 4 * $m ),
+        og => "\0" x ( $size * $m * $n ),
+    );
+    my %at     = map { $_ => ( FFI::Platypus::Buffer::scalar_to_buffer( $buf{$_} ) )[0] } keys %buf;
+    my $detail = Math::RiceMath::HtHx::FFI::Detail->new;
+    my $status = $function->call( @lead, $at{v}, $at{s}, ( defined $correlation ? $at{c} : undef ),
+        @tail, @at{qw(ov os on og)}, $detail );
+    if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
+    my @value = unpack "$pack*", $buf{ov};
+    my @sd    = unpack "$pack*", $buf{os};
+    my @note  = unpack 'l*',     $buf{on};
+    my @grad  = unpack "$pack*", $buf{og};
+    my ( %made, %unavailable, @warnings );
+
+    for my $k ( 0 .. $m - 1 ) {
+        my $kind = $note[$k] & 255;
+        if ( $kind == 2 ) {
+            $unavailable{ $fields[$k] }
+                = 'jump: the output has no value across the seam (its step is larger than 1 % of std_dev)';
+            $made{ $fields[$k] } = undef;
+            next;
+        }
+        my @own;
+        if ( $kind == 1 ) {
+            my $input = $part->{names}[ ( $note[$k] >> 8 ) - 1 ] // q{};
+            push @own,      { kind => 'near_limit', input => $input };
+            push @warnings, { kind => 'near_limit', input => $input };
+            carp
+                "$public: near_limit: input $input is within 2 standard deviations of its range limit";
+        }
+        $made{ $fields[$k] } = {
+            value    => $value[$k],
+            std_dev  => $sd[$k],
+            gradient => [ @grad[ $k * $n .. ( $k + 1 ) * $n - 1 ] ],
+            warnings => \@own,
+        };
+    }
+    if ( !grep { defined $_ } values %made ) {
+        my $reason = ( values %unavailable )[0];
+        Math::RiceMath::HtHx::Error::NoValue->throw(
+            {   status    => 2,
+                kind      => 2,
+                kind_name => 'no_value',
+                field     => q{},
+                reason    => $reason,
+                message   => "no_value: : $reason",
+            }
+        );
+    }
+    return { %{ $made{value} }, unavailable => {} } if $m == 1;
+    return { %made, unavailable => \%unavailable, warnings => \@warnings };
+}
+
+sub _make_wrapper {
+    my ( $row, $narrow ) = @_;
     my ( $name, $c_name, @args ) = @{$row};
-    for my $narrow ( 0, 1 ) {
+    {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
         my $scalar       = $narrow ? 'float' : 'double';
         my $record_kind  = $record_kinds{$name} // q{};
-        my $pair         = $record_kind eq 'Pair';
-        my $rating       = $record_kind eq 'Rating';
-        my $peak         = $record_kind eq 'Peak';
         my $structured   = length $record_kind;
         my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record_kind . ( $narrow ? '32' : q{} );
         my $arranged     = $args[0] eq 'arrangement' || $args[0] eq 'a';
@@ -182,7 +320,18 @@ for my $row (@functions) {
         my $function;
         my $wrapper = sub {
             my @values = @_;
+            my $correlation;
+            if ( @values == @args + 1 && _is_correlation( $values[-1] ) ) {
+                $correlation = pop(@values)->{correlation};
+            }
             if ( @values != @args ) { croak "$public expects " . scalar(@args) . " arguments\n"; }
+
+         # The plain path comes first; a record is looked for only when an argument is not a number.
+            if ( defined $correlation || grep { ref $_ && ref $_ ne 'ARRAY' } @values ) {
+                my %call
+                    = ( public => $public, c_name => $c_name, narrow => $narrow, args => \@args );
+                return _uncertain_call( \%call, \@values, $correlation );
+            }
 
             # An arrangement is a C code, or [code, shell_passes] for shell-and-tube.
             if ($arranged) {
@@ -203,17 +352,33 @@ for my $row (@functions) {
             my $out    = $structured ? $result_class->new : 0;
             my $status = $function->call( @values, $structured ? $out : \$out, $detail );
             if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
-            return [ $out->first, $out->second ]                            if $pair;
-            return { map { $_ => $out->$_ } qw(duty t_hot_out t_cold_out) } if $rating;
-            return $peak ? { ntu => $out->ntu, effectiveness => $out->effectiveness } : $out;
+            return _plain_result( $record_kind, $out );
         };
-        {
-            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.
-            *{$public} = $wrapper;
-        }
+        return ( $public, $wrapper );
+    }
+    return;
+}
+
+# Turns the C record of a plain call into the Perl return value.
+sub _plain_result {
+    my ( $record_kind, $out ) = @_;
+    return [ $out->first, $out->second ] if $record_kind eq 'Pair';
+    return { map { $_ => $out->$_ } qw(duty t_hot_out t_cold_out) }   if $record_kind eq 'Rating';
+    return { ntu => $out->ntu, effectiveness => $out->effectiveness } if $record_kind eq 'Peak';
+    return $out;
+}
+
+sub _install_function {
+    my ($row) = @_;
+    for my $narrow ( 0, 1 ) {
+        my ( $public, $wrapper ) = _make_wrapper( $row, $narrow );
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.
+        *{$public} = $wrapper;
         push @EXPORT_OK, $public;
     }
+    return;
 }
+_install_function($_) for @functions;
 1;
 __END__
 =encoding UTF-8
