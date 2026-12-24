@@ -84,7 +84,7 @@
     }
   }
   rows <- .correlation(xs, stds)
-  out <- .Call(rm_r_propagate, as.integer(index), as.logical(single), ints, vals, stds, rows)
+  out <- .propagate(as.integer(index), as.logical(single), ints, vals, stds, rows)
   if (out[[1L]] != 0L) stop(.ricemath_error(out[[1L]], out[[2L]], out[[3L]]))
   names_out <- .result_names(name)
   if (is.null(names_out)) names_out <- name
@@ -123,6 +123,11 @@
   if (m == 1L) return(results[[1L]])
   names(results) <- names_out
   structure(c(results, list(unavailable = unavailable)), class = "ricemath_uncertain_result")
+}
+
+# One place that calls the C entry point, so a test can replace it.
+.propagate <- function(index, single, ints, vals, stds, rows) {
+  .Call(rm_r_propagate, index, single, ints, vals, stds, rows)
 }
 
 #' Print a result with an uncertain value in each field.

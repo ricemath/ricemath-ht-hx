@@ -136,9 +136,9 @@ test_that("corner", {
 })
 
 test_that("jump", {
-  real <- .Call
-  fake <- function(sym, ...) {
-    out <- real(sym, ...)
+  real <- ricemathhthx:::.propagate
+  fake <- function(...) {
+    out <- real(...)
     if (is.list(out) && length(out) == 7L) {
       out[[6L]][2L] <- 2L
       out[[4L]][2L] <- NaN
@@ -146,7 +146,7 @@ test_that("jump", {
     }
     out
   }
-  testthat::local_mocked_bindings(.Call = fake, .package = "ricemathhthx")
+  testthat::local_mocked_bindings(.propagate = fake, .package = "ricemathhthx")
   r <- counterflow_temperatures_at(new_u(100, 1), 20, 2, 3, 4, 0.5)
   expect_true(is.na(r$t_cold))
   expect_named(r$unavailable, "t_cold")
