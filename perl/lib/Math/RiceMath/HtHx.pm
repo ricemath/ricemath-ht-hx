@@ -181,12 +181,15 @@ sub _split_uncertain {
         my ( $name, $x ) = ( $args->[$i], $given->[$i] );
         if ( $whole_names{$name} ) {
             croak "$public: $name is exact and cannot carry std_dev\n" if ref $x eq 'HASH';
-            if   ( $name eq 'arrangement' || $name eq 'a' ) { push @{ $part{lead} }, ref $x eq 'ARRAY' ? @{$x} : ( $x, 0 ); }
-            else                                            { push @{ $part{tail} }, $x; }
+            if ( $name eq 'arrangement' || $name eq 'a' ) {
+                push @{ $part{lead} }, ref $x eq 'ARRAY' ? @{$x} : ( $x, 0 );
+            }
+            else { push @{ $part{tail} }, $x; }
             next;
         }
-        if ( blessed $x) {
-            croak "$public: $name: an Uncertain object of the RiceMath uncertain library is not accepted;"
+        if ( blessed $x ) {
+            croak
+                "$public: $name: an Uncertain object of the RiceMath uncertain library is not accepted;"
                 . " pass { value => ..., std_dev => ... }\n";
         }
         if ( ref $x && !_is_record($x) ) {
@@ -200,20 +203,22 @@ sub _split_uncertain {
 }
 
 sub _uncertain_call {
-    my ( $public, $c_name, $narrow, $args, $given, $correlation ) = @_;
+    my ( $call, $given, $correlation ) = @_;
+    my ( $public, $c_name, $narrow, $args ) = @{$call}{qw(public c_name narrow args)};
     require FFI::Platypus::Buffer;
     my $pack = $narrow ? 'f' : 'd';
     my $size = $narrow ? 4   : 8;
     my $part = _split_uncertain( $public, $args, $given );
     my $n    = @{ $part->{real} };
     my @flat;
+
     if ( defined $correlation ) {
         my $ok = ref $correlation eq 'ARRAY' && @{$correlation} == $n;
         $ok &&= !grep { ref $_ ne 'ARRAY' || @{$_} != $n } @{$correlation};
         croak "$public: correlation must be a $n by $n matrix of the real inputs\n" if !$ok;
         @flat = map { @{$_} } @{$correlation};
     }
-    my $base   = $public =~ s/_f32\z//r;
+    my $base   = $public =~ s/_f32\z//rx;
     my @fields = $output_names{$base} ? @{ $output_names{$base} } : ('value');
     my $m      = @fields;
     $ffi //= Math::RiceMath::HtHx::FFI::load();
@@ -239,10 +244,8 @@ sub _uncertain_call {
     );
     my %at     = map { $_ => ( FFI::Platypus::Buffer::scalar_to_buffer( $buf{$_} ) )[0] } keys %buf;
     my $detail = Math::RiceMath::HtHx::FFI::Detail->new;
-    my $status = $function->call(
-        @lead, $at{v}, $at{s}, ( defined $correlation ? $at{c} : undef ),
-        @tail, @at{qw(ov os on og)}, $detail
-    );
+    my $status = $function->call( @lead, $at{v}, $at{s}, ( defined $correlation ? $at{c} : undef ),
+        @tail, @at{qw(ov os on og)}, $detail );
     if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
     my @value = unpack "$pack*", $buf{ov};
     my @sd    = unpack "$pack*", $buf{os};
@@ -263,7 +266,8 @@ sub _uncertain_call {
             my $input = $part->{names}[ ( $note[$k] >> 8 ) - 1 ] // q{};
             push @own,      { kind => 'near_limit', input => $input };
             push @warnings, { kind => 'near_limit', input => $input };
-            carp "$public: near_limit: input $input is within 2 standard deviations of its range limit";
+            carp
+                "$public: near_limit: input $input is within 2 standard deviations of its range limit";
         }
         $made{ $fields[$k] } = {
             value    => $value[$k],
@@ -288,7 +292,8 @@ sub _uncertain_call {
     return { %made, unavailable => \%unavailable, warnings => \@warnings };
 }
 
-for my $row (@functions) {
+sub _install_function {
+    my ($row) = @_;
     my ( $name, $c_name, @args ) = @{$row};
     for my $narrow ( 0, 1 ) {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
@@ -311,9 +316,11 @@ for my $row (@functions) {
             }
             if ( @values != @args ) { croak "$public expects " . scalar(@args) . " arguments\n"; }
 
-            # The plain path comes first; a record is looked for only when an argument is not a number.
+         # The plain path comes first; a record is looked for only when an argument is not a number.
             if ( defined $correlation || grep { ref $_ && ref $_ ne 'ARRAY' } @values ) {
-                return _uncertain_call( $public, $c_name, $narrow, \@args, \@values, $correlation );
+                my %call
+                    = ( public => $public, c_name => $c_name, narrow => $narrow, args => \@args );
+                return _uncertain_call( \%call, \@values, $correlation );
             }
 
             # An arrangement is a C code, or [code, shell_passes] for shell-and-tube.
@@ -345,7 +352,9 @@ for my $row (@functions) {
         }
         push @EXPORT_OK, $public;
     }
+    return;
 }
+_install_function($_) for @functions;
 1;
 __END__
 =encoding UTF-8
