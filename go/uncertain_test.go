@@ -39,6 +39,23 @@ func TestUncertainValueBits(t *testing.T) {
 	}
 }
 
+func TestUncertainValueBitsSeam(t *testing.T) {
+	for _, in := range [][2]float64{{0.5, 0.5}, {2, 1}, {3, 0.99}, {1.2, 0}} {
+		want, _ := CounterflowEffectiveness(in[0], in[1])
+		got, err := CounterflowEffectivenessU(Measured[float64]{in[0], 0.01}, Measured[float64]{in[1], 0.01})
+		if err != nil || math.Float64bits(got.Value) != math.Float64bits(want) {
+			t.Fatalf("%v: got %v want %v err %v", in, got.Value, want, err)
+		}
+	}
+	for _, in := range [][2]float64{{40, 40}, {40, 20}, {5, 80}} {
+		want, _ := LogMeanTemperatureDifference(in[0], in[1])
+		got, err := LogMeanTemperatureDifferenceU(Measured[float64]{in[0], 0.2}, Measured[float64]{in[1], 0.2})
+		if err != nil || math.Float64bits(got.Value) != math.Float64bits(want) {
+			t.Fatalf("%v: got %v want %v err %v", in, got.Value, want, err)
+		}
+	}
+}
+
 func TestPropagateCorrelation(t *testing.T) {
 	v := []float64{2, 0.3}
 	s := []float64{0.05, 0.02}
