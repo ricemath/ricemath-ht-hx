@@ -2,7 +2,7 @@
 //! Each real input is one `rm_measured`; each output is one `rm_measured_out`. The call
 //! runs the `_propagate` export with independent inputs, so both forms share one behavior.
 //! Nothing is written to `out` unless the call returns 0.
-use super::uncertain::*;
+use super::uncertain;
 use super::{Fault, RM_HX_NULL_POINTER, RmHxErrorDetail, finish};
 
 /// One measured real input: nominal value and standard deviation.
@@ -85,7 +85,7 @@ macro_rules! meas {
             detail: *mut RmHxErrorDetail) -> i32 {
             meas!(@body $t, $m, $pos, out, detail, [$($r),+], |v: &[$t], s: &[$t], ov: &mut [$t], os: &mut [$t], on: &mut [i32]| {
                 // SAFETY: the arrays have the counts that the propagate export reads and writes.
-                unsafe { $prop(v.as_ptr(), s.as_ptr(), core::ptr::null(), ov.as_mut_ptr(), os.as_mut_ptr(),
+                unsafe { uncertain::$prop(v.as_ptr(), s.as_ptr(), core::ptr::null(), ov.as_mut_ptr(), os.as_mut_ptr(),
                     on.as_mut_ptr(), core::ptr::null_mut(), detail) }
             })
         }
@@ -101,7 +101,7 @@ macro_rules! meas {
             detail: *mut RmHxErrorDetail) -> i32 {
             meas!(@body $t, $m, $pos, out, detail, [$($r),+], |v: &[$t], s: &[$t], ov: &mut [$t], os: &mut [$t], on: &mut [i32]| {
                 // SAFETY: the arrays have the counts that the propagate export reads and writes.
-                unsafe { $prop(v.as_ptr(), s.as_ptr(), core::ptr::null(), count, ov.as_mut_ptr(), os.as_mut_ptr(),
+                unsafe { uncertain::$prop(v.as_ptr(), s.as_ptr(), core::ptr::null(), count, ov.as_mut_ptr(), os.as_mut_ptr(),
                     on.as_mut_ptr(), core::ptr::null_mut(), detail) }
             })
         }
@@ -117,7 +117,7 @@ macro_rules! meas {
             out: *mut $ow<$t>, detail: *mut RmHxErrorDetail) -> i32 {
             meas!(@body $t, $m, $pos, out, detail, [$($r),+], |v: &[$t], s: &[$t], ov: &mut [$t], os: &mut [$t], on: &mut [i32]| {
                 // SAFETY: the arrays have the counts that the propagate export reads and writes.
-                unsafe { $prop(arrangement, shell_passes, v.as_ptr(), s.as_ptr(), core::ptr::null(),
+                unsafe { uncertain::$prop(arrangement, shell_passes, v.as_ptr(), s.as_ptr(), core::ptr::null(),
                     ov.as_mut_ptr(), os.as_mut_ptr(), on.as_mut_ptr(), core::ptr::null_mut(), detail) }
             })
         }

@@ -309,6 +309,8 @@ cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/in
 target/capi/uncertain_propagate
 step "C library: C99 measured-call tests (_u and _f32_u: replay, links, warnings, atomic errors, four threads)"
 cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_measured.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_measured
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
 target/capi/uncertain_measured
 target/capi/uncertain_coexist_cpp
 step "C library: no_std static library for thumbv7em-none-eabihf"
