@@ -1,0 +1,2 @@
+- Plan: port U/Propagate for shell-tube, series, rating functions to Go in new go/uncertain_shell.go (reusing dual, propagate helpers), tests in go/uncertain_shell_test.go.
+- Read Rust src/uncertain_*.rs for the rules first, then write Go.
