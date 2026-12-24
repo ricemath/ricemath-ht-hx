@@ -8,7 +8,7 @@ use super::{
 };
 use core::slice;
 use ricemath_ht_hx::Float;
-use ricemath_ht_hx::uncertain::{Propagated, UncertainError, Unavailable};
+use ricemath_ht_hx::uncertain::{Propagated, Unavailable, UncertainError};
 
 type Out<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
 
@@ -96,7 +96,12 @@ pub(crate) unsafe fn exec<T: Float, const N: usize, const M: usize>(
     let mut v = [T::ZERO; N];
     let mut s = [T::ZERO; N];
     // SAFETY: the caller guarantees N readable values at each non-null input pointer.
-    let (vs, ss) = unsafe { (slice::from_raw_parts(p.value, N), slice::from_raw_parts(p.std_dev, N)) };
+    let (vs, ss) = unsafe {
+        (
+            slice::from_raw_parts(p.value, N),
+            slice::from_raw_parts(p.std_dev, N),
+        )
+    };
     v.iter_mut().zip(vs).for_each(|(d, x)| *d = *x);
     s.iter_mut().zip(ss).for_each(|(d, x)| *d = *x);
     let mut r = [[T::ZERO; N]; N];
@@ -137,9 +142,10 @@ pub(crate) unsafe fn exec<T: Float, const N: usize, const M: usize>(
                 *a = q.output.value;
                 *b = q.output.std_dev;
                 *g = q.gradient;
-                *c = q.output.warning.map_or(0, |w| {
-                    RM_HT_HX_NOTE_NEAR_LIMIT + position(reals, w.input)
-                });
+                *c = q
+                    .output
+                    .warning
+                    .map_or(0, |w| RM_HT_HX_NOTE_NEAR_LIMIT + position(reals, w.input));
             }
             Err(_) => *c = RM_HT_HX_NOTE_UNAVAILABLE,
         }

@@ -60,7 +60,10 @@ fn given_exports_when_header_read_then_each_propagate_function_is_declared_in_bo
     let lib = read("capi/src/uncertain.rs");
     let mut found = 0;
     for line in lib.lines().filter(|l| l.starts_with("prop!(")) {
-        let names: Vec<&str> = line.split(", ").filter(|t| t.starts_with("rm_hx_")).collect();
+        let names: Vec<&str> = line
+            .split(", ")
+            .filter(|t| t.starts_with("rm_hx_"))
+            .collect();
         for n in names {
             assert!(h.contains(&format!("int32_t {n}(")), "{n} is not declared");
             found += 1;
