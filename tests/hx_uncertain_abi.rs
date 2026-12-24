@@ -53,3 +53,21 @@ fn given_release_workflow_when_read_then_it_packs_and_checks_both_headers() {
     assert!(w.contains("capi/include/\"$LIB_HEADER_UNCERTAIN\""));
     assert!(w.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
 }
+
+#[test]
+fn given_exports_when_header_read_then_each_propagate_function_is_declared_in_both_widths() {
+    let h = read("capi/include/ricemath_ht_hx_uncertain.h");
+    let lib = read("capi/src/uncertain.rs");
+    let mut found = 0;
+    for line in lib.lines().filter(|l| l.starts_with("prop!(")) {
+        let names: Vec<&str> = line
+            .split(", ")
+            .filter(|t| t.starts_with("rm_hx_"))
+            .collect();
+        for n in names {
+            assert!(h.contains(&format!("int32_t {n}(")), "{n} is not declared");
+            found += 1;
+        }
+    }
+    assert!(found >= 100, "found {found}");
+}
