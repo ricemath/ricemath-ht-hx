@@ -16,6 +16,7 @@ public final class Propagate {
      *
      * @param function the C function name, for example rm_hx_counterflow_ntu_propagate
      * @param lead the leading arguments that are not real (Integer), in plain order
+     * @param trail the arguments that follow the matrix and are not real (Integer), or empty
      * @param names the input names for warnings, or null for "input N"
      * @param value the values
      * @param stdDev the standard deviations
@@ -26,6 +27,7 @@ public final class Propagate {
     public static List<UncertainResult> run(
             String function,
             Object[] lead,
+            Object[] trail,
             String[] names,
             double[] value,
             double[] stdDev,
@@ -48,7 +50,7 @@ public final class Propagate {
                 System.arraycopy(corr[i], 0, flat, i * n, n);
             }
         }
-        Native.Raw raw = Native.propagate(function, lead, value, stdDev, flat, outputs);
+        Native.Raw raw = Native.propagate(function, lead, trail, value, stdDev, flat, outputs);
         List<UncertainResult> results = new ArrayList<>();
         for (int o = 0; o < outputs; o++) {
             int note = raw.notes()[o];

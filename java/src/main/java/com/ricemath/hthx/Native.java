@@ -204,7 +204,7 @@ final class Native {
 
     /** Calls a function that ends in _propagate (double form); corr is row-major or null. */
     static Raw propagate(
-            String name, Object[] lead, double[] value, double[] stdDev, double[] corr, int outputs) {
+            String name, Object[] lead, Object[] trail, double[] value, double[] stdDev, double[] corr, int outputs) {
         int n = value.length;
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment v = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, value);
@@ -217,16 +217,24 @@ final class Native {
             MemorySegment outGrad = arena.allocate(8L * outputs * n, 8L);
             MemorySegment detail = arena.allocate(DETAIL_SIZE, 8L);
             int fixed = lead.length;
-            MemoryLayout[] layouts = new MemoryLayout[fixed + 8];
-            Object[] all = new Object[fixed + 8];
+            MemoryLayout[] layouts = new MemoryLayout[fixed + 8 + trail.length];
+            Object[] all = new Object[fixed + 8 + trail.length];
             for (int i = 0; i < fixed; i++) {
                 layouts[i] = layoutOf(lead[i]);
                 all[i] = lead[i];
             }
+            // The C order is value, std_dev, corr, the trailing arguments, then the outputs and the detail.
             MemorySegment[] pointers = {v, s, c, outValue, outStd, outNote, outGrad, detail};
+            int at = fixed;
             for (int i = 0; i < 8; i++) {
-                layouts[fixed + i] = ValueLayout.ADDRESS;
-                all[fixed + i] = pointers[i];
+                if (i == 3) {
+                    for (Object extra : trail) {
+                        layouts[at] = layoutOf(extra);
+                        all[at++] = extra;
+                    }
+                }
+                layouts[at] = ValueLayout.ADDRESS;
+                all[at++] = pointers[i];
             }
             MethodHandle handle =
                     HANDLES.computeIfAbsent(
