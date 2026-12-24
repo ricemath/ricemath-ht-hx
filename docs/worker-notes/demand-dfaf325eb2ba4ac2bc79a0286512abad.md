@@ -16,3 +16,4 @@ start: inspect state of excel _U work at head; check gate
 - 2026-12-24T22:19:19Z launcher: no commit for 60 s; 938 s elapsed. Files changed so far: docs/worker-notes/demand-dfaf325eb2ba4ac2bc79a0286512abad.md, go/README.md, go/readme_test.go, go/uncertain_hx.go, go/uncertain_hx_test.go, go/uncertain_reference_test.go.
 - 2026-12-24T22:20:20Z launcher: no commit for 60 s; 998 s elapsed. Files changed so far: docs/worker-notes/demand-dfaf325eb2ba4ac2bc79a0286512abad.md, go/README.md, go/readme_test.go, go/uncertain_hx.go, go/uncertain_hx_test.go, go/uncertain_reference_test.go.
 - 2026-12-24T22:21:20Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: docs/worker-notes/demand-dfaf325eb2ba4ac2bc79a0286512abad.md, go/README.md, go/readme_test.go, go/uncertain_hx.go, go/uncertain_hx_test.go, go/uncertain_reference_test.go.
+gate run on merged head: GATE GREEN; no findings listed in packet; no change needed
