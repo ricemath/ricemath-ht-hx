@@ -305,10 +305,10 @@ def uncertain_calls() -> str:
         lead = "BY VALUE RM-HX-U-ARRANGEMENT RM-HX-U-SHELL-PASSES " if kind == "arr" else ""
         tail = "BY VALUE RM-HX-U-COUNT " if kind == "tail" else ""
         out.extend((f"RM-HX-{cobol_name(name)}-U. {moves} PERFORM RM-HX-U-SET-CORR",
-                    f'    CALL "rm_hx_{name}_propagate" USING {lead}BY REFERENCE RM-HX-U-VALUE(1) '
-                   f"RM-HX-U-STD-DEV(1) BY VALUE RM-HX-U-CORR-PTR {tail}BY REFERENCE",
-                    "        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1) "
-                    "RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL."))
+                    (f'    CALL "rm_hx_{name}_propagate" USING {lead}BY REFERENCE RM-HX-U-VALUE(1) '
+                     f"RM-HX-U-STD-DEV(1) BY VALUE RM-HX-U-CORR-PTR {tail}BY REFERENCE"),
+                    ("        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1) "
+                     "RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL.")))
     return "\n".join(out) + "\n"
 
 
