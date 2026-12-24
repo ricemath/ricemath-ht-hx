@@ -15,10 +15,11 @@ PLAIN = ROOT / "fortran/src/ricemath_hx.f90"
 HEADER = ROOT / "capi/include/ricemath_ht_hx_uncertain.h"
 OUT_MODULE = ROOT / "fortran/src/ricemath_hx_uncertain.f90"
 OUT_TEST = ROOT / "fortran/test/test_uncertain_reference.f90"
+FNS = {"plain": "plain_fn", "arr": "arr_fn", "tail": "tail_fn"}
 
 
 def plain_procedures():
-    """Name -> ordered list of (argument, is_real) for each plain f64 subroutine."""
+    """Name -> ordered (argument, type) of each plain f64 subroutine, without value and err."""
     text = PLAIN.read_text()
     result = {}
     pattern = re.compile(r"^  subroutine (\w+)_f64\(([^)]*)\)\n((?:    .*\n)+?)  end subroutine", re.M)
@@ -34,9 +35,10 @@ def plain_procedures():
 
 
 def exports():
-    """Name -> (kind, n_in, n_out) of each f64 `_propagate` export."""
+    """Name -> (kind, inputs, outputs) of each f64 `_propagate` export."""
     found = {}
-    for m in re.finditer(r"rm_hx_(\w+)_propagate\(([^)]*)\); /\* (\d+) in, (\d+) out \*/", HEADER.read_text()):
+    pattern = r"rm_hx_(\w+)_propagate\(([^)]*)\); /\* (\d+) in, (\d+) out \*/"
+    for m in re.finditer(pattern, HEADER.read_text()):
         args = m.group(2)
         kind = "arr" if "arrangement" in args else "tail" if "uint32_t count" in args else "plain"
         found[m.group(1)] = (kind, int(m.group(3)), int(m.group(4)))
@@ -94,86 +96,132 @@ module ricemath_hx_uncertain
     character(kind=c_char) :: reason(128) = c_null_char
   end type u_detail
 
-  interface
+  abstract interface
+    function plain_fn(v, s, c, ov, os, on, og, d) result(status)
+      import
+      real(c_double), intent(in) :: v(*), s(*)
+      type(c_ptr), value :: c
+      real(c_double), intent(inout) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(inout) :: on(*)
+      type(u_detail), intent(inout) :: d
+      integer(c_int32_t) :: status
+    end function plain_fn
+    function arr_fn(a, p, v, s, c, ov, os, on, og, d) result(status)
+      import
+      integer(c_int32_t), value :: a, p
+      real(c_double), intent(in) :: v(*), s(*)
+      type(c_ptr), value :: c
+      real(c_double), intent(inout) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(inout) :: on(*)
+      type(u_detail), intent(inout) :: d
+      integer(c_int32_t) :: status
+    end function arr_fn
+    function tail_fn(v, s, c, k, ov, os, on, og, d) result(status)
+      import
+      real(c_double), intent(in) :: v(*), s(*)
+      type(c_ptr), value :: c
+      integer(c_int32_t), value :: k
+      real(c_double), intent(inout) :: ov(*), os(*), og(*)
+      integer(c_int32_t), intent(inout) :: on(*)
+      type(u_detail), intent(inout) :: d
+      integer(c_int32_t) :: status
+    end function tail_fn
+  end interface
+
+  !> C exports `_propagate`, bound by their own names.
 """
 
+COMMON = """    type(hx_measured), intent(in) :: x(:)
+    character(len=24), intent(in) :: names(:)
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain), intent(inout) :: out(:)
+    type(hx_error), intent(out) :: err
+    real(c_double) :: v(size(x)), s(size(x)), ov(size(out)), os(size(out)), og(size(out) * size(x))
+    real(c_double), target :: c(size(x) * size(x))
+    integer(c_int32_t) :: on(size(out)), status
+    type(u_detail) :: d
+    call prepare(x, corr, v, s, c, err)
+    if (err%status /= 0) return
+"""
 
-def c_interface(name, kind, reals, ints, n_out):
-    lead = ["arrangement", "shell_passes"] if kind == "arr" else []
-    tail = ["count"] if kind == "tail" else []
-    args = lead + ["w_v", "w_s", "w_c"] + tail + ["w_ov", "w_os", "w_on", "w_og", "w_detail"]
-    lines = [f"    function c_{name}_u({', '.join(args)}) bind(c, &",
-             f'        name="rm_hx_{name}_propagate") result(status)',
-             "      import"]
-    for a in lead + tail:
-        lines.append(f"      integer(c_int32_t), value :: {a}")
-    lines += ["      real(c_double), intent(in) :: w_v(*), w_s(*)",
-              "      type(c_ptr), value :: w_c",
-              "      real(c_double), intent(inout) :: w_ov(*), w_os(*), w_og(*)",
-              "      integer(c_int32_t), intent(inout) :: w_on(*)",
-              "      type(u_detail), intent(inout) :: w_detail",
-              "      integer(c_int32_t) :: status",
-              f"    end function c_{name}_u"]
-    return lines
+DRIVERS = """
+  subroutine prepare(x, corr, v, s, c, err)
+    type(hx_measured), intent(in) :: x(:)
+    real(c_double), intent(in), optional :: corr(:, :)
+    real(c_double), intent(out) :: v(size(x)), s(size(x)), c(size(x) * size(x))
+    type(hx_error), intent(inout) :: err
+    integer :: i, j
+    v = x%value
+    s = x%std_dev
+    c = 0.0_c_double
+    if (.not. present(corr)) return
+    if (size(corr, 1) /= size(x) .or. size(corr, 2) /= size(x)) then
+      err%status = hx_invalid_input
+      err%kind = hx_invalid_input
+      err%kind_name = 'invalid_input'
+      err%field = 'corr'
+      err%reason = 'corr must have one row and one column per input'
+      return
+    end if
+    do i = 1, size(x)
+      do j = 1, size(x)
+        c((i - 1) * size(x) + j) = corr(i, j)
+      end do
+    end do
+  end subroutine prepare
 
+  subroutine run_plain(f, x, names, corr, out, err)
+    procedure(plain_fn) :: f
+""" + COMMON + """    status = f(v, s, merge(c_loc(c), c_null_ptr, present(corr)), ov, os, on, og, d)
+    call finish(status, d, ov, os, on, og, names, out, err)
+  end subroutine run_plain
 
-def procedure(name, kind, plain_args, reals, ints, n_out):
-    n = len(reals)
-    dummies = []
-    decl = []
-    for a, t in plain_args:
-        dummies.append(a)
-        decl.append(f"    integer, intent(in) :: {a}" if t == "integer"
-                    else f"    type(hx_measured), intent(in) :: {a}")
-    out_decl = ("    type(hx_uncertain), intent(inout) :: value" if n_out == 1
-                else f"    type(hx_uncertain), intent(inout) :: value({n_out})")
-    L = [f"  subroutine {name}_unc({', '.join(dummies + ['value', 'err', 'corr'])})"]
-    L += decl + [out_decl,
-                 "    type(hx_error), intent(out) :: err",
-                 "    real(c_double), intent(in), optional :: corr(:, :)",
-                 f"    real(c_double) :: w_v({n}), w_s({n}), w_ov({n_out}), w_os({n_out}), w_og({n_out * n})",
-                 f"    real(c_double), target :: w_c({n * n})",
-                 f"    integer(c_int32_t) :: w_on({n_out}), w_status",
-                 "    type(u_detail) :: w_detail",
-                 "    integer :: w_i, w_j",
-                 f"    character(len=24), parameter :: w_names({n}) = [character(len=24) :: " +
-                 ", ".join(f"'{r}'" for r in reals) + "]"]
-    L.append("    w_v = [" + ", ".join(f"{r}%value" for r in reals) + "]")
-    L.append("    w_s = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
-    L += ["    w_ov = 0.0_c_double", "    w_os = 0.0_c_double", "    w_og = 0.0_c_double", "    w_on = 0_c_int32_t"]
-    ints_c = []
-    if kind == "arr":
-        ints_c = [f"int({ints[0]}, c_int32_t)", f"int(max({ints[1]}, 0), c_int32_t)"]
-    tail_c = [f"int(max({ints[0]}, 0), c_int32_t)"] if kind == "tail" else []
+  subroutine run_arr(f, arrangement, passes, x, names, corr, out, err)
+    procedure(arr_fn) :: f
+    integer, intent(in) :: arrangement, passes
+""" + COMMON + """    status = f(int(arrangement, c_int32_t), int(max(passes, 0), c_int32_t), v, s, &
+        merge(c_loc(c), c_null_ptr, present(corr)), ov, os, on, og, d)
+    call finish(status, d, ov, os, on, og, names, out, err)
+  end subroutine run_arr
 
-    def call(cptr):
-        parts = ints_c + ["w_v", "w_s", cptr] + tail_c + ["w_ov", "w_os", "w_on", "w_og", "w_detail"]
-        return f"c_{name}_u(" + ", ".join(parts) + ")"
-    L += ["    if (present(corr)) then",
-          f"      if (size(corr, 1) /= {n} .or. size(corr, 2) /= {n}) then",
-          "        call corr_shape_error(err)",
-          "        return",
-          "      end if",
-          f"      do w_i = 1, {n}",
-          f"        do w_j = 1, {n}",
-          f"          w_c((w_i - 1) * {n} + w_j) = corr(w_i, w_j)",
-          "        end do",
-          "      end do",
-          f"      w_status = {call('c_loc(w_c)')}",
-          "    else",
-          f"      w_status = {call('c_null_ptr')}",
-          "    end if",
-          "    call error_from_detail(w_status, w_detail, err)",
-          "    if (w_status /= 0) return"]
-    for j in range(n_out):
-        tgt = "value" if n_out == 1 else f"value({j + 1})"
-        L.append(f"    call store(w_ov({j + 1}), w_os({j + 1}), w_on({j + 1}), "
-                 f"w_og({j * n + 1}:{j * n + n}), w_names, {tgt})")
-    L.append(f"  end subroutine {name}_unc")
-    return L
+  subroutine run_tail(f, x, count, names, corr, out, err)
+    procedure(tail_fn) :: f
+    integer, intent(in) :: count
+""" + COMMON + """    status = f(v, s, merge(c_loc(c), c_null_ptr, present(corr)), int(max(count, 0), c_int32_t), &
+        ov, os, on, og, d)
+    call finish(status, d, ov, os, on, og, names, out, err)
+  end subroutine run_tail
 
+  !> Sets err; on success stores each output with its note (the input is named in the text).
+  subroutine finish(status, d, ov, os, on, og, names, out, err)
+    integer(c_int32_t), intent(in) :: status, on(:)
+    type(u_detail), intent(in) :: d
+    real(c_double), intent(in) :: ov(:), os(:), og(:)
+    character(len=24), intent(in) :: names(:)
+    type(hx_uncertain), intent(inout) :: out(:)
+    type(hx_error), intent(inout) :: err
+    integer :: j, kind, pos
+    call hx_error_from_c(status, d%field, d%reason, err)
+    if (status /= 0) return
+    do j = 1, size(out)
+      out(j)%value = ov(j)
+      out(j)%std_dev = os(j)
+      out(j)%gradient = og((j - 1) * size(names) + 1:j * size(names))
+      out(j)%note = int(on(j))
+      out(j)%note_text = ''
+      if (on(j) == 0) cycle
+      kind = iand(int(on(j)), 255)
+      pos = int(on(j)) / 256
+      out(j)%note_text = merge('unavailable', 'near_limit ', kind == 2)
+      if (pos >= 1 .and. pos <= size(names)) then
+        out(j)%note_text = trim(out(j)%note_text) // ': input ' // trim(names(pos))
+      else
+        out(j)%note_text = trim(out(j)%note_text) // ': no named input'
+      end if
+      if (kind == 2) out(j)%note_text = trim(out(j)%note_text) // '; value and std_dev are NaN'
+    end do
+  end subroutine finish
 
-HELPERS = """
   !> Text of the note of a result: blank when there is nothing to report.
   function hx_note_text(item) result(text)
     type(hx_uncertain), intent(in) :: item
@@ -181,65 +229,42 @@ HELPERS = """
     text = trim(item%note_text)
   end function hx_note_text
 
-  subroutine store(w_value, w_std, w_note, w_grad, w_names, item)
-    real(c_double), intent(in) :: w_value, w_std, w_grad(:)
-    integer(c_int32_t), intent(in) :: w_note
-    character(len=24), intent(in) :: w_names(:)
-    type(hx_uncertain), intent(inout) :: item
-    integer :: w_kind, w_pos
-    item%value = w_value
-    item%std_dev = w_std
-    item%gradient = w_grad
-    item%note = int(w_note)
-    item%note_text = ''
-    if (w_note == 0) return
-    w_kind = iand(int(w_note), 255)
-    w_pos = int(w_note) / 256
-    if (w_kind == 2) then
-      item%note_text = 'unavailable'
-    else
-      item%note_text = 'near_limit'
-    end if
-    if (w_pos >= 1 .and. w_pos <= size(w_names)) then
-      item%note_text = trim(item%note_text) // ': input ' // trim(w_names(w_pos))
-    else
-      item%note_text = trim(item%note_text) // ': no named input'
-    end if
-    if (w_kind == 2) item%note_text = trim(item%note_text) // '; value and std_dev are NaN'
-  end subroutine store
-
-  subroutine error_from_detail(status, detail, err)
-    integer(c_int32_t), intent(in) :: status
-    type(u_detail), intent(in) :: detail
-    type(hx_error), intent(out) :: err
-    call hx_error_from_c(status, detail%field, detail%reason, err)
-  end subroutine error_from_detail
-
-  subroutine corr_shape_error(err)
-    type(hx_error), intent(out) :: err
-    err%status = hx_invalid_input
-    err%kind = hx_invalid_input
-    err%kind_name = 'invalid_input'
-    err%field = 'corr'
-    err%reason = 'corr must have one row and one column per input'
-  end subroutine corr_shape_error
-
 end module ricemath_hx_uncertain
 """
+
+
+def procedure(name, kind, plain_args, reals, ints, n_out):
+    dummies = [a for a, _ in plain_args]
+    L = [f"  subroutine {name}_unc({', '.join(dummies + ['value', 'err', 'corr'])})"]
+    if ints:
+        L.append(f"    integer, intent(in) :: {', '.join(ints)}")
+    L.append(f"    type(hx_measured), intent(in) :: {', '.join(reals)}")
+    L += ["    type(hx_uncertain), intent(inout) :: value" + ("" if n_out == 1 else f"({n_out})"),
+          "    type(hx_error), intent(out) :: err",
+          "    real(c_double), intent(in), optional :: corr(:, :)",
+          f"    type(hx_uncertain) :: w({n_out})"]
+    x = "[" + ", ".join(reals) + "]"
+    nm = "[character(len=24) :: " + ", ".join(f"'{r}'" for r in reals) + "]"
+    first = ", ".join(ints[:2]) + ", " if kind == "arr" else ""
+    last = f", {ints[0]}" if kind == "tail" else ""
+    L.append(f"    call run_{kind}(c_{name}, {first}{x}{last}, {nm}, corr, w, err)")
+    L.append("    if (err%ok()) value = " + ("w(1)" if n_out == 1 else "w"))
+    L.append(f"  end subroutine {name}_unc")
+    return L
 
 
 def build_module(procs):
     L = [HEAD.rstrip("\n")]
     for p in procs:
-        L += c_interface(p[0], p[1], p[3], p[4], p[5])
-    L += ["  end interface", ""]
+        L.append(f'  procedure({FNS[p[1]]}), bind(c, name="rm_hx_{p[0]}_propagate") :: c_{p[0]}')
+    L.append("")
     for p in procs:
-        L += [f"  interface {p[0]}", f"    module procedure {p[0]}_unc", f"  end interface {p[0]}", ""]
-    L.append("contains")
+        L += [f"  interface {p[0]}", f"    module procedure {p[0]}_unc", f"  end interface {p[0]}"]
+    L += ["", "contains"]
     for p in procs:
         L.append("")
         L += procedure(*p)
-    return "\n".join(L) + "\n" + HELPERS
+    return "\n".join(L) + "\n" + DRIVERS
 
 
 TEST_HEAD = """!> Given tests/data/uncertain_reference.tsv, when each uncertain call runs, then the gradient agrees
@@ -260,7 +285,7 @@ program test_uncertain_reference
   do
     read (unit, '(a)', iostat=ios) line
     if (ios /= 0) exit
-    call replay(line, rows, failures)
+    call replay(line)
   end do
   close (unit)
   print '(a, i0, a, i0, a)', 'replayed ', rows, ' rows, ', failures, ' differences'
@@ -275,22 +300,22 @@ contains
   end function close_rel
 
   !> Fields of a tab-separated line; blank fields are kept.
-  subroutine split(line, fields, count)
-    character(len=*), intent(in) :: line
+  subroutine split(text, fields, count)
+    character(len=*), intent(in) :: text
     character(len=64), intent(out) :: fields(8)
     integer, intent(out) :: count
     integer :: start, i
     fields = ''
     count = 1
     start = 1
-    do i = 1, len_trim(line)
-      if (line(i:i) == achar(9)) then
-        if (count <= 8) fields(count) = line(start:i - 1)
+    do i = 1, len_trim(text)
+      if (text(i:i) == achar(9)) then
+        if (count <= 8) fields(count) = text(start:i - 1)
         count = count + 1
         start = i + 1
       end if
     end do
-    if (count <= 8) fields(count) = line(start:len_trim(line))
+    if (count <= 8) fields(count) = text(start:len_trim(text))
   end subroutine split
 
   subroutine numbers(text, out)
@@ -307,16 +332,43 @@ contains
     end if
   end subroutine numbers
 
-  subroutine replay(line, rows, failures)
-    character(len=*), intent(in) :: line
-    integer, intent(inout) :: rows, failures
-    character(len=64) :: f(8)
-    character(len=64) :: name
-    integer :: nf, cnt, colon
-    real(c_double) :: x(2), g(2)
-    call split(line, f, nf)
+  !> Judges the five calls of one row: exact, plain, spread, spread with identity, spread with links.
+  subroutine judge(n, g, exact, plain, spread, ident, linked, err)
+    integer, intent(in) :: n
+    real(c_double), intent(in) :: g(2), plain
+    type(hx_uncertain), intent(in) :: exact, spread, ident, linked
+    type(hx_error), intent(in) :: err
+    rows = rows + 1
+    if (.not. err%ok()) call differ('status ' // trim(err%reason))
+    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
+    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
+    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
+    if (n == 2) then
+      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
+    end if
+    if (transfer(spread%std_dev, 1_8) /= transfer(ident%std_dev, 1_8)) call differ('identity matrix')
+    if (.not. (linked%std_dev >= 0.0_c_double)) call differ('std_dev with links')
+  end subroutine judge
+
+  subroutine differ(what)
+    character(len=*), intent(in) :: what
+    failures = failures + 1
+    print '(a)', 'DIFFERENT: ' // what
+  end subroutine differ
+
+  subroutine replay(text)
+    character(len=*), intent(in) :: text
+    character(len=64) :: f(8), name
+    integer :: nf, cnt, colon, k
+    real(c_double) :: x(2), g(2), plain
+    type(hx_measured) :: m(2), s(2)
+    type(hx_uncertain) :: e, u, i, l
+    type(hx_error) :: err
+    real(c_double) :: id(2, 2), lk(2, 2)
+    call split(text, f, nf)
     if (nf < 3) return
     cnt = 0
+    x = 0.0_c_double
     if (f(1)(1:3) == 'p3:') then
       colon = index(f(1)(4:), ':') + 3
       name = f(1)(4:colon - 1)
@@ -325,7 +377,6 @@ contains
       call numbers(f(3), g)
     else
       name = f(1)
-      x = 0.0_c_double
       read (f(2), *) x(1)
       if (nf == 5) then
         read (f(3), *) x(2)
@@ -336,61 +387,34 @@ contains
         g(2) = 0.0_c_double
       end if
     end if
+    do k = 1, 2
+      m(k) = hx_measured(x(k), 0.0_c_double)
+      s(k) = hx_measured(x(k), 0.01_c_double * abs(x(k)))
+    end do
+    id = reshape([1.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double], [2, 2])
+    lk = reshape([1.0_c_double, 0.6_c_double, 0.6_c_double, 1.0_c_double], [2, 2])
     select case (trim(name))
 """
 
 
 def test_case(p):
-    name, kind, plain_args, reals, ints, n_out = p
+    name, kind, _, reals, _, n_out = p
     n = len(reals)
     if kind == "arr" or n_out != 1 or n > 2:
         return []
-    ms = ", ".join(f"hx_measured(x({i + 1}), 0.0_c_double)" for i in range(n))
-    sd = ", ".join(f"hx_measured(x({i + 1}), 0.01_c_double * abs(x({i + 1})))" for i in range(n))
-    xs = ", ".join(f"x({i + 1})" for i in range(n))
+    a = ", ".join(f"{{}}({i + 1})" for i in range(n))
     cnt = ", cnt" if kind == "tail" else ""
+    ids, lks = ("id", "lk") if n == 2 else ("id(1:1, 1:1)", "lk(1:1, 1:1)")
     L = [f"    case ('{name}')"]
     if kind == "tail":
         L.append("      if (cnt == 0) return")
-    L += [f"      call check_{name}(cnt, x, g)"]
-    return L, f"""
-  subroutine check_{name}(cnt, x, g)
-    integer, intent(in) :: cnt
-    real(c_double), intent(in) :: x(2), g(2)
-    type(hx_uncertain) :: exact, spread, linked
-    real(c_double) :: plain
-    real(c_double) :: id({n}, {n}), lk({n}, {n})
-    type(hx_error) :: err
-    integer :: k
-    id = 0.0_c_double
-    do k = 1, {n}
-      id(k, k) = 1.0_c_double
-    end do
-    lk = 0.6_c_double
-    do k = 1, {n}
-      lk(k, k) = 1.0_c_double
-    end do
-    rows = rows + 1
-    call {name}({ms}{cnt}, exact, err)
-    call check_ok(err)
-    call {name}({xs}{cnt}, plain, err)
-    call check_ok(err)
-    if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
-    if ({n} == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
-    end if
-    call {name}({sd}{cnt}, spread, err)
-    call check_ok(err)
-    call {name}({sd}{cnt}, linked, err, id)
-    call check_ok(err)
-    if (transfer(spread%std_dev, 1_8) /= transfer(linked%std_dev, 1_8)) call differ('identity matrix')
-    call {name}({sd}{cnt}, linked, err, lk)
-    call check_ok(err)
-    if (linked%std_dev < 0.0_c_double) call differ('std_dev')
-  end subroutine check_{name}
-"""
+    L += [f"      call {name}({a.format('m')}{cnt}, e, err)",
+          f"      call {name}({a.format('x')}{cnt}, plain, err)",
+          f"      call {name}({a.format('s')}{cnt}, u, err)",
+          f"      call {name}({a.format('s')}{cnt}, i, err, {ids})",
+          f"      call {name}({a.format('s')}{cnt}, l, err, {lks})",
+          f"      call judge({n}, g, e, plain, u, i, l, err)"]
+    return L
 
 
 TEST_TAIL = """    case default
@@ -398,27 +422,15 @@ TEST_TAIL = """    case default
     end select
   end subroutine replay
 
-  subroutine check_ok(err)
-    type(hx_error), intent(in) :: err
-    if (.not. err%ok()) call differ('status ' // trim(err%reason))
-  end subroutine check_ok
-
-  subroutine differ(what)
-    character(len=*), intent(in) :: what
-    failures = failures + 1
-    print '(a)', 'DIFFERENT: ' // what
-  end subroutine differ
+end program test_uncertain_reference
 """
 
 
 def build_test(procs):
-    cases, subs = [], []
+    cases = []
     for p in procs:
-        t = test_case(p)
-        if t:
-            cases += t[0]
-            subs.append(t[1])
-    return TEST_HEAD + "\n".join(cases) + "\n" + TEST_TAIL + "".join(subs) + "end program test_uncertain_reference\n"
+        cases += test_case(p)
+    return TEST_HEAD + "\n".join(cases) + "\n" + TEST_TAIL
 
 
 def main():
