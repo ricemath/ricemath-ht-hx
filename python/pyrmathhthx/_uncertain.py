@@ -57,7 +57,8 @@ def is_uncertain(value: object) -> bool:
 
 def _propagate(c_name: str, single: bool, arranged: bool, tail: bool, n: int, m: int):  # noqa: ANN202, FBT001
     lib = load()
-    function = getattr(lib, c_name)
+    base = c_name.removesuffix("_f32")
+    function = getattr(lib, f"{base}_propagate" + ("_f32" if single else ""))
     t = ctypes.c_float if single else ctypes.c_double
     p = ctypes.POINTER(t)
     argtypes = []
