@@ -3,7 +3,8 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter       qw(import);
-use Carp           qw(croak);
+use Carp           qw(carp croak);
+use Scalar::Util   qw(blessed);
 use File::Basename qw(dirname);
 use Cwd            qw(abs_path);
 use File::Spec;
@@ -169,7 +170,16 @@ for my $row (@functions) {
         my $function;
         my $wrapper = sub {
             my @values = @_;
+            my $correlation;
+            if ( @values == @args + 1 && _is_correlation( $values[-1] ) ) {
+                $correlation = pop(@values)->{correlation};
+            }
             if ( @values != @args ) { croak "$public expects " . scalar(@args) . " arguments\n"; }
+
+            # The plain path comes first; a record is looked for only when an argument is not a number.
+            if ( defined $correlation || grep { ref $_ && ref $_ ne 'ARRAY' } @values ) {
+                return _uncertain_call( $public, $c_name, $narrow, \@args, \@values, $correlation );
+            }
 
             # An arrangement is a C code, or [code, shell_passes] for shell-and-tube.
             if ($arranged) {
