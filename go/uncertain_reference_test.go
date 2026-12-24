@@ -26,9 +26,29 @@ var referenceGradients = map[string]func(v []float64) (Result[float64], error){
 	"log_mean_temperature_difference": func(v []float64) (Result[float64], error) {
 		return LogMeanTemperatureDifferencePropagate(v, make([]float64, 2), nil)
 	},
+	"counterflow_ntu": func(v []float64) (Result[float64], error) {
+		return CounterflowNtuPropagate(v, make([]float64, 2), nil)
+	},
+	"parallel_flow_ntu": func(v []float64) (Result[float64], error) {
+		return ParallelFlowNtuPropagate(v, make([]float64, 2), nil)
+	},
+	"phase_change_ntu": func(v []float64) (Result[float64], error) {
+		return PhaseChangeNtuPropagate(v, make([]float64, 1), nil)
+	},
+	"counterflow_temperatures_at:hot":    profileRef(CounterflowTemperaturesAtPropagate[float64], 0),
+	"counterflow_temperatures_at:cold":   profileRef(CounterflowTemperaturesAtPropagate[float64], 1),
+	"parallel_flow_temperatures_at:hot":  profileRef(ParallelFlowTemperaturesAtPropagate[float64], 0),
+	"parallel_flow_temperatures_at:cold": profileRef(ParallelFlowTemperaturesAtPropagate[float64], 1),
 	"phase_change_effectiveness": func(v []float64) (Result[float64], error) {
 		return PhaseChangeEffectivenessPropagate(v, make([]float64, 1), nil)
 	},
+}
+
+func profileRef(f func(v, s []float64, c [][]float64) ([2]Result[float64], error), k int) func([]float64) (Result[float64], error) {
+	return func(v []float64) (Result[float64], error) {
+		r, err := f(v, make([]float64, 6), nil)
+		return r[k], err
+	}
 }
 
 func parseFloats(t *testing.T, s string) []float64 {
@@ -65,6 +85,9 @@ func TestUncertainReference(t *testing.T) {
 		var x, w []float64
 		if strings.HasPrefix(f[0], "p3:") {
 			name = strings.Split(f[0], ":")[1]
+			if strings.HasSuffix(name, "_temperatures_at") {
+				name += ":" + strings.Split(f[0], ":")[3]
+			}
 			x = parseFloats(t, f[1])
 			w = parseFloats(t, f[2])
 			if len(w) > len(x) { // the first number is the value, the rest the gradient
