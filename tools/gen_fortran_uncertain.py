@@ -331,6 +331,16 @@ contains
     if (count <= 8) fields(count) = text(start:len_trim(text))
   end subroutine split
 
+  real(c_double) function num(text)
+    character(len=*), intent(in) :: text
+    integer :: k
+    read (text, *, iostat=k) num
+    if (k /= 0) then
+      print '(a)', 'BAD NUMBER: ' // trim(text)
+      num = 0.0_c_double
+    end if
+  end function num
+
   subroutine numbers(text, out)
     character(len=*), intent(in) :: text
     real(c_double), intent(out) :: out(2)
@@ -372,7 +382,8 @@ contains
 
   subroutine replay(text)
     character(len=*), intent(in) :: text
-    character(len=64) :: f(8), name
+    character(len=256) :: f(8)
+    character(len=64) :: name
     integer :: nf, cnt, colon, k
     real(c_double) :: x(2), g(2), plain
     type(hx_measured) :: m(2), s(2)
@@ -385,23 +396,23 @@ contains
     x = 0.0_c_double
     if (f(1)(1:3) == 'p3:') then
       colon = index(f(1)(4:), ':') + 3
-      name = f(1)(4:colon - 1)
+      name = trim(f(1)(4:colon - 1))
       read (f(1)(colon + 1:colon + 1), *, iostat=k) cnt
       if (k /= 0) cnt = -1
       call numbers(f(2), x)
       call numbers(f(3), g)
     else
-      name = f(1)
-      read (f(2), *) x(1)
+      name = trim(f(1)(1:64))
+      x(1) = num(f(2))
       if (len_trim(f(3)) == 0) then
-        read (f(4), *) g(1)
+        g(1) = num(f(4))
         g(2) = 0.0_c_double
       else if (nf == 5) then
-        read (f(3), *) x(2)
-        read (f(4), *) g(1)
-        read (f(5), *) g(2)
+        x(2) = num(f(3))
+        g(1) = num(f(4))
+        g(2) = num(f(5))
       else
-        read (f(3), *) g(1)
+        g(1) = num(f(3))
         g(2) = 0.0_c_double
       end if
     end if
