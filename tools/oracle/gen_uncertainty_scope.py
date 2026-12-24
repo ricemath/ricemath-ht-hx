@@ -186,6 +186,13 @@ def main() -> None:
             "calculated; the next row adds them to this generator."
         ),
         "",
+        "## Language status",
+        "",
+        (
+            "- Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` "
+            "and returns an `UncertainResult`. Plain calls do not change. See `java/README.md`."
+        ),
+        "",
     ]
     OUT.write_text("\n".join(lines))
 
