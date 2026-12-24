@@ -195,7 +195,9 @@ def test_import_falls_back_to_ctypes() -> None:
 def test_stubs_match_module(native: ModuleType) -> None:
     """Each public name has a stub with the parameter names, order and defaults of the module."""
     tree = ast.parse((PYTHON / "pyrmathhthx" / "__init__.pyi").read_text())
-    stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    stubs = {  # the plain overload is first; setdefault keeps it
+        node.name: node for node in reversed(tree.body) if isinstance(node, ast.FunctionDef)
+    }
     for name in PUBLIC:
         args = stubs[name].args
         defaults = [inspect.Parameter.empty] * (len(args.args) - len(args.defaults))
