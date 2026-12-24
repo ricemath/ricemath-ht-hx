@@ -34,14 +34,17 @@ def uncertain_entries(plain: dict[str, list[tuple[str, str]]]) -> tuple[str, str
         kinds = "".join(CTYPES[t] for t in lead + trail)
         pre_name = "pre" if kinds else "unused"
         adapters.append(
-            f"static int32_t uncertain_{name}(const double *{pre_name}, const double *v, const double *s,\n"
+            f"static int32_t uncertain_{name}(const double *{pre_name}, "
+            "const double *v, const double *s,\n"
             "    const double *c, double *ov, double *os, int32_t *on, double *og,\n"
             "    rm_hx_error_detail *detail) {\n"
             + ("" if kinds else "    (void)unused;\n") +
             f"    return rm_hx_{name}_propagate({', '.join(call)});\n}}")
         kinds_all = "".join(CTYPES[t] for t, _ in plain[name])
         reals = [n for t, n in plain[name] if t == "double"]
-        entries.append(f'    {{"{name}", "{kinds}", {len(reals)}, {outputs}, uncertain_{name}}},')
+        entries.append(
+            f'    {{"{name}", "{kinds}", {len(reals)}, {outputs}, uncertain_{name}}},'
+        )
         names = OUTPUT_NAMES.get(name, ["value"])
         cases.append(f"        case '{name}'\n            info = struct('kinds', '{kinds_all}', 'reals', "
                      f"{{{{{', '.join(repr(n) for n in reals)}}}}}, 'outputs', "
@@ -152,7 +155,8 @@ def main() -> int:
     options = parser.parse_args()
     files = generate()
     if options.list:
-        print("\n".join(p.stem for p in files if p.suffix == ".m" and p.stem not in {"version", "ricemath_hthx_uncertain_info"}))
+        skip = {"version", "ricemath_hthx_uncertain_info"}
+        print("\n".join(p.stem for p in files if p.suffix == ".m" and p.stem not in skip))
         return 0
     stale = set(DEST.rglob("*")) - set(files) if DEST.exists() else set()
     failed = False
