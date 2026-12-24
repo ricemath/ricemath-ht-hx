@@ -3,6 +3,7 @@
 Run: python3 -I check.py <repo root>. Each scenario prints `PASS <name>` or raises.
 Test class `U` has `nominal`, `std_dev`, the operators + - * and `covariance`.
 """
+import ctypes
 import importlib
 import inspect
 import math
@@ -203,7 +204,7 @@ def errors():
         raise AssertionError("uncertain count accepted")
     try:  # the plain path is unchanged for an array
         hx.counterflow_effectiveness([1.0, 2.0], 0.5)
-    except (TypeError, ValueError) as e:
+    except ctypes.ArgumentError as e:
         assert "list" in str(e), str(e)
     else:
         raise AssertionError("array accepted")
