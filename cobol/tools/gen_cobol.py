@@ -316,9 +316,24 @@ def uncertain_calls() -> str:
 
 
 def cobol_float(text: str) -> str:
-    """A COBOL floating literal for a decimal text of the reference table."""
-    mantissa, exponent = f"{float(text):.16e}".split("e")
-    return f"{mantissa}E{int(exponent):+03d}"
+    """A COBOL floating literal for a decimal text of the reference table (17 digits)."""
+    value = repr(float(text))
+    if "e" in value:
+        mantissa, exponent = value.split("e")
+        mantissa = mantissa if "." in mantissa else mantissa + ".0"
+        return f"{mantissa}E{int(exponent):+03d}"
+    return value + "E0"
+
+
+def wrap(parts: list[str], width: int = 380) -> str:
+    """Join statements into physical lines of at most width characters (the source limit is 512)."""
+    lines, current = [], ""
+    for part in parts:
+        if current and len(current) + len(part) + 1 > width:
+            lines.append(current)
+            current = ""
+        current = f"{current} {part}" if current else part
+    return "\n".join(lines + [current])
 
 
 def reference_rows() -> str:
@@ -354,10 +369,10 @@ def reference_rows() -> str:
         if kind == "tail":
             parts.append(f"MOVE {int(tag)} TO RM-HX-U-COUNT")
         parts.append(f"PERFORM RM-HX-{cobol_name(name)}-U")
-        parts.append(f"MOVE {n_in} TO WS-NIN MOVE {out_index * n_in} TO WS-GRAD-BASE")
+        parts.append(f"MOVE {out_index * n_in} TO WS-GRAD-BASE")
         parts += [f"MOVE {cobol_float(w)} TO WS-WANT({j})" for j, w in enumerate(want, start=1)]
         parts.append(f"MOVE {len(want)} TO WS-NWANT PERFORM CHECK-ROW")
-        out.append(" ".join(parts))
+        out.append(wrap(parts))
         rows += 1
     out.append(f"*> {rows} rows")
     return "\n".join(out) + "\n"
