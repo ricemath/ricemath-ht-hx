@@ -1075,3 +1075,22 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ## Uncertain overloads
 
 Every method that `docs/uncertainty-scope.md` marks as in scope has an overload with the same name whose real inputs are all `Measured` (a value and a standard deviation), in the plain order. Inputs that are exact (the arrangement, the passes, the number of units) keep their plain types. A method with one output returns an `UncertainResult`; a method with several outputs returns a `List<UncertainResult>` in the order of the plain result. The value has the bits of the plain result. A plain call with `double` or `float` arguments needs no cast.
+
+Plain calls do not change. A call with `double` or `float` arguments returns the same bits as before.
+
+The plain call and the uncertain call, side by side:
+
+```java
+// Plain call: a number.
+double effectiveness = Hthx.counterflowEffectiveness(1.0, 1.0);
+
+// Uncertain call: same name, with a value and a standard deviation for each real input.
+UncertainResult result = Hthx.counterflowEffectiveness(new Measured(1.0, 0.01), new Measured(1.0, 0.0));
+double value = result.value();       // the same number as the plain call
+double stdDev = result.stdDev();     // standard deviation of the result
+double[] gradient = result.gradient();
+java.util.List<String> warnings = result.warnings();
+```
+
+The uncertain call throws `HtHxException` for an input that the plain call rejects. The exception names the reason and the input or output.
+Near a corner or an input limit the call gives the result with a `near_limit` warning in `warnings()`.

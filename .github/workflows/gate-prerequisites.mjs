@@ -241,51 +241,54 @@ test('failing cargo package fails the step', () => sandbox((dir) => {
   assert.match(result.stderr, /cargo package --list failed/);
 }));
 
-// Given a release workflow, when checked, then only the publish step may use the token.
+// Given a release workflow, when checked, then it publishes by trusted publishing and no secret is read.
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n\n/m);
+  assert.doesNotMatch(workflow, /pull_request|schedule|branches/);
   assert.match(workflow, /^permissions:\n {2}contents: read$/m);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) || []).length, 1);
+  assert.equal((workflow.match(/secrets\./g) || []).length, 0);
   const jobs = workflow.split(/^jobs:$/m)[1].split(/^ {2}(?=[\w-]+:$)/m).slice(1);
   assert.deepEqual(jobs.map((job) => job.split(':')[0]), ['check', 'publish-crate']);
   const [check, publish] = jobs;
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
+  assert.doesNotMatch(check, /id-token/);
+  assert.doesNotMatch(check, /tools\/gate\.sh/);
   assert.match(publish, /^ {4}needs: check$/m);
+  assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(publish, /^ {6}id-token: write$/m);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(check, /cargo package --locked/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-ht-hx/);
+  assert.match(publish, /index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   const steps = publish.split(/^ {6}- /m).slice(1);
   const publishSteps = steps.filter((step) => /run: cargo publish --locked/.test(step));
   assert.equal(publishSteps.length, 1);
-  assert.match(publishSteps[0], /^if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/);
+  assert.match(publishSteps[0], /^run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n$/);
   const actions = workflow.split('\n').filter((line) => line.includes('uses:'));
   assert.ok(actions.length >= 4);
   for (const line of actions) {
-    assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40}( # \S+)?$/);
   }
 }
 
-test('release workflow publishes from a tag with the organisation token only', () => {
+test('release workflow publishes from a tag by trusted publishing, with no stored token', () => {
   checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
 });
 
-// Given a misplaced token, when the release workflow is checked, then it fails.
-for (const location of ['job level', 'second step']) {
-  test(`release workflow rejects token at ${location}`, () => {
+// Given a changed release workflow, when it is checked, then the check fails.
+for (const [name, mutate] of [
+  ['stored secret token', (text) => text.replace('CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}',
+    'CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}')],
+  ['id-token in the check job', (text) => text.replace('    runs-on: ubuntu-24.04\n    steps:',
+    '    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:')],
+  ['no environment', (text) => text.replace('    environment: crates-io\n', '')],
+]) {
+  test(`release workflow rejects ${name}`, () => {
     const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
-    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
-    assert.ok(workflow.includes(tokenEnv));
-    const misplaced = location === 'job level'
-      ? workflow.replace(tokenEnv, '').replace('    environment: crates-io\n',
-        '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
-      : `${workflow}      - run: echo extra step\n${tokenEnv}`;
-    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+    const changed = mutate(workflow);
+    assert.notEqual(changed, workflow);
+    assert.throws(() => checkReleaseWorkflow(changed), assert.AssertionError);
   });
 }
 
@@ -305,7 +308,7 @@ const providers = {
   R: 'r-base', Rscript: 'r-base',
   dotnet: 'dotnet-sdk-10.0',
   java: 'openjdk-22-jdk-headless', javac: 'openjdk-22-jdk-headless', javadoc: 'openjdk-22-jdk-headless', jar: 'openjdk-22-jdk-headless',
-  gfortran: 'gfortran', fpm: 'fpm',
+  gfortran: 'gfortran', fpm: 'fpm', cobc: 'gnucobol',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', wine: 'wine',
   maturin: 'maturin', ruff: 'ruff', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
@@ -388,7 +391,16 @@ for (const token of ['maturin==1.16.0', 'typescript@5.9.3', 'mvdan.cc/gofumpt@v0
     assert.throws(() => checkPins(setupCommands.map((line) => line.replace(token, unpinned === token ? 'latest' : unpinned))));
   });
 }
-for (const name of ['ci.yml', 'release-ci.yml', 'release.yml']) {
+test('release.yml check job uses the fixed toolchain on ubuntu-24.04 and no secret', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const job = workflow.split(/\n  check:\n/)[1].split(/\n  [\w-]+:\n/)[0];
+  assert.match(workflow, /^ {2}LIB_TOOLCHAIN: 1\.100\.1$/m, 'the pinned toolchain must be set');
+  assert.match(job, /runs-on: ubuntu-24\.04/);
+  assert.match(job, /toolchain: \$\{\{ env\.LIB_TOOLCHAIN \}\}/);
+  assert.doesNotMatch(job, /secrets\./);
+});
+
+for (const name of ['ci.yml', 'release-ci.yml']) {
   test(`${name} uses fixed gate toolchains on ubuntu-24.04`, () => {
     const workflow = readFileSync(join(root, '.github/workflows', name), 'utf8');
     const job = workflow.split(/\n  (?:gate|check):\n/)[1].split(/\n  [\w-]+:\n/)[0];
