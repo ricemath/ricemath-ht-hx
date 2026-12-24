@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the Fortran uncertain overloads and their reference replay test.
 
 Reads the plain procedures of fortran/src/ricemath_hx.f90 and the `_propagate` exports of
@@ -22,7 +21,7 @@ def plain_procedures():
     """Name -> ordered (argument, type) of each plain f64 subroutine, without value and err."""
     text = PLAIN.read_text()
     result = {}
-    pattern = re.compile(r"^  subroutine (\w+)_f64\(([^)]*)\)\n((?:    .*\n)+?)  end subroutine", re.M)
+    pattern = re.compile(r"^  subroutine (\w+)_f64\(([^)]*)\)\n((?:    .*\n)+?)  end subroutine", re.MULTILINE)
     for m in pattern.finditer(text):
         types = {}
         for line in m.group(3).splitlines():
