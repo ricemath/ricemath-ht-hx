@@ -132,5 +132,5 @@ function err = fault_struct(fault)
         reason = message(split(1) + 2:end);
     end
     err = struct('status', 1, 'kind_name', kind, 'field', field, 'reason', reason, ...
-                 'message', [words ' ' field ': ' reason]);
+                 'message', [strtrim([words ' ' field]) ': ' reason]);
 end
