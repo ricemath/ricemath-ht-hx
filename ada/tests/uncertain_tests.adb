@@ -18,6 +18,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       use Plain; use Flow; use Meas;
 
       Volatile_Big : Real := Real'Last with Volatile;
+      pragma Warnings (Off, Volatile_Big);
       Inf          : constant Real := Volatile_Big * 2.0;
       Nan          : constant Real := Inf - Inf;
 
