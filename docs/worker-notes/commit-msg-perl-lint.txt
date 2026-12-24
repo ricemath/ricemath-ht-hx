@@ -1,0 +1,6 @@
+HX-UNCERTAIN-05: fix perlcritic findings in the Perl uncertain code
+
+Split HtHx.pm install code into small subs, pass a hash to _uncertain_call, use /x.
+The uncertain test no longer uses no strict or a long open.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
