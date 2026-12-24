@@ -7,7 +7,7 @@ use English qw(-no_match_vars);
 use Test2::V0;
 use Math::RiceMath::HtHx ();
 use File::Spec;
-use FindBin qw($RealBin);
+use FindBin    qw($RealBin);
 use List::Util qw(max);
 
 my $root = File::Spec->catdir( $RealBin, '..', '..' );
@@ -43,8 +43,8 @@ sub shell_bound {
 }
 
 sub check_shell {
-    my ( $file, $single ) = @_;
-    my ( $count, $bad ) = ( 0, 0 );
+    my ( $file,  $single ) = @_;
+    my ( $count, $bad )    = ( 0, 0 );
     for my $row ( rows($file) ) {
         my ( $name, $arg_a, $arg_b, $o, $k ) = @{$row};
         my $bound = shell_bound( $single, $name, $o, $k );
@@ -64,7 +64,8 @@ sub mixed_bad {
     my ( undef, undef, $p, $r, $error, $o ) = @{$row};
     my $got = eval { call_name( $name, $p, $r ) };
     if ( $error eq q{-} ) { return !defined $got || abs( $got - $o ) > 4096 * $epsilon * $o; }
-    my $class = 'Math::RiceMath::HtHx::Error::' . ( $error =~ /\ANoValue/x ? 'NoValue' : 'InvalidInput' );
+    my $class
+        = 'Math::RiceMath::HtHx::Error::' . ( $error =~ /\ANoValue/x ? 'NoValue' : 'InvalidInput' );
     return defined $got || !ref $EVAL_ERROR || !$EVAL_ERROR->isa($class);
 }
 
