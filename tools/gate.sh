@@ -342,9 +342,9 @@ javac -Xlint:all -Werror --release 22 -d "$JAVA_CLASSES" java/src/main/java/com/
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_CLASSES" -d target/java/test-classes \
   java/src/test/java/com/ricemath/hthx/*.java java/examples/Example.java
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.ht-hx.lib=$PWD/target/release/libricemath_ht_hx_capi.so"
-for test in ErrorTest ReplayTest CoverageTest; do
+for test in ErrorTest ReplayTest CoverageTest UncertainTest MeasuredOverloadTest; do
   $JAVA_RUN -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
-    -Dhx.readme="$PWD/java/README.md" -cp "$JAVA_CLASSES:target/java/test-classes" "com.ricemath.hthx.$test"
+    -Dhx.readme="$PWD/java/README.md" -Dhx.reference="$PWD/tests/data/uncertain_reference.tsv" -cp "$JAVA_CLASSES:target/java/test-classes" "com.ricemath.hthx.$test"
 done
 $JAVA_RUN -cp "$JAVA_CLASSES:target/java/test-classes" Example > target/java/example.actual
 awk '$0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' java/README.md > target/java/example.expected
@@ -363,12 +363,12 @@ cp target/release/libricemath_ht_hx_capi.so "target/java/resources/native/linux-
 mkdir -p target/java/resources/META-INF
 cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-ht-hx.jar -C "$JAVA_CLASSES" com -C target/java/resources .
-for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
+for test in LoaderTest ErrorTest ReplayTest CoverageTest UncertainTest; do
   env -u RICEMATH_HT_HX_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
     java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$PWD/target/java/extraction" \
     -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
-    -Dhx.readme="$PWD/java/README.md" -cp target/java/ricemath-ht-hx.jar:target/java/test-classes "com.ricemath.hthx.$test"
+    -Dhx.readme="$PWD/java/README.md" -Dhx.reference="$PWD/tests/data/uncertain_reference.tsv" -cp target/java/ricemath-ht-hx.jar:target/java/test-classes "com.ricemath.hthx.$test"
 done
 python3 -I - <<'CHECK_EXTRACTION'
 from pathlib import Path
@@ -534,6 +534,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/uncertain.mjs wasm/tests/uncertain-docs.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ht-hx.wasm > target/wasm/example.actual

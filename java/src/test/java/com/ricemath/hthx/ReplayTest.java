@@ -54,10 +54,12 @@ public final class ReplayTest {
                 continue;
             }
             boolean hasFloat = false;
+            boolean measured = false;
             for (Class<?> type : method.getParameterTypes()) {
                 hasFloat |= type == float.class;
+                measured |= type == Measured.class;
             }
-            if (hasFloat == single) {
+            if (!measured && hasFloat == single) {
                 return method;
             }
         }

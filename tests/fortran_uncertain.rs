@@ -1,4 +1,4 @@
-//! Fortran uncertain overloads: tests/features/fortran_uncertain.feature (Given / When / Then).
+//! Fortran uncertain overloads: `tests/features/fortran_uncertain.feature` (Given / When / Then).
 //!
 //! The test compiles the Fortran module with gfortran and runs the Fortran test programs against
 //! the C library. It needs `cargo build --release -p ricemath-ht-hx-capi` first (the gate does
@@ -90,7 +90,7 @@ fn same_names_notes_and_errors() {
     assert!(text.contains("0 failures"), "{text}");
 }
 
-/// Given tests/data/uncertain_reference.tsv, when each Fortran uncertain call runs, then value
+/// Given `tests/data/uncertain_reference.tsv`, when each Fortran uncertain call runs, then value
 /// bits and gradient agree with the table, with and without the correlation matrix.
 #[test]
 fn reference_table_replays() {
