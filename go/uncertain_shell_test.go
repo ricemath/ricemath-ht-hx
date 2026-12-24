@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -19,58 +20,82 @@ type shellPair struct {
 
 func shellPairs() []shellPair {
 	out := []shellPair{
-		{"ShellTubeEffectiveness", [2]float64{2, 0.5},
+		{
+			"ShellTubeEffectiveness",
+			[2]float64{2, 0.5},
 			func(a, b float64) (float64, error) { return ShellTubeEffectiveness(a, b, 3) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return ShellTubeEffectivenessPropagate(v, s, c, 3)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeEffectivenessU(a, b, 3) }},
-		{"ShellTubeNtu", [2]float64{0.5, 0.5},
+			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeEffectivenessU(a, b, 3) },
+		},
+		{
+			"ShellTubeNtu",
+			[2]float64{0.5, 0.5},
 			func(a, b float64) (float64, error) { return ShellTubeNtu(a, b, 2) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) { return ShellTubeNtuPropagate(v, s, c, 2) },
-			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeNtuU(a, b, 2) }},
-		{"SeriesCounterflowEffectiveness", [2]float64{0.5, 0.5},
+			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeNtuU(a, b, 2) },
+		},
+		{
+			"SeriesCounterflowEffectiveness",
+			[2]float64{0.5, 0.5},
 			func(a, b float64) (float64, error) { return SeriesCounterflowEffectiveness(a, b, 3) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return SeriesCounterflowEffectivenessPropagate(v, s, c, 3)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return SeriesCounterflowEffectivenessU(a, b, 3) }},
-		{"SeriesCounterflowUnitEffectiveness", [2]float64{0.5, 0.5},
+			func(a, b Measured[float64]) (Result[float64], error) { return SeriesCounterflowEffectivenessU(a, b, 3) },
+		},
+		{
+			"SeriesCounterflowUnitEffectiveness",
+			[2]float64{0.5, 0.5},
 			func(a, b float64) (float64, error) { return SeriesCounterflowUnitEffectiveness(a, b, 3) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return SeriesCounterflowUnitEffectivenessPropagate(v, s, c, 3)
 			},
 			func(a, b Measured[float64]) (Result[float64], error) {
 				return SeriesCounterflowUnitEffectivenessU(a, b, 3)
-			}},
-		{"SeriesParallelEffectiveness", [2]float64{0.3, 0.5},
+			},
+		},
+		{
+			"SeriesParallelEffectiveness",
+			[2]float64{0.3, 0.5},
 			func(a, b float64) (float64, error) { return SeriesParallelEffectiveness(a, b, 3) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return SeriesParallelEffectivenessPropagate(v, s, c, 3)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return SeriesParallelEffectivenessU(a, b, 3) }},
-		{"SeriesParallelUnitEffectiveness", [2]float64{0.3, 0.5},
+			func(a, b Measured[float64]) (Result[float64], error) { return SeriesParallelEffectivenessU(a, b, 3) },
+		},
+		{
+			"SeriesParallelUnitEffectiveness",
+			[2]float64{0.3, 0.5},
 			func(a, b float64) (float64, error) { return SeriesParallelUnitEffectiveness(a, b, 3) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return SeriesParallelUnitEffectivenessPropagate(v, s, c, 3)
 			},
 			func(a, b Measured[float64]) (Result[float64], error) {
 				return SeriesParallelUnitEffectivenessU(a, b, 3)
-			}},
-		{"ShellTubeCorrectionFactor/r1", [2]float64{0.3, 1},
+			},
+		},
+		{
+			"ShellTubeCorrectionFactor/r1",
+			[2]float64{0.3, 1},
 			func(a, b float64) (float64, error) { return ShellTubeCorrectionFactor(a, b, 2) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return ShellTubeCorrectionFactorPropagate(v, s, c, 2)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeCorrectionFactorU(a, b, 2) }},
-		{"ShellTubeCorrectionFactor", [2]float64{0.3, 0.5},
+			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeCorrectionFactorU(a, b, 2) },
+		},
+		{
+			"ShellTubeCorrectionFactor",
+			[2]float64{0.3, 0.5},
 			func(a, b float64) (float64, error) { return ShellTubeCorrectionFactor(a, b, 2) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return ShellTubeCorrectionFactorPropagate(v, s, c, 2)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeCorrectionFactorU(a, b, 2) }},
+			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeCorrectionFactorU(a, b, 2) },
+		},
 	}
-	return append(out, shellArrangementPairs()...)
+	return slices.Concat(out, shellArrangementPairs())
 }
 
 func shellArrangementPairs() []shellPair {
@@ -82,29 +107,37 @@ func shellArrangementPairs() []shellPair {
 	for _, k := range []string{"parallel", "shell1", "shell2", "unmixed", "cmax", "cmin"} {
 		a := arrs[k]
 		for _, x := range [][2]float64{{0.3, 0.5}, {0.2, 1.5}} {
-			out = append(out, shellPair{"CorrectionFactor/" + k, x,
+			out = append(out, shellPair{
+				"CorrectionFactor/" + k, x,
 				func(p, r float64) (float64, error) { return CorrectionFactor(a, p, r) },
 				func(v, s []float64, c [][]float64) (Result[float64], error) {
 					return CorrectionFactorPropagate(a, v, s, c)
 				},
-				func(p, r Measured[float64]) (Result[float64], error) { return CorrectionFactorU(a, p, r) }})
+				func(p, r Measured[float64]) (Result[float64], error) { return CorrectionFactorU(a, p, r) },
+			})
 		}
 	}
 	for _, k := range []string{"counterflow", "parallel", "shell1", "shell2", "unmixed", "cmax", "cmin", "both"} {
 		a := arrs[k]
-		out = append(out, shellPair{"Effectiveness/" + k, [2]float64{2, 0.5},
+		out = append(out, shellPair{
+			"Effectiveness/" + k,
+			[2]float64{2, 0.5},
 			func(n, c float64) (float64, error) { return Effectiveness(a, n, c) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return EffectivenessPropagate(a, v, s, c)
 			},
-			func(n, c Measured[float64]) (Result[float64], error) { return EffectivenessU(a, n, c) }})
+			func(n, c Measured[float64]) (Result[float64], error) { return EffectivenessU(a, n, c) },
+		})
 		if k == "both" {
 			continue
 		}
-		out = append(out, shellPair{"Ntu/" + k, [2]float64{0.5, 0.5},
+		out = append(out, shellPair{
+			"Ntu/" + k,
+			[2]float64{0.5, 0.5},
 			func(e, c float64) (float64, error) { return Ntu(a, e, c) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) { return NtuPropagate(a, v, s, c) },
-			func(e, c Measured[float64]) (Result[float64], error) { return NtuU(a, e, c) }})
+			func(e, c Measured[float64]) (Result[float64], error) { return NtuU(a, e, c) },
+		})
 	}
 	return out
 }
@@ -415,6 +448,44 @@ var shellReplayed = map[string]bool{
 	"shell_tube_effectiveness": true, "shell_tube_ntu": true, "series_counterflow_effectiveness": true,
 	"series_counterflow_unit_effectiveness": true, "series_parallel_effectiveness": true,
 	"series_parallel_unit_effectiveness": true, "rate": true, "size_ua": true,
+}
+
+// withoutReplayed drops the table functions that TestShellReference replays.
+func withoutReplayed(names []string) []string {
+	var out []string
+	for _, n := range names {
+		if !shellReplayed[n] {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// shellReplayGradient runs the Propagate form that a row of the table names.
+func shellReplayGradient(key []string, x, s []float64) ([]float64, error) {
+	switch key[1] {
+	case "rate":
+		res, err := RatePropagate(rateArrangements()[key[2]], x, s, nil)
+		o := map[string]int{"duty": 0, "t_hot_out": 1, "t_cold_out": 2}[key[3]]
+		return res[o].Gradient, err
+	case "size_ua":
+		res, err := SizeUaPropagate(rateArrangements()[key[2]], x, s, nil)
+		return res.Gradient, err
+	}
+	k, err := strconv.ParseUint(key[2], 10, 32)
+	if err != nil {
+		return nil, err
+	}
+	fn := map[string]func([]float64, []float64, [][]float64, uint32) (Result[float64], error){
+		"shell_tube_effectiveness":              ShellTubeEffectivenessPropagate[float64],
+		"shell_tube_ntu":                        ShellTubeNtuPropagate[float64],
+		"series_counterflow_effectiveness":      SeriesCounterflowEffectivenessPropagate[float64],
+		"series_counterflow_unit_effectiveness": SeriesCounterflowUnitEffectivenessPropagate[float64],
+		"series_parallel_effectiveness":         SeriesParallelEffectivenessPropagate[float64],
+		"series_parallel_unit_effectiveness":    SeriesParallelUnitEffectivenessPropagate[float64],
+	}[key[1]]
+	res, err := fn(x, s, nil, uint32(k))
+	return res.Gradient, err
 }
 
 func TestShellReference(t *testing.T) {
