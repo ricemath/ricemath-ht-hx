@@ -125,7 +125,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 
 1. crates.io: crate `ricemath-ht-hx`, Settings, Trusted Publishing: add repository `ricemath/ricemath-ht-hx-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: Settings, Environments: add the environment `crates-io` with required reviewers.
-3. Push a tag `v<version>` that equals the version of `Cargo.toml`. `.github/workflows/release.yml` runs the gate, `cargo publish --dry-run --locked`, and publishes only a version that is not on crates.io.
+3. Push a tag `v<version>` that equals the version of `Cargo.toml`. A tag `v*` starts a light check (tests and `cargo package --locked`); trusted publishing sends the crate, and only for a version that is not on crates.io.
 
 Result of the proof (run once, not a gate step):
 
