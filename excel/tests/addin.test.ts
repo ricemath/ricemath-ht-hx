@@ -79,7 +79,7 @@ await test("Given metadata, when runtime is registered, then every id is associa
   // Each _U function is registered by the loop over functions_u.ts.
   assert.deepEqual(
     all.filter((id) => id.endsWith("_U")).sort(),
-    ids.map((id) => `${id}_U`).sort(),
+    ids.map((id) => `${String(id)}_U`).sort(),
   );
   assert.match(source, /Object\.entries\(uncertain\)/);
   assert.equal(command(root, "check-manifest").status, 0);
