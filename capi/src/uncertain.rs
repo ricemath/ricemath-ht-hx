@@ -4,7 +4,7 @@
 //! Nothing is written unless the whole call succeeds.
 use super::{
     Fault, RM_HT_HX_NOTE_NEAR_LIMIT, RM_HT_HX_NOTE_UNAVAILABLE, RM_HX_INVALID_INPUT,
-    RM_HX_NO_VALUE, RM_HX_NULL_POINTER, RM_HX_PANIC, RmHxErrorDetail, fault_of, finish,
+    RM_HX_NO_VALUE, RM_HX_NULL_POINTER, RmHxErrorDetail, fault_of, finish,
 };
 use core::slice;
 use ricemath_ht_hx::Float;
@@ -167,7 +167,7 @@ fn run<T, const N: usize, R>(
     {
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| f(v, s, corr))).map_err(|_| {
             Fault {
-                code: RM_HX_PANIC,
+                code: super::RM_HX_PANIC,
                 field: "",
                 reason: "the library had an internal error",
             }
