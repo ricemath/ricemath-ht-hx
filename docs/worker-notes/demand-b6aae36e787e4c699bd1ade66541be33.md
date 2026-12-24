@@ -1,2 +1,3 @@
 - Plan: port U/Propagate for shell-tube, series, rating functions to Go in new go/uncertain_shell.go (reusing dual, propagate helpers), tests in go/uncertain_shell_test.go.
 - Read Rust src/uncertain_*.rs for the rules first, then write Go.
+- 2026-12-24T23:38:18Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-b6aae36e787e4c699bd1ade66541be33.md, excel/generated/functions.json, excel/src/engine.ts, excel/src/functions_u.ts, excel/src/register.ts, excel/src/uncertain.ts, excel/tests/addin.test.ts, excel/tests/uncertain.test.ts, excel/tests/uncertain_docs.test.ts, excel/tools/addin.mjs, excel/tools/gen_u.mjs.
