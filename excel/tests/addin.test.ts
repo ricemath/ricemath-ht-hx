@@ -70,8 +70,18 @@ await test("Given metadata, when runtime is registered, then every id is associa
   };
   const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");
   const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((match) => match[1]);
-  assert.equal(metadata.functions.length, 37);
-  assert.deepEqual(ids.sort(), metadata.functions.map(({ id }) => id).sort());
+  assert.equal(metadata.functions.length, 74);
+  const all = metadata.functions.map(({ id }) => id);
+  assert.deepEqual(
+    ids.sort(),
+    all.filter((id) => !id.endsWith("_U")).sort(),
+  );
+  // Each _U function is registered by the loop over functions_u.ts.
+  assert.deepEqual(
+    all.filter((id) => id.endsWith("_U")).sort(),
+    ids.map((id) => `${id}_U`).sort(),
+  );
+  assert.match(source, /Object\.entries\(uncertain\)/);
   assert.equal(command(root, "check-manifest").status, 0);
 });
 await test("Given wasm, when built, then every runtime resource exists", (): void => {

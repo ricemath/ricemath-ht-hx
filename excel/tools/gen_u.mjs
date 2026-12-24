@@ -1,5 +1,6 @@
 // Writes excel/src/functions_u.ts: beside each function of functions.ts a function with _U at the end.
 // Usage: node excel/tools/gen_u.mjs [--check]
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "../..");
@@ -54,6 +55,22 @@ export function ${symbol}_u(${params.join(", ")}): unknown[][] {
 `;
 }
 const path = "excel/src/functions_u.ts";
+// The output has the layout of prettier, the formatter that the gate checks.
+const tools =
+  process.env.RICEMATH_JS_TOOLS ?? join(process.env.HOME ?? "", ".local/share/ricemath-js-tools");
+const formatted = spawnSync(
+  process.execPath,
+  [
+    join(tools, "node_modules/prettier/bin/prettier.cjs"),
+    "--config",
+    join(root, "excel/package.json"),
+    "--stdin-filepath",
+    join(root, path),
+  ],
+  { input: out, encoding: "utf8" },
+);
+if (formatted.status !== 0) throw new Error(`prettier failed: ${formatted.stderr}`);
+out = formatted.stdout;
 if (process.argv.includes("--check")) {
   if (read(path) !== out) throw new Error(`${path}: differs from the generator output`);
 } else writeFileSync(join(root, path), out);

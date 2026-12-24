@@ -1911,12 +1911,6 @@
           "dimensionality": "scalar"
         },
         {
-          "name": "sd_a",
-          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
           "name": "sd_t_hot_in",
           "description": "Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.",
           "type": "number",
@@ -1990,12 +1984,6 @@
         {
           "name": "duty",
           "description": "Heat rate, W, finite and nonnegative.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "sd_a",
-          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },

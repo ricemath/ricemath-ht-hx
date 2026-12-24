@@ -89,22 +89,22 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.ok(base);
     const result = base(...args(c.whole, []));
     const first = typeof result === "number" ? result : (result[0] ?? [])[c.output];
-    assert.equal(bits(value as number), bits(first as number), `${c.name}: value bits`);
+    assert.equal(bits(value as number), bits(first ?? Number.NaN), `${c.name}: value bits`);
     checked += 1;
   }
   assert.ok(checked >= 120, `${String(checked)} rows`);
 });
 
 await test("Given exact inputs, when a _U function runs, then std_dev is 0 and an empty std_dev cell counts as 0", (): void => {
-  const exact = withSd["counterflow_effectiveness_u"];
+  const exact = withSd.counterflow_effectiveness_u;
   assert.ok(exact);
-  assert.deepEqual(exact(2, 0.5, 0, 0), [[plain["counterflow_effectiveness"]?.(2, 0.5), 0, ""]]);
+  assert.deepEqual(exact(2, 0.5, 0, 0), [[plain.counterflow_effectiveness?.(2, 0.5), 0, ""]]);
   // Excel passes an empty cell as null.
   assert.deepEqual(exact(2, 0.5, null as unknown as number, null as unknown as number)[0]?.[1], 0);
 });
 
 await test("Given an input near its limit, when a _U function runs, then the result is full and the note names the input", (): void => {
-  const fn = withSd["counterflow_effectiveness_u"];
+  const fn = withSd.counterflow_effectiveness_u;
   assert.ok(fn);
   const row = fn(2, 0.99, 0, 0.02)[0];
   assert.ok(row);
@@ -113,7 +113,7 @@ await test("Given an input near its limit, when a _U function runs, then the res
 });
 
 await test("Given a bad std_dev or an input outside its range, when a _U function runs, then it is refused with the input named", (): void => {
-  const fn = withSd["counterflow_effectiveness_u"];
+  const fn = withSd.counterflow_effectiveness_u;
   assert.ok(fn);
   assert.throws(() => fn(2, 0.5, -1, 0), /#NUM!.*std_dev/);
   assert.throws(() => fn(2, 0.5, Number.NaN, 0), /#NUM!.*std_dev/);
@@ -122,7 +122,7 @@ await test("Given a bad std_dev or an input outside its range, when a _U functio
 });
 
 await test("Given a function with two outputs, when a _U function runs, then each output has a row of three cells", (): void => {
-  const peak = withSd["crossflow_both_mixed_peak_u"];
+  const peak = withSd.crossflow_both_mixed_peak_u;
   assert.ok(peak);
   const rows = peak(1, 0.01);
   assert.equal(rows.length, 2);
