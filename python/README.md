@@ -1951,12 +1951,14 @@ A number that has the attributes `nominal` and `std_dev` can go in the same plac
 import pyrmathhthx as hx
 
 # plain call
-e = hx.counterflow_effectiveness(2.0, 0.5)
-
-# uncertain call: ntu is known to within a standard deviation of 0.1
-# (`ntu_u` is a number of your uncertainty library with nominal 2.0 and std_dev 0.1)
-e_u = hx.counterflow_effectiveness(ntu_u, 0.5)
+print(hx.counterflow_effectiveness(2.0, 0.5))
 ```
+
+```text
+0.7746003264394359
+```
+
+For an uncertain call, put a number with `nominal` and `std_dev` (from your uncertainty library) in place of `ntu`: `hx.counterflow_effectiveness(ntu_u, 0.5)`.
 
 | Plain call | Uncertain call |
 |---|---|

@@ -55,6 +55,7 @@ def test_readme_sections() -> None:
         "Errors",
         "Number types",
         "Accuracy",
+        "Calls with uncertain numbers",
         "Release notes",
         "Help",
     ]
