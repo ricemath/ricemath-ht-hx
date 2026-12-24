@@ -11,6 +11,7 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- Fortran: add the module `ricemath_hx_uncertain` with `hx_measured`, `hx_uncertain` and same-name uncertain forms of the in-scope functions, with an optional correlation matrix. Plain calls do not change.
 - Ada: add `Measured` and same-name overloads of `Counterflow_Effectiveness`, `Parallel_Flow_Effectiveness` and `Phase_Change_Effectiveness` with std_dev, gradient and a note. Plain calls do not change; the other functions follow.
 - Add `crossflow_both_mixed_f::crossflow_both_mixed_correction_factor`, the F factor of crossflow with both fluids mixed.
 - Add the TEMA F, J (one tube pass) and X shells in P-NTU form: `shell_f_*`, `shell_j_*`, `shell_x_*` (P, NTU1 and F factor); H and J with two tube passes are not yet in.

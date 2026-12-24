@@ -678,7 +678,9 @@ cp -r fortran/fpm.toml fortran/src fortran/test fortran/example "$FORTRAN_DIR/"
 cp target/release/libricemath_ht_hx_capi.a target/fortran/lib/
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/fortran/fixture_results.tsv
 FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror -fimplicit-none -fcheck=all"
+python3 -I tools/gen_fortran_uncertain.py --check
 (cd "$FORTRAN_DIR" && RICEMATH_HT_HX_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
+  RICEMATH_HT_HX_UNCERTAIN_REFERENCE="$OLDPWD/tests/data/uncertain_reference.tsv" \
   fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib")
 awk '
   $0 == "<!-- expected output of fortran/example/rate_exchanger.f90 -->" { marker = 1; next }
