@@ -10,6 +10,8 @@ import (
 
 const referenceTable = "../tests/data/uncertain_reference.tsv"
 
+const referenceCopy = "testdata/uncertain_reference.tsv"
+
 const referenceTol = 1e-9
 
 // referenceGradients maps a table function to its Go Propagate form. A table
@@ -39,6 +41,9 @@ func parseFloats(t *testing.T, s string) []float64 {
 
 func TestUncertainReference(t *testing.T) {
 	data, err := os.ReadFile(referenceTable)
+	if err != nil { // the module alone: use the copy
+		data, err = os.ReadFile(referenceCopy)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,16 +106,18 @@ func TestUncertainReference(t *testing.T) {
 	}
 }
 
-// TestReferenceCopyEqual: the module is inside the repository and the replay
-// test reads the original table, so no copy may exist in go/testdata.
+// TestReferenceCopyEqual: the module must work alone, so go/testdata holds a
+// copy. In the repository the copy and the original must have equal bytes.
 func TestReferenceCopyEqual(t *testing.T) {
-	if _, err := os.Stat(referenceTable); err != nil {
+	copyData, err := os.ReadFile(referenceCopy)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if copyData, err := os.ReadFile("testdata/uncertain_reference.tsv"); err == nil {
-		orig, _ := os.ReadFile(referenceTable)
-		if string(copyData) != string(orig) {
-			t.Fatal("copy differs from tests/data/uncertain_reference.tsv")
-		}
+	orig, err := os.ReadFile(referenceTable)
+	if err != nil {
+		t.Skip("module alone: no original table to compare")
+	}
+	if string(copyData) != string(orig) {
+		t.Fatal("copy differs from tests/data/uncertain_reference.tsv")
 	}
 }
