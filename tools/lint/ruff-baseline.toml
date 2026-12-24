@@ -2,3 +2,4 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tests/python_uncertain/check.py" = ["ANN001", "ANN002", "ANN201", "ANN202", "ANN204", "D101", "D102", "D103", "D105", "D107", "E501", "EM101", "EM102", "PLC0415", "PT017", "PT018", "SLF001", "TRY003"]
+"tools/gen_fortran_uncertain.py" = ["ANN001", "ANN201", "ANN202", "D103", "D401", "E501", "EM102", "PERF401", "PLR0913", "PLR0917", "RUF005", "TRY003"]
