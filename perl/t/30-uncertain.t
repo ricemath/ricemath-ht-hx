@@ -1,7 +1,9 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp                 qw(croak);
 use Math::RiceMath::HtHx qw(
     counterflow_effectiveness counterflow_ntu counterflow_lmtd phase_change_ntu
     series_counterflow_unit_effectiveness shell_tube_effectiveness rate p_and_r
@@ -72,7 +74,7 @@ subtest 'reference gradients' => sub {
         if    ( $f[0] =~ /\Ap3:/x )           { @x = split /,/x, $f[1]; @want = split /,/x, $f[2]; }
         elsif ( $f[0] eq 'phase_change_ntu' ) { @x = ( $f[1] );         @want = ( $f[3] ); }
         else                                  { @x = @f[ 1, 2 ];        @want = @f[ 3, 4 ]; }
-        my $function = Math::RiceMath::HtHx->can($name) or die "no function $name";
+        my $function = Math::RiceMath::HtHx->can($name) or croak "no function $name";
         my $plain    = $function->(@x);
         my $result   = $function->( map { { value => $_, std_dev => 0 } } @x );
         is( pack( 'd', $result->{value} ), pack( 'd', $plain ), "$name value bits" );
@@ -172,3 +174,5 @@ subtest 'plain calls' => sub {
 };
 
 done_testing;
+
+1;

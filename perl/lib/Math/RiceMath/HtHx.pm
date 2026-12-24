@@ -292,16 +292,13 @@ sub _uncertain_call {
     return { %made, unavailable => \%unavailable, warnings => \@warnings };
 }
 
-sub _install_function {
-    my ($row) = @_;
+sub _make_wrapper {
+    my ( $row, $narrow ) = @_;
     my ( $name, $c_name, @args ) = @{$row};
-    for my $narrow ( 0, 1 ) {
+    {
         my $public       = $name . ( $narrow ? '_f32' : q{} );
         my $scalar       = $narrow ? 'float' : 'double';
         my $record_kind  = $record_kinds{$name} // q{};
-        my $pair         = $record_kind eq 'Pair';
-        my $rating       = $record_kind eq 'Rating';
-        my $peak         = $record_kind eq 'Peak';
         my $structured   = length $record_kind;
         my $result_class = 'Math::RiceMath::HtHx::FFI::' . $record_kind . ( $narrow ? '32' : q{} );
         my $arranged     = $args[0] eq 'arrangement' || $args[0] eq 'a';
@@ -342,14 +339,28 @@ sub _install_function {
             my $out    = $structured ? $result_class->new : 0;
             my $status = $function->call( @values, $structured ? $out : \$out, $detail );
             if ($status) { Math::RiceMath::HtHx::Error->from_detail($detail)->throw; }
-            return [ $out->first, $out->second ]                            if $pair;
-            return { map { $_ => $out->$_ } qw(duty t_hot_out t_cold_out) } if $rating;
-            return $peak ? { ntu => $out->ntu, effectiveness => $out->effectiveness } : $out;
+            return _plain_result( $record_kind, $out );
         };
-        {
-            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.
-            *{$public} = $wrapper;
-        }
+        return ( $public, $wrapper );
+    }
+    return;
+}
+
+# Turns the C record of a plain call into the Perl return value.
+sub _plain_result {
+    my ( $record_kind, $out ) = @_;
+    return [ $out->first, $out->second ] if $record_kind eq 'Pair';
+    return { map { $_ => $out->$_ } qw(duty t_hot_out t_cold_out) }   if $record_kind eq 'Rating';
+    return { ntu => $out->ntu, effectiveness => $out->effectiveness } if $record_kind eq 'Peak';
+    return $out;
+}
+
+sub _install_function {
+    my ($row) = @_;
+    for my $narrow ( 0, 1 ) {
+        my ( $public, $wrapper ) = _make_wrapper( $row, $narrow );
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed function table.
+        *{$public} = $wrapper;
         push @EXPORT_OK, $public;
     }
     return;
