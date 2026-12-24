@@ -77,7 +77,7 @@ function check_exact_inputs()
     assert(result.t_hot.std_dev == 0 && result.t_cold.std_dev == 0);
     assert(numel(result.t_hot.gradient) == 6);
     plain = ricemath.hthx.counterflow_temperatures_at(100, 20, 10, 5, 2, 0.5);
-    assert(isequal([result.t_hot.value, result.t_cold.value], plain));
+    assert(isequal([result.t_hot.value, result.t_cold.value], plain(:)'));
 end
 
 function check_near_limit()
