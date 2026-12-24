@@ -15,7 +15,7 @@ func TestSeamCorner(t *testing.T) {
 	if r.Warning != "near_limit: cr" {
 		t.Fatalf("warning %q", r.Warning)
 	}
-	p, _ := CounterflowEffectivenessPropagate([]float64{2, 1.01}, []float64{0.02, 0.01}, nil)
+	p, _ := CounterflowEffectivenessPropagate([]float64{2, 0.99}, []float64{0.02, 0.01}, nil)
 	g := p.Gradient
 	want := math.Sqrt(math.Pow(g[0]*0.02, 2) + math.Pow(g[1]*0.01, 2))
 	if math.Abs(p.StdDev-want) > 1e-12*want || p.Warning == "" {
