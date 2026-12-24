@@ -81,7 +81,10 @@ fn reference_notes_and_errors() {
     let Some(text) = build_and_run("cobol/test/uncertain.cob", "uncertain") else {
         return;
     };
-    assert!(text.contains("replayed +0000000131 rows, +0000000000 failures"), "{text}");
+    assert!(
+        text.contains("replayed +0000000131 rows, +0000000000 failures"),
+        "{text}"
+    );
 }
 
 /// Given the example programs, when they are compiled, then the old one gives its old output and
@@ -91,11 +94,20 @@ fn examples_compile_and_run() {
     let Some(old) = build_and_run("cobol/example/rate-exchanger.cob", "rate-exchanger") else {
         return;
     };
-    assert!(old.starts_with("duty 118.368049 W\nhot outlet 40.815975 C\n"), "{old}");
+    assert!(
+        old.starts_with("duty 118.368049 W\nhot outlet 40.815975 C\n"),
+        "{old}"
+    );
     assert!(old.contains("error: invalid_input, input ntu"), "{old}");
-    let new = build_and_run("cobol/example/uncertain-exchanger.cob", "uncertain-exchanger")
-        .expect("tools present");
+    let new = build_and_run(
+        "cobol/example/uncertain-exchanger.cob",
+        "uncertain-exchanger",
+    )
+    .expect("tools present");
     assert!(new.starts_with("plain effectiveness 0.690785\neffectiveness 0.690785 +/- 0.010742\n"));
-    assert!(new.contains("note: near_limit: input position 0 (input ntu)"), "{new}");
+    assert!(
+        new.contains("note: near_limit: input position 0 (input ntu)"),
+        "{new}"
+    );
     assert!(new.contains("error, status"), "{new}");
 }
