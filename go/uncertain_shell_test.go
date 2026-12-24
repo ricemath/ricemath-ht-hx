@@ -18,10 +18,6 @@ type shellPair struct {
 }
 
 func shellPairs() []shellPair {
-	arrs := map[string]Arrangement{
-		"counterflow": Counterflow(), "parallel": ParallelFlow(), "shell1": ShellTube(1), "shell2": ShellTube(2),
-		"unmixed": CrossflowUnmixed(), "cmax": CrossflowCmaxMixed(), "cmin": CrossflowCminMixed(), "both": CrossflowBothMixed(),
-	}
 	out := []shellPair{
 		{"ShellTubeEffectiveness", [2]float64{2, 0.5},
 			func(a, b float64) (float64, error) { return ShellTubeEffectiveness(a, b, 3) },
@@ -74,6 +70,15 @@ func shellPairs() []shellPair {
 			},
 			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeCorrectionFactorU(a, b, 2) }},
 	}
+	return append(out, shellArrangementPairs()...)
+}
+
+func shellArrangementPairs() []shellPair {
+	arrs := map[string]Arrangement{
+		"counterflow": Counterflow(), "parallel": ParallelFlow(), "shell1": ShellTube(1), "shell2": ShellTube(2),
+		"unmixed": CrossflowUnmixed(), "cmax": CrossflowCmaxMixed(), "cmin": CrossflowCminMixed(), "both": CrossflowBothMixed(),
+	}
+	var out []shellPair
 	for _, k := range []string{"parallel", "shell1", "shell2", "unmixed", "cmax", "cmin"} {
 		a := arrs[k]
 		for _, x := range [][2]float64{{0.3, 0.5}, {0.2, 1.5}} {
@@ -432,37 +437,9 @@ func TestShellReference(t *testing.T) {
 		x, w := parseFloats(t, f[1]), parseFloats(t, f[2])
 		want := w[len(w)-len(x):]
 		s := make([]float64, len(x))
-		var got []float64
-		switch key[1] {
-		case "rate":
-			o := map[string]int{"duty": 0, "t_hot_out": 1, "t_cold_out": 2}[key[3]]
-			res, err := RatePropagate(rateArrangements()[key[2]], x, s, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			got = res[o].Gradient
-		case "size_ua":
-			res, err := SizeUaPropagate(rateArrangements()[key[2]], x, s, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			got = res.Gradient
-		default:
-			n, _ := strconv.Atoi(key[2])
-			k := uint32(n)
-			fn := map[string]func([]float64, []float64, [][]float64, uint32) (Result[float64], error){
-				"shell_tube_effectiveness":              ShellTubeEffectivenessPropagate[float64],
-				"shell_tube_ntu":                        ShellTubeNtuPropagate[float64],
-				"series_counterflow_effectiveness":      SeriesCounterflowEffectivenessPropagate[float64],
-				"series_counterflow_unit_effectiveness": SeriesCounterflowUnitEffectivenessPropagate[float64],
-				"series_parallel_effectiveness":         SeriesParallelEffectivenessPropagate[float64],
-				"series_parallel_unit_effectiveness":    SeriesParallelUnitEffectivenessPropagate[float64],
-			}[key[1]]
-			res, err := fn(x, s, nil, k)
-			if err != nil {
-				t.Fatalf("%s %v: %v", f[0], x, err)
-			}
-			got = res.Gradient
+		got, err := shellReplayGradient(key, x, s)
+		if err != nil {
+			t.Fatalf("%s %v: %v", f[0], x, err)
 		}
 		for i := range x {
 			if math.Abs(got[i]-want[i]) > referenceTol*math.Max(math.Abs(want[i]), 1e-12) {
