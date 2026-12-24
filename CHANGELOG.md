@@ -13,6 +13,8 @@ See [the Go build instructions](docs/go.md).
 
 - JavaScript: every function member of `@ricemath/ht-hx` accepts `{ value, stdDev }` arguments under the same name and returns `value`, `stdDev`, `gradient` and `warnings`; plain calls do not change. The `.d.ts` file has the uncertain overload after the plain signature. New module exports: `rm_hx_wasm_call_u` and `rm_hx_wasm_call_u_f32`.
 - JavaScript: a `near_limit` warning calls `console.warn`; a seam jump gives a null output with a reason in `unavailable`; a bad `stdDev` and an `Uncertain` object of the RiceMath uncertain library throw.
+- Perl: every function of `Math::RiceMath::HtHx` accepts `{ value => ..., std_dev => ... }` arguments under the same name and returns `value`, `std_dev`, `gradient` and `warnings`; an optional last argument `{ correlation => [[...]] }` gives the full variance sum. Plain calls do not change.
+- Perl: a `near_limit` warning calls `carp`; a seam jump gives an `undef` output with a reason in `unavailable`; a bad `std_dev` and an `Uncertain` object of the RiceMath uncertain library die.
 - Ada: add `Measured` and same-name overloads of `Counterflow_Effectiveness`, `Parallel_Flow_Effectiveness` and `Phase_Change_Effectiveness` with std_dev, gradient and a note. Plain calls do not change; the other functions follow.
 - Add `crossflow_both_mixed_f::crossflow_both_mixed_correction_factor`, the F factor of crossflow with both fluids mixed.
 - Add the TEMA F, J (one tube pass) and X shells in P-NTU form: `shell_f_*`, `shell_j_*`, `shell_x_*` (P, NTU1 and F factor); H and J with two tube passes are not yet in.

@@ -1338,6 +1338,37 @@ The Perl module does not calculate the formulas. It calls the C library, which c
 The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) lists 44 entries: 22 functions, each in double and single precision. The Rust tests compared each with mpmath at 70 digits and with numpy and scipy.
 The largest error in the report is 16.5 times the machine epsilon multiplied by the scale of the row. These numbers are checks of stored rows. They are not a bound for every input.
 
+## Uncertain inputs
+
+Each in-scope function also takes numbers with an uncertainty, under the same name. An argument is a number or a hash
+reference `{ value => ..., std_dev => ... }`; the two can be mixed. The wrapper looks for a record only after the plain
+path has found that an argument is not a number, so plain calls do not change: same signature, same error messages, same
+return type, same result bits.
+
+| Plain call | Uncertain call |
+|---|---|
+| `counterflow_effectiveness( 2, 0.5 )` gives `0.7746003264394359` | `counterflow_effectiveness( { value => 2, std_dev => 0.01 }, 0.5 )` gives `{ value, std_dev, gradient, warnings, unavailable }` with the same `value` bits |
+
+The inputs count as independent: this is next to the example because it is the usual error. The `std_dev` of the result
+is the root of the sum of `( gradient[i] * std_dev[i] )` squared. For linked inputs there are two ways. Give the
+correlation matrix of the real inputs, in argument order, as a last argument: `{ correlation => [ [1, 1], [1, 1] ] }`.
+Or take `gradient` and combine it with your own covariance: the variance is the sum over i and j of
+`gradient[i] * gradient[j] * covariance[i][j]`.
+
+- The result has `value`, `std_dev`, `gradient` (an array reference with one slope for each real input) and `warnings`.
+  A function with several results (`p_and_r`, `counterflow_temperatures_at`, `parallel_flow_temperatures_at`, `rate`,
+  `crossflow_both_mixed_peak`) returns a hash reference with one such record for each output name, and `unavailable`
+  and `warnings` for the call.
+- An input within 2 standard deviations of its range limit gives a full result, a `near_limit` entry in `warnings` that
+  names the input, and a call of `carp`.
+- At a seam, a corner gives `std_dev = u + s` with the gradient scaled by `(u + s) / u` and the `near_limit` warning. A
+  jump gives `undef` for that output and a reason in `unavailable`; a function with no output left dies with a
+  `NoValue` error.
+- A negative, infinite or NaN `std_dev` dies with an error that names `std_dev`. An `Uncertain` object of the RiceMath
+  uncertain library dies with an error. `arrangement`, `shell_passes` and `units` are exact and cannot be records.
+
+Plain calls do not change.
+
 ## Release notes
 
 - Rust 0.1.0 and 0.1.1 (2026-12-08) set the calculations that this library holds. They are all in this page.
