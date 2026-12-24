@@ -1,0 +1,149 @@
+with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with Ricemath_Ht_Hx;
+with Ricemath_Flow;
+with Ricemath_Measured;
+with Ricemath_Measured_Flow;
+procedure Uncertain_Tests with SPARK_Mode => Off is
+   --  Uncertain overloads of the flow functions, in both precisions.
+   generic type Real is digits <>;
+   Tolerance : Real;
+   procedure Checks;
+   procedure Checks is
+      package Types is new Ricemath_Ht_Hx.Real_Types (Real);
+      package Plain is new Ricemath_Flow (Real, Types);
+      package Meas is new Ricemath_Measured (Real);
+      package Flow is new Ricemath_Measured_Flow (Real, Types, Plain, Meas);
+      use Plain; use Flow; use Meas;
+
+      Volatile_Big : Real := Real'Last with Volatile;
+      pragma Warnings (Off, Volatile_Big);
+      Inf          : constant Real := Volatile_Big * 2.0;
+      Nan          : constant Real := Inf - Inf;
+
+      function Near (A, B : Real) return Boolean
+      is (abs (A - B) <= Tolerance * (1.0 + abs B));
+
+      function Has (Text, Part : String) return Boolean
+      is (Ada.Strings.Fixed.Index (Text, Part) > 0);
+
+      --  Given the reference table, each call agrees with value and derivative.
+      procedure Reference is
+         File : Ada.Text_IO.File_Type;
+         Seen : Natural := 0;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../tests/data/uncertain_reference.tsv");
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               T1   : constant Natural := Ada.Strings.Fixed.Index (Line, "" & ASCII.HT);
+               T2   : constant Natural := Ada.Strings.Fixed.Index (Line, "" & ASCII.HT, T1 + 1);
+               T3   : constant Natural :=
+                 (if T2 = 0 then 0 else Ada.Strings.Fixed.Index (Line, "" & ASCII.HT, T2 + 1));
+            begin
+               if T1 > 0 and then T2 > 0
+                 and then Line (Line'First .. T1 - 1) in
+                   "p3:counterflow_effectiveness:-:-" | "p3:parallel_flow_effectiveness:-:-"
+                   | "p3:phase_change_effectiveness:-:-"
+               then
+                  declare
+                     Name  : constant String := Line (Line'First .. T1 - 1);
+                     Args  : constant String := Line (T1 + 1 .. T2 - 1);
+                     Comma : constant Natural := Ada.Strings.Fixed.Index (Args, ",");
+                     Ntu   : constant Real := Real'Value (Args (Args'First .. (if Comma = 0 then Args'Last else Comma - 1)));
+                     Cr    : constant Real := (if Comma = 0 then 0.0 else Real'Value (Args (Comma + 1 .. Args'Last)));
+                     Cell  : constant String := Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1));
+                     Sep   : constant Natural := Ada.Strings.Fixed.Index (Cell, ",");
+                     Want1 : constant Real :=
+                       Real'Value (Cell (Cell'First .. (if Sep = 0 then Cell'Last else Sep - 1)));
+                     Want2 : constant Real := (if Sep = 0 then 0.0 else Real'Value (Cell (Sep + 1 .. Cell'Last)));
+                     R     : constant Measured_Result :=
+                       (if Name = "p3:counterflow_effectiveness:-:-"
+                        then Counterflow_Effectiveness ((Ntu, 0.01), (Cr, 0.0))
+                        elsif Name = "p3:parallel_flow_effectiveness:-:-"
+                        then Parallel_Flow_Effectiveness ((Ntu, 0.01), (Cr, 0.0))
+                        else Phase_Change_Effectiveness ((Ntu, 0.01)));
+                     P     : constant Types.Result :=
+                       (if Name = "p3:counterflow_effectiveness:-:-"
+                        then Counterflow_Effectiveness (Ntu, Cr)
+                        elsif Name = "p3:parallel_flow_effectiveness:-:-"
+                        then Parallel_Flow_Effectiveness (Ntu, Cr)
+                        else Phase_Change_Effectiveness (Ntu));
+                  begin
+                     Assert (R.Ok and then P.Ok, "call ok " & Name);
+                     Assert (Value (R) = P.Value, "same bits " & Name);
+                     Assert (Near (R.Grad (1), Want1) and then Near (R.Grad (2), Want2), "gradient " & Name);
+                     Seen := Seen + 1;
+                  end;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Seen = 11, "all reference rows replayed");
+      end Reference;
+
+      procedure Rules is
+         R : Measured_Result;
+      begin
+         --  Plain literals compile without a qualified expression and keep the plain type.
+         declare
+            P : constant Types.Result := Counterflow_Effectiveness (0.5, 0.5);
+         begin
+            Assert (P.Ok, "plain literal call");
+         end;
+         --  Exact inputs give std_dev 0.
+         R := Counterflow_Effectiveness ((2.0, 0.0), (0.3, 0.0));
+         Assert (R.Ok and then R.Std_Dev = 0.0 and then R.Note = None and then Image (R) = "", "exact");
+         --  Variance rule: identity and full correlation.
+         R := Parallel_Flow_Effectiveness ((2.0, 0.01), (0.3, 0.01));
+         declare
+            G : constant Gradient := R.Grad;
+            C : constant Correlation := [[1.0, 1.0], [1.0, 1.0]];
+            F : constant Measured_Result := Parallel_Flow_Effectiveness ((2.0, 0.01), (0.3, 0.01), C);
+         begin
+            Assert (Near (R.Std_Dev * R.Std_Dev, 1.0E-4 * (G (1) ** 2 + G (2) ** 2)), "identity variance");
+            Assert (Near (F.Std_Dev, 0.01 * abs (G (1) + G (2))), "full correlation");
+         end;
+         --  near_limit: full result, success, note names the input.
+         R := Counterflow_Effectiveness ((0.1, 0.06), (0.5, 0.0));
+         Assert (R.Ok and then R.Note = Near_Limit and then Has (Image (R), "ntu"), "near limit ntu");
+         R := Phase_Change_Effectiveness ((1.0, 0.0));
+         Assert (R.Ok and then R.Note = None, "no note far from the limit");
+         R := Parallel_Flow_Effectiveness ((1.0, 0.0), (0.9, 0.06));
+         Assert (R.Ok and then Has (Image (R), "cr"), "near limit cr");
+         --  Errors name the reason.
+         R := Counterflow_Effectiveness ((1.0, -1.0), (0.5, 0.0));
+         Assert (not R.Ok and then Ricemath_Ht_Hx.Message (R.Failure) (1 .. 22) = "invalid input std_dev:", "negative");
+         R := Counterflow_Effectiveness ((1.0, 0.0), (0.5, Inf));
+         Assert (not R.Ok and then Ricemath_Ht_Hx.Message (R.Failure) (1 .. 22) = "invalid input std_dev:", "inf");
+         R := Counterflow_Effectiveness ((1.0, Nan), (0.5, 0.0));
+         Assert (not R.Ok and then Ricemath_Ht_Hx.Message (R.Failure) (1 .. 22) = "invalid input std_dev:", "nan");
+         R := Counterflow_Effectiveness ((1.0, 0.0), (1.5, 0.0));
+         Assert (not R.Ok and then Has (Ricemath_Ht_Hx.Message (R.Failure), "cr"), "out of range");
+         --  Seam at cr = 1: a corner with std_dev = u + s and the note.
+         R := Counterflow_Effectiveness ((2.0, 0.1), (1.0, 0.01));
+         Assert (R.Ok and then R.Note = Near_Limit and then Has (Image (R), "corner"), "corner");
+         Assert (Near (R.Grad (1) * R.Std_Dev, 1.0 / 9.0 * R.Std_Dev), "corner gradient scaled at most by u+s");
+         --  An unavailable output raises on read.
+         R := Unavailable ("jump");
+         begin
+            declare
+               V : constant Real := Value (R);
+            begin
+               Assert (V < 0.0, "not reached");
+            end;
+         exception
+            when Unavailable_Output => null;
+         end;
+      end Rules;
+   begin
+      Reference;
+      Rules;
+   end Checks;
+   procedure Check_Float is new Checks (Float, 1.0E-4);
+   procedure Check_Long is new Checks (Long_Float, 1.0E-11);
+begin
+   Check_Float;
+   Check_Long;
+end Uncertain_Tests;
