@@ -61,6 +61,7 @@ module ricemath_hx
   end type c_error_detail
 
   public :: hx_version
+  public :: hx_error_from_c
   public :: crossflow_cmax_mixed_effectiveness
   public :: crossflow_cmin_mixed_effectiveness
   public :: crossflow_both_mixed_effectiveness
@@ -1108,6 +1109,19 @@ contains
     call copy_text(detail%field, err%field)
     call copy_text(detail%reason, err%reason)
   end subroutine set_error
+
+  !> Fills `err` from the status and the field and reason texts of a C error detail.
+  subroutine hx_error_from_c(status, field, reason, err)
+    integer(c_int32_t), intent(in) :: status
+    character(kind=c_char), intent(in) :: field(:), reason(:)
+    type(hx_error), intent(inout) :: err
+    err%status = status
+    err%kind = c_kind(status)
+    err%kind_name = from_c(c_kind_name(status))
+    if (status == 0) return
+    call copy_text(field, err%field)
+    call copy_text(reason, err%reason)
+  end subroutine hx_error_from_c
 
   !> A negative count becomes 0, which the C library rejects; it must not wrap to a large count.
   pure integer(c_int32_t) function to_count(count)
