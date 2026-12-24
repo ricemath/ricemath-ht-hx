@@ -131,6 +131,9 @@ func TestUncertainReference(t *testing.T) {
 		}
 		fn, ok := referenceGradients[name]
 		if !ok {
+			if shellReplayed[name] { // replayed by TestShellReference
+				continue
+			}
 			if missing[name] == 0 {
 				order = append(order, name)
 			}

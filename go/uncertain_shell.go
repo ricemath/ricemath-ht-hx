@@ -234,14 +234,7 @@ func shellTubeMaxPD(r dual, n uint32) dual {
 	if n == 1 {
 		return p1
 	}
-	nn := kd(float64(n), r)
-	w, d := p1.div(one.sub(p1)), one.sub(r)
-	if d.v == 0 {
-		nw := nn.mul(w)
-		return nw.div(nw.add(one))
-	}
-	g := nn.mul(w.mul(d).ln1p()).expM1()
-	return one.div(one.add(d.div(g)))
+	return seriesEffD(p1, r, n) // the series of n shells, with the limit slope at r = 1
 }
 
 // ShellTubeMaxPPropagate is the slice form of ShellTubeMaxP (r).

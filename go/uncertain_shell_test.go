@@ -57,6 +57,12 @@ func shellPairs() []shellPair {
 				return SeriesParallelUnitEffectivenessPropagate(v, s, c, 3)
 			},
 			func(a, b Measured[float64]) (Result[float64], error) { return SeriesParallelUnitEffectivenessU(a, b, 3) }},
+		{"ShellTubeCorrectionFactor/r1", [2]float64{0.3, 1},
+			func(a, b float64) (float64, error) { return ShellTubeCorrectionFactor(a, b, 2) },
+			func(v, s []float64, c [][]float64) (Result[float64], error) {
+				return ShellTubeCorrectionFactorPropagate(v, s, c, 2)
+			},
+			func(a, b Measured[float64]) (Result[float64], error) { return ShellTubeCorrectionFactorU(a, b, 2) }},
 		{"ShellTubeCorrectionFactor", [2]float64{0.3, 0.5},
 			func(a, b float64) (float64, error) { return ShellTubeCorrectionFactor(a, b, 2) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
@@ -205,7 +211,7 @@ func TestShellLimits(t *testing.T) {
 	if err != nil || r.Warning != "near_limit: ntu" {
 		t.Errorf("ntu: %v %v", r, err)
 	}
-	r, err = SeriesParallelEffectivenessU(Measured[float64]{0.6, 0.02}, Measured[float64]{0.5, 0}, 2)
+	r, err = SeriesParallelEffectivenessU(Measured[float64]{0.65, 0.02}, Measured[float64]{0.5, 0}, 2)
 	if err != nil || r.Warning != "near_limit: unit_effectiveness" {
 		t.Errorf("unit_effectiveness: %v %v", r, err)
 	}
@@ -271,8 +277,8 @@ var rateInputs = []float64{100, 20, 2, 3, 4}
 
 func rateArrangements() map[string]Arrangement {
 	return map[string]Arrangement{
-		"counterflow": Counterflow(), "parallel": ParallelFlow(), "shell2": ShellTube(2),
-		"unmixed": CrossflowUnmixed(), "cmax": CrossflowCmaxMixed(), "both": CrossflowBothMixed(),
+		"counterflow": Counterflow(), "parallel": ParallelFlow(), "shell2": ShellTube(2), "crossflow_unmixed": CrossflowUnmixed(),
+		"cmax": CrossflowCmaxMixed(), "both": CrossflowBothMixed(),
 	}
 }
 
