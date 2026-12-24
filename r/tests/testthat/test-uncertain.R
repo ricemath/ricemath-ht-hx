@@ -40,7 +40,7 @@ assign("covariance", function(x, y) UseMethod("covariance"), envir = globalenv()
 assign("nominal.tcls", function(x) x$v, envir = globalenv())
 assign("std_dev.tcls", function(x) {
   sds <- .sd_of(names(x$coef))
-  if (any(sds < 0)) return(min(sds)) # an invalid source is passed on so the binding can reject it
+  if (any(sds < 0, na.rm = TRUE)) return(min(sds)) # an invalid source is passed on so the binding can reject it
   sqrt(sum(x$coef^2 * sds^2))
 }, envir = globalenv())
 assign("covariance.tcls", function(x, y) {
