@@ -81,7 +81,7 @@ fn reference_notes_and_errors() {
     let Some(text) = build_and_run("cobol/test/uncertain.cob", "uncertain") else {
         return;
     };
-    assert!(text.contains(" 0000000131 rows, +0000000000 failures"), "{text}");
+    assert!(text.contains("replayed +0000000131 rows, +0000000000 failures"), "{text}");
 }
 
 /// Given the example programs, when they are compiled, then the old one gives its old output and
