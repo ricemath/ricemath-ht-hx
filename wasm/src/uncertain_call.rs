@@ -28,7 +28,18 @@ macro_rules! invoke {
         $f($v, $s, $c, $i[0], $ov, $os, $on, $og, $d)
     };
     (arr, $f:path, $i:ident, $v:ident, $s:ident, $c:ident, $ov:ident, $os:ident, $on:ident, $og:ident, $d:ident) => {
-        $f(i32::try_from($i[0]).unwrap_or(-1), $i[1], $v, $s, $c, $ov, $os, $on, $og, $d)
+        $f(
+            i32::try_from($i[0]).unwrap_or(-1),
+            $i[1],
+            $v,
+            $s,
+            $c,
+            $ov,
+            $os,
+            $on,
+            $og,
+            $d,
+        )
     };
 }
 macro_rules! count {
@@ -170,7 +181,11 @@ fn run_u<T: Float>(function: u32, call: Call<T>) -> i32 {
                 let mut on = vec![0_i32; p.m];
                 let mut og = vec![T::ZERO; p.m * p.n];
                 let mut d = blank();
-                let cp = if p.corr { cm.as_ptr() } else { core::ptr::null() };
+                let cp = if p.corr {
+                    cm.as_ptr()
+                } else {
+                    core::ptr::null()
+                };
                 // SAFETY: each pointer is valid for the count that `shape` gives for this function.
                 let code = unsafe {
                     call(
