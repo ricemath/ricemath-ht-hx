@@ -187,6 +187,16 @@ public final class MeasuredOverloadTest {
         check(edge.isAvailable() && edge.warnings().get(0).contains("ntu"), "limit " + edge);
 
         // Given a JUMP on one output of a method with several outputs, then that output is unavailable and the others are normal.
+        // The NTU of the peak has no finite derivative at a very small cr; the effectiveness does.
+        List<UncertainResult> peak = Hthx.crossflowBothMixedPeak(new Measured(1e-160, 1e-162));
+        check(!peak.get(0).isAvailable() && peak.get(0).reason() != null && !peak.get(0).reason().isEmpty(), "ntu output " + peak.get(0));
+        try {
+            peak.get(0).value();
+            check(false, "read an unavailable output");
+        } catch (HtHxException error) {
+            check(error.kind() == ErrorKind.UNAVAILABLE && error.getMessage().contains(peak.get(0).reason()), "reason " + error);
+        }
+        check(peak.get(1).isAvailable() && peak.get(1).value() > 0.99 && peak.get(1).stdDev() >= 0.0, "effectiveness output " + peak.get(1));
         System.out.println("MeasuredOverloadTest ok, rows " + rows);
     }
 }
