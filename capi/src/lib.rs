@@ -4,6 +4,7 @@
 //! The last argument of each fallible function is an optional caller-owned detail struct, written once per call.
 //! Names and version point to static nul-terminated strings.
 #![cfg_attr(not(feature = "std"), no_std)]
+mod uncertain;
 use core::ffi::c_char;
 use ricemath_ht_hx::{Arrangement, Error, Rating};
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
