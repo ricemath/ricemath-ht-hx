@@ -508,8 +508,14 @@ func profilePropagate[T Float](plain func(a, b, c, d, e, f T) ([2]T, error), par
 	for i := range v {
 		v[i] = float64(values[i])
 	}
-	limits := []limit{{"t_hot_in", v[1], math.Inf(1)}, {"t_cold_in", math.Inf(-1), v[0]},
-		{"c_hot", 0, math.Inf(1)}, {"c_cold", 0, math.Inf(1)}, {"ua", 0, math.Inf(1)}, {"z", 0, 1}}
+	limits := []limit{
+		{"t_hot_in", v[1], math.Inf(1)},
+		{"t_cold_in", math.Inf(-1), v[0]},
+		{"c_hot", 0, math.Inf(1)},
+		{"c_cold", 0, math.Inf(1)},
+		{"ua", 0, math.Inf(1)},
+		{"z", 0, 1},
+	}
 	m := seamModel{eval: func(x []float64, sides []int) ([]float64, [][]float64, error) {
 		hotMin := true
 		if len(sides) > 0 {
