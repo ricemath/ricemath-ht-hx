@@ -125,3 +125,34 @@ fn given_c_docs_when_read_then_prebuilt_archives_are_documented() {
         assert!(docs.contains(required), "missing documentation: {required}");
     }
 }
+
+#[test]
+fn given_workflow_when_read_then_ten_archives_with_fixed_level_flags() {
+    let workflow = read(".github/workflows/c-release.yml");
+    let build = workflow.split("\n  release:\n").next().unwrap_or_default();
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(build.matches("level: x86-64-v4").count(), 2);
+    assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=${LEVEL} -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("built and not run"));
+    assert!(build.contains("test_replay.py"));
+    assert!(build.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+    assert!(workflow.contains("-eq 10"));
+    assert!(!workflow.contains("-eq 5"));
+}
+
+#[test]
+fn given_c_docs_when_read_then_archive_table_lists_normal_archive_first() {
+    let docs = read("docs/c-api.md");
+    assert!(docs.contains("## Archive levels"));
+    let normal = docs.find("| Baseline (recommended)").expect("normal row");
+    let v3 = docs.find("| `x86-64-v3`").expect("v3 row");
+    let v4 = docs.find("| `x86-64-v4`").expect("v4 row");
+    assert!(normal < v3 && v3 < v4);
+    assert!(docs.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}

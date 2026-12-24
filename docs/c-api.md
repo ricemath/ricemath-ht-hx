@@ -66,6 +66,26 @@ Windows uses `ricemath-ht-hx-capi-<version>-<target>.zip`.
 | `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.zip` |
+
+### Archive levels
+
+Use the normal archive unless you need a build for a fixed processor level.
+The level archives exist for Linux and Windows on x86-64.
+They add the level to the name: `ricemath-ht-hx-capi-<version>-<target>-<level>`.
+Every level build turns off fused multiply-add (`-C target-feature=-fma`), so a result has the same bits as the normal build.
+The release check replays the fixtures against each level archive.
+If the build machine lacks `x86-64-v4`, the archive is built and not run; the release text says so.
+
+| Archive | Name ends with | Processor needed |
+|---|---|---|
+| Baseline (recommended) | `<target>` | Any processor of the target |
+| `x86-64-v3` | `<target>-x86-64-v3` | avx, avx2, bmi1, bmi2, f16c, fma, lzcnt, movbe |
+| `x86-64-v4` | `<target>-x86-64-v4` | The v3 features and avx512f, avx512bw, avx512cd, avx512dq, avx512vl |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows `x86-64-v3 (supported, searched)` and similar lines.
+A program stops on a processor below the level of its archive.
 
 Each archive has one folder with the same base name.
 It contains `include/ricemath_hx.h`, libraries in `lib/`, and the license files.
@@ -73,7 +93,7 @@ Linux and macOS include a shared library and a static library.
 Windows includes the DLL and its import library, `ricemath_ht_hx_capi.dll.lib`.
 It also includes the static library, `ricemath_ht_hx_capi.lib`, when the build produces it.
 
-Download `SHA256SUMS.txt` and all five archives to one folder.
+Download `SHA256SUMS.txt` and all ten archives to one folder.
 Run this command in that folder:
 
 ```sh
