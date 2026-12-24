@@ -113,26 +113,14 @@ func (d seamDef) project(v []float64, c [][]float64) []float64 {
 // side of u times (u + s) / u. A larger s is a jump.
 func (m seamModel) seamResolve(v, u []float64, r [][]float64) (out []seamOutcome, near int, err error) {
 	c := covariance(u, r)
-	near = -1
-	var nearSeams []int
-	base := make([]int, len(m.seams))
-	for k, d := range m.seams {
-		q := d.q(v)
-		if q >= 0 {
-			base[k] = 1
-		}
-		if sd := math.Sqrt(math.Max(quadForm(d.coef, c, d.coef), 0)); sd > 0 && math.Abs(q) <= seamNearSigma*sd {
-			nearSeams = append(nearSeams, k)
-		}
-	}
+	base, nearSeams := m.nearSeams(v, c)
 	if len(nearSeams) == 0 {
 		return nil, -1, nil
 	}
 	near = nearSeams[0]
-	combos := 1 << len(nearSeams)
 	var bestU, step []float64
 	var bestG [][]float64
-	for mask := 0; mask < combos; mask++ {
+	for mask := 0; mask < 1<<len(nearSeams); mask++ {
 		sides := append([]int(nil), base...)
 		for b, k := range nearSeams {
 			sides[k] = (mask >> b) & 1
@@ -151,43 +139,69 @@ func (m seamModel) seamResolve(v, u []float64, r [][]float64) (out []seamOutcome
 			}
 		}
 		for _, k := range nearSeams {
-			w := m.seams[k].project(v, c)
-			lo, hi := append([]int(nil), sides...), append([]int(nil), sides...)
-			lo[k], hi[k] = 0, 1
-			a, _, e1 := m.eval(w, lo)
-			b, _, e2 := m.eval(w, hi)
-			if e1 != nil || e2 != nil {
-				for o := range step {
-					step[o] = math.Inf(1)
-				}
-				continue
-			}
-			for o := range a {
-				if d := math.Abs(a[o] - b[o]); !(d <= step[o]) {
-					step[o] = d
-				}
-			}
+			m.stepAt(k, v, c, sides, step)
 		}
 	}
 	out = make([]seamOutcome, len(bestU))
 	for o := range out {
-		s, uu := step[o], bestU[o]
-		out[o] = seamOutcome{step: s}
-		if math.IsNaN(s) || math.IsInf(s, 0) || s > seamCornerTol*uu {
-			out[o].jump = true
-			continue
-		}
-		k := 1.0
-		if uu > 0 {
-			k = (uu + s) / uu
-		}
-		g := make([]float64, len(bestG[o]))
-		for i := range g {
-			g[i] = bestG[o][i] * k
-		}
-		out[o].stdDev, out[o].gradient = uu+s, g
+		out[o] = cornerOrJump(step[o], bestU[o], bestG[o])
 	}
 	return out, near, nil
+}
+
+// nearSeams gives the side of each seam at v and the indexes of the near seams.
+func (m seamModel) nearSeams(v []float64, c [][]float64) (base, near []int) {
+	base = make([]int, len(m.seams))
+	for k, d := range m.seams {
+		q := d.q(v)
+		if q >= 0 {
+			base[k] = 1
+		}
+		if sd := math.Sqrt(math.Max(quadForm(d.coef, c, d.coef), 0)); sd > 0 && math.Abs(q) <= seamNearSigma*sd {
+			near = append(near, k)
+		}
+	}
+	return base, near
+}
+
+// stepAt raises step[o] to the step of output o across seam k, measured on the
+// seam, with the other seams on the sides given.
+func (m seamModel) stepAt(k int, v []float64, c [][]float64, sides []int, step []float64) {
+	w := m.seams[k].project(v, c)
+	lo, hi := append([]int(nil), sides...), append([]int(nil), sides...)
+	lo[k], hi[k] = 0, 1
+	a, _, e1 := m.eval(w, lo)
+	b, _, e2 := m.eval(w, hi)
+	if e1 != nil || e2 != nil {
+		for o := range step {
+			step[o] = math.Inf(1)
+		}
+		return
+	}
+	for o := range a {
+		if d := math.Abs(a[o] - b[o]); !(d <= step[o]) {
+			step[o] = d
+		}
+	}
+}
+
+// cornerOrJump applies the rule: s <= 0.01 u is a corner.
+func cornerOrJump(s, u float64, g []float64) seamOutcome {
+	o := seamOutcome{step: s}
+	if math.IsNaN(s) || math.IsInf(s, 0) || s > seamCornerTol*u {
+		o.jump = true
+		return o
+	}
+	k := 1.0
+	if u > 0 {
+		k = (u + s) / u
+	}
+	o.gradient = make([]float64, len(g))
+	for i := range g {
+		o.gradient[i] = g[i] * k
+	}
+	o.stdDev = u + s
+	return o
 }
 
 // seamPropagateN is the multi-output core. plain gives the plain values (they
@@ -240,6 +254,12 @@ func seamPropagateN[T Float](plain func() ([]T, error), m seamModel,
 			outs[o] = seamOutcome{gradient: g, stdDev: sdOf(g, c)}
 		}
 	}
+	return seamResults(m, vals, outs, near, v64, u, limits)
+}
+
+// seamResults builds the result of each output from its outcome.
+func seamResults[T Float](m seamModel, vals []T, outs []seamOutcome, near int, v64, u []float64, limits []limit) ([]Result[T], error) {
+	n := len(v64)
 	res := make([]Result[T], len(vals))
 	left := 0
 	for o := range res {

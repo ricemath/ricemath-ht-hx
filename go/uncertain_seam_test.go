@@ -17,7 +17,7 @@ func TestSeamCorner(t *testing.T) {
 	}
 	p, _ := CounterflowEffectivenessPropagate([]float64{2, 0.99}, []float64{0.02, 0.01}, nil)
 	g := p.Gradient
-	want := math.Sqrt(math.Pow(g[0]*0.02, 2) + math.Pow(g[1]*0.01, 2))
+	want := math.Hypot(g[0]*0.02, g[1]*0.01)
 	if math.Abs(p.StdDev-want) > 1e-12*want || p.Warning == "" {
 		t.Fatalf("std_dev %v, from gradient %v", p.StdDev, want)
 	}
@@ -30,7 +30,7 @@ func TestSeamCorner(t *testing.T) {
 		t.Fatalf("lmtd %v %v", l, err)
 	}
 	lp, _ := LogMeanTemperatureDifferencePropagate([]float64{40, 40.2}, []float64{0.4, 0.4}, nil)
-	v := math.Pow(lp.Gradient[0]*0.4, 2) + math.Pow(lp.Gradient[1]*0.4, 2)
+	v := lp.Gradient[0]*0.4*lp.Gradient[0]*0.4 + lp.Gradient[1]*0.4*lp.Gradient[1]*0.4
 	if math.Abs(lp.StdDev*lp.StdDev-v) > 1e-12 {
 		t.Fatalf("variance %v vs %v", lp.StdDev*lp.StdDev, v)
 	}
@@ -71,7 +71,7 @@ func TestSeamCombinations(t *testing.T) {
 	// two seams near; the four sides give slopes 1, 3, 5, 7 and the largest decides.
 	m := seamModel{
 		seams: []seamDef{{name: "a", coef: []float64{1, 0}}, {name: "b", coef: []float64{0, 1}}},
-		eval: func(v []float64, sides []int) ([]float64, [][]float64, error) {
+		eval: func(_ []float64, sides []int) ([]float64, [][]float64, error) {
 			k := float64(1 + 2*sides[0] + 4*sides[1])
 			return []float64{0}, [][]float64{{k, 0}}, nil
 		},
