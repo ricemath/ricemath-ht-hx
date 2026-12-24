@@ -8,6 +8,7 @@ const fail = (message) => {
   throw new Error(message);
 };
 function shape(type) {
+  if (type === "unknown[][]") return { type: "any", dimensionality: "matrix" };
   if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type)) fail(`Unsupported type: ${type}`);
   return {
     type: type.replaceAll("[]", ""),

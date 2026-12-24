@@ -70,8 +70,15 @@ await test("Given metadata, when runtime is registered, then every id is associa
   };
   const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");
   const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((match) => match[1]);
-  assert.equal(metadata.functions.length, 37);
-  assert.deepEqual(ids.sort(), metadata.functions.map(({ id }) => id).sort());
+  assert.equal(metadata.functions.length, 74);
+  const all = metadata.functions.map(({ id }) => id);
+  assert.deepEqual(ids.sort(), all.filter((id) => !id.endsWith("_U")).sort());
+  // Each _U function is registered by the loop over functions_u.ts.
+  assert.deepEqual(
+    all.filter((id) => id.endsWith("_U")).sort(),
+    ids.map((id) => `${String(id)}_U`).sort(),
+  );
+  assert.match(source, /Object\.entries\(uncertain\)/);
   assert.equal(command(root, "check-manifest").status, 0);
 });
 await test("Given wasm, when built, then every runtime resource exists", (): void => {
@@ -110,7 +117,7 @@ await test("Given Office ready, when wasm loads, then functions and Excel errors
   try {
     await import(join(out, "excel/src/register.js"));
     await ready;
-    assert.equal(calls.size, 37);
+    assert.equal(calls.size, 74);
     const phaseChange = calls.get("PHASE_CHANGE_EFFECTIVENESS");
     assert.ok(phaseChange);
     assert.equal(phaseChange(0), 0);
