@@ -260,19 +260,17 @@ func shellTubeCorrectionD(p, r dual, n uint32) dual {
 	}
 	p1 := p
 	if n != 1 {
-		nn, d := kd(float64(n), p), one.sub(r)
-		if d.v == 0 {
-			p1 = p.div(nn.sub(nn.sub(one).mul(p)))
-		} else {
-			h := p.mul(d).div(one.sub(p)).ln1p().div(nn).expM1()
-			p1 = h.div(h.add(d))
-		}
+		p1 = seriesUnitD(p, r, n) // with the limit slope at r = 1
 	}
 	s := one.add(r.mul(r)).sqrt()
 	lo := kd(2, p).sub(p1.mul(r.add(one).add(s)))
 	d := one.sub(r)
-	num := p1.div(one.sub(p1))
-	if d.v != 0 {
+	var num dual
+	if d.v == 0 {
+		// first two terms of the limit in d, so that the slope in r is kept
+		q := one.sub(p1.mul(r))
+		num = p1.div(q).add(p1.mul(p1).mul(d).div(kd(2, p).mul(q).mul(q)))
+	} else {
 		num = p1.mul(d).neg().div(one.sub(p1.mul(r))).ln1p().div(d.neg())
 	}
 	den := kd(2, p).mul(p1).mul(s).div(lo).ln1p()

@@ -44,7 +44,9 @@ func shellPairs() []shellPair {
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return SeriesCounterflowUnitEffectivenessPropagate(v, s, c, 3)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return SeriesCounterflowUnitEffectivenessU(a, b, 3) }},
+			func(a, b Measured[float64]) (Result[float64], error) {
+				return SeriesCounterflowUnitEffectivenessU(a, b, 3)
+			}},
 		{"SeriesParallelEffectiveness", [2]float64{0.3, 0.5},
 			func(a, b float64) (float64, error) { return SeriesParallelEffectiveness(a, b, 3) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
@@ -56,7 +58,9 @@ func shellPairs() []shellPair {
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
 				return SeriesParallelUnitEffectivenessPropagate(v, s, c, 3)
 			},
-			func(a, b Measured[float64]) (Result[float64], error) { return SeriesParallelUnitEffectivenessU(a, b, 3) }},
+			func(a, b Measured[float64]) (Result[float64], error) {
+				return SeriesParallelUnitEffectivenessU(a, b, 3)
+			}},
 		{"ShellTubeCorrectionFactor/r1", [2]float64{0.3, 1},
 			func(a, b float64) (float64, error) { return ShellTubeCorrectionFactor(a, b, 2) },
 			func(v, s []float64, c [][]float64) (Result[float64], error) {
@@ -85,7 +89,9 @@ func shellPairs() []shellPair {
 		a := arrs[k]
 		out = append(out, shellPair{"Effectiveness/" + k, [2]float64{2, 0.5},
 			func(n, c float64) (float64, error) { return Effectiveness(a, n, c) },
-			func(v, s []float64, c [][]float64) (Result[float64], error) { return EffectivenessPropagate(a, v, s, c) },
+			func(v, s []float64, c [][]float64) (Result[float64], error) {
+				return EffectivenessPropagate(a, v, s, c)
+			},
 			func(n, c Measured[float64]) (Result[float64], error) { return EffectivenessU(a, n, c) }})
 		if k == "both" {
 			continue
