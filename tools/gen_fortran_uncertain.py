@@ -253,6 +253,16 @@ def procedure(name, kind, plain_args, reals, ints, n_out):
     return L
 
 
+def wrap(line):
+    """Breaks a long line at ', ' with Fortran continuation lines."""
+    out = []
+    while len(line) > 110:
+        cut = line.rfind(", ", 0, 100)
+        out.append(line[:cut + 1] + " &")
+        line = "        " + line[cut + 2:]
+    return out + [line]
+
+
 def build_module(procs):
     L = [HEAD.rstrip("\n")]
     for p in procs:
@@ -264,7 +274,7 @@ def build_module(procs):
     for p in procs:
         L.append("")
         L += procedure(*p)
-    return "\n".join(L) + "\n" + DRIVERS
+    return "\n".join(w for line in L for w in wrap(line)) + "\n" + DRIVERS
 
 
 TEST_HEAD = """!> Given tests/data/uncertain_reference.tsv, when each uncertain call runs, then the gradient agrees
