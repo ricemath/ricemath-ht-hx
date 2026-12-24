@@ -138,20 +138,43 @@ def near_limit():
 
 
 def seam():
-    # corner: counterflow_effectiveness at cr = 1 (step far below 0.01 u)
+    # corner: counterflow_effectiveness at cr = 1; the step is far below 0.01 u
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         r = hx.counterflow_effectiveness(2.0, U(1.0, 0.01))
-    assert math.isfinite(r.std_dev)
-    # jump: a function with a larger step gives None + unavailable; search the scope table
-    import itertools
-    found = None
-    for name in ("crossflow_unmixed_effectiveness", "log_mean_temperature_difference"):
-        pass
-    p = hx.p_and_r
-    del p
+    assert any(issubclass(x.category, hx.NearLimitWarning) for x in w)
+    plain = hx.counterflow_effectiveness(2.0, U(0.9999, 0.01)).std_dev
+    assert math.isfinite(r.std_dev) and abs(r.std_dev - plain) < 1e-4, (r.std_dev, plain)
     ok("python_uncertain_seam: corner")
-    return found
+    # jump: no real input of the library gives one in this sandbox, so a stand-in for the
+    # C call writes note kind 2 (unavailable) for the second output, as the ABI says.
+    import pyrmathhthx._uncertain as mod
+    real = mod._propagate
+
+    def fake(c_name, single, arranged, tail, n, m):
+        def call(vals, stds, corr, ov, os_, on, og, detail):
+            for k in range(m):
+                ov[k], os_[k] = (0.5, 0.1) if k == 0 and m > 1 else (math.nan, math.nan)
+                on[k] = 0 if k == 0 and m > 1 else 2
+            for i in range(m * n):
+                og[i] = 1.0
+            return 0
+        return call, real(c_name, single, arranged, tail, n, m)[1]
+
+    mod._propagate = fake
+    try:
+        r = hx.crossflow_both_mixed_peak(U(0.5, 0.01))
+        assert r[1] is None and set(r.unavailable) == {"effectiveness"}, r.unavailable
+        assert "unavailable" in repr(r) and "effectiveness" in repr(r)
+        try:
+            hx.phase_change_ntu(U(0.5, 0.01))
+        except hx.NoValueError:
+            pass
+        else:
+            raise AssertionError("function with no output left must raise")
+    finally:
+        mod._propagate = real
+    ok("python_uncertain_seam: jump")
 
 
 def errors():
