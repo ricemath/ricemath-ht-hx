@@ -114,8 +114,15 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
         for v in values:  # plain numbers pass this check with one class test each
             if v.__class__ not in _PLAIN and is_uncertain(v):
                 return uncertain_call(
-                    name + suffix, c_name, single, arranged, order, out_kind,
-                    list(signature.parameters), values, RatingU,
+                    name + suffix,
+                    c_name,
+                    single,
+                    arranged,
+                    order,
+                    out_kind,
+                    list(signature.parameters),
+                    values,
+                    RatingU,
                 )
         if arranged:
             values = [int(values[0]), values.pop(), *values[1:]]

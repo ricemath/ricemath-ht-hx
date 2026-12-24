@@ -90,8 +90,15 @@ def _corr(xs: list, us: list, n: int) -> list | None:
 
 
 def uncertain_call(  # noqa: PLR0913, PLR0914
-    name: str, c_name: str, single: bool, arranged: bool, kinds: str, out_kind: str,  # noqa: FBT001
-    names: list, values: list, rating_class: type,
+    name: str,
+    c_name: str,
+    single: bool,
+    arranged: bool,
+    kinds: str,
+    out_kind: str,  # noqa: FBT001
+    names: list,
+    values: list,
+    rating_class: type,
 ) -> object:
     """Run the `_propagate` call and build the uncertain result."""
     reals = [(k, v) for k, v in zip(kinds, values, strict=True) if k in "df"]
@@ -127,7 +134,9 @@ def uncertain_call(  # noqa: PLR0913, PLR0914
     lead = [ints[0], ints[1]] if arranged else []
     trail = [ints[0]] if tail else []
     check(
-        function(*lead, arr(*vals), arr(*stds), c_corr, *trail, ov, os_, on, og, ctypes.byref(detail)),
+        function(
+            *lead, arr(*vals), arr(*stds), c_corr, *trail, ov, os_, on, og, ctypes.byref(detail)
+        ),
         detail,
     )
     lib = load()
