@@ -39,6 +39,30 @@ var referenceGradients = map[string]func(v []float64) (Result[float64], error){
 	"counterflow_temperatures_at:cold":   profileRef(CounterflowTemperaturesAtPropagate[float64], 1),
 	"parallel_flow_temperatures_at:hot":  profileRef(ParallelFlowTemperaturesAtPropagate[float64], 0),
 	"parallel_flow_temperatures_at:cold": profileRef(ParallelFlowTemperaturesAtPropagate[float64], 1),
+	"crossflow_unmixed_effectiveness": func(v []float64) (Result[float64], error) {
+		return CrossflowUnmixedEffectivenessPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_unmixed_ntu": func(v []float64) (Result[float64], error) {
+		return CrossflowUnmixedNtuPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_cmax_mixed_effectiveness": func(v []float64) (Result[float64], error) {
+		return CrossflowCmaxMixedEffectivenessPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_cmin_mixed_effectiveness": func(v []float64) (Result[float64], error) {
+		return CrossflowCminMixedEffectivenessPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_both_mixed_effectiveness": func(v []float64) (Result[float64], error) {
+		return CrossflowBothMixedEffectivenessPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_cmax_mixed_ntu": func(v []float64) (Result[float64], error) {
+		return CrossflowCmaxMixedNtuPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_cmin_mixed_ntu": func(v []float64) (Result[float64], error) {
+		return CrossflowCminMixedNtuPropagate(v, make([]float64, 2), nil)
+	},
+	"crossflow_both_mixed_ntu": func(v []float64) (Result[float64], error) {
+		return CrossflowBothMixedNtuPropagate(v, make([]float64, 2), nil)
+	},
 	"phase_change_effectiveness": func(v []float64) (Result[float64], error) {
 		return PhaseChangeEffectivenessPropagate(v, make([]float64, 1), nil)
 	},

@@ -11,6 +11,8 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- Go: add `U` and `Propagate` forms of `CrossflowUnmixedEffectiveness`, `CrossflowUnmixedEffectivenessApprox`, `CrossflowUnmixedNtu`, the five mixed cross-flow effectiveness and NTU functions, and `CrossflowBothMixedPeak` (one `Result` for each output). Plain calls do not change.
+
 - Python and R: every in-scope function accepts uncertain numbers under the same name; plain calls do not change. A `near_limit` warning marks a result near a corner or input limit. See `docs/python.md` and `r/README.md`.
 - COBOL: add the copybooks `RMHXUDATA` and `RMHXUCALL` with a `-U` entry for each in-scope function (it calls the C function with the ending `_propagate`), a note field and the call `RM-HX-NOTE-TEXT-U`, and the example `cobol/example/uncertain-exchanger.cob`. Plain calls do not change.
 - Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` (value and standard deviation) and returns an `UncertainResult` with `value`, `stdDev`, `gradient` and `warnings`; plain calls do not change. A `near_limit` warning marks a result near a corner or input limit.
