@@ -117,7 +117,7 @@ await test("Given Office ready, when wasm loads, then functions and Excel errors
   try {
     await import(join(out, "excel/src/register.js"));
     await ready;
-    assert.equal(calls.size, 37);
+    assert.equal(calls.size, 74);
     const phaseChange = calls.get("PHASE_CHANGE_EFFECTIVENESS");
     assert.ok(phaseChange);
     assert.equal(phaseChange(0), 0);
