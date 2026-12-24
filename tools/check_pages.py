@@ -72,10 +72,11 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
     special = path in {"docs/pages/functions.md", "docs/pages/under-construction.md"}
     if "<!-- user-page -->" not in source.splitlines() and not special:
         return []
-    faults = []
-    for text, label in ((LANGUAGES, "Languages line"), (FOOTER, "footer")):
-        if text not in source:
-            faults.append(f"{path}: missing {label}")
+    faults = [
+        f"{path}: missing {label}"
+        for text, label in ((LANGUAGES, "Languages line"), (FOOTER, "footer"))
+        if text not in source
+    ]
     if not special and "## Release notes" not in source.splitlines():
         faults.append(f"{path}: missing Release notes")
     main, marker, tail = source.partition("\n## Technical notes\n")
