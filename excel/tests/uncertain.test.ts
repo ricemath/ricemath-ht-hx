@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/ht-hx.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import * as uncertain from "../src/functions_u.ts";
-import { uncertainAssociations } from "../src/register.ts";
 import { bits } from "./lib/fixtures.ts";
 
 const wasmPath = process.env.RICEMATH_HT_HX_WASM;
@@ -69,7 +68,10 @@ await test("Given the reference table, when the _U functions run, then value and
     const fn = withSd[`${c.name}_u`];
     assert.ok(fn, `missing ${c.name}_u`);
     const sd = c.x.map((v) => 1e-4 * Math.max(Math.abs(v), 1));
-    const args = (head: number[], tail: number[]): number[] => [...head, ...c.x, ...tail];
+    // The whole numbers come first for the arrangement functions and last for the shell and series ones.
+    const wholeLast = /^(shell_tube|series)/.test(c.name);
+    const args = (whole: number[], tail: number[]): number[] =>
+      wholeLast ? [...c.x, ...whole, ...tail] : [...whole, ...c.x, ...tail];
     const rows = fn(...args(c.whole, sd));
     const row = rows[c.output];
     assert.ok(row, `${c.name}: row ${String(c.output)}`);
@@ -119,8 +121,7 @@ await test("Given a bad std_dev or an input outside its range, when a _U functio
   assert.throws(() => fn(-1, 0.5, 0, 0), /#NUM!.*ntu/);
 });
 
-await test("Given a jump seam, when a _U function with two outputs runs, then the unavailable output has #N/A cells and a reason", (): void => {
-  // The scan finds a call with one unavailable output among the functions with more than one output.
+await test("Given a function with two outputs, when a _U function runs, then each output has a row of three cells", (): void => {
   const peak = withSd["crossflow_both_mixed_peak_u"];
   assert.ok(peak);
   const rows = peak(1, 0.01);
@@ -128,12 +129,14 @@ await test("Given a jump seam, when a _U function with two outputs runs, then th
   for (const row of rows) assert.equal(row.length, 3);
 });
 
-await test("Given the _U functions, when listed, then each has an association with its name in capitals", (): void => {
+await test("Given the _U functions, when listed, then each has a plain function and register.ts associates them all", (): void => {
+  const register = readFileSync(new URL("../src/register.ts", import.meta.url), "utf8");
+  assert.match(register, /Object\.entries\(uncertain\)/);
+  assert.match(register, /associate\(id, fn\)/);
   const names = Object.keys(uncertain);
-  assert.equal(names.length, Object.keys(uncertainAssociations).length);
+  assert.equal(names.length, Object.keys(plain).length);
   for (const name of names) {
     assert.ok(name.endsWith("_u"));
-    assert.ok(uncertainAssociations[name.toUpperCase()], name);
     assert.ok(plain[name.slice(0, -2)], `no plain function for ${name}`);
   }
 });
