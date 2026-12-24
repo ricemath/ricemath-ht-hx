@@ -95,6 +95,10 @@ def uncertain_call(  # noqa: PLR0913, PLR0914
 ) -> object:
     """Run the `_propagate` call and build the uncertain result."""
     reals = [(k, v) for k, v in zip(kinds, values, strict=True) if k in "df"]
+    for k, v, nm in zip(kinds, values, names, strict=True):
+        if k in "iu" and is_uncertain(v):
+            msg = f"{nm}: an uncertain number is not allowed here; it must be an exact integer"
+            raise TypeError(msg)
     ints = [int(v) for k, v in zip(kinds, values, strict=True) if k in "iu"]
     real_names = [nm for nm, k in zip(names, kinds, strict=True) if k in "df"]
     n = len(reals)

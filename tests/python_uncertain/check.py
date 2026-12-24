@@ -50,6 +50,11 @@ class U:
     __rmul__ = __mul__
 
 
+class Raw:
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+
 def ok(name):
     print("PASS", name)
 
@@ -180,15 +185,21 @@ def seam():
 def errors():
     for bad in (-0.1, math.inf, math.nan):
         try:
-            hx.counterflow_effectiveness(U(1.5, bad), 0.5)
+            hx.counterflow_effectiveness(Raw(1.5, bad), 0.5)
         except (hx.HtHxError, ValueError) as e:
             assert "std_dev" in str(e), str(e)
         else:
             raise AssertionError(f"std_dev {bad} accepted")
     try:
+        hx.shell_tube_effectiveness(1.0, 0.5, U(2, 0.1))
+    except TypeError as e:
+        assert "shell_passes" in str(e), str(e)
+    else:
+        raise AssertionError("uncertain count accepted")
+    try:  # the plain path is unchanged for an array
         hx.counterflow_effectiveness([1.0, 2.0], 0.5)
-    except TypeError:
-        pass
+    except Exception as e:
+        assert "list" in str(e), str(e)
     else:
         raise AssertionError("array accepted")
     ok("python_uncertain_errors: invalid input")
