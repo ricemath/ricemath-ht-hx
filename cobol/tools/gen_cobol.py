@@ -312,7 +312,7 @@ def uncertain_calls() -> str:
                    "BY REFERENCE")
         out.append("        RM-HX-U-OUT-VALUE(1) RM-HX-U-OUT-STD-DEV(1) RM-HX-U-OUT-NOTE(1)")
         out.append("        RM-HX-U-OUT-GRAD(1) RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL.")
-    return "\n".join(out)
+    return "\n".join(out) + "\n"
 
 
 def cobol_float(text: str) -> str:
