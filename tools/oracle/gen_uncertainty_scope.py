@@ -122,7 +122,10 @@ def seam_rows() -> list[tuple[str, str, _mpf, _mpf, _mpf, str]]:
 
 def main() -> None:
     """Write the document."""
-    functions = public_functions()
+    functions = {
+        name: path for name, path in public_functions().items()
+        if not name.endswith(("_u", "_propagate"))
+    }
     lines = [
         "# Uncertainty scope of the public functions",
         "",

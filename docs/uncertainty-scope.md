@@ -60,36 +60,6 @@ Input limits of each function are the checks in its body and the `# Errors` sect
 | `series_counterflow_unit_effectiveness` | `src/shell_tube.rs` | in scope | no branch on a real input found in the first reading (pending) |
 | `series_parallel_effectiveness` | `src/shell_tube.rs` | in scope | src/shell_tube.rs:346 unit_effectiveness >= 1 / s (error edge) |
 | `series_parallel_unit_effectiveness` | `src/shell_tube.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `phase_change_ntu_u` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `phase_change_ntu_propagate` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `shell_tube_max_p_u` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `shell_tube_max_p_propagate` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `shell_tube_correction_factor_u` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `shell_tube_correction_factor_propagate` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `crossflow_both_mixed_correction_factor_u` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `crossflow_both_mixed_correction_factor_propagate` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `correction_factor_u` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `correction_factor_propagate` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `crossflow_both_mixed_peak_u` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `crossflow_both_mixed_peak_propagate` | `src/uncertain_calls.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `log_mean_temperature_difference_propagate` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `log_mean_temperature_difference_u` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `p_and_r_propagate` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `p_and_r_u` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `mean_temperature_difference_propagate` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `mean_temperature_difference_u` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `ua_from_temperatures_propagate` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `ua_from_temperatures_u` | `src/uncertain_hx.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `phase_change_effectiveness_propagate` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `phase_change_effectiveness_u` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `effectiveness_propagate` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `effectiveness_u` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `ntu_propagate` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `ntu_u` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `rate_propagate` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `rate_u` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `size_ua_propagate` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
-| `size_ua_u` | `src/uncertain_part3.rs` | in scope | no branch on a real input found in the first reading (pending) |
 
 ## Seam steps
 
