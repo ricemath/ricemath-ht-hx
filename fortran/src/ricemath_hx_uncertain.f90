@@ -67,37 +67,55 @@ module ricemath_hx_uncertain
 
   !> C exports `_propagate`, bound by their own names.
   procedure(arr_fn), bind(c, name="rm_hx_correction_factor_propagate") :: c_correction_factor
-  procedure(plain_fn), bind(c, name="rm_hx_counterflow_effectiveness_propagate") :: c_counterflow_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_counterflow_effectiveness_propagate") :: c_counterflow_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_counterflow_lmtd_propagate") :: c_counterflow_lmtd
   procedure(plain_fn), bind(c, name="rm_hx_counterflow_ntu_propagate") :: c_counterflow_ntu
-  procedure(plain_fn), bind(c, name="rm_hx_counterflow_temperatures_at_propagate") :: c_counterflow_temperatures_at
-  procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_effectiveness_propagate") :: c_crossflow_both_mixed_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_counterflow_temperatures_at_propagate") :: c_counterflow_temperatures_at
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_both_mixed_effectiveness_propagate") :: c_crossflow_both_mixed_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_ntu_propagate") :: c_crossflow_both_mixed_ntu
-  procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_peak_propagate") :: c_crossflow_both_mixed_peak
-  procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmax_mixed_effectiveness_propagate") :: c_crossflow_cmax_mixed_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_both_mixed_peak_propagate") :: c_crossflow_both_mixed_peak
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_cmax_mixed_effectiveness_propagate") :: c_crossflow_cmax_mixed_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmax_mixed_ntu_propagate") :: c_crossflow_cmax_mixed_ntu
-  procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmin_mixed_effectiveness_propagate") :: c_crossflow_cmin_mixed_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_cmin_mixed_effectiveness_propagate") :: c_crossflow_cmin_mixed_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_crossflow_cmin_mixed_ntu_propagate") :: c_crossflow_cmin_mixed_ntu
-  procedure(plain_fn), bind(c, name="rm_hx_crossflow_unmixed_effectiveness_propagate") :: c_crossflow_unmixed_effectiveness
-  procedure(plain_fn), bind(c, name="rm_hx_crossflow_unmixed_effectiveness_approx_propagate") :: c_crossflow_unmixed_effectiveness_approx
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_unmixed_effectiveness_propagate") :: c_crossflow_unmixed_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_unmixed_effectiveness_approx_propagate") :: c_crossflow_unmixed_effectiveness_approx
   procedure(plain_fn), bind(c, name="rm_hx_crossflow_unmixed_ntu_propagate") :: c_crossflow_unmixed_ntu
   procedure(arr_fn), bind(c, name="rm_hx_effectiveness_propagate") :: c_effectiveness
-  procedure(plain_fn), bind(c, name="rm_hx_log_mean_temperature_difference_propagate") :: c_log_mean_temperature_difference
-  procedure(arr_fn), bind(c, name="rm_hx_mean_temperature_difference_propagate") :: c_mean_temperature_difference
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_log_mean_temperature_difference_propagate") :: c_log_mean_temperature_difference
+  procedure(arr_fn), bind(c, &
+        name="rm_hx_mean_temperature_difference_propagate") :: c_mean_temperature_difference
   procedure(arr_fn), bind(c, name="rm_hx_ntu_propagate") :: c_ntu
   procedure(plain_fn), bind(c, name="rm_hx_p_and_r_propagate") :: c_p_and_r
-  procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_effectiveness_propagate") :: c_parallel_flow_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_parallel_flow_effectiveness_propagate") :: c_parallel_flow_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_lmtd_propagate") :: c_parallel_flow_lmtd
   procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_ntu_propagate") :: c_parallel_flow_ntu
-  procedure(plain_fn), bind(c, name="rm_hx_parallel_flow_temperatures_at_propagate") :: c_parallel_flow_temperatures_at
-  procedure(plain_fn), bind(c, name="rm_hx_phase_change_effectiveness_propagate") :: c_phase_change_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_parallel_flow_temperatures_at_propagate") :: c_parallel_flow_temperatures_at
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_phase_change_effectiveness_propagate") :: c_phase_change_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_phase_change_ntu_propagate") :: c_phase_change_ntu
   procedure(arr_fn), bind(c, name="rm_hx_rate_propagate") :: c_rate
-  procedure(tail_fn), bind(c, name="rm_hx_series_counterflow_effectiveness_propagate") :: c_series_counterflow_effectiveness
-  procedure(tail_fn), bind(c, name="rm_hx_series_counterflow_unit_effectiveness_propagate") :: c_series_counterflow_unit_effectiveness
-  procedure(tail_fn), bind(c, name="rm_hx_series_parallel_effectiveness_propagate") :: c_series_parallel_effectiveness
-  procedure(tail_fn), bind(c, name="rm_hx_series_parallel_unit_effectiveness_propagate") :: c_series_parallel_unit_effectiveness
-  procedure(tail_fn), bind(c, name="rm_hx_shell_tube_correction_factor_propagate") :: c_shell_tube_correction_factor
+  procedure(tail_fn), bind(c, &
+        name="rm_hx_series_counterflow_effectiveness_propagate") :: c_series_counterflow_effectiveness
+  procedure(tail_fn), bind(c, &
+        name="rm_hx_series_counterflow_unit_effectiveness_propagate") :: c_series_counterflow_unit_effectiveness
+  procedure(tail_fn), bind(c, &
+        name="rm_hx_series_parallel_effectiveness_propagate") :: c_series_parallel_effectiveness
+  procedure(tail_fn), bind(c, &
+        name="rm_hx_series_parallel_unit_effectiveness_propagate") :: c_series_parallel_unit_effectiveness
+  procedure(tail_fn), bind(c, &
+        name="rm_hx_shell_tube_correction_factor_propagate") :: c_shell_tube_correction_factor
   procedure(tail_fn), bind(c, name="rm_hx_shell_tube_effectiveness_propagate") :: c_shell_tube_effectiveness
   procedure(tail_fn), bind(c, name="rm_hx_shell_tube_max_p_propagate") :: c_shell_tube_max_p
   procedure(tail_fn), bind(c, name="rm_hx_shell_tube_ntu_propagate") :: c_shell_tube_ntu
@@ -225,7 +243,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_arr(c_correction_factor, arrangement, shell_passes, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    call run_arr(c_correction_factor, arrangement, shell_passes, [p, r], [character(len=24) :: 'p', &
+        'r'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine correction_factor_unc
 
@@ -245,7 +264,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_counterflow_lmtd, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
+    call run_plain(c_counterflow_lmtd, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], &
+        [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine counterflow_lmtd_unc
 
@@ -255,7 +275,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_counterflow_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_plain(c_counterflow_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine counterflow_ntu_unc
 
@@ -265,7 +286,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(2)
-    call run_plain(c_counterflow_temperatures_at, [t_hot_in, t_cold_in, c_hot, c_cold, ua, z], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
+    call run_plain(c_counterflow_temperatures_at, [t_hot_in, t_cold_in, c_hot, c_cold, ua, z], &
+        [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
     if (err%ok()) value = w
   end subroutine counterflow_temperatures_at_unc
 
@@ -275,7 +297,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_both_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_both_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_both_mixed_effectiveness_unc
 
@@ -285,7 +308,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_both_mixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_both_mixed_ntu, [effectiveness, cr], &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_both_mixed_ntu_unc
 
@@ -305,7 +329,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_cmax_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_cmax_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_cmax_mixed_effectiveness_unc
 
@@ -315,7 +340,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_cmax_mixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_cmax_mixed_ntu, [effectiveness, cr], &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_cmax_mixed_ntu_unc
 
@@ -325,7 +351,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_cmin_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_cmin_mixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_cmin_mixed_effectiveness_unc
 
@@ -335,7 +362,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_cmin_mixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_cmin_mixed_ntu, [effectiveness, cr], &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_cmin_mixed_ntu_unc
 
@@ -345,7 +373,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_unmixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_unmixed_effectiveness, [ntu, cr], [character(len=24) :: 'ntu', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_unmixed_effectiveness_unc
 
@@ -355,7 +384,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_unmixed_effectiveness_approx, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_unmixed_effectiveness_approx, [ntu, cr], &
+        [character(len=24) :: 'ntu', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_unmixed_effectiveness_approx_unc
 
@@ -365,7 +395,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_crossflow_unmixed_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_plain(c_crossflow_unmixed_ntu, [effectiveness, cr], &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine crossflow_unmixed_ntu_unc
 
@@ -376,7 +407,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_arr(c_effectiveness, arrangement, shell_passes, [ntu, cr], [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_arr(c_effectiveness, arrangement, shell_passes, [ntu, cr], &
+        [character(len=24) :: 'ntu', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine effectiveness_unc
 
@@ -386,18 +418,22 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_log_mean_temperature_difference, [dt_a, dt_b], [character(len=24) :: 'dt_a', 'dt_b'], corr, w, err)
+    call run_plain(c_log_mean_temperature_difference, [dt_a, dt_b], [character(len=24) :: 'dt_a', &
+        'dt_b'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine log_mean_temperature_difference_unc
 
-  subroutine mean_temperature_difference_unc(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, value, err, corr)
+  subroutine mean_temperature_difference_unc(arrangement, shell_passes, t_hot_in, t_hot_out, &
+        t_cold_in, t_cold_out, value, err, corr)
     integer, intent(in) :: arrangement, shell_passes
     type(hx_measured), intent(in) :: t_hot_in, t_hot_out, t_cold_in, t_cold_out
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_arr(c_mean_temperature_difference, arrangement, shell_passes, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
+    call run_arr(c_mean_temperature_difference, arrangement, shell_passes, [t_hot_in, t_hot_out, &
+        t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', &
+        't_cold_out'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine mean_temperature_difference_unc
 
@@ -408,7 +444,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_arr(c_ntu, arrangement, shell_passes, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_arr(c_ntu, arrangement, shell_passes, [effectiveness, cr], &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine ntu_unc
 
@@ -418,7 +455,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(2)
-    call run_plain(c_p_and_r, [t_in, t_out, t_other_in, t_other_out], [character(len=24) :: 't_in', 't_out', 't_other_in', 't_other_out'], corr, w, err)
+    call run_plain(c_p_and_r, [t_in, t_out, t_other_in, t_other_out], [character(len=24) :: 't_in', &
+        't_out', 't_other_in', 't_other_out'], corr, w, err)
     if (err%ok()) value = w
   end subroutine p_and_r_unc
 
@@ -438,7 +476,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_parallel_flow_lmtd, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
+    call run_plain(c_parallel_flow_lmtd, [t_hot_in, t_hot_out, t_cold_in, t_cold_out], &
+        [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine parallel_flow_lmtd_unc
 
@@ -448,7 +487,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_plain(c_parallel_flow_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_plain(c_parallel_flow_ntu, [effectiveness, cr], [character(len=24) :: 'effectiveness', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine parallel_flow_ntu_unc
 
@@ -458,7 +498,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(2)
-    call run_plain(c_parallel_flow_temperatures_at, [t_hot_in, t_cold_in, c_hot, c_cold, ua, z], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
+    call run_plain(c_parallel_flow_temperatures_at, [t_hot_in, t_cold_in, c_hot, c_cold, ua, z], &
+        [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
     if (err%ok()) value = w
   end subroutine parallel_flow_temperatures_at_unc
 
@@ -489,7 +530,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(3)
-    call run_arr(c_rate, arrangement, shell_passes, [t_hot_in, t_cold_in, c_hot, c_cold, ua], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua'], corr, w, err)
+    call run_arr(c_rate, arrangement, shell_passes, [t_hot_in, t_cold_in, c_hot, c_cold, ua], &
+        [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua'], corr, w, err)
     if (err%ok()) value = w
   end subroutine rate_unc
 
@@ -500,7 +542,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_series_counterflow_effectiveness, [unit_effectiveness, cr], units, [character(len=24) :: 'unit_effectiveness', 'cr'], corr, w, err)
+    call run_tail(c_series_counterflow_effectiveness, [unit_effectiveness, cr], units, &
+        [character(len=24) :: 'unit_effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine series_counterflow_effectiveness_unc
 
@@ -511,7 +554,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_series_counterflow_unit_effectiveness, [effectiveness, cr], units, [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_tail(c_series_counterflow_unit_effectiveness, [effectiveness, cr], units, &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine series_counterflow_unit_effectiveness_unc
 
@@ -522,7 +566,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_series_parallel_effectiveness, [unit_effectiveness, cr], units, [character(len=24) :: 'unit_effectiveness', 'cr'], corr, w, err)
+    call run_tail(c_series_parallel_effectiveness, [unit_effectiveness, cr], units, &
+        [character(len=24) :: 'unit_effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine series_parallel_effectiveness_unc
 
@@ -533,7 +578,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_series_parallel_unit_effectiveness, [effectiveness, cr], units, [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_tail(c_series_parallel_unit_effectiveness, [effectiveness, cr], units, &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine series_parallel_unit_effectiveness_unc
 
@@ -544,7 +590,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_shell_tube_correction_factor, [p, r], shell_passes, [character(len=24) :: 'p', 'r'], corr, w, err)
+    call run_tail(c_shell_tube_correction_factor, [p, r], shell_passes, [character(len=24) :: 'p', &
+        'r'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine shell_tube_correction_factor_unc
 
@@ -555,7 +602,8 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_shell_tube_effectiveness, [ntu, cr], shell_passes, [character(len=24) :: 'ntu', 'cr'], corr, w, err)
+    call run_tail(c_shell_tube_effectiveness, [ntu, cr], shell_passes, [character(len=24) :: 'ntu', &
+        'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine shell_tube_effectiveness_unc
 
@@ -577,29 +625,35 @@ contains
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_tail(c_shell_tube_ntu, [effectiveness, cr], shell_passes, [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
+    call run_tail(c_shell_tube_ntu, [effectiveness, cr], shell_passes, &
+        [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine shell_tube_ntu_unc
 
-  subroutine size_ua_unc(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty, value, err, corr)
+  subroutine size_ua_unc(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty, &
+        value, err, corr)
     integer, intent(in) :: arrangement, shell_passes
     type(hx_measured), intent(in) :: t_hot_in, t_cold_in, c_hot, c_cold, duty
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_arr(c_size_ua, arrangement, shell_passes, [t_hot_in, t_cold_in, c_hot, c_cold, duty], [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'duty'], corr, w, err)
+    call run_arr(c_size_ua, arrangement, shell_passes, [t_hot_in, t_cold_in, c_hot, c_cold, duty], &
+        [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'duty'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine size_ua_unc
 
-  subroutine ua_from_temperatures_unc(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty, value, err, corr)
+  subroutine ua_from_temperatures_unc(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, &
+        t_cold_out, duty, value, err, corr)
     integer, intent(in) :: arrangement, shell_passes
     type(hx_measured), intent(in) :: t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty
     type(hx_uncertain), intent(inout) :: value
     type(hx_error), intent(out) :: err
     real(c_double), intent(in), optional :: corr(:, :)
     type(hx_uncertain) :: w(1)
-    call run_arr(c_ua_from_temperatures, arrangement, shell_passes, [t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', 't_cold_out', 'duty'], corr, w, err)
+    call run_arr(c_ua_from_temperatures, arrangement, shell_passes, [t_hot_in, t_hot_out, &
+        t_cold_in, t_cold_out, duty], [character(len=24) :: 't_hot_in', 't_hot_out', 't_cold_in', &
+        't_cold_out', 'duty'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine ua_from_temperatures_unc
 

@@ -258,6 +258,8 @@ def wrap(line):
     out = []
     while len(line) > 110:
         cut = line.rfind(", ", 0, 100)
+        if cut <= 8:
+            break
         out.append(line[:cut + 1] + " &")
         line = "        " + line[cut + 2:]
     return out + [line]
@@ -286,8 +288,9 @@ program test_uncertain_reference
   implicit none
   character(len=4096) :: path, line
   integer :: unit, ios, rows, failures
-  call get_environment_variable('RICEMATH_HT_HX_UNCERTAIN_REFERENCE', path, status=ios)
-  if (ios /= 0) error stop 'set RICEMATH_HT_HX_UNCERTAIN_REFERENCE to the reference table'
+  call get_command_argument(1, path, status=ios)
+  if (ios /= 0) call get_environment_variable('RICEMATH_HT_HX_UNCERTAIN_REFERENCE', path, status=ios)
+  if (ios /= 0) error stop 'give the reference table as argument or in RICEMATH_HT_HX_UNCERTAIN_REFERENCE'
   open (newunit=unit, file=trim(path), status='old', action='read', iostat=ios)
   if (ios /= 0) error stop 'cannot open the reference table'
   rows = 0
@@ -351,7 +354,7 @@ contains
     rows = rows + 1
     if (.not. err%ok()) call differ('status ' // trim(err%reason))
     if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
-    if (exact%std_dev /= 0.0_c_double .or. exact%note /= 0) call differ('exact input')
+    if (abs(exact%std_dev) > 0.0_c_double .or. exact%note /= 0) call differ('exact input')
     if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
     if (n == 2) then
       if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
