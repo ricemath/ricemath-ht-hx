@@ -20,6 +20,7 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src', '*'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), ...
              fullfile(inst, '+ricemath'));
+    copyfile(fullfile(root, 'matlab', 'generated', 'ricemath_hthx_uncertain_info.m'), inst);
     copyfile(mex_file, inst);
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));

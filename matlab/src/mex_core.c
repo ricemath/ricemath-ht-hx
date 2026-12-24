@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_hx.h"
+#include "ricemath_ht_hx_uncertain.h"
 typedef struct {
     const char *name;
     const char *kinds;
@@ -13,6 +14,14 @@ typedef struct {
     const char *fields[3];
     int32_t (*call)(const double *, bool, double *, rm_hx_error_detail *);
 } Binding;
+typedef struct {
+    const char *name;
+    const char *kinds;
+    size_t reals;
+    size_t outputs;
+    int32_t (*call)(const double *, const double *, const double *, const double *, double *,
+                    double *, int32_t *, double *, rm_hx_error_detail *);
+} UncertainBinding;
 #include "ricemath_hthx_mex_table.h"
 static double element(const mxArray *array, size_t index) {
     if (mxIsSingle(array)) { return (double)((const float *)mxGetData(array))[index]; }
@@ -94,7 +103,78 @@ static void evaluate(const Binding *binding, int count, const mxArray *args[], m
         }
     }
 }
+static void fail(int32_t status, const rm_hx_error_detail *detail) {
+    char identifier[96];
+    (void)snprintf(identifier, sizeof(identifier), "ricemath:hthx:%s",
+                   rm_hx_error_kind_name(status));
+    mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+}
+static const double *real_vector(const mxArray *array, size_t count, const char *what) {
+    if (!mxIsDouble(array) || mxIsComplex(array) || mxIsSparse(array) ||
+        mxGetNumberOfElements(array) != count) {
+        mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Bad %s argument", what);
+    }
+    return (const double *)mxGetData(array);
+}
+/* Arguments: name, plain non-real values, value, std_dev, correlation (empty for none).
+   Outputs: value, std_dev, gradient (outputs by inputs), note. */
+static void propagate(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char command[96];
+    (void)mxGetString(prhs[1], command, sizeof(command));
+    const size_t count = sizeof(uncertain_bindings) / sizeof(uncertain_bindings[0]);
+    for (size_t i = 0; i < count; ++i) {
+        const UncertainBinding *binding = &uncertain_bindings[i];
+        if (strcmp(command, binding->name) != 0) { continue; }
+        const size_t pre = strlen(binding->kinds);
+        if (nrhs != 6 || nlhs > 4) {
+            mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Wrong argument count");
+        }
+        const double *plain = real_vector(prhs[2], pre, "non-real");
+        for (size_t k = 0; k < pre; ++k) { check_integer(binding->kinds[k], plain[k]); }
+        const double *values = real_vector(prhs[3], binding->reals, "value");
+        const double *spreads = real_vector(prhs[4], binding->reals, "std_dev");
+        const double *corr = NULL;
+        if (mxGetNumberOfElements(prhs[5]) != 0) {
+            corr = real_vector(prhs[5], binding->reals * binding->reals, "correlation");
+        }
+        mxArray *ov = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
+        mxArray *os = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
+        mxArray *og = mxCreateDoubleMatrix((mwSize)binding->outputs, (mwSize)binding->reals, mxREAL);
+        mxArray *on = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
+        int32_t notes[4] = {0};
+        double grad[4 * 6] = {0};
+        rm_hx_error_detail detail = {0};
+        const int32_t status = binding->call(plain, values, spreads, corr, mxGetPr(ov),
+                                             mxGetPr(os), notes, grad, &detail);
+        if (status != 0) { fail(status, &detail); }
+        for (size_t o = 0; o < binding->outputs; ++o) {
+            mxGetPr(on)[o] = (double)notes[o];
+            for (size_t r = 0; r < binding->reals; ++r) {
+                mxGetPr(og)[r * binding->outputs + o] = grad[o * binding->reals + r];
+            }
+        }
+        plhs[0] = ov;
+        plhs[1] = os;
+        plhs[2] = og;
+        plhs[3] = on;
+        return;
+    }
+    mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Unknown function: %s", command);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    if (nrhs >= 2 && mxIsChar(prhs[0]) && mxIsChar(prhs[1])) {
+        char kind[16];
+        (void)mxGetString(prhs[0], kind, sizeof(kind));
+        if (strcmp(kind, "propagate") == 0) { propagate(nlhs, plhs, nrhs, prhs); return; }
+    }
+    if (nrhs == 2 && mxIsChar(prhs[0]) && mxIsDouble(prhs[1]) && nlhs <= 1) {
+        char kind[16];
+        (void)mxGetString(prhs[0], kind, sizeof(kind));
+        if (strcmp(kind, "note_text") == 0) {
+            plhs[0] = mxCreateString(rm_ht_hx_note_text((int32_t)mxGetScalar(prhs[1])));
+            return;
+        }
+    }
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetNumberOfElements(prhs[0]) > 95) {
         mexErrMsgIdAndTxt("ricemath:hthx:invalid_input", "Expected command and at most one output");
     }
