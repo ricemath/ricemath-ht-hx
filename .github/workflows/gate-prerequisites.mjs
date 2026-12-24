@@ -308,7 +308,7 @@ const providers = {
   R: 'r-base', Rscript: 'r-base',
   dotnet: 'dotnet-sdk-10.0',
   java: 'openjdk-22-jdk-headless', javac: 'openjdk-22-jdk-headless', javadoc: 'openjdk-22-jdk-headless', jar: 'openjdk-22-jdk-headless',
-  gfortran: 'gfortran', fpm: 'fpm',
+  gfortran: 'gfortran', fpm: 'fpm', cobc: 'gnucobol',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', wine: 'wine',
   maturin: 'maturin', ruff: 'ruff', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',

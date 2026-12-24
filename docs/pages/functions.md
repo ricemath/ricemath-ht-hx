@@ -2137,6 +2137,10 @@ A `near_limit` warning means that an input is near a corner or an input limit.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
+## COBOL names
+
+In COBOL each function has the C name `rm_hx_<function>`. The uncertain form is the paragraph `RM-HX-<FUNCTION>-U`, which takes a value and a standard deviation for each input in the order of the plain call and sets a note field. The COBOL page is `cobol/README.md`. Plain calls do not change.
+
 ## Words to know
 
 - **[Stream](https://en.wikipedia.org/wiki/Fluid_dynamics):** one flow of liquid or gas through the exchanger.
