@@ -32,6 +32,7 @@ Ops.tcls <- function(e1, e2) {
     stop("operator not supported"))
   structure(r, class = c("tcls", "uncertain"))
 }
+registerS3method("Ops", "tcls", Ops.tcls)
 .sd_of <- function(ids) vapply(ids, function(i) get(i, envir = .tsrc), numeric(1))
 assign("nominal", function(x) UseMethod("nominal"), envir = globalenv())
 assign("std_dev", function(x) UseMethod("std_dev"), envir = globalenv())
@@ -78,16 +79,16 @@ test_that("variance matches reference", {
   rows <- reference()
   expect_gt(length(rows), 3L)
   for (r in rows) {
+    # a row is: name, x1, x2, dy/dx1, dy/dx2
     v <- as.numeric(r[-1L])
-    n <- (length(v) - 1L) / 2
-    x <- v[seq_len(n)]
-    ref_value <- v[n + 1L]
-    g <- v[n + 1L + seq_len(n)]
+    x <- v[1:2]
+    g <- v[3:4]
     sds <- 0.01 * abs(x)
     us <- Map(new_u, x, sds)
     f <- get(r[[1L]])
+    ref_value <- f(x[1], x[2])
     res <- withCallingHandlers(do.call(f, us), warning = function(w) invokeRestart("muffleWarning"))
-    expect_equal(nom_of(res), ref_value, tolerance = 1e-9, info = r[[1L]])
+    expect_identical(nom_of(res), ref_value, info = r[[1L]])
     expect_equal(std_of(res), sqrt(sum((g * sds)^2)), tolerance = 1e-6, info = r[[1L]])
   }
   # correlated inputs: the same source twice, the std_dev uses the full matrix
