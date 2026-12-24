@@ -46,7 +46,8 @@ def uncertain_entries(plain: dict[str, list[tuple[str, str]]]) -> tuple[str, str
             f'    {{"{name}", "{kinds}", {len(reals)}, {outputs}, uncertain_{name}}},'
         )
         names = OUTPUT_NAMES.get(name, ["value"])
-        cases.append(f"        case '{name}'\n            info = struct('kinds', '{kinds_all}', 'reals', "
+        cases.append(f"        case '{name}'\n"
+                     f"            info = struct('kinds', '{kinds_all}', 'reals', "
                      f"{{{{{', '.join(repr(n) for n in reals)}}}}}, 'outputs', "
                      f"{{{{{', '.join(repr(n) for n in names)}}}}});")
     table = "\n".join(["static const UncertainBinding uncertain_bindings[] = {", *entries, "};"])

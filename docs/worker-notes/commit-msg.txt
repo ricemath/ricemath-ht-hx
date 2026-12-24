@@ -1,0 +1,7 @@
+HX-UNCERTAIN-05: wrap long lines in tools/matlab/gen_mex.py for the Ruff baseline
+
+check_lints reported Ruff file/code pairs differ because gen_mex.py had
+three E501 findings not in the baseline. Wrap them; generated output is
+unchanged (gen_mex.py --check is clean).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
