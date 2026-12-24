@@ -4,10 +4,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
-const WHOLE = new Set(["arrangement", "shell_passes", "units"]);
+const WHOLE = new Set(["a", "arrangement", "shell_passes", "units"]);
 // Output names of each function with more than one output: the table of the wasm module.
 const table = new Map();
-for (const m of read("wasm/js/ht-hx.js").matchAll(/^\s*\['(\w+)', '(\w+)', '([\w ]*)', '([\w ]*)'\],?$/gm)) {
+for (const m of read("wasm/js/ht-hx.js").matchAll(
+  /^\s*\['(\w+)', '(\w+)', '([\w ]*)', '([\w ]*)'\],?$/gm,
+)) {
   table.set(m[2], { camel: m[1], fields: m[4] ? m[4].split(" ") : [] });
 }
 const source = read("excel/src/functions.ts");
@@ -22,12 +24,18 @@ for (const [, block, symbol, args] of source.matchAll(pattern)) {
   if (!id) continue;
   const entry = table.get(symbol);
   if (!entry) throw new Error(`${symbol}: not in the table of the module`);
-  const names = args.split(",").map((a) => a.trim().split(/\s*:\s*/)[0]).filter(Boolean);
+  const names = args
+    .split(",")
+    .map((a) => a.trim().split(/\s*:\s*/)[0])
+    .filter(Boolean);
   const reals = names.filter((n) => !WHOLE.has(n));
   const description = doc.split("@")[0].trim().replace(/\s+/g, " ");
-  const paramDocs = names.map((n) => ` * @param ${n} ${doc.match(new RegExp(`@param ${n} ([^\\n]*)`))?.[1]}`);
+  const paramDocs = names.map(
+    (n) => ` * @param ${n} ${doc.match(new RegExp(`@param ${n} ([^\\n]*)`))?.[1]}`,
+  );
   const sdDocs = reals.map(
-    (n) => ` * @param sd_${n} Standard deviation of ${n}, in the unit of ${n}; an empty cell counts as 0.`,
+    (n) =>
+      ` * @param sd_${n} Standard deviation of ${n}, in the unit of ${n}; an empty cell counts as 0.`,
   );
   const outputs = entry.fields.length ? entry.fields.join(", ") : "the result";
   const params = [...names.map((n) => `${n}: number`), ...reals.map((n) => `sd_${n}: number`)];

@@ -12,7 +12,10 @@ assert.ok(wasmPath, "RICEMATH_HT_HX_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
 const plain: Record<string, (...args: number[]) => number | number[][]> = functions;
 const withSd: Record<string, (...args: number[]) => unknown[][]> = uncertain;
-const table = readFileSync(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+const table = readFileSync(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
 
 // Whole-number arguments of the arrangement names that the table uses.
 const arrangements: Record<string, number[]> = {
@@ -97,10 +100,7 @@ await test("Given exact inputs, when a _U function runs, then std_dev is 0 and a
   assert.ok(exact);
   assert.deepEqual(exact(2, 0.5, 0, 0), [[plain["counterflow_effectiveness"]?.(2, 0.5), 0, ""]]);
   // Excel passes an empty cell as null.
-  assert.deepEqual(
-    exact(2, 0.5, null as unknown as number, null as unknown as number)[0]?.[1],
-    0,
-  );
+  assert.deepEqual(exact(2, 0.5, null as unknown as number, null as unknown as number)[0]?.[1], 0);
 });
 
 await test("Given an input near its limit, when a _U function runs, then the result is full and the note names the input", (): void => {

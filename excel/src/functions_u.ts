@@ -11,8 +11,15 @@ import { measured, uncertainRows } from "./uncertain.ts";
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_cmax_mixed_effectiveness_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowCmaxMixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function crossflow_cmax_mixed_effectiveness_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowCmaxMixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -24,8 +31,15 @@ export function crossflow_cmax_mixed_effectiveness_u(ntu: number, cr: number, sd
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_cmin_mixed_effectiveness_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowCminMixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function crossflow_cmin_mixed_effectiveness_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowCminMixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -37,8 +51,15 @@ export function crossflow_cmin_mixed_effectiveness_u(ntu: number, cr: number, sd
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_both_mixed_effectiveness_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowBothMixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function crossflow_both_mixed_effectiveness_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowBothMixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -50,8 +71,18 @@ export function crossflow_both_mixed_effectiveness_u(ntu: number, cr: number, sd
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_cmax_mixed_ntu_u(effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowCmaxMixedNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function crossflow_cmax_mixed_ntu_u(
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowCmaxMixedNtu(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+    ),
+  );
 }
 
 /**
@@ -63,8 +94,18 @@ export function crossflow_cmax_mixed_ntu_u(effectiveness: number, cr: number, sd
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_cmin_mixed_ntu_u(effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowCminMixedNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function crossflow_cmin_mixed_ntu_u(
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowCminMixedNtu(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+    ),
+  );
 }
 
 /**
@@ -75,7 +116,9 @@ export function crossflow_cmin_mixed_ntu_u(effectiveness: number, cr: number, sd
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
 export function crossflow_both_mixed_peak_u(cr: number, sd_cr: number): unknown[][] {
-  return uncertainRows(["ntu","effectiveness"], () => engine().f64.crossflowBothMixedPeak(measured(cr, sd_cr)));
+  return uncertainRows(["ntu", "effectiveness"], () =>
+    engine().f64.crossflowBothMixedPeak(measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -87,8 +130,18 @@ export function crossflow_both_mixed_peak_u(cr: number, sd_cr: number): unknown[
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_both_mixed_ntu_u(effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowBothMixedNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function crossflow_both_mixed_ntu_u(
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowBothMixedNtu(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+    ),
+  );
 }
 
 /**
@@ -100,8 +153,15 @@ export function crossflow_both_mixed_ntu_u(effectiveness: number, cr: number, sd
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_unmixed_effectiveness_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowUnmixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function crossflow_unmixed_effectiveness_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowUnmixedEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -113,8 +173,15 @@ export function crossflow_unmixed_effectiveness_u(ntu: number, cr: number, sd_nt
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_unmixed_effectiveness_approx_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowUnmixedEffectivenessApprox(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function crossflow_unmixed_effectiveness_approx_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowUnmixedEffectivenessApprox(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -126,8 +193,18 @@ export function crossflow_unmixed_effectiveness_approx_u(ntu: number, cr: number
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function crossflow_unmixed_ntu_u(effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.crossflowUnmixedNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function crossflow_unmixed_ntu_u(
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowUnmixedNtu(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+    ),
+  );
 }
 
 /**
@@ -139,8 +216,15 @@ export function crossflow_unmixed_ntu_u(effectiveness: number, cr: number, sd_ef
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function counterflow_ntu_u(effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.counterflowNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function counterflow_ntu_u(
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.counterflowNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -152,8 +236,15 @@ export function counterflow_ntu_u(effectiveness: number, cr: number, sd_effectiv
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function parallel_flow_ntu_u(effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.parallelFlowNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function parallel_flow_ntu_u(
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.parallelFlowNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -164,7 +255,9 @@ export function parallel_flow_ntu_u(effectiveness: number, cr: number, sd_effect
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
 export function phase_change_ntu_u(effectiveness: number, sd_effectiveness: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.phaseChangeNtu(measured(effectiveness, sd_effectiveness)));
+  return uncertainRows([], () =>
+    engine().f64.phaseChangeNtu(measured(effectiveness, sd_effectiveness)),
+  );
 }
 
 /**
@@ -177,8 +270,16 @@ export function phase_change_ntu_u(effectiveness: number, sd_effectiveness: numb
  * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function shell_tube_correction_factor_u(p: number, r: number, shell_passes: number, sd_p: number, sd_r: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.shellTubeCorrectionFactor(measured(p, sd_p), measured(r, sd_r), shell_passes));
+export function shell_tube_correction_factor_u(
+  p: number,
+  r: number,
+  shell_passes: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellTubeCorrectionFactor(measured(p, sd_p), measured(r, sd_r), shell_passes),
+  );
 }
 
 /**
@@ -204,8 +305,17 @@ export function shell_tube_max_p_u(r: number, shell_passes: number, sd_r: number
  * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function correction_factor_u(arrangement: number, shell_passes: number, p: number, r: number, sd_p: number, sd_r: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.correctionFactor(arrangement, shell_passes, measured(p, sd_p), measured(r, sd_r)));
+export function correction_factor_u(
+  arrangement: number,
+  shell_passes: number,
+  p: number,
+  r: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.correctionFactor(arrangement, shell_passes, measured(p, sd_p), measured(r, sd_r)),
+  );
 }
 
 /**
@@ -217,8 +327,15 @@ export function correction_factor_u(arrangement: number, shell_passes: number, p
  * @param sd_dt_b Standard deviation of dt_b, in the unit of dt_b; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function log_mean_temperature_difference_u(dt_a: number, dt_b: number, sd_dt_a: number, sd_dt_b: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.logMeanTemperatureDifference(measured(dt_a, sd_dt_a), measured(dt_b, sd_dt_b)));
+export function log_mean_temperature_difference_u(
+  dt_a: number,
+  dt_b: number,
+  sd_dt_a: number,
+  sd_dt_b: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.logMeanTemperatureDifference(measured(dt_a, sd_dt_a), measured(dt_b, sd_dt_b)),
+  );
 }
 
 /**
@@ -234,8 +351,24 @@ export function log_mean_temperature_difference_u(dt_a: number, dt_b: number, sd
  * @param sd_t_cold_out Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function counterflow_lmtd_u(t_hot_in: number, t_hot_out: number, t_cold_in: number, t_cold_out: number, sd_t_hot_in: number, sd_t_hot_out: number, sd_t_cold_in: number, sd_t_cold_out: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.counterflowLmtd(measured(t_hot_in, sd_t_hot_in), measured(t_hot_out, sd_t_hot_out), measured(t_cold_in, sd_t_cold_in), measured(t_cold_out, sd_t_cold_out)));
+export function counterflow_lmtd_u(
+  t_hot_in: number,
+  t_hot_out: number,
+  t_cold_in: number,
+  t_cold_out: number,
+  sd_t_hot_in: number,
+  sd_t_hot_out: number,
+  sd_t_cold_in: number,
+  sd_t_cold_out: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.counterflowLmtd(
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_hot_out, sd_t_hot_out),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(t_cold_out, sd_t_cold_out),
+    ),
+  );
 }
 
 /**
@@ -251,8 +384,24 @@ export function counterflow_lmtd_u(t_hot_in: number, t_hot_out: number, t_cold_i
  * @param sd_t_cold_out Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function parallel_flow_lmtd_u(t_hot_in: number, t_hot_out: number, t_cold_in: number, t_cold_out: number, sd_t_hot_in: number, sd_t_hot_out: number, sd_t_cold_in: number, sd_t_cold_out: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.parallelFlowLmtd(measured(t_hot_in, sd_t_hot_in), measured(t_hot_out, sd_t_hot_out), measured(t_cold_in, sd_t_cold_in), measured(t_cold_out, sd_t_cold_out)));
+export function parallel_flow_lmtd_u(
+  t_hot_in: number,
+  t_hot_out: number,
+  t_cold_in: number,
+  t_cold_out: number,
+  sd_t_hot_in: number,
+  sd_t_hot_out: number,
+  sd_t_cold_in: number,
+  sd_t_cold_out: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.parallelFlowLmtd(
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_hot_out, sd_t_hot_out),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(t_cold_out, sd_t_cold_out),
+    ),
+  );
 }
 
 /**
@@ -268,8 +417,24 @@ export function parallel_flow_lmtd_u(t_hot_in: number, t_hot_out: number, t_cold
  * @param sd_t_other_out Standard deviation of t_other_out, in the unit of t_other_out; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function p_and_r_u(t_in: number, t_out: number, t_other_in: number, t_other_out: number, sd_t_in: number, sd_t_out: number, sd_t_other_in: number, sd_t_other_out: number): unknown[][] {
-  return uncertainRows(["p","r"], () => engine().f64.pAndR(measured(t_in, sd_t_in), measured(t_out, sd_t_out), measured(t_other_in, sd_t_other_in), measured(t_other_out, sd_t_other_out)));
+export function p_and_r_u(
+  t_in: number,
+  t_out: number,
+  t_other_in: number,
+  t_other_out: number,
+  sd_t_in: number,
+  sd_t_out: number,
+  sd_t_other_in: number,
+  sd_t_other_out: number,
+): unknown[][] {
+  return uncertainRows(["p", "r"], () =>
+    engine().f64.pAndR(
+      measured(t_in, sd_t_in),
+      measured(t_out, sd_t_out),
+      measured(t_other_in, sd_t_other_in),
+      measured(t_other_out, sd_t_other_out),
+    ),
+  );
 }
 
 /**
@@ -281,15 +446,34 @@ export function p_and_r_u(t_in: number, t_out: number, t_other_in: number, t_oth
  * @param t_hot_out Temperature in one common scale, finite.
  * @param t_cold_in Temperature in one common scale, finite.
  * @param t_cold_out Temperature in one common scale, finite.
- * @param sd_a Standard deviation of a, in the unit of a; an empty cell counts as 0.
  * @param sd_t_hot_in Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.
  * @param sd_t_hot_out Standard deviation of t_hot_out, in the unit of t_hot_out; an empty cell counts as 0.
  * @param sd_t_cold_in Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.
  * @param sd_t_cold_out Standard deviation of t_cold_out, in the unit of t_cold_out; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function mean_temperature_difference_u(a: number, shell_passes: number, t_hot_in: number, t_hot_out: number, t_cold_in: number, t_cold_out: number, sd_a: number, sd_t_hot_in: number, sd_t_hot_out: number, sd_t_cold_in: number, sd_t_cold_out: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.meanTemperatureDifference(measured(a, sd_a), shell_passes, measured(t_hot_in, sd_t_hot_in), measured(t_hot_out, sd_t_hot_out), measured(t_cold_in, sd_t_cold_in), measured(t_cold_out, sd_t_cold_out)));
+export function mean_temperature_difference_u(
+  a: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_hot_out: number,
+  t_cold_in: number,
+  t_cold_out: number,
+  sd_t_hot_in: number,
+  sd_t_hot_out: number,
+  sd_t_cold_in: number,
+  sd_t_cold_out: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.meanTemperatureDifference(
+      a,
+      shell_passes,
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_hot_out, sd_t_hot_out),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(t_cold_out, sd_t_cold_out),
+    ),
+  );
 }
 
 /**
@@ -302,7 +486,6 @@ export function mean_temperature_difference_u(a: number, shell_passes: number, t
  * @param t_cold_in Temperature in one common scale, finite.
  * @param t_cold_out Temperature in one common scale, finite.
  * @param duty Heat rate, W, finite and nonnegative.
- * @param sd_a Standard deviation of a, in the unit of a; an empty cell counts as 0.
  * @param sd_t_hot_in Standard deviation of t_hot_in, in the unit of t_hot_in; an empty cell counts as 0.
  * @param sd_t_hot_out Standard deviation of t_hot_out, in the unit of t_hot_out; an empty cell counts as 0.
  * @param sd_t_cold_in Standard deviation of t_cold_in, in the unit of t_cold_in; an empty cell counts as 0.
@@ -310,8 +493,31 @@ export function mean_temperature_difference_u(a: number, shell_passes: number, t
  * @param sd_duty Standard deviation of duty, in the unit of duty; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function ua_from_temperatures_u(a: number, shell_passes: number, t_hot_in: number, t_hot_out: number, t_cold_in: number, t_cold_out: number, duty: number, sd_a: number, sd_t_hot_in: number, sd_t_hot_out: number, sd_t_cold_in: number, sd_t_cold_out: number, sd_duty: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.uaFromTemperatures(measured(a, sd_a), shell_passes, measured(t_hot_in, sd_t_hot_in), measured(t_hot_out, sd_t_hot_out), measured(t_cold_in, sd_t_cold_in), measured(t_cold_out, sd_t_cold_out), measured(duty, sd_duty)));
+export function ua_from_temperatures_u(
+  a: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_hot_out: number,
+  t_cold_in: number,
+  t_cold_out: number,
+  duty: number,
+  sd_t_hot_in: number,
+  sd_t_hot_out: number,
+  sd_t_cold_in: number,
+  sd_t_cold_out: number,
+  sd_duty: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.uaFromTemperatures(
+      a,
+      shell_passes,
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_hot_out, sd_t_hot_out),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(t_cold_out, sd_t_cold_out),
+      measured(duty, sd_duty),
+    ),
+  );
 }
 
 /**
@@ -324,8 +530,16 @@ export function ua_from_temperatures_u(a: number, shell_passes: number, t_hot_in
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function shell_tube_effectiveness_u(ntu: number, cr: number, shell_passes: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.shellTubeEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr), shell_passes));
+export function shell_tube_effectiveness_u(
+  ntu: number,
+  cr: number,
+  shell_passes: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellTubeEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr), shell_passes),
+  );
 }
 
 /**
@@ -338,8 +552,20 @@ export function shell_tube_effectiveness_u(ntu: number, cr: number, shell_passes
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function shell_tube_ntu_u(effectiveness: number, cr: number, shell_passes: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.shellTubeNtu(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr), shell_passes));
+export function shell_tube_ntu_u(
+  effectiveness: number,
+  cr: number,
+  shell_passes: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellTubeNtu(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+      shell_passes,
+    ),
+  );
 }
 
 /**
@@ -352,8 +578,20 @@ export function shell_tube_ntu_u(effectiveness: number, cr: number, shell_passes
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function series_counterflow_effectiveness_u(unit_effectiveness: number, cr: number, units: number, sd_unit_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.seriesCounterflowEffectiveness(measured(unit_effectiveness, sd_unit_effectiveness), measured(cr, sd_cr), units));
+export function series_counterflow_effectiveness_u(
+  unit_effectiveness: number,
+  cr: number,
+  units: number,
+  sd_unit_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.seriesCounterflowEffectiveness(
+      measured(unit_effectiveness, sd_unit_effectiveness),
+      measured(cr, sd_cr),
+      units,
+    ),
+  );
 }
 
 /**
@@ -366,8 +604,20 @@ export function series_counterflow_effectiveness_u(unit_effectiveness: number, c
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function series_counterflow_unit_effectiveness_u(effectiveness: number, cr: number, units: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.seriesCounterflowUnitEffectiveness(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr), units));
+export function series_counterflow_unit_effectiveness_u(
+  effectiveness: number,
+  cr: number,
+  units: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.seriesCounterflowUnitEffectiveness(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+      units,
+    ),
+  );
 }
 
 /**
@@ -380,8 +630,20 @@ export function series_counterflow_unit_effectiveness_u(effectiveness: number, c
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function series_parallel_effectiveness_u(unit_effectiveness: number, cr: number, units: number, sd_unit_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.seriesParallelEffectiveness(measured(unit_effectiveness, sd_unit_effectiveness), measured(cr, sd_cr), units));
+export function series_parallel_effectiveness_u(
+  unit_effectiveness: number,
+  cr: number,
+  units: number,
+  sd_unit_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.seriesParallelEffectiveness(
+      measured(unit_effectiveness, sd_unit_effectiveness),
+      measured(cr, sd_cr),
+      units,
+    ),
+  );
 }
 
 /**
@@ -394,8 +656,20 @@ export function series_parallel_effectiveness_u(unit_effectiveness: number, cr: 
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function series_parallel_unit_effectiveness_u(effectiveness: number, cr: number, units: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.seriesParallelUnitEffectiveness(measured(effectiveness, sd_effectiveness), measured(cr, sd_cr), units));
+export function series_parallel_unit_effectiveness_u(
+  effectiveness: number,
+  cr: number,
+  units: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.seriesParallelUnitEffectiveness(
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+      units,
+    ),
+  );
 }
 
 /**
@@ -407,8 +681,15 @@ export function series_parallel_unit_effectiveness_u(effectiveness: number, cr: 
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function counterflow_effectiveness_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.counterflowEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function counterflow_effectiveness_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.counterflowEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -420,8 +701,15 @@ export function counterflow_effectiveness_u(ntu: number, cr: number, sd_ntu: num
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function parallel_flow_effectiveness_u(ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.parallelFlowEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function parallel_flow_effectiveness_u(
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.parallelFlowEffectiveness(measured(ntu, sd_ntu), measured(cr, sd_cr)),
+  );
 }
 
 /**
@@ -452,8 +740,30 @@ export function phase_change_effectiveness_u(ntu: number, sd_ntu: number): unkno
  * @param sd_z Standard deviation of z, in the unit of z; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function counterflow_temperatures_at_u(t_hot_in: number, t_cold_in: number, c_hot: number, c_cold: number, ua: number, z: number, sd_t_hot_in: number, sd_t_cold_in: number, sd_c_hot: number, sd_c_cold: number, sd_ua: number, sd_z: number): unknown[][] {
-  return uncertainRows(["hot","cold"], () => engine().f64.counterflowTemperaturesAt(measured(t_hot_in, sd_t_hot_in), measured(t_cold_in, sd_t_cold_in), measured(c_hot, sd_c_hot), measured(c_cold, sd_c_cold), measured(ua, sd_ua), measured(z, sd_z)));
+export function counterflow_temperatures_at_u(
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  ua: number,
+  z: number,
+  sd_t_hot_in: number,
+  sd_t_cold_in: number,
+  sd_c_hot: number,
+  sd_c_cold: number,
+  sd_ua: number,
+  sd_z: number,
+): unknown[][] {
+  return uncertainRows(["hot", "cold"], () =>
+    engine().f64.counterflowTemperaturesAt(
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(c_hot, sd_c_hot),
+      measured(c_cold, sd_c_cold),
+      measured(ua, sd_ua),
+      measured(z, sd_z),
+    ),
+  );
 }
 
 /**
@@ -473,8 +783,30 @@ export function counterflow_temperatures_at_u(t_hot_in: number, t_cold_in: numbe
  * @param sd_z Standard deviation of z, in the unit of z; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function parallel_flow_temperatures_at_u(t_hot_in: number, t_cold_in: number, c_hot: number, c_cold: number, ua: number, z: number, sd_t_hot_in: number, sd_t_cold_in: number, sd_c_hot: number, sd_c_cold: number, sd_ua: number, sd_z: number): unknown[][] {
-  return uncertainRows(["hot","cold"], () => engine().f64.parallelFlowTemperaturesAt(measured(t_hot_in, sd_t_hot_in), measured(t_cold_in, sd_t_cold_in), measured(c_hot, sd_c_hot), measured(c_cold, sd_c_cold), measured(ua, sd_ua), measured(z, sd_z)));
+export function parallel_flow_temperatures_at_u(
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  ua: number,
+  z: number,
+  sd_t_hot_in: number,
+  sd_t_cold_in: number,
+  sd_c_hot: number,
+  sd_c_cold: number,
+  sd_ua: number,
+  sd_z: number,
+): unknown[][] {
+  return uncertainRows(["hot", "cold"], () =>
+    engine().f64.parallelFlowTemperaturesAt(
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(c_hot, sd_c_hot),
+      measured(c_cold, sd_c_cold),
+      measured(ua, sd_ua),
+      measured(z, sd_z),
+    ),
+  );
 }
 
 /**
@@ -488,8 +820,22 @@ export function parallel_flow_temperatures_at_u(t_hot_in: number, t_cold_in: num
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function effectiveness_u(arrangement: number, shell_passes: number, ntu: number, cr: number, sd_ntu: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.effectiveness(arrangement, shell_passes, measured(ntu, sd_ntu), measured(cr, sd_cr)));
+export function effectiveness_u(
+  arrangement: number,
+  shell_passes: number,
+  ntu: number,
+  cr: number,
+  sd_ntu: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.effectiveness(
+      arrangement,
+      shell_passes,
+      measured(ntu, sd_ntu),
+      measured(cr, sd_cr),
+    ),
+  );
 }
 
 /**
@@ -509,8 +855,31 @@ export function effectiveness_u(arrangement: number, shell_passes: number, ntu: 
  * @param sd_ua Standard deviation of ua, in the unit of ua; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function rate_u(arrangement: number, shell_passes: number, t_hot_in: number, t_cold_in: number, c_hot: number, c_cold: number, ua: number, sd_t_hot_in: number, sd_t_cold_in: number, sd_c_hot: number, sd_c_cold: number, sd_ua: number): unknown[][] {
-  return uncertainRows(["duty","t_hot_out","t_cold_out"], () => engine().f64.rate(arrangement, shell_passes, measured(t_hot_in, sd_t_hot_in), measured(t_cold_in, sd_t_cold_in), measured(c_hot, sd_c_hot), measured(c_cold, sd_c_cold), measured(ua, sd_ua)));
+export function rate_u(
+  arrangement: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  ua: number,
+  sd_t_hot_in: number,
+  sd_t_cold_in: number,
+  sd_c_hot: number,
+  sd_c_cold: number,
+  sd_ua: number,
+): unknown[][] {
+  return uncertainRows(["duty", "t_hot_out", "t_cold_out"], () =>
+    engine().f64.rate(
+      arrangement,
+      shell_passes,
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(c_hot, sd_c_hot),
+      measured(c_cold, sd_c_cold),
+      measured(ua, sd_ua),
+    ),
+  );
 }
 
 /**
@@ -524,8 +893,22 @@ export function rate_u(arrangement: number, shell_passes: number, t_hot_in: numb
  * @param sd_cr Standard deviation of cr, in the unit of cr; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function ntu_u(arrangement: number, shell_passes: number, effectiveness: number, cr: number, sd_effectiveness: number, sd_cr: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.ntu(arrangement, shell_passes, measured(effectiveness, sd_effectiveness), measured(cr, sd_cr)));
+export function ntu_u(
+  arrangement: number,
+  shell_passes: number,
+  effectiveness: number,
+  cr: number,
+  sd_effectiveness: number,
+  sd_cr: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.ntu(
+      arrangement,
+      shell_passes,
+      measured(effectiveness, sd_effectiveness),
+      measured(cr, sd_cr),
+    ),
+  );
 }
 
 /**
@@ -545,6 +928,29 @@ export function ntu_u(arrangement: number, shell_passes: number, effectiveness: 
  * @param sd_duty Standard deviation of duty, in the unit of duty; an empty cell counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
  */
-export function size_ua_u(arrangement: number, shell_passes: number, t_hot_in: number, t_cold_in: number, c_hot: number, c_cold: number, duty: number, sd_t_hot_in: number, sd_t_cold_in: number, sd_c_hot: number, sd_c_cold: number, sd_duty: number): unknown[][] {
-  return uncertainRows([], () => engine().f64.sizeUa(arrangement, shell_passes, measured(t_hot_in, sd_t_hot_in), measured(t_cold_in, sd_t_cold_in), measured(c_hot, sd_c_hot), measured(c_cold, sd_c_cold), measured(duty, sd_duty)));
+export function size_ua_u(
+  arrangement: number,
+  shell_passes: number,
+  t_hot_in: number,
+  t_cold_in: number,
+  c_hot: number,
+  c_cold: number,
+  duty: number,
+  sd_t_hot_in: number,
+  sd_t_cold_in: number,
+  sd_c_hot: number,
+  sd_c_cold: number,
+  sd_duty: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.sizeUa(
+      arrangement,
+      shell_passes,
+      measured(t_hot_in, sd_t_hot_in),
+      measured(t_cold_in, sd_t_cold_in),
+      measured(c_hot, sd_c_hot),
+      measured(c_cold, sd_c_cold),
+      measured(duty, sd_duty),
+    ),
+  );
 }
