@@ -9,8 +9,8 @@ import inspect
 import math
 import sys
 import warnings
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(sys.argv[1])
 sys.path.insert(0, str(ROOT / "python"))
