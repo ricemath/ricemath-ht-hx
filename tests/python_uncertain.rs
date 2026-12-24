@@ -47,6 +47,9 @@ fn python_uncertain_scenarios_pass() {
         "python_uncertain_errors: invalid input",
         "python_uncertain_stub: stub overload order",
     ] {
-        assert!(text.contains(&format!("PASS {name}")), "{name} missing in:\n{text}");
+        assert!(
+            text.contains(&format!("PASS {name}")),
+            "{name} missing in:\n{text}"
+        );
     }
 }
