@@ -72,10 +72,7 @@ await test("Given metadata, when runtime is registered, then every id is associa
   const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((match) => match[1]);
   assert.equal(metadata.functions.length, 74);
   const all = metadata.functions.map(({ id }) => id);
-  assert.deepEqual(
-    ids.sort(),
-    all.filter((id) => !id.endsWith("_U")).sort(),
-  );
+  assert.deepEqual(ids.sort(), all.filter((id) => !id.endsWith("_U")).sort());
   // Each _U function is registered by the loop over functions_u.ts.
   assert.deepEqual(
     all.filter((id) => id.endsWith("_U")).sort(),
