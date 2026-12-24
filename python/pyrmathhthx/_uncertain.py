@@ -11,7 +11,7 @@ import math
 import warnings
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, fields, replace
-from typing import Any
+from typing import Any, cast
 
 from pyrmathhthx._errors import NoValueError, check
 from pyrmathhthx._native import ErrorDetail, load
@@ -116,8 +116,8 @@ def _corr(xs: list, us: list) -> list | None:
     found = False
     for i, j in ((i, j) for i in range(n) for j in range(n) if i != j):
         cov: Any = getattr(xs[i], "covariance", None)
-        if callable(cov) and us[i] > 0.0 and us[j] > 0.0 and xs[j] is not None:
-            rows[i * n + j] = float(cov(xs[j])) / (us[i] * us[j])
+        if cov is not None and callable(cov) and us[i] > 0.0 and us[j] > 0.0 and xs[j] is not None:
+            rows[i * n + j] = float(cast("Any", cov(xs[j]))) / (us[i] * us[j])
             found = True
     return rows if found else None
 

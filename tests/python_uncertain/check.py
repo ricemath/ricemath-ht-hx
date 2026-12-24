@@ -9,6 +9,7 @@ import inspect
 import math
 import sys
 import warnings
+from typing import Any
 from pathlib import Path
 
 ROOT = Path(sys.argv[1])
@@ -155,7 +156,7 @@ def seam():
     ok("python_uncertain_seam: corner")
     # jump: no real input of the library gives one in this sandbox, so a stand-in for the
     # C call writes note kind 2 (unavailable) for the second output, as the ABI says.
-    mod = importlib.import_module("pyrmathhthx._uncertain")
+    mod: Any = importlib.import_module("pyrmathhthx._uncertain")
     real = mod._propagate
 
     def fake(spec):
