@@ -41,10 +41,10 @@ public final class MeasuredOverloadTest {
         int next = 0;
         for (Class<?> type : method.getParameterTypes()) {
             if (type == Arrangement.class) {
-                list.add(variant.startsWith("shell") ? Arrangement.SHELL_TUBE
+                list.add(variant.equals("shell2") ? Arrangement.SHELL_TUBE
                         : variant.equals("crossflow_unmixed") ? Arrangement.CROSSFLOW_UNMIXED : Arrangement.COUNTERFLOW);
             } else if (type == int.class) {
-                list.add(variant.equals("-") ? 1 : Integer.parseInt(variant.replace("shell", "")));
+                list.add(variant.matches("[0-9]+") ? Integer.parseInt(variant) : variant.equals("shell2") ? 2 : 1);
             } else if (type == Measured.class) {
                 list.add(new Measured(x[next], std));
                 next++;
