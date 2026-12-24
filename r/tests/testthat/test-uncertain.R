@@ -153,12 +153,12 @@ test_that("jump", {
   expect_output(print(r), "unavailable")
   expect_false(is.na(nom_of(r$t_hot)))
   # a function with one output and a jump gives an error
-  fake_one <- function(sym, ...) {
-    out <- real(sym, ...)
+  fake_one <- function(...) {
+    out <- real(...)
     if (is.list(out) && length(out) == 7L) out[[6L]][1L] <- 2L
     out
   }
-  testthat::local_mocked_bindings(.Call = fake_one, .package = "ricemathhthx")
+  testthat::local_mocked_bindings(.propagate = fake_one, .package = "ricemathhthx")
   expect_error(counterflow_effectiveness(new_u(2, 0.1), 0.5), class = "ricemath_no_value")
 })
 
