@@ -82,7 +82,7 @@ def _same(ours: object, theirs: object) -> bool:
         return (
             isinstance(ours, tuple)
             and len(ours) == len(theirs)
-            and all(_same(a, b) for a, b in zip(ours, theirs, strict=True))  # noqa: FURB140
+            and all(_same(a, b) for a, b in zip(ours, theirs, strict=True))
         )
     if isinstance(theirs, float) and math.isnan(theirs):
         return isinstance(ours, float) and math.isnan(ours)
