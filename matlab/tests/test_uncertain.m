@@ -41,7 +41,8 @@ function check_reference_table()
     rows = 0;
     for index = 1:numel(lines)
         fields = strsplit(lines{index}, "\t");
-        if numel(fields) == 5 && ~strncmp(fields{1}, 'p3:', 3) && ~strcmp(fields{1}, 'phase_change_ntu')
+        skip = strncmp(fields{1}, 'p3:', 3) || strcmp(fields{1}, 'phase_change_ntu');
+        if numel(fields) == 5 && ~skip
             args = {measured(str2double(fields{2}), 0), measured(str2double(fields{3}), 0)};
             result = feval(['ricemath.hthx.' fields{1}], args{:});
             want = [str2double(fields{4}), str2double(fields{5})];
@@ -59,8 +60,9 @@ function check_p3_rows(lines)
     for index = 1:numel(lines)
         fields = strsplit(lines{index}, "\t");
         key = strsplit(fields{1}, ':');
-        if numel(fields) == 3 && any(strcmp(key{2}, {'counterflow_effectiveness', ...
-                'parallel_flow_effectiveness', 'phase_change_effectiveness'}))
+        known = {'counterflow_effectiveness', 'parallel_flow_effectiveness', ...
+                 'phase_change_effectiveness'};
+        if numel(fields) == 3 && any(strcmp(key{2}, known))
             x = str2double(strsplit(fields{2}, ','));
             want = str2double(strsplit(fields{3}, ','));
             args = arrayfun(@(v) measured(v, 0), x, 'UniformOutput', false);
@@ -102,8 +104,8 @@ function check_errors()
     for bad = [-1, Inf, NaN]
         check_error(@() ricemath.hthx.counterflow_effectiveness(measured(2, bad), 0.5), 'std_dev');
     end
-    check_error(@() ricemath.hthx.series_counterflow_unit_effectiveness(measured(1, 0.01), ...
-                                                                       0.5, 2), 'effectiveness');
+    edge = @() ricemath.hthx.series_counterflow_unit_effectiveness(measured(1, 0.01), 0.5, 2);
+    check_error(edge, 'effectiveness');
     [result, err] = ricemath_hthx_call('counterflow_effectiveness', measured(2, -1), 0.5);
     assert(isempty(result) && strcmp(err.field, 'std_dev'));
 end
@@ -134,3 +136,6 @@ function path = table_path()
     path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', ...
                     'uncertain_reference.tsv');
 end
+
+%!test
+%! test_uncertain();

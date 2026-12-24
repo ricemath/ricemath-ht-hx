@@ -152,7 +152,7 @@ def main() -> int:
     options = parser.parse_args()
     files = generate()
     if options.list:
-        print("\n".join(p.stem for p in files if p.suffix == ".m" and p.stem != "version"))
+        print("\n".join(p.stem for p in files if p.suffix == ".m" and p.stem not in {"version", "ricemath_hthx_uncertain_info"}))
         return 0
     stale = set(DEST.rglob("*")) - set(files) if DEST.exists() else set()
     failed = False
