@@ -150,7 +150,7 @@ static int parse_row(char *line, char *name, double *in, double *g) {
     return 0;
   }
   if (strncmp(f[0], "p3:", 3) == 0) {
-    char *colon = strstr(f[0], ":-:-");
+    const char *colon = strstr(f[0], ":-:-");
     char *end = NULL;
     if (colon == NULL) {
       return 0;
@@ -354,10 +354,7 @@ static void errors(void) {
   rm_hx_error_detail d;
   rm_hx_error_detail pd;
   double pv = 1.0;
-  int32_t code;
-  int32_t pc;
   const double bad[3] = {-0.1, HUGE_VAL, NAN};
-  int i;
   memset(&o, 0x5a, sizeof o);
   memset(&of, 0x5a, sizeof of);
   memset(&rt, 0x5a, sizeof rt);
@@ -365,6 +362,9 @@ static void errors(void) {
     rm_measured_out keep = o;
     rm_measured_out_f32 keepf = of;
     rm_hx_rating_u keepr = rt;
+    int i;
+    int32_t code;
+    int32_t pc;
     for (i = 0; i < 3; i++) {
       memset(&d, 0, sizeof d);
       code = rm_ht_hx_counterflow_effectiveness_u(M(2.0, 0.1), M(0.5, bad[i]), &o, &d);
