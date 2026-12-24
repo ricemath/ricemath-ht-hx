@@ -214,6 +214,7 @@ def test_all_lists_every_public_name() -> None:
         ):
             names = set(ast.literal_eval(node.value))
     extra = {"LibraryNotFoundError", "__version__", "Arrangement", "Rating", "HtHxError"}
+    extra |= {"NearLimitWarning", "RatingU", "TupleU"}
     errors = {"InvalidInputError", "NoConvergenceError", "NoValueError"}
     errors |= {"NullPointerError", "PanicError", "UnknownError"}
     assert names == set(PUBLIC) | extra | errors
