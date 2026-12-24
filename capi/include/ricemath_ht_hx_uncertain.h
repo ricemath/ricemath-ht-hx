@@ -150,6 +150,128 @@ int32_t rm_hx_size_ua_propagate(int32_t arrangement, uint32_t shell_passes, cons
 int32_t rm_hx_size_ua_propagate_f32(int32_t arrangement, uint32_t shell_passes, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_hx_error_detail *detail); /* 5 in, 1 out */
 int32_t rm_hx_ua_from_temperatures_propagate(int32_t arrangement, uint32_t shell_passes, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_hx_error_detail *detail); /* 5 in, 1 out */
 int32_t rm_hx_ua_from_temperatures_propagate_f32(int32_t arrangement, uint32_t shell_passes, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_hx_error_detail *detail); /* 5 in, 1 out */
+#ifndef RM_HX_RATING_U_DEFINED
+#define RM_HX_RATING_U_DEFINED
+typedef struct { rm_measured_out duty, t_hot_out, t_cold_out; } rm_hx_rating_u;
+#endif
+#ifndef RM_HX_PEAK_U_DEFINED
+#define RM_HX_PEAK_U_DEFINED
+typedef struct { rm_measured_out ntu, effectiveness; } rm_hx_peak_u;
+#endif
+#ifndef RM_HX_RATING_U_F32_DEFINED
+#define RM_HX_RATING_U_F32_DEFINED
+typedef struct { rm_measured_out_f32 duty, t_hot_out, t_cold_out; } rm_hx_rating_u_f32;
+#endif
+#ifndef RM_HX_PEAK_U_F32_DEFINED
+#define RM_HX_PEAK_U_F32_DEFINED
+typedef struct { rm_measured_out_f32 ntu, effectiveness; } rm_hx_peak_u_f32;
+#endif
+/* Measured calls (rm_ht_hx_<name>_u, and _f32_u for float). Same argument order as the plain call;
+ * each real input is one rm_measured {value, std_dev}; non-real arguments keep their place;
+ * out is one rm_measured_out, a result struct with one rm_measured_out per field, or an array of
+ * the stated count. Inputs are independent. Nothing is written to out unless the status is 0.
+ * A std_dev that is negative, infinite or NaN gives invalid input with the detail field "std_dev".
+ * Inspect note after every call: status 0 can still carry near_limit or unavailable. */
+int32_t rm_ht_hx_correction_factor_u(int32_t arrangement, uint32_t shell_passes, rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_correction_factor_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_effectiveness_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_lmtd_u(rm_measured t_hot_in, rm_measured t_hot_out, rm_measured t_cold_in, rm_measured t_cold_out, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_lmtd_f32_u(rm_measured_f32 t_hot_in, rm_measured_f32 t_hot_out, rm_measured_f32 t_cold_in, rm_measured_f32 t_cold_out, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_ntu_u(rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_counterflow_temperatures_at_u(rm_measured t_hot_in, rm_measured t_cold_in, rm_measured c_hot, rm_measured c_cold, rm_measured ua, rm_measured z, rm_measured_out *out, rm_hx_error_detail *detail); /* 2 measured outputs, in the order of the plain out array */
+int32_t rm_ht_hx_counterflow_temperatures_at_f32_u(rm_measured_f32 t_hot_in, rm_measured_f32 t_cold_in, rm_measured_f32 c_hot, rm_measured_f32 c_cold, rm_measured_f32 ua, rm_measured_f32 z, rm_measured_out_f32 *out, rm_hx_error_detail *detail); /* 2 measured outputs, in the order of the plain out array */
+int32_t rm_ht_hx_crossflow_both_mixed_correction_factor_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_correction_factor_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_effectiveness_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_ntu_u(rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_peak_u(rm_measured cr, rm_hx_peak_u *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_both_mixed_peak_f32_u(rm_measured_f32 cr, rm_hx_peak_u_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmax_mixed_effectiveness_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmax_mixed_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmax_mixed_ntu_u(rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmax_mixed_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmin_mixed_effectiveness_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmin_mixed_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmin_mixed_ntu_u(rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_cmin_mixed_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_unmixed_effectiveness_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_unmixed_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_unmixed_effectiveness_approx_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_unmixed_effectiveness_approx_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_unmixed_ntu_u(rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_crossflow_unmixed_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_effectiveness_u(int32_t arrangement, uint32_t shell_passes, rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_effectiveness_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_log_mean_temperature_difference_u(rm_measured dt_a, rm_measured dt_b, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_log_mean_temperature_difference_f32_u(rm_measured_f32 dt_a, rm_measured_f32 dt_b, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_mean_temperature_difference_u(int32_t arrangement, uint32_t shell_passes, rm_measured t_hot_in, rm_measured t_hot_out, rm_measured t_cold_in, rm_measured t_cold_out, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_mean_temperature_difference_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 t_hot_in, rm_measured_f32 t_hot_out, rm_measured_f32 t_cold_in, rm_measured_f32 t_cold_out, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_ntu_u(int32_t arrangement, uint32_t shell_passes, rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_ntu_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_p_and_r_u(rm_measured t_in, rm_measured t_out, rm_measured t_other_in, rm_measured t_other_out, rm_measured_out *out, rm_hx_error_detail *detail); /* 2 measured outputs, in the order of the plain out array */
+int32_t rm_ht_hx_p_and_r_f32_u(rm_measured_f32 t_in, rm_measured_f32 t_out, rm_measured_f32 t_other_in, rm_measured_f32 t_other_out, rm_measured_out_f32 *out, rm_hx_error_detail *detail); /* 2 measured outputs, in the order of the plain out array */
+int32_t rm_ht_hx_parallel_flow_effectiveness_u(rm_measured ntu, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_parallel_flow_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_parallel_flow_lmtd_u(rm_measured t_hot_in, rm_measured t_hot_out, rm_measured t_cold_in, rm_measured t_cold_out, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_parallel_flow_lmtd_f32_u(rm_measured_f32 t_hot_in, rm_measured_f32 t_hot_out, rm_measured_f32 t_cold_in, rm_measured_f32 t_cold_out, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_parallel_flow_ntu_u(rm_measured effectiveness, rm_measured cr, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_parallel_flow_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_parallel_flow_temperatures_at_u(rm_measured t_hot_in, rm_measured t_cold_in, rm_measured c_hot, rm_measured c_cold, rm_measured ua, rm_measured z, rm_measured_out *out, rm_hx_error_detail *detail); /* 2 measured outputs, in the order of the plain out array */
+int32_t rm_ht_hx_parallel_flow_temperatures_at_f32_u(rm_measured_f32 t_hot_in, rm_measured_f32 t_cold_in, rm_measured_f32 c_hot, rm_measured_f32 c_cold, rm_measured_f32 ua, rm_measured_f32 z, rm_measured_out_f32 *out, rm_hx_error_detail *detail); /* 2 measured outputs, in the order of the plain out array */
+int32_t rm_ht_hx_phase_change_effectiveness_u(rm_measured ntu, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_phase_change_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_phase_change_ntu_u(rm_measured effectiveness, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_phase_change_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_rate_u(int32_t arrangement, uint32_t shell_passes, rm_measured t_hot_in, rm_measured t_cold_in, rm_measured c_hot, rm_measured c_cold, rm_measured ua, rm_hx_rating_u *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_rate_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 t_hot_in, rm_measured_f32 t_cold_in, rm_measured_f32 c_hot, rm_measured_f32 c_cold, rm_measured_f32 ua, rm_hx_rating_u_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_counterflow_effectiveness_u(rm_measured unit_effectiveness, rm_measured cr, uint32_t units, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_counterflow_effectiveness_f32_u(rm_measured_f32 unit_effectiveness, rm_measured_f32 cr, uint32_t units, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_counterflow_unit_effectiveness_u(rm_measured effectiveness, rm_measured cr, uint32_t units, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_counterflow_unit_effectiveness_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, uint32_t units, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_parallel_effectiveness_u(rm_measured unit_effectiveness, rm_measured cr, uint32_t units, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_parallel_effectiveness_f32_u(rm_measured_f32 unit_effectiveness, rm_measured_f32 cr, uint32_t units, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_parallel_unit_effectiveness_u(rm_measured effectiveness, rm_measured cr, uint32_t units, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_series_parallel_unit_effectiveness_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, uint32_t units, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_f_correction_factor_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_f_correction_factor_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_f_ntu1_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_f_ntu1_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_f_p_u(rm_measured ntu1, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_f_p_f32_u(rm_measured_f32 ntu1, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j2_correction_factor_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j2_correction_factor_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j2_ntu1_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j2_ntu1_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j2_p_u(rm_measured ntu1, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j2_p_f32_u(rm_measured_f32 ntu1, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j_correction_factor_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j_correction_factor_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j_ntu1_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j_ntu1_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j_p_u(rm_measured ntu1, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_j_p_f32_u(rm_measured_f32 ntu1, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_correction_factor_u(rm_measured p, rm_measured r, uint32_t shell_passes, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_correction_factor_f32_u(rm_measured_f32 p, rm_measured_f32 r, uint32_t shell_passes, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_effectiveness_u(rm_measured ntu, rm_measured cr, uint32_t shell_passes, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_effectiveness_f32_u(rm_measured_f32 ntu, rm_measured_f32 cr, uint32_t shell_passes, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_max_p_u(rm_measured r, uint32_t shell_passes, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_max_p_f32_u(rm_measured_f32 r, uint32_t shell_passes, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_ntu_u(rm_measured effectiveness, rm_measured cr, uint32_t shell_passes, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_tube_ntu_f32_u(rm_measured_f32 effectiveness, rm_measured_f32 cr, uint32_t shell_passes, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_x_correction_factor_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_x_correction_factor_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_x_ntu1_u(rm_measured p, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_x_ntu1_f32_u(rm_measured_f32 p, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_x_p_u(rm_measured ntu1, rm_measured r, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_shell_x_p_f32_u(rm_measured_f32 ntu1, rm_measured_f32 r, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_size_ua_u(int32_t arrangement, uint32_t shell_passes, rm_measured t_hot_in, rm_measured t_cold_in, rm_measured c_hot, rm_measured c_cold, rm_measured duty, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_size_ua_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 t_hot_in, rm_measured_f32 t_cold_in, rm_measured_f32 c_hot, rm_measured_f32 c_cold, rm_measured_f32 duty, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_ua_from_temperatures_u(int32_t arrangement, uint32_t shell_passes, rm_measured t_hot_in, rm_measured t_hot_out, rm_measured t_cold_in, rm_measured t_cold_out, rm_measured duty, rm_measured_out *out, rm_hx_error_detail *detail);
+int32_t rm_ht_hx_ua_from_temperatures_f32_u(int32_t arrangement, uint32_t shell_passes, rm_measured_f32 t_hot_in, rm_measured_f32 t_hot_out, rm_measured_f32 t_cold_in, rm_measured_f32 t_cold_out, rm_measured_f32 duty, rm_measured_out_f32 *out, rm_hx_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
