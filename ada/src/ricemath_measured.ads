@@ -2,7 +2,6 @@ with Ricemath_Ht_Hx;
 
 generic
    type Real is digits <>;
-   with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
 package Ricemath_Measured with SPARK_Mode => Off, Pure is
    --  A nominal value with its standard deviation. Std_Dev 0 means exact.
    type Measured is record
@@ -47,14 +46,17 @@ package Ricemath_Measured with SPARK_Mode => Off, Pure is
 
    --  Build a result. N is the number of inputs; Note_Text is used when Note is not None.
    function Make
-     (Value, Std_Dev : Real; Grad : Gradient; Note : Note_Kind := None; Text : String := "")
-      return Measured_Result;
+     (Value, Std_Dev : Real;
+      Grad           : Gradient;
+      Note           : Note_Kind := None;
+      Text           : String := "") return Measured_Result;
 
    function Unavailable (Reason : String) return Measured_Result;
 
    --  sqrt (sum over i, j of g(i) g(j) u(i) u(j) r(i, j)) with identity r when Corr is null.
    function Combined
-     (G : Gradient; U : Gradient; N : Positive; Corr : Correlation) return Real;
+     (G : Gradient; U : Gradient; N : Positive; Corr : Correlation)
+      return Real;
 
    function Identity (N : Positive) return Correlation;
 

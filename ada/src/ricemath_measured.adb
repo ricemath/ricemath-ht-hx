@@ -15,8 +15,10 @@ package body Ricemath_Measured is
    is (Ricemath_Ht_Hx.Image (R.Note_Text));
 
    function Make
-     (Value, Std_Dev : Real; Grad : Gradient; Note : Note_Kind := None; Text : String := "")
-      return Measured_Result
+     (Value, Std_Dev : Real;
+      Grad           : Gradient;
+      Note           : Note_Kind := None;
+      Text           : String := "") return Measured_Result
    is (Ok        => True,
        Raw_Value => Value,
        Std_Dev   => Std_Dev,
@@ -43,7 +45,13 @@ package body Ricemath_Measured is
    begin
       for I in 1 .. N loop
          for J in 1 .. N loop
-            Sum := Sum + G (I) * G (J) * U (I) * U (J) * Corr (Corr'First (1) + I - 1, Corr'First (2) + J - 1);
+            Sum :=
+              Sum
+              + G (I)
+                * G (J)
+                * U (I)
+                * U (J)
+                * Corr (Corr'First (1) + I - 1, Corr'First (2) + J - 1);
          end loop;
       end loop;
       return Math.Sqrt (Math.Maximum (Sum, 0.0));
