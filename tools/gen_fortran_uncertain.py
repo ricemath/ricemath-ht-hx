@@ -346,7 +346,8 @@ contains
   end subroutine numbers
 
   !> Judges the five calls of one row: exact, plain, spread, spread with identity, spread with links.
-  subroutine judge(n, g, exact, plain, spread, ident, linked, err)
+  subroutine judge(name, n, g, exact, plain, spread, ident, linked, err)
+    character(len=*), intent(in) :: name
     integer, intent(in) :: n
     real(c_double), intent(in) :: g(2), plain
     type(hx_uncertain), intent(in) :: exact, spread, ident, linked
@@ -355,9 +356,9 @@ contains
     if (.not. err%ok()) call differ('status ' // trim(err%reason))
     if (transfer(plain, 1_8) /= transfer(exact%value, 1_8)) call differ('value bits')
     if (abs(exact%std_dev) > 0.0_c_double .or. exact%note /= 0) call differ('exact input')
-    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1')
+    if (.not. close_rel(exact%gradient(1), g(1))) call differ('gradient 1 of ' // name)
     if (n == 2) then
-      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2')
+      if (.not. close_rel(exact%gradient(2), g(2))) call differ('gradient 2 of ' // name)
     end if
     if (transfer(spread%std_dev, 1_8) /= transfer(ident%std_dev, 1_8)) call differ('identity matrix')
     if (.not. (linked%std_dev >= 0.0_c_double)) call differ('std_dev with links')
@@ -385,13 +386,17 @@ contains
     if (f(1)(1:3) == 'p3:') then
       colon = index(f(1)(4:), ':') + 3
       name = f(1)(4:colon - 1)
-      if (f(1)(colon + 1:colon + 1) /= '-') read (f(1)(colon + 1:colon + 1), *) cnt
+      read (f(1)(colon + 1:colon + 1), *, iostat=k) cnt
+      if (k /= 0) cnt = -1
       call numbers(f(2), x)
       call numbers(f(3), g)
     else
       name = f(1)
       read (f(2), *) x(1)
-      if (nf == 5) then
+      if (len_trim(f(3)) == 0) then
+        read (f(4), *) g(1)
+        g(2) = 0.0_c_double
+      else if (nf == 5) then
         read (f(3), *) x(2)
         read (f(4), *) g(1)
         read (f(5), *) g(2)
@@ -421,13 +426,13 @@ def test_case(p):
     ids, lks = ("id", "lk") if n == 2 else ("id(1:1, 1:1)", "lk(1:1, 1:1)")
     L = [f"    case ('{name}')"]
     if kind == "tail":
-        L.append("      if (cnt == 0) return")
+        L.append(f"      if (cnt /= {2 if 'series' in name else 1}) return")
     L += [f"      call {name}({a('m')}{cnt}, e, err)",
           f"      call {name}({a('x')}{cnt}, plain, err)",
           f"      call {name}({a('s')}{cnt}, u, err)",
           f"      call {name}({a('s')}{cnt}, i, err, {ids})",
           f"      call {name}({a('s')}{cnt}, l, err, {lks})",
-          f"      call judge({n}, g, e, plain, u, i, l, err)"]
+          f"      call judge(name, {n}, g, e, plain, u, i, l, err)"]
     return L
 
 
