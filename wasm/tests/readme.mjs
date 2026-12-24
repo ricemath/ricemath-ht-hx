@@ -16,7 +16,7 @@ const work = mkdtempSync(join(tmpdir(), 'ht-hx-readme-'));
 after(() => rmSync(work, { recursive: true, force: true }));
 
 const SECTIONS = ['# @ricemath/ht-hx, for JavaScript and TypeScript', '## Install', '## Quick start',
-  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Uncertain inputs', '## Release notes', '## Help',
   '## Technical notes'];
 
 // Given the page examples, when Node runs each block, then its output matches the following text block.
@@ -26,7 +26,7 @@ test('all JavaScript examples run on the built package and print the documented 
   for (const f of ['package.json', 'ht-hx.js', 'ht-hx.d.ts']) copyFileSync(join(root, 'wasm/js', f), join(pkg, f));
   copyFileSync(join(root, 'target/wasm/ht-hx.wasm'), join(pkg, 'ht-hx.wasm'));
   const examples = [...readme.matchAll(/^([ ]*)```js\n((?:(?!^[ ]*```)[\s\S])*?)^\1```\n\s*```text\n((?:(?!^[ ]*```)[\s\S])*?)^\1```/gms)];
-  assert.equal(examples.length, 40, 'two Node programs, browser program and 37 function examples');
+  assert.equal(examples.length, 42, 'two Node programs, browser program, 37 function examples and two uncertain examples');
   const prelude = "import { load } from '@ricemath/ht-hx';\nconst m = await load();\n";
   for (const [index, match] of examples.entries()) {
     const [, indent, source, output] = match;

@@ -1359,6 +1359,49 @@ The largest error in the report is 16.5 times the machine epsilon multiplied by 
 These numbers come from stored comparison rows. They are not a universal accuracy bound. No comparison with printed tables or with an independent heat-exchanger package was made.
 The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has the full list.
 
+## Uncertain inputs
+
+Every function above also takes a number with an uncertainty, under the same name. Write the argument as `{ value, stdDev }`. You can mix such records with plain numbers in one call. A plain number is exact.
+
+```js
+const plain = m.f64.counterflowEffectiveness(2, 0.5);
+const r = m.f64.counterflowEffectiveness({ value: 2, stdDev: 0.01 }, 0.5);
+console.log(plain);
+console.log(r.value, r.stdDev, r.gradient.join(' '));
+```
+
+```text
+0.7746003264394359
+0.7746003264394359 0.001381023432008865 0.1381023432008865 -0.20322005136483545
+```
+
+The first call is the plain call. The second call has the same `value`, bit for bit, and adds `stdDev`, the `gradient` (one slope per real input, in argument order) and a `warnings` array.
+A function with more than one result, such as `rate`, gives one such object for each field, and `unavailable` and `warnings` for the whole call.
+
+Plain calls do not change: the same arguments give the same return type, the same bits and the same error messages as before.
+
+**Independence.** The inputs count as independent. The `stdDev` of the result is the root of the sum of the squares of `gradient[i] * stdDev[i]`. If the inputs are linked, give the correlation matrix of the real inputs in argument order as a last argument, `{ correlation: [[1, 1], [1, 1]] }`:
+
+```js
+const linked = { correlation: [[1, 1], [1, 1]] };
+const a = { value: 0.5, stdDev: 0.01 };
+const free = m.f64.counterflowNtu(a, a);
+const tied = m.f64.counterflowNtu(a, a, linked);
+console.log(free.value, free.stdDev);
+console.log(tied.value, tied.stdDev);
+```
+
+```text
+0.8109302162163288 0.02682230228378202
+0.8109302162163288 0.02955193765765991
+```
+
+You can also use the gradient yourself. For linked inputs with covariance `c[i][j]`, the variance of the result is the sum over i and j of `gradient[i] * gradient[j] * c[i][j]`. Use this when the link is a model of your own, for example one shared offset in two temperatures.
+
+**Limits.** If an input is within 2 standard deviations of its range limit, the result is complete, `warnings` has `{ kind: 'near_limit', input }` with the name of the input, and `console.warn` is called. At a seam of a function, where the formula changes, a small step gives a corner: `stdDev` is `u + s`, the gradient is scaled by `(u + s) / u`, and the `near_limit` warning is given. A large step gives a jump: that output is `null` and `unavailable` maps its name to the reason. If no output is left, the call throws.
+
+An input with a negative, infinite or NaN `stdDev` throws an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library throws an error: pass `{ value, stdDev }` instead. Whole-number arguments (`arrangement`, `shell_passes`, `units`) are exact and cannot be records.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).

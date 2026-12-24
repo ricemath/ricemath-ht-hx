@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from pyrmathhthx._errors import check
 from pyrmathhthx._native import _KINDS, PROTOTYPES, ErrorDetail, load
+from pyrmathhthx._uncertain import RatingU, Spec, any_uncertain, uncertain_call
 
 
 class Arrangement(enum.IntEnum):
@@ -21,6 +22,9 @@ class Arrangement(enum.IntEnum):
     CROSSFLOW_CMAX_MIXED = 4
     CROSSFLOW_CMIN_MIXED = 5
     CROSSFLOW_BOTH_MIXED = 6
+
+
+_EXACT = frozenset({Arrangement})
 
 
 @dataclass(frozen=True)
@@ -109,10 +113,20 @@ def _make(name: str, params: str, *, single: bool) -> Callable[..., object]:
     annotation.update({"K": tuple[float, float], "k": tuple[float, float]})
     signature = inspect.Signature(parameters, return_annotation=annotation.get(out_kind, float))
 
+    order = ("i" if arranged else "") + kinds  # kinds of the Python parameters, in order
+    if arranged:
+        order = order + "u"
+
+    spec = Spec(
+        name + suffix, c_name, single, arranged, order, out_kind, tuple(signature.parameters)
+    )
+
     def call(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         values = list(bound.arguments.values())
+        if any_uncertain(values, _EXACT):  # plain numbers pass with one class test each
+            return uncertain_call(spec, values, RatingU)
         if arranged:
             values = [int(values[0]), values.pop(), *values[1:]]
         out = _KINDS[out_kind]()

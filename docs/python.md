@@ -183,6 +183,9 @@ Tuple and Rating components are Python floats at either precision.
 | `PanicError` | Kind 5, caught core panic |
 | `UnknownError` | Any other nonzero error kind |
 | `LibraryNotFoundError` | OSError subclass raised when the shared library file is absent |
+| `NearLimitWarning` | UserWarning given (with `warnings.warn`) when an uncertain input is near a limit; it names the input |
+| `RatingU` | Result of `rate` for uncertain inputs: an uncertain number in each field; `unavailable` maps a field to its reason |
+| `TupleU` | Tuple result for uncertain inputs (`p_and_r`, the peak, the temperature profiles); `unavailable` maps a position name to its reason |
 
 Every `HtHxError` copies the following fields from the call. Nothing depends on
 a later call's detail struct. The numeric detail fields below are currently
@@ -203,6 +206,10 @@ The C status is `kind + 256 * (position + 1)` when it names an argument,
 or just `kind` otherwise. A success returns its result directly. Signature
 binding also raises Python `TypeError` for missing or extra arguments.
 See the [C API](c-api.md) and [specifications](../spec/) for function domains.
+
+## Uncertain numbers
+
+Each function that `docs/uncertainty-scope.md` marks as in scope also takes numbers with the attributes `nominal` and `std_dev`, under the same name. The plain call is unchanged and is tried first; the package does not import an uncertainty package. Plain and uncertain arguments can be mixed; a `std_dev` of 0 is an exact input. The result is made with the operators of the caller's objects: `value + sum(g[i] * (x[i] - x[i].nominal))`, so correlations stay. If the type has a `covariance(other)` method, the correlation of two inputs goes to the C call. A `std_dev` that is negative, infinite or not a number raises an error that names `std_dev`. A corner gives `NearLimitWarning` and the std_dev `u + s`; a jump gives `None` for that field and a reason in `unavailable`. A function with no output left raises `NoValueError`. A count (`shell_passes`, `units`) must be an exact integer.
 
 ## Threads
 

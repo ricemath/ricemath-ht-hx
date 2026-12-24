@@ -82,9 +82,10 @@ const DECODER = new TextDecoder();
  * Makes the precision object of one call export.
  * @param {WebAssembly.Exports} x The exports of the instance.
  * @param {string} callName Name of the call export.
+ * @param {string} callUName Name of the propagation call export.
  * @param {Map<string, number>} numbers Function number by name.
  */
-function precision(x, callName, numbers) {
+function precision(x, callName, numbers, callUName) {
   const memory = /** @type {WebAssembly.Memory} */ (x.memory);
   const fn = (/** @type {string} */ n) => /** @type {Function} */ (x[n]);
   // A view is made after each export call: the memory can grow.
@@ -127,10 +128,130 @@ function precision(x, callName, numbers) {
   };
   /** @type {Record<string, any>} */
   const api = { call: (/** @type {string} */ name, /** @type {ArrayLike<number>} */ args) => shape(name, raw(name, args)) };
-  for (const [member, name] of TABLE) {
-    api[member] = (/** @type {number[]} */ ...args) => api.call(name, args);
+  /**
+   * Runs the propagation call of a function: `packed` is the argument list of the module.
+   * @param {string} name Function name.
+   * @param {number[]} packed Flag, whole numbers, values, std_devs, correlation.
+   * @returns {number[]} The result values.
+   */
+  const rawU = (name, packed) => {
+    const count = packed.length;
+    const at = fn('rm_hx_wasm_args')(count);
+    if (at === 0 && count > 0) throw fail(STATUS.BAD_CALL, name);
+    new Float64Array(memory.buffer, at, count).set(packed);
+    const status = fn(callUName)(numbers.get(name));
+    if (status !== 0) throw fail(status, name);
+    return Array.from(new Float64Array(memory.buffer, fn('rm_hx_wasm_result_ptr')(), fn('rm_hx_wasm_result_len')()));
+  };
+  for (const row of TABLE) {
+    const [member, name] = row;
+    api[member] = (/** @type {any[]} */ ...args) => {
+      // The plain path first: a record is looked for only when an argument is not a number.
+      if (!args.some(isObject)) return api.call(name, args);
+      return uncertainCall(row, args, rawU);
+    };
   }
   return Object.freeze(api);
+}
+
+/** Names of the whole-number arguments: they are exact and cannot carry an uncertainty. */
+const WHOLE = new Set(['arrangement', 'shell_passes', 'units']);
+
+/** True for a non-null object. */
+function isObject(/** @type {unknown} */ x) {
+  return typeof x === 'object' && x !== null;
+}
+
+/** True for an `{ value, stdDev }` record. */
+function isRecord(/** @type {any} */ x) {
+  return isObject(x) && 'value' in x && 'stdDev' in x;
+}
+
+/** True for an object of the RiceMath uncertain library (it is not a record of this module). */
+function isLibraryUncertain(/** @type {any} */ x) {
+  return isObject(x) && !isRecord(x) && (x.constructor?.name === 'Uncertain' || 'std_dev' in x || 'stddev' in x);
+}
+
+/**
+ * Runs a call with uncertain arguments.
+ * @param {readonly string[]} row The table row of the function.
+ * @param {any[]} given The arguments, with an optional last `{ correlation }` object.
+ * @param {(name: string, packed: number[]) => number[]} rawU The module call.
+ */
+function uncertainCall(row, given, rawU) {
+  const [member, name, argText, fieldText] = row;
+  const names = argText.split(' ');
+  const args = [...given];
+  /** @type {number[][] | null} */
+  let correlation = null;
+  const last = args[args.length - 1];
+  if (args.length === names.length + 1 && isObject(last) && !isRecord(last) && 'correlation' in last) {
+    correlation = last.correlation;
+    args.pop();
+  }
+  if (args.length !== names.length) {
+    throw new HtHxError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count', name);
+  }
+  /** @type {number[]} */ const whole = [];
+  /** @type {number[]} */ const values = [];
+  /** @type {number[]} */ const stds = [];
+  /** @type {string[]} */ const reals = [];
+  names.forEach((n, i) => {
+    const a = args[i];
+    if (WHOLE.has(n)) {
+      if (isObject(a)) throw new HtHxError(STATUS.BAD_CALL, 'bad_call', n, 'a whole-number argument is exact and cannot carry std_dev', name);
+      whole.push(Number(a));
+      return;
+    }
+    reals.push(n);
+    if (isLibraryUncertain(a)) {
+      throw new HtHxError(STATUS.BAD_CALL, 'bad_call', n, 'an Uncertain object of the RiceMath uncertain library is not accepted: pass { value, stdDev }', name);
+    }
+    if (isObject(a) && !isRecord(a)) {
+      throw new HtHxError(STATUS.BAD_CALL, 'bad_call', n, 'an argument must be a number or { value, stdDev }', name);
+    }
+    values.push(Number(isRecord(a) ? a.value : a));
+    stds.push(isRecord(a) ? Number(a.stdDev) : 0);
+  });
+  const n = reals.length;
+  /** @type {number[]} */ let flat = [];
+  if (correlation !== null) {
+    const ok = Array.isArray(correlation) && correlation.length === n && correlation.every((r) => Array.isArray(r) && r.length === n);
+    if (!ok) throw new HtHxError(STATUS.INVALID_INPUT, 'invalid_input', 'correlation', `correlation must be a ${n} by ${n} matrix of the real inputs`, name);
+    flat = correlation.flat().map(Number);
+  }
+  const out = rawU(name, [correlation === null ? 0 : 1, ...whole, ...values, ...stds, ...flat]);
+  const fields = fieldText ? fieldText.split(' ') : ['value'];
+  const m = fields.length;
+  /** @type {Record<string, string>} */ const unavailable = {};
+  /** @type {{kind: string, input: string}[]} */ const warnings = [];
+  /** @type {Record<string, any>} */ const made = {};
+  fields.forEach((f, k) => {
+    const note = out[2 * m + k];
+    if ((note & 255) === 2) {
+      unavailable[f] = 'jump: the output has no value across the seam (its step is larger than 1 % of std_dev)';
+      made[f] = null;
+      return;
+    }
+    const own = [];
+    if ((note & 255) === 1) {
+      const input = reals[(note >> 8) - 1] ?? '';
+      own.push(Object.freeze({ kind: 'near_limit', input }));
+      warnings.push({ kind: 'near_limit', input });
+      console.warn(`${member}: near_limit: input ${input} is within 2 standard deviations of its range limit`);
+    }
+    made[f] = Object.freeze({
+      value: out[k],
+      stdDev: out[m + k],
+      gradient: Object.freeze(out.slice(3 * m + k * n, 3 * m + (k + 1) * n)),
+      warnings: Object.freeze(own),
+    });
+  });
+  if (fields.every((f) => made[f] === null)) {
+    throw new HtHxError(STATUS.NO_VALUE, 'no_value', '', Object.values(unavailable)[0], name);
+  }
+  if (!fieldText) return made.value;
+  return Object.freeze({ ...made, unavailable: Object.freeze(unavailable), warnings: Object.freeze(warnings) });
 }
 
 /** Maps result values to a number or to a frozen object with the field names of the result struct. */
@@ -192,7 +313,7 @@ export async function load(source) {
     version: text(/** @type {Function} */ (x.rm_hx_wasm_version)()),
     exports: x,
     functionNames,
-    f64: precision(x, 'rm_hx_wasm_call', numbers),
-    f32: precision(x, 'rm_hx_wasm_call_f32', numbers),
+    f64: precision(x, 'rm_hx_wasm_call', numbers, 'rm_hx_wasm_call_u'),
+    f32: precision(x, 'rm_hx_wasm_call_f32', numbers, 'rm_hx_wasm_call_u_f32'),
   };
 }

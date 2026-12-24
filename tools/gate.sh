@@ -307,6 +307,11 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests cap
 step "C library: C99 propagation tests (replay, links, limits, atomic errors, four threads)"
 cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate
 target/capi/uncertain_propagate
+step "C library: C99 measured-call tests (_u and _f32_u: replay, links, warnings, atomic errors, four threads)"
+cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_measured.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/uncertain_measured
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
+target/capi/uncertain_measured
 target/capi/uncertain_coexist_cpp
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-ht-hx-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
@@ -337,9 +342,9 @@ javac -Xlint:all -Werror --release 22 -d "$JAVA_CLASSES" java/src/main/java/com/
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_CLASSES" -d target/java/test-classes \
   java/src/test/java/com/ricemath/hthx/*.java java/examples/Example.java
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.ht-hx.lib=$PWD/target/release/libricemath_ht_hx_capi.so"
-for test in ErrorTest ReplayTest CoverageTest; do
+for test in ErrorTest ReplayTest CoverageTest UncertainTest MeasuredOverloadTest; do
   $JAVA_RUN -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
-    -Dhx.readme="$PWD/java/README.md" -cp "$JAVA_CLASSES:target/java/test-classes" "com.ricemath.hthx.$test"
+    -Dhx.readme="$PWD/java/README.md" -Dhx.reference="$PWD/tests/data/uncertain_reference.tsv" -cp "$JAVA_CLASSES:target/java/test-classes" "com.ricemath.hthx.$test"
 done
 $JAVA_RUN -cp "$JAVA_CLASSES:target/java/test-classes" Example > target/java/example.actual
 awk '$0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' java/README.md > target/java/example.expected
@@ -358,12 +363,12 @@ cp target/release/libricemath_ht_hx_capi.so "target/java/resources/native/linux-
 mkdir -p target/java/resources/META-INF
 cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-ht-hx.jar -C "$JAVA_CLASSES" com -C target/java/resources .
-for test in LoaderTest ErrorTest ReplayTest CoverageTest; do
+for test in LoaderTest ErrorTest ReplayTest CoverageTest UncertainTest; do
   env -u RICEMATH_HT_HX_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
     java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$PWD/target/java/extraction" \
     -Dhx.results="$PWD/target/java/fixture_results.tsv" -Dhx.header="$PWD/capi/include/ricemath_hx.h" \
-    -Dhx.readme="$PWD/java/README.md" -cp target/java/ricemath-ht-hx.jar:target/java/test-classes "com.ricemath.hthx.$test"
+    -Dhx.readme="$PWD/java/README.md" -Dhx.reference="$PWD/tests/data/uncertain_reference.tsv" -cp target/java/ricemath-ht-hx.jar:target/java/test-classes "com.ricemath.hthx.$test"
 done
 python3 -I - <<'CHECK_EXTRACTION'
 from pathlib import Path
@@ -529,6 +534,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/uncertain.mjs wasm/tests/uncertain-docs.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ht-hx.wasm > target/wasm/example.actual
@@ -673,7 +679,9 @@ cp -r fortran/fpm.toml fortran/src fortran/test fortran/example "$FORTRAN_DIR/"
 cp target/release/libricemath_ht_hx_capi.a target/fortran/lib/
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/fortran/fixture_results.tsv
 FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror -fimplicit-none -fcheck=all"
+python3 -I tools/gen_fortran_uncertain.py --check
 (cd "$FORTRAN_DIR" && RICEMATH_HT_HX_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
+  RICEMATH_HT_HX_UNCERTAIN_REFERENCE="$OLDPWD/tests/data/uncertain_reference.tsv" \
   fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib")
 awk '
   $0 == "<!-- expected output of fortran/example/rate_exchanger.f90 -->" { marker = 1; next }
