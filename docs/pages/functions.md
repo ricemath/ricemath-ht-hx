@@ -1453,6 +1453,134 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Propagates the exact derivatives with the correlation matrix.
 
+### log_mean_temperature_difference_u
+
+**In plain words:** Same as `log_mean_temperature_difference`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`log_mean_temperature_difference`](#log_mean_temperature_difference) for the plain call. Use [`log_mean_temperature_difference_propagate`](#log_mean_temperature_difference_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `log_mean_temperature_difference`, in the same order.
+
+**Result:** The log mean temperature difference, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### log_mean_temperature_difference_propagate
+
+**In plain words:** Same as `log_mean_temperature_difference_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`log_mean_temperature_difference_u`](#log_mean_temperature_difference_u) for one measured number for each input. Use [`log_mean_temperature_difference`](#log_mean_temperature_difference) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `log_mean_temperature_difference_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### mean_temperature_difference_u
+
+**In plain words:** Same as `mean_temperature_difference`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`mean_temperature_difference`](#mean_temperature_difference) for the plain call. Use [`mean_temperature_difference_propagate`](#mean_temperature_difference_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `mean_temperature_difference`, in the same order.
+
+**Result:** The mean temperature difference, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### mean_temperature_difference_propagate
+
+**In plain words:** Same as `mean_temperature_difference_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`mean_temperature_difference_u`](#mean_temperature_difference_u) for one measured number for each input. Use [`mean_temperature_difference`](#mean_temperature_difference) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `mean_temperature_difference_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### p_and_r_u
+
+**In plain words:** Same as `p_and_r`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`p_and_r`](#p_and_r) for the plain call. Use [`p_and_r_propagate`](#p_and_r_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `p_and_r`, in the same order.
+
+**Result:** P and R, each with its std_dev; an output is unavailable, with a reason, where its slope has no single value.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### p_and_r_propagate
+
+**In plain words:** Same as `p_and_r_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`p_and_r_u`](#p_and_r_u) for one measured number for each input. Use [`p_and_r`](#p_and_r) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `p_and_r_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### ua_from_temperatures_u
+
+**In plain words:** Same as `ua_from_temperatures`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`ua_from_temperatures`](#ua_from_temperatures) for the plain call. Use [`ua_from_temperatures_propagate`](#ua_from_temperatures_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `ua_from_temperatures`, in the same order.
+
+**Result:** The UA value, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### ua_from_temperatures_propagate
+
+**In plain words:** Same as `ua_from_temperatures_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`ua_from_temperatures_u`](#ua_from_temperatures_u) for one measured number for each input. Use [`ua_from_temperatures`](#ua_from_temperatures) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `ua_from_temperatures_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
 ### crossflow_both_mixed_correction_factor_u
 
 **In plain words:** Same as `crossflow_both_mixed_correction_factor`, and it also gives the uncertainty of the result.
@@ -1480,6 +1608,518 @@ The F shell pattern differs from the correction factor also named F.
 **Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
 
 **Result:** The result of `crossflow_both_mixed_correction_factor_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### shell_j2_correction_factor_u
+
+**In plain words:** Same as `shell_j2_correction_factor`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`shell_j2_correction_factor`](#shell_j2_correction_factor) for the plain call. Use [`shell_j2_correction_factor_propagate`](#shell_j2_correction_factor_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `shell_j2_correction_factor`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The correction of the temperature difference for the TEMA J shell with two shell-side passes, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### shell_j2_correction_factor_propagate
+
+**In plain words:** Same as `shell_j2_correction_factor_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`shell_j2_correction_factor_u`](#shell_j2_correction_factor_u) for one measured number for each input. Use [`shell_j2_correction_factor`](#shell_j2_correction_factor) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `shell_j2_correction_factor_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### shell_tube_effectiveness_u
+
+**In plain words:** Same as `shell_tube_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`shell_tube_effectiveness`](#shell_tube_effectiveness) for the plain call. Use [`shell_tube_effectiveness_propagate`](#shell_tube_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of a shell-and-tube exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### shell_tube_effectiveness_propagate
+
+**In plain words:** Same as `shell_tube_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`shell_tube_effectiveness_u`](#shell_tube_effectiveness_u) for one measured number for each input. Use [`shell_tube_effectiveness`](#shell_tube_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `shell_tube_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### shell_tube_ntu_u
+
+**In plain words:** Same as `shell_tube_ntu`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`shell_tube_ntu`](#shell_tube_ntu) for the plain call. Use [`shell_tube_ntu_propagate`](#shell_tube_ntu_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_ntu`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The number of transfer units of a shell-and-tube exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### shell_tube_ntu_propagate
+
+**In plain words:** Same as `shell_tube_ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`shell_tube_ntu_u`](#shell_tube_ntu_u) for one measured number for each input. Use [`shell_tube_ntu`](#shell_tube_ntu) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `shell_tube_ntu_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_counterflow_effectiveness_u
+
+**In plain words:** Same as `series_counterflow_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`series_counterflow_effectiveness`](#series_counterflow_effectiveness) for the plain call. Use [`series_counterflow_effectiveness_propagate`](#series_counterflow_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_counterflow_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of exchanger units in counterflow series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_counterflow_effectiveness_propagate
+
+**In plain words:** Same as `series_counterflow_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`series_counterflow_effectiveness_u`](#series_counterflow_effectiveness_u) for one measured number for each input. Use [`series_counterflow_effectiveness`](#series_counterflow_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_counterflow_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_counterflow_unit_effectiveness_u
+
+**In plain words:** Same as `series_counterflow_unit_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`series_counterflow_unit_effectiveness`](#series_counterflow_unit_effectiveness) for the plain call. Use [`series_counterflow_unit_effectiveness_propagate`](#series_counterflow_unit_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_counterflow_unit_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of one unit of a counterflow series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_counterflow_unit_effectiveness_propagate
+
+**In plain words:** Same as `series_counterflow_unit_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`series_counterflow_unit_effectiveness_u`](#series_counterflow_unit_effectiveness_u) for one measured number for each input. Use [`series_counterflow_unit_effectiveness`](#series_counterflow_unit_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_counterflow_unit_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_parallel_effectiveness_u
+
+**In plain words:** Same as `series_parallel_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`series_parallel_effectiveness`](#series_parallel_effectiveness) for the plain call. Use [`series_parallel_effectiveness_propagate`](#series_parallel_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_parallel_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of exchanger units in parallel series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_parallel_effectiveness_propagate
+
+**In plain words:** Same as `series_parallel_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`series_parallel_effectiveness_u`](#series_parallel_effectiveness_u) for one measured number for each input. Use [`series_parallel_effectiveness`](#series_parallel_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_parallel_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### series_parallel_unit_effectiveness_u
+
+**In plain words:** Same as `series_parallel_unit_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`series_parallel_unit_effectiveness`](#series_parallel_unit_effectiveness) for the plain call. Use [`series_parallel_unit_effectiveness_propagate`](#series_parallel_unit_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `series_parallel_unit_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of one unit of a parallel series, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### series_parallel_unit_effectiveness_propagate
+
+**In plain words:** Same as `series_parallel_unit_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`series_parallel_unit_effectiveness_u`](#series_parallel_unit_effectiveness_u) for one measured number for each input. Use [`series_parallel_unit_effectiveness`](#series_parallel_unit_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `series_parallel_unit_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### counterflow_effectiveness_u
+
+**In plain words:** Same as `counterflow_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`counterflow_effectiveness`](#counterflow_effectiveness) for the plain call. Use [`counterflow_effectiveness_propagate`](#counterflow_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `counterflow_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of a counterflow exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### counterflow_effectiveness_propagate
+
+**In plain words:** Same as `counterflow_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`counterflow_effectiveness_u`](#counterflow_effectiveness_u) for one measured number for each input. Use [`counterflow_effectiveness`](#counterflow_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `counterflow_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### parallel_flow_effectiveness_u
+
+**In plain words:** Same as `parallel_flow_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`parallel_flow_effectiveness`](#parallel_flow_effectiveness) for the plain call. Use [`parallel_flow_effectiveness_propagate`](#parallel_flow_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `parallel_flow_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of a parallel-flow exchanger, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### parallel_flow_effectiveness_propagate
+
+**In plain words:** Same as `parallel_flow_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`parallel_flow_effectiveness_u`](#parallel_flow_effectiveness_u) for one measured number for each input. Use [`parallel_flow_effectiveness`](#parallel_flow_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `parallel_flow_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### phase_change_effectiveness_u
+
+**In plain words:** Same as `phase_change_effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`phase_change_effectiveness`](#phase_change_effectiveness) for the plain call. Use [`phase_change_effectiveness_propagate`](#phase_change_effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `phase_change_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of an exchanger with a phase change, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### phase_change_effectiveness_propagate
+
+**In plain words:** Same as `phase_change_effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`phase_change_effectiveness_u`](#phase_change_effectiveness_u) for one measured number for each input. Use [`phase_change_effectiveness`](#phase_change_effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `phase_change_effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### counterflow_temperatures_at_u
+
+**In plain words:** Same as `counterflow_temperatures_at`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit. Where the two capacity rates are equal, the result carries the near_limit warning and the larger std_dev of the two sides. An output that has no finite single derivative is unavailable, with a reason, and the other outputs stay normal.
+
+**How it fits:** Use [`counterflow_temperatures_at`](#counterflow_temperatures_at) for the plain call. Use [`counterflow_temperatures_at_propagate`](#counterflow_temperatures_at_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `counterflow_temperatures_at`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** Each output (the two stream temperatures at a position of a counterflow exchanger), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### counterflow_temperatures_at_propagate
+
+**In plain words:** Same as `counterflow_temperatures_at_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`counterflow_temperatures_at_u`](#counterflow_temperatures_at_u) for one measured number for each input. Use [`counterflow_temperatures_at`](#counterflow_temperatures_at) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `counterflow_temperatures_at_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### parallel_flow_temperatures_at_u
+
+**In plain words:** Same as `parallel_flow_temperatures_at`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit. An output that has no finite single derivative is unavailable, with a reason, and the other outputs stay normal.
+
+**How it fits:** Use [`parallel_flow_temperatures_at`](#parallel_flow_temperatures_at) for the plain call. Use [`parallel_flow_temperatures_at_propagate`](#parallel_flow_temperatures_at_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `parallel_flow_temperatures_at`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** Each output (the two stream temperatures at a position of a parallel-flow exchanger), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### parallel_flow_temperatures_at_propagate
+
+**In plain words:** Same as `parallel_flow_temperatures_at_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`parallel_flow_temperatures_at_u`](#parallel_flow_temperatures_at_u) for one measured number for each input. Use [`parallel_flow_temperatures_at`](#parallel_flow_temperatures_at) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `parallel_flow_temperatures_at_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### effectiveness_u
+
+**In plain words:** Same as `effectiveness`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`effectiveness`](#effectiveness) for the plain call. Use [`effectiveness_propagate`](#effectiveness_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The effectiveness of the chosen arrangement, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### effectiveness_propagate
+
+**In plain words:** Same as `effectiveness_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`effectiveness_u`](#effectiveness_u) for one measured number for each input. Use [`effectiveness`](#effectiveness) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `effectiveness_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### ntu_u
+
+**In plain words:** Same as `ntu`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit.
+
+**How it fits:** Use [`ntu`](#ntu) for the plain call. Use [`ntu_propagate`](#ntu_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `ntu`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The number of transfer units of the chosen arrangement, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### ntu_propagate
+
+**In plain words:** Same as `ntu_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`ntu_u`](#ntu_u) for one measured number for each input. Use [`ntu`](#ntu) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `ntu_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### rate_u
+
+**In plain words:** Same as `rate`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit. Where the two capacity rates are equal, the result carries the near_limit warning and the larger std_dev of the two sides. An output that has no finite single derivative is unavailable, with a reason, and the other outputs stay normal.
+
+**How it fits:** Use [`rate`](#rate) for the plain call. Use [`rate_propagate`](#rate_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `rate`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** Each output (the duty and the two outlet temperatures), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### rate_propagate
+
+**In plain words:** Same as `rate_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`rate_u`](#rate_u) for one measured number for each input. Use [`rate`](#rate) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `rate_u` and the full gradient.
+
+**It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the correlation matrix.
+
+### size_ua_u
+
+**In plain words:** Same as `size_ua`, and it also gives the uncertainty of the result.
+
+**More detail:** The result keeps the value of the plain call and adds a standard deviation from the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A warning shows when an input is within 2 standard deviations of its limit. Where the two capacity rates are equal, the result carries the near_limit warning and the larger std_dev of the two sides.
+
+**How it fits:** Use [`size_ua`](#size_ua) for the plain call. Use [`size_ua_propagate`](#size_ua_propagate) for arrays and correlated inputs.
+
+**Inputs:** One measured number (value, std_dev) for each real input of `size_ua`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
+
+**Result:** The UA that gives a duty, with its std_dev and a near_limit warning when an input is close to its limit.
+
+**It fails when:** A std_dev is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Propagates the exact derivatives with the input std_dev values.
+
+### size_ua_propagate
+
+**In plain words:** Same as `size_ua_u`, with arrays of values, std_dev values and an optional correlation matrix; it also gives the gradient.
+
+**More detail:** The result adds the full gradient to the result of the `_u` call. The [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the correlation matrix, which is the identity matrix when none is given.
+
+**How it fits:** Use [`size_ua_u`](#size_ua_u) for one measured number for each input. Use [`size_ua`](#size_ua) for the plain call.
+
+**Inputs:** Arrays of value and std_dev, and an optional correlation matrix.
+
+**Result:** The result of `size_ua_u` and the full gradient.
 
 **It fails when:** A std_dev or the correlation matrix is not valid, or the plain call fails.
 
