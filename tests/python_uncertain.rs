@@ -1,6 +1,6 @@
 //! Runs the Python scenarios of `tests/python_uncertain/check.py` against the C library.
 //! Scenarios (Given / When / Then): plain call unchanged; value equals plain; variance matches
-//! `tests/data/uncertain_reference.tsv`; x minus x style; near_limit; corner and jump; invalid
+//! `tests/data/uncertain_reference.tsv`; x minus x style; `near_limit`; corner and jump; invalid
 //! input; stub overload order. The test needs `python3` and builds the C library if it is missing.
 use std::path::PathBuf;
 use std::process::Command;
