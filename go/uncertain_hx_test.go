@@ -190,6 +190,10 @@ func TestUncertainHxLimitsAndErrors(t *testing.T) {
 	if _, err := ParallelFlowNtuU(Measured[float64]{0.3, -1}, Exact(0.5)); !errors.Is(err, ErrBadStdDev) {
 		t.Fatalf("bad std_dev: %v", err)
 	}
+}
+
+// TestUncertainHxSeamsAndTemperatures: end-difference seam, P and R, mean, UA.
+func TestUncertainHxSeamsAndTemperatures(t *testing.T) {
 	// end difference seam of the LMTD: dt_a = dt_b
 	l, err := CounterflowLmtdU(Measured[float64]{100, 0.5}, Measured[float64]{60, 0.5}, Measured[float64]{20, 0.5}, Measured[float64]{60, 0.5})
 	if err != nil || l.Warning != "near_limit: t_hot_in" {
@@ -212,6 +216,10 @@ func TestUncertainHxLimitsAndErrors(t *testing.T) {
 	if _, err := UaFromTemperaturesU(Counterflow(), Exact(100.0), Exact(60.0), Exact(20.0), Exact(50.0), Exact(-1.0)); err == nil {
 		t.Fatal("negative duty must fail")
 	}
+}
+
+// TestUncertainHxProfiles: the seam c_hot = c_cold and the range of z.
+func TestUncertainHxProfiles(t *testing.T) {
 	// profiles: seam c_hot = c_cold is a corner; z limit
 	h, err := CounterflowTemperaturesAtU(Exact(100.0), Exact(20.0), Measured[float64]{3, 0.05}, Measured[float64]{3, 0.05}, Exact(4.0), Exact(0.5))
 	if err != nil || h[0].Warning != "near_limit: c_hot" || h[0].StdDev <= 0 {
