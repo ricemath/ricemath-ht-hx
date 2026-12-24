@@ -1905,37 +1905,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
-## Technical notes
-
-- `capi/` is a thin C layer over the Rust crate. The calculation layer has no state and allocates nothing. The Rust crate forbids unsafe code. `capi/` uses unsafe code only at the C boundary. The C library is not published.
-- The header [capi/include/ricemath_hx.h](https://github.com/ricemath/ricemath-ht-hx/blob/main/capi/include/ricemath_hx.h) is generated from the C boundary declarations. Regenerate it with `python3 -I tools/gen_capi.py`. The gate checks that it matches the generator, runs the C lint and runs the C tests.
-- The status codes and names are stable for bindings, including .NET, Java, Perl and Ada.
-- Layout of `rm_hx_error_detail`: 208 bytes on every target, with these byte offsets.
-
-| Field | C type | Offset |
-|---|---|---|
-| `code` | `int32_t` | 0 |
-| `set` | `uint32_t` | 4 |
-| `expected` | `uint64_t` | 8 |
-| `found` | `uint64_t` | 16 |
-| `index` | `uint64_t` | 24 |
-| `expected_value` | `double` | 32 |
-| `found_value` | `double` | 40 |
-| `field` | `char[32]` | 48 |
-| `reason` | `char[128]` | 80 |
-
-| Bit macro | Value | Valid field |
-|---|---|---|
-| `RM_HX_DETAIL_EXPECTED` | 1 | `expected` |
-| `RM_HX_DETAIL_FOUND` | 2 | `found` |
-| `RM_HX_DETAIL_INDEX` | 4 | `index` |
-| `RM_HX_DETAIL_EXPECTED_VALUE` | 8 | `expected_value` |
-| `RM_HX_DETAIL_FOUND_VALUE` | 16 | `found_value` |
-
-- `rm_hx_rating` and `rm_hx_rating_f32` occupy 24 and 12 bytes, with fields at offsets 0, 8, 16 and 0, 4, 8.
-- The inverse of `crossflow_both_mixed` chooses the rising branch below the peak. The approximate unmixed function uses an empirical relation.
-- The gate compiles `capi/examples/example.c` against the static and the shared library and compares both outputs with the block in Quick start.
-
 ## Numbers with an uncertainty
 
 The optional header `ricemath_ht_hx_uncertain.h` adds a measured call for each function in scope. It includes the plain header and changes nothing in it. The measured call has the plain name with a `rm_ht_hx_` prefix and a `_u` suffix (`_f32_u` for single precision). The arguments keep the plain order. Each real input is one `rm_measured` with a `value` and a `std_dev`. An input that is not a real number (an arrangement code, a shell count or a unit count) keeps its place. A result struct holds one `rm_measured_out` for each field, and the error detail stays last.
@@ -1977,6 +1946,37 @@ int main(void) {
 ```
 
 For correlated inputs or the full gradient, use the lower-level form, `rm_hx_<name>_propagate` (and `_propagate_f32`). It takes `value[]` and `std_dev[]` for all real inputs in plain order, an optional row-major `corr` matrix (NULL for independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and an optional `out_grad`. The measured call runs this form with independent inputs.
+
+## Technical notes
+
+- `capi/` is a thin C layer over the Rust crate. The calculation layer has no state and allocates nothing. The Rust crate forbids unsafe code. `capi/` uses unsafe code only at the C boundary. The C library is not published.
+- The header [capi/include/ricemath_hx.h](https://github.com/ricemath/ricemath-ht-hx/blob/main/capi/include/ricemath_hx.h) is generated from the C boundary declarations. Regenerate it with `python3 -I tools/gen_capi.py`. The gate checks that it matches the generator, runs the C lint and runs the C tests.
+- The status codes and names are stable for bindings, including .NET, Java, Perl and Ada.
+- Layout of `rm_hx_error_detail`: 208 bytes on every target, with these byte offsets.
+
+| Field | C type | Offset |
+|---|---|---|
+| `code` | `int32_t` | 0 |
+| `set` | `uint32_t` | 4 |
+| `expected` | `uint64_t` | 8 |
+| `found` | `uint64_t` | 16 |
+| `index` | `uint64_t` | 24 |
+| `expected_value` | `double` | 32 |
+| `found_value` | `double` | 40 |
+| `field` | `char[32]` | 48 |
+| `reason` | `char[128]` | 80 |
+
+| Bit macro | Value | Valid field |
+|---|---|---|
+| `RM_HX_DETAIL_EXPECTED` | 1 | `expected` |
+| `RM_HX_DETAIL_FOUND` | 2 | `found` |
+| `RM_HX_DETAIL_INDEX` | 4 | `index` |
+| `RM_HX_DETAIL_EXPECTED_VALUE` | 8 | `expected_value` |
+| `RM_HX_DETAIL_FOUND_VALUE` | 16 | `found_value` |
+
+- `rm_hx_rating` and `rm_hx_rating_f32` occupy 24 and 12 bytes, with fields at offsets 0, 8, 16 and 0, 4, 8.
+- The inverse of `crossflow_both_mixed` chooses the rising branch below the peak. The approximate unmixed function uses an empirical relation.
+- The gate compiles `capi/examples/example.c` against the static and the shared library and compares both outputs with the block in Quick start.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
