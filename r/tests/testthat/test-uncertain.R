@@ -38,7 +38,7 @@ assign("nominal", function(x) UseMethod("nominal"), envir = globalenv())
 assign("std_dev", function(x) UseMethod("std_dev"), envir = globalenv())
 assign("covariance", function(x, y) UseMethod("covariance"), envir = globalenv())
 assign("nominal.tcls", function(x) x$v, envir = globalenv())
-assign("std_dev.tcls", function(x) sqrt(sum(x$coef^2 * .sd_of(names(x$coef)))), envir = globalenv())
+assign("std_dev.tcls", function(x) sqrt(sum(x$coef^2 * .sd_of(names(x$coef))^2)), envir = globalenv())
 assign("covariance.tcls", function(x, y) {
   ids <- intersect(names(x$coef), names(y$coef))
   sum(x$coef[ids] * y$coef[ids] * .sd_of(ids)^2)
