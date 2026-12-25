@@ -51,6 +51,7 @@ public static class Program
         Run("threads", Threads);
         Run("loader", Loader);
         Run("replay", Replay);
+        Run("uncertain", UncertainTests.Run);
         Console.WriteLine(failures == 0 ? "all C# tests passed" : failures + " C# test group(s) failed");
         return failures == 0 ? 0 : 1;
     }
@@ -242,7 +243,7 @@ public static class Program
         string[] given = row[4] == "-" ? Array.Empty<string>() : row[4].Split(',');
         string name = Pascal(Names[function]);
         MethodInfo method = typeof(Hthx).GetMethods(BindingFlags.Public | BindingFlags.Static).Single(m =>
-            m.Name == name && m.GetParameters().Length == given.Length &&
+            m.Name == name && m.GetParameters().Length == given.Length && m.GetParameters().All(p => p.ParameterType != typeof(Measured)) &&
             m.GetParameters().Any(p => p.ParameterType == typeof(float)) == single);
         ParameterInfo[] types = method.GetParameters();
         object[] args = new object[given.Length];
