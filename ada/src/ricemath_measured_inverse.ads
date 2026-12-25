@@ -21,4 +21,14 @@ package Ricemath_Measured_Inverse with SPARK_Mode => Off, Pure is
      (Effectiveness, Cr : Measured) return Measured_Result;
    function Parallel_Flow_Ntu
      (Effectiveness, Cr : Measured; Corr : Correlation) return Measured_Result;
+private
+   function Name (I : Positive) return String;
+
+   function Finish
+     (B : Types.Result; X, U, G : Gradient; Corr : Correlation)
+      return Measured_Result;
+
+   function Counter_Gradient (E, Cr : Real) return Gradient;
+
+   function Parallel_Gradient (E, Cr : Real; Ntu : Real) return Gradient;
 end Ricemath_Measured_Inverse;
