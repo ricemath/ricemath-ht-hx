@@ -510,7 +510,24 @@ fi
 
 step "Ada: gnatcheck (ada/)"
 if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -q -P ricemath_ht_hx.gpr -rules -from=gnatcheck.rules)
+  GNATCHECK_OUT="$ADA_OBJ/lib/gnatcheck.out"
+  rm -f "$GNATCHECK_OUT"
+  if ! GC_LOG=$( (cd ada && gnatcheck -q -P ricemath_ht_hx.gpr -rules -from=gnatcheck.rules) 2>&1 ); then
+    GC_FINDINGS=""
+    if [ -f "$GNATCHECK_OUT" ]; then
+      GC_FINDINGS=$(grep -E ':[0-9]+:[0-9]+:' "$GNATCHECK_OUT" || true)
+    fi
+    if [ -n "$GC_FINDINGS" ]; then
+      echo "gnatcheck findings (file:line:column: rule), from $GNATCHECK_OUT:"
+      printf '%s\n' "$GC_FINDINGS"
+    else
+      echo "gnatcheck failed and $GNATCHECK_OUT has no finding with a file, line and column."
+      echo "looked for: $GNATCHECK_OUT"
+      echo "output of gnatcheck:"
+      printf '%s\n' "$GC_LOG"
+    fi
+    fail "gnatcheck found rule violations"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
