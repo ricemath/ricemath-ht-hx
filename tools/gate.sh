@@ -496,6 +496,9 @@ else
   echo "SKIPPED: gprbuild"
 fi
 
+step "Ada: every C uncertainty function has an Ada form or a reasoned exception (check_ada_uncertainty.py)"
+python3 -I tools/check_ada_uncertainty.py
+
 step "Ada: gnatformat --check (ada/)"
 if command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check -P ada/ricemath_ht_hx.gpr
