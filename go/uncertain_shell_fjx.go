@@ -267,7 +267,6 @@ func fCorrectionGrad(v []float64) ([]float64, error) {
 	return []float64{0, 0}, nil
 }
 
-
 func toF64s[T Float](v []T) []float64 {
 	out := make([]float64, len(v))
 	for i, x := range v {
