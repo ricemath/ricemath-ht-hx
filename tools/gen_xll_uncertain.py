@@ -7,13 +7,14 @@ real input. With --check it writes nothing and exits 1 when the file differs.
 """
 from __future__ import annotations
 
+import importlib.util
 import pathlib
 import re
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLAIN = ROOT / "excel-xll/src/udf_list.h"
-HEADER = ROOT / "capi/include/ricemath_ht_hx_uncertain.h"
 OUT = ROOT / "excel-xll/src/udf_u_list.h"
 
 
@@ -33,15 +34,20 @@ def plain_rows() -> dict[str, tuple[str, list[str], list[str]]]:
     return rows
 
 
+def _load_fortran_generator() -> types.ModuleType:
+    """Load the sibling generator by path: `python -I` has no script folder on sys.path."""
+    path = pathlib.Path(__file__).resolve().with_name("gen_fortran_uncertain.py")
+    spec = importlib.util.spec_from_file_location("gen_fortran_uncertain", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def exports() -> dict[str, tuple[str, int, int]]:
     """Read the `_propagate` exports of the C header, with kind letters A, T, P."""
-    found = {}
-    pattern = r"rm_hx_(\w+)_propagate\(([^)]*)\); /\* (\d+) in, (\d+) out \*/"
-    for m in re.finditer(pattern, HEADER.read_text()):
-        args = m.group(2)
-        kind = "A" if "arrangement" in args else "T" if "uint32_t count" in args else "P"
-        found[m.group(1)] = (kind, int(m.group(3)), int(m.group(4)))
-    return found
+    letters = {"arr": "A", "tail": "T", "plain": "P"}
+    shared = _load_fortran_generator().exports()
+    return {name: (letters[kind], n_in, n_out) for name, (kind, n_in, n_out) in shared.items()}
 
 
 def add_ints(
