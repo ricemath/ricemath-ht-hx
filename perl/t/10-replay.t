@@ -21,7 +21,7 @@ my ( $rows, $end ) = read_results($path);
 my ( @differences, %seen );
 my $count = () = Replay::function_names();
 for my $row ( @{$rows} ) {
-    next if $row->{fn} >= $count;    # numbers past the table are F factor functions, replayed elsewhere
+    next if $row->{fn} >= $count;    # F factor numbers: replayed elsewhere
     $seen{"$row->{type}:$row->{fn}"} = 1;
     my @got  = call_row($row);
     my @want = ( $row->{status}, $row->{field}, $row->{expected} );
