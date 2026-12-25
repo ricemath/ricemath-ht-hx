@@ -88,7 +88,7 @@ contains
   subroutine replay(path)
     character(len=*), intent(in) :: path
     character(len=4096) :: line
-    character(len=:), allocatable :: name
+    character(len=:), allocatable :: name, field
     real(c_double) :: a1, a2, o, k, got, got_s_d
     real(c_float) :: got_s
     type(hx_error) :: e
@@ -102,10 +102,14 @@ contains
       if (ios /= 0) exit
       if (line(1:1) == '#' .or. line(1:8) == 'function') cycle
       name = part(line, 1)
-      read (part(line, 2), *) a1
-      read (part(line, 3), *) a2
-      read (part(line, 4), *) o
-      read (part(line, 5), *) k
+      field = part(line, 2)
+      read (field, *) a1
+      field = part(line, 3)
+      read (field, *) a2
+      field = part(line, 4)
+      read (field, *) o
+      field = part(line, 5)
+      read (field, *) k
       known = .true.
       got = -7
       got_s = -7
