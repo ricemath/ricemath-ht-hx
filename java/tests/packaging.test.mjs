@@ -29,8 +29,9 @@ test('Maven builds and replays all C release targets', () => {
   const targets = (text) => [...text.matchAll(/- target: (\S+)/g)].map((match) => match[1]);
   const source = readFileSync('.github/workflows/c-release.yml', 'utf8');
   const text = workflow();
-  const expected = targets(source);
-  assert.equal(expected.length, 5);
+  const expected = [...new Set(targets(source))];
+  assert.equal(expected.length, 6);
+  assert.ok(expected.includes('aarch64-pc-windows-msvc'));
   assert.deepEqual(targets(text), [...expected, ...expected]);
   assert.match(text, /merge-multiple: true/);
   assert.match(text, /for test in LoaderTest ErrorTest ReplayTest CoverageTest/);

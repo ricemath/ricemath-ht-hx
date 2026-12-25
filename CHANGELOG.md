@@ -11,6 +11,8 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for x86-64-v3 and x86-64-v4 on Linux and Windows (fused multiply-add off, replayed against the baseline results); the normal archives do not change. See `docs/c-api.md`.
+
 - Go: add `U` and `Propagate` forms of `CrossflowUnmixedEffectiveness`, `CrossflowUnmixedEffectivenessApprox`, `CrossflowUnmixedNtu`, the five mixed cross-flow effectiveness and NTU functions, and `CrossflowBothMixedPeak` (one `Result` for each output). Plain calls do not change.
 - Go: add `U` and `Propagate` forms of `ShellTubeEffectiveness`, `ShellTubeNtu`, the four series functions, `ShellTubeCorrectionFactor`, `ShellTubeMaxP`, `CorrectionFactor`, `Effectiveness`, `Ntu`, `Rate` (one `Result` for each output) and `SizeUa`. Plain calls do not change.
 

@@ -43,6 +43,10 @@ jobs:
             os: windows-2025
             rid: win-x64
             file: ricemath_ht_hx_capi.dll
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            rid: win-arm64
+            file: ricemath_ht_hx_capi.dll
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -88,7 +92,7 @@ jobs:
           project = pathlib.Path('csharp/src/RiceMath.HtHx.csproj').read_text()
           found = re.search(r'<Version>([^<]+)</Version>', project)
           assert found and found.group(1) == version, 'project and Cargo versions differ'
-          for rid in ('linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64', 'win-x64'):
+          for rid in ('linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64', 'win-x64', 'win-arm64'):
               assert any(pathlib.Path('target/csharp/native/runtimes', rid, 'native').iterdir()), rid
           PYMETA
           dotnet pack csharp/src/RiceMath.HtHx.csproj -c Release -p:NativeDir="$PWD/target/csharp/native" -o target/csharp/pkg
@@ -114,6 +118,8 @@ jobs:
             os: macos-15
           - target: x86_64-pc-windows-msvc
             os: windows-2025
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
     runs-on: ${{ matrix.os }}
     defaults:
       run:
