@@ -245,6 +245,16 @@ macro_rules! reference {
     };
 }
 
+/// Gets a whole-number fixture argument (a series count or an index).
+fn count<T: Float>(args: &[T], index: usize) -> Result<u32, Error> {
+    format!("{}", argument(args, index)?.to_f64())
+        .parse()
+        .map_err(|_| Error::InvalidInput {
+            name: "args",
+            reason: "fixture argument is not a count",
+        })
+}
+
 /// Module order of `src/lib.rs`, and within each module the source order of its functions.
 fn collect(lines: &mut Vec<String>) {
     both!(lines, "shell_tube_correction_factor", |v, a| {
@@ -480,7 +490,7 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         argument(a, 2)?,
         argument(a, 3)?
     )
-    .and_then(|p| Ok(p[argument(a, 5)?.to_f64() as usize]))));
+    .and_then(|p| Ok(p[count(a, 5)? as usize]))));
     reference!(lines, "ua_from_temperatures", diff(), |v, a| one(
         h::lmtd::ua_from_temperatures(
             arrangement_of(v),
@@ -516,7 +526,7 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         |_, a| one(h::shell_tube::series_counterflow_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
-            argument(a, 2)?.to_f64() as u32
+            count(a, 2)?
         ))
     );
     reference!(
@@ -526,7 +536,7 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         |_, a| one(h::shell_tube::series_counterflow_unit_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
-            argument(a, 2)?.to_f64() as u32
+            count(a, 2)?
         ))
     );
     reference!(
@@ -536,7 +546,7 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         |_, a| one(h::shell_tube::series_parallel_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
-            argument(a, 2)?.to_f64() as u32
+            count(a, 2)?
         ))
     );
     reference!(
@@ -546,7 +556,7 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         |_, a| one(h::shell_tube::series_parallel_unit_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
-            argument(a, 2)?.to_f64() as u32
+            count(a, 2)?
         ))
     );
 }
