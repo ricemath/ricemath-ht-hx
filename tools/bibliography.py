@@ -24,7 +24,6 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
-BANNED_WORDS = "fixture"  # check_pages.py bans this word on the pages
 
 
 def slug(heading: str) -> str:
@@ -114,49 +113,52 @@ def load(root: pathlib.Path):
     return works, functions, gaps, first
 
 
-def check(root: pathlib.Path, scope: list[str]) -> list[str]:
+def check_ref(name: str, ref: dict, works: dict) -> list[str]:
+    work = ref.get("work")
+    if work not in works:
+        return [f"{name}: ref names work {work!r} that is not in works.toml; add it"]
+    read, locator = ref.get("read"), ref.get("locator", "missing")
+    tests = [
+        (read not in READS, "read must be direct, via or none"),
+        (ref.get("role") not in ROLES, f"role must be one of {sorted(ROLES)}"),
+        (read == "via" and ref.get("via") not in works, "read via needs `via` = a key of works.toml"),
+        (read in ("direct", "via") and locator == "missing", "a direct or via ref needs a locator (page, section or equation)"),
+    ]
+    return [f"{name}: ref {work}: {why}" for bad, why in tests if bad]
+
+
+def check_entry(root, name: str, entry: dict, works: dict, public: dict, types: set) -> list[str]:
     errors: list[str] = []
-    works, functions, gaps, first = load(root)
-    public = discover(root, scope)
-    types = {n.split("::")[0] for n in public if "::" in n}
-    for name in public:
-        if lookup(functions, name) is None and name not in gaps:
-            errors.append(f"{name}: public function with no entry; add [\"{name}\"] to docs/bibliography/functions.toml "
-                          f"and a section to docs/methods, or list it in docs/missing-citations.txt")
-    for name, entry in functions.items():
-        if name.endswith("::*"):
-            if name[:-3] not in types:
-                errors.append(f"{name}: type does not exist in src/")
-        elif name not in public:
-            errors.append(f"{name}: no such public function in src/; remove the entry")
-        if entry.get("kind") not in KINDS:
-            errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if entry.get("kind") != "same-as" and entry.get("method") and sections(root, entry["method"]) is None:
-            errors.append(f"{name}: heading missing for method {entry['method']}; write that section")
-        if entry.get("kind") != "same-as" and not entry.get("method"):
-            errors.append(f"{name}: needs `method = \"docs/methods/<module>.md#<heading>\"`")
-        for ref in entry.get("refs", []):
-            work = ref.get("work")
-            if work not in works:
-                errors.append(f"{name}: ref names work {work!r} that is not in works.toml; add it")
-                continue
-            if ref.get("read") not in READS:
-                errors.append(f"{name}: ref {work}: read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                errors.append(f"{name}: ref {work}: role must be one of {sorted(ROLES)}")
-            if ref.get("read") == "via" and ref.get("via") not in works:
-                errors.append(f"{name}: ref {work}: read via needs `via` = a key of works.toml")
-            if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") == "missing":
-                errors.append(f"{name}: ref {work}: a direct or via ref needs a locator (page, section or equation)")
-    for key, work in works.items():
-        if work.get("kind") not in WORK_KINDS or not work.get("title") or not work.get("authors") or "checked" not in work:
-            errors.append(f"works.toml [{key}]: needs kind, authors, title, year and checked")
+    if name.endswith("::*"):
+        if name[:-3] not in types:
+            errors.append(f"{name}: type does not exist in src/")
+    elif name not in public:
+        errors.append(f"{name}: no such public function in src/; remove the entry")
+    if entry.get("kind") not in KINDS:
+        errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    method = entry.get("method")
+    if entry.get("kind") != "same-as" and not method:
+        errors.append(f"{name}: needs `method = \"docs/methods/<module>.md#<heading>\"`")
+    elif method and entry.get("kind") != "same-as" and sections(root, method) is None:
+        errors.append(f"{name}: heading missing for method {method}; write that section")
+    for ref in entry.get("refs", []):
+        errors += check_ref(name, ref, works)
+    return errors
+
+
+def check_gaps(functions: dict, gaps: dict, first: set, public: dict) -> list[str]:
+    errors: list[str] = []
     for name in gaps:
         if lookup(functions, name) is None and name not in public:
             errors.append(f"{name}: in the gap list but not in src/; remove the line")
         if name not in first:
             errors.append(f"{name}: in docs/missing-citations.txt but not in docs/bibliography/first-gaps.txt; "
                           f"the list only gets shorter: close the gap or write the entry")
+    return errors
+
+
+def check_complete(root, functions: dict, gaps: dict) -> list[str]:
+    errors: list[str] = []
     for name, entry in functions.items():
         if name.endswith("::*") and not entry.get("method"):
             continue
@@ -166,14 +168,48 @@ def check(root: pathlib.Path, scope: list[str]) -> list[str]:
         if not ok and name not in gaps:
             errors.append(f"{name}: not complete ({why}); add `{name}<TAB>reason` to docs/missing-citations.txt "
                           f"or write the source or derivation")
-    for spec in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
+    return errors
+
+
+def check_spec_block(spec: str, block: str, works: dict, functions: dict) -> list[str]:
+    work = re.search(r"(?m)^    work: (\S+)", block)
+    read = re.search(r"(?m)^    read: (\w+)", block)
+    if not work:
+        return []
+    key = work.group(1)
+    if key not in works:
+        return [f"{spec}: citation work {key!r} is not in works.toml"]
+    if read and RANK.get(read.group(1), 9) > best_read(functions, key):
+        return [f"{spec}: read {read.group(1)} is more than the register says for {key}"]
+    return []
+
+
+def check_specs(root: pathlib.Path, works: dict, functions: dict) -> list[str]:
+    errors: list[str] = []
+    files = sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []
+    for spec in files:
         for block in re.split(r"(?m)^  - source:", spec.read_text())[1:]:
-            work = re.search(r"(?m)^    work: (\S+)", block)
-            read = re.search(r"(?m)^    read: (\w+)", block)
-            if work and work.group(1) not in works:
-                errors.append(f"{spec.name}: citation work {work.group(1)!r} is not in works.toml")
-            elif work and read and RANK.get(read.group(1), 9) > best_read(functions, work.group(1)):
-                errors.append(f"{spec.name}: read {read.group(1)} is more than the register says for {work.group(1)}")
+            errors += check_spec_block(spec.name, block, works, functions)
+    return errors
+
+
+def check(root: pathlib.Path, scope: list[str]) -> list[str]:
+    works, functions, gaps, first = load(root)
+    public = discover(root, scope)
+    types = {n.split("::")[0] for n in public if "::" in n}
+    errors = [
+        f"{n}: public function with no entry; add [\"{n}\"] to docs/bibliography/functions.toml "
+        f"and a section to docs/methods, or list it in docs/missing-citations.txt"
+        for n in public if lookup(functions, n) is None and n not in gaps
+    ]
+    for name, entry in functions.items():
+        errors += check_entry(root, name, entry, works, public, types)
+    for key, work in works.items():
+        if work.get("kind") not in WORK_KINDS or not work.get("title") or not work.get("authors") or "checked" not in work:
+            errors.append(f"works.toml [{key}]: needs kind, authors, title, year and checked")
+    errors += check_gaps(functions, gaps, first, public)
+    errors += check_complete(root, functions, gaps)
+    errors += check_specs(root, works, functions)
     for rel, text in render(root, scope, works, functions, gaps, public).items():
         path = root / rel
         if not path.is_file() or path.read_text() != text:
@@ -210,35 +246,43 @@ def references(root, works, functions, gaps, name, entry, indent) -> list[str]:
     return [f"{indent}/// {x}".rstrip() for x in lines]
 
 
+def doc_span(lines: list[str], i: int) -> tuple[int, int, list[str], str]:
+    """Start, end, kept doc lines and indent of the doc comment above the item at line i."""
+    indent = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+    top = i
+    while top > 0 and lines[top - 1].lstrip().startswith("#["):
+        top -= 1
+    start = top
+    while start > 0 and lines[start - 1].lstrip().startswith("///"):
+        start -= 1
+    block = lines[start:top]
+    for j, line in enumerate(block):
+        if line.strip() == "/// # References":
+            block = block[:j]
+            break
+    while block and block[-1].strip() == "///":
+        block.pop()
+    if block:
+        block.append(f"{indent}///")
+    return start, top, block, indent
+
+
+def render_source(root, rel, works, functions, gaps, public) -> str:
+    lines = (root / rel).read_text().split("\n")
+    edits = []
+    for name, (file, i) in public.items():
+        entry = lookup(functions, name)
+        if file != rel or entry is None:
+            continue
+        start, top, block, indent = doc_span(lines, i)
+        edits.append((start, top, block + references(root, works, functions, gaps, name, entry, indent)))
+    for start, top, block in sorted(edits, reverse=True):
+        lines[start:top] = block
+    return "\n".join(lines)
+
+
 def render(root, scope, works, functions, gaps, public) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for rel in scope:
-        lines = (root / rel).read_text().split("\n")
-        edits = []
-        for name, (file, i) in public.items():
-            entry = lookup(functions, name)
-            if file != rel or entry is None:
-                continue
-            indent = re.match(r"\s*", lines[i]).group(0)
-            top = i
-            while top > 0 and lines[top - 1].lstrip().startswith("#["):
-                top -= 1
-            start = top
-            while start > 0 and lines[start - 1].lstrip().startswith("///"):
-                start -= 1
-            block = lines[start:top]
-            for j, line in enumerate(block):
-                if line.strip() == "/// # References":
-                    block = block[:j]
-                    break
-            while block and block[-1].strip() == "///":
-                block.pop()
-            if block:
-                block.append(f"{indent}///")
-            edits.append((start, top, block + references(root, works, functions, gaps, name, entry, indent)))
-        for start, top, block in sorted(edits, reverse=True):
-            lines[start:top] = block
-        out[rel] = "\n".join(lines)
+    out: dict[str, str] = {rel: render_source(root, rel, works, functions, gaps, public) for rel in scope}
     out["docs/bibliography/works.bib"] = bib(works)
     out["docs/pages/bibliography.md"] = page(root, works, functions, gaps)
     pages = root / "docs/pages/functions.md"
@@ -265,16 +309,17 @@ def bib(works: dict) -> str:
 
 
 def page(root, works, functions, gaps) -> str:
-    out = ["# Sources and methods", "",
-           "Written by `tools/bibliography.py --write`. Each public function of the checked modules shows its method and its sources. "
-           "A gap stays visible until it is closed.", "", "## Works", ""]
+    intro = ("Written by `tools/bibliography.py --write`. Each public function of the checked modules shows its method "
+             "and its sources. A gap stays visible until it is closed.")
+    out = ["# Sources and methods", "", intro, "", "## Works", ""]
     for key, w in sorted(works.items()):
         users = [(n, r) for n, e in sorted(functions.items()) for r in e.get("refs", []) if r["work"] == key]
         best = max((RANK[r["read"]] for _, r in users), default=0)
         state = {0: "nobody read this work for this crate", 1: "read through another work", 2: "read directly"}[best]
-        out += [f"### {key}", "", f"{', '.join(w['authors'])} ({w.get('year', 'n.d.')}), *{w['title']}*"
-                f"{', ' + w['publisher'] if w.get('publisher') else ''}. Kind: {w['kind']}. Checked: {w['checked']}.", "",
-                f"Read state: {state}.", "", "Functions that use it:", ""]
+        publisher = f", {w['publisher']}" if w.get("publisher") else ""
+        head = (f"{', '.join(w['authors'])} ({w.get('year', 'n.d.')}), *{w['title']}*{publisher}. "
+                f"Kind: {w['kind']}. Checked: {w['checked']}.")
+        out += [f"### {key}", "", head, "", f"Read state: {state}.", "", "Functions that use it:", ""]
         out += [f"- `{n}`: role {r['role']}, locator {r.get('locator', 'missing')}, read {r['read']}" for n, r in users] or ["- none"]
         out.append("")
     out += ["## Functions that are not complete", ""]
@@ -302,8 +347,9 @@ def sources_lines(root, text, works, functions, gaps) -> str:
             e = functions[name]
             link = e["method"].replace("docs/methods/", "../methods/")
             refs = "; ".join(words(r, works) for r in e.get("refs", [])) or "no outside source"
-            out += ["", f"**Sources:** how it works: [method section]({link}). Kind: {e['kind']}. {refs}. "
-                        f"Status: {status(root, functions, gaps, name, e)}."]
+            text = (f"**Sources:** how it works: [method section]({link}). Kind: {e['kind']}. {refs}. "
+                    f"Status: {status(root, functions, gaps, name, e)}.")
+            out += ["", text]
         i += 1
     return "\n".join(out)
 
@@ -313,8 +359,7 @@ def readme_line(root, text, functions, gaps, public) -> str:
     done = sum(1 for n in public if lookup(functions, n) is not None and n not in gaps)
     line = (f"Sources and methods: {done} of {total} public functions in the checked modules have a complete source or "
             f"derivation; the others are listed in the [bibliography](docs/pages/bibliography.md).")
-    pattern = re.compile(r"(?m)^<!-- bibliography -->\n.*\n")
-    return pattern.sub(lambda _: f"<!-- bibliography -->\n{line}\n", text)
+    return re.sub(r"(?m)^<!-- bibliography -->\n.*\n", lambda _: f"<!-- bibliography -->\n{line}\n", text)
 
 
 def main() -> int:
