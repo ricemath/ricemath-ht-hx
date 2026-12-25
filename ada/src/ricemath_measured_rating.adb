@@ -72,8 +72,16 @@ package body Ricemath_Measured_Rating is
    begin
       return
         Run
-          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Duty.Value, others => 0.0],
-           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Duty.Std_Dev, others => 0.0],
+          ([T_Hot_In.Value,
+            T_Cold_In.Value,
+            C_Hot.Value,
+            C_Cold.Value,
+            Duty.Value, others => 0.0],
+           [T_Hot_In.Std_Dev,
+            T_Cold_In.Std_Dev,
+            C_Hot.Std_Dev,
+            C_Cold.Std_Dev,
+            Duty.Std_Dev, others => 0.0],
            Corr) (1);
    end Size_Ua;
 
@@ -106,7 +114,8 @@ package body Ricemath_Measured_Rating is
       begin
          return
            (if R.Ok
-            then (Ok => True, V => [R.Value.Duty, R.Value.T_Hot_Out, R.Value.T_Cold_Out, others => 0.0])
+            then (Ok => True, V => [R.Value.Duty, R.Value.T_Hot_Out,
+                 R.Value.T_Cold_Out, others => 0.0])
             else (Ok => False, Failure => R.Failure));
       end Call;
 
@@ -115,8 +124,16 @@ package body Ricemath_Measured_Rating is
    begin
       return
         Run
-          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, others => 0.0],
-           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, others => 0.0],
+          ([T_Hot_In.Value,
+            T_Cold_In.Value,
+            C_Hot.Value,
+            C_Cold.Value,
+            Ua.Value, others => 0.0],
+           [T_Hot_In.Std_Dev,
+            T_Cold_In.Std_Dev,
+            C_Hot.Std_Dev,
+            C_Cold.Std_Dev,
+            Ua.Std_Dev, others => 0.0],
            Corr);
    end Rate;
 
@@ -158,8 +175,18 @@ package body Ricemath_Measured_Rating is
    begin
       return
         Run
-          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, Z.Value],
-           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, Z.Std_Dev],
+          ([T_Hot_In.Value,
+            T_Cold_In.Value,
+            C_Hot.Value,
+            C_Cold.Value,
+            Ua.Value,
+            Z.Value],
+           [T_Hot_In.Std_Dev,
+            T_Cold_In.Std_Dev,
+            C_Hot.Std_Dev,
+            C_Cold.Std_Dev,
+            Ua.Std_Dev,
+            Z.Std_Dev],
            Corr);
    end Counterflow_Temperatures_At;
 
@@ -201,8 +228,18 @@ package body Ricemath_Measured_Rating is
    begin
       return
         Run
-          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, Z.Value],
-           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, Z.Std_Dev],
+          ([T_Hot_In.Value,
+            T_Cold_In.Value,
+            C_Hot.Value,
+            C_Cold.Value,
+            Ua.Value,
+            Z.Value],
+           [T_Hot_In.Std_Dev,
+            T_Cold_In.Std_Dev,
+            C_Hot.Std_Dev,
+            C_Cold.Std_Dev,
+            Ua.Std_Dev,
+            Z.Std_Dev],
            Corr);
    end Parallel_Flow_Temperatures_At;
 

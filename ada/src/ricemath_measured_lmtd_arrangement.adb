@@ -19,8 +19,14 @@ package body Ricemath_Measured_Lmtd_Arrangement is
    begin
       return
         Run
-          ([T_Hot_In.Value, T_Hot_Out.Value, T_Cold_In.Value, T_Cold_Out.Value, others => 0.0],
-           [T_Hot_In.Std_Dev, T_Hot_Out.Std_Dev, T_Cold_In.Std_Dev, T_Cold_Out.Std_Dev, others => 0.0],
+          ([T_Hot_In.Value,
+            T_Hot_Out.Value,
+            T_Cold_In.Value,
+            T_Cold_Out.Value, others => 0.0],
+           [T_Hot_In.Std_Dev,
+            T_Hot_Out.Std_Dev,
+            T_Cold_In.Std_Dev,
+            T_Cold_Out.Std_Dev, others => 0.0],
            Corr) (1);
    end Mean_Temperature_Difference;
 
@@ -52,8 +58,16 @@ package body Ricemath_Measured_Lmtd_Arrangement is
    begin
       return
         Run
-          ([T_Hot_In.Value, T_Hot_Out.Value, T_Cold_In.Value, T_Cold_Out.Value, Duty.Value, others => 0.0],
-           [T_Hot_In.Std_Dev, T_Hot_Out.Std_Dev, T_Cold_In.Std_Dev, T_Cold_Out.Std_Dev, Duty.Std_Dev, others => 0.0],
+          ([T_Hot_In.Value,
+            T_Hot_Out.Value,
+            T_Cold_In.Value,
+            T_Cold_Out.Value,
+            Duty.Value, others => 0.0],
+           [T_Hot_In.Std_Dev,
+            T_Hot_Out.Std_Dev,
+            T_Cold_In.Std_Dev,
+            T_Cold_Out.Std_Dev,
+            Duty.Std_Dev, others => 0.0],
            Corr) (1);
    end Ua_From_Temperatures;
 
