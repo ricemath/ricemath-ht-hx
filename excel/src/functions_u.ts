@@ -954,3 +954,207 @@ export function size_ua_u(
     ),
   );
 }
+
+/**
+ * LMTD correction factor F for crossflow with both streams mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR_U
+ * @param p Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].
+ * @param r Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function crossflow_both_mixed_correction_factor_u(
+  p: number,
+  r: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.crossflowBothMixedCorrectionFactor(measured(p, sd_p), measured(r, sd_r)),
+  );
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA F shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_F_P_U
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_ntu1 Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_f_p_u(ntu1: number, r: number, sd_ntu1: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellFP(measured(ntu1, sd_ntu1), measured(r, sd_r)));
+}
+
+/**
+ * Shell-side NTU of a TEMA F shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_F_NTU1_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_f_ntu1_u(p: number, r: number, sd_p: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellFNtu1(measured(p, sd_p), measured(r, sd_r)));
+}
+
+/**
+ * LMTD correction factor F of a TEMA F shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_F_CORRECTION_FACTOR_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_f_correction_factor_u(
+  p: number,
+  r: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellFCorrectionFactor(measured(p, sd_p), measured(r, sd_r)),
+  );
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA J shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_J_P_U
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_ntu1 Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_j_p_u(ntu1: number, r: number, sd_ntu1: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellJP(measured(ntu1, sd_ntu1), measured(r, sd_r)));
+}
+
+/**
+ * Shell-side NTU of a TEMA J shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_J_NTU1_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_j_ntu1_u(p: number, r: number, sd_p: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellJNtu1(measured(p, sd_p), measured(r, sd_r)));
+}
+
+/**
+ * LMTD correction factor F of a TEMA J shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_J_CORRECTION_FACTOR_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_j_correction_factor_u(
+  p: number,
+  r: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellJCorrectionFactor(measured(p, sd_p), measured(r, sd_r)),
+  );
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA X shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_X_P_U
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_ntu1 Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_x_p_u(ntu1: number, r: number, sd_ntu1: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellXP(measured(ntu1, sd_ntu1), measured(r, sd_r)));
+}
+
+/**
+ * Shell-side NTU of a TEMA X shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_X_NTU1_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_x_ntu1_u(p: number, r: number, sd_p: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellXNtu1(measured(p, sd_p), measured(r, sd_r)));
+}
+
+/**
+ * LMTD correction factor F of a TEMA X shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_X_CORRECTION_FACTOR_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_x_correction_factor_u(
+  p: number,
+  r: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellXCorrectionFactor(measured(p, sd_p), measured(r, sd_r)),
+  );
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA J (two tube passes) shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_J2_P_U
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_ntu1 Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_j2_p_u(ntu1: number, r: number, sd_ntu1: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellJ2P(measured(ntu1, sd_ntu1), measured(r, sd_r)));
+}
+
+/**
+ * Shell-side NTU of a TEMA J (two tube passes) shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_J2_NTU1_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_j2_ntu1_u(p: number, r: number, sd_p: number, sd_r: number): unknown[][] {
+  return uncertainRows([], () => engine().f64.shellJ2Ntu1(measured(p, sd_p), measured(r, sd_r)));
+}
+
+/**
+ * LMTD correction factor F of a TEMA J (two tube passes) shell. Uncertain form: one row for each output (the result) with value, std_dev, note.
+ * @customfunction SHELL_J2_CORRECTION_FACTOR_U
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @param sd_p Standard deviation of p, in the unit of p; an empty cell counts as 0.
+ * @param sd_r Standard deviation of r, in the unit of r; an empty cell counts as 0.
+ * @returns Rows of value, std_dev, note; the note is empty or text of a near_limit warning; an unavailable output has #N/A in the first two cells and the reason in the note.
+ */
+export function shell_j2_correction_factor_u(
+  p: number,
+  r: number,
+  sd_p: number,
+  sd_r: number,
+): unknown[][] {
+  return uncertainRows([], () =>
+    engine().f64.shellJ2CorrectionFactor(measured(p, sd_p), measured(r, sd_r)),
+  );
+}

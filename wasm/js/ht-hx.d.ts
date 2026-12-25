@@ -129,6 +129,32 @@ export interface Functions {
   ntu(arrangement: number, shell_passes: number, effectiveness: Input, cr: Input, options?: Options): UncertainResult;
   sizeUa(arrangement: number, shell_passes: number, t_hot_in: number, t_cold_in: number, c_hot: number, c_cold: number, duty: number): number;
   sizeUa(arrangement: number, shell_passes: number, t_hot_in: Input, t_cold_in: Input, c_hot: Input, c_cold: Input, duty: Input, options?: Options): UncertainResult;
+  crossflowBothMixedCorrectionFactor(p: number, r: number): number;
+  crossflowBothMixedCorrectionFactor(p: Input, r: Input, options?: Options): UncertainResult;
+  shellFP(ntu1: number, r: number): number;
+  shellFP(ntu1: Input, r: Input, options?: Options): UncertainResult;
+  shellFNtu1(p: number, r: number): number;
+  shellFNtu1(p: Input, r: Input, options?: Options): UncertainResult;
+  shellFCorrectionFactor(p: number, r: number): number;
+  shellFCorrectionFactor(p: Input, r: Input, options?: Options): UncertainResult;
+  shellJP(ntu1: number, r: number): number;
+  shellJP(ntu1: Input, r: Input, options?: Options): UncertainResult;
+  shellJNtu1(p: number, r: number): number;
+  shellJNtu1(p: Input, r: Input, options?: Options): UncertainResult;
+  shellJCorrectionFactor(p: number, r: number): number;
+  shellJCorrectionFactor(p: Input, r: Input, options?: Options): UncertainResult;
+  shellXP(ntu1: number, r: number): number;
+  shellXP(ntu1: Input, r: Input, options?: Options): UncertainResult;
+  shellXNtu1(p: number, r: number): number;
+  shellXNtu1(p: Input, r: Input, options?: Options): UncertainResult;
+  shellXCorrectionFactor(p: number, r: number): number;
+  shellXCorrectionFactor(p: Input, r: Input, options?: Options): UncertainResult;
+  shellJ2P(ntu1: number, r: number): number;
+  shellJ2P(ntu1: Input, r: Input, options?: Options): UncertainResult;
+  shellJ2Ntu1(p: number, r: number): number;
+  shellJ2Ntu1(p: Input, r: Input, options?: Options): UncertainResult;
+  shellJ2CorrectionFactor(p: number, r: number): number;
+  shellJ2CorrectionFactor(p: Input, r: Input, options?: Options): UncertainResult;
 }
 
 /** The functions of one precision. */

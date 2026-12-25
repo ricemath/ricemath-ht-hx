@@ -197,6 +197,19 @@ The batch functions are in the Rust library only.
 | `HX.RATE` | `arrangement`, `shell_passes`, `t_hot_in`, `t_cold_in`, `c_hot`, `c_cold`, `ua` | [RATE](#hxrate) |
 | `HX.NTU` | `arrangement`, `shell_passes`, `effectiveness`, `cr` | [NTU](#hxntu) |
 | `HX.SIZE_UA` | `arrangement`, `shell_passes`, `t_hot_in`, `t_cold_in`, `c_hot`, `c_cold`, `duty` | [SIZE_UA](#hxsize_ua) |
+| `HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR` | `p`, `r` | [CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR](#hxcrossflow_both_mixed_correction_factor) |
+| `HX.SHELL_F_P` | `ntu1`, `r` | [SHELL_F_P](#hxshell_f_p) |
+| `HX.SHELL_F_NTU1` | `p`, `r` | [SHELL_F_NTU1](#hxshell_f_ntu1) |
+| `HX.SHELL_F_CORRECTION_FACTOR` | `p`, `r` | [SHELL_F_CORRECTION_FACTOR](#hxshell_f_correction_factor) |
+| `HX.SHELL_J_P` | `ntu1`, `r` | [SHELL_J_P](#hxshell_j_p) |
+| `HX.SHELL_J_NTU1` | `p`, `r` | [SHELL_J_NTU1](#hxshell_j_ntu1) |
+| `HX.SHELL_J_CORRECTION_FACTOR` | `p`, `r` | [SHELL_J_CORRECTION_FACTOR](#hxshell_j_correction_factor) |
+| `HX.SHELL_X_P` | `ntu1`, `r` | [SHELL_X_P](#hxshell_x_p) |
+| `HX.SHELL_X_NTU1` | `p`, `r` | [SHELL_X_NTU1](#hxshell_x_ntu1) |
+| `HX.SHELL_X_CORRECTION_FACTOR` | `p`, `r` | [SHELL_X_CORRECTION_FACTOR](#hxshell_x_correction_factor) |
+| `HX.SHELL_J2_P` | `ntu1`, `r` | [SHELL_J2_P](#hxshell_j2_p) |
+| `HX.SHELL_J2_NTU1` | `p`, `r` | [SHELL_J2_NTU1](#hxshell_j2_ntu1) |
+| `HX.SHELL_J2_CORRECTION_FACTOR` | `p`, `r` | [SHELL_J2_CORRECTION_FACTOR](#hxshell_j2_correction_factor) |
 
 ### `HX.CROSSFLOW_CMAX_MIXED_EFFECTIVENESS`
 
@@ -1277,6 +1290,370 @@ Cell value:
 
 - **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
 
+### `HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR`
+
+- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+- **Call:** `=HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Temperature effectiveness of the named stream, dimensionless, finite in [0, 1] | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio of the named stream, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.987264640505
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_F_P`
+
+- **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+- **Call:** `=HX.SHELL_F_P(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | number in one cell | no unit | Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_F_P(1, 0.5)
+```
+
+Cell value:
+
+```text
+0.564733401606
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_F_NTU1`
+
+- **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+- **Call:** `=HX.SHELL_F_NTU1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_F_NTU1(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.388312028882
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_F_CORRECTION_FACTOR`
+
+- **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+- **Call:** `=HX.SHELL_F_CORRECTION_FACTOR(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_F_CORRECTION_FACTOR(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+1.00000000000
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_J_P`
+
+- **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+- **Call:** `=HX.SHELL_J_P(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | number in one cell | no unit | Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_J_P(1, 0.5)
+```
+
+Cell value:
+
+```text
+0.541853672402
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_J_NTU1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+- **Call:** `=HX.SHELL_J_NTU1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_J_NTU1(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.393135751039
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_J_CORRECTION_FACTOR`
+
+- **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+- **Call:** `=HX.SHELL_J_CORRECTION_FACTOR(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_J_CORRECTION_FACTOR(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.987730136105
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_X_P`
+
+- **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+- **Call:** `=HX.SHELL_X_P(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | number in one cell | no unit | Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_X_P(1, 0.5)
+```
+
+Cell value:
+
+```text
+0.547489833881
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_X_NTU1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+- **Call:** `=HX.SHELL_X_NTU1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_X_NTU1(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.392606003087
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_X_CORRECTION_FACTOR`
+
+- **In plain words:** Gives the correction factor of a TEMA X shell.
+
+- **Call:** `=HX.SHELL_X_CORRECTION_FACTOR(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_X_CORRECTION_FACTOR(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.989062892133
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_J2_P`
+
+- **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+- **Call:** `=HX.SHELL_J2_P(ntu1, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | number in one cell | no unit | Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_J2_P(1, 0.5)
+```
+
+Cell value:
+
+```text
+0.539787736227
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_J2_NTU1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+- **Call:** `=HX.SHELL_J2_NTU1(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_J2_NTU1(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.393319567088
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
+### `HX.SHELL_J2_CORRECTION_FACTOR`
+
+- **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+- **Call:** `=HX.SHELL_J2_CORRECTION_FACTOR(p, r)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number in one cell | no unit | Shell-side temperature effectiveness P, dimensionless, finite and nonnegative | see meaning |
+| `r` | number in one cell | no unit | Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative | see meaning |
+
+- **Result:** One number with no unit, in the cell.
+- **Errors:** An input is outside its allowed range, or no finite result exists. The cell shows `#NUM!` when an input is outside its limits or no finite result exists. Correct the input that the hover message names. It shows `#VALUE!` when a solver does not finish.
+- **Example:** (run for this row on the built module)
+
+```text
+=HX.SHELL_J2_CORRECTION_FACTOR(0.3, 0.5)
+```
+
+Cell value:
+
+```text
+0.987268525075
+```
+
+- **Method:** Calls the library function of the same name through the WebAssembly module.
+
 ## Uncertainty
 
 Use this part when each input is a measured number with a standard deviation. Skip it if you have only plain numbers. Every formula in the Functions part works as before: existing formulas do not change.
@@ -1335,8 +1712,19 @@ A refused call (a negative, infinite or NaN standard deviation, or an input outs
 | `HX.RATE_U` | arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua, sd_t_hot_in, sd_t_cold_in, sd_c_hot, sd_c_cold, sd_ua |
 | `HX.NTU_U` | arrangement, shell_passes, effectiveness, cr, sd_effectiveness, sd_cr |
 | `HX.SIZE_UA_U` | arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty, sd_t_hot_in, sd_t_cold_in, sd_c_hot, sd_c_cold, sd_duty |
-
-The Excel add-in has no function for these functions of the library, so they have no `_U` form: `crossflow_both_mixed_correction_factor`, `shell_f_p`, `shell_f_ntu1`, `shell_f_correction_factor`, `shell_j_p`, `shell_j_ntu1`, `shell_j_correction_factor`, `shell_x_p`, `shell_x_ntu1`, `shell_x_correction_factor`, `shell_j2_p`, `shell_j2_ntu1`, `shell_j2_correction_factor`.
+| `HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_F_P_U` | ntu1, r, sd_ntu1, sd_r |
+| `HX.SHELL_F_NTU1_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_F_CORRECTION_FACTOR_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_J_P_U` | ntu1, r, sd_ntu1, sd_r |
+| `HX.SHELL_J_NTU1_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_J_CORRECTION_FACTOR_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_X_P_U` | ntu1, r, sd_ntu1, sd_r |
+| `HX.SHELL_X_NTU1_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_X_CORRECTION_FACTOR_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_J2_P_U` | ntu1, r, sd_ntu1, sd_r |
+| `HX.SHELL_J2_NTU1_U` | p, r, sd_p, sd_r |
+| `HX.SHELL_J2_CORRECTION_FACTOR_U` | p, r, sd_p, sd_r |
 
 ## Errors
 

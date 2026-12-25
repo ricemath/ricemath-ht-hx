@@ -22,7 +22,7 @@ function change(dir: string, file: string, before: string, after: string): void 
   const path = join(dir, "excel", file);
   writeFileSync(path, readFileSync(path, "utf8").replace(before, after));
 }
-await test("Given JSDoc, when metadata is checked, then 37 functions match", (): void => {
+await test("Given JSDoc, when metadata is checked, then 50 functions match", (): void => {
   assert.equal(command(root, "functions-json", "--check").status, 0);
 });
 await test("Given changed parameter text, when checked, then the function is named", (): void => {
@@ -69,8 +69,8 @@ await test("Given metadata, when runtime is registered, then every id is associa
     functions: { id: string }[];
   };
   const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");
-  const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((match) => match[1]);
-  assert.equal(metadata.functions.length, 74);
+  const ids = [...source.matchAll(/^  ([A-Z0-9_]+): functions\./gm)].map((match) => match[1]);
+  assert.equal(metadata.functions.length, 100);
   const all = metadata.functions.map(({ id }) => id);
   assert.deepEqual(ids.sort(), all.filter((id) => !id.endsWith("_U")).sort());
   // Each _U function is registered by the loop over functions_u.ts.
@@ -117,7 +117,7 @@ await test("Given Office ready, when wasm loads, then functions and Excel errors
   try {
     await import(join(out, "excel/src/register.js"));
     await ready;
-    assert.equal(calls.size, 74);
+    assert.equal(calls.size, 100);
     const phaseChange = calls.get("PHASE_CHANGE_EFFECTIVENESS");
     assert.ok(phaseChange);
     assert.equal(phaseChange(0), 0);

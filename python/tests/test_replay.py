@@ -110,7 +110,10 @@ def read_rows() -> tuple[tuple[Row, ...], int]:
         else:
             rows.append(decode_row(line))
     assert end is not None, "missing END"
-    return tuple(rows), end
+    assert len(rows) == end, f"R count {len(rows)} != END {end}"
+    # Numbers 37 and above are the F factor functions; test_f_factor.py replays them from the reference files.
+    kept = tuple(row for row in rows if row.function < len(FUNCTIONS))
+    return kept, len(kept)
 
 
 def compare_row(row: Row) -> None:

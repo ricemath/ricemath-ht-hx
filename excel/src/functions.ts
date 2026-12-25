@@ -583,3 +583,146 @@ export function size_ua(
     engine().f64.sizeUa(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty),
   );
 }
+
+/**
+ * LMTD correction factor F for crossflow with both streams mixed.
+ * @customfunction CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR
+ * @param p Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].
+ * @param r Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.
+ * @returns LMTD correction factor, dimensionless.
+ */
+export function crossflow_both_mixed_correction_factor(p: number, r: number): number {
+  return call(() => engine().f64.crossflowBothMixedCorrectionFactor(p, r));
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA F shell.
+ * @customfunction SHELL_F_P
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Effectiveness P, dimensionless.
+ */
+export function shell_f_p(ntu1: number, r: number): number {
+  return call(() => engine().f64.shellFP(ntu1, r));
+}
+
+/**
+ * Shell-side NTU of a TEMA F shell, from P.
+ * @customfunction SHELL_F_NTU1
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Number of transfer units UA/Cs, dimensionless.
+ */
+export function shell_f_ntu1(p: number, r: number): number {
+  return call(() => engine().f64.shellFNtu1(p, r));
+}
+
+/**
+ * LMTD correction factor F of a TEMA F shell.
+ * @customfunction SHELL_F_CORRECTION_FACTOR
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns LMTD correction factor, dimensionless.
+ */
+export function shell_f_correction_factor(p: number, r: number): number {
+  return call(() => engine().f64.shellFCorrectionFactor(p, r));
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA J shell.
+ * @customfunction SHELL_J_P
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Effectiveness P, dimensionless.
+ */
+export function shell_j_p(ntu1: number, r: number): number {
+  return call(() => engine().f64.shellJP(ntu1, r));
+}
+
+/**
+ * Shell-side NTU of a TEMA J shell, from P.
+ * @customfunction SHELL_J_NTU1
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Number of transfer units UA/Cs, dimensionless.
+ */
+export function shell_j_ntu1(p: number, r: number): number {
+  return call(() => engine().f64.shellJNtu1(p, r));
+}
+
+/**
+ * LMTD correction factor F of a TEMA J shell.
+ * @customfunction SHELL_J_CORRECTION_FACTOR
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns LMTD correction factor, dimensionless.
+ */
+export function shell_j_correction_factor(p: number, r: number): number {
+  return call(() => engine().f64.shellJCorrectionFactor(p, r));
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA X shell.
+ * @customfunction SHELL_X_P
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Effectiveness P, dimensionless.
+ */
+export function shell_x_p(ntu1: number, r: number): number {
+  return call(() => engine().f64.shellXP(ntu1, r));
+}
+
+/**
+ * Shell-side NTU of a TEMA X shell, from P.
+ * @customfunction SHELL_X_NTU1
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Number of transfer units UA/Cs, dimensionless.
+ */
+export function shell_x_ntu1(p: number, r: number): number {
+  return call(() => engine().f64.shellXNtu1(p, r));
+}
+
+/**
+ * LMTD correction factor F of a TEMA X shell.
+ * @customfunction SHELL_X_CORRECTION_FACTOR
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns LMTD correction factor, dimensionless.
+ */
+export function shell_x_correction_factor(p: number, r: number): number {
+  return call(() => engine().f64.shellXCorrectionFactor(p, r));
+}
+
+/**
+ * Shell-side effectiveness P of a TEMA J (two tube passes) shell.
+ * @customfunction SHELL_J2_P
+ * @param ntu1 Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Effectiveness P, dimensionless.
+ */
+export function shell_j2_p(ntu1: number, r: number): number {
+  return call(() => engine().f64.shellJ2P(ntu1, r));
+}
+
+/**
+ * Shell-side NTU of a TEMA J (two tube passes) shell, from P.
+ * @customfunction SHELL_J2_NTU1
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns Number of transfer units UA/Cs, dimensionless.
+ */
+export function shell_j2_ntu1(p: number, r: number): number {
+  return call(() => engine().f64.shellJ2Ntu1(p, r));
+}
+
+/**
+ * LMTD correction factor F of a TEMA J (two tube passes) shell.
+ * @customfunction SHELL_J2_CORRECTION_FACTOR
+ * @param p Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.
+ * @param r Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.
+ * @returns LMTD correction factor, dimensionless.
+ */
+export function shell_j2_correction_factor(p: number, r: number): number {
+  return call(() => engine().f64.shellJ2CorrectionFactor(p, r));
+}

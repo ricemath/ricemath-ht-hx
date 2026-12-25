@@ -1110,6 +1110,305 @@
       }
     },
     {
+      "id": "CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR",
+      "name": "CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR",
+      "description": "LMTD correction factor F for crossflow with both streams mixed.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_F_P",
+      "name": "SHELL_F_P",
+      "description": "Shell-side effectiveness P of a TEMA F shell.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_F_NTU1",
+      "name": "SHELL_F_NTU1",
+      "description": "Shell-side NTU of a TEMA F shell, from P.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_F_CORRECTION_FACTOR",
+      "name": "SHELL_F_CORRECTION_FACTOR",
+      "description": "LMTD correction factor F of a TEMA F shell.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_J_P",
+      "name": "SHELL_J_P",
+      "description": "Shell-side effectiveness P of a TEMA J shell.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_J_NTU1",
+      "name": "SHELL_J_NTU1",
+      "description": "Shell-side NTU of a TEMA J shell, from P.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_J_CORRECTION_FACTOR",
+      "name": "SHELL_J_CORRECTION_FACTOR",
+      "description": "LMTD correction factor F of a TEMA J shell.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_X_P",
+      "name": "SHELL_X_P",
+      "description": "Shell-side effectiveness P of a TEMA X shell.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_X_NTU1",
+      "name": "SHELL_X_NTU1",
+      "description": "Shell-side NTU of a TEMA X shell, from P.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_X_CORRECTION_FACTOR",
+      "name": "SHELL_X_CORRECTION_FACTOR",
+      "description": "LMTD correction factor F of a TEMA X shell.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_J2_P",
+      "name": "SHELL_J2_P",
+      "description": "Shell-side effectiveness P of a TEMA J (two tube passes) shell.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_J2_NTU1",
+      "name": "SHELL_J2_NTU1",
+      "description": "Shell-side NTU of a TEMA J (two tube passes) shell, from P.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHELL_J2_CORRECTION_FACTOR",
+      "name": "SHELL_J2_CORRECTION_FACTOR",
+      "description": "LMTD correction factor F of a TEMA J (two tube passes) shell.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "CROSSFLOW_CMAX_MIXED_EFFECTIVENESS_U",
       "name": "CROSSFLOW_CMAX_MIXED_EFFECTIVENESS_U",
       "description": "Effectiveness of crossflow with only the larger-capacity stream mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.",
@@ -2779,6 +3078,461 @@
         {
           "name": "sd_duty",
           "description": "Standard deviation of duty, in the unit of duty; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR_U",
+      "name": "CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR_U",
+      "description": "LMTD correction factor F for crossflow with both streams mixed. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Temperature effectiveness of the named stream, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio of the named stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_F_P_U",
+      "name": "SHELL_F_P_U",
+      "description": "Shell-side effectiveness P of a TEMA F shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu1",
+          "description": "Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_F_NTU1_U",
+      "name": "SHELL_F_NTU1_U",
+      "description": "Shell-side NTU of a TEMA F shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_F_CORRECTION_FACTOR_U",
+      "name": "SHELL_F_CORRECTION_FACTOR_U",
+      "description": "LMTD correction factor F of a TEMA F shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_J_P_U",
+      "name": "SHELL_J_P_U",
+      "description": "Shell-side effectiveness P of a TEMA J shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu1",
+          "description": "Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_J_NTU1_U",
+      "name": "SHELL_J_NTU1_U",
+      "description": "Shell-side NTU of a TEMA J shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_J_CORRECTION_FACTOR_U",
+      "name": "SHELL_J_CORRECTION_FACTOR_U",
+      "description": "LMTD correction factor F of a TEMA J shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_X_P_U",
+      "name": "SHELL_X_P_U",
+      "description": "Shell-side effectiveness P of a TEMA X shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu1",
+          "description": "Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_X_NTU1_U",
+      "name": "SHELL_X_NTU1_U",
+      "description": "Shell-side NTU of a TEMA X shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_X_CORRECTION_FACTOR_U",
+      "name": "SHELL_X_CORRECTION_FACTOR_U",
+      "description": "LMTD correction factor F of a TEMA X shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_J2_P_U",
+      "name": "SHELL_J2_P_U",
+      "description": "Shell-side effectiveness P of a TEMA J (two tube passes) shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ntu1",
+          "description": "Number of transfer units UA/Cs of the shell stream, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_ntu1",
+          "description": "Standard deviation of ntu1, in the unit of ntu1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_J2_NTU1_U",
+      "name": "SHELL_J2_NTU1_U",
+      "description": "Shell-side NTU of a TEMA J (two tube passes) shell, from P. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHELL_J2_CORRECTION_FACTOR_U",
+      "name": "SHELL_J2_CORRECTION_FACTOR_U",
+      "description": "LMTD correction factor F of a TEMA J (two tube passes) shell. Uncertain form: one row for each output (the result) with value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Shell-side temperature effectiveness P, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Capacity rate ratio Cs/Ct, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_r",
+          "description": "Standard deviation of r, in the unit of r; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }

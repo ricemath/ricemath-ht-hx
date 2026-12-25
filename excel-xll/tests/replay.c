@@ -129,8 +129,10 @@ static void replay_row(HMODULE module, const char *line, unsigned long *total, u
         FARPROC proc;
         char symbol[128];
         if (sscanf(line, "END %15s %c", fn_text, &extra) == 1 && !*ended) { *ended = decimal(fn_text, end); return; }
-        if (*ended || sscanf(line, "R\t%7s\t%15s\t%255s\t%511s\t%255s\t%15s\t%63s %c", precision, fn_text, at, inputs, outputs, status_text, field, &extra) != 7 || !decimal(fn_text, &function) || !decimal(status_text, &status) || status > 2147483647 || function >= 37) { ++*differences; return; }
+        if (*ended || sscanf(line, "R\t%7s\t%15s\t%255s\t%511s\t%255s\t%15s\t%63s %c", precision, fn_text, at, inputs, outputs, status_text, field, &extra) != 7 || !decimal(fn_text, &function) || !decimal(status_text, &status) || status > 2147483647 || function >= 50) { ++*differences; return; }
         ++*total;
+        /* Numbers 37 and above are the functions of the F factor row; the XLL has its own replay of them. */
+        if (function >= 37) { return; }
         if (strcmp(precision, "f32") == 0) { return; }
         if (strcmp(precision, "f64") != 0 || !decode(inputs, a, &argc) || !decode(outputs, want, &count) || argc != arities[function]) { ++*differences; return; }
         (void)snprintf(symbol, sizeof symbol, "xll_%s", names[function]);

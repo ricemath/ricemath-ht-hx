@@ -6,7 +6,7 @@ C ABI. It has no import and no formula: each call goes to the core functions, wi
 
 | Part | Content | State |
 |---|---|---|
-| 1 | Module `wasm/`, 37 numbered calls, this document | done |
+| 1 | Module `wasm/`, 50 numbered calls, this document | done |
 | 2 | JavaScript wrapper `wasm/js/ht-hx.js`, declarations `wasm/js/ht-hx.d.ts`, `wasm/js/package.json` | done |
 | 3 | Gate step, declaration check and native fixture replay | done |
 | 4 | Document and example | done |
@@ -49,7 +49,7 @@ one error record; a call replaces the result list and the error record.
 | `rm_hx_wasm_call_f32(function) -> i32` | The same, with each float argument rounded to f32 first. |
 | `rm_hx_wasm_result_ptr() -> u32`, `rm_hx_wasm_result_len() -> u32` | Address and length (in values) of the result list; empty after an error. |
 | `rm_hx_wasm_error_ptr() -> u32` | Address of the error record of the last call. |
-| `rm_hx_wasm_function_count() -> u32` | 37. |
+| `rm_hx_wasm_function_count() -> u32` | 50. |
 | `rm_hx_wasm_function_name(function) -> u32` | Address of a nul-terminated name; 0 for an unknown number. |
 | `rm_hx_wasm_status_name(status) -> u32` | Address of a nul-terminated status name (`bad_call` for 100, else as `capi/`). |
 | `rm_hx_wasm_version() -> u32` | Address of the nul-terminated version text. |
@@ -90,6 +90,11 @@ except where shown. The numbers are fixed for release 0.1.
 | 31-32 | `counterflow_temperatures_at`, `parallel_flow_temperatures_at` | t_hot_in, t_cold_in, c_hot, c_cold, ua, z | 2: hot, cold |
 | 33, 35 | `effectiveness`, `ntu` | a, n, ntu or effectiveness, cr | 1 |
 | 34, 36 | `rate`, `size_ua` | a, n, t_hot_in, t_cold_in, c_hot, c_cold, ua (34) or duty (36) | 3: duty, t_hot_out, t_cold_out (34); 1 (36) |
+| 37 | `crossflow_both_mixed_correction_factor` | p, r | 1 |
+| 38-40 | `shell_f_p`, `shell_f_ntu1`, `shell_f_correction_factor` | ntu1, r (38); p, r (39, 40) | 1 |
+| 41-43 | `shell_j_p`, `shell_j_ntu1`, `shell_j_correction_factor` | ntu1, r (41); p, r (42, 43) | 1 |
+| 44-46 | `shell_x_p`, `shell_x_ntu1`, `shell_x_correction_factor` | ntu1, r (44); p, r (45, 46) | 1 |
+| 47-49 | `shell_j2_p`, `shell_j2_ntu1`, `shell_j2_correction_factor` | ntu1, r (47); p, r (48, 49) | 1 |
 
 ## JavaScript wrapper
 
@@ -225,7 +230,7 @@ emit every result, even when a fixture selects only one field.
 
 `wasm/tests/replay.mjs` rejects module imports, replays those rows through `load`
 and `call`, and compares every result bit (including NaN bits), status and detail
-field. It requires the `END` count and coverage of all 37 functions in each precision,
+field. It requires the `END` count and coverage of all 50 functions in each precision,
 then compares three named members with `call`. At most 20 row differences are printed.
 Both scripts accept a module path as their first argument; replay accepts the native
 result path as its second argument. Defaults are the paths produced by the gate.

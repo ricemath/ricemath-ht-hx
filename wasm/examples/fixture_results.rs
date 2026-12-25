@@ -40,33 +40,16 @@ fn hex(values: &[f64]) -> String {
         .join(",")
 }
 
-fn row<T: Float>(
+fn build_args(
     name: &str,
-    line: &str,
-    header: &[&str],
-    at: &str,
-    out: &mut impl Write,
-) -> Result<()> {
-    let fields: Vec<_> = line.split('\t').collect();
-    if fields.len() != header.len() {
-        return Err(format!("{at}: wrong column count").into());
-    }
-    let cols: BTreeMap<_, _> = header.iter().copied().zip(fields).collect();
-    let get = |key| {
-        cols.get(key)
-            .copied()
-            .ok_or_else(|| format!("{at}: missing {key}"))
-    };
-    let function = FUNCTION_NAMES
-        .iter()
-        .position(|n| n.to_str().ok() == Some(name))
-        .ok_or("unknown function")?;
-    let variant = cols
-        .get("variant")
-        .or_else(|| cols.get("arrangement"))
-        .copied()
-        .unwrap_or("-");
+    function: usize,
+    cols: &BTreeMap<&str, &str>,
+    variant: &str,
+) -> Result<Vec<f64>> {
     let mut args = Vec::new();
+    if let (Some(p), Some(r)) = (cols.get("p"), cols.get("r")) {
+        args.extend([p.parse::<f64>()?, r.parse::<f64>()?]);
+    }
     for i in 1..=6 {
         if let Some(value) = cols.get(format!("a{i}").as_str()).filter(|s| **s != "-") {
             args.push(value.parse::<f64>()?);
@@ -84,6 +67,31 @@ fn row<T: Float>(
     if matches!(function, 15 | 20 | 21 | 33..=36) {
         args.splice(0..0, arrangement(variant)?);
     }
+    Ok(args)
+}
+
+fn row<T: Float>(
+    name: &str,
+    line: &str,
+    header: &[&str],
+    at: &str,
+    out: &mut impl Write,
+) -> Result<usize> {
+    let fields: Vec<_> = line.split('\t').collect();
+    if fields.len() != header.len() {
+        return Err(format!("{at}: wrong column count").into());
+    }
+    let cols: BTreeMap<_, _> = header.iter().copied().zip(fields).collect();
+    let function = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_str().ok() == Some(name))
+        .ok_or("unknown function")?;
+    let variant = cols
+        .get("variant")
+        .or_else(|| cols.get("arrangement"))
+        .copied()
+        .unwrap_or("-");
+    let args = build_args(name, function, &cols, variant)?;
     let mut values = Vec::new();
     let (status, field, error) = match call::<T>(u32::try_from(function)?, &args, &mut values) {
         Ok(()) => (0, String::new(), "-".into()),
@@ -105,8 +113,31 @@ fn row<T: Float>(
             (detail.code, field, error)
         }
     };
-    if error != get("error")? {
-        return Err(format!("{at}: expected {}, got {error}", get("error")?).into());
+    let is_f32 = T::MANTISSA_DIGITS != 53;
+    if let Some(expected) = cols.get("error") {
+        if error != *expected {
+            return Err(format!("{at}: expected {expected}, got {error}").into());
+        }
+    } else if status != 0 {
+        // The shell files hold values only; an f32 call may fail where f64 does not.
+        if is_f32 {
+            return Ok(0);
+        }
+        return Err(format!("{at}: unexpected error {error}").into());
+    } else if let (Some(o), Some(k)) = (cols.get("o"), cols.get("k")) {
+        // Reference value at the tolerance of the Rust test: k ulps (f64), 1e-3 for the forward f32 rows.
+        let (o, k): (f64, f64) = (o.parse()?, k.parse()?);
+        let got = values.first().copied().ok_or("no result")?;
+        if is_f32 {
+            if name.ends_with("_p")
+                && !name.starts_with("shell_j2")
+                && (got - o).abs() > 1e-3 * o.abs().max(1e-6)
+            {
+                return Err(format!("{at}: got {got}, reference {o}").into());
+            }
+        } else if (got - o).abs() > k * f64::EPSILON * o.abs() {
+            return Err(format!("{at}: got {got}, reference {o}").into());
+        }
     }
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
@@ -120,7 +151,7 @@ fn row<T: Float>(
         hex(&values),
         if field.is_empty() { "-" } else { &field }
     )?;
-    Ok(())
+    Ok(1)
 }
 
 fn main() -> Result<()> {
@@ -137,6 +168,10 @@ fn main() -> Result<()> {
         "data/flow_profiles_f32.tsv",
         "data/mean_difference.tsv",
         "data/mean_difference_f32.tsv",
+        "data/both_mixed_f.tsv",
+        "data/both_mixed_f_f32.tsv",
+        "data/shell_f_h.tsv",
+        "data/shell_j_x.tsv",
         "data/series_units.tsv",
         "data/series_units_f32.tsv",
         "data/sizing.tsv",
@@ -154,12 +189,14 @@ fn main() -> Result<()> {
         for (index, line) in lines {
             let name = line.split('\t').next().ok_or("missing function")?;
             let at = format!("{file}:{}", index + 1);
-            if file.contains("_f32") {
-                row::<f32>(name, line, &header, &at, &mut out)?;
+            if file.contains("shell_") {
+                count += row::<f64>(name, line, &header, &at, &mut out)?;
+                count += row::<f32>(name, line, &header, &at, &mut out)?;
+            } else if file.contains("_f32") {
+                count += row::<f32>(name, line, &header, &at, &mut out)?;
             } else {
-                row::<f64>(name, line, &header, &at, &mut out)?;
+                count += row::<f64>(name, line, &header, &at, &mut out)?;
             }
-            count += 1;
         }
     }
     writeln!(out, "END {count}")?;

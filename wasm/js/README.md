@@ -128,6 +128,19 @@ An arrangement is a code from 0 to 6. Shell passes and units are whole numbers.
 | [`rate`](#rate) | `arrangement`, `shell_passes`, `t_hot_in`, `t_cold_in`, `c_hot`, `c_cold`, `ua` |
 | [`ntu`](#ntu) | `arrangement`, `shell_passes`, `effectiveness`, `cr` |
 | [`sizeUa`](#sizeua) | `arrangement`, `shell_passes`, `t_hot_in`, `t_cold_in`, `c_hot`, `c_cold`, `duty` |
+| [`crossflowBothMixedCorrectionFactor`](#crossflowbothmixedcorrectionfactor) | `p`, `r` |
+| [`shellFP`](#shellfp) | `ntu1`, `r` |
+| [`shellFNtu1`](#shellfntu1) | `p`, `r` |
+| [`shellFCorrectionFactor`](#shellfcorrectionfactor) | `p`, `r` |
+| [`shellJP`](#shelljp) | `ntu1`, `r` |
+| [`shellJNtu1`](#shelljntu1) | `p`, `r` |
+| [`shellJCorrectionFactor`](#shelljcorrectionfactor) | `p`, `r` |
+| [`shellXP`](#shellxp) | `ntu1`, `r` |
+| [`shellXNtu1`](#shellxntu1) | `p`, `r` |
+| [`shellXCorrectionFactor`](#shellxcorrectionfactor) | `p`, `r` |
+| [`shellJ2P`](#shellj2p) | `ntu1`, `r` |
+| [`shellJ2Ntu1`](#shellj2ntu1) | `p`, `r` |
+| [`shellJ2CorrectionFactor`](#shellj2correctionfactor) | `p`, `r` |
 
 Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite (these are number helpers of the Rust library), phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, correction_factor_u, correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, mean_temperature_difference_u, mean_temperature_difference_propagate, p_and_r_u, p_and_r_propagate, ua_from_temperatures_u, ua_from_temperatures_propagate, shell_j2_correction_factor_u, shell_j2_correction_factor_propagate, shell_tube_effectiveness_u, shell_tube_effectiveness_propagate, shell_tube_ntu_u, shell_tube_ntu_propagate, series_counterflow_effectiveness_u, series_counterflow_effectiveness_propagate, series_counterflow_unit_effectiveness_u, series_counterflow_unit_effectiveness_propagate, series_parallel_effectiveness_u, series_parallel_effectiveness_propagate, series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate, counterflow_effectiveness_u, counterflow_effectiveness_propagate, parallel_flow_effectiveness_u, parallel_flow_effectiveness_propagate, phase_change_effectiveness_u, phase_change_effectiveness_propagate, counterflow_temperatures_at_u, counterflow_temperatures_at_propagate, parallel_flow_temperatures_at_u, parallel_flow_temperatures_at_propagate, effectiveness_u, effectiveness_propagate, ntu_u, ntu_propagate, rate_u, rate_propagate, size_ua_u, size_ua_propagate
 The batch functions are in the Rust library only.
@@ -1317,6 +1330,396 @@ Arrangement codes:
   2.650996446609497
   ```
 - **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
+
+### `crossflowBothMixedCorrectionFactor`
+
+- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+- **Call:** `m.f64.crossflowBothMixedCorrectionFactor(p, r)` (double precision) or `m.f32.crossflowBothMixedCorrectionFactor(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | chosen stream temperature ratio P | finite in [0, 1] |
+  | `r` | `number` | no unit | ratio R of the stream temperature changes | finite and at least 0 |
+
+- **Result:** `number`. Correction factor F, with no unit.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: `p` or `r` is outside its range (`InvalidInput`), or the requested heat share is at or above 1 or above the peak of this arrangement (`NoValue`). P = 0 gives 1.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.crossflowBothMixedCorrectionFactor(0.3, 0.8));
+  console.log(m.f32.crossflowBothMixedCorrectionFactor(0.3, 0.8));
+  ```
+
+  ```text
+  0.976971375468565
+  0.9769712686538696
+  ```
+- **Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
+
+### `shellFP`
+
+- **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+- **Call:** `m.f64.shellFP(ntu1, r)` (double precision) or `m.f32.shellFP(ntu1, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ntu1` | `number` | no unit | UA / Cs, shell-side heat capacity rate | finite, at least 0 |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 (may exceed 1) |
+
+- **Result:** `number`. P, no unit, in [0, min(1, 1/r)].
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellFP(0.5, 1.5));
+  console.log(m.f32.shellFP(0.5, 1.5));
+  ```
+
+  ```text
+  0.30671028439357795
+  0.30671027302742004
+  ```
+- **Method:** Counterflow relation at ntu1 and r.
+
+### `shellFNtu1`
+
+- **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+- **Call:** `m.f64.shellFNtu1(p, r)` (double precision) or `m.f32.shellFNtu1(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | requested P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. ntu1, no unit.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellFNtu1(0.3, 0.8));
+  console.log(m.f32.shellFNtu1(0.3, 0.8));
+  ```
+
+  ```text
+  0.41119049118486045
+  0.4111904799938202
+  ```
+- **Method:** Inverse counterflow relation.
+
+### `shellFCorrectionFactor`
+
+- **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+- **Call:** `m.f64.shellFCorrectionFactor(p, r)` (double precision) or `m.f32.shellFCorrectionFactor(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. F, no unit; always 1.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellFCorrectionFactor(0.3, 0.8));
+  console.log(m.f32.shellFCorrectionFactor(0.3, 0.8));
+  ```
+
+  ```text
+  1
+  1
+  ```
+- **Method:** Checks the range, then returns 1.
+
+### `shellJP`
+
+- **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+- **Call:** `m.f64.shellJP(ntu1, r)` (double precision) or `m.f32.shellJP(ntu1, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ntu1` | `number` | no unit | UA / Cs | finite, at least 0 |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellJP(0.5, 1.5));
+  console.log(m.f32.shellJP(0.5, 1.5));
+  ```
+
+  ```text
+  0.29694217160182296
+  0.29694217443466187
+  ```
+- **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+### `shellJNtu1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+- **Call:** `m.f64.shellJNtu1(p, r)` (double precision) or `m.f32.shellJNtu1(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | requested P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. ntu1, no unit.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellJNtu1(0.3, 0.8));
+  console.log(m.f32.shellJNtu1(0.3, 0.8));
+  ```
+
+  ```text
+  0.4202603584572408
+  0.42026039958000183
+  ```
+- **Method:** Bracketed root search on the increasing relation of shell_j_p.
+
+### `shellJCorrectionFactor`
+
+- **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+- **Call:** `m.f64.shellJCorrectionFactor(p, r)` (double precision) or `m.f32.shellJCorrectionFactor(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. F, no unit, in (0, 1].
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellJCorrectionFactor(0.3, 0.8));
+  console.log(m.f32.shellJCorrectionFactor(0.3, 0.8));
+  ```
+
+  ```text
+  0.9784184563453107
+  0.9784183502197266
+  ```
+- **Method:** Counterflow ntu1 divided by the J ntu1.
+
+### `shellXP`
+
+- **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+- **Call:** `m.f64.shellXP(ntu1, r)` (double precision) or `m.f32.shellXP(ntu1, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ntu1` | `number` | no unit | UA / Cs | finite, at least 0 |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. P, no unit.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellXP(0.5, 1.5));
+  console.log(m.f32.shellXP(0.5, 1.5));
+  ```
+
+  ```text
+  0.29845460900798937
+  0.298454612493515
+  ```
+- **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+### `shellXNtu1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+- **Call:** `m.f64.shellXNtu1(p, r)` (double precision) or `m.f32.shellXNtu1(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | requested P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. ntu1, no unit.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellXNtu1(0.3, 0.8));
+  console.log(m.f32.shellXNtu1(0.3, 0.8));
+  ```
+
+  ```text
+  0.4191245830920572
+  0.4191246032714844
+  ```
+- **Method:** crossflow_unmixed_ntu with the same conversion.
+
+### `shellXCorrectionFactor`
+
+- **In plain words:** Gives the correction factor of a TEMA X shell.
+
+- **Call:** `m.f64.shellXCorrectionFactor(p, r)` (double precision) or `m.f32.shellXCorrectionFactor(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. F, no unit, in (0, 1].
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellXCorrectionFactor(0.3, 0.8));
+  console.log(m.f32.shellXCorrectionFactor(0.3, 0.8));
+  ```
+
+  ```text
+  0.9810698483761949
+  0.981069803237915
+  ```
+- **Method:** Counterflow ntu1 divided by the X ntu1.
+
+### `shellJ2P`
+
+- **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+- **Call:** `m.f64.shellJ2P(ntu1, r)` (double precision) or `m.f32.shellJ2P(ntu1, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ntu1` | `number` | no unit | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60 |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. P, no unit. P rises with ntu1 to a peak, then falls.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellJ2P(0.5, 1.5));
+  console.log(m.f32.shellJ2P(0.5, 1.5));
+  ```
+
+  ```text
+  0.29548064156143383
+  0.29548072814941406
+  ```
+- **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
+
+### `shellJ2Ntu1`
+
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+- **Call:** `m.f64.shellJ2Ntu1(p, r)` (double precision) or `m.f32.shellJ2Ntu1(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | requested P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. ntu1, no unit.
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellJ2Ntu1(0.3, 0.8));
+  console.log(m.f32.shellJ2Ntu1(0.3, 0.8));
+  ```
+
+  ```text
+  0.4208778900715341
+  0.42087793350219727
+  ```
+- **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+### `shellJ2CorrectionFactor`
+
+- **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+- **Call:** `m.f64.shellJ2CorrectionFactor(p, r)` (double precision) or `m.f32.shellJ2CorrectionFactor(p, r)` (single precision)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | no unit | P | finite in [0, 1] |
+  | `r` | `number` | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `number`. F, no unit, in (0, 1].
+- **Errors:** The function throws `HtHxError`. Its `code` is one of:
+  - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `input` names.
+  - `no_value`: The result is not a finite number. Use inputs that give a finite result.
+  - Also: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+- **Example:** the first line is double precision, the second line is single precision.
+
+  ```js
+  console.log(m.f64.shellJ2CorrectionFactor(0.3, 0.8));
+  console.log(m.f32.shellJ2CorrectionFactor(0.3, 0.8));
+  ```
+
+  ```text
+  0.97698287528236
+  0.9769827723503113
+  ```
+- **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
 
 ## Errors
 
