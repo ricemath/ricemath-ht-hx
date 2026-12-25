@@ -224,7 +224,8 @@ def propagate_exports() -> list[tuple[str, str, int, int, list[str]]]:
         kind = "arr" if "arrangement" in args else "tail" if "uint32_t count" in args else "plain"
         names = plain[name]
         if len(names) != int(n_in):
-            raise SystemExit(f"{name}: plain header has {len(names)} reals, not {n_in}")
+            msg = f"{name}: plain header has {len(names)} reals, not {n_in}"
+            raise SystemExit(msg)
         found.append((name, kind, int(n_in), int(n_out), names))
     return sorted(found)
 
@@ -281,18 +282,18 @@ def uncertain_calls() -> str:
            "RM-HX-NOTE-TEXT-U.",
            "    COMPUTE RM-HX-U-NOTE-KIND = FUNCTION MOD(RM-HX-U-NOTE-CODE, 256)",
            "    COMPUTE RM-HX-U-NOTE-INPUT = RM-HX-U-NOTE-CODE / 256",
-           "    CALL \"rm_ht_hx_note_text\" USING BY VALUE RM-HX-U-NOTE-CODE",
+           '    CALL "rm_ht_hx_note_text" USING BY VALUE RM-HX-U-NOTE-CODE',
            "        RETURNING RM-HX-U-NOTE-PTR",
            "    END-CALL",
            "    SET ADDRESS OF RM-HX-U-NOTE-CSTR TO RM-HX-U-NOTE-PTR",
            "    MOVE 0 TO RM-HX-U-NOTE-LEN",
            "    INSPECT RM-HX-U-NOTE-CSTR TALLYING RM-HX-U-NOTE-LEN",
-           "        FOR CHARACTERS BEFORE INITIAL X\"00\"",
+           '        FOR CHARACTERS BEFORE INITIAL X"00"',
            "    MOVE SPACES TO RM-HX-U-NOTE-TEXT RM-HX-U-NOTE-NAME",
            "    IF RM-HX-U-NOTE-INPUT > 0 AND RM-HX-U-NOTE-INPUT <= " + str(MAX_IN),
            "        MOVE RM-HX-U-NAME(RM-HX-U-NOTE-INPUT) TO RM-HX-U-NOTE-NAME",
-           "        STRING RM-HX-U-NOTE-CSTR(1:RM-HX-U-NOTE-LEN) \" (input \"",
-           "            FUNCTION TRIM(RM-HX-U-NOTE-NAME) \")\" DELIMITED BY SIZE",
+           '        STRING RM-HX-U-NOTE-CSTR(1:RM-HX-U-NOTE-LEN) " (input "',
+           '            FUNCTION TRIM(RM-HX-U-NOTE-NAME) ")" DELIMITED BY SIZE',
            "            INTO RM-HX-U-NOTE-TEXT",
            "        END-STRING",
            "    ELSE",
@@ -300,8 +301,10 @@ def uncertain_calls() -> str:
            "    END-IF",
            "    SUBTRACT 1 FROM RM-HX-U-NOTE-INPUT.",
            ""]
-    for name, kind, n_in, n_out, names in propagate_exports():
-        moves = " ".join(f'MOVE "{arg}" TO RM-HX-U-NAME({i})' for i, arg in enumerate(names, start=1))
+    for name, kind, _n_in, _n_out, names in propagate_exports():
+        moves = " ".join(
+            f'MOVE "{arg}" TO RM-HX-U-NAME({i})' for i, arg in enumerate(names, start=1)
+        )
         lead = "BY VALUE RM-HX-U-ARRANGEMENT RM-HX-U-SHELL-PASSES " if kind == "arr" else ""
         tail = "BY VALUE RM-HX-U-COUNT " if kind == "tail" else ""
         out.extend((f"RM-HX-{cobol_name(name)}-U. {moves} PERFORM RM-HX-U-SET-CORR",
@@ -313,7 +316,7 @@ def uncertain_calls() -> str:
 
 
 def cobol_float(text: str) -> str:
-    """A COBOL floating literal for a decimal text of the reference table (17 digits)."""
+    """Return a COBOL floating literal for a decimal text of the reference table (17 digits)."""
     value = repr(float(text))
     if "e" in value:
         mantissa, exponent = value.split("e")
@@ -330,7 +333,7 @@ def wrap(parts: list[str], width: int = 380) -> str:
             lines.append(current)
             current = ""
         current = f"{current} {part}" if current else part
-    return "\n".join(lines + [current])
+    return "\n".join([*lines, current])
 
 
 def reference_rows() -> str:
@@ -353,19 +356,25 @@ def reference_rows() -> str:
             want = f[3:5] if name != "phase_change_ntu" else [f[3]]
             want = [w for w in want if w]
         if name not in exports:
-            raise SystemExit(f"reference row for {name}: no _propagate export")
+            msg = f"reference row for {name}: no _propagate export"
+            raise SystemExit(msg)
         kind, n_in, _n_out, _names = exports[name]
         if len(xs) != n_in:
-            raise SystemExit(f"{name}: row has {len(xs)} inputs, export has {n_in}")
+            msg = f"{name}: row has {len(xs)} inputs, export has {n_in}"
+            raise SystemExit(msg)
         out_index = OUT_LABELS.get(name, ["-"]).index(label) if label != "-" else 0
         parts = [f'MOVE "{name} {tag} {label}" TO WS-LABEL']
         parts += [f"MOVE {cobol_float(x)} TO RM-HX-U-VALUE({i})" for i, x in enumerate(xs, start=1)]
         if kind == "arr":
             code, passes = ARRANGEMENTS[tag]
-            parts.append(f"MOVE {code} TO RM-HX-U-ARRANGEMENT MOVE {passes} TO RM-HX-U-SHELL-PASSES")
+            parts.append(
+                f"MOVE {code} TO RM-HX-U-ARRANGEMENT MOVE {passes} TO RM-HX-U-SHELL-PASSES"
+            )
         if kind == "tail":
             parts.append(f"MOVE {int(tag)} TO RM-HX-U-COUNT")
-        parts.extend((f"PERFORM RM-HX-{cobol_name(name)}-U", f"MOVE {out_index * n_in} TO WS-GRAD-BASE"))
+        parts.extend(
+            (f"PERFORM RM-HX-{cobol_name(name)}-U", f"MOVE {out_index * n_in} TO WS-GRAD-BASE")
+        )
         parts += [f"MOVE {cobol_float(w)} TO WS-WANT({j})" for j, w in enumerate(want, start=1)]
         parts.append(f"MOVE {len(want)} TO WS-NWANT PERFORM CHECK-ROW")
         out.append(wrap(parts))

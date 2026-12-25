@@ -20,8 +20,8 @@ def _rows(name: str) -> list[list[str]]:
     ]
 
 
-def _bound(name: str, single: bool, o: float, k: float) -> float | None:
-    """The bound that tests/shell_f_h.rs and tests/shell_j_x.rs use; None skips the row."""
+def _bound(name: str, *, single: bool, o: float, k: float) -> float | None:
+    """Return the bound that tests/shell_f_h.rs and tests/shell_j_x.rs use; None skips the row."""
     if single:
         if name == "shell_j2_p":
             return None if k > 2000 else 2e-3 * max(abs(o), 1e-2)
@@ -31,11 +31,11 @@ def _bound(name: str, single: bool, o: float, k: float) -> float | None:
 
 @pytest.mark.parametrize("single", [False, True])
 @pytest.mark.parametrize("file", ["shell_f_h.tsv", "shell_j_x.tsv"])
-def test_shell_rows_agree_with_reference(file: str, single: bool) -> None:
+def test_shell_rows_agree_with_reference(file: str, *, single: bool) -> None:
     """Given the ODE reference rows, when each shell function runs, then it is within bound."""
     count = 0
     for name, a1, a2, o, k in _rows(file):
-        bound = _bound(name, single, float(o), float(k))
+        bound = _bound(name, single=single, float(o), float(k))
         if bound is None:
             continue
         got = getattr(hx, name + ("_f32" if single else ""))(float(a1), float(a2))
@@ -45,14 +45,18 @@ def test_shell_rows_agree_with_reference(file: str, single: bool) -> None:
 
 
 @pytest.mark.parametrize("single", [False, True])
-def test_both_mixed_f_rows_agree_with_reference(single: bool) -> None:
+def test_both_mixed_f_rows_agree_with_reference(*, single: bool) -> None:
     """Given both-mixed F rows, when the function runs, then value or named error matches."""
     eps = F32_EPS if single else F64_EPS
     count = 0
     for _name, _variant, p, r, error, o, _dec in _rows(
         "both_mixed_f_f32.tsv" if single else "both_mixed_f.tsv"
     ):
-        call = hx.crossflow_both_mixed_correction_factor_f32 if single else hx.crossflow_both_mixed_correction_factor
+        call = (
+            hx.crossflow_both_mixed_correction_factor_f32
+            if single
+            else hx.crossflow_both_mixed_correction_factor
+        )
         arguments = (float(p), float(r))
         if single:
             arguments = tuple(struct.unpack("<f", struct.pack("<f", x))[0] for x in arguments)
