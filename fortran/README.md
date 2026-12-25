@@ -708,6 +708,186 @@ Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp,
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit.
 
+### shell_f_p
+
+`call shell_f_p(ntu1, r, value, err)`
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+
+**Result:** P, no unit, in [0, min(1, 1/r)].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_f_ntu1
+
+`call shell_f_ntu1(p, r, value, err)`
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_f_correction_factor
+
+`call shell_f_correction_factor(p, r, value, err)`
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit; always 1.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_j_p
+
+`call shell_j_p(ntu1, r, value, err)`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_j_ntu1
+
+`call shell_j_ntu1(p, r, value, err)`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_j_correction_factor
+
+`call shell_j_correction_factor(p, r, value, err)`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_x_p
+
+`call shell_x_p(ntu1, r, value, err)`
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_x_ntu1
+
+`call shell_x_ntu1(p, r, value, err)`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_x_correction_factor
+
+`call shell_x_correction_factor(p, r, value, err)`
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_j2_p
+
+`call shell_j2_p(ntu1, r, value, err)`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_j2_ntu1
+
+`call shell_j2_ntu1(p, r, value, err)`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+### shell_j2_correction_factor
+
+`call shell_j2_correction_factor(p, r, value, err)`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
 ## Numbers with an uncertainty (optional)
 
 Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.

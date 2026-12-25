@@ -10,6 +10,7 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- Fortran: add the twelve shell functions `shell_f_*`, `shell_j_*`, `shell_x_*` and `shell_j2_*` (p, ntu1, correction factor) with their uncertain overloads; `fortran/test/test_shell.f90` replays the reference rows and `fortran/test/test_coverage.f90` checks the C header against the module.
 - Go: `U` and `Propagate` forms for the F, J, X and J2 shell functions and the both-mixed crossflow correction factor; a gate test checks the C header against `go/`.
 
 - Ada: `Phase_Change_Ntu` has a Measured overload in `Ricemath_Measured_Inverse`. The other second-half functions remain; the checker lists them.
