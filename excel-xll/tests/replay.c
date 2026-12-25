@@ -142,8 +142,8 @@ typedef int32_t (*native_P)(const double *, const double *, const double *, doub
 typedef int32_t (*native_A)(int32_t, uint32_t, const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
 typedef int32_t (*native_T)(const double *, const double *, const double *, uint32_t, double *, double *, int32_t *, double *, rm_hx_error_detail *);
 typedef void (*any_fn)(void);
-static const struct { const char *name; char kind; size_t nin; size_t nout; any_fn fn; } u_natives[] = {
-#define XLL_UDFU(name, id, kind, nreal, nout, type_text, params, argv, ...) {#name, #kind[0], nreal, nout, (any_fn)rm_hx_##name##_propagate},
+static const struct { const char *name; char kind; size_t nin; any_fn fn; } u_natives[] = {
+#define XLL_UDFU(name, id, kind, nreal, nout, type_text, params, argv, ...) {#name, #kind[0], nreal, (any_fn)rm_hx_##name##_propagate},
 #include "udf_u_list.h"
 #undef XLL_UDFU
 };
