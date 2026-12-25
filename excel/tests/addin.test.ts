@@ -69,7 +69,7 @@ await test("Given metadata, when runtime is registered, then every id is associa
     functions: { id: string }[];
   };
   const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");
-  const ids = [...source.matchAll(/^  ([A-Z_]+): functions\./gm)].map((match) => match[1]);
+  const ids = [...source.matchAll(/^  ([A-Z0-9_]+): functions\./gm)].map((match) => match[1]);
   assert.equal(metadata.functions.length, 100);
   const all = metadata.functions.map(({ id }) => id);
   assert.deepEqual(ids.sort(), all.filter((id) => !id.endsWith("_U")).sort());
