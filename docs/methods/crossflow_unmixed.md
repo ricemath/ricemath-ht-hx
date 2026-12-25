@@ -25,8 +25,11 @@ in the oracle. The derivation is not written in this section and no source was r
 
 Calculates: a closed-form approximation of the same effectiveness.
 
-Steps in the code: see the function body in `src/crossflow_unmixed.rs` (the approximation is a textbook form that the
-earlier session recalled; it was checked against the exact series, not against a printed source).
+Equation: `eps = 1 - exp((NTU^0.22 / Cr) (exp(-Cr NTU^0.78) - 1))`; `1 - exp(-NTU)` at `Cr = 0`. The exponents 0.22 and 0.78 are
+fitted constants of the textbook form; they cannot be derived.
+
+Steps in the code: check `ntu`, `cr`; `ntu = 0` gives 0. Compute in `f64`: `p22 = exp(0.22 ln n)`, `p78 = exp(0.78 ln n)`,
+`inner = p22 exp_m1(-(c p78)) / c` (or `-n` at `c = 0`), result `-exp_m1(inner)` rounded to the float type, through `value`.
 
 Range and errors: as the exact function.
 

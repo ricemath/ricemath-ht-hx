@@ -68,11 +68,13 @@ Source: closed-form inverse of a published relation; gap.
 
 ## crossflow_both_mixed_peak
 
-Calculates: the NTU and the value where the both-mixed effectiveness has its maximum, as `[ntu, eps]`.
+Calculates: the maximum of the both-mixed effectiveness, as `[ntu, effectiveness]`.
 
-Steps in the code: see `src/crossflow_mixed.rs` (a numerical search on the both-mixed effectiveness for the given `cr`).
+Equation: `[NTU*, eps(NTU*, Cr)]` where `NTU*` maximizes the both-mixed effectiveness over NTU.
 
-Range and errors: `0 <= cr <= 1`.
+Steps in the code: a numerical search for the maximum of the both-mixed effectiveness; see `src/crossflow_mixed.rs`.
+
+Range and errors: `0 < cr <= 1`; an invalid `cr` gives `InvalidInput`, `cr = 0` gives `NoValue`.
 
 Source: no source was read; gap.
 
