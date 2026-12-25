@@ -10,6 +10,7 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- Gate: `tools/gate.sh` runs `tools/check_ada_uncertainty.py` without `--half` and stops when a C uncertainty function has no Ada form. The gate stays red until the remaining Ada forms are merged.
 - Go: `U` and `Propagate` forms for the F, J, X and J2 shell functions and the both-mixed crossflow correction factor; a gate test checks the C header against `go/`.
 
 - Ada: `Phase_Change_Ntu` has a Measured overload in `Ricemath_Measured_Inverse`. The other second-half functions remain; the checker lists them.
