@@ -100,6 +100,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the counterflow relation with a separate form for equal capacity rates.
 
+**Uncertain form:** [`counterflow_effectiveness_u`](#counterflow_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr = 1 (formula changes to ntu / (1 + ntu)) the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### parallel_flow_effectiveness
 
 **In plain words:** Tells you what share of the possible heat a device moves when both streams travel in the same direction. Use it to assess a device of known size.
@@ -119,6 +121,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the parallel-flow exponential relation.
 
+**Uncertain form:** [`parallel_flow_effectiveness_u`](#parallel_flow_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near see the branch on 1 + cr in the body the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### phase_change_effectiveness
 
 **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
@@ -136,6 +140,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite.
 
 **Method:** Uses the zero-capacity-ratio exponential relation.
+
+**Uncertain form:** [`phase_change_effectiveness_u`](#phase_change_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near ntu = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ### shell_tube_effectiveness
 
@@ -157,6 +163,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Computes one shell and combines equal shells in counterflow series.
 
+**Uncertain form:** [`shell_tube_effectiveness_u`](#shell_tube_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near d = 0, cr = 1 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### crossflow_unmixed_effectiveness
 
 **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
@@ -175,6 +183,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite.
 
 **Method:** Sums the exact crossflow series with small end terms removed after they become negligible.
+
+**Uncertain form:** [`crossflow_unmixed_effectiveness_u`](#crossflow_unmixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near ntu > 1e6 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near cr < epsilon the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near series regime the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ### crossflow_unmixed_effectiveness_approx
 
@@ -195,6 +205,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the approximate crossflow relation with powers 0.22 and 0.78 in f64.
 
+**Uncertain form:** [`crossflow_unmixed_effectiveness_approx_u`](#crossflow_unmixed_effectiveness_approx_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### crossflow_cmax_mixed_effectiveness
 
 **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
@@ -213,6 +225,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite.
 
 **Method:** Uses the Cmax-mixed exponential relation.
+
+**Uncertain form:** [`crossflow_cmax_mixed_effectiveness_u`](#crossflow_cmax_mixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr < epsilon the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ### crossflow_cmin_mixed_effectiveness
 
@@ -233,6 +247,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the Cmin-mixed exponential relation.
 
+**Uncertain form:** [`crossflow_cmin_mixed_effectiveness_u`](#crossflow_cmin_mixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr < epsilon the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### crossflow_both_mixed_effectiveness
 
 **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
@@ -251,6 +267,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite.
 
 **Method:** Uses the both-mixed relation with a series for small NTU to retain accuracy.
+
+**Uncertain form:** [`crossflow_both_mixed_effectiveness_u`](#crossflow_both_mixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near ntu = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ## Size for a requested heat share — flow_inverse, shell_tube and crossflow modules
 
@@ -273,6 +291,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the inverse counterflow relation with a logarithm.
 
+**Uncertain form:** [`counterflow_ntu_u`](#counterflow_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at effectiveness = 1 the plain call fails, so this is an error edge and the call gives an error; near cr = 1 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### parallel_flow_ntu
 
 **In plain words:** Finds the size needed for a requested heat share when both streams travel in the same direction. Use it to check whether that share is possible.
@@ -292,6 +312,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the inverse parallel-flow logarithmic relation.
 
+**Uncertain form:** [`parallel_flow_ntu_u`](#parallel_flow_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at effectiveness at 1 / (1 + cr) the plain call fails, so this is an error edge and the call gives an error.
+
 ### phase_change_ntu
 
 **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
@@ -309,6 +331,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1.
 
 **Method:** Uses the inverse zero-capacity-ratio logarithmic relation.
+
+**Uncertain form:** [`phase_change_ntu_u`](#phase_change_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at effectiveness = 1 the plain call fails, so this is an error edge and the call gives an error.
 
 ### shell_tube_ntu
 
@@ -330,6 +354,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Undoes the shell combination and then the one-shell relation.
 
+**Uncertain form:** [`shell_tube_ntu_u`](#shell_tube_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at effectiveness at the largest value the plain call fails, so this is an error edge and the call gives an error.
+
 ### crossflow_unmixed_ntu
 
 **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
@@ -348,6 +374,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1, or, for positive `cr`, at or above the forward value at NTU 1000000. A solver can also reach its step limit.
 
 **Method:** Solves the exact forward series for NTU within its input limit.
+
+**Uncertain form:** [`crossflow_unmixed_ntu_u`](#crossflow_unmixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### crossflow_cmax_mixed_ntu
 
@@ -368,6 +396,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the inverse Cmax-mixed logarithmic relation.
 
+**Uncertain form:** [`crossflow_cmax_mixed_ntu_u`](#crossflow_cmax_mixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at a >= 1 the plain call fails, so this is an error edge and the call gives an error.
+
 ### crossflow_cmin_mixed_ntu
 
 **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
@@ -386,6 +416,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 - exp(-1 / cr)`, with limit 1 at `cr = 0`.
 
 **Method:** Uses the inverse Cmin-mixed relation with extra precision near its limit.
+
+**Uncertain form:** [`crossflow_cmin_mixed_ntu_u`](#crossflow_cmin_mixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at b >= 1 the plain call fails, so this is an error edge and the call gives an error.
 
 ### crossflow_both_mixed_ntu
 
@@ -406,6 +438,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Solves the both-mixed forward relation below the peak, or uses the phase-change inverse at zero Cr.
 
+**Uncertain form:** [`crossflow_both_mixed_ntu_u`](#crossflow_both_mixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near effectiveness >= peak the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### crossflow_both_mixed_peak
 
 **In plain words:** Finds the size that moves the largest heat share when both crossing streams can mix. Use it to locate the point beyond which a larger device gives a smaller heat share.
@@ -423,6 +457,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. The capacity ratio is zero, or the solver reaches its step limit.
 
 **Method:** Solves for zero slope of the both-mixed relation and evaluates effectiveness there.
+
+**Uncertain form:** [`crossflow_both_mixed_peak_u`](#crossflow_both_mixed_peak_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ## Several equal units — shell_tube module
 
@@ -446,6 +482,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the counterflow series combination.
 
+**Uncertain form:** [`series_counterflow_effectiveness_u`](#series_counterflow_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near units = 1 (exact), d = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### series_counterflow_unit_effectiveness
 
 **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
@@ -465,6 +503,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits.
 
 **Method:** Uses the counterflow series combination in reverse.
+
+**Uncertain form:** [`series_counterflow_unit_effectiveness_u`](#series_counterflow_unit_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### series_parallel_effectiveness
 
@@ -486,6 +526,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the parallel series combination.
 
+**Uncertain form:** [`series_parallel_effectiveness_u`](#series_parallel_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at unit_effectiveness >= 1 / s the plain call fails, so this is an error edge and the call gives an error.
+
 ### series_parallel_unit_effectiveness
 
 **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
@@ -505,6 +547,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`.
 
 **Method:** Uses the parallel series combination in reverse.
+
+**Uncertain form:** [`series_parallel_unit_effectiveness_u`](#series_parallel_unit_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ## Temperatures inside a device — flow module
 
@@ -531,6 +575,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the rating result and the temperature profile for counterflow.
 
+**Uncertain form:** [`counterflow_temperatures_at_u`](#counterflow_temperatures_at_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### parallel_flow_temperatures_at
 
 **In plain words:** Finds how warm both streams are at a chosen position inside the device. Use it to inspect temperatures between the inlet and outlet for the same flow direction.
@@ -554,6 +600,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the rating result and the temperature profile for parallel flow.
 
+**Uncertain form:** [`parallel_flow_temperatures_at_u`](#parallel_flow_temperatures_at_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ## Mean temperature difference — lmtd module
 
 ### log_mean_temperature_difference
@@ -574,6 +622,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite.
 
 **Method:** Uses a logarithmic mean with a separate form for equal differences.
+
+**Uncertain form:** [`log_mean_temperature_difference_u`](#log_mean_temperature_difference_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near dt_a = dt_b (formula changes to dt) the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near ratio of the differences the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ### counterflow_lmtd
 
@@ -596,6 +646,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Pairs temperatures at the same end and computes their logarithmic mean.
 
+**Uncertain form:** [`counterflow_lmtd_u`](#counterflow_lmtd_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### parallel_flow_lmtd
 
 **In plain words:** Finds the mean temperature difference from the four temperatures at the ends. Use it when the streams move in the same direction.
@@ -616,6 +668,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_in` and `t_hot_out - t_cold_out` must each be finite and greater than 0.
 
 **Method:** Pairs temperatures at the same end and computes their logarithmic mean.
+
+**Uncertain form:** [`parallel_flow_lmtd_u`](#parallel_flow_lmtd_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### p_and_r
 
@@ -638,6 +692,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Forms P and R from the two stream temperature changes and the inlet difference.
 
+**Uncertain form:** [`p_and_r_u`](#p_and_r_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### p_and_r_batch
 
 **In plain words:** Runs `p_and_r` for many sets of four temperatures in one call. Each result has the same bits as the single call. A bad set gives its own error and does not stop the others.
@@ -656,6 +712,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** A slice length differs from the others. A bad set of values gives the error of `p_and_r` in its own place.
 
 **Method:** Runs the single call for each set, in chunks of at most 64 sets. Batch functions are in the Rust library only.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### mean_temperature_difference
 
@@ -678,6 +736,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit.
 
 **Method:** Multiplies counterflow LMTD by the correction factor from the cold stream P and R.
+
+**Uncertain form:** [`mean_temperature_difference_u`](#mean_temperature_difference_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### ua_from_temperatures
 
@@ -702,6 +762,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Divides duty by the corrected mean temperature difference.
 
+**Uncertain form:** [`ua_from_temperatures_u`](#ua_from_temperatures_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ## Correct the temperature difference — correction module
 
 ### shell_tube_correction_factor
@@ -724,6 +786,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Converts P to one shell and uses the shell-and-tube logarithmic relation.
 
+**Uncertain form:** [`shell_tube_correction_factor_u`](#shell_tube_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at p at the largest p the plain call fails, so this is an error edge and the call gives an error.
+
 ### shell_tube_max_p
 
 **In plain words:** Finds the upper limit of the chosen stream temperature ratio for a shell-and-tube device. Use it to check whether your target temperatures can be reached.
@@ -742,6 +806,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite.
 
 **Method:** Finds the one-shell limit and combines the equal shells.
+
+**Uncertain form:** [`shell_tube_max_p_u`](#shell_tube_max_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near r = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ### correction_factor
 
@@ -762,6 +828,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. Shell-and-tube uses its shell limit. Counterflow returns 1 for all valid P and R. Other arrangements accept P = 0; otherwise their requested heat share must stay below their inverse limit. A solver can reach its step limit.
 
 **Method:** Uses the shell relation or the ratio of counterflow NTU to the selected arrangement NTU.
+
+**Uncertain form:** [`correction_factor_u`](#correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near p = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
 ### crossflow_both_mixed_correction_factor
 
@@ -784,6 +852,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
 
+**Uncertain form:** [`crossflow_both_mixed_correction_factor_u`](#crossflow_both_mixed_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ## Select a device and find duty or size — rating module
 
 ### effectiveness
@@ -805,6 +875,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Both-unmixed crossflow needs NTU at most 1000000.
 
 **Method:** Calls the effectiveness function for the selected arrangement.
+
+**Uncertain form:** [`effectiveness_u`](#effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### rate
 
@@ -829,6 +901,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Computes effectiveness and applies the heat balance to both streams.
 
+**Uncertain form:** [`rate_u`](#rate_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### ntu
 
 **In plain words:** Finds the size needed for a requested heat share with the flow arrangement you select. Use it when the device type can change while your program runs.
@@ -848,6 +922,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The target must be below the selected inverse limit, including the NTU 1000000 limit for both-unmixed crossflow with positive Cr. A solver can reach its step limit.
 
 **Method:** Calls the inverse function for the selected arrangement.
+
+**Uncertain form:** [`ntu_u`](#ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### size_ua
 
@@ -871,6 +947,8 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 **It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit.
 
 **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
+
+**Uncertain form:** [`size_ua_u`](#size_ua_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ## Number operations — Float trait
 
@@ -897,6 +975,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Rounds to the target format with ties to even.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### to_f64
 
 **In plain words:** Converts your number to the wider number format. Use it when you need an f64 value.
@@ -915,6 +995,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Converts f32 exactly or keeps f64 unchanged.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### abs
 
 **In plain words:** Removes the minus sign from a number. Use it to compare the size of a temperature difference or an error.
@@ -932,6 +1014,8 @@ The math package <abbr title="the math package used here for square roots, expon
 **It fails when:** It returns no Error; NaN remains NaN.
 
 **Method:** Clears the sign bit.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### min
 
@@ -952,6 +1036,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Compares self with other and selects a value.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### max
 
 **In plain words:** Selects the larger of two numbers. Use it to choose the larger heat capacity rate.
@@ -971,6 +1057,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Compares self with other and selects a value.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### sqrt
 
 **In plain words:** Finds the number whose square gives your input. Use it when a relation needs a square root.
@@ -988,6 +1076,8 @@ The math package <abbr title="the math package used here for square roots, expon
 **It fails when:** It returns no Error; a negative input gives NaN.
 
 **Method:** Calls the libm square-root operation.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### exp
 
@@ -1007,6 +1097,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Calls the libm exponential operation.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### exp_m1
 
 **In plain words:** Finds the natural exponential less one. Use it when the input is small and subtracting one would lose accuracy.
@@ -1024,6 +1116,8 @@ The math package <abbr title="the math package used here for square roots, expon
 **It fails when:** It returns no Error; overflow gives infinity and NaN gives NaN.
 
 **Method:** Calls the libm expm1 operation.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### ln
 
@@ -1043,6 +1137,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Calls the libm logarithm operation.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### ln_1p
 
 **In plain words:** Finds the natural logarithm after adding one to your number. Use it for small changes where adding one first would lose accuracy.
@@ -1060,6 +1156,8 @@ The math package <abbr title="the math package used here for square roots, expon
 **It fails when:** It returns no Error; -1 gives negative infinity and an input below -1 gives NaN.
 
 **Method:** Calls the libm log1p operation.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### is_nan
 
@@ -1079,6 +1177,8 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Uses the number format NaN check.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### is_finite
 
 **In plain words:** Checks whether a number can be used as a finite input. Use it to reject infinity and undefined results.
@@ -1097,6 +1197,7 @@ The math package <abbr title="the math package used here for square roots, expon
 
 **Method:** Uses the number format finite-value check.
 
+**Uncertain form:** none. This function takes plain numbers only.
 
 ## Shell patterns — shell_f_h and shell_j_x modules
 
@@ -1126,6 +1227,8 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Counterflow relation at ntu1 and r.
 
+**Uncertain form:** [`shell_f_p_u`](#shell_f_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near x < 1e-8 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near r <= 1 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### shell_f_ntu1
 
 **Availability:** Rust only.
@@ -1146,6 +1249,8 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
 
 **Method:** Inverse counterflow relation.
+
+**Uncertain form:** [`shell_f_ntu1_u`](#shell_f_ntu1_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_f_correction_factor
 
@@ -1168,6 +1273,8 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Checks the range, then returns 1.
 
+**Uncertain form:** [`shell_f_correction_factor_u`](#shell_f_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### shell_j_p
 
 **Availability:** Rust only.
@@ -1188,6 +1295,8 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
 
 **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+**Uncertain form:** [`shell_j_p_u`](#shell_j_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near r < 2 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); at p >= j_pmax(r) the plain call fails, so this is an error edge and the call gives an error.
 
 ### shell_j_ntu1
 
@@ -1210,6 +1319,8 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Bracketed root search on the increasing relation of shell_j_p.
 
+**Uncertain form:** [`shell_j_ntu1_u`](#shell_j_ntu1_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### shell_j_correction_factor
 
 **Availability:** Rust only.
@@ -1230,6 +1341,8 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
 
 **Method:** Counterflow ntu1 divided by the J ntu1.
+
+**Uncertain form:** [`shell_j_correction_factor_u`](#shell_j_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_j2_p
 
@@ -1252,6 +1365,8 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
 
+**Uncertain form:** [`shell_j2_p_u`](#shell_j2_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near ntu1 > 50 (table limit, pending) the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
+
 ### shell_j2_ntu1
 
 **Availability:** Rust only.
@@ -1272,6 +1387,8 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
 
 **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+**Uncertain form:** [`shell_j2_ntu1_u`](#shell_j2_ntu1_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_j2_correction_factor
 
@@ -1294,6 +1411,8 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
 
+**Uncertain form:** [`shell_j2_correction_factor_u`](#shell_j2_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### shell_x_p
 
 **Availability:** Rust only.
@@ -1314,6 +1433,8 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
 
 **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+**Uncertain form:** [`shell_x_p_u`](#shell_x_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_x_ntu1
 
@@ -1336,6 +1457,8 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** crossflow_unmixed_ntu with the same conversion.
 
+**Uncertain form:** [`shell_x_ntu1_u`](#shell_x_ntu1_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
+
 ### shell_x_correction_factor
 
 **Availability:** Rust only.
@@ -1356,6 +1479,8 @@ The F shell pattern differs from the correction factor also named F.
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
 
 **Method:** Counterflow ntu1 divided by the X ntu1.
+
+**Uncertain form:** [`shell_x_correction_factor_u`](#shell_x_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ## Uncertain calls — the plain call and the call with uncertainty
 

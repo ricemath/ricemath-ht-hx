@@ -33,6 +33,10 @@ fn guide_rust_blocks_match_runnable_test_bodies() {
             "log_mean_temperature_difference",
             include_str!("../docs/guide/log-mean-temperature-difference.md"),
         ),
+        (
+            "numbers_with_an_uncertainty",
+            include_str!("../docs/guide/numbers-with-an-uncertainty.md"),
+        ),
     ] {
         assert!(
             guide.contains("```rust\n"),
@@ -1609,4 +1613,65 @@ fn readme_simd_feature() {
     assert!(doc.contains("AVX2") && doc.contains("NEON"));
     assert!(doc.contains("same bits as the scalar function"));
     assert!(doc.contains("docs/benchmarks.md"));
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_1() {
+    use ricemath_ht_hx::counterflow_effectiveness;
+    use ricemath_ht_hx::uncertain::Measured;
+    use ricemath_ht_hx::uncertain_part3::counterflow_effectiveness_u;
+    // Plain call.
+    let plain = counterflow_effectiveness(2.0_f64, 0.5).unwrap();
+    // Uncertain call: one measured number (value, std_dev) for each input, in the same order.
+    let ntu = Measured::new(2.0_f64, 0.01).unwrap();
+    let cr = Measured::exact(0.5_f64);
+    let result = counterflow_effectiveness_u(ntu, cr).unwrap();
+    assert_eq!(result.value, plain); // the same bits as the plain call
+    println!("{plain}"); // 0.7746003264394359
+    println!("{result}"); // 0.7746003264394359 +/- 0.001381023432008865
+    // A warning: ntu of 0.01 with std_dev 0.01 is within 2 standard deviations of its limit 0.
+    let near = counterflow_effectiveness_u(Measured::new(0.01_f64, 0.01).unwrap(), cr).unwrap();
+    println!("{near}"); // 0.00992553778839195 +/- 0.009851609514676063 (warning: near_limit: ntu)
+    // A bad std_dev.
+    let bad = Measured::new(2.0_f64, -1.0).unwrap_err();
+    println!("{bad}"); // std_dev is negative, infinite or NaN
+}
+
+#[test]
+fn numbers_with_an_uncertainty_page_outputs_match_the_calls() {
+    // Given the example on the new page, when the calls run, then each printed output equals the page.
+    use ricemath_ht_hx::counterflow_effectiveness;
+    use ricemath_ht_hx::uncertain::Measured;
+    use ricemath_ht_hx::uncertain_part3::counterflow_effectiveness_u;
+    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+    let plain = counterflow_effectiveness(2.0_f64, 0.5).unwrap();
+    let cr = Measured::exact(0.5_f64);
+    let result = counterflow_effectiveness_u(Measured::new(2.0_f64, 0.01).unwrap(), cr).unwrap();
+    let near = counterflow_effectiveness_u(Measured::new(0.01_f64, 0.01).unwrap(), cr).unwrap();
+    let bad = Measured::new(2.0_f64, -1.0).unwrap_err();
+    for (printed, comment) in [
+        (format!("{plain}"), "// "),
+        (format!("{result}"), "// "),
+        (format!("{near}"), "// "),
+        (format!("{bad}"), "// "),
+    ] {
+        assert!(
+            page.contains(&format!("{comment}{printed}")),
+            "page lacks {printed}"
+        );
+    }
+}
+
+#[test]
+fn numbers_with_an_uncertainty_page_order_and_links() {
+    // Given the page, when read, then the second section says nothing changes, the index links it.
+    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+    let headings: Vec<&str> = page.lines().filter(|l| l.starts_with("## ")).collect();
+    assert_eq!(headings[1], "## Without uncertainty nothing changes");
+    let readme = include_str!("../README.md");
+    let plain = readme.find("## Quick start").unwrap();
+    let later = readme.find("## Numbers with an uncertainty").unwrap();
+    assert!(plain < later);
+    assert!(!readme[..later].contains("Measured"));
+    assert!(include_str!("../docs/guide/index.md").contains("(numbers-with-an-uncertainty.md)"));
 }

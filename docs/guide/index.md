@@ -30,7 +30,6 @@ Each page gives a runnable example, input units and domains, errors, validation 
 | How do I correct counterflow LMTD for shell-and-tube? F factor, P-R method, largest P | `shell_tube_correction_factor`, `shell_tube_max_p` | [LMTD correction factor](shell-and-tube-lmtd-correction-factor.md) |
 | What heat load and discharge temperatures result from UA? duty, rating, outlet temperature | `rate` | [Duty and outlet temperatures](heat-exchanger-duty-and-outlet-temperatures.md) |
 | How do I choose the flow arrangement at runtime? effectiveness dispatcher | `effectiveness` | [Rating and arrangement selection](heat-exchanger-duty-and-outlet-temperatures.md) |
-
 | How much can my result vary when my inputs are measured? standard deviation, error bar, measured number | `counterflow_effectiveness_u` and the other `_u` functions | [Numbers with an uncertainty](numbers-with-an-uncertainty.md) |
 
 Every README task group has a page. See [release scope](../../PLAN.md) for calculations outside this release.
