@@ -11,6 +11,7 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (`extra-sdist`) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for x86-64-v3 and x86-64-v4 on Linux and Windows (fused multiply-add off, replayed against the baseline results); the normal archives do not change. See `docs/c-api.md`.
 
 - Go: add `U` and `Propagate` forms of `CrossflowUnmixedEffectiveness`, `CrossflowUnmixedEffectivenessApprox`, `CrossflowUnmixedNtu`, the five mixed cross-flow effectiveness and NTU functions, and `CrossflowBothMixedPeak` (one `Result` for each output). Plain calls do not change.
