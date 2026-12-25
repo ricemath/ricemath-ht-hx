@@ -10,6 +10,8 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+mod tool_present;
+use tool_present::tool_present;
 use std::process::{Command, Output};
 
 fn repo() -> &'static Path {
@@ -18,11 +20,7 @@ fn repo() -> &'static Path {
 
 /// True when git starts. Otherwise print a SKIP reason, so the caller can return.
 fn git_available() -> bool {
-    let ok = Command::new("git").arg("--version").output().is_ok();
-    if !ok {
-        eprintln!("SKIP: git cannot start");
-    }
-    ok
+    tool_present("git", "--version")
 }
 
 fn git(args: &[&str]) -> Output {

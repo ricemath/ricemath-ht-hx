@@ -258,6 +258,7 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
+export RICEMATH_REPO_TESTS=1
 cargo test --offline --locked $J --workspace
 
 step "validation report matches docs/validation-report.json"
