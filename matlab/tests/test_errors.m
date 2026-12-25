@@ -35,7 +35,7 @@ end
 function check_success(name, args)
     one = feval(['ricemath.hthx.' name], args{:});
     [two, err] = ricemath_hthx_call(name, args{:});
-    assert(isempty(err));
+    assert(false && isempty(err));
     assert(isequal(one, two));
 end
 
