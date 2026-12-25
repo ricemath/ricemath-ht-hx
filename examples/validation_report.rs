@@ -62,8 +62,8 @@ struct Source {
     args: &'static [&'static str],
     /// The oracle column and the optional route X column of each output value.
     outs: &'static [(&'static str, &'static str)],
-    /// The bound of a row: `None` skips the row. Arguments: is `f32`, function, `o`, `k`, `scale`.
-    bound: fn(bool, &str, f64, f64, f64) -> Option<f64>,
+    /// The bound of a row: NaN skips the row. Arguments: is `f32`, function, `o`, `k`, `scale`.
+    bound: fn(bool, &str, f64, f64, f64) -> f64,
     /// Whether route X is checked, as the test of the function does.
     use_x: bool,
 }
@@ -77,42 +77,42 @@ fn machine_eps(is32: bool) -> f64 {
 }
 
 /// The rule `k * eps * scale` of the generated files.
-fn bound_scaled(is32: bool, _: &str, _: f64, k: f64, scale: f64) -> Option<f64> {
-    Some(k * machine_eps(is32) * scale)
+fn bound_scaled(is32: bool, _: &str, _: f64, k: f64, scale: f64) -> f64 {
+    k * machine_eps(is32) * scale
 }
 
 /// The rule `k * eps * |o|` of the approximation test.
-fn bound_o(is32: bool, _: &str, o: f64, k: f64, _: f64) -> Option<f64> {
-    Some(k * machine_eps(is32) * o.abs())
+fn bound_o(is32: bool, _: &str, o: f64, k: f64, _: f64) -> f64 {
+    k * machine_eps(is32) * o.abs()
 }
 
 /// The rule `4096 * eps * |o|` of the both-mixed F test.
-fn bound_4096(is32: bool, _: &str, o: f64, _: f64, _: f64) -> Option<f64> {
-    Some(4096.0 * machine_eps(is32) * o.abs())
+fn bound_4096(is32: bool, _: &str, o: f64, _: f64, _: f64) -> f64 {
+    4096.0 * machine_eps(is32) * o.abs()
 }
 
 /// Forward shell rows: `k eps |o|` in `f64`, a relative `1e-3` in `f32`, as the shell tests do.
-fn bound_shell_forward(is32: bool, _: &str, o: f64, k: f64, _: f64) -> Option<f64> {
-    Some(if is32 {
+fn bound_shell_forward(is32: bool, _: &str, o: f64, k: f64, _: f64) -> f64 {
+    if is32 {
         1e-3 * o.abs().max(1e-6)
     } else {
         k * f64::EPSILON * o.abs()
-    })
+    }
 }
 
 /// Rows of the `f64` inverse and correction functions of a shell: `k eps |o|`.
-fn bound_shell_inverse(_: bool, _: &str, o: f64, k: f64, _: f64) -> Option<f64> {
-    Some(k * f64::EPSILON * o.abs())
+fn bound_shell_inverse(_: bool, _: &str, o: f64, k: f64, _: f64) -> f64 {
+    k * f64::EPSILON * o.abs()
 }
 
 /// The J2 shell forward rows: `k eps |o|` in `f64`, `2e-3` relative in `f32` on the rows with `k <= 2000`.
-fn bound_shell_j2(is32: bool, _: &str, o: f64, k: f64, _: f64) -> Option<f64> {
+fn bound_shell_j2(is32: bool, _: &str, o: f64, k: f64, _: f64) -> f64 {
     if !is32 {
-        Some(k * f64::EPSILON * o.abs())
+        k * f64::EPSILON * o.abs()
     } else if k > 2000.0 {
-        None
+        f64::NAN
     } else {
-        Some(2e-3 * o.abs().max(1e-2))
+        2e-3 * o.abs().max(1e-2)
     }
 }
 
@@ -227,7 +227,7 @@ fn replay_row<T: Float>(
         Some(i) => number(&c, i)?,
         None => o_first.abs(),
     };
-    if error == "-" && (cx.src.bound)(cx.is32, cx.name, o_first, k, scale).is_none() {
+    if error == "-" && (cx.src.bound)(cx.is32, cx.name, o_first, k, scale).is_nan() {
         return Ok(());
     }
     let mut a: Vec<T> = Vec::new();
@@ -255,7 +255,7 @@ fn replay_row<T: Float>(
     for (i, (oc, xc)) in cx.src.outs.iter().enumerate() {
         let got_i = y.get(i).copied().ok_or("missing output value")?;
         let o = number(&c, cx.need(oc)?)?;
-        let bound = (cx.src.bound)(cx.is32, cx.name, o, k, scale).unwrap_or(0.0);
+        let bound = (cx.src.bound)(cx.is32, cx.name, o, k, scale);
         let unit = machine_eps(cx.is32) * scale;
         if unit > 0.0 {
             tally.worst = tally.worst.max((got_i - o).abs() / unit);
@@ -446,6 +446,14 @@ fn collect_flow_and_rating(lines: &mut Vec<String>) {
 
 /// Entries of the functions that the first release did not report, in the order of `src/lib.rs`.
 fn collect_more(lines: &mut Vec<String>) -> Result<(), String> {
+    collect_more_head(lines)?;
+    collect_more_flow(lines)?;
+    collect_more_temperatures(lines)?;
+    collect_more_shells(lines)
+}
+
+/// The correction factors and the both-mixed inverse.
+fn collect_more_head(lines: &mut Vec<String>) -> Result<(), String> {
     use ricemath_ht_hx as h;
     let g = |f: &'static str, f32: bool| Source {
         file: f,
@@ -495,6 +503,20 @@ fn collect_more(lines: &mut Vec<String>) -> Result<(), String> {
     reference!(lines, "crossflow_both_mixed_peak", inverse, |_, a| one(
         h::crossflow_mixed::crossflow_both_mixed_peak(argument(a, 0)?).map(|p| p[0])
     ));
+    collect_more_flow(lines)
+}
+
+/// The approximation and the stream temperature profiles.
+fn collect_more_flow(lines: &mut Vec<String>) -> Result<(), String> {
+    use ricemath_ht_hx as h;
+    let two = |f: &'static str, f32f: &'static str| Source {
+        file: f,
+        file32: Some(f32f),
+        args: &["a1", "a2"],
+        outs: &[("o", "x")],
+        bound: bound_scaled,
+        use_x: true,
+    };
     let approx = Source {
         outs: &[("o", "")],
         bound: bound_o,
@@ -547,8 +569,7 @@ fn collect_more(lines: &mut Vec<String>) -> Result<(), String> {
         )
         .map(|r| vec![r[0].to_f64(), r[1].to_f64()])
     });
-    collect_more_temperatures(lines)?;
-    collect_more_shells(lines)
+    Ok(())
 }
 
 /// The temperature-based, sizing and series functions of the second group.
@@ -602,6 +623,21 @@ fn collect_more_temperatures(lines: &mut Vec<String>) -> Result<(), String> {
         argument(a, 0)?,
         argument(a, 1)?
     )));
+    collect_more_sizing(lines)
+}
+
+/// Sizing and series functions.
+fn collect_more_sizing(lines: &mut Vec<String>) -> Result<(), String> {
+    use ricemath_ht_hx as h;
+    let six = |f: &'static str, f32f: &'static str| Source {
+        file: f,
+        file32: Some(f32f),
+        args: &["a1", "a2", "a3", "a4", "a5", "a6"],
+        outs: &[("o", "x")],
+        bound: bound_scaled,
+        use_x: true,
+    };
+    let sizing = || six("sizing.tsv", "sizing_f32.tsv");
     reference!(lines, "size_ua", sizing(), |v, a| one(h::rating::size_ua(
         arrangement_of(v)?,
         argument(a, 0)?,
@@ -660,15 +696,14 @@ fn collect_more_temperatures(lines: &mut Vec<String>) -> Result<(), String> {
 /// The TEMA F, J, J2 and X shell functions.
 fn collect_more_shells(lines: &mut Vec<String>) -> Result<(), String> {
     use ricemath_ht_hx as h;
-    let shell =
-        |f: &'static str, f32: bool, bound: fn(bool, &str, f64, f64, f64) -> Option<f64>| Source {
-            file: f,
-            file32: if f32 { Some(f) } else { None },
-            args: &["a1", "a2"],
-            outs: &[("o", "")],
-            bound,
-            use_x: false,
-        };
+    let shell = |f: &'static str, f32: bool, bound: fn(bool, &str, f64, f64, f64) -> f64| Source {
+        file: f,
+        file32: if f32 { Some(f) } else { None },
+        args: &["a1", "a2"],
+        outs: &[("o", "")],
+        bound,
+        use_x: false,
+    };
     macro_rules! shells {
         ($file:literal, $p:ident, $ntu1:ident, $f:ident, $name_p:literal, $name_n:literal, $name_f:literal, $module:ident, $bp:expr) => {
             reference!(lines, $name_p, shell($file, true, $bp), |_, a| one(
