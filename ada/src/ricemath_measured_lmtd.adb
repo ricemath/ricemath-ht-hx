@@ -145,11 +145,11 @@ package body Ricemath_Measured_Lmtd is
           (B,
            (Ea, Sqrt (T_Hot_In.Std_Dev**2 + T_Cold_Out.Std_Dev**2)),
            (Eb, Sqrt (T_Hot_Out.Std_Dev**2 + T_Cold_In.Std_Dev**2)),
-           [P (1), P (2), -P (2), -P (1)],
+           [P (1), P (2), -P (2), -P (1), 0.0, 0.0],
            [T_Hot_In.Std_Dev,
             T_Hot_Out.Std_Dev,
             T_Cold_In.Std_Dev,
-            T_Cold_Out.Std_Dev],
+            T_Cold_Out.Std_Dev, 0.0, 0.0],
            4,
            Corr);
    end Counterflow_Lmtd;
@@ -179,11 +179,11 @@ package body Ricemath_Measured_Lmtd is
           (B,
            (Ea, Sqrt (T_Hot_In.Std_Dev**2 + T_Cold_In.Std_Dev**2)),
            (Eb, Sqrt (T_Hot_Out.Std_Dev**2 + T_Cold_Out.Std_Dev**2)),
-           [P (1), P (2), -P (1), -P (2)],
+           [P (1), P (2), -P (1), -P (2), 0.0, 0.0],
            [T_Hot_In.Std_Dev,
             T_Hot_Out.Std_Dev,
             T_Cold_In.Std_Dev,
-            T_Cold_Out.Std_Dev],
+            T_Cold_Out.Std_Dev, 0.0, 0.0],
            4,
            Corr);
    end Parallel_Flow_Lmtd;
