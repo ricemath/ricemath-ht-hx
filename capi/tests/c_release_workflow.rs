@@ -190,14 +190,20 @@ fn given_level_builds_when_read_then_fma_is_off_and_replay_runs() {
     // Replay results come from the baseline build and the check runs before packing.
     let replay = workflow.find("test_replay.py").unwrap_or(usize::MAX);
     let pack = workflow.find("Pack with stable entry order").unwrap_or(0);
-    assert!(replay < pack, "replay must run before the archive is packed");
+    assert!(
+        replay < pack,
+        "replay must run before the archive is packed"
+    );
 }
 
 // Given the C docs, when read, then the archive table lists the normal archive first.
 #[test]
 fn given_c_docs_when_read_then_level_archives_are_documented() {
     let docs = read("docs/c-api.md");
-    let table = docs.split("## Prebuilt archives").nth(1).unwrap_or_default();
+    let table = docs
+        .split("## Prebuilt archives")
+        .nth(1)
+        .unwrap_or_default();
     let normal = table.find("| Normal").expect("normal row");
     for level in ["x86-64-v3", "x86-64-v4"] {
         let at = table.find(&format!("-{level}.")).expect(level);
