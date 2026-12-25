@@ -40,31 +40,12 @@ fn hex(values: &[f64]) -> String {
         .join(",")
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one replay row: parse, call, check, print"
-)]
-fn row<T: Float>(
+fn build_args(
     name: &str,
-    line: &str,
-    header: &[&str],
-    at: &str,
-    out: &mut impl Write,
-) -> Result<usize> {
-    let fields: Vec<_> = line.split('\t').collect();
-    if fields.len() != header.len() {
-        return Err(format!("{at}: wrong column count").into());
-    }
-    let cols: BTreeMap<_, _> = header.iter().copied().zip(fields).collect();
-    let function = FUNCTION_NAMES
-        .iter()
-        .position(|n| n.to_str().ok() == Some(name))
-        .ok_or("unknown function")?;
-    let variant = cols
-        .get("variant")
-        .or_else(|| cols.get("arrangement"))
-        .copied()
-        .unwrap_or("-");
+    function: usize,
+    cols: &BTreeMap<&str, &str>,
+    variant: &str,
+) -> Result<Vec<f64>> {
     let mut args = Vec::new();
     if let (Some(p), Some(r)) = (cols.get("p"), cols.get("r")) {
         args.extend([p.parse::<f64>()?, r.parse::<f64>()?]);
@@ -86,6 +67,31 @@ fn row<T: Float>(
     if matches!(function, 15 | 20 | 21 | 33..=36) {
         args.splice(0..0, arrangement(variant)?);
     }
+    Ok(args)
+}
+
+fn row<T: Float>(
+    name: &str,
+    line: &str,
+    header: &[&str],
+    at: &str,
+    out: &mut impl Write,
+) -> Result<usize> {
+    let fields: Vec<_> = line.split('\t').collect();
+    if fields.len() != header.len() {
+        return Err(format!("{at}: wrong column count").into());
+    }
+    let cols: BTreeMap<_, _> = header.iter().copied().zip(fields).collect();
+    let function = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_str().ok() == Some(name))
+        .ok_or("unknown function")?;
+    let variant = cols
+        .get("variant")
+        .or_else(|| cols.get("arrangement"))
+        .copied()
+        .unwrap_or("-");
+    let args = build_args(name, function, &cols, variant)?;
     let mut values = Vec::new();
     let (status, field, error) = match call::<T>(u32::try_from(function)?, &args, &mut values) {
         Ok(()) => (0, String::new(), "-".into()),
