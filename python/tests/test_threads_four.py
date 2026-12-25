@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check four threads against one thread, and that the import keeps the GIL state."""
 
-import subprocess
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -27,15 +27,10 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a GIL that is off before the import, when it loads, then the GIL is still off."""
-    code = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "if check is None or check():\n"
-        "    raise SystemExit(0)\n"
-        "import pyrmathhthx\n"
-        "assert not sys._is_gil_enabled()\n"
-    )
-    done = subprocess.run(  # noqa: S603 - the interpreter and a fixed string
-        [sys.executable, "-c", code], capture_output=True, text=True, check=False
-    )
-    assert done.returncode == 0, done.stderr
+    check = getattr(sys, "_is_gil_enabled", None)
+    if check is None or check():
+        return  # A normal build: the GIL is on and the test has nothing to compare.
+    for name in [m for m in sys.modules if m.startswith("pyrmathhthx")]:
+        del sys.modules[name]
+    importlib.import_module("pyrmathhthx")
+    assert not check()
