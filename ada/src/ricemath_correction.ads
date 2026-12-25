@@ -19,4 +19,7 @@ package Ricemath_Correction with SPARK_Mode => Off, Pure is
    --  Invalid_Input: p, r, shell_passes or both-mixed arrangement. Inverse errors propagate.
    function Correction_Factor
      (A : Ricemath_Ht_Hx.Arrangement; P, R : Real) return Result;
+   --  Dimensionless F=NTU_counterflow/NTU_both_mixed; R>1 uses P*R and 1/R; F=1 at P=0.
+   --  Invalid_Input: p, r in order. No_Value: P times R at or above 1, or above the peak.
+   function Crossflow_Both_Mixed_Correction_Factor (P, R : Real) return Result;
 end Ricemath_Correction;
