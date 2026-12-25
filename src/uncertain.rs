@@ -477,7 +477,8 @@ fn check_correlation<T: Float, const N: usize>(
                 }
                 put(&mut l, i, i, if s > 0.0 { Float::sqrt(s) } else { 0.0 });
             } else if at(&l, j, j) > tol {
-                put(&mut l, i, j, s / at(&l, j, j));
+                let q = s / at(&l, j, j);
+                put(&mut l, i, j, q);
             } else if s.abs() > tol.sqrt() {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not positive semidefinite",
@@ -512,9 +513,9 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
         None => None,
     };
     let value = plain(values)?;
-    let v64 = values.map(|x| x.to_f64());
+    let v64 = values.map(Float::to_f64);
     let g = grad(v64)?;
-    let u = std_devs.map(|x| x.to_f64());
+    let u = std_devs.map(Float::to_f64);
     for ((gi, ui), lim) in g.iter().zip(u.iter()).zip(limits.iter()) {
         if !gi.is_finite() && (strict || *ui > 0.0) {
             return Err(UncertainError::Unavailable(Unavailable { reason: lim.0 }));
