@@ -116,3 +116,31 @@ func CorrectionFactor[T Float](arrangement Arrangement, p, r T) (T, error) {
 	}
 	return value(nc / na)
 }
+
+// CrossflowBothMixedCorrectionFactor returns dimensionless F=NTU_counterflow/NTU_both_mixed for crossflow
+// with both fluids mixed, using P*R and 1/R for R>1; P=0 gives 1.
+// InvalidInputError checks p then r; NoValueError means P times R is at or above 1, or above the peak.
+func CrossflowBothMixedCorrectionFactor[T Float](p, r T) (T, error) {
+	if err := firstInputError(checkP(p), checkNonNegative("r", r)); err != nil {
+		return 0, err
+	}
+	if p == 0 {
+		return value(T(1))
+	}
+	v, cr := p, r
+	if r > 1 {
+		v, cr = p*r, T(1)/r
+	}
+	if v >= 1 {
+		return 0, &NoValueError{Reason: "P times R is at or above 1"}
+	}
+	nc, err := CounterflowNtu(v, cr)
+	if err != nil {
+		return 0, err
+	}
+	nb, err := CrossflowBothMixedNtu(v, cr)
+	if err != nil {
+		return 0, err
+	}
+	return value(nc / nb)
+}
