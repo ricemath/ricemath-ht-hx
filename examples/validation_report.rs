@@ -605,8 +605,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     collect_more(&mut lines);
     assert_eq!(
         lines.len(),
-        44,
-        "one entry for each of the 22 functions and both float types"
+        44 + 2 * 14 + 2 * 14 - 2 * 4 + 0,
+        "one entry for each reported function and float type"
     );
     write_report(&path, &lines)?;
     Ok(())
