@@ -556,6 +556,7 @@ cargo build --offline --locked $J --release --target x86_64-pc-windows-gnu -p ri
 XLL_INC="-I capi/include -I excel-xll/src"
 XLL_WARN="-std=c11 -Wall -Wextra -Wpedantic -Werror"
 XLL_LIB=target/x86_64-pc-windows-gnu/release/libricemath_ht_hx_capi.a
+python3 -I tools/gen_xll_uncertain.py --check
 for f in excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c; do
   x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -fanalyzer -c "$f" -o target/excel-xll/check.o
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet "$f" -- --target=x86_64-w64-windows-gnu -std=c11 $XLL_INC -isystem /usr/x86_64-w64-mingw32/include
@@ -572,7 +573,7 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
   XDG_RUNTIME_DIR="$(mktemp -d /tmp/hx-xdg.XXXXXX)"
   chmod 700 "$XDG_RUNTIME_DIR"
   export XDG_RUNTIME_DIR
-  WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h
+  WINEPREFIX="$PWD/target/excel-xll/wine" WINEDEBUG=-all wine target/excel-xll/harness.exe hx.xll target/excel-xll/fixture_results.tsv tests/fixtures capi/include/ricemath_hx.h capi/include/ricemath_ht_hx_uncertain.h
   rm -rf "$XDG_RUNTIME_DIR"
 )
 

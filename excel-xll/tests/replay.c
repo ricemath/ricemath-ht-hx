@@ -30,6 +30,11 @@ XLOPER12 *invoke(FARPROC proc, size_t count, const double *a) {
     case 4: { XLOPER12 *(__stdcall *fn)(double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3]); }
     case 6: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5]); }
     case 7: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); }
+    case 8: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]); }
+    case 9: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8]); }
+    case 10: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9]); }
+    case 11: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10]); }
+    case 12: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11]); }
     default: return NULL;
     }
 }
@@ -120,6 +125,31 @@ static int native_equal(unsigned long function, const double *a, const double *w
     for (size_t i = 0; i < count; ++i) { if (!same_bits(values[i], want[i])) { return 0; } }
     return 1;
 }
+/* Kind of each function in `names`: P reals only, A arrangement first, T count last. */
+static const char u_kinds[] = "PPPPPPPPPPPPPTTAPPPPAATTTTTTPPPPPAAAA";
+static int u_equal_result(const XLOPER12 *got, const double *want, size_t count) {
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)count || got->val.array.columns != 3 || got->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        const XLOPER12 *value = &got->val.array.lparray[3 * i];
+        const XLOPER12 *spread = &value[1];
+        if (value->xltype != xltypeNum || !same_bits(value->val.num, want[i]) || spread->xltype != xltypeNum || spread->val.num != 0.0) { return 0; }
+    }
+    return count != 0;
+}
+/* With a zero standard deviation the uncertain form gives the plain value, a zero spread and no error. */
+static int u_replay(HMODULE module, unsigned long function, const double *a, size_t argc, const double *want, size_t count, int status) {
+    double u[12] = {0}; size_t n = 0; size_t i; char symbol[140]; FARPROC proc; const char kind = u_kinds[function];
+    (void)snprintf(symbol, sizeof symbol, "xll_%s_u", names[function]);
+    proc = GetProcAddress(module, symbol);
+    if (proc == NULL) { return 1; }
+    for (i = 0; i < argc; ++i) {
+        const int is_int = (kind == 'A' && i < 2) || (kind == 'T' && i + 1 == argc);
+        u[n++] = a[i];
+        if (!is_int) { u[n++] = 0.0; }
+    }
+    if (status != 0) { return equal_result(invoke(proc, n, u), NULL, 0, status); }
+    return u_equal_result(invoke(proc, n, u), want, count);
+}
 static void replay_row(HMODULE module, const char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
         char fn_text[16]; char status_text[16];
@@ -142,7 +172,35 @@ static void replay_row(HMODULE module, const char *line, unsigned long *total, u
         if (!equal_result(invoke(proc, argc, a), want, count, (int)status) || (status == 0 && !native_equal(function, a, want, count))) {
             if (*differences < 10) { fprintf(stderr, "%s: %s differs\n", at, symbol); }
             ++*differences;
-        } else if (status == 0) { seen[function] = 1; }
+        } else if (status == 0) { seen[function] |= 1; }
+        if (!u_replay(module, function, a, argc, want, count, (int)status)) {
+            if (*differences < 10) { fprintf(stderr, "%s: %s_u differs\n", at, symbol); }
+            ++*differences;
+        } else if (status == 0) { seen[function] |= 2; }
+}
+/* Functions of the F factor row have no rows in the results file: the uncertain form with a zero
+ * standard deviation must give the native plain value, a zero spread and no note. */
+typedef int32_t (*plain_two)(double, double, double *, rm_hx_error_detail *);
+static int u_extra_replay(HMODULE module) {
+    static const struct { const char *name; plain_two fn; double a0; double a1; } rows[] = {
+#define EXTRA(n, x, y) {#n, rm_hx_##n, x, y},
+        EXTRA(crossflow_both_mixed_correction_factor, 0.4, 0.5)
+        EXTRA(shell_f_p, 1.0, 0.5) EXTRA(shell_f_ntu1, 0.4, 0.5) EXTRA(shell_f_correction_factor, 0.4, 0.5)
+        EXTRA(shell_j_p, 1.0, 0.5) EXTRA(shell_j_ntu1, 0.4, 0.5) EXTRA(shell_j_correction_factor, 0.4, 0.5)
+        EXTRA(shell_x_p, 1.0, 0.5) EXTRA(shell_x_ntu1, 0.4, 0.5) EXTRA(shell_x_correction_factor, 0.4, 0.5)
+        EXTRA(shell_j2_p, 1.0, 0.5) EXTRA(shell_j2_ntu1, 0.4, 0.5) EXTRA(shell_j2_correction_factor, 0.4, 0.5)
+#undef EXTRA
+    };
+    int failures = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        char symbol[140]; double want = 0; FARPROC proc; const double u[4] = {rows[i].a0, 0.0, rows[i].a1, 0.0};
+        (void)snprintf(symbol, sizeof symbol, "xll_%s_u", rows[i].name);
+        proc = GetProcAddress(module, symbol);
+        if (proc == NULL || rows[i].fn(rows[i].a0, rows[i].a1, &want, NULL) != RM_HX_OK || !u_equal_result(invoke(proc, 4, u), &want, 1)) {
+            fprintf(stderr, "no valid replay: %s\n", symbol); ++failures;
+        }
+    }
+    return failures;
 }
 int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
@@ -160,8 +218,11 @@ int replay(HMODULE module, const char *path) {
     for (i = 0; i < 37; ++i) {
         char symbol[128];
         (void)snprintf(symbol, sizeof symbol, "xll_%s", names[i]);
-        if (GetProcAddress(module, symbol) != NULL && !seen[i]) { fprintf(stderr, "no valid replay: %s\n", symbol); ++differences; }
+        if (GetProcAddress(module, symbol) != NULL && !(seen[i] & 1)) { fprintf(stderr, "no valid replay: %s\n", symbol); ++differences; }
+        (void)snprintf(symbol, sizeof symbol, "xll_%s_u", names[i]);
+        if (GetProcAddress(module, symbol) == NULL || !(seen[i] & 2)) { fprintf(stderr, "no valid replay: %s\n", symbol); ++differences; }
     }
+    differences += (unsigned long)u_extra_replay(module);
     printf("XLL replay: %lu rows, %lu unregistered, %lu differences (%lu total)\n", replayed, skipped, differences, total);
     return differences != 0;
 }
