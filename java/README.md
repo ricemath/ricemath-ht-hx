@@ -1074,6 +1074,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Uncertain overloads
 
+Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.
+
 Every method that `docs/uncertainty-scope.md` marks as in scope has an overload with the same name whose real inputs are all `Measured` (a value and a standard deviation), in the plain order. Inputs that are exact (the arrangement, the passes, the number of units) keep their plain types. A method with one output returns an `UncertainResult`; a method with several outputs returns a `List<UncertainResult>` in the order of the plain result. The value has the bits of the plain result. A plain call with `double` or `float` arguments needs no cast.
 
 Plain calls do not change. A call with `double` or `float` arguments returns the same bits as before.

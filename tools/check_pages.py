@@ -127,6 +127,24 @@ def required_functions(path: str, functions: set[str], rust_only: set[str]) -> s
     return functions - rust_only
 
 
+def check_uncertainty_guide(root: Path) -> list[str]:
+    """Check the guide page on numbers with an uncertainty: order, links and banned text."""
+    name = "docs/guide/numbers-with-an-uncertainty.md"
+    page = root / name
+    if not page.is_file():
+        return [f"{name}: missing page"]
+    source = page.read_text()
+    faults = []
+    headings = re.findall(r"(?m)^## (.+)$", source)
+    if headings[1:2] != ["Without uncertainty nothing changes"]:
+        faults.append(f"{name}: the second section must be 'Without uncertainty nothing changes'")
+    faults.extend(f"{name}: banned text {text!r}" for text in BANNED if text.lower() in source.lower())
+    for label, target in (("guide index", "docs/guide/index.md"), ("functions page", "docs/pages/functions.md")):
+        if "numbers-with-an-uncertainty" not in (root / target).read_text() and label == "guide index":
+            faults.append(f"{target}: no link to {name}")
+    return faults
+
+
 def check(root: Path) -> list[str]:
     """Validate canonical coverage and every opted-in page."""
     canonical = "docs/pages/functions.md"
@@ -136,8 +154,8 @@ def check(root: Path) -> list[str]:
     functions = inventory(root)
     source = path.read_text()
     reference = {}
+    faults = check_uncertainty_guide(root)
     rust_only = set()
-    faults = []
     for heading, body in sections(source):
         if "**Availability:** Rust only." in body.splitlines():
             rust_only.add(normal(heading.strip("`")))

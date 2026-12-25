@@ -30,6 +30,8 @@ The copybooks `RMHXCONST` (status and arrangement codes) and `RMHXTYPES` (result
 
 ## Numbers with an uncertainty (optional)
 
+Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.
+
 You do not need this section to use the library. Add it when an input has a standard deviation.
 
 Copy `RMHXUDATA` into WORKING-STORAGE and `RMHXUCALL` into the PROCEDURE DIVISION after `STOP RUN`. Each
