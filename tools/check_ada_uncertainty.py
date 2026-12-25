@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Coverage checker: C uncertainty forms (`_u` or `_propagate`) against the Ada package specifications.
 
 Lists the functions of the header that have no same-name Ada function taking a Measured.
