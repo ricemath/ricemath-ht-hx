@@ -71,7 +71,6 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
       function Run (Key : String; X : Reals) return Measured_Results is
          function M (I : Positive) return Measured is (Meas_Of (X (I)));
          function Parts (K : String; I : Positive) return String is
-            Pos : Natural := K'First;
             Cnt : Natural := 1;
             First : Natural := K'First;
          begin
@@ -84,7 +83,6 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
                   First := J + 1;
                end if;
             end loop;
-            pragma Unreferenced (Pos);
             return K (First .. K'Last);
          end Parts;
          Fn   : constant String := Parts (Key, 2);
@@ -136,8 +134,23 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
          return [];
       end Run;
 
-      --  Given each reference row of a new form, the gradient agrees; the output is the last
-      --  field of the key (hot, cold, duty, t_hot_out, t_cold_out), else the only output.
+      --  Index of the output named by the last field of the key.
+      function Output_Index (Key : String) return Positive is
+         Colon : Natural := 0;
+      begin
+         for J in Key'Range loop
+            if Key (J) = ':' then
+               Colon := J;
+            end if;
+         end loop;
+         declare
+            Last : constant String := Key (Colon + 1 .. Key'Last);
+         begin
+            return (if Last in "cold" | "t_hot_out" then 2 elsif Last = "t_cold_out" then 3 else 1);
+         end;
+      end Output_Index;
+
+      --  Given each reference row of a new form, the gradient agrees with the reference.
       procedure Reference is
          File : Ada.Text_IO.File_Type;
          Seen : Natural := 0;
@@ -151,45 +164,32 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
                Key  : constant String := Line (Line'First .. T1 - 1);
                P3   : constant Boolean := Key'Length > 3 and then Key (Key'First .. Key'First + 2) = "p3:";
                T3   : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T2 + 1);
+               T4   : constant Natural := (if T3 = 0 then 0 else Ada.Strings.Fixed.Index (Line, Tab, T3 + 1));
+               Xs    : constant Reals :=
+                 (if P3 then Split (Line (T1 + 1 .. T2 - 1))
+                  else Split (Line (T1 + 1 .. T2 - 1) & "," & Line (T2 + 1 .. T3 - 1)));
+               Wants : constant Reals :=
+                 (if P3 then Split (Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1)))
+                  else Split (Line (T3 + 1 .. T4 - 1) & "," & Line (T4 + 1 .. Line'Last)));
+               R     : constant Measured_Results := Run ((if P3 then Key else "p3:" & Key), Xs);
             begin
-               if (P3 and then Key (Key'First + 3 .. Key'First + 12) /= "counterflo"
-                   and then Key (Key'First + 3 .. Key'First + 12) /= "parallel_f"
-                   and then Key (Key'First + 3 .. Key'First + 12) /= "phase_chan")
-                 or else Key (Key'First .. Key'First + 1) = "cr"
-                 or else Key in "counterflow_temperatures_at" | "x"
-                 or else (P3 and then Key (Key'First + 3 .. Key'First + 8) = "counte"
-                          and then Key (Key'First + 3 .. Key'First + 28) = "counterflow_temperatures_at")
-                 or else (P3 and then Key (Key'First + 3 .. Key'First + 12) = "parallel_f"
-                          and then Key'Length > 33)
-               then
+               if R'Length > 0 then
                   declare
-                     Xs    : constant Reals :=
-                       (if P3 then Split (Line (T1 + 1 .. T2 - 1))
-                        else Split (Line (T1 + 1 .. T2 - 1) & "," & Line (T2 + 1 .. T3 - 1)));
-                     Wants : constant Reals :=
-                       (if P3 then Split (Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1)))
-                        else Split (Line (Ada.Strings.Fixed.Index (Line, Tab, T3 + 1) + 1 .. Line'Last) & ""));
-                     Name  : constant String := (if P3 then Key (Key'First + 3 .. Key'Last) else Key);
-                     Out_I : constant Positive :=
-                       (if Name'Length >= 5 and then Name (Name'Last - 3 .. Name'Last) in ":cold" | "t_cold_out"
-                        then 2 else 1);
-                     R     : constant Measured_Results := Run ("p3:" & Name, Xs);
+                     G : constant Meas.Measured_Result := R (R'First + Output_Index (Key) - 1);
                   begin
-                     if R'Length > 0 then
-                        Assert (R (1).Ok, "form ok " & Key);
-                        for I in Wants'Range loop
-                           if R (Out_I).Ok and then I <= Meas.Max_Inputs then
-                              Assert (Near (R (Out_I).Grad (I), Wants (I)), "gradient " & Key);
-                           end if;
-                        end loop;
-                        Seen := Seen + 1;
-                     end if;
+                     Assert (G.Ok, "form ok " & Key);
+                     --  The first value of a p3 row is a gradient of the output; the
+                     --  non-p3 rows hold value, then the gradient.
+                     for I in Wants'Range loop
+                        Assert (Near (G.Grad (I), Wants (I)), "gradient " & Key & Natural'Image (I));
+                     end loop;
                   end;
+                  Seen := Seen + 1;
                end if;
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Seen > 0, "rows replayed");
+         Assert (Seen > 40, "rows replayed");
       end Reference;
    begin
       Reference;
