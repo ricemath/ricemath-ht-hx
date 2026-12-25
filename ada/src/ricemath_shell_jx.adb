@@ -28,8 +28,7 @@ package body Ricemath_Shell_Jx is
    begin
       if not (Is_Finite (P) and then P >= 0.0 and then P <= 1.0) then
          return
-           Failure
-             (Invalid ("p", "must be finite, at least 0 and at most 1"));
+           Failure (Invalid ("p", "must be finite, at least 0 and at most 1"));
       end if;
       return Non_Negative ("r", R);
    end Check_P_R;
@@ -288,15 +287,15 @@ package body Ricemath_Shell_Jx is
 
    function J2_P (Ntu1, R : Real) return Real;
    function J2_P (Ntu1, R : Real) return Real is
-      A  : constant Real := Ntu1 * R * 0.5;
-      N  : constant Real := Ntu1;
-      Z  : constant Real := 0.0;
-      Ma : constant Mat3 :=
+      A   : constant Real := Ntu1 * R * 0.5;
+      N   : constant Real := Ntu1;
+      Z   : constant Real := 0.0;
+      Ma  : constant Mat3 :=
         Expm3
           ([[A * 0.5, Z, -A * 0.5],
             [Z, -A * 0.5, A * 0.5],
             [N * 0.5, N * 0.5, -N]]);
-      Mb : constant Mat3 :=
+      Mb  : constant Mat3 :=
         Expm3
           ([[-A * 0.5, Z, A * 0.5],
             [Z, A * 0.5, -A * 0.5],
@@ -340,15 +339,14 @@ package body Ricemath_Shell_Jx is
 
    procedure J2_Peak (R : Real; X_Peak, P_Peak : out Real);
    procedure J2_Peak (R : Real; X_Peak, P_Peak : out Real) is
-      Gold   : constant Real := Real (0.618_033_988_749_894_9);
-      Top    : constant Real :=
-        Minimum (J2_Ntu_Max, J2_Stiff_Max / (1.0 + R));
-      Lo     : Real := 0.0;
-      Hi     : Real := Top;
-      X1     : Real := Hi - Gold * (Hi - Lo);
-      X2     : Real := Lo + Gold * (Hi - Lo);
-      F1     : Real := J2_P (X1, R);
-      F2     : Real := J2_P (X2, R);
+      Gold : constant Real := Real (0.618_033_988_749_894_9);
+      Top  : constant Real := Minimum (J2_Ntu_Max, J2_Stiff_Max / (1.0 + R));
+      Lo   : Real := 0.0;
+      Hi   : Real := Top;
+      X1   : Real := Hi - Gold * (Hi - Lo);
+      X2   : Real := Lo + Gold * (Hi - Lo);
+      F1   : Real := J2_P (X1, R);
+      F2   : Real := J2_P (X2, R);
    begin
       for Step in 1 .. 80 loop
          if F1 < F2 then

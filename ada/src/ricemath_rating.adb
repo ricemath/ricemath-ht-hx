@@ -119,8 +119,8 @@ package body Ricemath_Rating is
       end case;
    end Ntu;
    function Size_Ua
-     (Layout                                   : Arrangement;
-      T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Real) return Types.Result
+     (Layout : Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Real)
+      return Types.Result
    is
       function Bad (Name, Reason : String) return Types.Result
       is (Types.Failure (Invalid (Name, Reason)));
@@ -209,8 +209,7 @@ package body Ricemath_Rating is
      (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Real) return Pair_Result
    is
       R : constant Rating_Result :=
-        Rate
-          ((Kind => Parallel_Flow), T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua);
+        Rate ((Kind => Parallel_Flow), T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua);
       B : Real;
       Q : Real;
    begin
