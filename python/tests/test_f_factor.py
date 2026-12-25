@@ -20,7 +20,7 @@ def _rows(name: str) -> list[list[str]]:
     ]
 
 
-def _bound(name: str, *, single: bool, o: float, k: float) -> float | None:
+def _bound(name: str, o: float, k: float, *, single: bool) -> float | None:
     """Return the bound that tests/shell_f_h.rs and tests/shell_j_x.rs use; None skips the row."""
     if single:
         if name == "shell_j2_p":
@@ -35,7 +35,7 @@ def test_shell_rows_agree_with_reference(file: str, *, single: bool) -> None:
     """Given the ODE reference rows, when each shell function runs, then it is within bound."""
     count = 0
     for name, a1, a2, o, k in _rows(file):
-        bound = _bound(name, single=single, float(o), float(k))
+        bound = _bound(name, float(o), float(k), single=single)
         if bound is None:
             continue
         got = getattr(hx, name + ("_f32" if single else ""))(float(a1), float(a2))
