@@ -1,6 +1,6 @@
 # ricemath-ht-hx
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-ht-hx/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-hx/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-ht-hx/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-hx/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-ht-hx/blob/main/cobol/README.md)
 
 This library helps you calculate how much heat moves between two flowing liquids or gases.
 A heat exchanger is a device that moves heat from one flow to another.
@@ -26,7 +26,7 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 
 For Perl, run `cpanm Math::RiceMath::HtHx`. See [docs/perl.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) for the steps.
 
-For Ada, run `alr with ricemath_ht_hx`. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) for the steps.
+For Ada, the package is not in the Alire index yet. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) for the steps from the source.
 
 For Rust, run this command in your project:
 
@@ -2725,7 +2725,7 @@ Floating point is a computer number format with limited accuracy. `f64` has abou
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has 44 entries: 22 functions, each for `f64` and `f32`.
+The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, for `f64` and for `f32` where the reference rows cover both. A function with no reference rows is not in it.
 It records 3,107 `f64` rows (318 rows that expect an error, 2,734 rows that compare with numpy and scipy) and 3,017 `f32` rows (328 rows that expect an error, 2,638 rows that compare with numpy and scipy).
 What was compared:
 

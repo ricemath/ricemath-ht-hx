@@ -21,6 +21,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Excel", "docs/excel.md"),
         *((f"{label} (under construction)", f"docs/pages/under-construction.md#{key}")
           for key, label in (("php", "PHP"), ("swift", "Swift"), ("vb", "Visual Basic"))),
+        ("COBOL", "cobol/README.md"),
     )
 )
 FOOTER = (
