@@ -1,6 +1,7 @@
 package hthx
 
 import (
+	"os"
 	"strings"
 	"testing"
 )
