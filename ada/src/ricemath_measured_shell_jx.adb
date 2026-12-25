@@ -2,7 +2,8 @@ package body Ricemath_Measured_Shell_Jx is
    use Diff;
 
    function Shell_F_P
-        (Ntu1, R : Measured; Corr : Correlation)
+        (Ntu1, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -25,7 +26,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_F_P (Ntu1, R, Identity (2)));
 
    function Shell_F_Ntu1
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -48,7 +50,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_F_Ntu1 (P, R, Identity (2)));
 
    function Shell_F_Correction_Factor
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -71,7 +74,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_F_Correction_Factor (P, R, Identity (2)));
 
    function Shell_J_P
-        (Ntu1, R : Measured; Corr : Correlation)
+        (Ntu1, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -94,7 +98,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_J_P (Ntu1, R, Identity (2)));
 
    function Shell_J_Ntu1
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -117,7 +122,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_J_Ntu1 (P, R, Identity (2)));
 
    function Shell_J_Correction_Factor
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -140,7 +146,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_J_Correction_Factor (P, R, Identity (2)));
 
    function Shell_X_P
-        (Ntu1, R : Measured; Corr : Correlation)
+        (Ntu1, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -163,7 +170,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_X_P (Ntu1, R, Identity (2)));
 
    function Shell_X_Ntu1
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -186,7 +194,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_X_Ntu1 (P, R, Identity (2)));
 
    function Shell_X_Correction_Factor
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -209,7 +218,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_X_Correction_Factor (P, R, Identity (2)));
 
    function Shell_J2_P
-        (Ntu1, R : Measured; Corr : Correlation)
+        (Ntu1, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -232,7 +242,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_J2_P (Ntu1, R, Identity (2)));
 
    function Shell_J2_Ntu1
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -255,7 +266,8 @@ package body Ricemath_Measured_Shell_Jx is
    is (Shell_J2_Ntu1 (P, R, Identity (2)));
 
    function Shell_J2_Correction_Factor
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs

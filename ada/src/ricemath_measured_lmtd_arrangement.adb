@@ -2,7 +2,12 @@ package body Ricemath_Measured_Lmtd_Arrangement is
    use Diff;
 
    function Mean_Temperature_Difference
-        (A : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Measured; Corr : Correlation)
+        (A : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Hot_Out : Measured;
+         T_Cold_In : Measured;
+         T_Cold_Out : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -20,12 +25,22 @@ package body Ricemath_Measured_Lmtd_Arrangement is
    end Mean_Temperature_Difference;
 
    function Mean_Temperature_Difference
-        (A : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Measured)
+        (A : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Hot_Out : Measured;
+         T_Cold_In : Measured;
+         T_Cold_Out : Measured)
          return Measured_Result
    is (Mean_Temperature_Difference (A, T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Identity (4)));
 
    function Ua_From_Temperatures
-        (A : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Measured; Corr : Correlation)
+        (A : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Hot_Out : Measured;
+         T_Cold_In : Measured;
+         T_Cold_Out : Measured;
+         Duty : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -43,7 +58,12 @@ package body Ricemath_Measured_Lmtd_Arrangement is
    end Ua_From_Temperatures;
 
    function Ua_From_Temperatures
-        (A : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty : Measured)
+        (A : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Hot_Out : Measured;
+         T_Cold_In : Measured;
+         T_Cold_Out : Measured;
+         Duty : Measured)
          return Measured_Result
    is (Ua_From_Temperatures (A, T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Duty, Identity (5)));
 

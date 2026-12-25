@@ -17,39 +17,89 @@ package Ricemath_Measured_Rating with SPARK_Mode => Off, Pure is
    --  The gradient is a numeric difference of the plain function; near a limit of an input
    --  the result has the note Near_Limit.
    function Effectiveness
-        (Layout : Ricemath_Ht_Hx.Arrangement; Ntu, Cr : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Effectiveness
-        (Layout : Ricemath_Ht_Hx.Arrangement; Ntu, Cr : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Ntu, Cr : Measured)
          return Measured_Result;
    function Ntu
-        (Layout : Ricemath_Ht_Hx.Arrangement; Effectiveness, Cr : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Ntu
-        (Layout : Ricemath_Ht_Hx.Arrangement; Effectiveness, Cr : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Effectiveness, Cr : Measured)
          return Measured_Result;
    function Size_Ua
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Duty : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Size_Ua
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Duty : Measured)
          return Measured_Result;
    function Rate
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Corr : Correlation)
          return Measured_Results;
    function Rate
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured)
          return Measured_Results;
    function Counterflow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured; Corr : Correlation)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured;
+         Corr : Correlation)
          return Measured_Results;
    function Counterflow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured)
          return Measured_Results;
    function Parallel_Flow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured; Corr : Correlation)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured;
+         Corr : Correlation)
          return Measured_Results;
    function Parallel_Flow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured)
          return Measured_Results;
 end Ricemath_Measured_Rating;

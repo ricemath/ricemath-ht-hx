@@ -2,7 +2,9 @@ package body Ricemath_Measured_Shell_Tube is
    use Diff;
 
    function Shell_Tube_Effectiveness
-        (Ntu, Cr : Measured; Shell_Passes : Plain.Count; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Shell_Passes : Plain.Count;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -20,12 +22,15 @@ package body Ricemath_Measured_Shell_Tube is
    end Shell_Tube_Effectiveness;
 
    function Shell_Tube_Effectiveness
-        (Ntu, Cr : Measured; Shell_Passes : Plain.Count)
+        (Ntu, Cr : Measured;
+         Shell_Passes : Plain.Count)
          return Measured_Result
    is (Shell_Tube_Effectiveness (Ntu, Cr, Shell_Passes, Identity (2)));
 
    function Shell_Tube_Ntu
-        (Effectiveness, Cr : Measured; Shell_Passes : Plain.Count; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Shell_Passes : Plain.Count;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -43,12 +48,15 @@ package body Ricemath_Measured_Shell_Tube is
    end Shell_Tube_Ntu;
 
    function Shell_Tube_Ntu
-        (Effectiveness, Cr : Measured; Shell_Passes : Plain.Count)
+        (Effectiveness, Cr : Measured;
+         Shell_Passes : Plain.Count)
          return Measured_Result
    is (Shell_Tube_Ntu (Effectiveness, Cr, Shell_Passes, Identity (2)));
 
    function Series_Counterflow_Effectiveness
-        (Unit_Effectiveness, Cr : Measured; Units : Plain.Count; Corr : Correlation)
+        (Unit_Effectiveness, Cr : Measured;
+         Units : Plain.Count;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -66,12 +74,15 @@ package body Ricemath_Measured_Shell_Tube is
    end Series_Counterflow_Effectiveness;
 
    function Series_Counterflow_Effectiveness
-        (Unit_Effectiveness, Cr : Measured; Units : Plain.Count)
+        (Unit_Effectiveness, Cr : Measured;
+         Units : Plain.Count)
          return Measured_Result
    is (Series_Counterflow_Effectiveness (Unit_Effectiveness, Cr, Units, Identity (2)));
 
    function Series_Counterflow_Unit_Effectiveness
-        (Effectiveness, Cr : Measured; Units : Plain.Count; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Units : Plain.Count;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -89,12 +100,15 @@ package body Ricemath_Measured_Shell_Tube is
    end Series_Counterflow_Unit_Effectiveness;
 
    function Series_Counterflow_Unit_Effectiveness
-        (Effectiveness, Cr : Measured; Units : Plain.Count)
+        (Effectiveness, Cr : Measured;
+         Units : Plain.Count)
          return Measured_Result
    is (Series_Counterflow_Unit_Effectiveness (Effectiveness, Cr, Units, Identity (2)));
 
    function Series_Parallel_Effectiveness
-        (Unit_Effectiveness, Cr : Measured; Units : Plain.Count; Corr : Correlation)
+        (Unit_Effectiveness, Cr : Measured;
+         Units : Plain.Count;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -112,12 +126,15 @@ package body Ricemath_Measured_Shell_Tube is
    end Series_Parallel_Effectiveness;
 
    function Series_Parallel_Effectiveness
-        (Unit_Effectiveness, Cr : Measured; Units : Plain.Count)
+        (Unit_Effectiveness, Cr : Measured;
+         Units : Plain.Count)
          return Measured_Result
    is (Series_Parallel_Effectiveness (Unit_Effectiveness, Cr, Units, Identity (2)));
 
    function Series_Parallel_Unit_Effectiveness
-        (Effectiveness, Cr : Measured; Units : Plain.Count; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Units : Plain.Count;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -135,7 +152,8 @@ package body Ricemath_Measured_Shell_Tube is
    end Series_Parallel_Unit_Effectiveness;
 
    function Series_Parallel_Unit_Effectiveness
-        (Effectiveness, Cr : Measured; Units : Plain.Count)
+        (Effectiveness, Cr : Measured;
+         Units : Plain.Count)
          return Measured_Result
    is (Series_Parallel_Unit_Effectiveness (Effectiveness, Cr, Units, Identity (2)));
 

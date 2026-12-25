@@ -2,7 +2,8 @@ package body Ricemath_Measured_Crossflow_Inverse is
    use Diff;
 
    function Crossflow_Unmixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs

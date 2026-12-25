@@ -2,7 +2,9 @@ package body Ricemath_Measured_Correction is
    use Diff;
 
    function Shell_Tube_Correction_Factor
-        (P, R : Measured; Shell_Passes : Natural; Corr : Correlation)
+        (P, R : Measured;
+         Shell_Passes : Natural;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -20,12 +22,14 @@ package body Ricemath_Measured_Correction is
    end Shell_Tube_Correction_Factor;
 
    function Shell_Tube_Correction_Factor
-        (P, R : Measured; Shell_Passes : Natural)
+        (P, R : Measured;
+         Shell_Passes : Natural)
          return Measured_Result
    is (Shell_Tube_Correction_Factor (P, R, Shell_Passes, Identity (2)));
 
    function Shell_Tube_Max_P
-        (R : Measured; Shell_Passes : Natural)
+        (R : Measured;
+         Shell_Passes : Natural)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -43,7 +47,9 @@ package body Ricemath_Measured_Correction is
    end Shell_Tube_Max_P;
 
    function Correction_Factor
-        (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured; Corr : Correlation)
+        (A : Ricemath_Ht_Hx.Arrangement;
+         P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -61,12 +67,14 @@ package body Ricemath_Measured_Correction is
    end Correction_Factor;
 
    function Correction_Factor
-        (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured)
+        (A : Ricemath_Ht_Hx.Arrangement;
+         P, R : Measured)
          return Measured_Result
    is (Correction_Factor (A, P, R, Identity (2)));
 
    function Crossflow_Both_Mixed_Correction_Factor
-        (P, R : Measured; Corr : Correlation)
+        (P, R : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs

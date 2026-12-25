@@ -2,7 +2,9 @@ package body Ricemath_Measured_Rating is
    use Diff;
 
    function Effectiveness
-        (Layout : Ricemath_Ht_Hx.Arrangement; Ntu, Cr : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -20,12 +22,15 @@ package body Ricemath_Measured_Rating is
    end Effectiveness;
 
    function Effectiveness
-        (Layout : Ricemath_Ht_Hx.Arrangement; Ntu, Cr : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Ntu, Cr : Measured)
          return Measured_Result
    is (Effectiveness (Layout, Ntu, Cr, Identity (2)));
 
    function Ntu
-        (Layout : Ricemath_Ht_Hx.Arrangement; Effectiveness, Cr : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -43,12 +48,19 @@ package body Ricemath_Measured_Rating is
    end Ntu;
 
    function Ntu
-        (Layout : Ricemath_Ht_Hx.Arrangement; Effectiveness, Cr : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         Effectiveness, Cr : Measured)
          return Measured_Result
    is (Ntu (Layout, Effectiveness, Cr, Identity (2)));
 
    function Size_Ua
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Duty : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -66,12 +78,23 @@ package body Ricemath_Measured_Rating is
    end Size_Ua;
 
    function Size_Ua
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Duty : Measured)
          return Measured_Result
    is (Size_Ua (Layout, T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty, Identity (5)));
 
    function Rate
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Measured; Corr : Correlation)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Corr : Correlation)
          return Measured_Results
    is
       function Call (X : Vec) return Outs;
@@ -98,12 +121,23 @@ package body Ricemath_Measured_Rating is
    end Rate;
 
    function Rate
-        (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Measured)
+        (Layout : Ricemath_Ht_Hx.Arrangement;
+         T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured)
          return Measured_Results
    is (Rate (Layout, T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Identity (5)));
 
    function Counterflow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured; Corr : Correlation)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured;
+         Corr : Correlation)
          return Measured_Results
    is
       function Call (X : Vec) return Outs;
@@ -130,12 +164,23 @@ package body Ricemath_Measured_Rating is
    end Counterflow_Temperatures_At;
 
    function Counterflow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured)
          return Measured_Results
    is (Counterflow_Temperatures_At (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z, Identity (6)));
 
    function Parallel_Flow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured; Corr : Correlation)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured;
+         Corr : Correlation)
          return Measured_Results
    is
       function Call (X : Vec) return Outs;
@@ -162,7 +207,12 @@ package body Ricemath_Measured_Rating is
    end Parallel_Flow_Temperatures_At;
 
    function Parallel_Flow_Temperatures_At
-        (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured)
+        (T_Hot_In : Measured;
+         T_Cold_In : Measured;
+         C_Hot : Measured;
+         C_Cold : Measured;
+         Ua : Measured;
+         Z : Measured)
          return Measured_Results
    is (Parallel_Flow_Temperatures_At (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z, Identity (6)));
 

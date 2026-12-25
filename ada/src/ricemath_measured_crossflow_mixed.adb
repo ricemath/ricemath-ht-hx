@@ -2,7 +2,8 @@ package body Ricemath_Measured_Crossflow_Mixed is
    use Diff;
 
    function Crossflow_Cmax_Mixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -25,7 +26,8 @@ package body Ricemath_Measured_Crossflow_Mixed is
    is (Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Cmin_Mixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -48,7 +50,8 @@ package body Ricemath_Measured_Crossflow_Mixed is
    is (Crossflow_Cmin_Mixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Both_Mixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -71,7 +74,8 @@ package body Ricemath_Measured_Crossflow_Mixed is
    is (Crossflow_Both_Mixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Cmax_Mixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -94,7 +98,8 @@ package body Ricemath_Measured_Crossflow_Mixed is
    is (Crossflow_Cmax_Mixed_Ntu (Effectiveness, Cr, Identity (2)));
 
    function Crossflow_Cmin_Mixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -117,7 +122,8 @@ package body Ricemath_Measured_Crossflow_Mixed is
    is (Crossflow_Cmin_Mixed_Ntu (Effectiveness, Cr, Identity (2)));
 
    function Crossflow_Both_Mixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs

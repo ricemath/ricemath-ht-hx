@@ -2,7 +2,8 @@ package body Ricemath_Measured_Crossflow_Unmixed is
    use Diff;
 
    function Crossflow_Unmixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -25,7 +26,8 @@ package body Ricemath_Measured_Crossflow_Unmixed is
    is (Crossflow_Unmixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Unmixed_Effectiveness_Approx
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result
    is
       function Call (X : Vec) return Outs

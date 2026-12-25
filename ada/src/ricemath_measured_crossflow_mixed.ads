@@ -17,37 +17,43 @@ package Ricemath_Measured_Crossflow_Mixed with SPARK_Mode => Off, Pure is
    --  The gradient is a numeric difference of the plain function; near a limit of an input
    --  the result has the note Near_Limit.
    function Crossflow_Cmax_Mixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Crossflow_Cmax_Mixed_Effectiveness
         (Ntu, Cr : Measured)
          return Measured_Result;
    function Crossflow_Cmin_Mixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Crossflow_Cmin_Mixed_Effectiveness
         (Ntu, Cr : Measured)
          return Measured_Result;
    function Crossflow_Both_Mixed_Effectiveness
-        (Ntu, Cr : Measured; Corr : Correlation)
+        (Ntu, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Crossflow_Both_Mixed_Effectiveness
         (Ntu, Cr : Measured)
          return Measured_Result;
    function Crossflow_Cmax_Mixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Crossflow_Cmax_Mixed_Ntu
         (Effectiveness, Cr : Measured)
          return Measured_Result;
    function Crossflow_Cmin_Mixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Crossflow_Cmin_Mixed_Ntu
         (Effectiveness, Cr : Measured)
          return Measured_Result;
    function Crossflow_Both_Mixed_Ntu
-        (Effectiveness, Cr : Measured; Corr : Correlation)
+        (Effectiveness, Cr : Measured;
+         Corr : Correlation)
          return Measured_Result;
    function Crossflow_Both_Mixed_Ntu
         (Effectiveness, Cr : Measured)
