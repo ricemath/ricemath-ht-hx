@@ -132,7 +132,9 @@ package body Ricemath_Correction is
       V, Cr : Real;
       C, B  : Result;
    begin
-      if not Check.Ok then
+      if not Is_Finite (P) or else P < 0.0 or else P > 1.0 then
+         return Failure (Invalid ("p", "must be finite and in [0, 1]"));
+      elsif not Check.Ok then
          return Check;
       elsif P = 0.0 then
          return Value (1.0);

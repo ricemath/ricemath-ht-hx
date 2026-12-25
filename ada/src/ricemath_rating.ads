@@ -37,4 +37,19 @@ package Ricemath_Rating with SPARK_Mode => Off, Pure is
    function Size_Ua
      (Layout                                   : Ricemath_Ht_Hx.Arrangement;
       T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Real) return Types.Result;
+   type Pair_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            T_Hot, T_Cold : Real := 0.0;
+
+         when False =>
+            Failure : Ricemath_Ht_Hx.Error;
+      end case;
+   end record;
+   --  Hot and cold temperatures at the fraction Z of the area; Z=0 is the hot inlet.
+   --  Checks as for Rate, then z finite in [0,1]. No_Value: nonfinite results.
+   function Counterflow_Temperatures_At
+     (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Real) return Pair_Result;
+   function Parallel_Flow_Temperatures_At
+     (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Real) return Pair_Result;
 end Ricemath_Rating;

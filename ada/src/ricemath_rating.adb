@@ -161,4 +161,66 @@ package body Ricemath_Rating is
       end if;
       return Mixed.Value (Units.Value * Cmin);
    end Size_Ua;
+   function Phi (S : Real) return Real
+   is (if S = 0.0 then 1.0 else -Math.Exp_M1 (-S) / S);
+   function Pair (A, B : Real) return Pair_Result;
+   function Pair (A, B : Real) return Pair_Result is
+      X : constant Types.Result := Mixed.Value (A);
+      Y : constant Types.Result := Mixed.Value (B);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      elsif not Y.Ok then
+         return (Ok => False, Failure => Y.Failure);
+      end if;
+      return (Ok => True, T_Hot => A, T_Cold => B);
+   end Pair;
+   function Bad_Z (Z : Real) return Boolean
+   is (not Math.Is_Finite (Z) or else Z < 0.0 or else Z > 1.0);
+   function Z_Error (Z : Real) return Pair_Result
+   is (if not Math.Is_Finite (Z)
+       then (Ok => False, Failure => Invalid ("z", "must be finite"))
+       else (Ok => False, Failure => Invalid ("z", "must be in [0, 1]")));
+   function Counterflow_Temperatures_At
+     (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Real) return Pair_Result
+   is
+      R    : constant Rating_Result :=
+        Rate ((Kind => Counterflow), T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua);
+      A, Q : Real;
+   begin
+      if not R.Ok then
+         return (Ok => False, Failure => R.Failure);
+      elsif Bad_Z (Z) then
+         return Z_Error (Z);
+      end if;
+      A := Ua * (1.0 / C_Hot - 1.0 / C_Cold);
+      if A >= 0.0 then
+         Q := (T_Hot_In - R.Value.T_Cold_Out) * Ua * Z * Phi (A * Z);
+         return Pair (T_Hot_In - Q / C_Hot, R.Value.T_Cold_Out - Q / C_Cold);
+      end if;
+      declare
+         W : constant Real := 1.0 - Z;
+      begin
+         Q := (R.Value.T_Hot_Out - T_Cold_In) * Ua * W * Phi (-A * W);
+         return Pair (R.Value.T_Hot_Out + Q / C_Hot, T_Cold_In + Q / C_Cold);
+      end;
+   end Counterflow_Temperatures_At;
+   function Parallel_Flow_Temperatures_At
+     (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Real) return Pair_Result
+   is
+      R : constant Rating_Result :=
+        Rate
+          ((Kind => Parallel_Flow), T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua);
+      B : Real;
+      Q : Real;
+   begin
+      if not R.Ok then
+         return (Ok => False, Failure => R.Failure);
+      elsif Bad_Z (Z) then
+         return Z_Error (Z);
+      end if;
+      B := Ua * (1.0 / C_Hot + 1.0 / C_Cold);
+      Q := (T_Hot_In - T_Cold_In) * Ua * Z * Phi (B * Z);
+      return Pair (T_Hot_In - Q / C_Hot, T_Cold_In + Q / C_Cold);
+   end Parallel_Flow_Temperatures_At;
 end Ricemath_Rating;

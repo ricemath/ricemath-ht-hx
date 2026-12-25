@@ -3,3 +3,4 @@ turn ~8: found 17 missing names; reading Ada patterns (pure Ada generics)
 turn ~14: decided: Ada plain ports via Interfaces.C import of rm_hx_* (C-linked), non-generic pkg; Rust test + feature file + checker --plain
 turn ~16: switching to pure-Ada port (consistent w/ ada/ pattern; Solve generic exists)
 turn ~19: wrote Rating.Ntu/Size_Ua
+turn ~27: wrote Shell_Jx(F,J,X), both-mixed F, temperatures_at; next: ada test + rust test + checker --plain; J2 pending
