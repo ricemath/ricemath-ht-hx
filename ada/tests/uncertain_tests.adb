@@ -11,6 +11,8 @@ with Ricemath_Lmtd;
 with Ricemath_Measured_Lmtd;
 with Ricemath_Crossflow_Unmixed;
 with Ricemath_Measured_Crossflow_Unmixed;
+with Ricemath_Crossflow_Mixed;
+with Ricemath_Measured_Crossflow_Mixed;
 procedure Uncertain_Tests with SPARK_Mode => Off is
    --  Uncertain overloads of the flow functions, in both precisions.
    generic type Real is digits <>;
@@ -27,6 +29,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       package Lm is new Ricemath_Measured_Lmtd (Real, Types, Lm_Plain, Meas);
       package Cu_Plain is new Ricemath_Crossflow_Unmixed (Real, Types);
       package Cu is new Ricemath_Measured_Crossflow_Unmixed (Real, Types, Cu_Plain, Meas);
+      package Cm_Plain is new Ricemath_Crossflow_Mixed (Real, Types);
+      package Cm is new Ricemath_Measured_Crossflow_Mixed (Real, Types, Cm_Plain, Meas);
       use Plain; use Flow; use Meas;
 
       Volatile_Big : Real := Real'Last with Volatile;
@@ -321,8 +325,97 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Assert (not Cu.Crossflow_Unmixed_Effectiveness_Approx ((-1.0, 0.1), (0.5, 0.0)).Ok, "approx bad ntu");
          Assert (not Cu.Crossflow_Unmixed_Effectiveness_Approx ((1.0, -0.1), (0.5, 0.0)).Ok, "approx bad std_dev");
       end Crossflow_Approx_Checks;
+      --  The one-mixed crossflow forms against the reference rows (tab separated: name, two
+      --  inputs, two partial derivatives), the plain bits, a small cr, and the notes.
+      procedure Crossflow_Mixed_Checks is
+         File : Ada.Text_IO.File_Type;
+         Seen : Natural := 0;
+         Tab  : constant String := "" & ASCII.HT;
+
+         function Field (Line : String; K : Positive) return String is
+            From : Positive := Line'First;
+         begin
+            for J in 2 .. K loop
+               From := Ada.Strings.Fixed.Index (Line, Tab, From) + 1;
+            end loop;
+            declare
+               To : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, From);
+            begin
+               return Line (From .. (if To = 0 then Line'Last else To - 1));
+            end;
+         end Field;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../tests/data/uncertain_reference.tsv");
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               Name : constant String := Field (Line, 1);
+            begin
+               if Name in "crossflow_cmax_mixed_effectiveness" | "crossflow_cmin_mixed_effectiveness"
+                          | "crossflow_cmax_mixed_ntu" | "crossflow_cmin_mixed_ntu"
+               then
+                  declare
+                     X0 : constant Real := Real'Value (Field (Line, 2));
+                     X1 : constant Real := Real'Value (Field (Line, 3));
+                     W0 : constant Real := Real'Value (Field (Line, 4));
+                     W1 : constant Real := Real'Value (Field (Line, 5));
+                     A  : constant Measured := (X0, 0.01);
+                     B  : constant Measured := (X1, 0.0);
+                     R  : constant Measured_Result :=
+                       (if Name = "crossflow_cmax_mixed_effectiveness" then Cm.Crossflow_Cmax_Mixed_Effectiveness (A, B)
+                        elsif Name = "crossflow_cmin_mixed_effectiveness" then Cm.Crossflow_Cmin_Mixed_Effectiveness (A, B)
+                        elsif Name = "crossflow_cmax_mixed_ntu" then Cm.Crossflow_Cmax_Mixed_Ntu (A, B)
+                        else Cm.Crossflow_Cmin_Mixed_Ntu (A, B));
+                     P  : constant Types.Result :=
+                       (if Name = "crossflow_cmax_mixed_effectiveness" then Cm_Plain.Crossflow_Cmax_Mixed_Effectiveness (X0, X1)
+                        elsif Name = "crossflow_cmin_mixed_effectiveness" then Cm_Plain.Crossflow_Cmin_Mixed_Effectiveness (X0, X1)
+                        elsif Name = "crossflow_cmax_mixed_ntu" then Cm_Plain.Crossflow_Cmax_Mixed_Ntu (X0, X1)
+                        else Cm_Plain.Crossflow_Cmin_Mixed_Ntu (X0, X1));
+                  begin
+                     Assert (R.Ok and then P.Ok, "mixed ok " & Name);
+                     Assert (Value (R) = P.Value, "mixed same bits " & Name);
+                     Assert (Near (R.Grad (1), W0) and then Near (R.Grad (2), W1), "mixed gradient " & Name);
+                     Seen := Seen + 1;
+                  end;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Seen = 16, "mixed reference rows replayed");
+         --  A small cr takes the series: it joins the direct formula without a jump.
+         declare
+            Half_Square : constant Real := (1.0 - Real'Machine (2.718281828459045) ** (-1)) ** 2 / 2.0;
+            Lo : constant Measured_Result := Cm.Crossflow_Cmax_Mixed_Effectiveness ((1.0, 0.1), (1.0E-7, 0.0));
+            Hi : constant Measured_Result := Cm.Crossflow_Cmax_Mixed_Effectiveness ((1.0, 0.1), (1.0E-3, 0.0));
+            Z  : constant Measured_Result := Cm.Crossflow_Cmin_Mixed_Effectiveness ((1.0, 0.1), (0.0, 0.0));
+            Zn : constant Measured_Result := Cm.Crossflow_Cmin_Mixed_Ntu ((0.4, 0.01), (0.0, 0.0));
+         begin
+            Assert (Lo.Ok and then Hi.Ok and then Z.Ok and then Zn.Ok, "mixed small cr ok");
+            Assert (abs (Lo.Grad (2) + Half_Square) <= 1.0E-3, "mixed cr 0 slope");
+            Assert (abs (Hi.Grad (2) - Lo.Grad (2)) <= 1.0E-2, "mixed slope joins");
+            Assert (abs (Z.Grad (2) + 0.5) <= 1.0E-3, "mixed cmin cr 0 slope");
+            Assert (Zn.Grad (2) > 0.0, "mixed ntu cr 0 slope");
+         end;
+         --  Correlated inputs and the notes.
+         declare
+            Rho : constant Correlation := [[1.0, -1.0], [-1.0, 1.0]];
+            A   : constant Measured_Result := Cm.Crossflow_Cmax_Mixed_Effectiveness ((2.0, 0.1), (0.5, 0.05), Rho);
+            Want : constant Real := abs (A.Grad (1) * 0.1 - A.Grad (2) * 0.05);
+         begin
+            Assert (A.Ok and then abs (A.Std_Dev - Want) <= Tolerance * 100.0 * (1.0 + Want), "mixed correlated std_dev");
+            Assert (A.Note = None, "mixed no note");
+         end;
+         --  Seam at cr = 1 and the near-limit notes.
+         Assert (Cm.Crossflow_Cmin_Mixed_Effectiveness ((2.0, 0.1), (1.0, 0.1)).Note = Near_Limit, "mixed seam cr 1");
+         Assert (Cm.Crossflow_Cmax_Mixed_Ntu ((0.97, 0.02), (0.5, 0.0)).Note = Near_Limit, "mixed near e 1");
+         --  e = 1 with cr = 1 gives an error; a bad std_dev gives an error.
+         Assert (not Cm.Crossflow_Cmax_Mixed_Ntu ((1.0, 0.1), (1.0, 0.0)).Ok, "mixed e 1 cr 1");
+         Assert (not Cm.Crossflow_Cmin_Mixed_Ntu ((0.5, -0.1), (0.5, 0.0)).Ok, "mixed bad std_dev");
+         Assert (not Cm.Crossflow_Cmin_Mixed_Ntu ((0.5, 0.1), (0.5, 0.0), [[1.0]]).Ok, "mixed bad correlation");
+      end Crossflow_Mixed_Checks;
    begin
       Reference;
+      Crossflow_Mixed_Checks;
       Crossflow_Approx_Checks;
       Inverse_Reference;
       Phase_Change_Ntu_Reference;
