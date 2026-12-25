@@ -1,0 +1,24 @@
+with Ricemath_Ht_Hx;
+with Ricemath_Crossflow_Unmixed;
+with Ricemath_Measured;
+
+generic
+   type Real is digits <>;
+   with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
+   with package Plain is new Ricemath_Crossflow_Unmixed (Real, Types);
+   with package Meas is new Ricemath_Measured (Real);
+package Ricemath_Measured_Crossflow_Unmixed with SPARK_Mode => Off, Pure is
+   use Meas;
+   --  Same names as Ricemath_Crossflow_Unmixed; one Measured per input in the order of the
+   --  plain function. The value has the bits of the plain result. Plain calls do not change.
+   --  A nominal value outside the range, or a bad std_dev, is an error value.
+   --  Ntu has the range 0 to infinity and Cr the range 0 to 1; nominal +/- 2 std_dev outside
+   --  a range gives Near_Limit. At Ntu = 0 the slope is infinite (a power 0.22): the result is
+   --  Unavailable when Ntu has a std_dev above 0.
+   function Crossflow_Unmixed_Effectiveness_Approx
+     (Ntu, Cr : Measured) return Measured_Result;
+   function Crossflow_Unmixed_Effectiveness_Approx
+     (Ntu, Cr : Measured; Corr : Correlation) return Measured_Result;
+private
+   function Approx_Gradient (N, C : Real) return Gradient;
+end Ricemath_Measured_Crossflow_Unmixed;
