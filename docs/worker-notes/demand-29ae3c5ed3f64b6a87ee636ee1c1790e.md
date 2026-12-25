@@ -1,2 +1,3 @@
 Plan: add guide page numbers-with-an-uncertainty.md, link in index, check_pages, functions.md lines, README section; examples checked by tests/doc_examples.rs.
 - 2026-12-25T10:11:56Z launcher: no commit for 68 s; 327 s elapsed. Files changed so far: README.md, cobol/README.md, docs/ada.md, docs/guide/index.md, docs/guide/numbers-with-an-uncertainty.md, docs/pages/functions.md, docs/worker-notes/demand-29ae3c5ed3f64b6a87ee636ee1c1790e.md, fortran/README.md, java/README.md, python/README.md, tests/doc_examples.rs, tests/uncertain_guide_probe.rs.
+Wrote guide page, README section, functions.md lines, tests, check_pages; gate running.
