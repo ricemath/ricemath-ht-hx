@@ -51,6 +51,9 @@ public enum ErrorKind
 
     /// <summary>The native library could not be loaded.</summary>
     LibraryNotFound = 7,
+
+    /// <summary>An output of an uncertain call is unavailable.</summary>
+    Unavailable = 8,
 }
 
 /// <summary>Duty and outlet temperatures of a rated heat exchanger.</summary>
