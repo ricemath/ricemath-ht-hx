@@ -13,7 +13,11 @@ import struct
 import sys
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import SimpleNamespace
 
 ROOT = Path(sys.argv[1])
 sys.path.insert(0, str(ROOT / "python"))
@@ -95,7 +99,11 @@ def bits(x: float) -> bytes:
     return struct.pack("<d", x)
 
 
-def raised(kinds: type[BaseException] | tuple[type[BaseException], ...], fn: Any, *args: Any) -> BaseException:
+def raised(
+    kinds: type[BaseException] | tuple[type[BaseException], ...],
+    fn: Callable[..., object],
+    *args: object,
+) -> BaseException:
     """Call fn and return the exception of one of the kinds that it raises."""
     try:
         fn(*args)
@@ -176,7 +184,8 @@ def near_limit() -> None:
         warnings.simplefilter("always")
         r = hx.crossflow_both_mixed_effectiveness(U(0.01, 0.01), 0.5)
     hits = [x for x in w if issubclass(x.category, hx.NearLimitWarning)]
-    assert hits and "ntu" in str(hits[0].message), [str(x.message) for x in w]
+    assert hits, [str(x.message) for x in w]
+    assert "ntu" in str(hits[0].message), [str(x.message) for x in w]
     assert math.isfinite(r.nominal)
     raised(hx.InvalidInputError, hx.counterflow_effectiveness, U(-1.0, 0.1), 0.5)
     ok("python_uncertain_warning: near_limit")
@@ -190,7 +199,8 @@ def seam() -> None:
         r = hx.counterflow_effectiveness(2.0, U(1.0, 0.01))
     assert any(issubclass(x.category, hx.NearLimitWarning) for x in w)
     plain = hx.counterflow_effectiveness(2.0, U(0.9999, 0.01)).std_dev
-    assert math.isfinite(r.std_dev) and abs(r.std_dev - plain) < 1e-4, (r.std_dev, plain)
+    assert math.isfinite(r.std_dev), r.std_dev
+    assert abs(r.std_dev - plain) < 1e-4, (r.std_dev, plain)
     ok("python_uncertain_seam: corner")
     # jump: no real input of the library gives one in this sandbox, so a stand-in for the
     # C call writes note kind 2 (unavailable) for the second output, as the ABI says.
@@ -198,10 +208,10 @@ def seam() -> None:
     members = vars(mod)
     real = members["_propagate"]
 
-    def fake(spec: Any) -> tuple[Any, Any]:
+    def fake(spec: SimpleNamespace) -> tuple[Any, Any]:
         m = members["_OUTPUTS"][spec.out_kind]
 
-        def call(*args: Any) -> int:
+        def call(*args: list[Any]) -> int:
             ov, os_, on, og = args[-5:-1]
             for k in range(m):
                 ov[k], os_[k] = (0.5, 0.1) if k == 0 and m > 1 else (math.nan, math.nan)
@@ -217,7 +227,8 @@ def seam() -> None:
         r = hx.crossflow_both_mixed_peak(U(0.5, 0.01))
         assert r[1] is None, r
         assert set(r.unavailable) == {"effectiveness"}, r.unavailable
-        assert "unavailable" in repr(r) and "effectiveness" in repr(r)
+        assert "unavailable" in repr(r), repr(r)
+        assert "effectiveness" in repr(r), repr(r)
         raised(hx.NoValueError, hx.phase_change_ntu, U(0.5, 0.01))
     finally:
         members["_propagate"] = real
