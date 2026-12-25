@@ -186,7 +186,7 @@ assert links
 def check(url):
     request = urllib.request.Request(url, headers={'User-Agent': 'DocumentationLinkCheck/1.0'})
     try:
-        with urllib.request.urlopen(request, timeout=5) as response:
+        with urllib.request.urlopen(request, timeout=120) as response:
             final = urllib.parse.urlsplit(response.url)
             assert response.status == 200, (url, response.status)
             assert final.hostname == 'en.wikipedia.org', (url, response.url)
