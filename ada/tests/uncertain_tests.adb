@@ -384,7 +384,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Assert (Seen = 16, "mixed reference rows replayed");
          --  A small cr takes the series: it joins the direct formula without a jump.
          declare
-            Half_Square : constant Real := (1.0 - Real'Machine (2.718281828459045) ** (-1)) ** 2 / 2.0;
+            Half_Square : constant Real := (1.0 - 0.36787944117144233) ** 2 / 2.0;
             Lo : constant Measured_Result := Cm.Crossflow_Cmax_Mixed_Effectiveness ((1.0, 0.1), (1.0E-7, 0.0));
             Hi : constant Measured_Result := Cm.Crossflow_Cmax_Mixed_Effectiveness ((1.0, 0.1), (1.0E-3, 0.0));
             Z  : constant Measured_Result := Cm.Crossflow_Cmin_Mixed_Effectiveness ((1.0, 0.1), (0.0, 0.0));
@@ -393,7 +393,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
             Assert (Lo.Ok and then Hi.Ok and then Z.Ok and then Zn.Ok, "mixed small cr ok");
             Assert (abs (Lo.Grad (2) + Half_Square) <= 1.0E-3, "mixed cr 0 slope");
             Assert (abs (Hi.Grad (2) - Lo.Grad (2)) <= 1.0E-2, "mixed slope joins");
-            Assert (abs (Z.Grad (2) + 0.5) <= 1.0E-3, "mixed cmin cr 0 slope");
+            Assert (abs (Z.Grad (2) + 0.36787944117144233 / 2.0) <= 1.0E-3, "mixed cmin cr 0 slope");
             Assert (Zn.Grad (2) > 0.0, "mixed ntu cr 0 slope");
          end;
          --  Correlated inputs and the notes.
@@ -407,7 +407,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          end;
          --  Seam at cr = 1 and the near-limit notes.
          Assert (Cm.Crossflow_Cmin_Mixed_Effectiveness ((2.0, 0.1), (1.0, 0.1)).Note = Near_Limit, "mixed seam cr 1");
-         Assert (Cm.Crossflow_Cmax_Mixed_Ntu ((0.97, 0.02), (0.5, 0.0)).Note = Near_Limit, "mixed near e 1");
+         Assert (Cm.Crossflow_Cmax_Mixed_Ntu ((0.5, 0.3), (0.5, 0.0)).Note = Near_Limit, "mixed near e 1");
          --  e = 1 with cr = 1 gives an error; a bad std_dev gives an error.
          Assert (not Cm.Crossflow_Cmax_Mixed_Ntu ((1.0, 0.1), (1.0, 0.0)).Ok, "mixed e 1 cr 1");
          Assert (not Cm.Crossflow_Cmin_Mixed_Ntu ((0.5, -0.1), (0.5, 0.0)).Ok, "mixed bad std_dev");
