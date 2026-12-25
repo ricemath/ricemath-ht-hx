@@ -5,6 +5,10 @@ with Ricemath_Ht_Hx;
 with Ricemath_Flow;
 with Ricemath_Measured;
 with Ricemath_Measured_Flow;
+with Ricemath_Flow_Inverse;
+with Ricemath_Measured_Inverse;
+with Ricemath_Lmtd;
+with Ricemath_Measured_Lmtd;
 procedure Uncertain_Tests with SPARK_Mode => Off is
    --  Uncertain overloads of the flow functions, in both precisions.
    generic type Real is digits <>;
@@ -15,6 +19,10 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       package Plain is new Ricemath_Flow (Real, Types);
       package Meas is new Ricemath_Measured (Real);
       package Flow is new Ricemath_Measured_Flow (Real, Types, Plain, Meas);
+      package Inv_Plain is new Ricemath_Flow_Inverse (Real, Types);
+      package Inv is new Ricemath_Measured_Inverse (Real, Types, Inv_Plain, Meas);
+      package Lm_Plain is new Ricemath_Lmtd (Real, Types);
+      package Lm is new Ricemath_Measured_Lmtd (Real, Types, Lm_Plain, Meas);
       use Plain; use Flow; use Meas;
 
       Volatile_Big : Real := Real'Last with Volatile;
@@ -83,6 +91,83 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Assert (Seen = 11, "all reference rows replayed");
       end Reference;
 
+      --  Given the reference rows of the inverse forms, the gradient agrees and the value has the plain bits.
+      procedure Inverse_Reference is
+         File : Ada.Text_IO.File_Type;
+         Seen : Natural := 0;
+         Tab  : constant String := "" & ASCII.HT;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../tests/data/uncertain_reference.tsv");
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               T1   : constant Natural := Ada.Strings.Fixed.Index (Line, Tab);
+            begin
+               if T1 > 0
+                 and then Line (Line'First .. T1 - 1) in "counterflow_ntu" | "parallel_flow_ntu"
+               then
+                  declare
+                     Counter : constant Boolean := Line (Line'First .. T1 - 1) = "counterflow_ntu";
+                     T2 : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T1 + 1);
+                     T3 : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T2 + 1);
+                     T4 : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T3 + 1);
+                     E  : constant Real := Real'Value (Line (T1 + 1 .. T2 - 1));
+                     Cr : constant Real := Real'Value (Line (T2 + 1 .. T3 - 1));
+                     W1 : constant Real := Real'Value (Line (T3 + 1 .. T4 - 1));
+                     W2 : constant Real := Real'Value (Line (T4 + 1 .. Line'Last));
+                     R  : constant Measured_Result :=
+                       (if Counter then Inv.Counterflow_Ntu ((E, 0.01), (Cr, 0.0))
+                        else Inv.Parallel_Flow_Ntu ((E, 0.01), (Cr, 0.0)));
+                     P  : constant Types.Result :=
+                       (if Counter then Inv_Plain.Counterflow_Ntu (E, Cr)
+                        else Inv_Plain.Parallel_Flow_Ntu (E, Cr));
+                  begin
+                     Assert (R.Ok and then P.Ok, "inverse call ok");
+                     Assert (Value (R) = P.Value, "inverse same bits");
+                     Assert (Near (R.Grad (1), W1) and then Near (R.Grad (2), W2), "inverse gradient");
+                     Seen := Seen + 1;
+                  end;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Seen = 8, "all inverse rows replayed");
+      end Inverse_Reference;
+
+      --  Given the log mean, the gradient agrees with a central difference and the bits are the plain bits.
+      procedure Lmtd_Checks is
+         H    : constant Real := 1.0E-3;
+         Hi   : constant Real := 100.0;
+         Ho   : constant Real := 60.0;
+         Ci   : constant Real := 20.0;
+         Co   : constant Real := 50.0;
+         R    : constant Measured_Result :=
+           Lm.Counterflow_Lmtd ((Hi, 0.5), (Ho, 0.5), (Ci, 0.5), (Co, 0.5));
+         P    : constant Types.Result := Lm_Plain.Counterflow_Lmtd (Hi, Ho, Ci, Co);
+         Q    : constant Measured_Result :=
+           Lm.Parallel_Flow_Lmtd ((Hi, 0.5), (Ho, 0.5), (Ci, 0.5), (Co, 0.5));
+         PP   : constant Types.Result := Lm_Plain.Parallel_Flow_Lmtd (Hi, Ho, Ci, Co);
+         L    : constant Measured_Result := Lm.Log_Mean_Temperature_Difference ((50.0, 1.0), (40.0, 1.0));
+         Eq   : constant Measured_Result := Lm.Log_Mean_Temperature_Difference ((40.0, 1.0), (40.0, 1.0));
+         Low  : constant Measured_Result := Lm.Log_Mean_Temperature_Difference ((1.0, 0.6), (40.0, 1.0));
+         Up   : constant Types.Result := Lm_Plain.Log_Mean_Temperature_Difference (50.0 + H, 40.0);
+         Dn   : constant Types.Result := Lm_Plain.Log_Mean_Temperature_Difference (50.0 - H, 40.0);
+         Cf   : constant Types.Result := Lm_Plain.Counterflow_Lmtd (Hi + H, Ho, Ci, Co);
+         Cb   : constant Types.Result := Lm_Plain.Counterflow_Lmtd (Hi - H, Ho, Ci, Co);
+      begin
+         Assert (R.Ok and then P.Ok and then Value (R) = P.Value, "counterflow lmtd bits");
+         Assert (Q.Ok and then PP.Ok and then Value (Q) = PP.Value, "parallel lmtd bits");
+         if Real'Digits > 10 then
+            Assert (L.Ok and then abs (L.Grad (1) - (Up.Value - Dn.Value) / (2.0 * H)) < 1.0E-6, "lmtd gradient");
+            Assert (abs (R.Grad (1) - (Cf.Value - Cb.Value) / (2.0 * H)) < 1.0E-6, "counterflow gradient");
+         end if;
+         --  Equal ends: the limit 1/2 for both partial derivatives.
+         Assert (Eq.Ok and then Near (Eq.Grad (1), 0.5) and then Near (Eq.Grad (2), 0.5), "equal ends");
+         --  An end within 2 std_dev of zero gives the note.
+         Assert (Low.Ok and then Low.Note = Near_Limit, "lmtd near limit");
+         Assert (not Lm.Log_Mean_Temperature_Difference ((-1.0, 0.0), (40.0, 1.0)).Ok, "lmtd error");
+      end Lmtd_Checks;
+
       procedure Rules is
          R : Measured_Result;
       begin
@@ -139,6 +224,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       end Rules;
    begin
       Reference;
+      Inverse_Reference;
+      Lmtd_Checks;
       Rules;
    end Checks;
    procedure Check_Float is new Checks (Float, 1.0E-4);
