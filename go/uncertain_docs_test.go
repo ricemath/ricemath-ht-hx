@@ -1,18 +1,13 @@
 package hthx
 
 import (
-	"os"
 	"strings"
 	"testing"
 )
 
 func readGoPage(t *testing.T) string {
 	t.Helper()
-	b, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
+	return string(repoFile(t, "docs/go.md"))
 }
 
 func TestGoPageOrder(t *testing.T) {
