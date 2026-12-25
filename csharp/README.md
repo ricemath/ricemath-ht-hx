@@ -762,6 +762,18 @@ Output:
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
 
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.541854
+```
+
 ### `ShellJNtu1`
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
@@ -776,6 +788,18 @@ Output:
 **Result:** ntu1, no unit.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.591247
+```
 
 ### `ShellJCorrectionFactor`
 
@@ -792,6 +816,18 @@ Output:
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
 
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.973136
+```
+
 ### `ShellJ2P`
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
@@ -806,6 +842,18 @@ Output:
 **Result:** P, no unit. P rises with ntu1 to a peak, then falls.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJ2P(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.539788
+```
 
 ### `ShellJ2Ntu1`
 
@@ -822,6 +870,18 @@ Output:
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
 
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJ2Ntu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.592189
+```
+
 ### `ShellJ2CorrectionFactor`
 
 **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
@@ -836,6 +896,18 @@ Output:
 **Result:** F, no unit, in (0, 1].
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJ2CorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.971589
+```
 
 ### `ShellXP`
 
@@ -852,6 +924,18 @@ Output:
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
 
+**Example:**
+
+```csharp
+Console.WriteLine(ShellXP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.547490
+```
+
 ### `ShellXNtu1`
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
@@ -867,6 +951,18 @@ Output:
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
 
+**Example:**
+
+```csharp
+Console.WriteLine(ShellXNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.588626
+```
+
 ### `ShellXCorrectionFactor`
 
 **In plain words:** Gives the correction factor of a TEMA X shell.
@@ -881,6 +977,18 @@ Output:
 **Result:** F, no unit, in (0, 1].
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellXCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.977470
+```
 
 ## Numbers with an uncertainty
 

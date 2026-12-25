@@ -1860,6 +1860,8 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `ntu1` | `double` or `float` | no unit | UA / Cs, shell-side heat capacity rate | finite, at least 0 |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 (may exceed 1) |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. P, no unit, in [0, min(1, 1/r)].
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
@@ -1895,6 +1897,8 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | requested P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. ntu1, no unit.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
@@ -1930,6 +1934,8 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. F, no unit; always 1.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
@@ -1965,12 +1971,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `ntu1` | `double` or `float` | no unit | UA / Cs | finite, at least 0 |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_j_p(1.0, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.541854
+  ```
 - **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
 
 ### `shell_j_ntu1`
@@ -1989,12 +2008,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | requested P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. ntu1, no unit.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_j_ntu1(0.4, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.591247
+  ```
 - **Method:** Bracketed root search on the increasing relation of shell_j_p.
 
 ### `shell_j_correction_factor`
@@ -2013,12 +2045,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. F, no unit, in (0, 1].
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_j_correction_factor(0.4, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.973136
+  ```
 - **Method:** Counterflow ntu1 divided by the J ntu1.
 
 ### `shell_j2_p`
@@ -2037,12 +2082,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `ntu1` | `double` or `float` | no unit | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60 |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. P, no unit. P rises with ntu1 to a peak, then falls.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_j2_p(1.0, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.539788
+  ```
 - **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
 
 ### `shell_j2_ntu1`
@@ -2061,12 +2119,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | requested P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. ntu1, no unit.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_j2_ntu1(0.4, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.592189
+  ```
 - **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
 
 ### `shell_j2_correction_factor`
@@ -2085,12 +2156,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. F, no unit, in (0, 1].
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_j2_correction_factor(0.4, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.971589
+  ```
 - **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
 
 ### `shell_x_p`
@@ -2109,12 +2193,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `ntu1` | `double` or `float` | no unit | UA / Cs | finite, at least 0 |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. P, no unit.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_x_p(1.0, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.547490
+  ```
 - **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
 
 ### `shell_x_ntu1`
@@ -2133,12 +2230,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | requested P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. ntu1, no unit.
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_x_ntu1(0.4, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.588626
+  ```
 - **Method:** crossflow_unmixed_ntu with the same conversion.
 
 ### `shell_x_correction_factor`
@@ -2157,12 +2267,25 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
   |---|---|---|---|---|
   | `p` | `double` or `float` | no unit | P | finite in [0, 1] |
   | `r` | `double` or `float` | no unit | Cs / Ct | finite, at least 0 |
+  | `out` | `double *` | see Result | where the result is written | not `NULL`; aligned and writable; you own it |
+  | `detail` | `rm_hx_error_detail *` | - | optional error detail | may be `NULL`; if not, you own it |
 
 - **Result:** one scalar (`double`, or `float` for `_f32`) written to `*out`. F, no unit, in (0, 1].
 - **Errors:** The function returns a status; 0 is success. On an error, `*out` is not changed. The kind is `status & 255`:
   - `invalid_input`: An input is outside its limits (see the Inputs table) or is not a finite number. Correct the input that `field` names.
   - `no_value`: The result is not a finite number. Use inputs that give a finite result.
   - `null_pointer`: `out` is `NULL`. Give a pointer to writable memory.
+- **Example:** the call is double precision.
+
+  ```c
+  double out;
+  int32_t status = rm_hx_shell_x_correction_factor(0.4, 0.5, &out, NULL);
+  printf("double status=%d value=%.6f\n", (int)status, out);
+  ```
+
+  ```text
+  double status=0 value=0.977470
+  ```
 - **Method:** Counterflow ntu1 divided by the X ntu1.
 
 ## Errors
