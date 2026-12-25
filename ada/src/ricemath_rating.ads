@@ -25,4 +25,16 @@ package Ricemath_Rating with SPARK_Mode => Off, Pure is
    function Rate
      (Layout                                 : Ricemath_Ht_Hx.Arrangement;
       T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Real) return Rating_Result;
+   --  Dimensionless NTU from effectiveness and cr: the inverse of Effectiveness.
+   --  Dispatch to the inverse of the arrangement; its errors propagate. Crossflow with both
+   --  fluids mixed has no inverse: Invalid_Input, name arrangement.
+   function Ntu
+     (Layout : Ricemath_Ht_Hx.Arrangement; Effectiveness, Cr : Real)
+      return Types.Result;
+   --  UA=NTU*Cmin for the duty. Invalid_Input checks: finite inlets, cold<=hot, positive
+   --  capacities, duty>=0, then arrangement errors. No_Value: nonfinite results, or equal
+   --  inlets with a nonzero duty.
+   function Size_Ua
+     (Layout                                   : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In, T_Cold_In, C_Hot, C_Cold, Duty : Real) return Types.Result;
 end Ricemath_Rating;
