@@ -80,3 +80,4 @@ Seams marked `(pending)` above are listed from `src/` and their steps are not ye
 - Go: every in-scope function with an exported Go plain call has `<Name>U` and `<Name>Propagate` forms. Plain calls do not change. See `docs/go.md`.
 - C#: every in-scope method of `Hthx` has a same-name overload that takes `Measured` and returns an `UncertainResult`. Plain calls do not change. See `csharp/README.md`.
 
+- Ada: every in-scope function has a same-name overload that takes `Measured` and returns a `Measured_Result` in a `Ricemath_Measured_*` package. The gate fails when one is missing. Plain calls do not change. See `docs/ada.md`.
