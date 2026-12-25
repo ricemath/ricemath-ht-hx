@@ -52,11 +52,6 @@ fn row<T: Float>(
         return Err(format!("{at}: wrong column count").into());
     }
     let cols: BTreeMap<_, _> = header.iter().copied().zip(fields).collect();
-    let get = |key| {
-        cols.get(key)
-            .copied()
-            .ok_or_else(|| format!("{at}: missing {key}"))
-    };
     let function = FUNCTION_NAMES
         .iter()
         .position(|n| n.to_str().ok() == Some(name))
@@ -189,12 +184,6 @@ fn main() -> Result<()> {
             } else {
                 count += row::<f64>(name, line, &header, &at, &mut out)?;
             }
-                }
-                row::<f32>(name, line, &header, &at, &mut out)?;
-            } else {
-                row::<f64>(name, line, &header, &at, &mut out)?;
-            }
-            count += 1;
         }
     }
     writeln!(out, "END {count}")?;
