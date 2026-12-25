@@ -138,10 +138,13 @@ def check_uncertainty_guide(root: Path) -> list[str]:
     headings = re.findall(r"(?m)^## (.+)$", source)
     if headings[1:2] != ["Without uncertainty nothing changes"]:
         faults.append(f"{name}: the second section must be 'Without uncertainty nothing changes'")
-    faults.extend(f"{name}: banned text {text!r}" for text in BANNED if text.lower() in source.lower())
-    for label, target in (("guide index", "docs/guide/index.md"), ("functions page", "docs/pages/functions.md")):
-        if "numbers-with-an-uncertainty" not in (root / target).read_text() and label == "guide index":
-            faults.append(f"{target}: no link to {name}")
+    faults.extend(f"{name}: banned text {text!r}" for text in BANNED
+                  if text.lower() in source.lower())
+    index = (root / "docs/guide/index.md").read_text()
+    if "(numbers-with-an-uncertainty.md)" not in index:
+        faults.append(f"docs/guide/index.md: no link to {name}")
+    if "numbers-with-an-uncertainty" not in (root / "docs/pages/functions.md").read_text():
+        faults.append(f"docs/pages/functions.md: no link to {name}")
     return faults
 
 
