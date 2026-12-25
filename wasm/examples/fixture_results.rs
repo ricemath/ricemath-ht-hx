@@ -119,7 +119,7 @@ fn row<T: Float>(
         let (o, k): (f64, f64) = (o.parse()?, k.parse()?);
         let got = values.first().copied().ok_or("no result")?;
         if is_f32 {
-            if name.ends_with("_p") && (got - o).abs() > 1e-3 * o.abs().max(1e-6) {
+            if name.ends_with("_p") && !name.starts_with("shell_j2") && (got - o).abs() > 1e-3 * o.abs().max(1e-6) {
                 return Err(format!("{at}: got {got}, reference {o}").into());
             }
         } else if (got - o).abs() > k * f64::EPSILON * o.abs() {

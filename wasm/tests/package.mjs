@@ -98,7 +98,7 @@ test('build-npm.sh output, npm pack file list, offline install, load() and load(
   const row = recordedRow();
   const args = row.args.split(',').map(number);
   const m = await wrapper.load();
-  assert.equal(m.functionNames.length, 37);
+  assert.equal(m.functionNames.length, 50);
   assert.equal(bits(m.f64.call(m.functionNames[row.fn], args)), row.expected, 'load() matches the recorded result');
   const m2 = await wrapper.load(readFileSync(join(app, 'node_modules/@ricemath/ht-hx/ht-hx.wasm')));
   assert.equal(bits(m2.f64.call(m2.functionNames[row.fn], args)), row.expected, 'load(bytes) matches the recorded result');

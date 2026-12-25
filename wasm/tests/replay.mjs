@@ -73,8 +73,8 @@ for (const type of ['f64', 'f32']) {
   }
 }
 // D5.7: the module reports 37 functions through rm_hx_wasm_function_count.
-assert.equal(m.exports.rm_hx_wasm_function_count(), 37, 'function_count');
-assert.equal(m.functionNames.length, 37);
+assert.equal(m.exports.rm_hx_wasm_function_count(), 50, 'function_count');
+assert.equal(m.functionNames.length, 50);
 // The status table is the C table; the module has no pointer argument and catches no panic,
 // so NULL_POINTER and PANIC must not occur in any replayed row.
 assert.deepEqual([STATUS.NULL_POINTER, STATUS.PANIC, STATUS.UNKNOWN_ERROR], [4, 5, 6]);
