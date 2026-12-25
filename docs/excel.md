@@ -155,7 +155,7 @@ Arrangement codes: 0 counterflow, 1 parallel flow, 2 shell-and-tube, 3 crossflow
 - **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
 - **Solver:** a calculation that tries successive values until it finds the requested answer.
 
-Not in this language: p_and_r_batch, abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, max, min, sqrt, to_f64, phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate, correction_factor_u, correction_factor_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, mean_temperature_difference_u, mean_temperature_difference_propagate, p_and_r_u, p_and_r_propagate, ua_from_temperatures_u, ua_from_temperatures_propagate, shell_j2_correction_factor_propagate, shell_tube_effectiveness_u, shell_tube_effectiveness_propagate, shell_tube_ntu_u, shell_tube_ntu_propagate, series_counterflow_effectiveness_u, series_counterflow_effectiveness_propagate, series_counterflow_unit_effectiveness_u, series_counterflow_unit_effectiveness_propagate, series_parallel_effectiveness_u, series_parallel_effectiveness_propagate, series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate, counterflow_effectiveness_u, counterflow_effectiveness_propagate, parallel_flow_effectiveness_u, parallel_flow_effectiveness_propagate, phase_change_effectiveness_u, phase_change_effectiveness_propagate, counterflow_temperatures_at_u, counterflow_temperatures_at_propagate, parallel_flow_temperatures_at_u, parallel_flow_temperatures_at_propagate, effectiveness_u, effectiveness_propagate, ntu_u, ntu_propagate, rate_u, rate_propagate, size_ua_u, size_ua_propagate
+Not in this language: p_and_r_batch, abs, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, max, min, sqrt, to_f64, phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate, correction_factor_u, correction_factor_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, mean_temperature_difference_u, mean_temperature_difference_propagate, p_and_r_u, p_and_r_propagate, ua_from_temperatures_u, ua_from_temperatures_propagate, shell_j2_correction_factor_u, shell_j2_correction_factor_propagate, shell_tube_effectiveness_u, shell_tube_effectiveness_propagate, shell_tube_ntu_u, shell_tube_ntu_propagate, series_counterflow_effectiveness_u, series_counterflow_effectiveness_propagate, series_counterflow_unit_effectiveness_u, series_counterflow_unit_effectiveness_propagate, series_parallel_effectiveness_u, series_parallel_effectiveness_propagate, series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate, counterflow_effectiveness_u, counterflow_effectiveness_propagate, parallel_flow_effectiveness_u, parallel_flow_effectiveness_propagate, phase_change_effectiveness_u, phase_change_effectiveness_propagate, counterflow_temperatures_at_u, counterflow_temperatures_at_propagate, parallel_flow_temperatures_at_u, parallel_flow_temperatures_at_propagate, effectiveness_u, effectiveness_propagate, ntu_u, ntu_propagate, rate_u, rate_propagate, size_ua_u, size_ua_propagate
 The batch functions are in the Rust library only.
 
 | Excel name | Inputs in order | Section |
@@ -1292,7 +1292,7 @@ Cell value:
 
 ### `HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR`
 
-- **In plain words:** LMTD correction factor F for crossflow with both streams mixed. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
 
 - **Call:** `=HX.CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR(p, r)`
 - **Inputs:**
@@ -1320,7 +1320,7 @@ Cell value:
 
 ### `HX.SHELL_F_P`
 
-- **In plain words:** Shell-side effectiveness P of a TEMA F shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
 
 - **Call:** `=HX.SHELL_F_P(ntu1, r)`
 - **Inputs:**
@@ -1348,7 +1348,7 @@ Cell value:
 
 ### `HX.SHELL_F_NTU1`
 
-- **In plain words:** Shell-side NTU of a TEMA F shell, from P. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
 
 - **Call:** `=HX.SHELL_F_NTU1(p, r)`
 - **Inputs:**
@@ -1376,7 +1376,7 @@ Cell value:
 
 ### `HX.SHELL_F_CORRECTION_FACTOR`
 
-- **In plain words:** LMTD correction factor F of a TEMA F shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
 
 - **Call:** `=HX.SHELL_F_CORRECTION_FACTOR(p, r)`
 - **Inputs:**
@@ -1404,7 +1404,7 @@ Cell value:
 
 ### `HX.SHELL_J_P`
 
-- **In plain words:** Shell-side effectiveness P of a TEMA J shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
 
 - **Call:** `=HX.SHELL_J_P(ntu1, r)`
 - **Inputs:**
@@ -1432,7 +1432,7 @@ Cell value:
 
 ### `HX.SHELL_J_NTU1`
 
-- **In plain words:** Shell-side NTU of a TEMA J shell, from P. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
 
 - **Call:** `=HX.SHELL_J_NTU1(p, r)`
 - **Inputs:**
@@ -1460,7 +1460,7 @@ Cell value:
 
 ### `HX.SHELL_J_CORRECTION_FACTOR`
 
-- **In plain words:** LMTD correction factor F of a TEMA J shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
 
 - **Call:** `=HX.SHELL_J_CORRECTION_FACTOR(p, r)`
 - **Inputs:**
@@ -1488,7 +1488,7 @@ Cell value:
 
 ### `HX.SHELL_X_P`
 
-- **In plain words:** Shell-side effectiveness P of a TEMA X shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
 
 - **Call:** `=HX.SHELL_X_P(ntu1, r)`
 - **Inputs:**
@@ -1516,7 +1516,7 @@ Cell value:
 
 ### `HX.SHELL_X_NTU1`
 
-- **In plain words:** Shell-side NTU of a TEMA X shell, from P. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
 
 - **Call:** `=HX.SHELL_X_NTU1(p, r)`
 - **Inputs:**
@@ -1544,7 +1544,7 @@ Cell value:
 
 ### `HX.SHELL_X_CORRECTION_FACTOR`
 
-- **In plain words:** LMTD correction factor F of a TEMA X shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Gives the correction factor of a TEMA X shell.
 
 - **Call:** `=HX.SHELL_X_CORRECTION_FACTOR(p, r)`
 - **Inputs:**
@@ -1572,7 +1572,7 @@ Cell value:
 
 ### `HX.SHELL_J2_P`
 
-- **In plain words:** Shell-side effectiveness P of a TEMA J (two tube passes) shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
 
 - **Call:** `=HX.SHELL_J2_P(ntu1, r)`
 - **Inputs:**
@@ -1600,7 +1600,7 @@ Cell value:
 
 ### `HX.SHELL_J2_NTU1`
 
-- **In plain words:** Shell-side NTU of a TEMA J (two tube passes) shell, from P. Use it to check a design against the reference arrangement.
+- **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
 
 - **Call:** `=HX.SHELL_J2_NTU1(p, r)`
 - **Inputs:**
@@ -1628,7 +1628,7 @@ Cell value:
 
 ### `HX.SHELL_J2_CORRECTION_FACTOR`
 
-- **In plain words:** LMTD correction factor F of a TEMA J (two tube passes) shell. Use it to check a design against the reference arrangement.
+- **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
 
 - **Call:** `=HX.SHELL_J2_CORRECTION_FACTOR(p, r)`
 - **Inputs:**
