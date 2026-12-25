@@ -173,7 +173,7 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
                         else Split (Line (T1 + 1 .. T2 - 1) & "," & Line (T2 + 1 .. T3 - 1)));
                      Wants : constant Reals :=
                        (if P3 then Split (Line (T2 + 1 .. (if T3 = 0 then Line'Last else T3 - 1)))
-                        else Split (Line (T4 + 1 .. Line'Last)));
+                        else Split (Line (T3 + 1 .. T4 - 1) & "," & Line (T4 + 1 .. Line'Last)));
                      R     : constant Measured_Results := Run ((if P3 then Key else "p3:" & Key), Xs);
                   begin
                      if R'Length > 0 then
