@@ -6,7 +6,9 @@ package body Ricemath_Measured_Correction is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_Tube_Correction_Factor (X (1), X (2), Shell_Passes)));
+      is (Lift
+            (Plain.Shell_Tube_Correction_Factor
+               (X (1), X (2), Shell_Passes)));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -23,7 +25,9 @@ package body Ricemath_Measured_Correction is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_Tube_Max_P (X (1), Shell_Passes)));
+      is (Lift
+            (Plain.Shell_Tube_Max_P
+               (X (1), Shell_Passes)));
       function Run is new Propagate
         (1, 1, "r", "p", Call);
    begin
@@ -35,7 +39,9 @@ package body Ricemath_Measured_Correction is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Correction_Factor (A, X (1), X (2))));
+      is (Lift
+            (Plain.Correction_Factor
+               (A, X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -52,7 +58,9 @@ package body Ricemath_Measured_Correction is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Crossflow_Both_Mixed_Correction_Factor (X (1), X (2))));
+      is (Lift
+            (Plain.Crossflow_Both_Mixed_Correction_Factor
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin

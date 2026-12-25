@@ -6,7 +6,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_F_P (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_F_P
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu1,r", "pp", Call);
    begin
@@ -23,7 +25,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_F_Ntu1 (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_F_Ntu1
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -40,7 +44,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_F_Correction_Factor (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_F_Correction_Factor
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -57,7 +63,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_J_P (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_J_P
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu1,r", "pp", Call);
    begin
@@ -74,7 +82,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_J_Ntu1 (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_J_Ntu1
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -91,7 +101,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_J_Correction_Factor (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_J_Correction_Factor
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -108,7 +120,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_X_P (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_X_P
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu1,r", "pp", Call);
    begin
@@ -125,7 +139,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_X_Ntu1 (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_X_Ntu1
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -142,7 +158,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_X_Correction_Factor (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_X_Correction_Factor
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -159,7 +177,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_J2_P (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_J2_P
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu1,r", "pp", Call);
    begin
@@ -176,7 +196,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_J2_Ntu1 (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_J2_Ntu1
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
@@ -193,7 +215,9 @@ package body Ricemath_Measured_Shell_Jx is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_J2_Correction_Factor (X (1), X (2))));
+      is (Lift
+            (Plain.Shell_J2_Correction_Factor
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin

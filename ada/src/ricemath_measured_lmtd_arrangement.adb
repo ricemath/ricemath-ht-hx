@@ -6,7 +6,9 @@ package body Ricemath_Measured_Lmtd_Arrangement is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Mean_Temperature_Difference (A, X (1), X (2), X (3), X (4))));
+      is (Lift
+            (Plain.Mean_Temperature_Difference
+               (A, X (1), X (2), X (3), X (4))));
       function Run is new Propagate
         (4, 1, "t_hot_in,t_hot_out,t_cold_in,t_cold_out", "xxxx", Call);
    begin
@@ -23,7 +25,9 @@ package body Ricemath_Measured_Lmtd_Arrangement is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Ua_From_Temperatures (A, X (1), X (2), X (3), X (4), X (5))));
+      is (Lift
+            (Plain.Ua_From_Temperatures
+               (A, X (1), X (2), X (3), X (4), X (5))));
       function Run is new Propagate
         (5, 1, "t_hot_in,t_hot_out,t_cold_in,t_cold_out,duty", "xxxxp", Call);
    begin

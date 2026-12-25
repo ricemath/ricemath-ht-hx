@@ -6,7 +6,9 @@ package body Ricemath_Measured_Crossflow_Inverse is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Crossflow_Unmixed_Ntu (X (1), X (2))));
+      is (Lift
+            (Plain.Crossflow_Unmixed_Ntu
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin

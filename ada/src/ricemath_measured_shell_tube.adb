@@ -6,7 +6,9 @@ package body Ricemath_Measured_Shell_Tube is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_Tube_Effectiveness (X (1), X (2), Shell_Passes)));
+      is (Lift
+            (Plain.Shell_Tube_Effectiveness
+               (X (1), X (2), Shell_Passes)));
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
@@ -23,7 +25,9 @@ package body Ricemath_Measured_Shell_Tube is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Shell_Tube_Ntu (X (1), X (2), Shell_Passes)));
+      is (Lift
+            (Plain.Shell_Tube_Ntu
+               (X (1), X (2), Shell_Passes)));
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
@@ -40,7 +44,9 @@ package body Ricemath_Measured_Shell_Tube is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Series_Counterflow_Effectiveness (X (1), X (2), Units)));
+      is (Lift
+            (Plain.Series_Counterflow_Effectiveness
+               (X (1), X (2), Units)));
       function Run is new Propagate
         (2, 1, "unit_effectiveness,cr", "uu", Call);
    begin
@@ -57,7 +63,9 @@ package body Ricemath_Measured_Shell_Tube is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Series_Counterflow_Unit_Effectiveness (X (1), X (2), Units)));
+      is (Lift
+            (Plain.Series_Counterflow_Unit_Effectiveness
+               (X (1), X (2), Units)));
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
@@ -74,7 +82,9 @@ package body Ricemath_Measured_Shell_Tube is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Series_Parallel_Effectiveness (X (1), X (2), Units)));
+      is (Lift
+            (Plain.Series_Parallel_Effectiveness
+               (X (1), X (2), Units)));
       function Run is new Propagate
         (2, 1, "unit_effectiveness,cr", "uu", Call);
    begin
@@ -91,7 +101,9 @@ package body Ricemath_Measured_Shell_Tube is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Series_Parallel_Unit_Effectiveness (X (1), X (2), Units)));
+      is (Lift
+            (Plain.Series_Parallel_Unit_Effectiveness
+               (X (1), X (2), Units)));
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin

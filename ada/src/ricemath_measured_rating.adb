@@ -6,7 +6,9 @@ package body Ricemath_Measured_Rating is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Effectiveness (Layout, X (1), X (2))));
+      is (Lift
+            (Plain.Effectiveness
+               (Layout, X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
@@ -23,7 +25,9 @@ package body Ricemath_Measured_Rating is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Ntu (Layout, X (1), X (2))));
+      is (Lift
+            (Plain.Ntu
+               (Layout, X (1), X (2))));
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
@@ -40,7 +44,9 @@ package body Ricemath_Measured_Rating is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Size_Ua (Layout, X (1), X (2), X (3), X (4), X (5))));
+      is (Lift
+            (Plain.Size_Ua
+               (Layout, X (1), X (2), X (3), X (4), X (5))));
       function Run is new Propagate
         (5, 1, "t_hot_in,t_cold_in,c_hot,c_cold,duty", "xxppp", Call);
    begin

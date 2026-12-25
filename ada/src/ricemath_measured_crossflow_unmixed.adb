@@ -6,7 +6,9 @@ package body Ricemath_Measured_Crossflow_Unmixed is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Crossflow_Unmixed_Effectiveness (X (1), X (2))));
+      is (Lift
+            (Plain.Crossflow_Unmixed_Effectiveness
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
@@ -23,7 +25,9 @@ package body Ricemath_Measured_Crossflow_Unmixed is
          return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift (Plain.Crossflow_Unmixed_Effectiveness_Approx (X (1), X (2))));
+      is (Lift
+            (Plain.Crossflow_Unmixed_Effectiveness_Approx
+               (X (1), X (2))));
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
