@@ -974,6 +974,306 @@ Not in this language: counterflow_temperatures_at, parallel_flow_temperatures_at
 
 The Ada library has no temperature profile, batch, sizing or float-method functions. It has the float type as a generic parameter instead.
 
+### shell_f_p
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Ada call:** `Shell_F_P` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_F_P`.
+
+```ada
+function Shell_F_P (Ntu1, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+
+**Result:** P, no unit, in [0, min(1, 1/r)]. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_F_P (None);
+```
+
+### shell_f_ntu1
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Ada call:** `Shell_F_Ntu1` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_F_Ntu1`.
+
+```ada
+function Shell_F_Ntu1 (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_F_Ntu1 (None);
+```
+
+### shell_f_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Ada call:** `Shell_F_Correction_Factor` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_F_Correction_Factor`.
+
+```ada
+function Shell_F_Correction_Factor (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit; always 1. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_F_Correction_Factor (None);
+```
+
+### shell_j_p
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Ada call:** `Shell_J_P` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_J_P`.
+
+```ada
+function Shell_J_P (Ntu1, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r]. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_J_P (None);
+```
+
+### shell_j_ntu1
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Ada call:** `Shell_J_Ntu1` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_J_Ntu1`.
+
+```ada
+function Shell_J_Ntu1 (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_J_Ntu1 (None);
+```
+
+### shell_j_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Ada call:** `Shell_J_Correction_Factor` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_J_Correction_Factor`.
+
+```ada
+function Shell_J_Correction_Factor (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1]. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_J_Correction_Factor (None);
+```
+
+### shell_j2_p
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Ada call:** `Shell_J2_P` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_J2_P`.
+
+```ada
+function Shell_J2_P (Ntu1, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_J2_P (None);
+```
+
+### shell_j2_ntu1
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Ada call:** `Shell_J2_Ntu1` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_J2_Ntu1`.
+
+```ada
+function Shell_J2_Ntu1 (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_J2_Ntu1 (None);
+```
+
+### shell_j2_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Ada call:** `Shell_J2_Correction_Factor` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_J2_Correction_Factor`.
+
+```ada
+function Shell_J2_Correction_Factor (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1]. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_J2_Correction_Factor (None);
+```
+
+### shell_x_p
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Ada call:** `Shell_X_P` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_X_P`.
+
+```ada
+function Shell_X_P (Ntu1, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_X_P (None);
+```
+
+### shell_x_ntu1
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Ada call:** `Shell_X_Ntu1` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_X_Ntu1`.
+
+```ada
+function Shell_X_Ntu1 (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_X_Ntu1 (None);
+```
+
+### shell_x_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Ada call:** `Shell_X_Correction_Factor` is in the unit that you make from the generic package `Ricemath_Shell_Jx`. The examples call it as `Shell_Jx.Shell_X_Correction_Factor`.
+
+```ada
+function Shell_X_Correction_Factor (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1]. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Shell_Jx.Shell_X_Correction_Factor (None);
+```
+
 ## Example
 
 This program is `ada/examples/hx_example.adb`. It rates a counterflow device and then shows one error. Temperatures are in degrees C. Heat capacity rates and `Ua` are in W/K. Values print with six digits after the point. An AUnit test checks that this code and this output equal the files in the repository.

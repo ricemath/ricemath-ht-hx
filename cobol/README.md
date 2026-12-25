@@ -1,7 +1,5 @@
 # ricemath_hx, for COBOL
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-ht-hx/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-hx/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-ht-hx/blob/main/cobol/README.md)
-
 You call the C library `ricemath_ht_hx_capi` from GnuCOBOL with `CALL`. Each function is `rm_hx_<function>`.
 
 ## Install
@@ -1142,6 +1140,354 @@ A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE
 **Result:** Conductance in W/K. The value is in the output area that the call names.
 
 **Errors:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_f_p`
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Call:** the C function is `rm_hx_shell_f_p`. The paragraph for an uncertain call is `RM-HX-SHELL-F-P-U`.
+
+```c
+int32_t rm_hx_shell_f_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_f_p" USING
+    BY VALUE WS-NTU1 WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_f_p_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+
+**Result:** P, no unit, in [0, min(1, 1/r)]. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_f_ntu1`
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Call:** the C function is `rm_hx_shell_f_ntu1`. The paragraph for an uncertain call is `RM-HX-SHELL-F-NTU1-U`.
+
+```c
+int32_t rm_hx_shell_f_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_f_ntu1" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_f_ntu1_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_f_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Call:** the C function is `rm_hx_shell_f_correction_factor`. The paragraph for an uncertain call is `RM-HX-SHELL-F-CORRECTION-FACTOR-U`.
+
+```c
+int32_t rm_hx_shell_f_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_f_correction_factor" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_f_correction_factor_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit; always 1. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_j_p`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Call:** the C function is `rm_hx_shell_j_p`. The paragraph for an uncertain call is `RM-HX-SHELL-J-P-U`.
+
+```c
+int32_t rm_hx_shell_j_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_j_p" USING
+    BY VALUE WS-NTU1 WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_j_p_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r]. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_j_ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Call:** the C function is `rm_hx_shell_j_ntu1`. The paragraph for an uncertain call is `RM-HX-SHELL-J-NTU1-U`.
+
+```c
+int32_t rm_hx_shell_j_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_j_ntu1" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_j_ntu1_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_j_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Call:** the C function is `rm_hx_shell_j_correction_factor`. The paragraph for an uncertain call is `RM-HX-SHELL-J-CORRECTION-FACTOR-U`.
+
+```c
+int32_t rm_hx_shell_j_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_j_correction_factor" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_j_correction_factor_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1]. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_j2_p`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Call:** the C function is `rm_hx_shell_j2_p`. The paragraph for an uncertain call is `RM-HX-SHELL-J2-P-U`.
+
+```c
+int32_t rm_hx_shell_j2_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_j2_p" USING
+    BY VALUE WS-NTU1 WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_j2_p_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_j2_ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Call:** the C function is `rm_hx_shell_j2_ntu1`. The paragraph for an uncertain call is `RM-HX-SHELL-J2-NTU1-U`.
+
+```c
+int32_t rm_hx_shell_j2_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_j2_ntu1" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_j2_ntu1_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_j2_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Call:** the C function is `rm_hx_shell_j2_correction_factor`. The paragraph for an uncertain call is `RM-HX-SHELL-J2-CORRECTION-FACTOR-U`.
+
+```c
+int32_t rm_hx_shell_j2_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_j2_correction_factor" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_j2_correction_factor_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1]. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_x_p`
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Call:** the C function is `rm_hx_shell_x_p`. The paragraph for an uncertain call is `RM-HX-SHELL-X-P-U`.
+
+```c
+int32_t rm_hx_shell_x_p(double ntu1, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_x_p" USING
+    BY VALUE WS-NTU1 WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_x_p_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_x_ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Call:** the C function is `rm_hx_shell_x_ntu1`. The paragraph for an uncertain call is `RM-HX-SHELL-X-NTU1-U`.
+
+```c
+int32_t rm_hx_shell_x_ntu1(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_x_ntu1" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_x_ntu1_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
+
+### `shell_x_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Call:** the C function is `rm_hx_shell_x_correction_factor`. The paragraph for an uncertain call is `RM-HX-SHELL-X-CORRECTION-FACTOR-U`.
+
+```c
+int32_t rm_hx_shell_x_correction_factor(double p, double r, double *out, rm_hx_error_detail *detail);
+```
+
+```cobol
+CALL "rm_hx_shell_x_correction_factor" USING
+    BY VALUE WS-P WS-R
+    BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL
+    RETURNING RM-HX-STATUS
+END-CALL
+```
+
+A `double` goes `BY VALUE` as `COMP-2`. A `uint32_t` or `int32_t` goes `BY VALUE` as `BINARY-LONG`. The result goes `BY REFERENCE`. The function `rm_hx_shell_x_correction_factor_f32` takes `float` (`COMP-1`).
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1]. The value is in the output area that the call names.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
 
 ### `phase_change_ntu_u`
 

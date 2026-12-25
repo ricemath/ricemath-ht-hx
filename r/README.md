@@ -681,6 +681,210 @@ Each input is one number.
 
 **Errors:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
+### `shell_f_p`
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Call:** `shell_f_p(ntu1, r)`. Use `shell_f_p_f32` for single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+
+Each input is one number.
+
+**Result:** P, no unit, in [0, min(1, 1/r)]. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_f_ntu1`
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Call:** `shell_f_ntu1(p, r)`. Use `shell_f_ntu1_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_f_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Call:** `shell_f_correction_factor(p, r)`. Use `shell_f_correction_factor_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** F, no unit; always 1. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_j_p`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Call:** `shell_j_p(ntu1, r)`. Use `shell_j_p_f32` for single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r]. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_j_ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Call:** `shell_j_ntu1(p, r)`. Use `shell_j_ntu1_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_j_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Call:** `shell_j_correction_factor(p, r)`. Use `shell_j_correction_factor_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** F, no unit, in (0, 1]. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_j2_p`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Call:** `shell_j2_p(ntu1, r)`. Use `shell_j2_p_f32` for single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_j2_ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Call:** `shell_j2_ntu1(p, r)`. Use `shell_j2_ntu1_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_j2_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Call:** `shell_j2_correction_factor(p, r)`. Use `shell_j2_correction_factor_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** F, no unit, in (0, 1]. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_x_p`
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Call:** `shell_x_p(ntu1, r)`. Use `shell_x_p_f32` for single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** P, no unit. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_x_ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Call:** `shell_x_ntu1(p, r)`. Use `shell_x_ntu1_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
+### `shell_x_correction_factor`
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Call:** `shell_x_correction_factor(p, r)`. Use `shell_x_correction_factor_f32` for single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+Each input is one number.
+
+**Result:** F, no unit, in (0, 1]. R gives a number. A function with more than one result gives a named vector.
+
+**Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+
 ### `phase_change_ntu_u`
 
 **In plain words:** Same as `phase_change_ntu`, and it also gives the uncertainty of the result.

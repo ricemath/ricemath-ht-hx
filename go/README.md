@@ -1458,6 +1458,414 @@ fmt.Printf("%.6f\n", value)
 
 - **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
 
+### `ShellFP`
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+- **Call:** `func ShellFP[T Float](ntu1, r T) (T, error)`. For single precision, write `hthx.ShellFP[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `T` (`float64` or `float32`) | no unit | UA / Cs, shell-side heat capacity rate | finite, at least 0 |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 (may exceed 1) |
+
+- **Result:** `T`. P, no unit, in [0, min(1, 1/r)].
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellFP(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Counterflow relation at ntu1 and r.
+
+### `ShellFNtu1`
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+- **Call:** `func ShellFNtu1[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellFNtu1[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | requested P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. ntu1, no unit.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellFNtu1(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Inverse counterflow relation.
+
+### `ShellFCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+- **Call:** `func ShellFCorrectionFactor[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellFCorrectionFactor[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. F, no unit; always 1.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellFCorrectionFactor(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Checks the range, then returns 1.
+
+### `ShellJP`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+- **Call:** `func ShellJP[T Float](ntu1, r T) (T, error)`. For single precision, write `hthx.ShellJP[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `T` (`float64` or `float32`) | no unit | UA / Cs | finite, at least 0 |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellJP(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+### `ShellJNtu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+- **Call:** `func ShellJNtu1[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellJNtu1[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | requested P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. ntu1, no unit.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellJNtu1(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Bracketed root search on the increasing relation of shell_j_p.
+
+### `ShellJCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+- **Call:** `func ShellJCorrectionFactor[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellJCorrectionFactor[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. F, no unit, in (0, 1].
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellJCorrectionFactor(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Counterflow ntu1 divided by the J ntu1.
+
+### `ShellJ2P`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+- **Call:** `func ShellJ2P[T Float](ntu1, r T) (T, error)`. For single precision, write `hthx.ShellJ2P[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `T` (`float64` or `float32`) | no unit | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60 |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. P, no unit. P rises with ntu1 to a peak, then falls.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellJ2P(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
+
+### `ShellJ2Ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+- **Call:** `func ShellJ2Ntu1[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellJ2Ntu1[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | requested P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. ntu1, no unit.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellJ2Ntu1(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+### `ShellJ2CorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+- **Call:** `func ShellJ2CorrectionFactor[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellJ2CorrectionFactor[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. F, no unit, in (0, 1].
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellJ2CorrectionFactor(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
+
+### `ShellXP`
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+- **Call:** `func ShellXP[T Float](ntu1, r T) (T, error)`. For single precision, write `hthx.ShellXP[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `T` (`float64` or `float32`) | no unit | UA / Cs | finite, at least 0 |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. P, no unit.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellXP(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+### `ShellXNtu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+- **Call:** `func ShellXNtu1[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellXNtu1[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | requested P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. ntu1, no unit.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellXNtu1(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** crossflow_unmixed_ntu with the same conversion.
+
+### `ShellXCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+- **Call:** `func ShellXCorrectionFactor[T Float](p, r T) (T, error)`. For single precision, write `hthx.ShellXCorrectionFactor[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | no unit | P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | no unit | Cs / Ct | finite, at least 0 |
+
+- **Result:** `T`. F, no unit, in (0, 1].
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.ShellXCorrectionFactor(None)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+None
+```
+
+- **Method:** Counterflow ntu1 divided by the X ntu1.
+
 ### `PAndRU`
 
 **In plain words:** Same as `p_and_r`, and it also gives the uncertainty of the result.
