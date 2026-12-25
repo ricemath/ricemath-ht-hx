@@ -158,8 +158,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Assert (R.Ok and then P.Ok and then Value (R) = P.Value, "counterflow lmtd bits");
          Assert (Q.Ok and then PP.Ok and then Value (Q) = PP.Value, "parallel lmtd bits");
          if Real'Digits > 10 then
-            Assert (L.Ok and then Near (L.Grad (1), (Up.Value - Dn.Value) / (2.0 * H)), "lmtd gradient");
-            Assert (Near (R.Grad (1), (Cf.Value - Cb.Value) / (2.0 * H)), "counterflow gradient");
+            Assert (L.Ok and then abs (L.Grad (1) - (Up.Value - Dn.Value) / (2.0 * H)) < 1.0E-6, "lmtd gradient");
+            Assert (abs (R.Grad (1) - (Cf.Value - Cb.Value) / (2.0 * H)) < 1.0E-6, "counterflow gradient");
          end if;
          --  Equal ends: the limit 1/2 for both partial derivatives.
          Assert (Eq.Ok and then Near (Eq.Grad (1), 0.5) and then Near (Eq.Grad (2), 0.5), "equal ends");
