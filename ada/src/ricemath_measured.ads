@@ -9,7 +9,7 @@ package Ricemath_Measured with SPARK_Mode => Off, Pure is
       Std_Dev : Real := 0.0;
    end record;
 
-   Max_Inputs : constant := 4;
+   Max_Inputs : constant := 6;
 
    --  Correlation of the inputs in the order of the plain function.
    type Correlation is array (Positive range <>, Positive range <>) of Real;
@@ -35,6 +35,9 @@ package Ricemath_Measured with SPARK_Mode => Off, Pure is
             Failure : Ricemath_Ht_Hx.Error;
       end case;
    end record;
+
+   --  One result for each output of a function with more than one output.
+   type Measured_Results is array (Positive range <>) of Measured_Result;
 
    --  The value. Raises Unavailable_Output when the note is Unavailable.
    function Value (R : Measured_Result) return Real
