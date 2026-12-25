@@ -74,6 +74,19 @@ const TABLE = [
   ['rate', 'rate', 'arrangement shell_passes t_hot_in t_cold_in c_hot c_cold ua', 'duty t_hot_out t_cold_out'],
   ['ntu', 'ntu', 'arrangement shell_passes effectiveness cr', ''],
   ['sizeUa', 'size_ua', 'arrangement shell_passes t_hot_in t_cold_in c_hot c_cold duty', ''],
+  ['crossflowBothMixedCorrectionFactor', 'crossflow_both_mixed_correction_factor', 'p r', ''],
+  ['shellFP', 'shell_f_p', 'ntu1 r', ''],
+  ['shellFNtu1', 'shell_f_ntu1', 'p r', ''],
+  ['shellFCorrectionFactor', 'shell_f_correction_factor', 'p r', ''],
+  ['shellJP', 'shell_j_p', 'ntu1 r', ''],
+  ['shellJNtu1', 'shell_j_ntu1', 'p r', ''],
+  ['shellJCorrectionFactor', 'shell_j_correction_factor', 'p r', ''],
+  ['shellXP', 'shell_x_p', 'ntu1 r', ''],
+  ['shellXNtu1', 'shell_x_ntu1', 'p r', ''],
+  ['shellXCorrectionFactor', 'shell_x_correction_factor', 'p r', ''],
+  ['shellJ2P', 'shell_j2_p', 'ntu1 r', ''],
+  ['shellJ2Ntu1', 'shell_j2_ntu1', 'p r', ''],
+  ['shellJ2CorrectionFactor', 'shell_j2_correction_factor', 'p r', ''],
 ];
 
 const DECODER = new TextDecoder();

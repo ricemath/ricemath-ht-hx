@@ -15,7 +15,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions; the index is the function number.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 37] = [
+pub const FUNCTION_NAMES: [&CStr; 50] = [
     c"crossflow_cmax_mixed_effectiveness", c"crossflow_cmin_mixed_effectiveness", c"crossflow_both_mixed_effectiveness",
     c"crossflow_cmax_mixed_ntu", c"crossflow_cmin_mixed_ntu", c"crossflow_both_mixed_peak", c"crossflow_both_mixed_ntu",
     c"crossflow_unmixed_effectiveness", c"crossflow_unmixed_effectiveness_approx", c"crossflow_unmixed_ntu",
@@ -26,11 +26,24 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"series_parallel_unit_effectiveness", c"counterflow_effectiveness", c"parallel_flow_effectiveness",
     c"phase_change_effectiveness", c"counterflow_temperatures_at", c"parallel_flow_temperatures_at", c"effectiveness",
     c"rate", c"ntu", c"size_ua",
+    c"crossflow_both_mixed_correction_factor",
+    c"shell_f_p",
+    c"shell_f_ntu1",
+    c"shell_f_correction_factor",
+    c"shell_j_p",
+    c"shell_j_ntu1",
+    c"shell_j_correction_factor",
+    c"shell_x_p",
+    c"shell_x_ntu1",
+    c"shell_x_correction_factor",
+    c"shell_j2_p",
+    c"shell_j2_ntu1",
+    c"shell_j2_correction_factor",
 ];
 
 /// The argument names of each function, in call order, separated by spaces; the count is the argument count.
 #[rustfmt::skip]
-const ARG_NAMES: [&str; 37] = [
+const ARG_NAMES: [&str; 50] = [
     "ntu cr", "ntu cr", "ntu cr", "effectiveness cr", "effectiveness cr", "cr", "effectiveness cr", "ntu cr", "ntu cr",
     "effectiveness cr", "effectiveness cr", "effectiveness cr", "effectiveness", "p r shell_passes", "r shell_passes",
     "arrangement shell_passes p r", "dt_a dt_b", "t_hot_in t_hot_out t_cold_in t_cold_out",
@@ -42,6 +55,19 @@ const ARG_NAMES: [&str; 37] = [
     "t_hot_in t_cold_in c_hot c_cold ua z", "t_hot_in t_cold_in c_hot c_cold ua z",
     "arrangement shell_passes ntu cr", "arrangement shell_passes t_hot_in t_cold_in c_hot c_cold ua",
     "arrangement shell_passes effectiveness cr", "arrangement shell_passes t_hot_in t_cold_in c_hot c_cold duty",
+    "p r",
+    "ntu1 r",
+    "p r",
+    "p r",
+    "ntu1 r",
+    "p r",
+    "p r",
+    "ntu1 r",
+    "p r",
+    "p r",
+    "ntu1 r",
+    "p r",
+    "p r",
 ];
 
 /// A refused or failed call: `BadCall` is refused before the core runs, `Core` is an error of the core.
@@ -125,7 +151,21 @@ fn dispatch<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> 
         33 => one::<T>(hx::effectiveness(a, c.float(), c.float()), out),
         34 => hx::rate(a, c.float(), c.float(), c.float(), c.float(), c.float()).map(|r: hx::Rating<T>| out.extend([r.duty, r.t_hot_out, r.t_cold_out].map(T::to_f64))),
         35 => one::<T>(hx::rating::ntu(a, c.float(), c.float()), out),
-        _ => one::<T>(hx::rating::size_ua(a, c.float(), c.float(), c.float(), c.float(), c.float()), out),
+        36 => one::<T>(hx::rating::size_ua(a, c.float(), c.float(), c.float(), c.float(), c.float()), out),
+        37 => one::<T>(hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor(c.float(), c.float()), out),
+        38 => one::<T>(hx::shell_f_p(c.float(), c.float()), out),
+        39 => one::<T>(hx::shell_f_ntu1(c.float(), c.float()), out),
+        40 => one::<T>(hx::shell_f_correction_factor(c.float(), c.float()), out),
+        41 => one::<T>(hx::shell_j_p(c.float(), c.float()), out),
+        42 => one::<T>(hx::shell_j_ntu1(c.float(), c.float()), out),
+        43 => one::<T>(hx::shell_j_correction_factor(c.float(), c.float()), out),
+        44 => one::<T>(hx::shell_x_p(c.float(), c.float()), out),
+        45 => one::<T>(hx::shell_x_ntu1(c.float(), c.float()), out),
+        46 => one::<T>(hx::shell_x_correction_factor(c.float(), c.float()), out),
+        47 => one::<T>(hx::shell_j2_p(c.float(), c.float()), out),
+        48 => one::<T>(hx::shell_j2_ntu1(c.float(), c.float()), out),
+        49 => one::<T>(hx::shell_j2_correction_factor(c.float(), c.float()), out),
+        _ => Ok(()),
     })
 }
 
@@ -266,6 +306,19 @@ mod tests {
         chk::<T, 3>(34, &t5, hx::rate(a, x(100.0), x(20.0), x(2.0), x(3.0), x(4.0)).map(|r: hx::Rating<T>| [r.duty, r.t_hot_out, r.t_cold_out]));
         chk::<T, 1>(35, &[2.0, 2.0, 0.5, 0.5], o(hx::rating::ntu(a, x(0.5), x(0.5))));
         chk::<T, 1>(36, &t5, o(hx::rating::size_ua(a, x(100.0), x(20.0), x(2.0), x(3.0), x(4.0))));
+        chk::<T, 1>(37, &[0.3, 0.5], o(hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor(x(0.3), x(0.5))));
+        chk::<T, 1>(38, &[0.3, 0.5], o(hx::shell_f_p(x(0.3), x(0.5))));
+        chk::<T, 1>(39, &[0.3, 0.5], o(hx::shell_f_ntu1(x(0.3), x(0.5))));
+        chk::<T, 1>(40, &[0.3, 0.5], o(hx::shell_f_correction_factor(x(0.3), x(0.5))));
+        chk::<T, 1>(41, &[0.3, 0.5], o(hx::shell_j_p(x(0.3), x(0.5))));
+        chk::<T, 1>(42, &[0.3, 0.5], o(hx::shell_j_ntu1(x(0.3), x(0.5))));
+        chk::<T, 1>(43, &[0.3, 0.5], o(hx::shell_j_correction_factor(x(0.3), x(0.5))));
+        chk::<T, 1>(44, &[0.3, 0.5], o(hx::shell_x_p(x(0.3), x(0.5))));
+        chk::<T, 1>(45, &[0.3, 0.5], o(hx::shell_x_ntu1(x(0.3), x(0.5))));
+        chk::<T, 1>(46, &[0.3, 0.5], o(hx::shell_x_correction_factor(x(0.3), x(0.5))));
+        chk::<T, 1>(47, &[0.3, 0.5], o(hx::shell_j2_p(x(0.3), x(0.5))));
+        chk::<T, 1>(48, &[0.3, 0.5], o(hx::shell_j2_ntu1(x(0.3), x(0.5))));
+        chk::<T, 1>(49, &[0.3, 0.5], o(hx::shell_j2_correction_factor(x(0.3), x(0.5))));
     }
 
     #[test]
@@ -295,7 +348,7 @@ mod tests {
 
     #[test]
     fn wrong_count_or_number_gives_bad_call_and_no_result() {
-        for (function, count) in [(28_u32, 1_u32), (28, 3), (0, 0), (37, 2), (u32::MAX, 2)] {
+        for (function, count) in [(28_u32, 1_u32), (28, 3), (0, 0), (50, 2), (u32::MAX, 2)] {
             rm_hx_wasm_args(count);
             STATE.with_borrow_mut(|s| s.result.push(1.0));
             assert_eq!(rm_hx_wasm_call(function), RM_HX_WASM_BAD_CALL);
@@ -320,7 +373,7 @@ mod tests {
         STATE.with_borrow_mut(|s| s.args[0] = -1.0);
         assert_eq!(rm_hx_wasm_call(28), 257);
         assert_eq!(rm_hx_wasm_result_len(), 0);
-        assert_eq!((rm_hx_wasm_function_count(), rm_hx_wasm_function_name(37)), (37, 0));
+        assert_eq!((rm_hx_wasm_function_count(), rm_hx_wasm_function_name(50)), (50, 0));
         assert_eq!(FUNCTION_NAMES.len(), ARG_NAMES.len());
     }
 }

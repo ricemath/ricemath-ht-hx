@@ -115,6 +115,19 @@ table! {
     34, arr, 5, 3, rm_hx_rate_propagate, rm_hx_rate_propagate_f32;
     35, arr, 2, 1, rm_hx_ntu_propagate, rm_hx_ntu_propagate_f32;
     36, arr, 5, 1, rm_hx_size_ua_propagate, rm_hx_size_ua_propagate_f32;
+    37, plain, 2, 1, rm_hx_crossflow_both_mixed_correction_factor_propagate, rm_hx_crossflow_both_mixed_correction_factor_propagate_f32;
+    38, plain, 2, 1, rm_hx_shell_f_p_propagate, rm_hx_shell_f_p_propagate_f32;
+    39, plain, 2, 1, rm_hx_shell_f_ntu1_propagate, rm_hx_shell_f_ntu1_propagate_f32;
+    40, plain, 2, 1, rm_hx_shell_f_correction_factor_propagate, rm_hx_shell_f_correction_factor_propagate_f32;
+    41, plain, 2, 1, rm_hx_shell_j_p_propagate, rm_hx_shell_j_p_propagate_f32;
+    42, plain, 2, 1, rm_hx_shell_j_ntu1_propagate, rm_hx_shell_j_ntu1_propagate_f32;
+    43, plain, 2, 1, rm_hx_shell_j_correction_factor_propagate, rm_hx_shell_j_correction_factor_propagate_f32;
+    44, plain, 2, 1, rm_hx_shell_x_p_propagate, rm_hx_shell_x_p_propagate_f32;
+    45, plain, 2, 1, rm_hx_shell_x_ntu1_propagate, rm_hx_shell_x_ntu1_propagate_f32;
+    46, plain, 2, 1, rm_hx_shell_x_correction_factor_propagate, rm_hx_shell_x_correction_factor_propagate_f32;
+    47, plain, 2, 1, rm_hx_shell_j2_p_propagate, rm_hx_shell_j2_p_propagate_f32;
+    48, plain, 2, 1, rm_hx_shell_j2_ntu1_propagate, rm_hx_shell_j2_ntu1_propagate_f32;
+    49, plain, 2, 1, rm_hx_shell_j2_correction_factor_propagate, rm_hx_shell_j2_correction_factor_propagate_f32;
 }
 
 fn refuse(reason: &'static str) -> (i32, RmHxErrorDetail) {
