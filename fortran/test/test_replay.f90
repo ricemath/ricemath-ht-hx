@@ -25,6 +25,8 @@ program test_replay
     rows = rows + 1
     text = part(line, 3)
     read (text, *) index
+    ! Numbers 37 and above are the F factor functions, replayed by test_f_factor.
+    if (index > 36) cycle
     key = 2 * index
     if (part(line, 2) == 'f32') key = key + 1
     seen(key) = .true.
