@@ -1,7 +1,9 @@
 //! Given/When/Then regression checks for the public-function documentation gate.
 
+mod tool_present;
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
+use tool_present::tool_present;
 
 fn check(source: &str) -> Option<Output> {
     let Ok(mut child) = Command::new("python3")
@@ -36,6 +38,9 @@ const SECTIONS: &str =
 
 #[test]
 fn given_missing_sections_when_checked_then_each_missing_heading_is_reported() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for section in ["Usage", "Examples", "See also", "Errors"] {
         let docs = format!("{SECTIONS}/// # Errors\n/// Invalid input.\n")
             .replace(&format!("/// # {section}\n"), "");
@@ -50,6 +55,9 @@ fn given_missing_sections_when_checked_then_each_missing_heading_is_reported() {
 
 #[test]
 fn given_complete_docs_when_checked_then_plain_and_result_functions_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = format!(
         "{SECTIONS}#[inline]\npub const fn plain(value: Result<(), Error>) -> bool {{ true }}\n\
          {SECTIONS}/// # Errors\n/// Invalid input.\n\
@@ -62,6 +70,9 @@ fn given_complete_docs_when_checked_then_plain_and_result_functions_pass() {
 
 #[test]
 fn given_nonitems_and_restricted_functions_when_checked_then_they_are_ignored() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let Some(output) = check(
         r####"
 // pub fn commented() {}
@@ -81,6 +92,9 @@ pub(in crate::module) fn restricted() {}
 
 #[test]
 fn given_fenced_or_unattached_headings_when_checked_then_docs_still_fail() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for docs in [
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n",
         "/// # Usage\n/// # Examples\n/// # See also\nfn private() {}\n",
@@ -100,6 +114,9 @@ fn given_fenced_or_unattached_headings_when_checked_then_docs_still_fail() {
 
 #[test]
 fn given_crate_sources_when_cli_runs_then_all_public_functions_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let Ok(output) = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

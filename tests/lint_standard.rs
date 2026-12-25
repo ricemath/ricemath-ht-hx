@@ -1,9 +1,14 @@
 //! Repository lint policy regression tests.
+mod tool_present;
 use std::process::Command;
+use tool_present::tool_present;
 
 /// Given the lint standard, when checked and mutation-tested, then it passes.
 #[test]
 fn lint_standard_and_rejected_mutations() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let Ok(result) = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -27,8 +32,8 @@ fn source_hash_refresh_with_replacement_fixtures() {
     check_source_hash_refresh(true);
 }
 
-fn check_source_hash_refresh(replace_fixture: bool) {
-    let script = r##"
+/// Python program of the source-refresh check; it runs in a temporary copy of the repository.
+const SCRIPT: &str = r##"
 from pathlib import Path
 import hashlib
 import shutil
@@ -93,8 +98,13 @@ with tempfile.TemporaryDirectory(prefix="lint-generator-") as directory:
     assert b"fixture changed" in result.stderr
     assert manifest.read_bytes() == content
 "##;
+
+fn check_source_hash_refresh(replace_fixture: bool) {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let Ok(result) = Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", SCRIPT])
         .arg(replace_fixture.to_string())
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()

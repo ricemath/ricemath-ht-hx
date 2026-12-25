@@ -1,9 +1,11 @@
 //! Tests of the Ada uncertainty coverage step of the gate and of the user page docs/ada.md.
 //! Scenarios: `tests/features/ada_uncertainty_gate.feature` and `tests/features/ada_uncertainty_docs.feature`
 //! (documentation of the Given / When / Then text; this project has no pytest-bdd).
+mod tool_present;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -44,6 +46,9 @@ fn copy_dir(from: &Path, to: &Path) {
 // Given the finished ada/, When the coverage step runs, Then it exits 0 and prints no name.
 #[test]
 fn the_gate_step_passes_on_full_coverage() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (code, out) = checker(&root().join("ada"));
     assert_eq!((code, out.as_str()), (0, ""));
 }
@@ -53,6 +58,9 @@ fn the_gate_step_passes_on_full_coverage() {
 // Then it exits with a code that is not 0 and prints the name of that function.
 #[test]
 fn a_removed_form_fails_the_check() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let tmp = std::env::temp_dir().join(format!("ada_gate_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     copy_dir(&root().join("ada/src"), &tmp);
@@ -105,6 +113,9 @@ fn the_gate_runs_the_coverage_check() {
 // Given docs/ada.md, When it is compared with the functions the checker finds, Then each one is named.
 #[test]
 fn the_page_names_each_function() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let page = read("docs/ada.md");
     let start = page
         .find("## Numbers with an uncertainty")
@@ -141,7 +152,7 @@ fn the_page_names_each_function() {
 // Given the plain and the uncertainty example, When compiled and run, Then the output is the page text.
 #[test]
 fn the_examples_run() {
-    if Command::new("gprbuild").arg("--version").output().is_err() {
+    if !tool_present("gprbuild", "--version") {
         eprintln!("SKIPPED: gprbuild");
         return;
     }
@@ -180,6 +191,9 @@ fn the_examples_run() {
 // Given the committed pages, When the page check runs, Then it passes (it reads the pages, writes none).
 #[test]
 fn the_generated_pages_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let st = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .current_dir(root())

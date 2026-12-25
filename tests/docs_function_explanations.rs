@@ -1,7 +1,9 @@
 //! Checks the canonical explanations without a Markdown renderer or network access.
 
+mod tool_present;
 use std::fs;
 use std::path::Path;
+use tool_present::tool_present;
 
 // The source package omits repository documentation and tools.
 fn repository_checkout() -> bool {
@@ -84,6 +86,9 @@ fn explain_each_computation_and_connect_related_functions() {
 
 #[test]
 fn accessible_referenced_drawings_are_safe_and_legible() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     if !repository_checkout() {
         return;
     }
@@ -165,6 +170,9 @@ fn terminology_has_visible_definitions_and_english_links() {
 #[test]
 #[ignore = "requires network access; run explicitly when checking Wikipedia destinations"]
 fn wikipedia_destinations_resolve_to_english_articles() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     if !repository_checkout() {
         return;
     }
@@ -182,7 +190,7 @@ assert links
 def check(url):
     request = urllib.request.Request(url, headers={'User-Agent': 'DocumentationLinkCheck/1.0'})
     try:
-        with urllib.request.urlopen(request, timeout=5) as response:
+        with urllib.request.urlopen(request, timeout=120) as response:
             final = urllib.parse.urlsplit(response.url)
             assert response.status == 200, (url, response.status)
             assert final.hostname == 'en.wikipedia.org', (url, response.url)

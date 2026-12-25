@@ -2,8 +2,10 @@
 //! Scenarios (Given / When / Then): plain call unchanged; value equals plain; variance matches
 //! `tests/data/uncertain_reference.tsv`; x minus x style; `near_limit`; corner and jump; invalid
 //! input; stub overload order. The test needs `python3` and builds the C library if it is missing.
+mod tool_present;
 use std::path::PathBuf;
 use std::process::Command;
+use tool_present::tool_present;
 
 fn run() -> String {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -35,6 +37,9 @@ fn run() -> String {
 
 #[test]
 fn python_uncertain_scenarios_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let text = run();
     for name in [
         "python_uncertain_plain: plain call unchanged",
