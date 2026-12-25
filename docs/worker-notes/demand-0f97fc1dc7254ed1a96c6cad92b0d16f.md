@@ -1,3 +1,4 @@
 - Plan: edit c-release.yml matrix (10 entries), arch choice, RUSTFLAGS, replay step, cpu.rs; release count 10; docs, changelog, maven/nuget matrices, 2 mjs tests, capi/tests/c_release_workflow.rs.
 - Read all sources by turn 8; editing now.
 - edits done (workflow, matrices, docs, tests); running capi test
+- 2026-12-25T00:06:34Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/maven.yml, .github/workflows/nuget.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, csharp/tests/packaging.test.mjs, docs/c-api.md, docs/worker-notes/demand-0f97fc1dc7254ed1a96c6cad92b0d16f.md, java/tests/packaging.test.mjs, tests/c-archives/cpu.rs.
