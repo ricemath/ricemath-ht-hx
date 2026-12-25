@@ -56,20 +56,6 @@ Output:
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- parallel_flow_effectiveness(2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.633475
-```
-
 ### `phase_change_effectiveness`
 
 **In plain words:** Tells you what share of the possible heat moves when one stream stays at a fixed temperature as it boils or condenses. Use it when the capacity ratio is zero.
@@ -81,20 +67,6 @@ Output:
 
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- phase_change_effectiveness(2.0)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.864665
-```
 
 ### `shell_tube_effectiveness`
 
@@ -110,20 +82,6 @@ Output:
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_tube_effectiveness(2.0, 0.5, 2)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.752227
-```
-
 ### `crossflow_unmixed_effectiveness`
 
 **In plain words:** Tells you what share of the possible heat moves when the streams cross and each stays in separate channels. Use it when neither stream can mix across its width.
@@ -136,20 +94,6 @@ Output:
 
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_unmixed_effectiveness(2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.732409
-```
 
 ### `crossflow_unmixed_effectiveness_approx`
 
@@ -164,20 +108,6 @@ Output:
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_unmixed_effectiveness_approx(2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.738758
-```
-
 ### `crossflow_cmax_mixed_effectiveness`
 
 **In plain words:** Tells you what share of the possible heat moves when the crossing stream with the larger heat capacity rate can mix across its width. Use it when the other stream stays in separate channels.
@@ -190,20 +120,6 @@ Output:
 
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_cmax_mixed_effectiveness(2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.702013
-```
 
 ### `crossflow_cmin_mixed_effectiveness`
 
@@ -218,20 +134,6 @@ Output:
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_cmin_mixed_effectiveness(2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.717546
-```
-
 ### `crossflow_both_mixed_effectiveness`
 
 **In plain words:** Tells you what share of the possible heat moves when both crossing streams can mix across their widths. A larger device can give a smaller share in this model.
@@ -244,20 +146,6 @@ Output:
 
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_both_mixed_effectiveness(2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.690843
-```
 
 ### `counterflow_ntu`
 
@@ -299,20 +187,6 @@ Output:
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 / (1 + cr)`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- parallel_flow_ntu(0.5, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.924196
-```
-
 ### `phase_change_ntu`
 
 **In plain words:** Finds the size needed when one stream boils or condenses at a fixed temperature. Use it for a requested heat share at zero capacity ratio.
@@ -324,20 +198,6 @@ Output:
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- phase_change_ntu(0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.693147
-```
 
 ### `shell_tube_ntu`
 
@@ -353,20 +213,6 @@ Output:
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above the limit of those shells. That limit is `shell_tube_effectiveness` as NTU grows without bound; it is 1 at `cr = 0`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_tube_ntu(0.5, 0.5, 2)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.822347
-```
-
 ### `crossflow_unmixed_ntu`
 
 **In plain words:** Finds the size needed when both crossing streams stay in separate channels. Use it for a requested heat share with neither stream mixed.
@@ -379,20 +225,6 @@ Output:
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1, or, for positive `cr`, at or above the forward value at NTU 1000000. A solver can also reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_unmixed_ntu(0.5, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.845913
-```
 
 ### `crossflow_cmax_mixed_ntu`
 
@@ -407,20 +239,6 @@ Output:
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `(1 - exp(-cr)) / cr`, with limit 1 at `cr = 0`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_cmax_mixed_ntu(0.5, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.856523
-```
-
 ### `crossflow_cmin_mixed_ntu`
 
 **In plain words:** Finds the size needed when the crossing stream with the smaller heat capacity rate can mix. Use it to see whether a requested heat share can be reached.
@@ -434,20 +252,6 @@ Output:
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 - exp(-1 / cr)`, with limit 1 at `cr = 0`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_cmin_mixed_ntu(0.5, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.851051
-```
-
 ### `crossflow_both_mixed_ntu`
 
 **In plain words:** Finds the smaller size that gives a requested heat share when both crossing streams can mix. Use it for the part of the size range where heat share rises with size.
@@ -460,20 +264,6 @@ Output:
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. For positive `cr`, the requested effectiveness is at or above the peak; at `cr = 0`, effectiveness 1 has no finite NTU. A solver can also reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- crossflow_both_mixed_ntu(0.5, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.861161
-```
 
 ### `crossflow_both_mixed_peak`
 
@@ -501,20 +291,6 @@ Output:
 **Result:** Effectiveness of the group, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- series_counterflow_effectiveness(0.4, 0.5, 3)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.732673
-```
-
 ### `series_counterflow_unit_effectiveness`
 
 **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in opposite order.
@@ -528,20 +304,6 @@ Output:
 
 **Result:** Effectiveness of one unit, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- series_counterflow_unit_effectiveness(0.5, 0.5, 3)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.224463
-```
 
 ### `series_parallel_effectiveness`
 
@@ -557,20 +319,6 @@ Output:
 **Result:** Effectiveness of the group, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- series_parallel_effectiveness(0.4, 0.5, 3)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.624000
-```
-
 ### `series_parallel_unit_effectiveness`
 
 **In plain words:** Finds the heat share each equal unit must provide to reach the requested share for the whole group. Use it when the two streams pass through the units in the same order.
@@ -584,20 +332,6 @@ Output:
 
 **Result:** Effectiveness of one unit, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- series_parallel_unit_effectiveness(0.5, 0.5, 3)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.246693
-```
 
 ### `counterflow_temperatures_at`
 
@@ -863,20 +597,6 @@ Output:
 **Result:** Correction factor F, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. Shell-and-tube uses its shell limit. Counterflow returns 1 for all valid P and R. Other arrangements accept P = 0; otherwise their requested heat share must stay below their inverse limit. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- correction_factor(hx.Arrangement.COUNTERFLOW, 0.3, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-1.000000
-```
-
 ### `effectiveness`
 
 **In plain words:** Finds what share of the possible heat a device moves for the flow arrangement you select. Use it when your program chooses the device type while it runs.
@@ -890,20 +610,6 @@ Output:
 
 **Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-unmixed crossflow needs NTU at most 1000000. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- effectiveness(hx.Arrangement.COUNTERFLOW, 2.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.774600
-```
 
 ### `rate`
 
@@ -935,20 +641,6 @@ Output:
 
 **Result:** NTU, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The target must be below the selected inverse limit, including the NTU 1000000 limit for both-unmixed crossflow with positive Cr. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- ntu(hx.Arrangement.COUNTERFLOW, 0.5, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.810930
-```
 
 ### `size_ua`
 
@@ -1021,20 +713,6 @@ Output:
 **Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_f_ntu1(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.575364
-```
-
 ### `shell_f_correction_factor`
 
 **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
@@ -1047,20 +725,6 @@ Output:
 
 **Result:** F, no unit; always 1.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_f_correction_factor(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-1.000000
-```
 
 ### `shell_j_p`
 
@@ -1075,20 +739,6 @@ Output:
 **Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_j_p(1.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.541854
-```
-
 ### `shell_j_ntu1`
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
@@ -1101,20 +751,6 @@ Output:
 
 **Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_j_ntu1(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.591247
-```
 
 ### `shell_j_correction_factor`
 
@@ -1129,20 +765,6 @@ Output:
 **Result:** F, no unit, in (0, 1].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_j_correction_factor(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.973136
-```
-
 ### `shell_j2_p`
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
@@ -1155,20 +777,6 @@ Output:
 
 **Result:** P, no unit. P rises with ntu1 to a peak, then falls.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_j2_p(1.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.539788
-```
 
 ### `shell_j2_ntu1`
 
@@ -1183,20 +791,6 @@ Output:
 **Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_j2_ntu1(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.592189
-```
-
 ### `shell_j2_correction_factor`
 
 **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
@@ -1209,20 +803,6 @@ Output:
 
 **Result:** F, no unit, in (0, 1].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_j2_correction_factor(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.971589
-```
 
 ### `shell_x_p`
 
@@ -1237,20 +817,6 @@ Output:
 **Result:** P, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_x_p(1.0, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.547490
-```
-
 ### `shell_x_ntu1`
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
@@ -1264,20 +830,6 @@ Output:
 **Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_x_ntu1(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.588626
-```
-
 ### `shell_x_correction_factor`
 
 **In plain words:** Gives the correction factor of a TEMA X shell.
@@ -1290,20 +842,6 @@ Output:
 
 **Result:** F, no unit, in (0, 1].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
-
-**Example:**
-
-```r
-library(ricemathhthx)
-value <- shell_x_correction_factor(0.4, 0.5)
-cat(sprintf("%.6f\n", value))
-```
-
-Output:
-
-```text
-0.977470
-```
 
 ### `phase_change_ntu_u`
 
