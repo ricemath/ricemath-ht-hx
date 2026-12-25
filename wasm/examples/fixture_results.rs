@@ -40,7 +40,10 @@ fn hex(values: &[f64]) -> String {
         .join(",")
 }
 
-#[allow(clippy::too_many_lines)] // one replay row: parse, call, check, print
+#[expect(
+    clippy::too_many_lines,
+    reason = "one replay row: parse, call, check, print"
+)]
 fn row<T: Float>(
     name: &str,
     line: &str,
