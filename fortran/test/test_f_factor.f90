@@ -44,7 +44,7 @@ contains
     logical, intent(in) :: single
     integer, intent(inout) :: rows
     character(len=4096) :: line
-    character(len=:), allocatable :: error_text
+    character(len=:), allocatable :: error_text, field
     real(c_double) :: p, r, o, got_d, eps
     real(c_float) :: got_s
     type(hx_error) :: err
@@ -56,8 +56,10 @@ contains
       read (unit, '(a)', iostat=ios) line
       if (ios /= 0) exit
       if (line(1:1) == '#' .or. line(1:8) == 'function') cycle
-      read (part(line, 3), *) p
-      read (part(line, 4), *) r
+      field = part(line, 3)
+      read (field, *) p
+      field = part(line, 4)
+      read (field, *) r
       error_text = part(line, 5)
       got_d = -7
       got_s = -7
@@ -70,7 +72,8 @@ contains
         call crossflow_both_mixed_correction_factor(p, r, got_d, err)
       end if
       if (error_text == '-') then
-        read (part(line, 6), *) o
+        field = part(line, 6)
+        read (field, *) o
         if (.not. err%ok()) then
           call fail(line)
         else if (abs(got_d - o) > 4096.0_c_double * eps * o .or. got_d > 1.0_c_double + 4.0_c_double * eps) then
