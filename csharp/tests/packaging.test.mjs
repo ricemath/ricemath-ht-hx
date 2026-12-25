@@ -32,7 +32,8 @@ test('NuGet workflow pins every action and calls no workflow of another reposito
 // Given the C release targets, when the package is built and replayed, then both matrices cover them.
 test('NuGet builds and replays all C release targets', () => {
   const targets = (text) => [...text.matchAll(/- target: (\S+)/g)].map((match) => match[1]);
-  const source = targets(readFileSync('.github/workflows/c-release.yml', 'utf8'));
+  const source = [...new Set(targets(readFileSync('.github/workflows/c-release.yml', 'utf8')))];
+  assert.equal(source.length, 6);
   const native = workflow.split('\n  package:\n')[0];
   const replay = workflow.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
   assert.deepEqual(targets(native), source);

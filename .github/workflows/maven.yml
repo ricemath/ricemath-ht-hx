@@ -41,6 +41,10 @@ jobs:
             os: windows-2025
             platform: windows-x86_64
             file: ricemath_ht_hx_capi.dll
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            platform: windows-aarch64
+            file: ricemath_ht_hx_capi.dll
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -130,6 +134,10 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-2025
             platform: windows-x86_64
+            file: ricemath_ht_hx_capi.dll
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            platform: windows-aarch64
             file: ricemath_ht_hx_capi.dll
     runs-on: ${{ matrix.os }}
     defaults:
