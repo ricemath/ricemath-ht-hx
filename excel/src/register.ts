@@ -46,6 +46,19 @@ export const associations = {
   RATE: functions.rate,
   NTU: functions.ntu,
   SIZE_UA: functions.size_ua,
+  CROSSFLOW_BOTH_MIXED_CORRECTION_FACTOR: functions.crossflow_both_mixed_correction_factor,
+  SHELL_F_P: functions.shell_f_p,
+  SHELL_F_NTU1: functions.shell_f_ntu1,
+  SHELL_F_CORRECTION_FACTOR: functions.shell_f_correction_factor,
+  SHELL_J_P: functions.shell_j_p,
+  SHELL_J_NTU1: functions.shell_j_ntu1,
+  SHELL_J_CORRECTION_FACTOR: functions.shell_j_correction_factor,
+  SHELL_X_P: functions.shell_x_p,
+  SHELL_X_NTU1: functions.shell_x_ntu1,
+  SHELL_X_CORRECTION_FACTOR: functions.shell_x_correction_factor,
+  SHELL_J2_P: functions.shell_j2_p,
+  SHELL_J2_NTU1: functions.shell_j2_ntu1,
+  SHELL_J2_CORRECTION_FACTOR: functions.shell_j2_correction_factor,
 };
 /** The `_U` form of each function: the id is the name of the function in capitals. */
 export const uncertainAssociations: Record<string, (...args: number[]) => unknown[][]> =
