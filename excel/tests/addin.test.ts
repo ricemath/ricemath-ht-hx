@@ -22,7 +22,7 @@ function change(dir: string, file: string, before: string, after: string): void 
   const path = join(dir, "excel", file);
   writeFileSync(path, readFileSync(path, "utf8").replace(before, after));
 }
-await test("Given JSDoc, when metadata is checked, then 37 functions match", (): void => {
+await test("Given JSDoc, when metadata is checked, then 50 functions match", (): void => {
   assert.equal(command(root, "functions-json", "--check").status, 0);
 });
 await test("Given changed parameter text, when checked, then the function is named", (): void => {
