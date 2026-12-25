@@ -1049,6 +1049,11 @@ with a small step the `Std_Dev` is the larger side plus the step. A seam with a 
 `Std_Dev` (negative, infinite or NaN), give an error value. Reading `Meas.Value` of an unavailable output
 raises `Unavailable_Output`.
 
+Two more packages have the same pattern. `Ricemath_Measured_Inverse` has `Counterflow_Ntu`, `Parallel_Flow_Ntu` and
+`Phase_Change_Ntu`. `Ricemath_Measured_Lmtd` has `Log_Mean_Temperature_Difference`, `Counterflow_Lmtd` and
+`Parallel_Flow_Lmtd`. The other functions of this page do not have a `Measured` form yet; the gate step
+`tools/check_ada_uncertainty.py` lists them.
+
 Plain calls do not change.
 
 ## Tests
