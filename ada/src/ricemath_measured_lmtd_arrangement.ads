@@ -17,48 +17,42 @@ package Ricemath_Measured_Lmtd_Arrangement with SPARK_Mode => Off, Pure is
    --  The gradient is a numeric difference of the plain function; near a limit of an input
    --  the result has the note Near_Limit.
    function Mean_Temperature_Difference
-        (A : Ricemath_Ht_Hx.Arrangement;
-         T_Hot_In : Measured;
-         T_Hot_Out : Measured;
-         T_Cold_In : Measured;
-         T_Cold_Out : Measured;
-         Corr : Correlation)
-         return Measured_Result;
+     (A          : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In   : Measured;
+      T_Hot_Out  : Measured;
+      T_Cold_In  : Measured;
+      T_Cold_Out : Measured;
+      Corr       : Correlation) return Measured_Result;
    function Mean_Temperature_Difference
-        (A : Ricemath_Ht_Hx.Arrangement;
-         T_Hot_In : Measured;
-         T_Hot_Out : Measured;
-         T_Cold_In : Measured;
-         T_Cold_Out : Measured)
-         return Measured_Result;
+     (A          : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In   : Measured;
+      T_Hot_Out  : Measured;
+      T_Cold_In  : Measured;
+      T_Cold_Out : Measured) return Measured_Result;
    function Ua_From_Temperatures
-        (A : Ricemath_Ht_Hx.Arrangement;
-         T_Hot_In : Measured;
-         T_Hot_Out : Measured;
-         T_Cold_In : Measured;
-         T_Cold_Out : Measured;
-         Duty : Measured;
-         Corr : Correlation)
-         return Measured_Result;
+     (A          : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In   : Measured;
+      T_Hot_Out  : Measured;
+      T_Cold_In  : Measured;
+      T_Cold_Out : Measured;
+      Duty       : Measured;
+      Corr       : Correlation) return Measured_Result;
    function Ua_From_Temperatures
-        (A : Ricemath_Ht_Hx.Arrangement;
-         T_Hot_In : Measured;
-         T_Hot_Out : Measured;
-         T_Cold_In : Measured;
-         T_Cold_Out : Measured;
-         Duty : Measured)
-         return Measured_Result;
+     (A          : Ricemath_Ht_Hx.Arrangement;
+      T_Hot_In   : Measured;
+      T_Hot_Out  : Measured;
+      T_Cold_In  : Measured;
+      T_Cold_Out : Measured;
+      Duty       : Measured) return Measured_Result;
    function P_And_R
-        (T_In : Measured;
-         T_Out : Measured;
-         T_Other_In : Measured;
-         T_Other_Out : Measured;
-         Corr : Correlation)
-         return Measured_Results;
+     (T_In        : Measured;
+      T_Out       : Measured;
+      T_Other_In  : Measured;
+      T_Other_Out : Measured;
+      Corr        : Correlation) return Measured_Results;
    function P_And_R
-        (T_In : Measured;
-         T_Out : Measured;
-         T_Other_In : Measured;
-         T_Other_Out : Measured)
-         return Measured_Results;
+     (T_In        : Measured;
+      T_Out       : Measured;
+      T_Other_In  : Measured;
+      T_Other_Out : Measured) return Measured_Results;
 end Ricemath_Measured_Lmtd_Arrangement;

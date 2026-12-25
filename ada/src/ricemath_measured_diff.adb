@@ -9,8 +9,7 @@ package body Ricemath_Measured_Diff is
        then (Ok => True, V => [R.Value, others => 0.0])
        else (Ok => False, Failure => R.Failure));
 
-   function Propagate
-     (X, U : Vec; Corr : Correlation) return Measured_Results
+   function Propagate (X, U : Vec; Corr : Correlation) return Measured_Results
    is
       type Kind is (Central, Forward, Backward);
       type Offsets is array (1 .. 5) of Integer;
@@ -55,9 +54,9 @@ package body Ricemath_Measured_Diff is
          return R;
       end Fail;
 
-      Grad : array (1 .. M) of Gradient := [others => [others => 0.0]];
-      Note : String (1 .. Ricemath_Ht_Hx.Max_Text) := [others => ' '];
-      Last : Natural := 0;
+      Grad         : array (1 .. M) of Gradient := [others => [others => 0.0]];
+      Note         : String (1 .. Ricemath_Ht_Hx.Max_Text) := [others => ' '];
+      Last         : Natural := 0;
       Kind_Of_Note : Note_Kind := None;
 
       procedure Add (Text : String);
@@ -155,7 +154,8 @@ package body Ricemath_Measured_Diff is
             if not Done and then U (I) > 0.0 then
                Add ("near_limit: derivative of " & Name_Of (I) & " not found");
             end if;
-            if (K /= 'x' and then Lo < 0.0) or else (K = 'u' and then Hi > 1.0) then
+            if (K /= 'x' and then Lo < 0.0) or else (K = 'u' and then Hi > 1.0)
+            then
                Add
                  ("near_limit: "
                   & Name_Of (I)
@@ -164,7 +164,8 @@ package body Ricemath_Measured_Diff is
          end;
       end loop;
       declare
-         R : Measured_Results (1 .. M) := [others => Unavailable ("not computed")];
+         R : Measured_Results (1 .. M) :=
+           [others => Unavailable ("not computed")];
       begin
          for Q in 1 .. M loop
             R (Q) :=

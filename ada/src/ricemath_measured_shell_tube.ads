@@ -17,57 +17,41 @@ package Ricemath_Measured_Shell_Tube with SPARK_Mode => Off, Pure is
    --  The gradient is a numeric difference of the plain function; near a limit of an input
    --  the result has the note Near_Limit.
    function Shell_Tube_Effectiveness
-        (Ntu, Cr : Measured;
-         Shell_Passes : Plain.Count;
-         Corr : Correlation)
-         return Measured_Result;
+     (Ntu, Cr : Measured; Shell_Passes : Plain.Count; Corr : Correlation)
+      return Measured_Result;
    function Shell_Tube_Effectiveness
-        (Ntu, Cr : Measured;
-         Shell_Passes : Plain.Count)
-         return Measured_Result;
+     (Ntu, Cr : Measured; Shell_Passes : Plain.Count) return Measured_Result;
    function Shell_Tube_Ntu
-        (Effectiveness, Cr : Measured;
-         Shell_Passes : Plain.Count;
-         Corr : Correlation)
-         return Measured_Result;
+     (Effectiveness, Cr : Measured;
+      Shell_Passes      : Plain.Count;
+      Corr              : Correlation) return Measured_Result;
    function Shell_Tube_Ntu
-        (Effectiveness, Cr : Measured;
-         Shell_Passes : Plain.Count)
-         return Measured_Result;
+     (Effectiveness, Cr : Measured; Shell_Passes : Plain.Count)
+      return Measured_Result;
    function Series_Counterflow_Effectiveness
-        (Unit_Effectiveness, Cr : Measured;
-         Units : Plain.Count;
-         Corr : Correlation)
-         return Measured_Result;
+     (Unit_Effectiveness, Cr : Measured;
+      Units                  : Plain.Count;
+      Corr                   : Correlation) return Measured_Result;
    function Series_Counterflow_Effectiveness
-        (Unit_Effectiveness, Cr : Measured;
-         Units : Plain.Count)
-         return Measured_Result;
+     (Unit_Effectiveness, Cr : Measured; Units : Plain.Count)
+      return Measured_Result;
    function Series_Counterflow_Unit_Effectiveness
-        (Effectiveness, Cr : Measured;
-         Units : Plain.Count;
-         Corr : Correlation)
-         return Measured_Result;
+     (Effectiveness, Cr : Measured; Units : Plain.Count; Corr : Correlation)
+      return Measured_Result;
    function Series_Counterflow_Unit_Effectiveness
-        (Effectiveness, Cr : Measured;
-         Units : Plain.Count)
-         return Measured_Result;
+     (Effectiveness, Cr : Measured; Units : Plain.Count)
+      return Measured_Result;
    function Series_Parallel_Effectiveness
-        (Unit_Effectiveness, Cr : Measured;
-         Units : Plain.Count;
-         Corr : Correlation)
-         return Measured_Result;
+     (Unit_Effectiveness, Cr : Measured;
+      Units                  : Plain.Count;
+      Corr                   : Correlation) return Measured_Result;
    function Series_Parallel_Effectiveness
-        (Unit_Effectiveness, Cr : Measured;
-         Units : Plain.Count)
-         return Measured_Result;
+     (Unit_Effectiveness, Cr : Measured; Units : Plain.Count)
+      return Measured_Result;
    function Series_Parallel_Unit_Effectiveness
-        (Effectiveness, Cr : Measured;
-         Units : Plain.Count;
-         Corr : Correlation)
-         return Measured_Result;
+     (Effectiveness, Cr : Measured; Units : Plain.Count; Corr : Correlation)
+      return Measured_Result;
    function Series_Parallel_Unit_Effectiveness
-        (Effectiveness, Cr : Measured;
-         Units : Plain.Count)
-         return Measured_Result;
+     (Effectiveness, Cr : Measured; Units : Plain.Count)
+      return Measured_Result;
 end Ricemath_Measured_Shell_Tube;

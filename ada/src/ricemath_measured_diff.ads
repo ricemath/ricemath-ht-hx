@@ -29,11 +29,10 @@ package Ricemath_Measured_Diff with SPARK_Mode => Off, Pure is
    --  Kinds: one letter for each input: 'p' at least 0, 'u' from 0 to 1, 'x' no limit.
    --  The result for each output; an error gives the same error for each output.
    generic
-      N     : Positive;
-      M     : Positive;
+      N : Positive;
+      M : Positive;
       Names : String;
       Kinds : String;
       with function F (X : Vec) return Outs;
-   function Propagate
-     (X, U : Vec; Corr : Correlation) return Measured_Results;
+   function Propagate (X, U : Vec; Corr : Correlation) return Measured_Results;
 end Ricemath_Measured_Diff;

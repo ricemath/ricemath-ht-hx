@@ -24,7 +24,9 @@ package body Ricemath_Measured_Flow is
            [D * D * E / Q,
             E * ((1.0 - E) * (1.0 + Cr * Ntu) - Ntu * (1.0 - Cr * E)) / Q,
             0.0,
-            0.0, 0.0, 0.0];
+            0.0,
+            0.0,
+            0.0];
       end;
    end Counter_Gradient;
 

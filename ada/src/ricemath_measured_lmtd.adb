@@ -25,7 +25,12 @@ package body Ricemath_Measured_Lmtd is
             D  : constant Real := -2.0 * X / 3.0 + 16.0 * X * X2 / 45.0;
          begin
             return
-              [0.5 * (C + (1.0 - X) * D), 0.5 * (C - (1.0 + X) * D), 0.0, 0.0, 0.0, 0.0];
+              [0.5 * (C + (1.0 - X) * D),
+               0.5 * (C - (1.0 + X) * D),
+               0.0,
+               0.0,
+               0.0,
+               0.0];
          end;
       end if;
       declare
@@ -149,7 +154,9 @@ package body Ricemath_Measured_Lmtd is
            [T_Hot_In.Std_Dev,
             T_Hot_Out.Std_Dev,
             T_Cold_In.Std_Dev,
-            T_Cold_Out.Std_Dev, 0.0, 0.0],
+            T_Cold_Out.Std_Dev,
+            0.0,
+            0.0],
            4,
            Corr);
    end Counterflow_Lmtd;
@@ -183,7 +190,9 @@ package body Ricemath_Measured_Lmtd is
            [T_Hot_In.Std_Dev,
             T_Hot_Out.Std_Dev,
             T_Cold_In.Std_Dev,
-            T_Cold_Out.Std_Dev, 0.0, 0.0],
+            T_Cold_Out.Std_Dev,
+            0.0,
+            0.0],
            4,
            Corr);
    end Parallel_Flow_Lmtd;

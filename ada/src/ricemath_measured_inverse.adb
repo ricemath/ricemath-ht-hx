@@ -64,14 +64,17 @@ package body Ricemath_Measured_Inverse is
    begin
       if abs D < 1.0E-5 then
          --  Series of ln (1 + w d) / d about d = 0.
-         return [G, W * W / 2.0 - 2.0 * W * W * W * D / 3.0, 0.0, 0.0, 0.0, 0.0];
+         return
+           [G, W * W / 2.0 - 2.0 * W * W * W * D / 3.0, 0.0, 0.0, 0.0, 0.0];
       end if;
       return
         [G,
          (-E / ((1.0 - Cr * E) * D))
          + Ln ((1.0 - Cr * E) / (1.0 - E)) / (D * D),
          0.0,
-         0.0, 0.0, 0.0];
+         0.0,
+         0.0,
+         0.0];
    end Counter_Gradient;
 
    --  ntu = -ln (1 - e (1 + cr)) / (1 + cr).

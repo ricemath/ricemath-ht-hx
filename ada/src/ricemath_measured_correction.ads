@@ -17,32 +17,19 @@ package Ricemath_Measured_Correction with SPARK_Mode => Off, Pure is
    --  The gradient is a numeric difference of the plain function; near a limit of an input
    --  the result has the note Near_Limit.
    function Shell_Tube_Correction_Factor
-        (P, R : Measured;
-         Shell_Passes : Natural;
-         Corr : Correlation)
-         return Measured_Result;
+     (P, R : Measured; Shell_Passes : Natural; Corr : Correlation)
+      return Measured_Result;
    function Shell_Tube_Correction_Factor
-        (P, R : Measured;
-         Shell_Passes : Natural)
-         return Measured_Result;
+     (P, R : Measured; Shell_Passes : Natural) return Measured_Result;
    function Shell_Tube_Max_P
-        (R : Measured;
-         Shell_Passes : Natural)
-         return Measured_Result;
+     (R : Measured; Shell_Passes : Natural) return Measured_Result;
    function Correction_Factor
-        (A : Ricemath_Ht_Hx.Arrangement;
-         P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
+     (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured; Corr : Correlation)
+      return Measured_Result;
    function Correction_Factor
-        (A : Ricemath_Ht_Hx.Arrangement;
-         P, R : Measured)
-         return Measured_Result;
+     (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured) return Measured_Result;
    function Crossflow_Both_Mixed_Correction_Factor
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
    function Crossflow_Both_Mixed_Correction_Factor
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured) return Measured_Result;
 end Ricemath_Measured_Correction;

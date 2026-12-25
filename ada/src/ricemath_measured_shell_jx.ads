@@ -17,87 +17,40 @@ package Ricemath_Measured_Shell_Jx with SPARK_Mode => Off, Pure is
    --  The gradient is a numeric difference of the plain function; near a limit of an input
    --  the result has the note Near_Limit.
    function Shell_F_P
-        (Ntu1, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_F_P
-        (Ntu1, R : Measured)
-         return Measured_Result;
+     (Ntu1, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_F_P (Ntu1, R : Measured) return Measured_Result;
    function Shell_F_Ntu1
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_F_Ntu1
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_F_Ntu1 (P, R : Measured) return Measured_Result;
    function Shell_F_Correction_Factor
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_F_Correction_Factor
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_F_Correction_Factor (P, R : Measured) return Measured_Result;
    function Shell_J_P
-        (Ntu1, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_J_P
-        (Ntu1, R : Measured)
-         return Measured_Result;
+     (Ntu1, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_J_P (Ntu1, R : Measured) return Measured_Result;
    function Shell_J_Ntu1
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_J_Ntu1
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_J_Ntu1 (P, R : Measured) return Measured_Result;
    function Shell_J_Correction_Factor
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_J_Correction_Factor
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_J_Correction_Factor (P, R : Measured) return Measured_Result;
    function Shell_X_P
-        (Ntu1, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_X_P
-        (Ntu1, R : Measured)
-         return Measured_Result;
+     (Ntu1, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_X_P (Ntu1, R : Measured) return Measured_Result;
    function Shell_X_Ntu1
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_X_Ntu1
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_X_Ntu1 (P, R : Measured) return Measured_Result;
    function Shell_X_Correction_Factor
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_X_Correction_Factor
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_X_Correction_Factor (P, R : Measured) return Measured_Result;
    function Shell_J2_P
-        (Ntu1, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_J2_P
-        (Ntu1, R : Measured)
-         return Measured_Result;
+     (Ntu1, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_J2_P (Ntu1, R : Measured) return Measured_Result;
    function Shell_J2_Ntu1
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
-   function Shell_J2_Ntu1
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
+   function Shell_J2_Ntu1 (P, R : Measured) return Measured_Result;
    function Shell_J2_Correction_Factor
-        (P, R : Measured;
-         Corr : Correlation)
-         return Measured_Result;
+     (P, R : Measured; Corr : Correlation) return Measured_Result;
    function Shell_J2_Correction_Factor
-        (P, R : Measured)
-         return Measured_Result;
+     (P, R : Measured) return Measured_Result;
 end Ricemath_Measured_Shell_Jx;

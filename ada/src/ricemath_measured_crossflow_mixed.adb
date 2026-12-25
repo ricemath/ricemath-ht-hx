@@ -2,16 +2,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
    use Diff;
 
    function Crossflow_Cmax_Mixed_Effectiveness
-        (Ntu, Cr : Measured;
-         Corr : Correlation)
-         return Measured_Result
+     (Ntu, Cr : Measured; Corr : Correlation) return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift
-            (Plain.Crossflow_Cmax_Mixed_Effectiveness
-               (X (1), X (2))));
-      function Run is new Propagate
-        (2, 1, "ntu,cr", "pu", Call);
+      is (Lift (Plain.Crossflow_Cmax_Mixed_Effectiveness (X (1), X (2))));
+      function Run is new Propagate (2, 1, "ntu,cr", "pu", Call);
    begin
       return
         Run
@@ -21,21 +16,15 @@ package body Ricemath_Measured_Crossflow_Mixed is
    end Crossflow_Cmax_Mixed_Effectiveness;
 
    function Crossflow_Cmax_Mixed_Effectiveness
-        (Ntu, Cr : Measured)
-         return Measured_Result
+     (Ntu, Cr : Measured) return Measured_Result
    is (Crossflow_Cmax_Mixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Cmin_Mixed_Effectiveness
-        (Ntu, Cr : Measured;
-         Corr : Correlation)
-         return Measured_Result
+     (Ntu, Cr : Measured; Corr : Correlation) return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift
-            (Plain.Crossflow_Cmin_Mixed_Effectiveness
-               (X (1), X (2))));
-      function Run is new Propagate
-        (2, 1, "ntu,cr", "pu", Call);
+      is (Lift (Plain.Crossflow_Cmin_Mixed_Effectiveness (X (1), X (2))));
+      function Run is new Propagate (2, 1, "ntu,cr", "pu", Call);
    begin
       return
         Run
@@ -45,21 +34,15 @@ package body Ricemath_Measured_Crossflow_Mixed is
    end Crossflow_Cmin_Mixed_Effectiveness;
 
    function Crossflow_Cmin_Mixed_Effectiveness
-        (Ntu, Cr : Measured)
-         return Measured_Result
+     (Ntu, Cr : Measured) return Measured_Result
    is (Crossflow_Cmin_Mixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Both_Mixed_Effectiveness
-        (Ntu, Cr : Measured;
-         Corr : Correlation)
-         return Measured_Result
+     (Ntu, Cr : Measured; Corr : Correlation) return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift
-            (Plain.Crossflow_Both_Mixed_Effectiveness
-               (X (1), X (2))));
-      function Run is new Propagate
-        (2, 1, "ntu,cr", "pu", Call);
+      is (Lift (Plain.Crossflow_Both_Mixed_Effectiveness (X (1), X (2))));
+      function Run is new Propagate (2, 1, "ntu,cr", "pu", Call);
    begin
       return
         Run
@@ -69,21 +52,15 @@ package body Ricemath_Measured_Crossflow_Mixed is
    end Crossflow_Both_Mixed_Effectiveness;
 
    function Crossflow_Both_Mixed_Effectiveness
-        (Ntu, Cr : Measured)
-         return Measured_Result
+     (Ntu, Cr : Measured) return Measured_Result
    is (Crossflow_Both_Mixed_Effectiveness (Ntu, Cr, Identity (2)));
 
    function Crossflow_Cmax_Mixed_Ntu
-        (Effectiveness, Cr : Measured;
-         Corr : Correlation)
-         return Measured_Result
+     (Effectiveness, Cr : Measured; Corr : Correlation) return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift
-            (Plain.Crossflow_Cmax_Mixed_Ntu
-               (X (1), X (2))));
-      function Run is new Propagate
-        (2, 1, "effectiveness,cr", "uu", Call);
+      is (Lift (Plain.Crossflow_Cmax_Mixed_Ntu (X (1), X (2))));
+      function Run is new Propagate (2, 1, "effectiveness,cr", "uu", Call);
    begin
       return
         Run
@@ -93,21 +70,15 @@ package body Ricemath_Measured_Crossflow_Mixed is
    end Crossflow_Cmax_Mixed_Ntu;
 
    function Crossflow_Cmax_Mixed_Ntu
-        (Effectiveness, Cr : Measured)
-         return Measured_Result
+     (Effectiveness, Cr : Measured) return Measured_Result
    is (Crossflow_Cmax_Mixed_Ntu (Effectiveness, Cr, Identity (2)));
 
    function Crossflow_Cmin_Mixed_Ntu
-        (Effectiveness, Cr : Measured;
-         Corr : Correlation)
-         return Measured_Result
+     (Effectiveness, Cr : Measured; Corr : Correlation) return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift
-            (Plain.Crossflow_Cmin_Mixed_Ntu
-               (X (1), X (2))));
-      function Run is new Propagate
-        (2, 1, "effectiveness,cr", "uu", Call);
+      is (Lift (Plain.Crossflow_Cmin_Mixed_Ntu (X (1), X (2))));
+      function Run is new Propagate (2, 1, "effectiveness,cr", "uu", Call);
    begin
       return
         Run
@@ -117,21 +88,15 @@ package body Ricemath_Measured_Crossflow_Mixed is
    end Crossflow_Cmin_Mixed_Ntu;
 
    function Crossflow_Cmin_Mixed_Ntu
-        (Effectiveness, Cr : Measured)
-         return Measured_Result
+     (Effectiveness, Cr : Measured) return Measured_Result
    is (Crossflow_Cmin_Mixed_Ntu (Effectiveness, Cr, Identity (2)));
 
    function Crossflow_Both_Mixed_Ntu
-        (Effectiveness, Cr : Measured;
-         Corr : Correlation)
-         return Measured_Result
+     (Effectiveness, Cr : Measured; Corr : Correlation) return Measured_Result
    is
       function Call (X : Vec) return Outs
-      is (Lift
-            (Plain.Crossflow_Both_Mixed_Ntu
-               (X (1), X (2))));
-      function Run is new Propagate
-        (2, 1, "effectiveness,cr", "uu", Call);
+      is (Lift (Plain.Crossflow_Both_Mixed_Ntu (X (1), X (2))));
+      function Run is new Propagate (2, 1, "effectiveness,cr", "uu", Call);
    begin
       return
         Run
@@ -141,20 +106,16 @@ package body Ricemath_Measured_Crossflow_Mixed is
    end Crossflow_Both_Mixed_Ntu;
 
    function Crossflow_Both_Mixed_Ntu
-        (Effectiveness, Cr : Measured)
-         return Measured_Result
+     (Effectiveness, Cr : Measured) return Measured_Result
    is (Crossflow_Both_Mixed_Ntu (Effectiveness, Cr, Identity (2)));
 
-   function Crossflow_Both_Mixed_Peak
-        (Cr : Measured)
-         return Measured_Results
+   function Crossflow_Both_Mixed_Peak (Cr : Measured) return Measured_Results
    is
       function Call (X : Vec) return Outs;
 
       function Call (X : Vec) return Outs is
          R : constant Plain.Peak_Result :=
-           Plain.Crossflow_Both_Mixed_Peak
-             (X (1));
+           Plain.Crossflow_Both_Mixed_Peak (X (1));
       begin
          return
            (if R.Ok
@@ -162,8 +123,7 @@ package body Ricemath_Measured_Crossflow_Mixed is
             else (Ok => False, Failure => R.Failure));
       end Call;
 
-      function Run is new Propagate
-        (1, 2, "cr", "u", Call);
+      function Run is new Propagate (1, 2, "cr", "u", Call);
    begin
       return
         Run
