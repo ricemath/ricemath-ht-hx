@@ -10,6 +10,7 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- Ada: new packages `Ricemath_Measured_Diff` (numerical-gradient propagation), `Ricemath_Measured_Shell_Tube` (shell-and-tube and series forms), `Ricemath_Measured_Crossflow_Exact` (unmixed and both-mixed effectiveness and NTU) and `Ricemath_Measured_Correction` (shell-tube correction factor and max P). `tools/check_ada_uncertainty.py` now reads specifications whose parameter list has a `;`.
 - Gate: `tools/gate.sh` runs `tools/check_ada_uncertainty.py` without `--half` and stops when a C uncertainty function has no Ada form. The gate stays red until the remaining Ada forms are merged.
 - Go: `U` and `Propagate` forms for the F, J, X and J2 shell functions and the both-mixed crossflow correction factor; a gate test checks the C header against `go/`.
 
