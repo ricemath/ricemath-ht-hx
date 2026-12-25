@@ -247,13 +247,11 @@ pub(crate) struct Dual<const N: usize> {
 }
 
 impl<const N: usize> Dual<N> {
-    #[expect(
-        clippy::indexing_slicing,
-        reason = "loops run over 0..N on arrays of length N"
-    )]
     pub(crate) fn variable(v: f64, i: usize) -> Self {
         let mut d = [0.0; N];
-        d[i] = 1.0;
+        if let Some(x) = d.get_mut(i) {
+            *x = 1.0;
+        }
         Self { v, d }
     }
 
@@ -265,14 +263,10 @@ impl<const N: usize> Dual<N> {
         Self { v, d }
     }
 
-    #[expect(
-        clippy::indexing_slicing,
-        reason = "loops run over 0..N on arrays of length N"
-    )]
     fn zip(self, o: Self, v: f64, a: f64, b: f64) -> Self {
         let mut d = [0.0; N];
-        for (k, out) in d.iter_mut().enumerate() {
-            *out = a * self.d[k] + b * o.d[k];
+        for (out, (x, y)) in d.iter_mut().zip(self.d.iter().zip(o.d.iter())) {
+            *out = a * *x + b * *y;
         }
         Self { v, d }
     }
@@ -421,19 +415,31 @@ impl<const N: usize> Float for Dual<N> {
 /// The range of an input: name, smallest and largest value.
 pub(crate) type Limit = (&'static str, f64, f64);
 
-#[expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "loops run over 0..N on arrays of length N; the diagonal and symmetry checks are exact"
-)]
+/// Exact equality of two numbers (no NaN here: the matrix is checked finite first).
+fn same(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
+}
+
+/// A matrix cell, or 0 when the index is out of range.
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
+}
+
+/// Sets a matrix cell; an index out of range changes nothing.
+fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, x: f64) {
+    if let Some(c) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *c = x;
+    }
+}
+
 fn check_correlation<T: Float, const N: usize>(
     r: &[[T; N]; N],
 ) -> Result<[[f64; N]; N], UncertainError> {
     let mut m = [[0.0_f64; N]; N];
-    for i in 0..N {
-        for j in 0..N {
-            m[i][j] = r[i][j].to_f64();
-            if !m[i][j].is_finite() {
+    for (mrow, rrow) in m.iter_mut().zip(r.iter()) {
+        for (mv, rv) in mrow.iter_mut().zip(rrow.iter()) {
+            *mv = rv.to_f64();
+            if !mv.is_finite() {
                 return Err(UncertainError::BadCorrelation {
                     reason: "has a value that is infinite or NaN",
                 });
@@ -441,13 +447,13 @@ fn check_correlation<T: Float, const N: usize>(
         }
     }
     for i in 0..N {
-        if m[i][i] != 1.0 {
+        if !same(at(&m, i, i), 1.0) {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
         for j in 0..i {
-            if m[i][j] != m[j][i] {
+            if !same(at(&m, i, j), at(&m, j, i)) {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
@@ -459,9 +465,9 @@ fn check_correlation<T: Float, const N: usize>(
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
-            let mut s = m[i][j];
+            let mut s = at(&m, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
             if i == j {
                 if s < -tol {
@@ -469,9 +475,9 @@ fn check_correlation<T: Float, const N: usize>(
                         reason: "is not positive semidefinite",
                     });
                 }
-                l[i][i] = if s > 0.0 { Float::sqrt(s) } else { 0.0 };
-            } else if l[j][j] > tol {
-                l[i][j] = s / l[j][j];
+                put(&mut l, i, i, if s > 0.0 { Float::sqrt(s) } else { 0.0 });
+            } else if at(&l, j, j) > tol {
+                put(&mut l, i, j, s / at(&l, j, j));
             } else if s.abs() > tol.sqrt() {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not positive semidefinite",
@@ -487,10 +493,6 @@ fn check_correlation<T: Float, const N: usize>(
 /// `plain` gives the value (so the bits equal the plain call). `grad` gives the full gradient
 /// in f64. A gradient that is not finite makes the output unavailable when an input with
 /// `std_dev > 0` has it (`strict`: also for an exact input, as `_propagate` promises it).
-#[expect(
-    clippy::indexing_slicing,
-    reason = "loops run over 0..N on arrays of length N"
-)]
 pub(crate) fn propagate_with<T: Float, const N: usize>(
     plain: impl FnOnce([T; N]) -> Result<T, Error>,
     grad: impl FnOnce([f64; N]) -> Result<[f64; N], Error>,
@@ -500,9 +502,9 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
     limits: [Limit; N],
     strict: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    for i in 0..N {
-        if !(std_devs[i].is_finite() && std_devs[i] >= T::ZERO) {
-            return Err(UncertainError::BadStdDev { input: limits[i].0 });
+    for (sd, lim) in std_devs.iter().zip(limits.iter()) {
+        if !(sd.is_finite() && *sd >= T::ZERO) {
+            return Err(UncertainError::BadStdDev { input: lim.0 });
         }
     }
     let r = match correlation {
@@ -510,30 +512,22 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
         None => None,
     };
     let value = plain(values)?;
-    let mut v64 = [0.0; N];
-    for i in 0..N {
-        v64[i] = values[i].to_f64();
-    }
+    let v64 = values.map(|x| x.to_f64());
     let g = grad(v64)?;
-    let mut u = [0.0; N];
-    for i in 0..N {
-        u[i] = std_devs[i].to_f64();
-    }
-    for i in 0..N {
-        if !g[i].is_finite() && (strict || u[i] > 0.0) {
-            return Err(UncertainError::Unavailable(Unavailable {
-                reason: limits[i].0,
-            }));
+    let u = std_devs.map(|x| x.to_f64());
+    for ((gi, ui), lim) in g.iter().zip(u.iter()).zip(limits.iter()) {
+        if !gi.is_finite() && (strict || *ui > 0.0) {
+            return Err(UncertainError::Unavailable(Unavailable { reason: lim.0 }));
         }
     }
     let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            if u[i] == 0.0 || u[j] == 0.0 {
+    for (i, (gi, ui)) in g.iter().zip(u.iter()).enumerate() {
+        for (j, (gj, uj)) in g.iter().zip(u.iter()).enumerate() {
+            if *ui == 0.0 || *uj == 0.0 {
                 continue;
             }
-            let rij = r.map_or(f64::from(u8::from(i == j)), |m| m[i][j]);
-            var += g[i] * g[j] * u[i] * u[j] * rij;
+            let rij = r.map_or(f64::from(u8::from(i == j)), |m| at(&m, i, j));
+            var += *gi * *gj * *ui * *uj * rij;
         }
     }
     let sd = if var > 0.0 { Float::sqrt(var) } else { 0.0 };
@@ -543,9 +537,8 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
         }));
     }
     let mut warning = None;
-    for i in 0..N {
-        let (name, lo, hi) = limits[i];
-        if u[i] > 0.0 && (v64[i] - 2.0 * u[i] < lo || v64[i] + 2.0 * u[i] > hi) {
+    for ((vi, ui), (name, lo, hi)) in v64.iter().zip(u.iter()).zip(limits) {
+        if *ui > 0.0 && (*vi - 2.0 * *ui < lo || *vi + 2.0 * *ui > hi) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
                 input: name,
@@ -553,10 +546,7 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
             break;
         }
     }
-    let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(if g[i].is_finite() { g[i] } else { 0.0 });
-    }
+    let gradient = g.map(|x| T::from_f64(if x.is_finite() { x } else { 0.0 }));
     Ok(Propagated {
         output: Uncertain {
             value,
@@ -568,31 +558,18 @@ pub(crate) fn propagate_with<T: Float, const N: usize>(
 }
 
 /// The identity correlation, from measured numbers.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "loops run over 0..N on arrays of length N"
-)]
 pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
-    let mut v = [T::ZERO; N];
-    let mut s = [T::ZERO; N];
-    for i in 0..N {
-        v[i] = m[i].value;
-        s[i] = m[i].std_dev;
-    }
-    (v, s)
+    (m.map(|x| x.value), m.map(|x| x.std_dev))
 }
 
 /// Seeds the inputs as [`Dual`] variables.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "loops run over 0..N on arrays of length N"
-)]
 pub(crate) fn seed<const N: usize>(v: [f64; N]) -> [Dual<N>; N] {
-    let mut out = [Dual::<N>::from_f64(0.0); N];
-    for i in 0..N {
-        out[i] = Dual::variable(v[i], i);
-    }
-    out
+    let mut i = 0;
+    v.map(|x| {
+        let d = Dual::variable(x, i);
+        i += 1;
+        d
+    })
 }
 
 impl<const N: usize> Dual<N> {
