@@ -7,7 +7,7 @@ project Hx_Example is
    for Object_Dir use Obj & "/example";
    for Exec_Dir use Obj & "/bin";
    for Create_Missing_Dirs use "True";
-   for Main use ("hx_example_main.adb");
+   for Main use ("hx_example_main.adb", "hx_uncertain_example_main.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
