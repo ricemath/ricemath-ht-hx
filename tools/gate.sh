@@ -531,9 +531,13 @@ python3 -I tools/check_ada_uncertainty.py || fail "a C uncertainty form has no A
 
 step "Ada: the uncertainty example of docs/ada.md, output as in the document"
 if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/examples/hx_example.gpr; then
-  "$ADA_OBJ/bin/hx_uncertain_example_main" > target/ada/uncertain_example.actual
-  python3 -I tools/check_ada_uncertainty.py --doc-example docs/ada.md target/ada/uncertain_example.actual \
-    || fail "the uncertainty example output differs from docs/ada.md"
+  "$ADA_OBJ/bin/hx_uncertain_example_main" > "$ADA_OBJ/uncertain_example.actual"
+  awk '
+    $0 == "<!-- output of ada/examples/hx_uncertain_example_main.adb -->" { marker = 1; next }
+    marker && $0 == "```text" { block = 1; marker = 0; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/ada.md | diff - "$ADA_OBJ/uncertain_example.actual" || fail "the uncertainty example output differs from docs/ada.md"
 else
   echo "SKIPPED: Ada example"
 fi
