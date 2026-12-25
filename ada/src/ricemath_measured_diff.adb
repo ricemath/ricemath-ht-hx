@@ -164,7 +164,7 @@ package body Ricemath_Measured_Diff is
          end;
       end loop;
       declare
-         R : Measured_Results (1 .. M) := [others => (Ok => False, Failure => Base.Failure)];
+         R : Measured_Results (1 .. M) := [others => Unavailable ("not computed")];
       begin
          for Q in 1 .. M loop
             R (Q) :=
