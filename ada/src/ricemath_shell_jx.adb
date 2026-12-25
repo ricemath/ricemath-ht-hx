@@ -216,4 +216,200 @@ package body Ricemath_Shell_Jx is
       end if;
       return Factor (P, R, X_Ntu1 (P, R));
    end Shell_X_Correction_Factor;
+
+   --  J shell with two tube passes.
+   J2_Ntu_Max   : constant Real := 50.0;
+   J2_Stiff_Max : constant Real := 60.0;
+   type Mat3 is array (1 .. 3, 1 .. 3) of Real;
+
+   function Mat_Mul (A, B : Mat3) return Mat3;
+   function Mat_Mul (A, B : Mat3) return Mat3 is
+      C : Mat3;
+      S : Real;
+   begin
+      for I in 1 .. 3 loop
+         for J in 1 .. 3 loop
+            S := 0.0;
+            for K in 1 .. 3 loop
+               S := S + A (I, K) * B (K, J);
+            end loop;
+            C (I, J) := S;
+         end loop;
+      end loop;
+      return C;
+   end Mat_Mul;
+
+   function Expm3 (A : Mat3) return Mat3;
+   function Expm3 (A : Mat3) return Mat3 is
+      Norm, Scale, K : Real := 0.0;
+      Squarings      : Natural := 0;
+      X, Sum, Term   : Mat3;
+      Ident          : constant Mat3 :=
+        [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   begin
+      for I in 1 .. 3 loop
+         declare
+            S : constant Real := abs A (I, 1) + abs A (I, 2) + abs A (I, 3);
+         begin
+            if S > Norm then
+               Norm := S;
+            end if;
+         end;
+      end loop;
+      Scale := 1.0;
+      while Norm * Scale > 0.5 loop
+         Scale := Scale * 0.5;
+         Squarings := Squarings + 1;
+      end loop;
+      X := A;
+      for I in 1 .. 3 loop
+         for J in 1 .. 3 loop
+            X (I, J) := X (I, J) * Scale;
+         end loop;
+      end loop;
+      Sum := Ident;
+      Term := Ident;
+      K := 1.0;
+      for Step in 1 .. 24 loop
+         Term := Mat_Mul (Term, X);
+         for I in 1 .. 3 loop
+            for J in 1 .. 3 loop
+               Term (I, J) := Term (I, J) / K;
+               Sum (I, J) := Sum (I, J) + Term (I, J);
+            end loop;
+         end loop;
+         K := K + 1.0;
+      end loop;
+      for Step in 1 .. Squarings loop
+         Sum := Mat_Mul (Sum, Sum);
+      end loop;
+      return Sum;
+   end Expm3;
+
+   function J2_P (Ntu1, R : Real) return Real;
+   function J2_P (Ntu1, R : Real) return Real is
+      A  : constant Real := Ntu1 * R * 0.5;
+      N  : constant Real := Ntu1;
+      Z  : constant Real := 0.0;
+      Ma : constant Mat3 :=
+        Expm3
+          ([[A * 0.5, Z, -A * 0.5],
+            [Z, -A * 0.5, A * 0.5],
+            [N * 0.5, N * 0.5, -N]]);
+      Mb : constant Mat3 :=
+        Expm3
+          ([[-A * 0.5, Z, A * 0.5],
+            [Z, A * 0.5, -A * 0.5],
+            [N * 0.5, N * 0.5, -N]]);
+      A11 : constant Real := Ma (1, 1);
+      A12 : constant Real := Ma (1, 2);
+      B1  : constant Real := -Ma (1, 3);
+      A21 : constant Real := Mb (2, 1) - Mb (1, 1);
+      A22 : constant Real := Mb (2, 2) - Mb (1, 2);
+      B2  : constant Real := Mb (1, 3) - Mb (2, 3);
+      Det : constant Real := A11 * A22 - A12 * A21;
+      T1m : constant Real := (B1 * A22 - A12 * B2) / Det;
+      T2m : constant Real := (A11 * B2 - A21 * B1) / Det;
+      Sa  : constant Real := Ma (3, 1) * T1m + Ma (3, 2) * T2m + Ma (3, 3);
+      Sb  : constant Real := Mb (3, 1) * T1m + Mb (3, 2) * T2m + Mb (3, 3);
+   begin
+      return 1.0 - (Sa + Sb) * 0.5;
+   end J2_P;
+
+   function J2_Check (Ntu1, R : Real) return Result;
+   function J2_Check (Ntu1, R : Real) return Result is
+      C : constant Result := Check_Ntu1_R (Ntu1, R);
+   begin
+      if not C.Ok then
+         return C;
+      elsif Ntu1 > J2_Ntu_Max then
+         return
+           Failure
+             (Invalid
+                ("ntu1",
+                 "must be at most 50 for the J shell with two tube passes"));
+      elsif Ntu1 * (1.0 + R) > J2_Stiff_Max then
+         return
+           Failure
+             (Invalid
+                ("ntu1",
+                 "ntu1 (1 + r) must be at most 60 for the J shell with two tube passes"));
+      end if;
+      return Success (0.0);
+   end J2_Check;
+
+   procedure J2_Peak (R : Real; X_Peak, P_Peak : out Real);
+   procedure J2_Peak (R : Real; X_Peak, P_Peak : out Real) is
+      Gold   : constant Real := Real (0.618_033_988_749_894_9);
+      Top    : constant Real :=
+        Minimum (J2_Ntu_Max, J2_Stiff_Max / (1.0 + R));
+      Lo     : Real := 0.0;
+      Hi     : Real := Top;
+      X1     : Real := Hi - Gold * (Hi - Lo);
+      X2     : Real := Lo + Gold * (Hi - Lo);
+      F1     : Real := J2_P (X1, R);
+      F2     : Real := J2_P (X2, R);
+   begin
+      for Step in 1 .. 80 loop
+         if F1 < F2 then
+            Lo := X1;
+            X1 := X2;
+            F1 := F2;
+            X2 := Lo + Gold * (Hi - Lo);
+            F2 := J2_P (X2, R);
+         else
+            Hi := X2;
+            X2 := X1;
+            F2 := F1;
+            X1 := Hi - Gold * (Hi - Lo);
+            F1 := J2_P (X1, R);
+         end if;
+      end loop;
+      X_Peak := (Lo + Hi) * 0.5;
+      P_Peak := J2_P (X_Peak, R);
+   end J2_Peak;
+
+   function J2_Ntu1 (P, R : Real) return Result;
+   function J2_Ntu1 (P, R : Real) return Result is
+      X_Peak, P_Peak : Real;
+      function Eval (X : Real) return Result
+      is (Success (J2_P (X, R)));
+      function Run is new Mixed.Solve (Eval);
+   begin
+      if P = 0.0 then
+         return Success (0.0);
+      end if;
+      J2_Peak (R, X_Peak, P_Peak);
+      if P >= P_Peak then
+         return Mixed.Above_Largest;
+      end if;
+      declare
+         S : constant Result := Run (0.0, X_Peak, False, P);
+      begin
+         return (if S.Ok then Mixed.Value (S.Value) else S);
+      end;
+   end J2_Ntu1;
+
+   function Shell_J2_P (Ntu1, R : Real) return Result is
+      C : constant Result := J2_Check (Ntu1, R);
+   begin
+      return (if C.Ok then Mixed.Value (J2_P (Ntu1, R)) else C);
+   end Shell_J2_P;
+
+   function Shell_J2_Ntu1 (P, R : Real) return Result is
+      C : constant Result := Check_P_R (P, R);
+   begin
+      return (if C.Ok then J2_Ntu1 (P, R) else C);
+   end Shell_J2_Ntu1;
+
+   function Shell_J2_Correction_Factor (P, R : Real) return Result is
+      C : constant Result := Check_P_R (P, R);
+   begin
+      if not C.Ok then
+         return C;
+      elsif P = 0.0 then
+         return Success (1.0);
+      end if;
+      return Factor (P, R, J2_Ntu1 (P, R));
+   end Shell_J2_Correction_Factor;
 end Ricemath_Shell_Jx;

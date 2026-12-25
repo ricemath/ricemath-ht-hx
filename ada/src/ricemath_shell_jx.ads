@@ -22,4 +22,9 @@ package Ricemath_Shell_Jx with SPARK_Mode => Off, Pure is
    function Shell_X_P (Ntu1, R : Real) return Result;
    function Shell_X_Ntu1 (P, R : Real) return Result;
    function Shell_X_Correction_Factor (P, R : Real) return Result;
+   --  J shell, two tube passes: matrix exponential of the two halves. Also Invalid_Input:
+   --  ntu1 at most 50, and ntu1*(1+r) at most 60. No_Value: p at or above the peak P.
+   function Shell_J2_P (Ntu1, R : Real) return Result;
+   function Shell_J2_Ntu1 (P, R : Real) return Result;
+   function Shell_J2_Correction_Factor (P, R : Real) return Result;
 end Ricemath_Shell_Jx;
