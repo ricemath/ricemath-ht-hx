@@ -34,7 +34,8 @@ fn gradient_holds_each_input() {
     assert!(m.contains("Max_Inputs : constant := 6;"));
     let l = read("ada/src/ricemath_measured_lmtd_arrangement.ads").to_lowercase();
     assert!(l.contains("function ua_from_temperatures"));
-    assert!(l.contains("duty            : measured") || l.contains("duty : measured"));
+    let flat = l.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(flat.contains("duty : measured"));
 }
 
 // Given the four functions with more than one output, When the specifications are read, Then
