@@ -7,6 +7,7 @@
 #include <inttypes.h>
 #include "xll_abi.h"
 #include "ricemath_hx.h"
+#include "ricemath_ht_hx_uncertain.h"
 int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
@@ -137,19 +138,51 @@ static int u_equal_result(const XLOPER12 *got, const double *want, size_t count)
     }
     return count != 0;
 }
-/* With a zero standard deviation the uncertain form gives the plain value, a zero spread and no error. */
+typedef int32_t (*native_P)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef int32_t (*native_A)(int32_t, uint32_t, const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef int32_t (*native_T)(const double *, const double *, const double *, uint32_t, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef void (*any_fn)(void);
+static const struct { const char *name; char kind; size_t nin; size_t nout; any_fn fn; } u_natives[] = {
+#define XLL_UDFU(name, id, kind, nreal, nout, type_text, params, argv, ...) {#name, #kind[0], nreal, nout, (any_fn)rm_hx_##name##_propagate},
+#include "udf_u_list.h"
+#undef XLL_UDFU
+};
+/* The native uncertain call with the same inputs: status, then value, std_dev and note of each output. */
+static int32_t native_u(size_t row, const double *u, double *value, double *spread, int32_t *note) {
+    double v[6]; double s[6]; const size_t nin = u_natives[row].nin; const double *p = u;
+    if (u_natives[row].kind == 'A') { p = u + 2; }
+    for (size_t i = 0; i < nin; ++i) { v[i] = p[2 * i]; s[i] = p[2 * i + 1]; }
+    if (u_natives[row].kind == 'A') { native_A fn; memcpy((void *)&fn, (const void *)&u_natives[row].fn, sizeof fn); return fn((int32_t)u[0], (uint32_t)u[1], v, s, NULL, value, spread, note, NULL, NULL); }
+    if (u_natives[row].kind == 'T') { native_T fn; memcpy((void *)&fn, (const void *)&u_natives[row].fn, sizeof fn); return fn(v, s, NULL, (uint32_t)u[2 * nin], value, spread, note, NULL, NULL); }
+    { native_P fn; memcpy((void *)&fn, (const void *)&u_natives[row].fn, sizeof fn); return fn(v, s, NULL, value, spread, note, NULL, NULL); }
+}
+static int u_equal_native(const XLOPER12 *got, const double *value, const double *spread, const int32_t *note, size_t count) {
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)count || got->val.array.columns != 3 || got->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        const XLOPER12 *cell = &got->val.array.lparray[3 * i];
+        if (cell[0].xltype != xltypeNum || !same_bits(cell[0].val.num, value[i]) || cell[1].xltype != xltypeNum || !same_bits(cell[1].val.num, spread[i]) || cell[2].xltype != xltypeNum || cell[2].val.num != (double)note[i]) { return 0; }
+    }
+    return count != 0;
+}
+/* With a zero standard deviation the uncertain form gives the plain value and a zero spread. It equals the
+ * native uncertain call, and an error of the native call is an error cell. */
 static int u_replay(HMODULE module, unsigned long function, const double *a, size_t argc, const double *want, size_t count, int status) {
-    double u[12] = {0}; size_t n = 0; size_t i; char symbol[140]; FARPROC proc; const char kind = u_kinds[function];
+    double u[12] = {0}; size_t n = 0; size_t i; size_t row = 0; char symbol[140]; FARPROC proc; const char kind = u_kinds[function];
+    double value[3] = {0}; double spread[3] = {0}; int32_t note[3] = {0}; int32_t native;
     (void)snprintf(symbol, sizeof symbol, "xll_%s_u", names[function]);
     proc = GetProcAddress(module, symbol);
-    if (proc == NULL) { return 1; }
+    while (row < sizeof u_natives / sizeof u_natives[0] && strcmp(u_natives[row].name, names[function]) != 0) { ++row; }
+    if (proc == NULL || row == sizeof u_natives / sizeof u_natives[0] || u_natives[row].kind != kind) { return 0; }
     for (i = 0; i < argc; ++i) {
         const int is_int = (kind == 'A' && i < 2) || (kind == 'T' && i + 1 == argc);
         u[n++] = a[i];
         if (!is_int) { u[n++] = 0.0; }
     }
     if (status != 0) { return equal_result(invoke(proc, n, u), NULL, 0, status); }
-    return u_equal_result(invoke(proc, n, u), want, count);
+    native = native_u(row, u, value, spread, note);
+    if (native != RM_HX_OK) { return equal_result(invoke(proc, n, u), NULL, 0, native); }
+    for (i = 0; i < count; ++i) { if (!same_bits(value[i], want[i]) || spread[i] != 0.0) { return 0; } }
+    return u_equal_native(invoke(proc, n, u), value, spread, note, count);
 }
 static void replay_row(HMODULE module, const char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
