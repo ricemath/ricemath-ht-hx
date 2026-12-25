@@ -23,15 +23,11 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 **Call:** `counterflow_effectiveness(ntu, cr)`. Use `counterflow_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -54,15 +50,11 @@ Output:
 **Call:** `parallel_flow_effectiveness(ntu, cr)`. Use `parallel_flow_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -85,14 +77,10 @@ Output:
 **Call:** `phase_change_effectiveness(ntu)`. Use `phase_change_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -115,16 +103,12 @@ Output:
 **Call:** `shell_tube_effectiveness(ntu, cr, shell_passes)`. Use `shell_tube_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 - `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -147,15 +131,11 @@ Output:
 **Call:** `crossflow_unmixed_effectiveness(ntu, cr)`. Use `crossflow_unmixed_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite in [0, 1000000].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -178,15 +158,11 @@ Output:
 **Call:** `crossflow_unmixed_effectiveness_approx(ntu, cr)`. Use `crossflow_unmixed_effectiveness_approx_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -209,15 +185,11 @@ Output:
 **Call:** `crossflow_cmax_mixed_effectiveness(ntu, cr)`. Use `crossflow_cmax_mixed_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -240,15 +212,11 @@ Output:
 **Call:** `crossflow_cmin_mixed_effectiveness(ntu, cr)`. Use `crossflow_cmin_mixed_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -271,15 +239,11 @@ Output:
 **Call:** `crossflow_both_mixed_effectiveness(ntu, cr)`. Use `crossflow_both_mixed_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** Effectiveness, with no unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -302,14 +266,10 @@ Output:
 **Call:** `counterflow_ntu(effectiveness, cr)`. Use `counterflow_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -333,14 +293,10 @@ Output:
 **Call:** `parallel_flow_ntu(effectiveness, cr)`. Use `parallel_flow_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 / (1 + cr)`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -364,13 +320,9 @@ Output:
 **Call:** `phase_change_ntu(effectiveness)`. Use `phase_change_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -394,15 +346,11 @@ Output:
 **Call:** `shell_tube_ntu(effectiveness, cr, shell_passes)`. Use `shell_tube_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 - `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above the limit of those shells. That limit is `shell_tube_effectiveness` as NTU grows without bound; it is 1 at `cr = 0`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -426,14 +374,10 @@ Output:
 **Call:** `crossflow_unmixed_ntu(effectiveness, cr)`. Use `crossflow_unmixed_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1, or, for positive `cr`, at or above the forward value at NTU 1000000. A solver can also reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -457,14 +401,10 @@ Output:
 **Call:** `crossflow_cmax_mixed_ntu(effectiveness, cr)`. Use `crossflow_cmax_mixed_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `(1 - exp(-cr)) / cr`, with limit 1 at `cr = 0`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -488,14 +428,10 @@ Output:
 **Call:** `crossflow_cmin_mixed_ntu(effectiveness, cr)`. Use `crossflow_cmin_mixed_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 - exp(-1 / cr)`, with limit 1 at `cr = 0`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -519,14 +455,10 @@ Output:
 **Call:** `crossflow_both_mixed_ntu(effectiveness, cr)`. Use `crossflow_both_mixed_ntu_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit; multiply by Cmin to obtain conductance. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit; multiply by Cmin to obtain conductance.
 **Errors:** An input is outside its allowed range, or the result is not finite. For positive `cr`, the requested effectiveness is at or above the peak; at `cr = 0`, effectiveness 1 has no finite NTU. A solver can also reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -550,13 +482,9 @@ Output:
 **Call:** `crossflow_both_mixed_peak(cr)`. Use `crossflow_both_mixed_peak_f32` for single precision.
 
 **Inputs:**
-
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** A pair `[ntu_at_peak, effectiveness_at_peak]`, both with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** A pair `[ntu_at_peak, effectiveness_at_peak]`, both with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. The capacity ratio is zero, or the solver reaches its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 ### `series_counterflow_effectiveness`
@@ -566,15 +494,11 @@ Each input is one number.
 **Call:** `series_counterflow_effectiveness(unit_effectiveness, cr, units)`. Use `series_counterflow_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 - `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** Effectiveness of the group, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Effectiveness of the group, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -598,15 +522,11 @@ Output:
 **Call:** `series_counterflow_unit_effectiveness(effectiveness, cr, units)`. Use `series_counterflow_unit_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 - `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** Effectiveness of one unit, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Effectiveness of one unit, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -630,15 +550,11 @@ Output:
 **Call:** `series_parallel_effectiveness(unit_effectiveness, cr, units)`. Use `series_parallel_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 - `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** Effectiveness of the group, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Effectiveness of the group, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -662,15 +578,11 @@ Output:
 **Call:** `series_parallel_unit_effectiveness(effectiveness, cr, units)`. Use `series_parallel_unit_effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 - `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** Effectiveness of one unit, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Effectiveness of one unit, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -694,7 +606,6 @@ Output:
 **Call:** `counterflow_temperatures_at(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)`. Use `counterflow_temperatures_at_f32` for single precision.
 
 **Inputs:**
-
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
 - `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
@@ -702,10 +613,7 @@ Output:
 - `ua`: W/K; exchanger conductance; finite and at least 0.
 - `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
 
-Each input is one number.
-
-**Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. The rating calculation can also fail; all its input rules apply. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 ### `parallel_flow_temperatures_at`
@@ -715,7 +623,6 @@ Each input is one number.
 **Call:** `parallel_flow_temperatures_at(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)`. Use `parallel_flow_temperatures_at_f32` for single precision.
 
 **Inputs:**
-
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
 - `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
@@ -723,10 +630,7 @@ Each input is one number.
 - `ua`: W/K; exchanger conductance; finite and at least 0.
 - `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
 
-Each input is one number.
-
-**Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. The rating calculation can also fail; all its input rules apply. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 ### `log_mean_temperature_difference`
@@ -736,15 +640,11 @@ Each input is one number.
 **Call:** `log_mean_temperature_difference(dt_a, dt_b)`. Use `log_mean_temperature_difference_f32` for single precision.
 
 **Inputs:**
-
 - `dt_a`: K or °C difference; first end difference; finite and greater than 0.
 - `dt_b`: same difference unit; second end difference; finite and greater than 0.
 
-Each input is one number.
-
-**Result:** The log mean temperature difference, in the input difference unit. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** The log mean temperature difference, in the input difference unit.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -767,16 +667,12 @@ Output:
 **Call:** `counterflow_lmtd(t_hot_in, t_hot_out, t_cold_in, t_cold_out)`. Use `counterflow_lmtd_f32` for single precision.
 
 **Inputs:**
-
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
 - `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 
-Each input is one number.
-
-**Result:** LMTD in K or °C difference. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** LMTD in K or °C difference.
 **Errors:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_out` and `t_hot_out - t_cold_in` must each be finite and greater than 0. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -800,16 +696,12 @@ Output:
 **Call:** `parallel_flow_lmtd(t_hot_in, t_hot_out, t_cold_in, t_cold_out)`. Use `parallel_flow_lmtd_f32` for single precision.
 
 **Inputs:**
-
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
 - `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 
-Each input is one number.
-
-**Result:** LMTD in K or °C difference. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** LMTD in K or °C difference.
 **Errors:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_in` and `t_hot_out - t_cold_out` must each be finite and greater than 0. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -833,16 +725,12 @@ Output:
 **Call:** `p_and_r(t_in, t_out, t_other_in, t_other_out)`. Use `p_and_r_f32` for single precision.
 
 **Inputs:**
-
 - `t_in`: °C or K; chosen stream inlet; any finite value.
 - `t_out`: same temperature unit; chosen stream outlet; any finite value.
 - `t_other_in`: same temperature unit; other stream inlet; any finite value.
 - `t_other_out`: same temperature unit; other stream outlet; any finite value.
 
-Each input is one number.
-
-**Result:** A pair `[p, r]`, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** A pair `[p, r]`, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. A temperature change or inlet difference makes a ratio undefined, P lies outside [0, 1], or R is negative. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 ### `mean_temperature_difference`
@@ -852,17 +740,13 @@ Each input is one number.
 **Call:** `mean_temperature_difference(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out)`. Use `mean_temperature_difference_f32` for single precision.
 
 **Inputs:**
-
 - `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
 - `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 
-Each input is one number.
-
-**Result:** The corrected mean temperature difference in K or °C difference. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** The corrected mean temperature difference in K or °C difference.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -886,7 +770,6 @@ Output:
 **Call:** `ua_from_temperatures(arrangement, shell_passes, t_hot_in, t_hot_out, t_cold_in, t_cold_out, duty)`. Use `ua_from_temperatures_f32` for single precision.
 
 **Inputs:**
-
 - `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
@@ -894,10 +777,7 @@ Output:
 - `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 - `duty`: W; heat to move per second; finite and at least 0.
 
-Each input is one number.
-
-**Result:** Conductance in W/K. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Conductance in W/K.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -921,15 +801,11 @@ Output:
 **Call:** `shell_tube_correction_factor(p, r, shell_passes)`. Use `shell_tube_correction_factor_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
 - `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
 - `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** Correction factor F, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Correction factor F, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Except when P or R is zero, P and P times R must each be below 1, and P must be below the shell limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -953,15 +829,11 @@ Output:
 **Call:** `shell_tube_max_p(r, shell_passes)`. Use `shell_tube_max_p_f32` for single precision.
 
 **Inputs:**
-
 - `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
 - `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
-Each input is one number.
-
-**Result:** The limiting P, with no unit; use a smaller P when R is positive. R gives a number. A function with more than one result gives a named vector.
-
-**Errors:** An input is outside its allowed range, or the result is not finite. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
+**Result:** The limiting P, with no unit; use a smaller P when R is positive.
+**Errors:** An input is outside its range, or the result is not finite. R stops with a `ricemath_error` condition (fields `field`, `reason`).
 
 **Example:**
 
@@ -984,15 +856,11 @@ Output:
 **Call:** `correction_factor(arrangement, shell_passes, p, r)`. Use `correction_factor_f32` for single precision.
 
 **Inputs:**
-
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
 - `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
 
-Each input is one number.
-
-**Result:** Correction factor F, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Correction factor F, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. Shell-and-tube uses its shell limit. Counterflow returns 1 for all valid P and R. Other arrangements accept P = 0; otherwise their requested heat share must stay below their inverse limit. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1016,15 +884,11 @@ Output:
 **Call:** `effectiveness(arrangement, shell_passes, ntu, cr)`. Use `effectiveness_f32` for single precision.
 
 **Inputs:**
-
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** Effectiveness, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Effectiveness, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-unmixed crossflow needs NTU at most 1000000. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1048,7 +912,6 @@ Output:
 **Call:** `rate(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, ua)`. Use `rate_f32` for single precision.
 
 **Inputs:**
-
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
@@ -1056,10 +919,7 @@ Output:
 - `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
 - `ua`: W/K; exchanger conductance; finite and at least 0.
 
-Each input is one number.
-
-**Result:** A `Rating` with `duty` in W and `t_hot_out` and `t_cold_out` in the input temperature unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** A `Rating` with `duty` in W and `t_hot_out` and `t_cold_out` in the input temperature unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. The derived NTU must be finite; both-unmixed crossflow needs it at most 1000000. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 ### `ntu`
@@ -1069,15 +929,11 @@ Each input is one number.
 **Call:** `ntu(arrangement, shell_passes, effectiveness, cr)`. Use `ntu_f32` for single precision.
 
 **Inputs:**
-
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 - `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
-Each input is one number.
-
-**Result:** NTU, with no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** NTU, with no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The target must be below the selected inverse limit, including the NTU 1000000 limit for both-unmixed crossflow with positive Cr. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1101,7 +957,6 @@ Output:
 **Call:** `size_ua(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty)`. Use `size_ua_f32` for single precision.
 
 **Inputs:**
-
 - `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
 - `t_hot_in`: °C or K; hot inlet temperature; any finite value.
 - `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
@@ -1109,10 +964,7 @@ Output:
 - `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
 - `duty`: W; heat to move per second; finite and at least 0.
 
-Each input is one number.
-
-**Result:** Conductance in W/K. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** Conductance in W/K.
 **Errors:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1136,14 +988,10 @@ Output:
 **Call:** `shell_f_p(ntu1, r)`. Use `shell_f_p_f32` for single precision.
 
 **Inputs:**
-
 - `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
 - `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
 
-Each input is one number.
-
-**Result:** P, no unit, in [0, min(1, 1/r)]. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** P, no unit, in [0, min(1, 1/r)].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1167,14 +1015,10 @@ Output:
 **Call:** `shell_f_ntu1(p, r)`. Use `shell_f_ntu1_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; requested P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1198,14 +1042,10 @@ Output:
 **Call:** `shell_f_correction_factor(p, r)`. Use `shell_f_correction_factor_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** F, no unit; always 1. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** F, no unit; always 1.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1229,14 +1069,10 @@ Output:
 **Call:** `shell_j_p(ntu1, r)`. Use `shell_j_p_f32` for single precision.
 
 **Inputs:**
-
 - `ntu1`: no unit; UA / Cs; finite, at least 0.
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r]. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1260,14 +1096,10 @@ Output:
 **Call:** `shell_j_ntu1(p, r)`. Use `shell_j_ntu1_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; requested P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1291,14 +1123,10 @@ Output:
 **Call:** `shell_j_correction_factor(p, r)`. Use `shell_j_correction_factor_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** F, no unit, in (0, 1]. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** F, no unit, in (0, 1].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1322,14 +1150,10 @@ Output:
 **Call:** `shell_j2_p(ntu1, r)`. Use `shell_j2_p_f32` for single precision.
 
 **Inputs:**
-
 - `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** P, no unit. P rises with ntu1 to a peak, then falls. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1353,14 +1177,10 @@ Output:
 **Call:** `shell_j2_ntu1(p, r)`. Use `shell_j2_ntu1_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; requested P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1384,14 +1204,10 @@ Output:
 **Call:** `shell_j2_correction_factor(p, r)`. Use `shell_j2_correction_factor_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** F, no unit, in (0, 1]. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** F, no unit, in (0, 1].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1415,14 +1231,10 @@ Output:
 **Call:** `shell_x_p(ntu1, r)`. Use `shell_x_p_f32` for single precision.
 
 **Inputs:**
-
 - `ntu1`: no unit; UA / Cs; finite, at least 0.
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** P, no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** P, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1446,14 +1258,10 @@ Output:
 **Call:** `shell_x_ntu1(p, r)`. Use `shell_x_ntu1_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; requested P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** ntu1, no unit. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** ntu1, no unit.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1477,14 +1285,10 @@ Output:
 **Call:** `shell_x_correction_factor(p, r)`. Use `shell_x_correction_factor_f32` for single precision.
 
 **Inputs:**
-
 - `p`: no unit; P; finite in [0, 1].
 - `r`: no unit; Cs / Ct; finite, at least 0.
 
-Each input is one number.
-
-**Result:** F, no unit, in (0, 1]. R gives a number. A function with more than one result gives a named vector.
-
+**Result:** F, no unit, in (0, 1].
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. R stops with a condition of class `ricemath_error` (for example `ricemath_invalid_input`). The condition has the fields `field` and `reason`.
 
 **Example:**
@@ -1510,7 +1314,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `phase_change_ntu`, in the same order.
 
 **Result:** The size needed when one stream stays at a fixed temperature, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `shell_tube_max_p_u`
@@ -1522,7 +1325,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_max_p`, in the same order.
 
 **Result:** The largest heat share a shell-and-tube device can reach, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `shell_tube_correction_factor_u`
@@ -1534,7 +1336,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `shell_tube_correction_factor`, in the same order.
 
 **Result:** The correction of the temperature difference for a shell-and-tube device, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `log_mean_temperature_difference_u`
@@ -1546,7 +1347,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `log_mean_temperature_difference`, in the same order.
 
 **Result:** The log mean temperature difference, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `mean_temperature_difference_u`
@@ -1558,7 +1358,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `mean_temperature_difference`, in the same order.
 
 **Result:** The mean temperature difference, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `p_and_r_u`
@@ -1570,7 +1369,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `p_and_r`, in the same order.
 
 **Result:** P and R, each with its std_dev; an output is unavailable, with a reason, where its slope has no single value.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `ua_from_temperatures_u`
@@ -1582,7 +1380,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `ua_from_temperatures`, in the same order.
 
 **Result:** The UA value, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `crossflow_both_mixed_correction_factor_u`
@@ -1594,7 +1391,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `crossflow_both_mixed_correction_factor`, in the same order.
 
 **Result:** The correction of the temperature difference for crossflow with both streams mixed, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `phase_change_effectiveness_u`
@@ -1606,7 +1402,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `phase_change_effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
 
 **Result:** The effectiveness of an exchanger with a phase change, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `effectiveness_u`
@@ -1618,7 +1413,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `effectiveness`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
 
 **Result:** The effectiveness of the chosen arrangement, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `ntu_u`
@@ -1630,7 +1424,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `ntu`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
 
 **Result:** The number of transfer units of the chosen arrangement, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `rate_u`
@@ -1642,7 +1435,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `rate`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
 
 **Result:** Each output (the duty and the two outlet temperatures), with its std_dev and a near_limit warning when an input is close to its limit, or unavailable with a reason.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `size_ua_u`
@@ -1654,7 +1446,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for each real input of `size_ua`, in the same order. An arrangement, a shell count or a unit count stays a plain value.
 
 **Result:** The UA that gives a duty, with its std_dev and a near_limit warning when an input is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `correction_factor_u`
@@ -1666,7 +1457,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for p and for r, in the same order; the arrangement stays plain.
 
 **Result:** The correction factor with its std_dev and a near_limit warning when p or r is close to its limit.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 ### `crossflow_both_mixed_peak_u`
@@ -1678,7 +1468,6 @@ Output:
 **Inputs:** One measured number (value, std_dev) for cr.
 
 **Result:** The NTU and the effectiveness at the peak, each with its std_dev; an output with no finite single derivative is unavailable with a reason and the other stays normal.
-
 **Errors:** A std_dev is negative, infinite or NaN, or the plain call fails.
 
 Not in this language: `p_and_r_batch`, `from_f64`, `to_f64`, `abs`, `min`, `max`, `sqrt`, `exp`, `exp_m1`, `ln`, `ln_1p`, `is_nan`, `is_finite`, `phase_change_ntu_propagate`, `shell_tube_max_p_propagate`, `shell_tube_correction_factor_propagate`, `log_mean_temperature_difference_propagate`, `mean_temperature_difference_propagate`, `p_and_r_propagate`, `ua_from_temperatures_propagate`, `crossflow_both_mixed_correction_factor_propagate`, `phase_change_effectiveness_propagate`, `effectiveness_propagate`, `ntu_propagate`, `rate_propagate`, `size_ua_propagate`, `correction_factor_propagate`, `crossflow_both_mixed_peak_propagate`.
