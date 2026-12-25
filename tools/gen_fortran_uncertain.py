@@ -238,15 +238,9 @@ end module ricemath_hx_uncertain
 """
 
 
-def procedure(  # noqa: PLR0913, PLR0917
-    name: str,
-    kind: str,
-    plain_args: list[tuple[str, str]],
-    reals: list[str],
-    ints: list[str],
-    n_out: int,
-) -> list[str]:
+def procedure(proc: tuple) -> list[str]:
     """Return the lines of the uncertain overload of one plain procedure."""
+    name, kind, plain_args, reals, ints, n_out = proc
     dummies = [a for a, _ in plain_args]
     L = [f"  subroutine {name}_unc({', '.join([*dummies, 'value', 'err', 'corr'])})"]
     if ints:
@@ -292,7 +286,7 @@ def build_module(procs: list[tuple]) -> str:
     L += ["", "contains"]
     for p in procs:
         L.append("")
-        L += procedure(*p)
+        L += procedure(p)
     return "\n".join(w for line in L for w in wrap(line)) + "\n" + DRIVERS
 
 
