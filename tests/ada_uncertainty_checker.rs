@@ -1,4 +1,4 @@
-//! Tests of tools/check_ada_uncertainty.py: the coverage checker of the Ada uncertainty forms.
+//! Tests of `tools/check_ada_uncertainty.py`: the coverage checker of the Ada uncertainty forms.
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -96,7 +96,7 @@ fn a_bad_reason_is_rejected() {
 fn first_half_progress_is_listed() {
     let (code, out, _) = run(&["--half", "first"]);
     if code == 0 {
-        assert!(out.is_empty());
+        assert_eq!(out, "");
     } else {
         assert_eq!(code, 1);
         assert!(!out.contains("counterflow_ntu\n") && !out.contains("parallel_flow_ntu\n"));
