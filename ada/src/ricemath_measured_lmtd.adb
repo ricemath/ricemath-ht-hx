@@ -114,7 +114,8 @@ package body Ricemath_Measured_Lmtd is
           (B,
            Dt_A,
            Dt_B,
-           (if B.Ok then Partials (Dt_A.Value, Dt_B.Value, B.Value)
+           (if B.Ok
+            then Partials (Dt_A.Value, Dt_B.Value, B.Value)
             else [others => 0.0]),
            [Dt_A.Std_Dev, Dt_B.Std_Dev, 0.0, 0.0],
            2,
@@ -131,12 +132,9 @@ package body Ricemath_Measured_Lmtd is
       Corr                                       : Correlation)
       return Measured_Result
    is
-      B : constant Types.Result :=
+      B  : constant Types.Result :=
         Plain.Counterflow_Lmtd
-          (T_Hot_In.Value,
-           T_Hot_Out.Value,
-           T_Cold_In.Value,
-           T_Cold_Out.Value);
+          (T_Hot_In.Value, T_Hot_Out.Value, T_Cold_In.Value, T_Cold_Out.Value);
       Ea : constant Real := T_Hot_In.Value - T_Cold_Out.Value;
       Eb : constant Real := T_Hot_Out.Value - T_Cold_In.Value;
       P  : constant Gradient :=
@@ -145,8 +143,8 @@ package body Ricemath_Measured_Lmtd is
       return
         Finish
           (B,
-           (Ea, Sqrt (T_Hot_In.Std_Dev ** 2 + T_Cold_Out.Std_Dev ** 2)),
-           (Eb, Sqrt (T_Hot_Out.Std_Dev ** 2 + T_Cold_In.Std_Dev ** 2)),
+           (Ea, Sqrt (T_Hot_In.Std_Dev**2 + T_Cold_Out.Std_Dev**2)),
+           (Eb, Sqrt (T_Hot_Out.Std_Dev**2 + T_Cold_In.Std_Dev**2)),
            [P (1), P (2), -P (2), -P (1)],
            [T_Hot_In.Std_Dev,
             T_Hot_Out.Std_Dev,
@@ -159,9 +157,8 @@ package body Ricemath_Measured_Lmtd is
    function Counterflow_Lmtd
      (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Measured)
       return Measured_Result
-   is
-     (Counterflow_Lmtd
-        (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Identity (4)));
+   is (Counterflow_Lmtd
+         (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Identity (4)));
 
    --  Parallel-flow ends: hot-in minus cold-in, hot-out minus cold-out.
    function Parallel_Flow_Lmtd
@@ -169,12 +166,9 @@ package body Ricemath_Measured_Lmtd is
       Corr                                       : Correlation)
       return Measured_Result
    is
-      B : constant Types.Result :=
+      B  : constant Types.Result :=
         Plain.Parallel_Flow_Lmtd
-          (T_Hot_In.Value,
-           T_Hot_Out.Value,
-           T_Cold_In.Value,
-           T_Cold_Out.Value);
+          (T_Hot_In.Value, T_Hot_Out.Value, T_Cold_In.Value, T_Cold_Out.Value);
       Ea : constant Real := T_Hot_In.Value - T_Cold_In.Value;
       Eb : constant Real := T_Hot_Out.Value - T_Cold_Out.Value;
       P  : constant Gradient :=
@@ -183,8 +177,8 @@ package body Ricemath_Measured_Lmtd is
       return
         Finish
           (B,
-           (Ea, Sqrt (T_Hot_In.Std_Dev ** 2 + T_Cold_In.Std_Dev ** 2)),
-           (Eb, Sqrt (T_Hot_Out.Std_Dev ** 2 + T_Cold_Out.Std_Dev ** 2)),
+           (Ea, Sqrt (T_Hot_In.Std_Dev**2 + T_Cold_In.Std_Dev**2)),
+           (Eb, Sqrt (T_Hot_Out.Std_Dev**2 + T_Cold_Out.Std_Dev**2)),
            [P (1), P (2), -P (1), -P (2)],
            [T_Hot_In.Std_Dev,
             T_Hot_Out.Std_Dev,
@@ -197,7 +191,6 @@ package body Ricemath_Measured_Lmtd is
    function Parallel_Flow_Lmtd
      (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out : Measured)
       return Measured_Result
-   is
-     (Parallel_Flow_Lmtd
-        (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Identity (4)));
+   is (Parallel_Flow_Lmtd
+         (T_Hot_In, T_Hot_Out, T_Cold_In, T_Cold_Out, Identity (4)));
 end Ricemath_Measured_Lmtd;
