@@ -26,7 +26,7 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 
 For Perl, run `cpanm Math::RiceMath::HtHx`. See [docs/perl.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) for the steps.
 
-For Ada, run `alr with ricemath_ht_hx`. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) for the steps.
+For Ada, the package is not in the Alire index yet. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) for the steps from the source.
 
 For Rust, run this command in your project:
 

@@ -11,13 +11,35 @@ It needs .NET 10 or later and no other package.
 
 ## Install
 
-Add the package to your project:
+The package is not on NuGet yet. Build it from the source in this repository.
+
+1. Build the C library:
+
+```sh
+cargo build --release -p ricemath-ht-hx-capi
+```
+
+2. Build the C# project:
+
+```sh
+dotnet build csharp/src/RiceMath.HtHx.csproj -c Release
+```
+
+3. In your own project, add a reference to it:
+
+```sh
+dotnet add reference <path of the copy>/csharp/src/RiceMath.HtHx.csproj
+```
+
+4. Set the environment variable `RICEMATH_HT_HX_LIB` to the full path of the C library from step 1 (it is in `target/release/`).
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.HtHx
 ```
 
-The package holds the C library for these platforms, in `runtimes/<rid>/native/`, so you install no C library:
+The package then holds the C library for these platforms, in `runtimes/<rid>/native/`, so you install no C library:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 There is no library for `win-arm64`: the C archive workflow does not build that platform. On it, build the library
 yourself and set `RICEMATH_HT_HX_LIB`.

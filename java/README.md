@@ -11,8 +11,27 @@ It needs Java 22 or later and no other package.
 
 ## Install
 
-Add one dependency. The jar includes the native C library, so there is no separate native installation.
-Java 22 or later is required.
+The package is not on Maven Central yet. Build it from the source in this repository. Java 22 or later is required.
+
+1. Build the C library:
+
+```sh
+cargo build --release -p ricemath-ht-hx-capi
+```
+
+2. Compile the Java source and make a jar:
+
+```sh
+mkdir -p build/classes
+javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
+jar --create --file build/ricemath-ht-hx.jar -C build/classes .
+```
+
+3. Put `build/ricemath-ht-hx.jar` on the class path of your program.
+
+4. Set the system property `ricemath.ht-hx.lib` to the full path of the C library from step 1 (it is in `target/release/`). For example, start Java with `-Dricemath.ht-hx.lib=<path>`.
+
+When the package is on Maven Central, this command installs it. The jar then includes the native C library, so there is no separate native installation.
 
 Maven:
 

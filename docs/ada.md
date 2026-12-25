@@ -10,16 +10,21 @@ The library helps you size and rate heat exchangers. It tells you how much heat 
 
 ## Install
 
-With Alire, add the crate to your project:
-
-```sh
-alr with ricemath_ht_hx
-```
-
-From a clone, build the library with GNAT and `gprbuild`:
+The crate is not in the Alire index yet. Use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-ht-hx
+```
+
+With Alire, add the crate from the copy to your project. The crate name is the name in `ada/alire.toml`:
+
+```sh
+alr with ricemath_ht_hx --use=<path of the copy>/ada
+```
+
+Or build the library with GNAT and `gprbuild`:
+
+```sh
 cd ricemath-ht-hx
 gprbuild -P ada/ricemath_ht_hx.gpr
 ```
