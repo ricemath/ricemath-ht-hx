@@ -107,7 +107,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument(
         "--plain",
         action="store_true",
-        help="list the functions with no plain Ada function (any function not returning Measured_Result)",
+        help="list the functions with no plain Ada function (not Measured_Result)",
     )
     args = ap.parse_args(argv)
     bad = validate_exceptions(EXCEPTIONS)
