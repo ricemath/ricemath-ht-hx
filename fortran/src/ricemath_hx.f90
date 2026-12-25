@@ -70,6 +70,18 @@ module ricemath_hx
   public :: crossflow_both_mixed_peak
   public :: crossflow_both_mixed_ntu
   public :: crossflow_both_mixed_correction_factor
+  public :: shell_f_p
+  public :: shell_f_ntu1
+  public :: shell_f_correction_factor
+  public :: shell_j_p
+  public :: shell_j_ntu1
+  public :: shell_j_correction_factor
+  public :: shell_x_p
+  public :: shell_x_ntu1
+  public :: shell_x_correction_factor
+  public :: shell_j2_p
+  public :: shell_j2_ntu1
+  public :: shell_j2_correction_factor
   public :: crossflow_unmixed_effectiveness
   public :: crossflow_unmixed_effectiveness_approx
   public :: crossflow_unmixed_ntu
@@ -140,6 +152,66 @@ module ricemath_hx
     module procedure crossflow_both_mixed_correction_factor_f64
     module procedure crossflow_both_mixed_correction_factor_f32
   end interface crossflow_both_mixed_correction_factor
+
+  interface shell_f_p
+    module procedure shell_f_p_f64
+    module procedure shell_f_p_f32
+  end interface shell_f_p
+
+  interface shell_f_ntu1
+    module procedure shell_f_ntu1_f64
+    module procedure shell_f_ntu1_f32
+  end interface shell_f_ntu1
+
+  interface shell_f_correction_factor
+    module procedure shell_f_correction_factor_f64
+    module procedure shell_f_correction_factor_f32
+  end interface shell_f_correction_factor
+
+  interface shell_j_p
+    module procedure shell_j_p_f64
+    module procedure shell_j_p_f32
+  end interface shell_j_p
+
+  interface shell_j_ntu1
+    module procedure shell_j_ntu1_f64
+    module procedure shell_j_ntu1_f32
+  end interface shell_j_ntu1
+
+  interface shell_j_correction_factor
+    module procedure shell_j_correction_factor_f64
+    module procedure shell_j_correction_factor_f32
+  end interface shell_j_correction_factor
+
+  interface shell_x_p
+    module procedure shell_x_p_f64
+    module procedure shell_x_p_f32
+  end interface shell_x_p
+
+  interface shell_x_ntu1
+    module procedure shell_x_ntu1_f64
+    module procedure shell_x_ntu1_f32
+  end interface shell_x_ntu1
+
+  interface shell_x_correction_factor
+    module procedure shell_x_correction_factor_f64
+    module procedure shell_x_correction_factor_f32
+  end interface shell_x_correction_factor
+
+  interface shell_j2_p
+    module procedure shell_j2_p_f64
+    module procedure shell_j2_p_f32
+  end interface shell_j2_p
+
+  interface shell_j2_ntu1
+    module procedure shell_j2_ntu1_f64
+    module procedure shell_j2_ntu1_f32
+  end interface shell_j2_ntu1
+
+  interface shell_j2_correction_factor
+    module procedure shell_j2_correction_factor_f64
+    module procedure shell_j2_correction_factor_f32
+  end interface shell_j2_correction_factor
 
   interface crossflow_unmixed_effectiveness
     module procedure crossflow_unmixed_effectiveness_f64
@@ -453,6 +525,222 @@ module ricemath_hx
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_crossflow_both_mixed_correction_factor_f32
+    function c_shell_f_p_f64(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_f_p") result(status)
+      import
+      real(c_double), value :: ntu1
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_f_p_f64
+    function c_shell_f_p_f32(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_f_p_f32") result(status)
+      import
+      real(c_float), value :: ntu1
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_f_p_f32
+    function c_shell_f_ntu1_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_f_ntu1") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_f_ntu1_f64
+    function c_shell_f_ntu1_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_f_ntu1_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_f_ntu1_f32
+    function c_shell_f_correction_factor_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_f_correction_factor") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_f_correction_factor_f64
+    function c_shell_f_correction_factor_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_f_correction_factor_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_f_correction_factor_f32
+    function c_shell_j_p_f64(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_j_p") result(status)
+      import
+      real(c_double), value :: ntu1
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j_p_f64
+    function c_shell_j_p_f32(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_j_p_f32") result(status)
+      import
+      real(c_float), value :: ntu1
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j_p_f32
+    function c_shell_j_ntu1_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j_ntu1") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j_ntu1_f64
+    function c_shell_j_ntu1_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j_ntu1_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j_ntu1_f32
+    function c_shell_j_correction_factor_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j_correction_factor") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j_correction_factor_f64
+    function c_shell_j_correction_factor_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j_correction_factor_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j_correction_factor_f32
+    function c_shell_x_p_f64(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_x_p") result(status)
+      import
+      real(c_double), value :: ntu1
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_x_p_f64
+    function c_shell_x_p_f32(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_x_p_f32") result(status)
+      import
+      real(c_float), value :: ntu1
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_x_p_f32
+    function c_shell_x_ntu1_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_x_ntu1") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_x_ntu1_f64
+    function c_shell_x_ntu1_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_x_ntu1_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_x_ntu1_f32
+    function c_shell_x_correction_factor_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_x_correction_factor") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_x_correction_factor_f64
+    function c_shell_x_correction_factor_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_x_correction_factor_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_x_correction_factor_f32
+    function c_shell_j2_p_f64(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_j2_p") result(status)
+      import
+      real(c_double), value :: ntu1
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j2_p_f64
+    function c_shell_j2_p_f32(ntu1, r, out, detail) bind(c, &
+        name="rm_hx_shell_j2_p_f32") result(status)
+      import
+      real(c_float), value :: ntu1
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j2_p_f32
+    function c_shell_j2_ntu1_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j2_ntu1") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j2_ntu1_f64
+    function c_shell_j2_ntu1_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j2_ntu1_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j2_ntu1_f32
+    function c_shell_j2_correction_factor_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j2_correction_factor") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j2_correction_factor_f64
+    function c_shell_j2_correction_factor_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_shell_j2_correction_factor_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_shell_j2_correction_factor_f32
     function c_crossflow_unmixed_effectiveness_f64(ntu, cr, out, detail) bind(c, &
         name="rm_hx_crossflow_unmixed_effectiveness") result(status)
       import
@@ -1326,6 +1614,270 @@ contains
     status = c_crossflow_both_mixed_correction_factor_f32(p, r, value, detail)
     call set_error(status, detail, err)
   end subroutine crossflow_both_mixed_correction_factor_f32
+
+  subroutine shell_f_p_f64(ntu1, r, value, err)
+    real(c_double), intent(in) :: ntu1
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_f_p_f64(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_f_p_f64
+
+  subroutine shell_f_p_f32(ntu1, r, value, err)
+    real(c_float), intent(in) :: ntu1
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_f_p_f32(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_f_p_f32
+
+  subroutine shell_f_ntu1_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_f_ntu1_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_f_ntu1_f64
+
+  subroutine shell_f_ntu1_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_f_ntu1_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_f_ntu1_f32
+
+  subroutine shell_f_correction_factor_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_f_correction_factor_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_f_correction_factor_f64
+
+  subroutine shell_f_correction_factor_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_f_correction_factor_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_f_correction_factor_f32
+
+  subroutine shell_j_p_f64(ntu1, r, value, err)
+    real(c_double), intent(in) :: ntu1
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j_p_f64(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j_p_f64
+
+  subroutine shell_j_p_f32(ntu1, r, value, err)
+    real(c_float), intent(in) :: ntu1
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j_p_f32(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j_p_f32
+
+  subroutine shell_j_ntu1_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j_ntu1_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j_ntu1_f64
+
+  subroutine shell_j_ntu1_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j_ntu1_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j_ntu1_f32
+
+  subroutine shell_j_correction_factor_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j_correction_factor_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j_correction_factor_f64
+
+  subroutine shell_j_correction_factor_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j_correction_factor_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j_correction_factor_f32
+
+  subroutine shell_x_p_f64(ntu1, r, value, err)
+    real(c_double), intent(in) :: ntu1
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_x_p_f64(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_x_p_f64
+
+  subroutine shell_x_p_f32(ntu1, r, value, err)
+    real(c_float), intent(in) :: ntu1
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_x_p_f32(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_x_p_f32
+
+  subroutine shell_x_ntu1_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_x_ntu1_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_x_ntu1_f64
+
+  subroutine shell_x_ntu1_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_x_ntu1_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_x_ntu1_f32
+
+  subroutine shell_x_correction_factor_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_x_correction_factor_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_x_correction_factor_f64
+
+  subroutine shell_x_correction_factor_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_x_correction_factor_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_x_correction_factor_f32
+
+  subroutine shell_j2_p_f64(ntu1, r, value, err)
+    real(c_double), intent(in) :: ntu1
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j2_p_f64(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j2_p_f64
+
+  subroutine shell_j2_p_f32(ntu1, r, value, err)
+    real(c_float), intent(in) :: ntu1
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j2_p_f32(ntu1, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j2_p_f32
+
+  subroutine shell_j2_ntu1_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j2_ntu1_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j2_ntu1_f64
+
+  subroutine shell_j2_ntu1_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j2_ntu1_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j2_ntu1_f32
+
+  subroutine shell_j2_correction_factor_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j2_correction_factor_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j2_correction_factor_f64
+
+  subroutine shell_j2_correction_factor_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_shell_j2_correction_factor_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine shell_j2_correction_factor_f32
 
   subroutine crossflow_unmixed_effectiveness_f64(ntu, cr, value, err)
     real(c_double), intent(in) :: ntu

@@ -1,8 +1,10 @@
 /* Excel XLL over the ricemath hx static library. Copyright (c) 2026 Kevin J. Rice */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <math.h>
 #include <string.h>
 #include "ricemath_hx.h"
+#include "ricemath_ht_hx_uncertain.h"
 #include "xll_abi.h"
 typedef int(__stdcall *xll_md_fn)(int, int, XLOPER12 **, XLOPER12 *);
 typedef struct xll_row {
@@ -11,9 +13,9 @@ typedef struct xll_row {
     const char *xl_name;
     const char *args;
     const char *summary;
-    const char *help[7];
+    const char *help[12];
 } xll_row;
-enum { xll_slots = 15, xll_chars = 192, xll_reg_max = 64 };
+enum { xll_slots = 20, xll_chars = 192, xll_reg_max = 128 };
 static xll_md_fn g_md;
 static double g_ids[xll_reg_max];
 static int g_id_count;
@@ -37,6 +39,10 @@ static const xll_row g_rows[] = {
     {"xll_" #name, TEXT_##shape, "HX." #id, args, summary, {__VA_ARGS__}},
 #include "udf_list.h"
 #undef XLL_UDF
+#define XLL_UDFU(name, id, kind, nreal, nout, type_text, params, argv, summary, args, ...) \
+    {"xll_" #name "_u", type_text, "HX." #id "_U", args, summary, {__VA_ARGS__}},
+#include "udf_u_list.h"
+#undef XLL_UDFU
 };
 __declspec(dllexport) int __stdcall xlAutoOpen(void);
 __declspec(dllexport) int __stdcall xlAutoClose(void);
@@ -93,7 +99,7 @@ static int register_row(XLOPER12 *module, const xll_row *row, double *id_out) {
     XLOPER12 ops[xll_slots];
     XLOPER12 macro_type;
     XLOPER12 result;
-    XLOPER12 *list[17];
+    XLOPER12 *list[22];
     const char *texts[xll_slots];
     size_t slot;
     int rc;
@@ -109,7 +115,7 @@ static int register_row(XLOPER12 *module, const xll_row *row, double *id_out) {
     texts[5] = "";
     texts[6] = "";
     texts[7] = row->summary;
-    for (slot = 0; slot < 7; ++slot) { texts[8 + slot] = row->help[slot] != NULL ? row->help[slot] : ""; }
+    for (slot = 0; slot < 12; ++slot) { texts[8 + slot] = row->help[slot] != NULL ? row->help[slot] : ""; }
     for (slot = 0; slot < xll_slots; slot++) {
         if (set_text(&ops[slot], bufs[slot], xll_chars, texts[slot]) == 0) {
             return 0;
@@ -294,3 +300,60 @@ static XLOPER12 *call_IUBBBBB_rating(fn_IUBBBBB_rating fn, PARAMS_IUBBBBB_rating
     __declspec(dllexport) XLOPER12 *__stdcall xll_##name(PARAMS_##shape) { return call_##shape(rm_hx_##name, ARGS_##shape); }
 #include "udf_list.h"
 #undef XLL_UDF
+/* Uncertain forms: every real input is followed by its standard deviation; the result has one row
+ * for each output with the value, the standard deviation and the note code of the C library. */
+enum { u_max_in = 6, u_max_out = 3 };
+typedef int32_t (*fn_u_P)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef int32_t (*fn_u_A)(int32_t, uint32_t, const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef int32_t (*fn_u_T)(const double *, const double *, const double *, uint32_t, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+static XLOPER12 *finish_u(int32_t status, const double *value, const double *std_dev, const int32_t *note, size_t count) {
+    static _Thread_local XLOPER12 cells[3 * u_max_out];
+    if (status != RM_HX_OK) { return finish(status, NULL, 0); }
+    memset(&g_result, 0, sizeof g_result);
+    for (size_t i = 0; i < count; ++i) {
+        const double row[3] = {value[i], std_dev[i], (double)note[i]};
+        for (size_t j = 0; j < 3; ++j) {
+            XLOPER12 *cell = &cells[3 * i + j];
+            memset(cell, 0, sizeof *cell);
+            if (isnan(row[j])) { cell->xltype = xltypeErr; cell->val.err = xlerrNum; }
+            else { cell->xltype = xltypeNum; cell->val.num = row[j]; }
+        }
+    }
+    g_result.xltype = xltypeMulti; g_result.val.array.lparray = cells;
+    g_result.val.array.rows = (int32_t)count; g_result.val.array.columns = 3;
+    return &g_result;
+}
+static void split_pairs(const double *a, size_t count, double *value, double *std_dev) {
+    for (size_t i = 0; i < count; ++i) { value[i] = a[2 * i]; std_dev[i] = a[2 * i + 1]; }
+}
+static XLOPER12 *call_u_P(fn_u_P fn, size_t nin, size_t nout, const double *a) {
+    double v[u_max_in]; double s[u_max_in]; double ov[u_max_out] = {0}; double os[u_max_out] = {0}; int32_t on[u_max_out] = {0};
+    int32_t status;
+    split_pairs(a, nin, v, s);
+    status = fn(v, s, NULL, ov, os, on, NULL, NULL);
+    return finish_u(status, ov, os, on, nout);
+}
+static XLOPER12 *call_u_A(fn_u_A fn, size_t nin, size_t nout, const double *a) {
+    double v[u_max_in]; double s[u_max_in]; double ov[u_max_out] = {0}; double os[u_max_out] = {0}; int32_t on[u_max_out] = {0};
+    int32_t status;
+    if (!((checked_uint(a[0]) && a[0] <= 6.0) && checked_uint(a[1]))) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
+    split_pairs(a + 2, nin, v, s);
+    status = fn((int32_t)a[0], (uint32_t)a[1], v, s, NULL, ov, os, on, NULL, NULL);
+    return finish_u(status, ov, os, on, nout);
+}
+static XLOPER12 *call_u_T(fn_u_T fn, size_t nin, size_t nout, const double *a) {
+    double v[u_max_in]; double s[u_max_in]; double ov[u_max_out] = {0}; double os[u_max_out] = {0}; int32_t on[u_max_out] = {0};
+    int32_t status;
+    if (!checked_uint(a[2 * nin])) { return finish(RM_HX_INVALID_INPUT, NULL, 0); }
+    split_pairs(a, nin, v, s);
+    status = fn(v, s, NULL, (uint32_t)a[2 * nin], ov, os, on, NULL, NULL);
+    return finish_u(status, ov, os, on, nout);
+}
+#define XLL_UDFU(name, id, kind, nreal, nout, type_text, params, argv, ...) \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name##_u(EXPAND params); \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name##_u(EXPAND params) { \
+        const double a[] = {EXPAND argv}; \
+        return call_u_##kind(rm_hx_##name##_propagate, nreal, nout, a); \
+    }
+#include "udf_u_list.h"
+#undef XLL_UDFU

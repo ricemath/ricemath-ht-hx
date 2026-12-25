@@ -116,11 +116,27 @@ module ricemath_hx_uncertain
         name="rm_hx_series_parallel_effectiveness_propagate") :: c_series_parallel_effectiveness
   procedure(tail_fn), bind(c, &
         name="rm_hx_series_parallel_unit_effectiveness_propagate") :: c_series_parallel_unit_effectiveness
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_shell_f_correction_factor_propagate") :: c_shell_f_correction_factor
+  procedure(plain_fn), bind(c, name="rm_hx_shell_f_ntu1_propagate") :: c_shell_f_ntu1
+  procedure(plain_fn), bind(c, name="rm_hx_shell_f_p_propagate") :: c_shell_f_p
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_shell_j2_correction_factor_propagate") :: c_shell_j2_correction_factor
+  procedure(plain_fn), bind(c, name="rm_hx_shell_j2_ntu1_propagate") :: c_shell_j2_ntu1
+  procedure(plain_fn), bind(c, name="rm_hx_shell_j2_p_propagate") :: c_shell_j2_p
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_shell_j_correction_factor_propagate") :: c_shell_j_correction_factor
+  procedure(plain_fn), bind(c, name="rm_hx_shell_j_ntu1_propagate") :: c_shell_j_ntu1
+  procedure(plain_fn), bind(c, name="rm_hx_shell_j_p_propagate") :: c_shell_j_p
   procedure(tail_fn), bind(c, &
         name="rm_hx_shell_tube_correction_factor_propagate") :: c_shell_tube_correction_factor
   procedure(tail_fn), bind(c, name="rm_hx_shell_tube_effectiveness_propagate") :: c_shell_tube_effectiveness
   procedure(tail_fn), bind(c, name="rm_hx_shell_tube_max_p_propagate") :: c_shell_tube_max_p
   procedure(tail_fn), bind(c, name="rm_hx_shell_tube_ntu_propagate") :: c_shell_tube_ntu
+  procedure(plain_fn), bind(c, &
+        name="rm_hx_shell_x_correction_factor_propagate") :: c_shell_x_correction_factor
+  procedure(plain_fn), bind(c, name="rm_hx_shell_x_ntu1_propagate") :: c_shell_x_ntu1
+  procedure(plain_fn), bind(c, name="rm_hx_shell_x_p_propagate") :: c_shell_x_p
   procedure(arr_fn), bind(c, name="rm_hx_size_ua_propagate") :: c_size_ua
   procedure(arr_fn), bind(c, name="rm_hx_ua_from_temperatures_propagate") :: c_ua_from_temperatures
 
@@ -220,6 +236,33 @@ module ricemath_hx_uncertain
   interface series_parallel_unit_effectiveness
     module procedure series_parallel_unit_effectiveness_unc
   end interface series_parallel_unit_effectiveness
+  interface shell_f_correction_factor
+    module procedure shell_f_correction_factor_unc
+  end interface shell_f_correction_factor
+  interface shell_f_ntu1
+    module procedure shell_f_ntu1_unc
+  end interface shell_f_ntu1
+  interface shell_f_p
+    module procedure shell_f_p_unc
+  end interface shell_f_p
+  interface shell_j2_correction_factor
+    module procedure shell_j2_correction_factor_unc
+  end interface shell_j2_correction_factor
+  interface shell_j2_ntu1
+    module procedure shell_j2_ntu1_unc
+  end interface shell_j2_ntu1
+  interface shell_j2_p
+    module procedure shell_j2_p_unc
+  end interface shell_j2_p
+  interface shell_j_correction_factor
+    module procedure shell_j_correction_factor_unc
+  end interface shell_j_correction_factor
+  interface shell_j_ntu1
+    module procedure shell_j_ntu1_unc
+  end interface shell_j_ntu1
+  interface shell_j_p
+    module procedure shell_j_p_unc
+  end interface shell_j_p
   interface shell_tube_correction_factor
     module procedure shell_tube_correction_factor_unc
   end interface shell_tube_correction_factor
@@ -232,6 +275,15 @@ module ricemath_hx_uncertain
   interface shell_tube_ntu
     module procedure shell_tube_ntu_unc
   end interface shell_tube_ntu
+  interface shell_x_correction_factor
+    module procedure shell_x_correction_factor_unc
+  end interface shell_x_correction_factor
+  interface shell_x_ntu1
+    module procedure shell_x_ntu1_unc
+  end interface shell_x_ntu1
+  interface shell_x_p
+    module procedure shell_x_p_unc
+  end interface shell_x_p
   interface size_ua
     module procedure size_ua_unc
   end interface size_ua
@@ -599,6 +651,96 @@ contains
     if (err%ok()) value = w(1)
   end subroutine series_parallel_unit_effectiveness_unc
 
+  subroutine shell_f_correction_factor_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_f_correction_factor, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_f_correction_factor_unc
+
+  subroutine shell_f_ntu1_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_f_ntu1, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_f_ntu1_unc
+
+  subroutine shell_f_p_unc(ntu1, r, value, err, corr)
+    type(hx_measured), intent(in) :: ntu1, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_f_p, [ntu1, r], [character(len=24) :: 'ntu1', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_f_p_unc
+
+  subroutine shell_j2_correction_factor_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_j2_correction_factor, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_j2_correction_factor_unc
+
+  subroutine shell_j2_ntu1_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_j2_ntu1, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_j2_ntu1_unc
+
+  subroutine shell_j2_p_unc(ntu1, r, value, err, corr)
+    type(hx_measured), intent(in) :: ntu1, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_j2_p, [ntu1, r], [character(len=24) :: 'ntu1', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_j2_p_unc
+
+  subroutine shell_j_correction_factor_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_j_correction_factor, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_j_correction_factor_unc
+
+  subroutine shell_j_ntu1_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_j_ntu1, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_j_ntu1_unc
+
+  subroutine shell_j_p_unc(ntu1, r, value, err, corr)
+    type(hx_measured), intent(in) :: ntu1, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_j_p, [ntu1, r], [character(len=24) :: 'ntu1', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_j_p_unc
+
   subroutine shell_tube_correction_factor_unc(p, r, shell_passes, value, err, corr)
     integer, intent(in) :: shell_passes
     type(hx_measured), intent(in) :: p, r
@@ -645,6 +787,36 @@ contains
         [character(len=24) :: 'effectiveness', 'cr'], corr, w, err)
     if (err%ok()) value = w(1)
   end subroutine shell_tube_ntu_unc
+
+  subroutine shell_x_correction_factor_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_x_correction_factor, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_x_correction_factor_unc
+
+  subroutine shell_x_ntu1_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_x_ntu1, [p, r], [character(len=24) :: 'p', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_x_ntu1_unc
+
+  subroutine shell_x_p_unc(ntu1, r, value, err, corr)
+    type(hx_measured), intent(in) :: ntu1, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_shell_x_p, [ntu1, r], [character(len=24) :: 'ntu1', 'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine shell_x_p_unc
 
   subroutine size_ua_unc(arrangement, shell_passes, t_hot_in, t_cold_in, c_hot, c_cold, duty, &
         value, err, corr)
