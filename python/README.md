@@ -2502,7 +2502,7 @@ The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/doc
 Reference values were calculated with mpmath at 70 decimal digits.
 A second comparison used numpy and scipy 64-bit values.
 The report gives the largest measured error of each entry, in units of machine epsilon times the row scale.
-The largest measured error was 18840 times machine epsilon times the row scale.
+The largest measured error was 1.884e+04 times machine epsilon times the row scale.
 Machine epsilon is the gap from 1 to the next larger number in the number format.
 The scale accounts for the size of the answer and, where needed, its sensitivity to the inputs.
 These checks give measured errors, not an accuracy bound for all possible inputs.
