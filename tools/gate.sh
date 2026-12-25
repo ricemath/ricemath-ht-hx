@@ -691,6 +691,7 @@ FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror -fimplicit-none -fcheck=all"
 python3 -I tools/gen_fortran_uncertain.py --check
 (cd "$FORTRAN_DIR" && RICEMATH_HT_HX_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
   RICEMATH_HT_HX_UNCERTAIN_REFERENCE="$OLDPWD/tests/data/uncertain_reference.tsv" \
+  RICEMATH_HT_HX_DATA="$OLDPWD/tests/data" \
   fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$OLDPWD/target/fortran/lib")
 awk '
   $0 == "<!-- expected output of fortran/example/rate_exchanger.f90 -->" { marker = 1; next }

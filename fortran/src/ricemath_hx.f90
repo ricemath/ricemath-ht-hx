@@ -69,6 +69,7 @@ module ricemath_hx
   public :: crossflow_cmin_mixed_ntu
   public :: crossflow_both_mixed_peak
   public :: crossflow_both_mixed_ntu
+  public :: crossflow_both_mixed_correction_factor
   public :: crossflow_unmixed_effectiveness
   public :: crossflow_unmixed_effectiveness_approx
   public :: crossflow_unmixed_ntu
@@ -134,6 +135,11 @@ module ricemath_hx
     module procedure crossflow_both_mixed_ntu_f64
     module procedure crossflow_both_mixed_ntu_f32
   end interface crossflow_both_mixed_ntu
+
+  interface crossflow_both_mixed_correction_factor
+    module procedure crossflow_both_mixed_correction_factor_f64
+    module procedure crossflow_both_mixed_correction_factor_f32
+  end interface crossflow_both_mixed_correction_factor
 
   interface crossflow_unmixed_effectiveness
     module procedure crossflow_unmixed_effectiveness_f64
@@ -429,6 +435,24 @@ module ricemath_hx
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_crossflow_both_mixed_ntu_f32
+    function c_crossflow_both_mixed_correction_factor_f64(p, r, out, detail) bind(c, &
+        name="rm_hx_crossflow_both_mixed_correction_factor") result(status)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: r
+      real(c_double), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_crossflow_both_mixed_correction_factor_f64
+    function c_crossflow_both_mixed_correction_factor_f32(p, r, out, detail) bind(c, &
+        name="rm_hx_crossflow_both_mixed_correction_factor_f32") result(status)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: r
+      real(c_float), intent(inout) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_crossflow_both_mixed_correction_factor_f32
     function c_crossflow_unmixed_effectiveness_f64(ntu, cr, out, detail) bind(c, &
         name="rm_hx_crossflow_unmixed_effectiveness") result(status)
       import
@@ -1280,6 +1304,28 @@ contains
     status = c_crossflow_both_mixed_ntu_f32(effectiveness, cr, value, detail)
     call set_error(status, detail, err)
   end subroutine crossflow_both_mixed_ntu_f32
+
+  subroutine crossflow_both_mixed_correction_factor_f64(p, r, value, err)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: r
+    real(c_double), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_crossflow_both_mixed_correction_factor_f64(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine crossflow_both_mixed_correction_factor_f64
+
+  subroutine crossflow_both_mixed_correction_factor_f32(p, r, value, err)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: r
+    real(c_float), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: status
+    status = c_crossflow_both_mixed_correction_factor_f32(p, r, value, detail)
+    call set_error(status, detail, err)
+  end subroutine crossflow_both_mixed_correction_factor_f32
 
   subroutine crossflow_unmixed_effectiveness_f64(ntu, cr, value, err)
     real(c_double), intent(in) :: ntu

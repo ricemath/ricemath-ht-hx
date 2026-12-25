@@ -4,6 +4,8 @@ import (
 	"errors"
 	"math"
 	"testing"
+
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestShellTubeCorrectionFactorReplay(t *testing.T) {
@@ -53,4 +55,40 @@ func TestShellTubeCorrectionFactorErrorOrder(t *testing.T) {
 		var noValue *NoValueError
 		require(t, errors.As(err, &noValue), c, err)
 	}
+}
+
+// Given tests/data/both_mixed_f*.tsv, when each row runs, then F agrees within 4096 eps and errors match.
+func TestCrossflowBothMixedCorrectionFactorReplay(t *testing.T) {
+	bothMixedFReplay[float64](t, "both_mixed_f.tsv")
+	bothMixedFReplay[float32](t, "both_mixed_f_f32.tsv")
+}
+
+func bothMixedFReplay[T Float](t *testing.T, file string) {
+	t.Helper()
+	table := must(fixture.Read(repoPath(t, "tests/data/"+file)))
+	rows := 0
+	for _, r := range table.Rows {
+		a, b := T(num(r[table.Col("p")])), T(num(r[table.Col("r")]))
+		got, err := CrossflowBothMixedCorrectionFactor(a, b)
+		require(t, errorKey(err) == r[table.Col("error")], r, err)
+		if err == nil {
+			o := num(r[table.Col("o")])
+			require(t, math.Abs(float64(got)-o) <= 4096*eps[T]()*o && float64(got) <= 1+4*eps[T](), r, got)
+		}
+		rows++
+	}
+	require(t, rows >= 20, rows)
+}
+
+func TestCrossflowBothMixedCorrectionFactorErrors(t *testing.T) {
+	require(t, must(CrossflowBothMixedCorrectionFactor(0.0, 0.7)) == 1)
+	for _, bad := range []float64{-0.1, 1.1, math.NaN(), math.Inf(1)} {
+		_, err := CrossflowBothMixedCorrectionFactor(bad, 0.5)
+		var invalid *InvalidInputError
+		require(t, errors.As(err, &invalid) && invalid.Name == "p", bad, err)
+	}
+	_, err := CrossflowBothMixedCorrectionFactor(0.5, -1)
+	require(t, errorKey(err) == "InvalidInput:r", err)
+	_, err = CrossflowBothMixedCorrectionFactor(0.9, 2)
+	require(t, errors.Is(err, ErrNoValue), err)
 }
