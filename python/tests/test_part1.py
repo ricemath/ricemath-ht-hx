@@ -180,8 +180,7 @@ def test_version_equals_cargo_toml() -> None:
 
 def test_missing_library_fails_the_import() -> None:
     """Given a missing library file, when the package is imported, then LibraryNotFoundError."""
-    env = {
-        **os.environ,
+    env = os.environ | {
         "RICEMATH_HT_HX_LIB": str(ROOT / "target/python/missing.so"),
         "PYTHONPATH": str(ROOT / "python"),
     }

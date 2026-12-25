@@ -149,7 +149,7 @@ for my $case (
 open my $module_file, '<', $INC{'Math/RiceMath/HtHx.pm'};
 my $pod = do { local $INPUT_RECORD_SEPARATOR = undef; <$module_file> };
 close $module_file;
-is( scalar @Math::RiceMath::HtHx::EXPORT_OK, 74, 'all precision variants exported' );
+is( scalar @Math::RiceMath::HtHx::EXPORT_OK, 100, 'all precision variants exported' );
 for my $name (@Math::RiceMath::HtHx::EXPORT_OK) {
     like( $pod, qr/^=item .*\b\Q$name\E\b/mx, "$name has POD" );
 }

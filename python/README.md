@@ -141,6 +141,7 @@ The Errors section describes unexpected failures shared by all calls.
 | Phase change | [`phase_change_effectiveness`](#phase_change_effectiveness), [`phase_change_effectiveness_f32`](#phase_change_effectiveness), [`phase_change_ntu`](#phase_change_ntu), [`phase_change_ntu_f32`](#phase_change_ntu) |
 | Shell and tube | [`shell_tube_effectiveness`](#shell_tube_effectiveness), [`shell_tube_effectiveness_f32`](#shell_tube_effectiveness), [`shell_tube_ntu`](#shell_tube_ntu), [`shell_tube_ntu_f32`](#shell_tube_ntu), [`shell_tube_correction_factor`](#shell_tube_correction_factor), [`shell_tube_correction_factor_f32`](#shell_tube_correction_factor), [`shell_tube_max_p`](#shell_tube_max_p), [`shell_tube_max_p_f32`](#shell_tube_max_p) |
 | Crossflow | [`crossflow_unmixed_effectiveness`](#crossflow_unmixed_effectiveness), [`crossflow_unmixed_effectiveness_f32`](#crossflow_unmixed_effectiveness), [`crossflow_unmixed_effectiveness_approx`](#crossflow_unmixed_effectiveness_approx), [`crossflow_unmixed_effectiveness_approx_f32`](#crossflow_unmixed_effectiveness_approx), [`crossflow_cmax_mixed_effectiveness`](#crossflow_cmax_mixed_effectiveness), [`crossflow_cmax_mixed_effectiveness_f32`](#crossflow_cmax_mixed_effectiveness), [`crossflow_cmin_mixed_effectiveness`](#crossflow_cmin_mixed_effectiveness), [`crossflow_cmin_mixed_effectiveness_f32`](#crossflow_cmin_mixed_effectiveness), [`crossflow_both_mixed_effectiveness`](#crossflow_both_mixed_effectiveness), [`crossflow_both_mixed_effectiveness_f32`](#crossflow_both_mixed_effectiveness), [`crossflow_unmixed_ntu`](#crossflow_unmixed_ntu), [`crossflow_unmixed_ntu_f32`](#crossflow_unmixed_ntu), [`crossflow_cmax_mixed_ntu`](#crossflow_cmax_mixed_ntu), [`crossflow_cmax_mixed_ntu_f32`](#crossflow_cmax_mixed_ntu), [`crossflow_cmin_mixed_ntu`](#crossflow_cmin_mixed_ntu), [`crossflow_cmin_mixed_ntu_f32`](#crossflow_cmin_mixed_ntu), [`crossflow_both_mixed_ntu`](#crossflow_both_mixed_ntu), [`crossflow_both_mixed_ntu_f32`](#crossflow_both_mixed_ntu), [`crossflow_both_mixed_peak`](#crossflow_both_mixed_peak), [`crossflow_both_mixed_peak_f32`](#crossflow_both_mixed_peak) |
+| Correction factors F, J and X | [`crossflow_both_mixed_correction_factor`](#crossflow_both_mixed_correction_factor), [`crossflow_both_mixed_correction_factor_f32`](#crossflow_both_mixed_correction_factor), [`shell_f_p`](#shell_f_p), [`shell_f_p_f32`](#shell_f_p), [`shell_f_ntu1`](#shell_f_ntu1), [`shell_f_ntu1_f32`](#shell_f_ntu1), [`shell_f_correction_factor`](#shell_f_correction_factor), [`shell_f_correction_factor_f32`](#shell_f_correction_factor), [`shell_j_p`](#shell_j_p), [`shell_j_p_f32`](#shell_j_p), [`shell_j_ntu1`](#shell_j_ntu1), [`shell_j_ntu1_f32`](#shell_j_ntu1), [`shell_j_correction_factor`](#shell_j_correction_factor), [`shell_j_correction_factor_f32`](#shell_j_correction_factor), [`shell_x_p`](#shell_x_p), [`shell_x_p_f32`](#shell_x_p), [`shell_x_ntu1`](#shell_x_ntu1), [`shell_x_ntu1_f32`](#shell_x_ntu1), [`shell_x_correction_factor`](#shell_x_correction_factor), [`shell_x_correction_factor_f32`](#shell_x_correction_factor), [`shell_j2_p`](#shell_j2_p), [`shell_j2_p_f32`](#shell_j2_p), [`shell_j2_ntu1`](#shell_j2_ntu1), [`shell_j2_ntu1_f32`](#shell_j2_ntu1), [`shell_j2_correction_factor`](#shell_j2_correction_factor), [`shell_j2_correction_factor_f32`](#shell_j2_correction_factor) |
 | Units in series | [`series_counterflow_effectiveness`](#series_counterflow_effectiveness), [`series_counterflow_effectiveness_f32`](#series_counterflow_effectiveness), [`series_counterflow_unit_effectiveness`](#series_counterflow_unit_effectiveness), [`series_counterflow_unit_effectiveness_f32`](#series_counterflow_unit_effectiveness), [`series_parallel_effectiveness`](#series_parallel_effectiveness), [`series_parallel_effectiveness_f32`](#series_parallel_effectiveness), [`series_parallel_unit_effectiveness`](#series_parallel_unit_effectiveness), [`series_parallel_unit_effectiveness_f32`](#series_parallel_unit_effectiveness) |
 | Temperature differences | [`log_mean_temperature_difference`](#log_mean_temperature_difference), [`log_mean_temperature_difference_f32`](#log_mean_temperature_difference), [`mean_temperature_difference`](#mean_temperature_difference), [`mean_temperature_difference_f32`](#mean_temperature_difference), [`ua_from_temperatures`](#ua_from_temperatures), [`ua_from_temperatures_f32`](#ua_from_temperatures), [`p_and_r`](#p_and_r), [`p_and_r_f32`](#p_and_r), [`correction_factor`](#correction_factor), [`correction_factor_f32`](#correction_factor) |
 
@@ -1860,6 +1861,565 @@ Output:
 ```
 
 **Method:** Computes the required effectiveness, finds NTU and multiplies it by Cmin.
+
+### crossflow_both_mixed_correction_factor
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+**Call:**
+
+```python-signature
+def crossflow_both_mixed_correction_factor(p: float, r: float) -> float: ...
+def crossflow_both_mixed_correction_factor_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | chosen stream temperature ratio P | finite in [0, 1]. |
+| `r` | `float` | no unit | ratio R of the stream temperature changes | finite and at least 0. |
+
+**Result:** `float`. Correction factor F, with no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.crossflow_both_mixed_correction_factor(0.3, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.987265
+```
+
+**Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
+
+### shell_f_p
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Call:**
+
+```python-signature
+def shell_f_p(ntu1: float, r: float) -> float: ...
+def shell_f_p_f32(ntu1: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `float` | no unit | UA / Cs, shell-side heat capacity rate | finite, at least 0. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0 (may exceed 1). |
+
+**Result:** `float`. P, no unit, in [0, min(1, 1/r)].
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_f_p(1.0, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.564733
+```
+
+**Method:** Counterflow relation at ntu1 and r.
+
+### shell_f_ntu1
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Call:**
+
+```python-signature
+def shell_f_ntu1(p: float, r: float) -> float: ...
+def shell_f_ntu1_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | requested P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. ntu1, no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_f_ntu1(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.575364
+```
+
+**Method:** Inverse counterflow relation.
+
+### shell_f_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Call:**
+
+```python-signature
+def shell_f_correction_factor(p: float, r: float) -> float: ...
+def shell_f_correction_factor_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. F, no unit; always 1.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_f_correction_factor(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+1.000000
+```
+
+**Method:** Checks the range, then returns 1.
+
+### shell_j_p
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Call:**
+
+```python-signature
+def shell_j_p(ntu1: float, r: float) -> float: ...
+def shell_j_p_f32(ntu1: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `float` | no unit | UA / Cs | finite, at least 0. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_j_p(1.0, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.541854
+```
+
+**Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+### shell_j_ntu1
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Call:**
+
+```python-signature
+def shell_j_ntu1(p: float, r: float) -> float: ...
+def shell_j_ntu1_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | requested P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. ntu1, no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_j_ntu1(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.591247
+```
+
+**Method:** Bracketed root search on the increasing relation of shell_j_p.
+
+### shell_j_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Call:**
+
+```python-signature
+def shell_j_correction_factor(p: float, r: float) -> float: ...
+def shell_j_correction_factor_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. F, no unit, in (0, 1].
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_j_correction_factor(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.973136
+```
+
+**Method:** Counterflow ntu1 divided by the J ntu1.
+
+### shell_x_p
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Call:**
+
+```python-signature
+def shell_x_p(ntu1: float, r: float) -> float: ...
+def shell_x_p_f32(ntu1: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `float` | no unit | UA / Cs | finite, at least 0. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. P, no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_x_p(1.0, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.547490
+```
+
+**Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+### shell_x_ntu1
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Call:**
+
+```python-signature
+def shell_x_ntu1(p: float, r: float) -> float: ...
+def shell_x_ntu1_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | requested P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. ntu1, no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_x_ntu1(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.588626
+```
+
+**Method:** crossflow_unmixed_ntu with the same conversion.
+
+### shell_x_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Call:**
+
+```python-signature
+def shell_x_correction_factor(p: float, r: float) -> float: ...
+def shell_x_correction_factor_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. F, no unit, in (0, 1].
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_x_correction_factor(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.977470
+```
+
+**Method:** Counterflow ntu1 divided by the X ntu1.
+
+### shell_j2_p
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Call:**
+
+```python-signature
+def shell_j2_p(ntu1: float, r: float) -> float: ...
+def shell_j2_p_f32(ntu1: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ntu1` | `float` | no unit | UA / Cs | finite, in [0, 50], with ntu1 (1 + r) at most 60. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. P, no unit. P rises with ntu1 to a peak, then falls.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_j2_p(1.0, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.539788
+```
+
+**Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
+
+### shell_j2_ntu1
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Call:**
+
+```python-signature
+def shell_j2_ntu1(p: float, r: float) -> float: ...
+def shell_j2_ntu1_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | requested P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. ntu1, no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_j2_ntu1(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.592189
+```
+
+**Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+### shell_j2_correction_factor
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Call:**
+
+```python-signature
+def shell_j2_correction_factor(p: float, r: float) -> float: ...
+def shell_j2_correction_factor_f32(p: float, r: float) -> float: ...
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `float` | no unit | P | finite in [0, 1]. |
+| `r` | `float` | no unit | Cs / Ct | finite, at least 0. |
+
+**Result:** `float`. F, no unit, in (0, 1].
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input violates the table limits. Correct the named input.
+- `NoValueError` (`ArithmeticError`): the requested value is at or above the largest value of the arrangement, or the result is not finite. Use a smaller target or smaller magnitudes.
+- `NoConvergenceError` (`ArithmeticError`): a solver reaches its step limit. Try a target farther from its limit. If the problem remains, report the inputs.
+
+**Example:**
+
+```python
+import pyrmathhthx as hx
+
+value = hx.shell_j2_correction_factor(0.4, 0.5)
+print(f"{value:.6f}")
+```
+
+Output:
+
+```text
+0.971589
+```
+
+**Method:** Counterflow ntu1 divided by the J two-pass ntu1.
 
 ## Errors
 

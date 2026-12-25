@@ -75,6 +75,19 @@ FUNCTIONS = (
     ("crossflow_both_mixed_ntu", "effectiveness cr"),
     ("crossflow_unmixed_effectiveness_approx", "ntu cr"),
     ("correction_factor", "arrangement p r"),
+    ("crossflow_both_mixed_correction_factor", "p r"),
+    ("shell_f_p", "ntu1 r"),
+    ("shell_f_ntu1", "p r"),
+    ("shell_f_correction_factor", "p r"),
+    ("shell_j_p", "ntu1 r"),
+    ("shell_j_ntu1", "p r"),
+    ("shell_j_correction_factor", "p r"),
+    ("shell_x_p", "ntu1 r"),
+    ("shell_x_ntu1", "p r"),
+    ("shell_x_correction_factor", "p r"),
+    ("shell_j2_p", "ntu1 r"),
+    ("shell_j2_ntu1", "p r"),
+    ("shell_j2_correction_factor", "p r"),
 )
 
 

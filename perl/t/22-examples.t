@@ -27,7 +27,7 @@ my $root  = File::Spec->catdir( $RealBin, '..', '..' );
 my $doc   = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $lib   = File::Spec->catdir( $root, 'perl', 'lib' );
 my @pairs = $doc =~ /^```perl\n(.*?)^```\n\n(?:[^\n`]*\n+){0,3}```text\n(.*?)^```/gmsx;
-is( scalar(@pairs) / 2, 39, 'two quick-start programs and 37 function examples' );
+is( scalar(@pairs) / 2, 52, 'two quick-start programs and 50 function examples' );
 
 while ( my ( $code, $expected ) = splice @pairs, 0, 2 ) {
     my ( $handle, $name ) = tempfile( 'docexampleXXXXXX', TMPDIR => 1, UNLINK => 1 );
@@ -51,7 +51,7 @@ for my $label (
     '- **Method:**'
     )
 {
-    is( scalar( () = $doc =~ /\Q$label\E/gx ), 37, "label $label appears 37 times" );
+    is( scalar( () = $doc =~ /\Q$label\E/gx ), 50, "label $label appears 50 times" );
 }
 done_testing;
 1;

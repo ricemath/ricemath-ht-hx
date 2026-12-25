@@ -22,6 +22,19 @@ my @functions = map { [ $_->[0], 'rm_hx_' . $_->[0], @{$_}[ 1 .. $#{$_} ] ] } (
     [ 'crossflow_cmin_mixed_ntu',               qw(effectiveness cr) ],
     [ 'crossflow_both_mixed_peak',              qw(cr) ],
     [ 'crossflow_both_mixed_ntu',               qw(effectiveness cr) ],
+    [ 'crossflow_both_mixed_correction_factor', qw(p r) ],
+    [ 'shell_f_p',                              qw(ntu1 r) ],
+    [ 'shell_f_ntu1',                           qw(p r) ],
+    [ 'shell_f_correction_factor',              qw(p r) ],
+    [ 'shell_j_p',                              qw(ntu1 r) ],
+    [ 'shell_j_ntu1',                           qw(p r) ],
+    [ 'shell_j_correction_factor',              qw(p r) ],
+    [ 'shell_x_p',                              qw(ntu1 r) ],
+    [ 'shell_x_ntu1',                           qw(p r) ],
+    [ 'shell_x_correction_factor',              qw(p r) ],
+    [ 'shell_j2_p',                             qw(ntu1 r) ],
+    [ 'shell_j2_ntu1',                          qw(p r) ],
+    [ 'shell_j2_correction_factor',             qw(p r) ],
     [ 'crossflow_unmixed_effectiveness',        qw(ntu cr) ],
     [ 'crossflow_unmixed_effectiveness_approx', qw(ntu cr) ],
     [ 'crossflow_unmixed_ntu',                  qw(effectiveness cr) ],
@@ -1987,6 +2000,526 @@ Example:
 Output:
 
     1.093929
+
+=head2 crossflow_both_mixed_correction_factor
+
+Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+Call form: C<Math::RiceMath::HtHx::crossflow_both_mixed_correction_factor($p, $r)>. For single precision, call C<crossflow_both_mixed_correction_factor_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<crossflow_both_mixed_correction_factor>
+
+The double-precision call.
+
+=item Single precision: C<crossflow_both_mixed_correction_factor_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: chosen stream temperature ratio P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: ratio R of the stream temperature changes. Limits: finite and at least 0.
+
+Return value: a Perl number. Correction factor F, with no unit.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: `p` or `r` is outside its range (`InvalidInput`), or the requested heat share is at or above 1 or above the peak of this arrangement (`NoValue`). P = 0 gives 1.
+
+Method: The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(crossflow_both_mixed_correction_factor);
+    printf "%.6f\n", crossflow_both_mixed_correction_factor( 0.3, 0.5 );
+
+Output:
+
+    0.987265
+
+=head2 shell_f_p
+
+Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+Call form: C<Math::RiceMath::HtHx::shell_f_p($ntu1, $r)>. For single precision, call C<shell_f_p_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_f_p>
+
+The double-precision call.
+
+=item Single precision: C<shell_f_p_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<ntu1> - Type: number. Unit: none. Meaning: UA / Cs, shell-side heat capacity rate. Limits: finite, at least 0.
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0 (may exceed 1).
+
+Return value: a Perl number. P, no unit, in [0, min(1, 1/r)].
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Counterflow relation at ntu1 and r.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_f_p);
+    printf "%.6f\n", shell_f_p( 1.0, 0.5 );
+
+Output:
+
+    0.564733
+
+=head2 shell_f_ntu1
+
+Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+Call form: C<Math::RiceMath::HtHx::shell_f_ntu1($p, $r)>. For single precision, call C<shell_f_ntu1_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_f_ntu1>
+
+The double-precision call.
+
+=item Single precision: C<shell_f_ntu1_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: requested P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. ntu1, no unit.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Inverse counterflow relation.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_f_ntu1);
+    printf "%.6f\n", shell_f_ntu1( 0.4, 0.5 );
+
+Output:
+
+    0.575364
+
+=head2 shell_f_correction_factor
+
+Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+Call form: C<Math::RiceMath::HtHx::shell_f_correction_factor($p, $r)>. For single precision, call C<shell_f_correction_factor_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_f_correction_factor>
+
+The double-precision call.
+
+=item Single precision: C<shell_f_correction_factor_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. F, no unit; always 1.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Checks the range, then returns 1.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_f_correction_factor);
+    printf "%.6f\n", shell_f_correction_factor( 0.4, 0.5 );
+
+Output:
+
+    1.000000
+
+=head2 shell_j_p
+
+Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+Call form: C<Math::RiceMath::HtHx::shell_j_p($ntu1, $r)>. For single precision, call C<shell_j_p_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_j_p>
+
+The double-precision call.
+
+=item Single precision: C<shell_j_p_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<ntu1> - Type: number. Unit: none. Meaning: UA / Cs. Limits: finite, at least 0.
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_j_p);
+    printf "%.6f\n", shell_j_p( 1.0, 0.5 );
+
+Output:
+
+    0.541854
+
+=head2 shell_j_ntu1
+
+Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+Call form: C<Math::RiceMath::HtHx::shell_j_ntu1($p, $r)>. For single precision, call C<shell_j_ntu1_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_j_ntu1>
+
+The double-precision call.
+
+=item Single precision: C<shell_j_ntu1_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: requested P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. ntu1, no unit.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Bracketed root search on the increasing relation of shell_j_p.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_j_ntu1);
+    printf "%.6f\n", shell_j_ntu1( 0.4, 0.5 );
+
+Output:
+
+    0.591247
+
+=head2 shell_j_correction_factor
+
+Gives the correction factor of a TEMA J shell, one tube pass.
+
+Call form: C<Math::RiceMath::HtHx::shell_j_correction_factor($p, $r)>. For single precision, call C<shell_j_correction_factor_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_j_correction_factor>
+
+The double-precision call.
+
+=item Single precision: C<shell_j_correction_factor_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. F, no unit, in (0, 1].
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Counterflow ntu1 divided by the J ntu1.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_j_correction_factor);
+    printf "%.6f\n", shell_j_correction_factor( 0.4, 0.5 );
+
+Output:
+
+    0.973136
+
+=head2 shell_x_p
+
+Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+Call form: C<Math::RiceMath::HtHx::shell_x_p($ntu1, $r)>. For single precision, call C<shell_x_p_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_x_p>
+
+The double-precision call.
+
+=item Single precision: C<shell_x_p_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<ntu1> - Type: number. Unit: none. Meaning: UA / Cs. Limits: finite, at least 0.
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. P, no unit.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_x_p);
+    printf "%.6f\n", shell_x_p( 1.0, 0.5 );
+
+Output:
+
+    0.547490
+
+=head2 shell_x_ntu1
+
+Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+Call form: C<Math::RiceMath::HtHx::shell_x_ntu1($p, $r)>. For single precision, call C<shell_x_ntu1_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_x_ntu1>
+
+The double-precision call.
+
+=item Single precision: C<shell_x_ntu1_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: requested P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. ntu1, no unit.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: crossflow_unmixed_ntu with the same conversion.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_x_ntu1);
+    printf "%.6f\n", shell_x_ntu1( 0.4, 0.5 );
+
+Output:
+
+    0.588626
+
+=head2 shell_x_correction_factor
+
+Gives the correction factor of a TEMA X shell.
+
+Call form: C<Math::RiceMath::HtHx::shell_x_correction_factor($p, $r)>. For single precision, call C<shell_x_correction_factor_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_x_correction_factor>
+
+The double-precision call.
+
+=item Single precision: C<shell_x_correction_factor_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. F, no unit, in (0, 1].
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Counterflow ntu1 divided by the X ntu1.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_x_correction_factor);
+    printf "%.6f\n", shell_x_correction_factor( 0.4, 0.5 );
+
+Output:
+
+    0.977470
+
+=head2 shell_j2_p
+
+Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+Call form: C<Math::RiceMath::HtHx::shell_j2_p($ntu1, $r)>. For single precision, call C<shell_j2_p_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_j2_p>
+
+The double-precision call.
+
+=item Single precision: C<shell_j2_p_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<ntu1> - Type: number. Unit: none. Meaning: UA / Cs. Limits: finite, in [0, 50], with ntu1 (1 + r) at most 60.
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. P, no unit. P rises with ntu1 to a peak, then falls.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_j2_p);
+    printf "%.6f\n", shell_j2_p( 1.0, 0.5 );
+
+Output:
+
+    0.539788
+
+=head2 shell_j2_ntu1
+
+Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+Call form: C<Math::RiceMath::HtHx::shell_j2_ntu1($p, $r)>. For single precision, call C<shell_j2_ntu1_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_j2_ntu1>
+
+The double-precision call.
+
+=item Single precision: C<shell_j2_ntu1_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: requested P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. ntu1, no unit.
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_j2_ntu1);
+    printf "%.6f\n", shell_j2_ntu1( 0.4, 0.5 );
+
+Output:
+
+    0.592189
+
+=head2 shell_j2_correction_factor
+
+Gives the correction factor of a TEMA J shell, two tube passes.
+
+Call form: C<Math::RiceMath::HtHx::shell_j2_correction_factor($p, $r)>. For single precision, call C<shell_j2_correction_factor_f32> with the same arguments.
+
+=over 4
+
+=item Double precision: C<shell_j2_correction_factor>
+
+The double-precision call.
+
+=item Single precision: C<shell_j2_correction_factor_f32>
+
+The single-precision call.
+
+=back
+
+The inputs, in call order, are:
+
+Input C<p> - Type: number. Unit: none. Meaning: P. Limits: finite in [0, 1].
+
+Input C<r> - Type: number. Unit: none. Meaning: Cs / Ct. Limits: finite, at least 0.
+
+Return value: a Perl number. F, no unit, in (0, 1].
+
+Errors: dies with an object that derives from C<Math::RiceMath::HtHx::Error> (usually C<InvalidInput>; also C<NoValue> or C<NoConvergence>).
+Cause: An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement.
+
+Method: Counterflow ntu1 divided by the J two-pass ntu1.
+
+Example:
+
+    use Math::RiceMath::HtHx qw(shell_j2_correction_factor);
+    printf "%.6f\n", shell_j2_correction_factor( 0.4, 0.5 );
+
+Output:
+
+    0.971589
 
 =head1 ERRORS
 

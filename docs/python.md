@@ -150,6 +150,19 @@ pointers. Results are Python objects, rather than status codes or pointers.
 | `crossflow_both_mixed_ntu`, `crossflow_both_mixed_ntu_f32` | `effectiveness, cr` | `rm_hx_crossflow_both_mixed_ntu`, `rm_hx_crossflow_both_mixed_ntu_f32` | `float` |
 | `crossflow_unmixed_effectiveness_approx`, `crossflow_unmixed_effectiveness_approx_f32` | `ntu, cr` | `rm_hx_crossflow_unmixed_effectiveness_approx`, `rm_hx_crossflow_unmixed_effectiveness_approx_f32` | `float` |
 | `correction_factor`, `correction_factor_f32` | `arrangement, p, r, shell_passes=1` | `rm_hx_correction_factor`, `rm_hx_correction_factor_f32` | `float` |
+| `crossflow_both_mixed_correction_factor`, `crossflow_both_mixed_correction_factor_f32` | `p, r` | `rm_hx_crossflow_both_mixed_correction_factor`, `rm_hx_crossflow_both_mixed_correction_factor_f32` | `float` |
+| `shell_f_p`, `shell_f_p_f32` | `ntu1, r` | `rm_hx_shell_f_p`, `rm_hx_shell_f_p_f32` | `float` |
+| `shell_f_ntu1`, `shell_f_ntu1_f32` | `p, r` | `rm_hx_shell_f_ntu1`, `rm_hx_shell_f_ntu1_f32` | `float` |
+| `shell_f_correction_factor`, `shell_f_correction_factor_f32` | `p, r` | `rm_hx_shell_f_correction_factor`, `rm_hx_shell_f_correction_factor_f32` | `float` |
+| `shell_j_p`, `shell_j_p_f32` | `ntu1, r` | `rm_hx_shell_j_p`, `rm_hx_shell_j_p_f32` | `float` |
+| `shell_j_ntu1`, `shell_j_ntu1_f32` | `p, r` | `rm_hx_shell_j_ntu1`, `rm_hx_shell_j_ntu1_f32` | `float` |
+| `shell_j_correction_factor`, `shell_j_correction_factor_f32` | `p, r` | `rm_hx_shell_j_correction_factor`, `rm_hx_shell_j_correction_factor_f32` | `float` |
+| `shell_x_p`, `shell_x_p_f32` | `ntu1, r` | `rm_hx_shell_x_p`, `rm_hx_shell_x_p_f32` | `float` |
+| `shell_x_ntu1`, `shell_x_ntu1_f32` | `p, r` | `rm_hx_shell_x_ntu1`, `rm_hx_shell_x_ntu1_f32` | `float` |
+| `shell_x_correction_factor`, `shell_x_correction_factor_f32` | `p, r` | `rm_hx_shell_x_correction_factor`, `rm_hx_shell_x_correction_factor_f32` | `float` |
+| `shell_j2_p`, `shell_j2_p_f32` | `ntu1, r` | `rm_hx_shell_j2_p`, `rm_hx_shell_j2_p_f32` | `float` |
+| `shell_j2_ntu1`, `shell_j2_ntu1_f32` | `p, r` | `rm_hx_shell_j2_ntu1`, `rm_hx_shell_j2_ntu1_f32` | `float` |
+| `shell_j2_correction_factor`, `shell_j2_correction_factor_f32` | `p, r` | `rm_hx_shell_j2_correction_factor`, `rm_hx_shell_j2_correction_factor_f32` | `float` |
 
 `crossflow_both_mixed_peak` returns `(ntu, effectiveness)`; its inverse selects
 the rising branch below that peak. `p_and_r` returns `(p, r)`, and the two
