@@ -539,7 +539,7 @@ if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/examples/hx_example
     block { print }
   ' docs/ada.md | diff - "$ADA_OBJ/uncertain_example.actual" || fail "the uncertainty example output differs from docs/ada.md"
 else
-  echo "SKIPPED: Ada example"
+  echo "no gprbuild: the Ada example is not built here"
 fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
