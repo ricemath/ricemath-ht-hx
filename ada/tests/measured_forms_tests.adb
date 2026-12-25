@@ -217,6 +217,11 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
          B7 : constant Measured_Result := Ra.Effectiveness (Layout_Counter, Mx, Pm);
          B8 : constant Measured_Result := Ra.Ntu (Layout_Counter, Mx, Pm);
          B9 : constant Measured_Result := Cu.Crossflow_Unmixed_Effectiveness ((1.0, 0.01), Pm);
+         Pr   : constant Measured_Results :=
+           Lm.P_And_R ((20.0, 0.1), (40.0, 0.1), (100.0, 0.1), (80.0, 0.1));
+         Pp   : constant Lm_P.Pr_Result := Lm_P.P_And_R (20.0, 40.0, 100.0, 80.0);
+         Rt   : constant Measured_Results :=
+           Ra.Rate (Layout_Counter, (100.0, 0.1), (20.0, 0.1), (2.0, 0.01), (3.0, 0.01), (4.0, 0.01));
          Bad : constant Measured_Result := Jx.Shell_F_P (Mx, (-1.0, 0.01));
          Corr : constant Measured_Result := Jx.Shell_F_P (Mx, Pm, Identity (3));
          Neg  : constant Measured_Result := Jx.Shell_F_P (Mx, (0.3, -1.0));
@@ -230,6 +235,11 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
          Assert (A5.Ok and then B5.Ok and then Value (B5) = A5.Value, "ua bits");
          Assert (B5.Grad (5) /= 0.0 and then B5.Grad (1) /= 0.0, "ua gradient has five inputs");
          Assert (B6.Ok and then B7.Ok and then B8.Ok and then B9.Ok, "other forms ok");
+         Assert
+           (Pp.Ok and then Pr'Length = 2 and then Pr (1).Ok and then Value (Pr (1)) = Pp.P
+            and then Value (Pr (2)) = Pp.R,
+            "p and r are two Measured outputs");
+         Assert (Rt'Length = 3 and then Rt (1).Ok and then Rt (3).Ok, "rate has three outputs");
          Assert (not Bad.Ok, "plain error propagates");
          Assert (not Corr.Ok, "correlation size is checked");
          Assert (not Neg.Ok, "bad std_dev");
