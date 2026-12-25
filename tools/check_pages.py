@@ -32,6 +32,9 @@ FOOTER = (
 )
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+LANGUAGE_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+                  "fortran/README.md", "java/README.md", "csharp/README.md", "r/README.md",
+                  "cobol/README.md")
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -169,9 +172,7 @@ def check(root: Path) -> list[str]:
                       if f"**{label}:**" not in body)
     faults.extend(f"{canonical}: missing function or In plain words for {name}"
                   for name in sorted(functions) if not reference.get(normal(name)))
-    paths = [root / name for name in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md", "java/README.md", "csharp/README.md")]
+    paths = [root / name for name in LANGUAGE_PAGES]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     pending = note_rust_only(root) | rust_only
     for page in paths:
@@ -231,6 +232,11 @@ def self_test() -> None:
         assert bool(results) == (path != "python/README.md")
         assert check_sections(path, "", reference,
                               required_functions(path, functions, rust_only))
+    # Given each language page of the shell functions, it is checked and it is marked.
+    for name in ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "csharp/README.md",
+                 "cobol/README.md", "go/README.md", "docs/ada.md"):
+        assert name in LANGUAGE_PAGES or name.startswith("docs/"), name
+        assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
     assert not check(ROOT), "repository pages must meet the shared contract"
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
     for key in ("r", "kotlin", "php", "swift", "vb"):
