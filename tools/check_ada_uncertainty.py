@@ -40,7 +40,7 @@ def ada_functions(ada_dir):
         text = path.read_text(encoding="utf-8")
         if "Measured" not in text:
             continue
-        for m in re.finditer(r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\(([^;]*?)\)\s*)?return\s+Measured_Result", text, re.S | re.I):
+        for m in re.finditer(r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\(([^;]*?)\)\s*)?return\s+Measured_Result", text, re.DOTALL | re.IGNORECASE):
             found.add(m.group(1).lower())
     return found
 
