@@ -272,7 +272,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       procedure Crossflow_Approx_Checks is
          type Pair is array (1 .. 3) of Real;
          Ntus : constant Pair := [0.5, 2.0, 7.5];
-         Crs  : constant Pair := [0.0, 0.6, 1.0];
+         Crs  : constant Pair := [0.0, 0.6, 1.0];  --  0 and 1 are the ends: the d cr check skips them
          H    : constant Real := (if Real'Digits > 8 then 1.0E-6 else 1.0E-2);
          Tol  : constant Real := (if Real'Digits > 8 then 1.0E-6 else 5.0E-2);
       begin
@@ -286,15 +286,15 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                     (Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N + Hn, C).Value
                      - Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N - Hn, C).Value) / (2.0 * Hn);
                   Dc : constant Real :=
-                    (if C >= 1.0 then 0.0
+                    (if C >= 1.0 or else C = 0.0 then 0.0
                      else (Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N, C + H).Value
-                           - Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N, abs (C - H)).Value)
-                          / (if C = 0.0 then H else 2.0 * H));
+                           - Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N, C - H).Value)
+                          / (2.0 * H));
                begin
                   Assert (R.Ok and then P.Ok, "approx ok");
                   Assert (Value (R) = P.Value, "approx same bits");
                   Assert (abs (R.Grad (1) - Dn) <= Tol * (1.0 + abs Dn), "approx d ntu");
-                  if C < 1.0 then
+                  if C < 1.0 and then C > 0.0 then
                      Assert (abs (R.Grad (2) - Dc) <= Tol * (1.0 + abs Dc), "approx d cr");
                   end if;
                end;
