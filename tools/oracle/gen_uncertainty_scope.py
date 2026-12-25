@@ -212,6 +212,10 @@ def main() -> None:
             "- Go: every in-scope function with an exported Go plain call has `<Name>U` and "
             "`<Name>Propagate` forms. Plain calls do not change. See `docs/go.md`."
         ),
+        (
+            "- C#: every in-scope method of `Hthx` has a same-name overload that takes `Measured` "
+            "and returns an `UncertainResult`. Plain calls do not change. See `csharp/README.md`."
+        ),
         "",
         "Not in this language: " + ", ".join(
             name for name in functions

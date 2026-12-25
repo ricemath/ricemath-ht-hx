@@ -117,6 +117,7 @@ Two helpers of the C library are not methods: `rm_hx_error_kind` and `rm_hx_erro
 The C library has no function with a callback and no function that takes a slice.
 
 Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+The names that end in `_u` or `_propagate` in that list are the Rust names of the uncertain forms. C# has them as overloads that take `Measured` and as `Uncertain.Propagate`; see the section Numbers with an uncertainty.
 The batch functions are in the Rust library only.
 The Rust functions that work on number types are not in C#, because .NET already has them.
 

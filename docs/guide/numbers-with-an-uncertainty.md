@@ -52,6 +52,7 @@ The same call in the other languages (see each language page for the full text):
 | Python | `hx.counterflow_effectiveness(2.0, 0.5)` | `hx.counterflow_effectiveness(ntu_u, 0.5)`, with `ntu_u` a number that has `nominal` and `std_dev` |
 | JavaScript | `m.f64.counterflowEffectiveness(2, 0.5)` | `m.f64.counterflowEffectiveness({ value: 2, stdDev: 0.01 }, 0.5)` |
 | Java | `Hthx.counterflowEffectiveness(2.0, 0.5)` | `Hthx.counterflowEffectiveness(new Measured(2.0, 0.01), new Measured(0.5, 0.0))` |
+| C# | `Hthx.CounterflowEffectiveness(2.0, 0.5)` | `Hthx.CounterflowEffectiveness(new Measured(2.0, 0.01), Measured.Exact(0.5))`, which gives an `UncertainResult` with `Value`, `StdDev`, `Gradient` and `Warnings` |
 
 For JavaScript, Perl and MATLAB the inputs count as independent. Pass a correlation matrix when they are linked (see below).
 
