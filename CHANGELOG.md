@@ -13,6 +13,7 @@ See [the Go build instructions](docs/go.md).
 - Excel XLL: add the 50 uncertain forms `HX.<NAME>_U` (a standard deviation for each real input; value, std_dev and note for each output); `tools/gen_xll_uncertain.py` writes the list and the replay test checks each form against the plain result.
 - Fortran: add the twelve shell functions `shell_f_*`, `shell_j_*`, `shell_x_*` and `shell_j2_*` (p, ntu1, correction factor) with their uncertain overloads; `fortran/test/test_shell.f90` replays the reference rows and `fortran/test/test_coverage.f90` checks the C header against the module.
 - Ada: the gate runs `tools/check_ada_uncertainty.py` (no `--half`) and fails when a C uncertainty form has no Ada form; `docs/ada.md` lists every Ada uncertainty function and has a plain and an uncertainty example (`ada/examples/hx_uncertain_example_main.adb`) whose output the gate compares with the page.
+- Ada: a failed `gnatcheck` step in the gate prints each finding (file, line, column and rule) from `gnatcheck.out` in the Ada object folder, or the gnatcheck output and the path it looked for; it does not print findings of an earlier run.
 - Go: `U` and `Propagate` forms for the F, J, X and J2 shell functions and the both-mixed crossflow correction factor; a gate test checks the C header against `go/`.
 
 - Ada: `Phase_Change_Ntu` has a Measured overload in `Ricemath_Measured_Inverse`. The other second-half functions remain; the checker lists them.
