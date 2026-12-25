@@ -117,6 +117,7 @@ Two helpers of the C library are not methods: `rm_hx_error_kind` and `rm_hx_erro
 The C library has no function with a callback and no function that takes a slice.
 
 Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, is_nan, is_finite, phase_change_ntu_u, phase_change_ntu_propagate, shell_tube_max_p_u, shell_tube_max_p_propagate, shell_tube_correction_factor_u, shell_tube_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_correction_factor_propagate, correction_factor_u, correction_factor_propagate, crossflow_both_mixed_peak_u, crossflow_both_mixed_peak_propagate., log_mean_temperature_difference_u, log_mean_temperature_difference_propagate, mean_temperature_difference_u, mean_temperature_difference_propagate, p_and_r_u, p_and_r_propagate, ua_from_temperatures_u, ua_from_temperatures_propagate, shell_j2_correction_factor_u, shell_j2_correction_factor_propagate, shell_tube_effectiveness_u, shell_tube_effectiveness_propagate, shell_tube_ntu_u, shell_tube_ntu_propagate, series_counterflow_effectiveness_u, series_counterflow_effectiveness_propagate, series_counterflow_unit_effectiveness_u, series_counterflow_unit_effectiveness_propagate, series_parallel_effectiveness_u, series_parallel_effectiveness_propagate, series_parallel_unit_effectiveness_u, series_parallel_unit_effectiveness_propagate, counterflow_effectiveness_u, counterflow_effectiveness_propagate, parallel_flow_effectiveness_u, parallel_flow_effectiveness_propagate, phase_change_effectiveness_u, phase_change_effectiveness_propagate, counterflow_temperatures_at_u, counterflow_temperatures_at_propagate, parallel_flow_temperatures_at_u, parallel_flow_temperatures_at_propagate, effectiveness_u, effectiveness_propagate, ntu_u, ntu_propagate, rate_u, rate_propagate, size_ua_u, size_ua_propagate
+The names that end in `_u` or `_propagate` in that list are the Rust names of the uncertain forms. C# has them as overloads that take `Measured` and as `Uncertain.Propagate`; see the section Numbers with an uncertainty.
 The batch functions are in the Rust library only.
 The Rust functions that work on number types are not in C#, because .NET already has them.
 
@@ -642,6 +643,51 @@ The Rust functions that work on number types are not in C#, because .NET already
 **Result:** Conductance in W/K.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. C# throws `HtHxException`.
+
+## Numbers with an uncertainty
+
+Plain calls do not change: a program that gives plain numbers to `Hthx` needs no new argument, no new package and no change.
+Use this section only when your inputs are measured and you want the `StdDev` of the result.
+
+A `Measured` is a value and a standard deviation: `new Measured(2.0, 0.01)`. Use `Measured.Exact(0.5)` for an exact input.
+A standard deviation that is negative, infinite or NaN throws an `HtHxException` that names `std_dev`.
+Each method that you can call with numbers has a method of the same name that takes a `Measured` for each real input, in the order of the plain call.
+An arrangement and a number of shell passes or units stay exact, and keep their place.
+The result is an `UncertainResult` with `Value` (the same bits as the plain call), `StdDev`, `Gradient` and `Warnings`.
+A method with several outputs gives an `IReadOnlyList<UncertainResult>`, one for each output.
+
+```csharp
+double plain = Hthx.CounterflowEffectiveness(2.0, 0.5);
+Console.WriteLine(plain);
+UncertainResult result = Hthx.CounterflowEffectiveness(new Measured(2.0, 0.01), Measured.Exact(0.5));
+Console.WriteLine(result);
+UncertainResult near = Hthx.CounterflowEffectiveness(new Measured(0.01, 0.01), Measured.Exact(0.5));
+Console.WriteLine(near);
+try
+{
+    _ = new Measured(2.0, -1.0);
+}
+catch (HtHxException error)
+{
+    Console.WriteLine(error.Message);
+}
+```
+
+The program prints:
+
+```text
+0.7746003264394359
+0.7746003264394359 +/- 0.001381023432008865
+0.00992553778839195 +/- 0.009851609514676063 [near_limit: input ntu is within 2 std_dev of a limit or seam]
+InvalidInput: std_dev must be finite and not negative
+```
+
+The second call is within 2 standard deviations of the lower limit of `ntu`. It gives the full result and a `near_limit` warning that names the input. `ToString` shows the warnings, as in the third line. A warning is not an error.
+
+An output can be unavailable: at a place where the formula jumps, the output has no `StdDev` that is true. `IsAvailable` is `false` and `Reason` says why. To read `Value`, `StdDev` or `Gradient` of that output throws an `HtHxException` with `Kind` `Unavailable`. The other outputs of the call are normal.
+
+For inputs that are linked, call `Uncertain.Propagate` with the C function name (for example `rm_hx_counterflow_effectiveness_propagate`), spans of the values and the standard deviations, and a correlation matrix (row by row, or an empty span for independent inputs).
+The variance of an output is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j].
 
 ## Release notes
 
