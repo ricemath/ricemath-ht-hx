@@ -684,13 +684,13 @@ The Rust functions that work on number types are not in C#, because .NET already
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellFP(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellFP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.564733
 ```
 
 ### `ShellFNtu1`
@@ -711,13 +711,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellFNtu1(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellFNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.575364
 ```
 
 ### `ShellFCorrectionFactor`
@@ -738,13 +738,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellFCorrectionFactor(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellFCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+1.000000
 ```
 
 ### `ShellJP`
@@ -765,13 +765,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellJP(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellJP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.541854
 ```
 
 ### `ShellJNtu1`
@@ -792,13 +792,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellJNtu1(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellJNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.591247
 ```
 
 ### `ShellJCorrectionFactor`
@@ -819,13 +819,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellJCorrectionFactor(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellJCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.973136
 ```
 
 ### `ShellJ2P`
@@ -846,13 +846,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellJ2P(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellJ2P(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.539788
 ```
 
 ### `ShellJ2Ntu1`
@@ -873,13 +873,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellJ2Ntu1(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellJ2Ntu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.592189
 ```
 
 ### `ShellJ2CorrectionFactor`
@@ -900,13 +900,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellJ2CorrectionFactor(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellJ2CorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.971589
 ```
 
 ### `ShellXP`
@@ -927,13 +927,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellXP(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellXP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.547490
 ```
 
 ### `ShellXNtu1`
@@ -954,13 +954,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellXNtu1(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellXNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.588626
 ```
 
 ### `ShellXCorrectionFactor`
@@ -981,13 +981,13 @@ None
 **Example:**
 
 ```csharp
-Console.WriteLine(ShellXCorrectionFactor(None).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(ShellXCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
 ```
 
 Output:
 
 ```text
-None
+0.977470
 ```
 
 ## Numbers with an uncertainty

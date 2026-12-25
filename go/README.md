@@ -1478,7 +1478,7 @@ fmt.Printf("%.6f\n", value)
 - **Example:**
 
 ```go
-value, err := hthx.ShellFP(None)
+value, err := hthx.ShellFP(1.0, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1487,7 +1487,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.564733
 ```
 
 - **Method:** Counterflow relation at ntu1 and r.
@@ -1512,7 +1512,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellFNtu1(None)
+value, err := hthx.ShellFNtu1(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1521,7 +1521,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.575364
 ```
 
 - **Method:** Inverse counterflow relation.
@@ -1546,7 +1546,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellFCorrectionFactor(None)
+value, err := hthx.ShellFCorrectionFactor(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1555,7 +1555,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+1.000000
 ```
 
 - **Method:** Checks the range, then returns 1.
@@ -1580,7 +1580,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellJP(None)
+value, err := hthx.ShellJP(1.0, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1589,7 +1589,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.541854
 ```
 
 - **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
@@ -1614,7 +1614,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellJNtu1(None)
+value, err := hthx.ShellJNtu1(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1623,7 +1623,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.591247
 ```
 
 - **Method:** Bracketed root search on the increasing relation of shell_j_p.
@@ -1648,7 +1648,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellJCorrectionFactor(None)
+value, err := hthx.ShellJCorrectionFactor(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1657,7 +1657,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.973136
 ```
 
 - **Method:** Counterflow ntu1 divided by the J ntu1.
@@ -1682,7 +1682,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellJ2P(None)
+value, err := hthx.ShellJ2P(1.0, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1691,7 +1691,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.539788
 ```
 
 - **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
@@ -1716,7 +1716,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellJ2Ntu1(None)
+value, err := hthx.ShellJ2Ntu1(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1725,7 +1725,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.592189
 ```
 
 - **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
@@ -1750,7 +1750,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellJ2CorrectionFactor(None)
+value, err := hthx.ShellJ2CorrectionFactor(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1759,7 +1759,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.971589
 ```
 
 - **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
@@ -1784,7 +1784,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellXP(None)
+value, err := hthx.ShellXP(1.0, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1793,7 +1793,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.547490
 ```
 
 - **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
@@ -1818,7 +1818,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellXNtu1(None)
+value, err := hthx.ShellXNtu1(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1827,7 +1827,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.588626
 ```
 
 - **Method:** crossflow_unmixed_ntu with the same conversion.
@@ -1852,7 +1852,7 @@ None
 - **Example:**
 
 ```go
-value, err := hthx.ShellXCorrectionFactor(None)
+value, err := hthx.ShellXCorrectionFactor(0.4, 0.5)
 if err != nil {
 	fmt.Println("error:", err)
 	return
@@ -1861,7 +1861,7 @@ fmt.Printf("%.6f\n", value)
 ```
 
 ```text
-None
+0.977470
 ```
 
 - **Method:** Counterflow ntu1 divided by the X ntu1.

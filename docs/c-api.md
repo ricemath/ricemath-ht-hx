@@ -1872,12 +1872,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_f_p(None, &out, NULL);
+  int32_t status = rm_hx_shell_f_p(1.0, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.564733
   ```
 - **Method:** Counterflow relation at ntu1 and r.
 
@@ -1909,12 +1909,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_f_ntu1(None, &out, NULL);
+  int32_t status = rm_hx_shell_f_ntu1(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.575364
   ```
 - **Method:** Inverse counterflow relation.
 
@@ -1946,12 +1946,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_f_correction_factor(None, &out, NULL);
+  int32_t status = rm_hx_shell_f_correction_factor(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=1.000000
   ```
 - **Method:** Checks the range, then returns 1.
 
@@ -1983,12 +1983,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_j_p(None, &out, NULL);
+  int32_t status = rm_hx_shell_j_p(1.0, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.541854
   ```
 - **Method:** Counterflow half and parallel-flow half, each at ntu1 and r/2; shell outlets mixed.
 
@@ -2020,12 +2020,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_j_ntu1(None, &out, NULL);
+  int32_t status = rm_hx_shell_j_ntu1(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.591247
   ```
 - **Method:** Bracketed root search on the increasing relation of shell_j_p.
 
@@ -2057,12 +2057,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_j_correction_factor(None, &out, NULL);
+  int32_t status = rm_hx_shell_j_correction_factor(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.973136
   ```
 - **Method:** Counterflow ntu1 divided by the J ntu1.
 
@@ -2094,12 +2094,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_j2_p(None, &out, NULL);
+  int32_t status = rm_hx_shell_j2_p(1.0, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.539788
   ```
 - **Method:** Coupled balances of both shell halves and both tube passes, solved with a 3 by 3 matrix exponential.
 
@@ -2131,12 +2131,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_j2_ntu1(None, &out, NULL);
+  int32_t status = rm_hx_shell_j2_ntu1(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.592189
   ```
 - **Method:** Golden-section search for the peak of shell_j2_p, then a bracketed root search below it.
 
@@ -2168,12 +2168,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_j2_correction_factor(None, &out, NULL);
+  int32_t status = rm_hx_shell_j2_correction_factor(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.971589
   ```
 - **Method:** Counterflow ntu1 divided by the J two-pass ntu1.
 
@@ -2205,12 +2205,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_x_p(None, &out, NULL);
+  int32_t status = rm_hx_shell_x_p(1.0, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.547490
   ```
 - **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
 
@@ -2242,12 +2242,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_x_ntu1(None, &out, NULL);
+  int32_t status = rm_hx_shell_x_ntu1(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.588626
   ```
 - **Method:** crossflow_unmixed_ntu with the same conversion.
 
@@ -2279,12 +2279,12 @@ The `shell_passes` argument (`uint32_t`) is used only for shell and tube. Pass 0
 
   ```c
   double out;
-  int32_t status = rm_hx_shell_x_correction_factor(None, &out, NULL);
+  int32_t status = rm_hx_shell_x_correction_factor(0.4, 0.5, &out, NULL);
   printf("double status=%d value=%.6f\n", (int)status, out);
   ```
 
   ```text
-  double status=0 value=None
+  double status=0 value=0.977470
   ```
 - **Method:** Counterflow ntu1 divided by the X ntu1.
 

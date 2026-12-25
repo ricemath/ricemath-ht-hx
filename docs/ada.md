@@ -996,7 +996,7 @@ function Shell_F_P (Ntu1, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_F_P (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_F_P (1.0, 0.5);
 ```
 
 ### shell_f_ntu1
@@ -1021,7 +1021,7 @@ function Shell_F_Ntu1 (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_F_Ntu1 (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_F_Ntu1 (0.4, 0.5);
 ```
 
 ### shell_f_correction_factor
@@ -1046,7 +1046,7 @@ function Shell_F_Correction_Factor (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_F_Correction_Factor (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_F_Correction_Factor (0.4, 0.5);
 ```
 
 ### shell_j_p
@@ -1071,7 +1071,7 @@ function Shell_J_P (Ntu1, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J_P (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_J_P (1.0, 0.5);
 ```
 
 ### shell_j_ntu1
@@ -1096,7 +1096,7 @@ function Shell_J_Ntu1 (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J_Ntu1 (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_J_Ntu1 (0.4, 0.5);
 ```
 
 ### shell_j_correction_factor
@@ -1121,7 +1121,7 @@ function Shell_J_Correction_Factor (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J_Correction_Factor (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_J_Correction_Factor (0.4, 0.5);
 ```
 
 ### shell_j2_p
@@ -1146,7 +1146,7 @@ function Shell_J2_P (Ntu1, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J2_P (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_J2_P (1.0, 0.5);
 ```
 
 ### shell_j2_ntu1
@@ -1171,7 +1171,7 @@ function Shell_J2_Ntu1 (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J2_Ntu1 (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_J2_Ntu1 (0.4, 0.5);
 ```
 
 ### shell_j2_correction_factor
@@ -1196,7 +1196,7 @@ function Shell_J2_Correction_Factor (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J2_Correction_Factor (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_J2_Correction_Factor (0.4, 0.5);
 ```
 
 ### shell_x_p
@@ -1221,7 +1221,7 @@ function Shell_X_P (Ntu1, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_X_P (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_X_P (1.0, 0.5);
 ```
 
 ### shell_x_ntu1
@@ -1246,7 +1246,7 @@ function Shell_X_Ntu1 (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_X_Ntu1 (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_X_Ntu1 (0.4, 0.5);
 ```
 
 ### shell_x_correction_factor
@@ -1271,7 +1271,7 @@ function Shell_X_Correction_Factor (P, R : Real) return Result;
 **Example:**
 
 ```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_X_Correction_Factor (None);
+Outcome : constant Types.Result := Shell_Jx.Shell_X_Correction_Factor (0.4, 0.5);
 ```
 
 ## Example
