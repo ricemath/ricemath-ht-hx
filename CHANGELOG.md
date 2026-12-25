@@ -10,12 +10,17 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- Go: `U` and `Propagate` forms for the F, J, X and J2 shell functions and the both-mixed crossflow correction factor; a gate test checks the C header against `go/`.
 
+- Ada: `Phase_Change_Ntu` has a Measured overload in `Ricemath_Measured_Inverse`. The other second-half functions remain; the checker lists them.
+- Ada: `tools/check_ada_uncertainty.py` lists the C uncertainty functions that `ada/` does not have; the packages `Ricemath_Measured_Inverse` (counterflow and parallel-flow NTU) and `Ricemath_Measured_Lmtd` (log mean, counterflow and parallel-flow LMTD) add Measured overloads. The remaining first-half functions follow in a later task.
+- Python: `wheels.yml` builds a source package (`extra-sdist`) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); neither goes to PyPI yet.
 - C: the release has archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for x86-64-v3 and x86-64-v4 on Linux and Windows (fused multiply-add off, replayed against the baseline results); the normal archives do not change. See `docs/c-api.md`.
 
 - Go: add `U` and `Propagate` forms of `CrossflowUnmixedEffectiveness`, `CrossflowUnmixedEffectivenessApprox`, `CrossflowUnmixedNtu`, the five mixed cross-flow effectiveness and NTU functions, and `CrossflowBothMixedPeak` (one `Result` for each output). Plain calls do not change.
 - Go: add `U` and `Propagate` forms of `ShellTubeEffectiveness`, `ShellTubeNtu`, the four series functions, `ShellTubeCorrectionFactor`, `ShellTubeMaxP`, `CorrectionFactor`, `Effectiveness`, `Ntu`, `Rate` (one `Result` for each output) and `SizeUa`. Plain calls do not change.
 
+- Go: `docs/go.md` has a later section that shows the plain and the uncertain call side by side (the `near_limit` warning, an unavailable output and `Propagate` with a correlation matrix). Tests check that every in-scope function has `U` and `Propagate` forms or is named in the line 'Not in this language' of `docs/uncertainty-scope.md`. Plain calls do not change.
 - Python and R: every in-scope function accepts uncertain numbers under the same name; plain calls do not change. A `near_limit` warning marks a result near a corner or input limit. See `docs/python.md` and `r/README.md`.
 - COBOL: add the copybooks `RMHXUDATA` and `RMHXUCALL` with a `-U` entry for each in-scope function (it calls the C function with the ending `_propagate`), a note field and the call `RM-HX-NOTE-TEXT-U`, and the example `cobol/example/uncertain-exchanger.cob`. Plain calls do not change.
 - Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` (value and standard deviation) and returns an `UncertainResult` with `value`, `stdDev`, `gradient` and `warnings`; plain calls do not change. A `near_limit` warning marks a result near a corner or input limit.

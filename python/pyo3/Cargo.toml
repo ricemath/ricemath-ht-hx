@@ -15,7 +15,13 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-ht-hx = { path = "../.." }
 ricemath-ht-hx-capi = { path = "../../capi" }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+
+# The normal build is abi3 (one wheel for Python 3.11 and later). The free-threaded build has no abi3.
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 # A workspace of its own: the root workspace excludes this package, and it has its own Cargo.lock.
 [workspace]

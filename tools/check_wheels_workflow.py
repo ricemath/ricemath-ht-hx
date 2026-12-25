@@ -92,17 +92,37 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, publish, found {names}")
         return
+    check_extra_jobs(jobs[1:3], errors)
     if "id-token" in "\n".join(jobs[0][1]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
+    """Check sdist and freethreaded: artifact names start with extra-, and no id-token."""
+    for name, lines in jobs:
+        text = "\n".join(lines)
+        uploads = re.findall(r"upload-artifact@[^\n]*\n\s+with:\n\s+name: (\S+)", text)
+        if not uploads or not all(u.startswith("extra-") for u in uploads) or "wheels-" in text:
+            errors.append(f"{name} artifacts must be named extra-..., found {uploads}")
+        if "id-token" in text:
+            errors.append(f"id-token permission must be only on publish, not {name}")
+    sdist = "\n".join(jobs[0][1])
+    built_c_library = "cargo build" in sdist or "-p ricemath-ht-hx-capi" in sdist
+    if "sdist_install_check.sh" not in sdist or built_c_library:
+        errors.append("sdist must run sdist_install_check.sh and build no C library")
+    free = "\n".join(jobs[1][1])
+    needed = ("--features free-threaded", '"3.14t"', "workflow_dispatch")
+    if not all(item in free for item in needed):
+        errors.append("freethreaded needs 3.14t, free-threaded feature and workflow_dispatch")
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -225,6 +245,10 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("          name: extra-sdist\n", "          name: wheels-sdist\n"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
+    ("--features free-threaded -i python", "-i python"),
+    ("  sdist:\n", "  source:\n"),
     ("- os: macos-15-intel\n", "- os: macos-13\n"),
     ("- os: macos-15\n", "- os: macos-14\n"),
 )

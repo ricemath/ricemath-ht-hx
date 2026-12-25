@@ -9,7 +9,7 @@ version = "0.1.2"
 description = "Calculate heat moved between flowing liquids or gases, device size and outlet temperatures in Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = []
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["heat-exchanger", "ntu", "lmtd", "heat-transfer", "thermodynamics", "engineering", "thermal-design"]
@@ -49,9 +49,4 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathhthx._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathhthx"]
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
-include = [
-    { path = "LICENSE-MIT", format = "sdist" },
-    { path = "LICENSE-APACHE", format = "sdist" },
-]

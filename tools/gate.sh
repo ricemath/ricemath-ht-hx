@@ -622,6 +622,15 @@ assert pyrmathhthx.counterflow_effectiveness is native.counterflow_effectiveness
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir . "$OLDPWD/python/tests/test_replay.py"
 )
 
+step "Python: source package (maturin sdist), contents, install with no C library, replay"
+python3 -I tools/gen_keep.py --check
+mkdir -p target/sdist-out
+find target/sdist-out -maxdepth 1 -name 'pyrmathhthx-*.tar.gz' -delete 2>/dev/null || true
+(cd python && PYTHONDONTWRITEBYTECODE=1 maturin sdist --out ../target/sdist-out)
+python3 -I tools/check_sdist.py target/sdist-out
+CARGO_TARGET_DIR="$PYO3_TARGET" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+(cd python/pyo3 && CARGO_TARGET_DIR="$PYO3_TARGET" cargo check --offline --locked $J --quiet --no-default-features --features free-threaded)
+
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"

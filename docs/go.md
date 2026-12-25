@@ -188,6 +188,98 @@ argument: ntu; reason: must be finite and at least 0
 error: invalid input ntu: must be finite and at least 0
 ```
 
+## Uncertain inputs
+
+Read this section only when your inputs have a standard deviation. Plain calls do not change. A plain function has the same signature and the same result bits as before. Each in-scope function also has a `U` form that takes `Measured` values and a `Propagate` form that takes slices. The names of the in-scope functions are on [the scope page](uncertainty-scope.md). This includes the F, J, X and J2 shell functions (`ShellFP`, `ShellFNtu1`, `ShellFCorrectionFactor` and the same three for J, X and J2) and `CrossflowBothMixedCorrectionFactor`. For example, `hthx.ShellFP(1.2, 0.6)` is the plain call, and `hthx.ShellFPU(hthx.Measured[float64]{Value: 1.2, StdDev: 0.01}, hthx.Exact(0.6))` is the call with an uncertainty. A test in `go/uncertain_header_test.go` reads the C header and fails when a function with an uncertainty form has none in Go.
+
+Plain call and uncertain call side by side:
+
+```go
+value, err := hthx.CounterflowEffectiveness(2.0, 0.5)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("effectiveness %.6f\n", value)
+```
+
+```go
+ntu := hthx.Measured[float64]{Value: 2.0, StdDev: 0.02}
+cr := hthx.Measured[float64]{Value: 0.5, StdDev: 0.01}
+result, err := hthx.CounterflowEffectivenessU(ntu, cr)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("effectiveness %.6f +/- %.6f\n", result.Value, result.StdDev)
+```
+
+<!-- expected output of go/example_uncertain_test.go -->
+```text
+effectiveness 0.774600
+effectiveness 0.774600 +/- 0.003429
+```
+
+`result.Value` has the bits of the plain result. A `StdDev` of 0 (`hthx.Exact(v)`) is an exact input.
+
+### The near_limit warning
+
+When an input is within its standard deviation of a limit, the call still gives a result and sets `result.Warning` to `near_limit: <input>`.
+
+```go
+ntu := hthx.Measured[float64]{Value: 1.0, StdDev: 0.1}
+cr := hthx.Measured[float64]{Value: 0.9, StdDev: 0.06}
+result, err := hthx.ParallelFlowEffectivenessU(ntu, cr)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("warning set: %t\n", result.Warning != "")
+fmt.Println(result.Warning)
+```
+
+```text
+warning set: true
+near_limit: cr
+```
+
+### An unavailable output
+
+When no standard deviation can be given, for example where the slope is infinite, the call returns an error that matches `hthx.ErrUnavailable`.
+
+```go
+eff := hthx.Measured[float64]{Value: 1.0, StdDev: 0.01}
+cr := hthx.Measured[float64]{Value: 0.5, StdDev: 0.01}
+_, err := hthx.SeriesCounterflowUnitEffectivenessU(eff, cr, 2)
+fmt.Printf("unavailable: %t\n", errors.Is(err, hthx.ErrUnavailable))
+```
+
+```text
+unavailable: true
+```
+
+### Propagate with a correlation matrix
+
+A `Propagate` form takes the values, the standard deviations and a correlation matrix in the order of the plain arguments. It also fills `result.Gradient`. A nil matrix means no correlation.
+
+```go
+values := []float64{2.0, 0.5}
+stdDevs := []float64{0.02, 0.01}
+corr := [][]float64{{1, 0.5}, {0.5, 1}} // correlation of ntu and cr
+result, err := hthx.CounterflowEffectivenessPropagate(values, stdDevs, corr)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("effectiveness %.6f +/- %.6f\n", result.Value, result.StdDev)
+fmt.Printf("gradient %.6f %.6f\n", result.Gradient[0], result.Gradient[1])
+```
+
+```text
+effectiveness 0.774600 +/- 0.002479
+gradient 0.138102 -0.203220
+```
+
 ## cgo package
 
 Import `ricemath.com/ht-hx/cgo` as `hthxcgo` for Rust results through the C library. First run `cargo build --release -p ricemath-ht-hx-capi` from the repository root. This needs cgo and a C compiler; linking uses `dl`, `pthread`, and `m`. Its 22 calculations support float64 and F32 variants, with hthx arrangements, ratings, and typed errors. Pure-Go-only functions are listed in the package documentation; with `CGO_ENABLED=0` only that documentation builds. Choose pure Go `hthx` by default for its full API and cross compilation; choose `hthxcgo` to match Rust's exact floating-point results. Run `go test -run '^$' -bench . -benchtime 1x ./cgo/` from `go/`. Benchmarks use the first successful fixture row, read before timing. One run on Intel Xeon E5-2650 v4 follows; one iteration includes cold-call overhead and is not a throughput estimate.

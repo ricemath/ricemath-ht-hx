@@ -77,3 +77,5 @@ Seams marked `(pending)` above are listed from `src/` and their steps are not ye
 - Java: every in-scope method of `Hthx` has a same-name overload that takes `Measured` and returns an `UncertainResult`. Plain calls do not change. See `java/README.md`.
 - Python: every in-scope function takes numbers with `nominal` and `std_dev` under the same name. Plain calls do not change. See `docs/python.md`.
 - R: every in-scope function takes objects of S3 class `uncertain` under the same name. Plain calls do not change. See `r/README.md`.
+- Go: every in-scope function with an exported Go plain call has `<Name>U` and `<Name>Propagate` forms. Plain calls do not change. See `docs/go.md`.
+
