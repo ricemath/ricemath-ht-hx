@@ -25,13 +25,13 @@ package body Ricemath_Measured_Lmtd is
             D  : constant Real := -2.0 * X / 3.0 + 16.0 * X * X2 / 45.0;
          begin
             return
-              [0.5 * (C + (1.0 - X) * D), 0.5 * (C - (1.0 + X) * D), 0.0, 0.0];
+              [0.5 * (C + (1.0 - X) * D), 0.5 * (C - (1.0 + X) * D), 0.0, 0.0, 0.0];
          end;
       end if;
       declare
          Lg : constant Real := Ln (A / B);
       begin
-         return [(1.0 - L / A) / Lg, (L / B - 1.0) / Lg, 0.0, 0.0];
+         return [(1.0 - L / A) / Lg, (L / B - 1.0) / Lg, 0.0, 0.0, 0.0];
       end;
    end Partials;
 
@@ -117,7 +117,7 @@ package body Ricemath_Measured_Lmtd is
            (if B.Ok
             then Partials (Dt_A.Value, Dt_B.Value, B.Value)
             else [others => 0.0]),
-           [Dt_A.Std_Dev, Dt_B.Std_Dev, 0.0, 0.0],
+           [Dt_A.Std_Dev, Dt_B.Std_Dev, 0.0, 0.0, 0.0],
            2,
            Corr);
    end Log_Mean_Temperature_Difference;
