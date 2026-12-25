@@ -3,6 +3,8 @@
 //! The test compiles the COBOL programs with `GnuCOBOL` (`cobc`) against the C library. It needs
 //! `cargo build --release -p ricemath-ht-hx-capi` first (the gate does that); without `cobc` or the
 //! library it says so and passes nothing silently.
+mod tool_present;
+use tool_present::tool_present;
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -24,7 +26,7 @@ fn run(program: &mut Command) -> String {
 /// Compiles one COBOL program and runs it; None when `cobc` or the library is missing.
 fn build_and_run(source: &str, name: &str) -> Option<String> {
     let lib = root().join("target/release/libricemath_ht_hx_capi.a");
-    if Command::new("cobc").arg("--version").output().is_err() || !lib.exists() {
+    if !tool_present("cobc", "--version") || !lib.exists() {
         eprintln!("SKIP: cobc or {} is missing", lib.display());
         return None;
     }
@@ -48,6 +50,7 @@ fn build_and_run(source: &str, name: &str) -> Option<String> {
 /// Given the generator, when it runs in check mode, then the generated files are current.
 #[test]
 fn generated_files_are_current() {
+    if !tool_present("python3", "--version") { return; }
     run(Command::new("python3")
         .args(["-I", "cobol/tools/gen_cobol.py", "--check"])
         .current_dir(root()));

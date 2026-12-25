@@ -3,6 +3,8 @@
 //! The test compiles the Fortran module with gfortran and runs the Fortran test programs against
 //! the C library. It needs `cargo build --release -p ricemath-ht-hx-capi` first (the gate does
 //! that); without gfortran or the library it says so and passes nothing silently.
+mod tool_present;
+use tool_present::tool_present;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -12,7 +14,7 @@ fn root() -> PathBuf {
 
 fn tools_present() -> Option<PathBuf> {
     let lib = root().join("target/release/libricemath_ht_hx_capi.a");
-    let gfortran = Command::new("gfortran").arg("--version").output().is_ok();
+    let gfortran = tool_present("gfortran", "--version");
     if gfortran && lib.exists() {
         return Some(lib);
     }
@@ -75,6 +77,7 @@ fn scratch(name: &str) -> PathBuf {
 /// Given the generator, when it runs in check mode, then the generated files are current.
 #[test]
 fn generated_files_are_current() {
+    if !tool_present("python3", "--version") { return; }
     run(Command::new("python3")
         .args(["-I", "tools/gen_fortran_uncertain.py", "--check"])
         .current_dir(root()));
