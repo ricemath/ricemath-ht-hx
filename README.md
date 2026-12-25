@@ -2688,6 +2688,19 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+## Numbers with an uncertainty
+
+If your inputs are measured, give each one a value and a standard deviation. The call gives the same value and adds the standard deviation of the result. The plain call does not change.
+
+```rust
+use ricemath_ht_hx::uncertain::Measured;
+use ricemath_ht_hx::uncertain_part3::counterflow_effectiveness_u;
+let r = counterflow_effectiveness_u(Measured::new(2.0_f64, 0.01).unwrap(), Measured::exact(0.5)).unwrap();
+println!("{r}"); // 0.7746003264394359 +/- 0.001381023432008865
+```
+
+The plain call is `counterflow_effectiveness(2.0, 0.5)`, and it gives `0.7746003264394359`. Read more in [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Errors
 
 Every function that can fail returns the non-exhaustive `Error` enum. The functions check the inputs in argument order.

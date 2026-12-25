@@ -2510,6 +2510,8 @@ The approximate crossflow function is an estimate; it does not have the exact se
 
 ## Calls with uncertain numbers
 
+Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.
+
 The plain call takes numbers and gives a number. It does not change.
 A number that has the attributes `nominal` and `std_dev` can go in the same place, under the same function name.
 

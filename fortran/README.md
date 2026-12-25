@@ -710,6 +710,8 @@ Not in this language: p_and_r_batch, from_f64, to_f64, abs, min, max, sqrt, exp,
 
 ## Numbers with an uncertainty (optional)
 
+Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.
+
 You do not need this section to use the library. Add it when an input has a standard deviation.
 
 Use the module `ricemath_hx_uncertain` instead of `ricemath_hx`. It has every plain name, and a second form of each
