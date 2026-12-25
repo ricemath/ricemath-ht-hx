@@ -1055,10 +1055,26 @@ Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-h
 
 You do not need this section to use the library. Add it when an input has a standard deviation.
 
-The package `Ricemath_Measured_Flow` has a function with the same name as the plain function for
-`Counterflow_Effectiveness`, `Parallel_Flow_Effectiveness` and `Phase_Change_Effectiveness`. Each input is a
-`Measured` (`Value`, `Std_Dev`), in the order of the plain function. A correlation matrix is optional; the
-default is the identity. `Std_Dev` 0 is exact.
+Each function that has an uncertainty form in the C library has one in Ada, with the same name as the
+plain function, in a `Ricemath_Measured_*` package. Each input is a `Measured` (`Value`, `Std_Dev`), in the
+order of the plain function. A correlation matrix is optional; the default is the identity. `Std_Dev` 0 is
+exact. The coverage check `tools/check_ada_uncertainty.py` is a step of the gate: it fails when a function
+has no form.
+
+- `Ricemath_Measured_Correction`: `Shell_Tube_Correction_Factor`, `Shell_Tube_Max_P`, `Correction_Factor`, `Crossflow_Both_Mixed_Correction_Factor`.
+- `Ricemath_Measured_Crossflow_Inverse`: `Crossflow_Unmixed_Ntu`.
+- `Ricemath_Measured_Crossflow_Mixed`: `Crossflow_Cmax_Mixed_Effectiveness`, `Crossflow_Cmin_Mixed_Effectiveness`, `Crossflow_Both_Mixed_Effectiveness`, `Crossflow_Cmax_Mixed_Ntu`, `Crossflow_Cmin_Mixed_Ntu`, `Crossflow_Both_Mixed_Ntu`, `Crossflow_Both_Mixed_Peak`.
+- `Ricemath_Measured_Crossflow_Unmixed`: `Crossflow_Unmixed_Effectiveness`, `Crossflow_Unmixed_Effectiveness_Approx`.
+- `Ricemath_Measured_Flow`: `Counterflow_Effectiveness`, `Parallel_Flow_Effectiveness`, `Phase_Change_Effectiveness`.
+- `Ricemath_Measured_Inverse`: `Counterflow_Ntu`, `Parallel_Flow_Ntu`, `Phase_Change_Ntu`.
+- `Ricemath_Measured_Lmtd`: `Log_Mean_Temperature_Difference`, `Counterflow_Lmtd`, `Parallel_Flow_Lmtd`.
+- `Ricemath_Measured_Lmtd_Arrangement`: `Mean_Temperature_Difference`, `Ua_From_Temperatures`, `P_And_R`.
+- `Ricemath_Measured_Rating`: `Effectiveness`, `Ntu`, `Size_Ua`, `Rate`, `Counterflow_Temperatures_At`, `Parallel_Flow_Temperatures_At`.
+- `Ricemath_Measured_Shell_Jx`: `Shell_F_P`, `Shell_F_Ntu1`, `Shell_F_Correction_Factor`, `Shell_J_P`, `Shell_J_Ntu1`, `Shell_J_Correction_Factor`, `Shell_X_P`, `Shell_X_Ntu1`, `Shell_X_Correction_Factor`, `Shell_J2_P`, `Shell_J2_Ntu1`, `Shell_J2_Correction_Factor`.
+- `Ricemath_Measured_Shell_Tube`: `Shell_Tube_Effectiveness`, `Shell_Tube_Ntu`, `Series_Counterflow_Effectiveness`, `Series_Counterflow_Unit_Effectiveness`, `Series_Parallel_Effectiveness`, `Series_Parallel_Unit_Effectiveness`.
+
+This example is `ada/examples/hx_uncertain_example_main.adb`. It gives the plain call and the call with an
+uncertainty for `Counterflow_Effectiveness`.
 
 ```ada
 package Plain   is new Ricemath_Flow (Long_Float, Types);
@@ -1069,6 +1085,12 @@ P : constant Types.Result := Plain.Counterflow_Effectiveness (2.0, 0.3);
 U : constant Meas.Measured_Result :=
   Uncert.Counterflow_Effectiveness ((2.0, 0.02), (0.3, 0.01));
 --  Meas.Value (U) = P.Value, U.Std_Dev and U.Grad (1 .. 2) are the std_dev and the gradient.
+```
+
+<!-- output of ada/examples/hx_uncertain_example_main.adb -->
+```text
+plain 0.813592
+uncertain 0.813592 +/- 0.003376
 ```
 
 How to read the note: `Meas.Image (U)` is empty when there is nothing to report. A text that starts with

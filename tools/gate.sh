@@ -526,6 +526,18 @@ else
 fi
 [ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
+step "Ada: every C uncertainty form has an Ada form (tools/check_ada_uncertainty.py, no --half)"
+python3 -I tools/check_ada_uncertainty.py || fail "a C uncertainty form has no Ada form (names above)"
+
+step "Ada: the uncertainty example of docs/ada.md, output as in the document"
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/examples/hx_example.gpr; then
+  "$ADA_OBJ/bin/hx_uncertain_example_main" > target/ada/uncertain_example.actual
+  python3 -I tools/check_ada_uncertainty.py --doc-example docs/ada.md target/ada/uncertain_example.actual \
+    || fail "the uncertainty example output differs from docs/ada.md"
+else
+  echo "SKIPPED: Ada example"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-ht-hx-wasm
 mkdir -p target/wasm
