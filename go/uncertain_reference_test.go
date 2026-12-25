@@ -152,7 +152,7 @@ func TestUncertainReference(t *testing.T) {
 	if rows < 7 {
 		t.Fatalf("only %d rows replayed", rows)
 	}
-	for _, name := range order {
+	for _, name := range withoutReplayed(order) {
 		t.Run("missing/"+name, func(t *testing.T) {
 			t.Skipf("%s: no Go U form yet (%d table rows not replayed)", name, missing[name])
 		})
