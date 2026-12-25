@@ -24,6 +24,8 @@ NOT_IN_SCOPE = {
     "p_and_r_batch": "batch function: it takes arrays and an output slice",
     "batch_kernel": "helper: it takes no number and returns a name",
 }
+# In-scope functions with no plain call in Go (the Go page says so on its 'Not in this language' line).
+GO_MISSING_PREFIXES = ("shell_f_", "shell_j_", "shell_x_", "shell_j2_")
 # Seams read from src/ (file:line of the branch). Numbers are computed below where a closed
 # form is known; "pending" means the seam is listed and its step is not yet calculated.
 SEAMS = {
@@ -203,6 +205,15 @@ def main() -> None:
         (
             "- R: every in-scope function takes objects of S3 class `uncertain` under the "
             "same name. Plain calls do not change. See `r/README.md`."
+        ),
+        (
+            "- Go: every in-scope function with an exported Go plain call has `<Name>U` and "
+            "`<Name>Propagate` forms. Plain calls do not change. See `docs/go.md`."
+        ),
+        "",
+        "Not in this language: " + ", ".join(
+            name for name in functions
+            if name not in NOT_IN_SCOPE and name.startswith(GO_MISSING_PREFIXES)
         ),
         "",
     ]
