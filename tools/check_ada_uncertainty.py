@@ -22,7 +22,7 @@ def validate_exceptions(entries: Mapping[str, str]) -> list[str]:
     return [
         n
         for n, r in entries.items()
-        if (r or "").strip().rstrip(".").lower() in BAD_REASONS
+        if r.strip().rstrip(".").lower() in BAD_REASONS
     ]
 
 
@@ -31,10 +31,9 @@ FORM = re.compile(r"\brm_hx_([a-z0-9_]+?)_(?:u|propagate)(_f32)?\s*\(")
 
 def header_functions(header_dir: str) -> list[str]:
     """Sorted f64 names with an uncertainty form; the f32 form counts with its f64 form."""
-    names = set()
+    names: set[str] = set()
     for path in sorted(pathlib.Path(header_dir).glob("*.h")):
-        for m in FORM.finditer(path.read_text(encoding="utf-8")):
-            names.add(m.group(1))
+        names.update(m.group(1) for m in FORM.finditer(path.read_text(encoding="utf-8")))
     return sorted(names)
 
 
@@ -46,13 +45,12 @@ FUNCTION = re.compile(
 
 def ada_functions(ada_dir: str) -> set[str]:
     """Lower-case names of functions in the measured packages that take a Measured input."""
-    found = set()
+    found: set[str] = set()
     for path in pathlib.Path(ada_dir).rglob("*.ads"):
         text = path.read_text(encoding="utf-8")
         if "Measured" not in text:
             continue
-        for m in FUNCTION.finditer(text):
-            found.add(m.group(1).lower())
+        found.update(m.group(1).lower() for m in FUNCTION.finditer(text))
     return found
 
 

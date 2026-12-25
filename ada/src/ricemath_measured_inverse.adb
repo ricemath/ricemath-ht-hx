@@ -123,4 +123,20 @@ package body Ricemath_Measured_Inverse is
    function Parallel_Flow_Ntu
      (Effectiveness, Cr : Measured) return Measured_Result
    is (Parallel_Flow_Ntu (Effectiveness, Cr, Identity (2)));
+
+   function Phase_Change_Ntu (Effectiveness : Measured) return Measured_Result
+   is
+      B : constant Types.Result :=
+        Plain.Phase_Change_Ntu (Effectiveness.Value);
+   begin
+      return
+        Finish
+          (B,
+           [Effectiveness.Value, 0.0, 0.0, 0.0],
+           [Effectiveness.Std_Dev, 0.0, 0.0, 0.0],
+           (if B.Ok
+            then [1.0 / (1.0 - Effectiveness.Value), 0.0, 0.0, 0.0]
+            else [others => 0.0]),
+           Identity (2));
+   end Phase_Change_Ntu;
 end Ricemath_Measured_Inverse;
