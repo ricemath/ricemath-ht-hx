@@ -23,12 +23,18 @@ func TestUncertainValueBits(t *testing.T) {
 		}
 	}
 	for _, x := range []float64{0.2, 1.5, 4} {
-		want, _ := PhaseChangeEffectiveness(x)
+		want, werr := PhaseChangeEffectiveness(x)
+		if werr != nil {
+			t.Fatal(werr)
+		}
 		got, err := PhaseChangeEffectivenessU(Measured[float64]{x, 0.01})
 		if err != nil || math.Float64bits(got.Value) != math.Float64bits(want) || got.StdDev <= 0 {
 			t.Fatalf("%v: %v %v", x, got, err)
 		}
-		ex, _ := PhaseChangeEffectivenessU(Exact(x))
+		ex, eerr := PhaseChangeEffectivenessU(Exact(x))
+		if eerr != nil {
+			t.Fatal(eerr)
+		}
 		if ex.StdDev != 0 {
 			t.Fatalf("exact std_dev %v", ex.StdDev)
 		}
@@ -41,14 +47,20 @@ func TestUncertainValueBits(t *testing.T) {
 
 func TestUncertainValueBitsSeam(t *testing.T) {
 	for _, in := range [][2]float64{{0.5, 0.5}, {2, 1}, {3, 0.99}, {1.2, 0}} {
-		want, _ := CounterflowEffectiveness(in[0], in[1])
+		want, werr := CounterflowEffectiveness(in[0], in[1])
+		if werr != nil {
+			t.Fatal(werr)
+		}
 		got, err := CounterflowEffectivenessU(Measured[float64]{in[0], 0.01}, Measured[float64]{in[1], 0.01})
 		if err != nil || math.Float64bits(got.Value) != math.Float64bits(want) {
 			t.Fatalf("%v: got %v want %v err %v", in, got.Value, want, err)
 		}
 	}
 	for _, in := range [][2]float64{{40, 40}, {40, 20}, {5, 80}} {
-		want, _ := LogMeanTemperatureDifference(in[0], in[1])
+		want, werr := LogMeanTemperatureDifference(in[0], in[1])
+		if werr != nil {
+			t.Fatal(werr)
+		}
 		got, err := LogMeanTemperatureDifferenceU(Measured[float64]{in[0], 0.2}, Measured[float64]{in[1], 0.2})
 		if err != nil || math.Float64bits(got.Value) != math.Float64bits(want) {
 			t.Fatalf("%v: got %v want %v err %v", in, got.Value, want, err)
@@ -100,11 +112,17 @@ func TestNearLimitWarning(t *testing.T) {
 	if r.StdDev <= 0 || !strings.Contains(r.Warning, "cr") || !strings.Contains(r.String(), "cr") {
 		t.Fatalf("warning: %v", r)
 	}
-	r, _ = PhaseChangeEffectivenessU(Measured[float64]{0.1, 0.06})
+	r, rerr := PhaseChangeEffectivenessU(Measured[float64]{0.1, 0.06})
+	if rerr != nil {
+		t.Fatal(rerr)
+	}
 	if !strings.Contains(r.Warning, "ntu") {
 		t.Fatalf("warning: %v", r)
 	}
-	r, _ = PhaseChangeEffectivenessU(Measured[float64]{3, 0.06})
+	r, rerr = PhaseChangeEffectivenessU(Measured[float64]{3, 0.06})
+	if rerr != nil {
+		t.Fatal(rerr)
+	}
 	if r.Warning != "" {
 		t.Fatalf("unexpected warning: %v", r)
 	}

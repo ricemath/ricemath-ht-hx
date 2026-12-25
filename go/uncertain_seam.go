@@ -267,7 +267,7 @@ func seamResults[T Float](m seamModel, vals []T, outs []seamOutcome, near int, v
 		oc := outs[o]
 		if oc.jump {
 			res[o].Value, res[o].StdDev = T(math.NaN()), T(math.NaN())
-			res[o].Err = &UnavailableError{Reason: fmt.Sprintf("seam `%s`: the step %g of the output is larger than 0.01 of its std_dev", m.seams[near].name, oc.step)}
+			res[o].Err = &UnavailableError{Reason: fmt.Sprintf("seam %#q: the step %g of the output is larger than 0.01 of its std_dev", m.seams[near].name, oc.step)}
 			continue
 		}
 		bad := math.IsNaN(oc.stdDev) || math.IsInf(oc.stdDev, 0)
