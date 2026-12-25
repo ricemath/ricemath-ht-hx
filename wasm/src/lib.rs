@@ -112,7 +112,7 @@ fn pair<T: Float>(r: Result<[T; 2], Error>, out: &mut Vec<f64>) -> Result<(), Er
 /// Calls the core function of a number; the arguments are read in the order of `ARG_NAMES`.
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, c: &mut Cursor<'_>, out: &mut Vec<f64>) -> Result<Result<(), Error>, Fault> {
-    let a = if matches!(function, 15 | 20 | 21 | 33..) { c.arrangement()? } else { Ok(hx::Arrangement::Counterflow) };
+    let a = if matches!(function, 15 | 20 | 21 | 33..=36) { c.arrangement()? } else { Ok(hx::Arrangement::Counterflow) };
     let a = match a { Ok(a) => a, Err(e) => return Ok(Err(e)) };
     Ok(match function {
         0 => one::<T>(hx::crossflow_cmax_mixed_effectiveness(c.float(), c.float()), out),
