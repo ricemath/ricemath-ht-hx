@@ -2,10 +2,10 @@
 //! and the declarations of the Ada plain functions. The value and error replay is in
 //! `ada/tests/plain_ports_tests.adb`. Scenarios: `tests/features/ada_plain_ports.feature`.
 mod tool_present;
-use tool_present::tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -19,7 +19,9 @@ fn read(rel: &str) -> String {
 // Then the list is empty and the exit code is 0.
 #[test]
 fn each_function_has_a_plain_ada_function() {
-    if !tool_present("python3", "--version") { return; }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .arg("-I")
         .arg(root().join("tools/check_ada_uncertainty.py"))

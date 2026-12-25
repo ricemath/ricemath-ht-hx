@@ -4,9 +4,9 @@
 //! the C library. It needs `cargo build --release -p ricemath-ht-hx-capi` first (the gate does
 //! that); without gfortran or the library it says so and passes nothing silently.
 mod tool_present;
-use tool_present::tool_present;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -77,7 +77,9 @@ fn scratch(name: &str) -> PathBuf {
 /// Given the generator, when it runs in check mode, then the generated files are current.
 #[test]
 fn generated_files_are_current() {
-    if !tool_present("python3", "--version") { return; }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     run(Command::new("python3")
         .args(["-I", "tools/gen_fortran_uncertain.py", "--check"])
         .current_dir(root()));

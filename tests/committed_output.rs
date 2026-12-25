@@ -11,8 +11,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 mod tool_present;
-use tool_present::tool_present;
 use std::process::{Command, Output};
+use tool_present::tool_present;
 
 fn repo() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
