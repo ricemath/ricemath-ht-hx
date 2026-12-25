@@ -34,9 +34,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-COUNTERFLOW-EFFECTIVENESS-U`): `CALL "rm_hx_counterflow_effectiveness" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -47,9 +45,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-PARALLEL-FLOW-EFFECTIVENESS-U`): `CALL "rm_hx_parallel_flow_effectiveness" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -60,8 +56,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-PHASE-CHANGE-EFFECTIVENESS-U`): `CALL "rm_hx_phase_change_effectiveness" USING BY VALUE WS-NTU BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0.
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -72,10 +67,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-TUBE-EFFECTIVENESS-U`): `CALL "rm_hx_shell_tube_effectiveness" USING BY VALUE WS-NTU WS-CR WS-SHELL-PASSES BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
-- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1]; `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -86,9 +78,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-UNMIXED-EFFECTIVENESS-U`): `CALL "rm_hx_crossflow_unmixed_effectiveness" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite in [0, 1000000].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite in [0, 1000000]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -99,9 +89,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-UNMIXED-EFFECTIVENESS-APPROX-U`): `CALL "rm_hx_crossflow_unmixed_effectiveness_approx" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -112,9 +100,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-CMAX-MIXED-EFFECTIVENESS-U`): `CALL "rm_hx_crossflow_cmax_mixed_effectiveness" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -125,9 +111,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-CMIN-MIXED-EFFECTIVENESS-U`): `CALL "rm_hx_crossflow_cmin_mixed_effectiveness" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -138,9 +122,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-BOTH-MIXED-EFFECTIVENESS-U`): `CALL "rm_hx_crossflow_both_mixed_effectiveness" USING BY VALUE WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -151,9 +133,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-COUNTERFLOW-NTU-U`): `CALL "rm_hx_counterflow_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -164,9 +144,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-PARALLEL-FLOW-NTU-U`): `CALL "rm_hx_parallel_flow_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 / (1 + cr)`. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -177,8 +155,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-PHASE-CHANGE-NTU-U`): `CALL "rm_hx_phase_change_ntu" USING BY VALUE WS-EFFECTIVENESS BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -189,10 +166,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-TUBE-NTU-U`): `CALL "rm_hx_shell_tube_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR WS-SHELL-PASSES BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
-- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1]; `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above the limit of those shells. That limit is `shell_tube_effectiveness` as NTU grows without bound; it is 1 at `cr = 0`. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -203,9 +177,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-UNMIXED-NTU-U`): `CALL "rm_hx_crossflow_unmixed_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is 1, or, for positive `cr`, at or above the forward value at NTU 1000000. A solver can also reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -216,9 +188,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-CMAX-MIXED-NTU-U`): `CALL "rm_hx_crossflow_cmax_mixed_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `(1 - exp(-cr)) / cr`, with limit 1 at `cr = 0`. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -229,9 +199,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-CMIN-MIXED-NTU-U`): `CALL "rm_hx_crossflow_cmin_mixed_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The requested effectiveness is at or above `1 - exp(-1 / cr)`, with limit 1 at `cr = 0`. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -242,9 +210,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-BOTH-MIXED-NTU-U`): `CALL "rm_hx_crossflow_both_mixed_ntu" USING BY VALUE WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit; multiply by Cmin to obtain conductance. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. For positive `cr`, the requested effectiveness is at or above the peak; at `cr = 0`, effectiveness 1 has no finite NTU. A solver can also reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -255,8 +221,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CROSSFLOW-BOTH-MIXED-PEAK-U`): `CALL "rm_hx_crossflow_both_mixed_peak" USING BY VALUE WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** A pair `[ntu_at_peak, effectiveness_at_peak]`, both with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The capacity ratio is zero, or the solver reaches its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -267,10 +232,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SERIES-COUNTERFLOW-EFFECTIVENESS-U`): `CALL "rm_hx_series_counterflow_effectiveness" USING BY VALUE WS-UNIT-EFFECTIVENESS WS-CR WS-UNITS BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
-- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+**Inputs:** `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1]; `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
 **Result:** Effectiveness of the group, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -281,10 +243,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SERIES-COUNTERFLOW-UNIT-EFFECTIVENESS-U`): `CALL "rm_hx_series_counterflow_unit_effectiveness" USING BY VALUE WS-EFFECTIVENESS WS-CR WS-UNITS BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
-- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+**Inputs:** `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1]; `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
 **Result:** Effectiveness of one unit, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Zero and one are accepted as limits. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -295,10 +254,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SERIES-PARALLEL-EFFECTIVENESS-U`): `CALL "rm_hx_series_parallel_effectiveness" USING BY VALUE WS-UNIT-EFFECTIVENESS WS-CR WS-UNITS BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
-- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+**Inputs:** `unit_effectiveness`: no unit; one-unit effectiveness; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1]; `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
 **Result:** Effectiveness of the group, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -309,10 +265,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SERIES-PARALLEL-UNIT-EFFECTIVENESS-U`): `CALL "rm_hx_series_parallel_unit_effectiveness" USING BY VALUE WS-EFFECTIVENESS WS-CR WS-UNITS BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
-- `units`: count, no unit; number of equal units; integer in 1..=4294967295.
+**Inputs:** `effectiveness`: no unit; whole-group effectiveness; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1]; `units`: count, no unit; number of equal units; integer in 1..=4294967295.
 
 **Result:** Effectiveness of one unit, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Effectiveness must be below `1 / (1 + cr)`. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -323,13 +276,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-COUNTERFLOW-TEMPERATURES-AT-U`): `CALL "rm_hx_counterflow_temperatures_at" USING BY VALUE WS-T-HOT-IN WS-T-COLD-IN WS-C-HOT WS-C-COLD WS-UA WS-Z BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
-- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
-- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
-- `ua`: W/K; exchanger conductance; finite and at least 0.
-- `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
+**Inputs:** `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`; `c_hot`: W/K; hot heat capacity rate; finite and greater than 0; `c_cold`: W/K; cold heat capacity rate; finite and greater than 0; `ua`: W/K; exchanger conductance; finite and at least 0; `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
 
 **Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The rating calculation can also fail; all its input rules apply. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -340,13 +287,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-PARALLEL-FLOW-TEMPERATURES-AT-U`): `CALL "rm_hx_parallel_flow_temperatures_at" USING BY VALUE WS-T-HOT-IN WS-T-COLD-IN WS-C-HOT WS-C-COLD WS-UA WS-Z BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
-- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
-- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
-- `ua`: W/K; exchanger conductance; finite and at least 0.
-- `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
+**Inputs:** `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`; `c_hot`: W/K; hot heat capacity rate; finite and greater than 0; `c_cold`: W/K; cold heat capacity rate; finite and greater than 0; `ua`: W/K; exchanger conductance; finite and at least 0; `z`: no unit; position measured from the hot inlet; finite in [0, 1], from inlet to outlet.
 
 **Result:** A pair `[hot_temperature, cold_temperature]` in the input temperature unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The rating calculation can also fail; all its input rules apply. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -357,9 +298,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-LOG-MEAN-TEMPERATURE-DIFFERENCE-U`): `CALL "rm_hx_log_mean_temperature_difference" USING BY VALUE WS-DT-A WS-DT-B BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `dt_a`: K or °C difference; first end difference; finite and greater than 0.
-- `dt_b`: same difference unit; second end difference; finite and greater than 0.
+**Inputs:** `dt_a`: K or °C difference; first end difference; finite and greater than 0; `dt_b`: same difference unit; second end difference; finite and greater than 0.
 
 **Result:** The log mean temperature difference, in the input difference unit. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -370,11 +309,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-COUNTERFLOW-LMTD-U`): `CALL "rm_hx_counterflow_lmtd" USING BY VALUE WS-T-HOT-IN WS-T-HOT-OUT WS-T-COLD-IN WS-T-COLD-OUT BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
-- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+**Inputs:** `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_hot_out`: same temperature unit; hot outlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; any finite value; `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 
 **Result:** LMTD in K or °C difference. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_out` and `t_hot_out - t_cold_in` must each be finite and greater than 0. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -385,11 +320,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-PARALLEL-FLOW-LMTD-U`): `CALL "rm_hx_parallel_flow_lmtd" USING BY VALUE WS-T-HOT-IN WS-T-HOT-OUT WS-T-COLD-IN WS-T-COLD-OUT BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
-- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+**Inputs:** `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_hot_out`: same temperature unit; hot outlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; any finite value; `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 
 **Result:** LMTD in K or °C difference. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. `t_hot_in - t_cold_in` and `t_hot_out - t_cold_out` must each be finite and greater than 0. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -400,11 +331,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-P-AND-R-U`): `CALL "rm_hx_p_and_r" USING BY VALUE WS-T-IN WS-T-OUT WS-T-OTHER-IN WS-T-OTHER-OUT BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `t_in`: °C or K; chosen stream inlet; any finite value.
-- `t_out`: same temperature unit; chosen stream outlet; any finite value.
-- `t_other_in`: same temperature unit; other stream inlet; any finite value.
-- `t_other_out`: same temperature unit; other stream outlet; any finite value.
+**Inputs:** `t_in`: °C or K; chosen stream inlet; any finite value; `t_out`: same temperature unit; chosen stream outlet; any finite value; `t_other_in`: same temperature unit; other stream inlet; any finite value; `t_other_out`: same temperature unit; other stream outlet; any finite value.
 
 **Result:** A pair `[p, r]`, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. A temperature change or inlet difference makes a ratio undefined, P lies outside [0, 1], or R is negative. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -415,12 +342,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-MEAN-TEMPERATURE-DIFFERENCE-U`): `CALL "rm_hx_mean_temperature_difference" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-T-HOT-IN WS-T-HOT-OUT WS-T-COLD-IN WS-T-COLD-OUT BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
-- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
+**Inputs:** `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_hot_out`: same temperature unit; hot outlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; any finite value; `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
 
 **Result:** The corrected mean temperature difference in K or °C difference. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -431,13 +353,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-UA-FROM-TEMPERATURES-U`): `CALL "rm_hx_ua_from_temperatures" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-T-HOT-IN WS-T-HOT-OUT WS-T-COLD-IN WS-T-COLD-OUT WS-DUTY BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_hot_out`: same temperature unit; hot outlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; any finite value.
-- `t_cold_out`: same temperature unit; cold outlet temperature; any finite value.
-- `duty`: W; heat to move per second; finite and at least 0.
+**Inputs:** `a`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_hot_out`: same temperature unit; hot outlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; any finite value; `t_cold_out`: same temperature unit; cold outlet temperature; any finite value; `duty`: W; heat to move per second; finite and at least 0.
 
 **Result:** Conductance in W/K. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The cold-stream P and R must be defined, with P in [0, 1] and R at least 0. The correction factor must exist. Both counterflow end differences must be finite and greater than 0. A solver can reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -448,10 +364,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-TUBE-CORRECTION-FACTOR-U`): `CALL "rm_hx_shell_tube_correction_factor" USING BY VALUE WS-P WS-R WS-SHELL-PASSES BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
-- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
-- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+**Inputs:** `p`: no unit; chosen stream temperature ratio P; finite in [0, 1]; `r`: no unit; ratio R of the stream temperature changes; finite and at least 0; `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
 **Result:** Correction factor F, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Except when P or R is zero, P and P times R must each be below 1, and P must be below the shell limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -462,9 +375,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-TUBE-MAX-P-U`): `CALL "rm_hx_shell_tube_max_p" USING BY VALUE WS-R WS-SHELL-PASSES BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
-- `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
+**Inputs:** `r`: no unit; ratio R of the stream temperature changes; finite and at least 0; `shell_passes`: count, no unit; number of equal casings; integer in 1..=4294967295.
 
 **Result:** The limiting P, with no unit; use a smaller P when R is positive. The value is in the output area that the call names.
 **Errors:** An input is outside its range, or the result is not finite. `RM-HX-STATUS` is not 0; `RM-HX-ERR-FIELD` and `RM-HX-ERR-REASON` tell why.
@@ -475,10 +386,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-CORRECTION-FACTOR-U`): `CALL "rm_hx_correction_factor" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
-- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
+**Inputs:** `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `p`: no unit; chosen stream temperature ratio P; finite in [0, 1]; `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
 
 **Result:** Correction factor F, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. Shell-and-tube uses its shell limit. Counterflow returns 1 for all valid P and R. Other arrangements accept P = 0; otherwise their requested heat share must stay below their inverse limit. A solver can reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -489,10 +397,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-EFFECTIVENESS-U`): `CALL "rm_hx_effectiveness" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-NTU WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `ntu`: no unit; exchanger size as NTU; finite and at least 0.
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `ntu`: no unit; exchanger size as NTU; finite and at least 0; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** Effectiveness, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-unmixed crossflow needs NTU at most 1000000. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -503,13 +408,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-RATE-U`): `CALL "rm_hx_rate" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-T-HOT-IN WS-T-COLD-IN WS-C-HOT WS-C-COLD WS-UA BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
-- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
-- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
-- `ua`: W/K; exchanger conductance; finite and at least 0.
+**Inputs:** `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`; `c_hot`: W/K; hot heat capacity rate; finite and greater than 0; `c_cold`: W/K; cold heat capacity rate; finite and greater than 0; `ua`: W/K; exchanger conductance; finite and at least 0.
 
 **Result:** A `Rating` with `duty` in W and `t_hot_out` and `t_cold_out` in the input temperature unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. The derived NTU must be finite; both-unmixed crossflow needs it at most 1000000. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -520,10 +419,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-NTU-U`): `CALL "rm_hx_ntu" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-EFFECTIVENESS WS-CR BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1].
-- `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
+**Inputs:** `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `effectiveness`: no unit; requested share of the largest possible duty; finite in [0, 1]; `cr`: no unit; smaller divided by larger heat capacity rate; finite in [0, 1].
 
 **Result:** NTU, with no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Both-mixed crossflow is unsupported. The target must be below the selected inverse limit, including the NTU 1000000 limit for both-unmixed crossflow with positive Cr. A solver can reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -534,13 +430,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SIZE-UA-U`): `CALL "rm_hx_size_ua" USING BY VALUE WS-ARRANGEMENT WS-SHELL-PASSES WS-T-HOT-IN WS-T-COLD-IN WS-C-HOT WS-C-COLD WS-DUTY BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used.
-- `t_hot_in`: °C or K; hot inlet temperature; any finite value.
-- `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`.
-- `c_hot`: W/K; hot heat capacity rate; finite and greater than 0.
-- `c_cold`: W/K; cold heat capacity rate; finite and greater than 0.
-- `duty`: W; heat to move per second; finite and at least 0.
+**Inputs:** `arrangement`: no unit; one of `Counterflow`, `ParallelFlow`, `ShellTube { shell_passes }`, `CrossflowUnmixed`, `CrossflowCmaxMixed`, `CrossflowCminMixed` or `CrossflowBothMixed`; shell count must be at least 1 when used; `t_hot_in`: °C or K; hot inlet temperature; any finite value; `t_cold_in`: same temperature unit; cold inlet temperature; finite and at most `t_hot_in`; `c_hot`: W/K; hot heat capacity rate; finite and greater than 0; `c_cold`: W/K; cold heat capacity rate; finite and greater than 0; `duty`: W; heat to move per second; finite and at least 0.
 
 **Result:** Conductance in W/K. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -551,9 +441,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-F-P-U`): `CALL "rm_hx_shell_f_p" USING BY VALUE WS-NTU1 WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
-- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+**Inputs:** `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0; `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
 
 **Result:** P, no unit, in [0, min(1, 1/r)]. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -564,9 +452,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-F-NTU1-U`): `CALL "rm_hx_shell_f_ntu1" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; requested P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; requested P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** ntu1, no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -577,9 +463,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-F-CORRECTION-FACTOR-U`): `CALL "rm_hx_shell_f_correction_factor" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** F, no unit; always 1. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -590,9 +474,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-J-P-U`): `CALL "rm_hx_shell_j_p" USING BY VALUE WS-NTU1 WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu1`: no unit; UA / Cs; finite, at least 0.
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `ntu1`: no unit; UA / Cs; finite, at least 0; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r]. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -603,9 +485,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-J-NTU1-U`): `CALL "rm_hx_shell_j_ntu1" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; requested P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; requested P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** ntu1, no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -616,9 +496,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-J-CORRECTION-FACTOR-U`): `CALL "rm_hx_shell_j_correction_factor" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** F, no unit, in (0, 1]. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -629,9 +507,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-J2-P-U`): `CALL "rm_hx_shell_j2_p" USING BY VALUE WS-NTU1 WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** P, no unit. P rises with ntu1 to a peak, then falls. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -642,9 +518,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-J2-NTU1-U`): `CALL "rm_hx_shell_j2_ntu1" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; requested P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; requested P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** ntu1, no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -655,9 +529,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-J2-CORRECTION-FACTOR-U`): `CALL "rm_hx_shell_j2_correction_factor" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** F, no unit, in (0, 1]. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -668,9 +540,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-X-P-U`): `CALL "rm_hx_shell_x_p" USING BY VALUE WS-NTU1 WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `ntu1`: no unit; UA / Cs; finite, at least 0.
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `ntu1`: no unit; UA / Cs; finite, at least 0; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** P, no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -681,9 +551,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-X-NTU1-U`): `CALL "rm_hx_shell_x_ntu1" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; requested P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; requested P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** ntu1, no unit. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.
@@ -694,9 +562,7 @@ Every function has the name below. Order is the order of `docs/pages/functions.m
 
 **Call** (uncertain form: paragraph `RM-HX-SHELL-X-CORRECTION-FACTOR-U`): `CALL "rm_hx_shell_x_correction_factor" USING BY VALUE WS-P WS-R BY REFERENCE WS-OUT RM-HX-ERROR-DETAIL RETURNING RM-HX-STATUS END-CALL`
 
-**Inputs:**
-- `p`: no unit; P; finite in [0, 1].
-- `r`: no unit; Cs / Ct; finite, at least 0.
+**Inputs:** `p`: no unit; P; finite in [0, 1]; `r`: no unit; Cs / Ct; finite, at least 0.
 
 **Result:** F, no unit, in (0, 1]. The value is in the output area that the call names.
 **Errors:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. `RM-HX-STATUS` is not 0. `RM-HX-ERR-FIELD` names the input and `RM-HX-ERR-REASON` gives the reason.

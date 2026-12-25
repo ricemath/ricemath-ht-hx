@@ -1068,12 +1068,6 @@ function Shell_J_P (Ntu1, R : Real) return Result;
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
 
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J_P (1.0, 0.5);
-```
-
 ### shell_j_ntu1
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
@@ -1092,12 +1086,6 @@ function Shell_J_Ntu1 (P, R : Real) return Result;
 **Result:** ntu1, no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
-
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J_Ntu1 (0.4, 0.5);
-```
 
 ### shell_j_correction_factor
 
@@ -1118,12 +1106,6 @@ function Shell_J_Correction_Factor (P, R : Real) return Result;
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
 
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J_Correction_Factor (0.4, 0.5);
-```
-
 ### shell_j2_p
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
@@ -1142,12 +1124,6 @@ function Shell_J2_P (Ntu1, R : Real) return Result;
 **Result:** P, no unit. P rises with ntu1 to a peak, then falls. In Ada the value is `Value` of the `Result` when `Ok` is true.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
-
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J2_P (1.0, 0.5);
-```
 
 ### shell_j2_ntu1
 
@@ -1168,12 +1144,6 @@ function Shell_J2_Ntu1 (P, R : Real) return Result;
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
 
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J2_Ntu1 (0.4, 0.5);
-```
-
 ### shell_j2_correction_factor
 
 **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
@@ -1192,12 +1162,6 @@ function Shell_J2_Correction_Factor (P, R : Real) return Result;
 **Result:** F, no unit, in (0, 1]. In Ada the value is `Value` of the `Result` when `Ok` is true.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
-
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_J2_Correction_Factor (0.4, 0.5);
-```
 
 ### shell_x_p
 
@@ -1218,12 +1182,6 @@ function Shell_X_P (Ntu1, R : Real) return Result;
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
 
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_X_P (1.0, 0.5);
-```
-
 ### shell_x_ntu1
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
@@ -1243,12 +1201,6 @@ function Shell_X_Ntu1 (P, R : Real) return Result;
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
 
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_X_Ntu1 (0.4, 0.5);
-```
-
 ### shell_x_correction_factor
 
 **In plain words:** Gives the correction factor of a TEMA X shell.
@@ -1267,12 +1219,6 @@ function Shell_X_Correction_Factor (P, R : Real) return Result;
 **Result:** F, no unit, in (0, 1]. In Ada the value is `Value` of the `Result` when `Ok` is true.
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. The function then returns `Ok = False` and the reason in `Failure`.
-
-**Example:**
-
-```ada
-Outcome : constant Types.Result := Shell_Jx.Shell_X_Correction_Factor (0.4, 0.5);
-```
 
 ## Example
 
