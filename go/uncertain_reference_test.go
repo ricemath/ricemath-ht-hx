@@ -1,6 +1,7 @@
 package hthx
 
 import (
+	"bytes"
 	"math"
 	"os"
 	"strconv"
@@ -170,7 +171,7 @@ func TestReferenceCopyEqual(t *testing.T) {
 	if err != nil {
 		t.Skip("module alone: no original table to compare")
 	}
-	if string(copyData) != string(orig) {
+	if !bytes.Equal(copyData, orig) {
 		t.Fatal("copy differs from tests/data/uncertain_reference.tsv")
 	}
 }
