@@ -35,6 +35,9 @@ function test_replay()
         assert(strcmp(fields{1}, 'R') && numel(fields) == 8, 'bad line %d', index);
         count = count + 1;
         id = str2double(fields{3}) + 1;
+        if id > numel(names)
+            continue  % F factor numbers: replayed from the reference files elsewhere
+        end
         seen(1 + strcmp(fields{2}, 'f32'), id) = true;
         message = check_row(fields, names{id});
         if ~isempty(message)
