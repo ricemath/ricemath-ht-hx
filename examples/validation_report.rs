@@ -503,7 +503,7 @@ fn collect_more_head(lines: &mut Vec<String>) -> Result<(), String> {
     reference!(lines, "crossflow_both_mixed_peak", inverse, |_, a| one(
         h::crossflow_mixed::crossflow_both_mixed_peak(argument(a, 0)?).map(|p| p[0])
     ));
-    collect_more_flow(lines)
+    Ok(())
 }
 
 /// The approximation and the stream temperature profiles.
