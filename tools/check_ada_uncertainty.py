@@ -54,6 +54,32 @@ def ada_functions(ada_dir: str) -> set[str]:
     return found
 
 
+PLAIN = re.compile(
+    r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\(([^)]*)\)\s*)?return\s+([A-Za-z0-9_.]+)",
+    re.IGNORECASE,
+)
+
+
+def plain_functions(ada_dir: str) -> set[str]:
+    """Lower-case names of Ada functions in ada/src that do not return a Measured_Result."""
+    found: set[str] = set()
+    for path in pathlib.Path(ada_dir).rglob("*.ads"):
+        text = re.sub(r"--[^\n]*", "", path.read_text(encoding="utf-8"))
+        for m in PLAIN.finditer(text):
+            if m.group(3).lower() != "measured_result":
+                found.add(m.group(1).lower())
+    return found
+
+
+def missing_plain(
+    header_dir: str, ada_dir: str, exceptions: Mapping[str, str] | None = None
+) -> list[str]:
+    """Return the sorted names of header functions that have no plain Ada function."""
+    exceptions = EXCEPTIONS if exceptions is None else exceptions
+    have = plain_functions(ada_dir)
+    return [n for n in header_functions(header_dir) if n not in exceptions and n not in have]
+
+
 def missing(
     header_dir: str,
     ada_dir: str,
@@ -78,6 +104,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--header-dir", default=str(root / "capi" / "include"))
     ap.add_argument("--ada-dir", default=str(root / "ada"))
     ap.add_argument("--half", choices=["first", "second"], default=None)
+    ap.add_argument(
+        "--plain",
+        action="store_true",
+        help="list the functions with no plain Ada function (not Measured_Result)",
+    )
     args = ap.parse_args(argv)
     bad = validate_exceptions(EXCEPTIONS)
     if bad:
@@ -87,7 +118,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    gone = missing(args.header_dir, args.ada_dir, args.half)
+    if args.plain:
+        gone = missing_plain(args.header_dir, args.ada_dir)
+    else:
+        gone = missing(args.header_dir, args.ada_dir, args.half)
     for n in gone:
         print(n)
     return 1 if gone else 0
