@@ -11,7 +11,10 @@ import importlib.util
 import pathlib
 import re
 import sys
-import types
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import types
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLAIN = ROOT / "excel-xll/src/udf_list.h"
@@ -40,7 +43,7 @@ def _load_fortran_generator() -> types.ModuleType:
     spec = importlib.util.spec_from_file_location("gen_fortran_uncertain", path)
     if spec is None or spec.loader is None:
         message = f"cannot load {path}"
-        raise ImportError(message)  # noqa: TRY003
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
