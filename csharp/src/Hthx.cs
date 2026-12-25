@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.HtHx;
@@ -1310,5 +1311,498 @@ public static class Hthx
         }
 
         return result;
+    }
+
+    /// <summary>The uncertain form of <c>CounterflowEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CounterflowEffectiveness(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_counterflow_effectiveness_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ParallelFlowEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ParallelFlowEffectiveness(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_parallel_flow_effectiveness_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>PhaseChangeEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult PhaseChangeEffectiveness(Measured ntu)
+    {
+        return Uncertain.RunOne("rm_hx_phase_change_effectiveness_propagate", null, null, ["ntu"], [ntu.Value], [ntu.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CounterflowNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CounterflowNtu(Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_counterflow_ntu_propagate", null, null, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ParallelFlowNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ParallelFlowNtu(Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_parallel_flow_ntu_propagate", null, null, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>PhaseChangeNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult PhaseChangeNtu(Measured effectiveness)
+    {
+        return Uncertain.RunOne("rm_hx_phase_change_ntu_propagate", null, null, ["effectiveness"], [effectiveness.Value], [effectiveness.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>LogMeanTemperatureDifference</c>: the value has the bits of the plain result.</summary>
+    /// <param name="dtA">The input with its standard deviation.</param>
+    /// <param name="dtB">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult LogMeanTemperatureDifference(Measured dtA, Measured dtB)
+    {
+        return Uncertain.RunOne("rm_hx_log_mean_temperature_difference_propagate", null, null, ["dt_a", "dt_b"], [dtA.Value, dtB.Value], [dtA.StdDev, dtB.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CounterflowLmtd</c>: the value has the bits of the plain result.</summary>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tHotOut">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="tColdOut">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CounterflowLmtd(Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut)
+    {
+        return Uncertain.RunOne("rm_hx_counterflow_lmtd_propagate", null, null, ["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], [tHotIn.Value, tHotOut.Value, tColdIn.Value, tColdOut.Value], [tHotIn.StdDev, tHotOut.StdDev, tColdIn.StdDev, tColdOut.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ParallelFlowLmtd</c>: the value has the bits of the plain result.</summary>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tHotOut">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="tColdOut">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ParallelFlowLmtd(Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut)
+    {
+        return Uncertain.RunOne("rm_hx_parallel_flow_lmtd_propagate", null, null, ["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], [tHotIn.Value, tHotOut.Value, tColdIn.Value, tColdOut.Value], [tHotIn.StdDev, tHotOut.StdDev, tColdIn.StdDev, tColdOut.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowUnmixedEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowUnmixedEffectiveness(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_unmixed_effectiveness_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowCmaxMixedEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowCmaxMixedEffectiveness(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_cmax_mixed_effectiveness_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowCminMixedEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowCminMixedEffectiveness(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_cmin_mixed_effectiveness_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowBothMixedEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowBothMixedEffectiveness(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_both_mixed_effectiveness_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowCmaxMixedNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowCmaxMixedNtu(Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_cmax_mixed_ntu_propagate", null, null, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowCminMixedNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowCminMixedNtu(Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_cmin_mixed_ntu_propagate", null, null, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowUnmixedNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowUnmixedNtu(Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_unmixed_ntu_propagate", null, null, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellTubeEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellTubeEffectiveness(Measured ntu, Measured cr, uint shellPasses)
+    {
+        return Uncertain.RunOne("rm_hx_shell_tube_effectiveness_propagate", null, shellPasses, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellTubeNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellTubeNtu(Measured effectiveness, Measured cr, uint shellPasses)
+    {
+        return Uncertain.RunOne("rm_hx_shell_tube_ntu_propagate", null, shellPasses, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellTubeCorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellTubeCorrectionFactor(Measured p, Measured r, uint shellPasses)
+    {
+        return Uncertain.RunOne("rm_hx_shell_tube_correction_factor_propagate", null, shellPasses, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellTubeMaxP</c>: the value has the bits of the plain result.</summary>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellTubeMaxP(Measured r, uint shellPasses)
+    {
+        return Uncertain.RunOne("rm_hx_shell_tube_max_p_propagate", null, shellPasses, ["r"], [r.Value], [r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>Effectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult Effectiveness(Arrangement arrangement, uint shellPasses, Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_effectiveness_propagate", (int)arrangement, shellPasses, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>Rate</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="cHot">The input with its standard deviation.</param>
+    /// <param name="cCold">The input with its standard deviation.</param>
+    /// <param name="ua">The input with its standard deviation.</param>
+    /// <returns>One result for each of the 3 outputs.</returns>
+    public static IReadOnlyList<UncertainResult> Rate(Arrangement arrangement, uint shellPasses, Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured ua)
+    {
+        return Uncertain.Run("rm_hx_rate_propagate", (int)arrangement, shellPasses, ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"], [tHotIn.Value, tColdIn.Value, cHot.Value, cCold.Value, ua.Value], [tHotIn.StdDev, tColdIn.StdDev, cHot.StdDev, cCold.StdDev, ua.StdDev], default, 3);
+    }
+
+    /// <summary>The uncertain form of <c>PAndR</c>: the value has the bits of the plain result.</summary>
+    /// <param name="tIn">The input with its standard deviation.</param>
+    /// <param name="tOut">The input with its standard deviation.</param>
+    /// <param name="tOtherIn">The input with its standard deviation.</param>
+    /// <param name="tOtherOut">The input with its standard deviation.</param>
+    /// <returns>One result for each of the 2 outputs.</returns>
+    public static IReadOnlyList<UncertainResult> PAndR(Measured tIn, Measured tOut, Measured tOtherIn, Measured tOtherOut)
+    {
+        return Uncertain.Run("rm_hx_p_and_r_propagate", null, null, ["t_in", "t_out", "t_other_in", "t_other_out"], [tIn.Value, tOut.Value, tOtherIn.Value, tOtherOut.Value], [tIn.StdDev, tOut.StdDev, tOtherIn.StdDev, tOtherOut.StdDev], default, 2);
+    }
+
+    /// <summary>The uncertain form of <c>MeanTemperatureDifference</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tHotOut">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="tColdOut">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult MeanTemperatureDifference(Arrangement arrangement, uint shellPasses, Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut)
+    {
+        return Uncertain.RunOne("rm_hx_mean_temperature_difference_propagate", (int)arrangement, shellPasses, ["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], [tHotIn.Value, tHotOut.Value, tColdIn.Value, tColdOut.Value], [tHotIn.StdDev, tHotOut.StdDev, tColdIn.StdDev, tColdOut.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>UaFromTemperatures</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tHotOut">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="tColdOut">The input with its standard deviation.</param>
+    /// <param name="duty">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult UaFromTemperatures(Arrangement arrangement, uint shellPasses, Measured tHotIn, Measured tHotOut, Measured tColdIn, Measured tColdOut, Measured duty)
+    {
+        return Uncertain.RunOne("rm_hx_ua_from_temperatures_propagate", (int)arrangement, shellPasses, ["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out", "duty"], [tHotIn.Value, tHotOut.Value, tColdIn.Value, tColdOut.Value, duty.Value], [tHotIn.StdDev, tHotOut.StdDev, tColdIn.StdDev, tColdOut.StdDev, duty.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>SeriesCounterflowEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="unitEffectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <param name="units">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult SeriesCounterflowEffectiveness(Measured unitEffectiveness, Measured cr, uint units)
+    {
+        return Uncertain.RunOne("rm_hx_series_counterflow_effectiveness_propagate", null, units, ["unit_effectiveness", "cr"], [unitEffectiveness.Value, cr.Value], [unitEffectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>SeriesCounterflowUnitEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <param name="units">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult SeriesCounterflowUnitEffectiveness(Measured effectiveness, Measured cr, uint units)
+    {
+        return Uncertain.RunOne("rm_hx_series_counterflow_unit_effectiveness_propagate", null, units, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>SeriesParallelEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="unitEffectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <param name="units">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult SeriesParallelEffectiveness(Measured unitEffectiveness, Measured cr, uint units)
+    {
+        return Uncertain.RunOne("rm_hx_series_parallel_effectiveness_propagate", null, units, ["unit_effectiveness", "cr"], [unitEffectiveness.Value, cr.Value], [unitEffectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>SeriesParallelUnitEffectiveness</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <param name="units">The exact input.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult SeriesParallelUnitEffectiveness(Measured effectiveness, Measured cr, uint units)
+    {
+        return Uncertain.RunOne("rm_hx_series_parallel_unit_effectiveness_propagate", null, units, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CounterflowTemperaturesAt</c>: the value has the bits of the plain result.</summary>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="cHot">The input with its standard deviation.</param>
+    /// <param name="cCold">The input with its standard deviation.</param>
+    /// <param name="ua">The input with its standard deviation.</param>
+    /// <param name="z">The input with its standard deviation.</param>
+    /// <returns>One result for each of the 2 outputs.</returns>
+    public static IReadOnlyList<UncertainResult> CounterflowTemperaturesAt(Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured ua, Measured z)
+    {
+        return Uncertain.Run("rm_hx_counterflow_temperatures_at_propagate", null, null, ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"], [tHotIn.Value, tColdIn.Value, cHot.Value, cCold.Value, ua.Value, z.Value], [tHotIn.StdDev, tColdIn.StdDev, cHot.StdDev, cCold.StdDev, ua.StdDev, z.StdDev], default, 2);
+    }
+
+    /// <summary>The uncertain form of <c>ParallelFlowTemperaturesAt</c>: the value has the bits of the plain result.</summary>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="cHot">The input with its standard deviation.</param>
+    /// <param name="cCold">The input with its standard deviation.</param>
+    /// <param name="ua">The input with its standard deviation.</param>
+    /// <param name="z">The input with its standard deviation.</param>
+    /// <returns>One result for each of the 2 outputs.</returns>
+    public static IReadOnlyList<UncertainResult> ParallelFlowTemperaturesAt(Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured ua, Measured z)
+    {
+        return Uncertain.Run("rm_hx_parallel_flow_temperatures_at_propagate", null, null, ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"], [tHotIn.Value, tColdIn.Value, cHot.Value, cCold.Value, ua.Value, z.Value], [tHotIn.StdDev, tColdIn.StdDev, cHot.StdDev, cCold.StdDev, ua.StdDev, z.StdDev], default, 2);
+    }
+
+    /// <summary>The uncertain form of <c>Ntu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult Ntu(Arrangement arrangement, uint shellPasses, Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_ntu_propagate", (int)arrangement, shellPasses, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>SizeUa</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="tHotIn">The input with its standard deviation.</param>
+    /// <param name="tColdIn">The input with its standard deviation.</param>
+    /// <param name="cHot">The input with its standard deviation.</param>
+    /// <param name="cCold">The input with its standard deviation.</param>
+    /// <param name="duty">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult SizeUa(Arrangement arrangement, uint shellPasses, Measured tHotIn, Measured tColdIn, Measured cHot, Measured cCold, Measured duty)
+    {
+        return Uncertain.RunOne("rm_hx_size_ua_propagate", (int)arrangement, shellPasses, ["t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"], [tHotIn.Value, tColdIn.Value, cHot.Value, cCold.Value, duty.Value], [tHotIn.StdDev, tColdIn.StdDev, cHot.StdDev, cCold.StdDev, duty.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowBothMixedPeak</c>: the value has the bits of the plain result.</summary>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>One result for each of the 2 outputs.</returns>
+    public static IReadOnlyList<UncertainResult> CrossflowBothMixedPeak(Measured cr)
+    {
+        return Uncertain.Run("rm_hx_crossflow_both_mixed_peak_propagate", null, null, ["cr"], [cr.Value], [cr.StdDev], default, 2);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowBothMixedNtu</c>: the value has the bits of the plain result.</summary>
+    /// <param name="effectiveness">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowBothMixedNtu(Measured effectiveness, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_both_mixed_ntu_propagate", null, null, ["effectiveness", "cr"], [effectiveness.Value, cr.Value], [effectiveness.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowBothMixedCorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowBothMixedCorrectionFactor(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_both_mixed_correction_factor_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellFP</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu1">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellFP(Measured ntu1, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_f_p_propagate", null, null, ["ntu1", "r"], [ntu1.Value, r.Value], [ntu1.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellFNtu1</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellFNtu1(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_f_ntu1_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellFCorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellFCorrectionFactor(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_f_correction_factor_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellJP</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu1">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellJP(Measured ntu1, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_j_p_propagate", null, null, ["ntu1", "r"], [ntu1.Value, r.Value], [ntu1.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellJNtu1</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellJNtu1(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_j_ntu1_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellJCorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellJCorrectionFactor(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_j_correction_factor_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellXP</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu1">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellXP(Measured ntu1, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_x_p_propagate", null, null, ["ntu1", "r"], [ntu1.Value, r.Value], [ntu1.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellXNtu1</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellXNtu1(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_x_ntu1_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellXCorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellXCorrectionFactor(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_x_correction_factor_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellJ2P</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu1">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellJ2P(Measured ntu1, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_j2_p_propagate", null, null, ["ntu1", "r"], [ntu1.Value, r.Value], [ntu1.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellJ2Ntu1</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellJ2Ntu1(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_j2_ntu1_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>ShellJ2CorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult ShellJ2CorrectionFactor(Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_shell_j2_correction_factor_propagate", null, null, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CrossflowUnmixedEffectivenessApprox</c>: the value has the bits of the plain result.</summary>
+    /// <param name="ntu">The input with its standard deviation.</param>
+    /// <param name="cr">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CrossflowUnmixedEffectivenessApprox(Measured ntu, Measured cr)
+    {
+        return Uncertain.RunOne("rm_hx_crossflow_unmixed_effectiveness_approx_propagate", null, null, ["ntu", "cr"], [ntu.Value, cr.Value], [ntu.StdDev, cr.StdDev], default);
+    }
+
+    /// <summary>The uncertain form of <c>CorrectionFactor</c>: the value has the bits of the plain result.</summary>
+    /// <param name="arrangement">The exact input.</param>
+    /// <param name="shellPasses">The exact input.</param>
+    /// <param name="p">The input with its standard deviation.</param>
+    /// <param name="r">The input with its standard deviation.</param>
+    /// <returns>The result with its standard deviation and gradient.</returns>
+    public static UncertainResult CorrectionFactor(Arrangement arrangement, uint shellPasses, Measured p, Measured r)
+    {
+        return Uncertain.RunOne("rm_hx_correction_factor_propagate", (int)arrangement, shellPasses, ["p", "r"], [p.Value, r.Value], [p.StdDev, r.StdDev], default);
     }
 }
