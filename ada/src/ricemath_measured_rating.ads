@@ -11,7 +11,7 @@ generic
    with package Diff is new Ricemath_Measured_Diff (Real, Types, Meas);
 package Ricemath_Measured_Rating with SPARK_Mode => Off, Pure is
    use Meas;
-   --  Same names as Ricemath_Rating; one Measured per input in the order of the plain function.
+   --  Same names as the plain package; one Measured per input, in plain order.
    --  The value has the bits of the plain result. Plain calls do not change.
    --  A nominal value outside the range, or a bad std_dev, is an error value.
    --  The gradient is a numeric difference of the plain function; near a limit of an input

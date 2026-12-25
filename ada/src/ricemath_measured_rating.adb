@@ -74,11 +74,19 @@ package body Ricemath_Measured_Rating is
         (Layout : Ricemath_Ht_Hx.Arrangement; T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Measured; Corr : Correlation)
          return Measured_Results
    is
+      function Call (X : Vec) return Outs;
+
       function Call (X : Vec) return Outs is
-         R : constant Plain.Rating_Result := Plain.Rate (Layout, X (1), X (2), X (3), X (4), X (5));
+         R : constant Plain.Rating_Result :=
+           Plain.Rate
+             (Layout, X (1), X (2), X (3), X (4), X (5));
       begin
-         return (if R.Ok then (Ok => True, V => [R.Value.Duty, R.Value.T_Hot_Out, R.Value.T_Cold_Out, others => 0.0]) else (Ok => False, Failure => R.Failure));
+         return
+           (if R.Ok
+            then (Ok => True, V => [R.Value.Duty, R.Value.T_Hot_Out, R.Value.T_Cold_Out, others => 0.0])
+            else (Ok => False, Failure => R.Failure));
       end Call;
+
       function Run is new Propagate
         (5, 3, "t_hot_in,t_cold_in,c_hot,c_cold,ua", "xxppp", Call);
    begin
@@ -98,11 +106,19 @@ package body Ricemath_Measured_Rating is
         (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured; Corr : Correlation)
          return Measured_Results
    is
+      function Call (X : Vec) return Outs;
+
       function Call (X : Vec) return Outs is
-         R : constant Plain.Pair_Result := Plain.Counterflow_Temperatures_At (X (1), X (2), X (3), X (4), X (5), X (6));
+         R : constant Plain.Pair_Result :=
+           Plain.Counterflow_Temperatures_At
+             (X (1), X (2), X (3), X (4), X (5), X (6));
       begin
-         return (if R.Ok then (Ok => True, V => [R.T_Hot, R.T_Cold, others => 0.0]) else (Ok => False, Failure => R.Failure));
+         return
+           (if R.Ok
+            then (Ok => True, V => [R.T_Hot, R.T_Cold, others => 0.0])
+            else (Ok => False, Failure => R.Failure));
       end Call;
+
       function Run is new Propagate
         (6, 2, "t_hot_in,t_cold_in,c_hot,c_cold,ua,z", "xxpppu", Call);
    begin
@@ -122,11 +138,19 @@ package body Ricemath_Measured_Rating is
         (T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua, Z : Measured; Corr : Correlation)
          return Measured_Results
    is
+      function Call (X : Vec) return Outs;
+
       function Call (X : Vec) return Outs is
-         R : constant Plain.Pair_Result := Plain.Parallel_Flow_Temperatures_At (X (1), X (2), X (3), X (4), X (5), X (6));
+         R : constant Plain.Pair_Result :=
+           Plain.Parallel_Flow_Temperatures_At
+             (X (1), X (2), X (3), X (4), X (5), X (6));
       begin
-         return (if R.Ok then (Ok => True, V => [R.T_Hot, R.T_Cold, others => 0.0]) else (Ok => False, Failure => R.Failure));
+         return
+           (if R.Ok
+            then (Ok => True, V => [R.T_Hot, R.T_Cold, others => 0.0])
+            else (Ok => False, Failure => R.Failure));
       end Call;
+
       function Run is new Propagate
         (6, 2, "t_hot_in,t_cold_in,c_hot,c_cold,ua,z", "xxpppu", Call);
    begin

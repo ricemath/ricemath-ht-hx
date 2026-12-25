@@ -143,11 +143,19 @@ package body Ricemath_Measured_Crossflow_Mixed is
         (Cr : Measured)
          return Measured_Results
    is
+      function Call (X : Vec) return Outs;
+
       function Call (X : Vec) return Outs is
-         R : constant Plain.Peak_Result := Plain.Crossflow_Both_Mixed_Peak (X (1));
+         R : constant Plain.Peak_Result :=
+           Plain.Crossflow_Both_Mixed_Peak
+             (X (1));
       begin
-         return (if R.Ok then (Ok => True, V => [R.Ntu, R.Effectiveness, others => 0.0]) else (Ok => False, Failure => R.Failure));
+         return
+           (if R.Ok
+            then (Ok => True, V => [R.Ntu, R.Effectiveness, others => 0.0])
+            else (Ok => False, Failure => R.Failure));
       end Call;
+
       function Run is new Propagate
         (1, 2, "cr", "u", Call);
    begin
