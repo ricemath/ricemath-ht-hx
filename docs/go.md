@@ -189,7 +189,7 @@ error: invalid input ntu: must be finite and at least 0
 
 ## Uncertain inputs
 
-Read this section only when your inputs have a standard deviation. Plain calls do not change. A plain function has the same signature and the same result bits as before. Each in-scope function also has a `U` form that takes `Measured` values and a `Propagate` form that takes slices. The names of the in-scope functions are on [the scope page](uncertainty-scope.md). The functions of its line 'Not in this language' have no plain call in Go and so no `U` form.
+Read this section only when your inputs have a standard deviation. Plain calls do not change. A plain function has the same signature and the same result bits as before. Each in-scope function also has a `U` form that takes `Measured` values and a `Propagate` form that takes slices. The names of the in-scope functions are on [the scope page](uncertainty-scope.md). This includes the F, J, X and J2 shell functions (`ShellFP`, `ShellFNtu1`, `ShellFCorrectionFactor` and the same three for J, X and J2) and `CrossflowBothMixedCorrectionFactor`. For example, `hthx.ShellFP(1.2, 0.6)` is the plain call, and `hthx.ShellFPU(hthx.Measured[float64]{Value: 1.2, StdDev: 0.01}, hthx.Exact(0.6))` is the call with an uncertainty. A test in `go/uncertain_header_test.go` reads the C header and fails when a function with an uncertainty form has none in Go.
 
 Plain call and uncertain call side by side:
 
