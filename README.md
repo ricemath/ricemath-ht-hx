@@ -2725,7 +2725,7 @@ Floating point is a computer number format with limited accuracy. `f64` has abou
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has 44 entries: 22 functions, each for `f64` and `f32`.
+The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, for `f64` and for `f32` where the reference rows cover both. A function with no reference rows is not in it.
 It records 3,107 `f64` rows (318 rows that expect an error, 2,734 rows that compare with numpy and scipy) and 3,017 `f32` rows (328 rows that expect an error, 2,638 rows that compare with numpy and scipy).
 What was compared:
 

@@ -1757,7 +1757,7 @@ A fault inside the module traps as a `WebAssembly.RuntimeError`. It is not an `H
 
 The package does not calculate a formula again in JavaScript. It calls the compiled Rust core, so equal inputs give the same bits as the Rust and C libraries.
 The package test replays every comparison row of the test data through the package and checks each result bit for bit against the native library.
-The library was compared with reference values: mpmath at 70 digits, and numpy and scipy in float64. The validation report has 44 entries: 22 functions, each for f64 and f32.
+The library was compared with reference values: mpmath at 70 digits, and numpy and scipy in float64. The validation report has an entry for each function that has reference rows, for f64 and for f32 where the reference rows cover both. A function with no reference rows is not in it.
 The largest error in the report is 16.5 times the machine epsilon multiplied by the row scale. This is not a relative error in percent.
 These numbers come from stored comparison rows. They are not a universal accuracy bound. No comparison with printed tables or with an independent heat-exchanger package was made.
 The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has the full list.

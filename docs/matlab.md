@@ -1762,7 +1762,7 @@ Inputs are full real numeric arrays with singleton broadcasting. Any `single` in
 
 MATLAB and Octave do not calculate a formula again: the MEX file calls the C library, which calls the Rust core. For equal inputs and equal precision, the results have the same bits as the Rust results.
 
-The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has 44 entries: 22 functions, each in double and single precision, 6124 rows in all. One reference route uses mpmath at 70 digits. A second route compares with numpy and scipy double values. The largest error in the report is 6.196 times the machine epsilon multiplied by the row scale. These numbers come from fixed test rows. They are not a bound for all inputs.
+The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, in double and single precision where the reference rows cover both. A function with no reference rows is not in it. One reference route uses mpmath at 70 digits. A second route compares with numpy and scipy double values. The report gives the largest error of each entry, in units of the machine epsilon multiplied by the row scale. These numbers come from fixed test rows. They are not a bound for all inputs.
 
 ## Uncertain inputs
 
