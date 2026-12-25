@@ -11,9 +11,10 @@ import pathlib
 import re
 import sys
 
+import gen_fortran_uncertain
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLAIN = ROOT / "excel-xll/src/udf_list.h"
-HEADER = ROOT / "capi/include/ricemath_ht_hx_uncertain.h"
 OUT = ROOT / "excel-xll/src/udf_u_list.h"
 
 
@@ -34,14 +35,9 @@ def plain_rows() -> dict[str, tuple[str, list[str], list[str]]]:
 
 
 def exports() -> dict[str, tuple[str, int, int]]:
-    """Read the `_propagate` exports: kind, input count and output count of each."""
-    found = {}
-    pattern = r"rm_hx_(\w+)_propagate\(([^)]*)\); /\* (\d+) in, (\d+) out \*/"
-    for m in re.finditer(pattern, HEADER.read_text()):
-        args = m.group(2)
-        kind = "A" if "arrangement" in args else "T" if "uint32_t count" in args else "P"
-        found[m.group(1)] = (kind, int(m.group(3)), int(m.group(4)))
-    return found
+    """Read the `_propagate` exports through the Fortran generator, with kind letters A, T, P."""
+    letter = {"arr": "A", "tail": "T", "plain": "P"}
+    return {n: (letter[k], i, o) for n, (k, i, o) in gen_fortran_uncertain.exports().items()}
 
 
 def add_ints(

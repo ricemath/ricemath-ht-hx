@@ -255,9 +255,13 @@ def procedure(proc: tuple) -> list[str]:
     nm = "[character(len=24) :: " + ", ".join(f"'{r}'" for r in reals) + "]"
     first = ", ".join(ints[:2]) + ", " if kind == "arr" else ""
     last = f", {ints[0]}" if kind == "tail" else ""
-    L.append(f"    call run_{kind}(c_{name}, {first}{x}{last}, {nm}, corr, w, err)")
-    L.append("    if (err%ok()) value = " + ("w(1)" if n_out == 1 else "w"))
-    L.append(f"  end subroutine {name}_unc")
+    L.extend(
+        (
+            f"    call run_{kind}(c_{name}, {first}{x}{last}, {nm}, corr, w, err)",
+            "    if (err%ok()) value = " + ("w(1)" if n_out == 1 else "w"),
+            f"  end subroutine {name}_unc",
+        )
+    )
     return L
 
 

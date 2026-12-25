@@ -33,10 +33,10 @@ class U:
         self, nominal: float, std: float = 0.0, terms: dict[int, tuple[float, float]] | None = None
     ) -> None:
         """Make a form from a nominal value and a standard deviation, or from its terms."""
-        self.nominal = float(nominal)
+        self.nominal = nominal
         if terms is None:
             k = next(_ids)
-            terms = {k: (1.0, float(std))}
+            terms = {k: (1.0, std)}
         self.terms = terms
 
     @property
@@ -160,7 +160,7 @@ def variance_matches_reference() -> None:
                 k = shared / ua
                 linked = {i: (k * c, s) for i, (c, s) in x.terms.items()}
                 own = U(b, math.sqrt(ub * ub - shared * shared)).terms
-                y = U(b, 0.0, {**linked, **own})
+                y = U(b, 0.0, linked | own)
             got = fn(x, y).std_dev
             want = math.sqrt((g0 * ua) ** 2 + (g1 * ub) ** 2 + 2 * g0 * g1 * ua * ub * r)
             assert abs(got - want) <= 1e-8 * max(want, 1e-300), (name, r, got, want)
