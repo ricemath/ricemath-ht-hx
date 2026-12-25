@@ -879,6 +879,33 @@ Outcome : constant Types.Result := Correction.Correction_Factor (Layout, 0.2, 0.
 ```
 
 
+### crossflow_both_mixed_correction_factor
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
+
+**Ada call:** `Crossflow_Both_Mixed_Correction_Factor` is in the unit that you make from the generic package `Ricemath_Correction`. The examples call it as `Correction.Crossflow_Both_Mixed_Correction_Factor`.
+
+```ada
+function Crossflow_Both_Mixed_Correction_Factor (P, R : Real) return Result;
+```
+
+**Inputs:**
+
+- `p`: no unit; chosen stream temperature ratio P; finite in [0, 1].
+- `r`: no unit; ratio R of the stream temperature changes; finite and at least 0.
+
+**Result:** Correction factor F, with no unit. In Ada the value is `Value` of the `Result` when `Ok` is true.
+
+**It fails when:** `p` or `r` is outside its range (`Invalid_Input`, `p` checked first), or P times R is at or above 1, or the heat share is above the peak of this arrangement (`No_Value`). P = 0 gives 1. The function then returns `Ok = False` and the reason in `Failure`.
+
+**Example:**
+
+```ada
+Outcome : constant Types.Result := Correction.Crossflow_Both_Mixed_Correction_Factor (0.3, 0.5);
+```
+
+The test `ada/tests/correction_lmtd_tests.adb` runs this function on every row of `tests/data/both_mixed_f.tsv` and `tests/data/both_mixed_f_f32.tsv`; F agrees within 4096 eps, and the errors match.
+
 ## Select a device and find duty or size — rating module
 
 ### effectiveness
