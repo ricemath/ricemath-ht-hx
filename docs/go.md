@@ -47,6 +47,7 @@ The library is unit-neutral. Give all temperatures in one unit and use one consi
 | `crossflow_cmin_mixed_ntu` | `CrossflowCminMixedNtu` |
 | `crossflow_both_mixed_peak` | `CrossflowBothMixedPeak` |
 | `crossflow_both_mixed_ntu` | `CrossflowBothMixedNtu` |
+| `crossflow_both_mixed_correction_factor` | `CrossflowBothMixedCorrectionFactor` |
 | `crossflow_unmixed_effectiveness` | `CrossflowUnmixedEffectiveness` |
 | `crossflow_unmixed_effectiveness_approx` | `CrossflowUnmixedEffectivenessApprox` |
 | `counterflow_effectiveness` | `CounterflowEffectiveness` |

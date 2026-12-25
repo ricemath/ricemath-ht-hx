@@ -70,8 +70,8 @@ func TestDocsGoReadmeRunsEveryExample(t *testing.T) {
 	if whole != 2 {
 		t.Fatalf("got %d whole programs in go/README.md, want 2 (result and error)", whole)
 	}
-	if len(snippets) != 45 {
-		t.Fatalf("got %d function examples in go/README.md, want 45", len(snippets))
+	if len(snippets) != 46 {
+		t.Fatalf("got %d function examples in go/README.md, want 46", len(snippets))
 	}
 	var program strings.Builder
 	program.WriteString(header)
@@ -120,8 +120,8 @@ func TestDocsGoReadmeHasEverySection(t *testing.T) {
 		last = at
 	}
 	for _, label := range []string{"**In plain words:**", "- **Call:**", "- **Inputs:**", "- **Result:**", "- **Errors:**", "- **Example:**", "- **Method:**"} {
-		if got := strings.Count(page, label); got != 45 {
-			t.Errorf("go/README.md: %q appears %d times, want 45", label, got)
+		if got := strings.Count(page, label); got != 46 {
+			t.Errorf("go/README.md: %q appears %d times, want 46", label, got)
 		}
 	}
 }

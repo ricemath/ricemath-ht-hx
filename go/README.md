@@ -120,6 +120,7 @@ Every function takes `float64` or `float32` values. Go finds the type from the a
 - [`ShellTubeCorrectionFactor`](#shelltubecorrectionfactor)
 - [`ShellTubeMaxP`](#shelltubemaxp)
 - [`CorrectionFactor`](#correctionfactor)
+- [`CrossflowBothMixedCorrectionFactor`](#crossflowbothmixedcorrectionfactor)
 - [`Effectiveness`](#effectiveness)
 - [`Rate`](#rate)
 - [`Ntu`](#ntu)
@@ -1276,6 +1277,40 @@ fmt.Printf("%.6f\n", value)
 ```
 
 - **Method:** Uses the shell relation or the ratio of counterflow NTU to the selected arrangement NTU.
+
+### `CrossflowBothMixedCorrectionFactor`
+
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow when both streams can mix. Use it when the end temperatures are known.
+
+- **Call:** `func CrossflowBothMixedCorrectionFactor[T Float](p, r T) (T, error)`. For single precision, write `hthx.CrossflowBothMixedCorrectionFactor[float32](...)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`float64` or `float32`) | none | chosen stream temperature ratio P | finite in [0, 1] |
+| `r` | `T` (`float64` or `float32`) | none | ratio R of the stream temperature changes | finite and at least 0 |
+
+- **Result:** `T`. Correction factor F, with no unit.
+- **Errors:**
+  - Returns an error that matches `ErrInvalidInput` or `ErrNoValue` with `errors.Is`.
+  - Cause: An input is outside its allowed range, or the result is not finite. P times R (or P, when R is at most 1) must be below 1 and below the peak heat share of the arrangement.
+  - Correct: the input that the error names (`Name` of `*InvalidInputError`), or the inputs in the cause.
+- **Example:**
+
+```go
+value, err := hthx.CrossflowBothMixedCorrectionFactor(0.4, 0.5)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6f\n", value)
+```
+
+```text
+0.971569
+```
+
+- **Method:** Divides the counterflow NTU by the both-mixed NTU at the same heat share and capacity ratio.
 
 ### `Effectiveness`
 
