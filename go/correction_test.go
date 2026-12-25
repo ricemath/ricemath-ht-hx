@@ -3,8 +3,9 @@ package hthx
 import (
 	"errors"
 	"math"
-	"ricemath.com/ht-hx/internal/fixture"
 	"testing"
+
+	"ricemath.com/ht-hx/internal/fixture"
 )
 
 func TestShellTubeCorrectionFactorReplay(t *testing.T) {
