@@ -1280,7 +1280,7 @@ fmt.Printf("%.6f\n", value)
 
 ### `CrossflowBothMixedCorrectionFactor`
 
-**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow when both streams can mix. Use it when the end temperatures are known.
+**In plain words:** Finds how much to adjust the counterflow mean temperature difference for crossflow with both fluids mixed. Call `crossflow_both_mixed_correction_factor(p, r)`; it has no options. It is in the module `crossflow_both_mixed_f`.
 
 - **Call:** `func CrossflowBothMixedCorrectionFactor[T Float](p, r T) (T, error)`. For single precision, write `hthx.CrossflowBothMixedCorrectionFactor[float32](...)`.
 - **Inputs:**
