@@ -7,6 +7,7 @@
 #include <inttypes.h>
 #include "xll_abi.h"
 #include "ricemath_hx.h"
+#include "ricemath_ht_hx_uncertain.h"
 int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 XLOPER12 *invoke(FARPROC proc, size_t count, const double *a);
@@ -28,8 +29,14 @@ XLOPER12 *invoke(FARPROC proc, size_t count, const double *a) {
     case 2: { XLOPER12 *(__stdcall *fn)(double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1]); }
     case 3: { XLOPER12 *(__stdcall *fn)(double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2]); }
     case 4: { XLOPER12 *(__stdcall *fn)(double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3]); }
+    case 5: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4]); }
     case 6: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5]); }
     case 7: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); }
+    case 8: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]); }
+    case 9: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8]); }
+    case 10: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9]); }
+    case 11: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10]); }
+    case 12: { XLOPER12 *(__stdcall *fn)(double,double,double,double,double,double,double,double,double,double,double,double); memcpy((void *)&fn, (const void *)&proc, sizeof fn); return fn(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11]); }
     default: return NULL;
     }
 }
@@ -120,11 +127,68 @@ static int native_equal(unsigned long function, const double *a, const double *w
     for (size_t i = 0; i < count; ++i) { if (!same_bits(values[i], want[i])) { return 0; } }
     return 1;
 }
+/* Kind of each function in `names`: P reals only, A arrangement first, T count last. */
+static const char u_kinds[] = "PPPPPPPPPPPPPTTAPPPPAATTTTTTPPPPPAAAA";
+static int u_equal_result(const XLOPER12 *got, const double *want, size_t count) {
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)count || got->val.array.columns != 3 || got->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        const XLOPER12 *value = &got->val.array.lparray[3 * i];
+        const XLOPER12 *spread = &value[1];
+        if (value->xltype != xltypeNum || !same_bits(value->val.num, want[i]) || spread->xltype != xltypeNum || spread->val.num != 0.0) { return 0; }
+    }
+    return count != 0;
+}
+typedef int32_t (*native_P)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef int32_t (*native_A)(int32_t, uint32_t, const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef int32_t (*native_T)(const double *, const double *, const double *, uint32_t, double *, double *, int32_t *, double *, rm_hx_error_detail *);
+typedef void (*any_fn)(void);
+static const struct { const char *name; char kind; size_t nin; any_fn fn; } u_natives[] = {
+#define XLL_UDFU(name, id, kind, nreal, nout, type_text, params, argv, ...) {#name, #kind[0], nreal, (any_fn)rm_hx_##name##_propagate},
+#include "udf_u_list.h"
+#undef XLL_UDFU
+};
+/* The native uncertain call with the same inputs: status, then value, std_dev and note of each output. */
+static int32_t native_u(size_t row, const double *u, double *value, double *spread, int32_t *note) {
+    double v[6]; double s[6]; const size_t nin = u_natives[row].nin; const double *p = u;
+    if (u_natives[row].kind == 'A') { p = u + 2; }
+    for (size_t i = 0; i < nin; ++i) { v[i] = p[2 * i]; s[i] = p[2 * i + 1]; }
+    if (u_natives[row].kind == 'A') { native_A fn; memcpy((void *)&fn, (const void *)&u_natives[row].fn, sizeof fn); return fn((int32_t)u[0], (uint32_t)u[1], v, s, NULL, value, spread, note, NULL, NULL); }
+    if (u_natives[row].kind == 'T') { native_T fn; memcpy((void *)&fn, (const void *)&u_natives[row].fn, sizeof fn); return fn(v, s, NULL, (uint32_t)u[2 * nin], value, spread, note, NULL, NULL); }
+    { native_P fn; memcpy((void *)&fn, (const void *)&u_natives[row].fn, sizeof fn); return fn(v, s, NULL, value, spread, note, NULL, NULL); }
+}
+static int u_equal_native(const XLOPER12 *got, const double *value, const double *spread, const int32_t *note, size_t count) {
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.rows != (int32_t)count || got->val.array.columns != 3 || got->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        const XLOPER12 *cell = &got->val.array.lparray[3 * i];
+        if (cell[0].xltype != xltypeNum || !same_bits(cell[0].val.num, value[i]) || cell[1].xltype != xltypeNum || !same_bits(cell[1].val.num, spread[i]) || cell[2].xltype != xltypeNum || cell[2].val.num != (double)note[i]) { return 0; }
+    }
+    return count != 0;
+}
+/* With a zero standard deviation the uncertain form gives the plain value and a zero spread. It equals the
+ * native uncertain call, and an error of the native call is an error cell. */
+static int u_replay(HMODULE module, unsigned long function, const double *a, size_t argc, const double *want, size_t count, int status) {
+    double u[12] = {0}; size_t n = 0; size_t i; size_t row = 0; char symbol[140]; FARPROC proc; const char kind = u_kinds[function];
+    double value[3] = {0}; double spread[3] = {0}; int32_t note[3] = {0}; int32_t native;
+    (void)snprintf(symbol, sizeof symbol, "xll_%s_u", names[function]);
+    proc = GetProcAddress(module, symbol);
+    while (row < sizeof u_natives / sizeof u_natives[0] && strcmp(u_natives[row].name, names[function]) != 0) { ++row; }
+    if (proc == NULL || row == sizeof u_natives / sizeof u_natives[0] || u_natives[row].kind != kind) { return 0; }
+    for (i = 0; i < argc; ++i) {
+        const int is_int = (kind == 'A' && i < 2) || (kind == 'T' && i + 1 == argc);
+        u[n++] = a[i];
+        if (!is_int) { u[n++] = 0.0; }
+    }
+    if (status != 0) { return equal_result(invoke(proc, n, u), NULL, 0, status); }
+    native = native_u(row, u, value, spread, note);
+    if (native != RM_HX_OK) { return equal_result(invoke(proc, n, u), NULL, 0, native); }
+    for (i = 0; i < count; ++i) { if (!same_bits(value[i], want[i]) || spread[i] != 0.0) { return 0; } }
+    return u_equal_native(invoke(proc, n, u), value, spread, note, count);
+}
 static void replay_row(HMODULE module, const char *line, unsigned long *total, unsigned long *replayed, unsigned long *skipped, unsigned long *differences, unsigned long *end, int *ended, unsigned char *seen) {
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
         char fn_text[16]; char status_text[16];
         unsigned long function; unsigned long status;
-        double a[8] = {0}; double want[8] = {0};
+        double a[12] = {0}; double want[8] = {0};
         size_t argc = 0; size_t count = 0;
         FARPROC proc;
         char symbol[128];
@@ -142,7 +206,35 @@ static void replay_row(HMODULE module, const char *line, unsigned long *total, u
         if (!equal_result(invoke(proc, argc, a), want, count, (int)status) || (status == 0 && !native_equal(function, a, want, count))) {
             if (*differences < 10) { fprintf(stderr, "%s: %s differs\n", at, symbol); }
             ++*differences;
-        } else if (status == 0) { seen[function] = 1; }
+        } else if (status == 0) { seen[function] |= 1; }
+        if (!u_replay(module, function, a, argc, want, count, (int)status)) {
+            if (*differences < 10) { fprintf(stderr, "%s: %s_u differs\n", at, symbol); }
+            ++*differences;
+        } else if (status == 0) { seen[function] |= 2; }
+}
+/* Functions of the F factor row have no rows in the results file: the uncertain form with a zero
+ * standard deviation must give the native plain value, a zero spread and no note. */
+typedef int32_t (*plain_two)(double, double, double *, rm_hx_error_detail *);
+static int u_extra_replay(HMODULE module) {
+    static const struct { const char *name; plain_two fn; double a0; double a1; } rows[] = {
+#define EXTRA(n, x, y) {#n, rm_hx_##n, x, y},
+        EXTRA(crossflow_both_mixed_correction_factor, 0.4, 0.5)
+        EXTRA(shell_f_p, 1.0, 0.5) EXTRA(shell_f_ntu1, 0.4, 0.5) EXTRA(shell_f_correction_factor, 0.4, 0.5)
+        EXTRA(shell_j_p, 1.0, 0.5) EXTRA(shell_j_ntu1, 0.4, 0.5) EXTRA(shell_j_correction_factor, 0.4, 0.5)
+        EXTRA(shell_x_p, 1.0, 0.5) EXTRA(shell_x_ntu1, 0.4, 0.5) EXTRA(shell_x_correction_factor, 0.4, 0.5)
+        EXTRA(shell_j2_p, 1.0, 0.5) EXTRA(shell_j2_ntu1, 0.4, 0.5) EXTRA(shell_j2_correction_factor, 0.4, 0.5)
+#undef EXTRA
+    };
+    int failures = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        char symbol[140]; double want = 0; FARPROC proc; const double u[4] = {rows[i].a0, 0.0, rows[i].a1, 0.0};
+        (void)snprintf(symbol, sizeof symbol, "xll_%s_u", rows[i].name);
+        proc = GetProcAddress(module, symbol);
+        if (proc == NULL || rows[i].fn(rows[i].a0, rows[i].a1, &want, NULL) != RM_HX_OK || !u_equal_result(invoke(proc, 4, u), &want, 1)) {
+            fprintf(stderr, "no valid replay: %s\n", symbol); ++failures;
+        }
+    }
+    return failures;
 }
 int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
@@ -160,8 +252,11 @@ int replay(HMODULE module, const char *path) {
     for (i = 0; i < 37; ++i) {
         char symbol[128];
         (void)snprintf(symbol, sizeof symbol, "xll_%s", names[i]);
-        if (GetProcAddress(module, symbol) != NULL && !seen[i]) { fprintf(stderr, "no valid replay: %s\n", symbol); ++differences; }
+        if (GetProcAddress(module, symbol) != NULL && !(seen[i] & 1)) { fprintf(stderr, "no valid replay: %s\n", symbol); ++differences; }
+        (void)snprintf(symbol, sizeof symbol, "xll_%s_u", names[i]);
+        if (GetProcAddress(module, symbol) == NULL || !(seen[i] & 2)) { fprintf(stderr, "no valid replay: %s\n", symbol); ++differences; }
     }
+    differences += (unsigned long)u_extra_replay(module);
     printf("XLL replay: %lu rows, %lu unregistered, %lu differences (%lu total)\n", replayed, skipped, differences, total);
     return differences != 0;
 }

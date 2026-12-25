@@ -11,7 +11,7 @@ int equal_result(const XLOPER12 *got, const double *want, size_t count, int stat
 __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 static int registered, unregistered, failures;
 static HMODULE library;
-static char registered_names[64][128];
+static char registered_names[128][128];
 static int text(const XLOPER12 *op, char *dest, size_t cap) {
     size_t i; size_t n;
     if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL) { return 0; }
@@ -40,10 +40,10 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlfUnregister) { ++unregistered; return xlretSuccess; }
     if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (fn == xlfRegister && count >= 10 && registered < 64) { return register_check(count, args, out); }
+    if (fn == xlfRegister && count >= 10 && registered < 128) { return register_check(count, args, out); }
     return xlretFailed;
 }
-static int coverage(const char *path) {
+static int coverage(const char *path, const char *header_suffix, const char *symbol_suffix) {
     FILE *file = fopen(path, "r");
     char line[1024];
     int missing = 0;
@@ -51,14 +51,39 @@ static int coverage(const char *path) {
     while (fgets(line, sizeof line, file) != NULL) {
         char name[128]; char symbol[128];
         int i; int found = 0;
+        size_t length;
         if (sscanf(line, "int32_t rm_hx_%127[a-z0-9_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        (void)snprintf(symbol, sizeof symbol, "xll_%.*s", 120, name);
+        length = strlen(name);
+        if (header_suffix[0] != '\0') {
+            const size_t suffix = strlen(header_suffix);
+            if (length <= suffix || strcmp(name + length - suffix, header_suffix) != 0) { continue; }
+            name[length - suffix] = '\0';
+        }
+        (void)snprintf(symbol, sizeof symbol, "xll_%.*s%s", 100, name, symbol_suffix);
         for (i = 0; i < registered; ++i) { if (strcmp(symbol, registered_names[i]) == 0) { found = 1; } }
         if (!found) { fprintf(stderr, "missing UDF: rm_hx_%s\n", name); ++missing; }
     }
     if (ferror(file)) { ++missing; }
     if (fclose(file) != 0) { ++missing; }
     return missing;
+}
+static int invalid_u_checks(void) {
+    const double invalid[] = {-1, 0.5, 4294967296.0, INFINITY, NAN};
+    FARPROC shell = GetProcAddress(library, "xll_shell_tube_effectiveness_u");
+    FARPROC arrangement = GetProcAddress(library, "xll_effectiveness_u");
+    FARPROC counter = GetProcAddress(library, "xll_counterflow_effectiveness_u");
+    const double negative_sd[] = {1, -0.1, 0.5, 0}; const double nan_input[] = {NAN, 0, 0.5, 0}; const double nan_sd[] = {1, NAN, 0.5, 0};
+    int errors = 0;
+    errors += !equal_result(invoke(counter, 4, negative_sd), NULL, 0, 1);
+    errors += !equal_result(invoke(counter, 4, nan_input), NULL, 0, 1);
+    errors += !equal_result(invoke(counter, 4, nan_sd), NULL, 0, 1);
+    for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
+        const double a[] = {1, 0, 0.5, 0, invalid[i]}; double b[] = {invalid[i], 1, 1, 0, 0.5, 0};
+        errors += !equal_result(invoke(shell, 5, a), NULL, 0, 1);
+        errors += !equal_result(invoke(arrangement, 6, b), NULL, 0, 1);
+        b[0] = 0; b[1] = invalid[i]; errors += !equal_result(invoke(arrangement, 6, b), NULL, 0, 1);
+    }
+    return errors;
 }
 static int invalid_integer_checks(void) {
     const double invalid[] = {-1, 0.5, 4294967296.0, INFINITY, NAN};
@@ -75,17 +100,18 @@ static int invalid_integer_checks(void) {
 }
 int main(int argc, char **argv) {
     int (__stdcall *open_fn)(void); int (__stdcall *close_fn)(void);
-    if (argc != 5) { fprintf(stderr, "usage: harness xll results fixtures header\n"); return 1; }
+    if (argc != 6) { fprintf(stderr, "usage: harness xll results fixtures header uncertain_header\n"); return 1; }
     library = LoadLibraryA(argv[1]);
     if (library == NULL) { fprintf(stderr, "cannot load XLL: %lu\n", GetLastError()); return 1; }
     { FARPROC proc = GetProcAddress(library, "xlAutoOpen"); memcpy((void *)&open_fn, (const void *)&proc, sizeof open_fn); }
     { FARPROC proc = GetProcAddress(library, "xlAutoClose"); memcpy((void *)&close_fn, (const void *)&proc, sizeof close_fn); }
     if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
-    failures += coverage(argv[4]);
-    failures += registered != 50;
+    failures += coverage(argv[4], "", "");
+    failures += coverage(argv[5], "_propagate", "_u");
+    failures += registered != 100;
     failures += docs_check(library, registered, (const char (*)[128])registered_names);
     failures += replay(library, argv[2]);
-    if (registered == 50) { failures += invalid_integer_checks(); }
+    if (registered == 100) { failures += invalid_integer_checks(); failures += invalid_u_checks(); }
     failures += !close_fn(); failures += unregistered != registered;
     if (!FreeLibrary(library)) { ++failures; }
     printf("XLL registration: %d rows; %d failures\n", registered, failures);
