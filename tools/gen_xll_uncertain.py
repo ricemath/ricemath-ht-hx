@@ -38,6 +38,9 @@ def _load_fortran_generator() -> types.ModuleType:
     """Load the sibling generator by path: `python -I` has no script folder on sys.path."""
     path = pathlib.Path(__file__).resolve().with_name("gen_fortran_uncertain.py")
     spec = importlib.util.spec_from_file_location("gen_fortran_uncertain", path)
+    if spec is None or spec.loader is None:
+        message = f"cannot load {path}"
+        raise ImportError(message)  # noqa: TRY003
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
