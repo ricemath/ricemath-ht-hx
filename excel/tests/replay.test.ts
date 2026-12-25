@@ -59,7 +59,7 @@ await test("Given native rows, when replayed through Excel, then bits and mapped
     assert.ok(fn, `missing custom function: ${name}`);
     const args = numbers(input);
     if (Number(status) === 0) {
-      assert.equal(source.error, "-", at);
+      assert.equal(source.error ?? "-", "-", at); // The shell files hold values only.
       const value = fn(...args);
       const values = typeof value === "number" ? [value] : value[0];
       assert.ok(values, at);
