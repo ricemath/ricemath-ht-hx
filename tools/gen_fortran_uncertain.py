@@ -5,6 +5,8 @@ capi/include/ricemath_ht_hx_uncertain.h. Writes fortran/src/ricemath_hx_uncertai
 fortran/test/test_uncertain_reference.f90. With --check it writes nothing and exits 1 when a
 file differs. Do not edit the generated files by hand.
 """
+from __future__ import annotations
+
 import pathlib
 import re
 import sys
@@ -17,11 +19,13 @@ OUT_TEST = ROOT / "fortran/test/test_uncertain_reference.f90"
 FNS = {"plain": "plain_fn", "arr": "arr_fn", "tail": "tail_fn"}
 
 
-def plain_procedures():
+def plain_procedures() -> dict[str, list[tuple[str, str]]]:
     """Name -> ordered (argument, type) of each plain f64 subroutine, without value and err."""
     text = PLAIN.read_text()
     result = {}
-    pattern = re.compile(r"^  subroutine (\w+)_f64\(([^)]*)\)\n((?:    .*\n)+?)  end subroutine", re.MULTILINE)
+    pattern = re.compile(
+        r"^  subroutine (\w+)_f64\(([^)]*)\)\n((?:    .*\n)+?)  end subroutine", re.MULTILINE
+    )
     for m in pattern.finditer(text):
         types = {}
         for line in m.group(3).splitlines():
@@ -33,7 +37,7 @@ def plain_procedures():
     return result
 
 
-def exports():
+def exports() -> dict[str, tuple[str, int, int]]:
     """Name -> (kind, inputs, outputs) of each f64 `_propagate` export."""
     found = {}
     pattern = r"rm_hx_(\w+)_propagate\(([^)]*)\); /\* (\d+) in, (\d+) out \*/"
@@ -44,7 +48,8 @@ def exports():
     return found
 
 
-def procedures():
+def procedures() -> list[tuple]:
+    """Return (name, kind, plain arguments, reals, ints, outputs) for each exported procedure."""
     plain = plain_procedures()
     ex = exports()
     out = []
@@ -55,7 +60,8 @@ def procedures():
         reals = [a for a, t in plain[name] if t.startswith("real")]
         ints = [a for a, t in plain[name] if t == "integer"]
         if len(reals) != n_in:
-            raise SystemExit(f"{name}: {len(reals)} real arguments, header says {n_in}")
+            msg = f"{name}: {len(reals)} real arguments, header says {n_in}"
+            raise SystemExit(msg)
         out.append((name, kind, plain[name], reals, ints, n_out))
     return out
 
@@ -232,13 +238,22 @@ end module ricemath_hx_uncertain
 """
 
 
-def procedure(name, kind, plain_args, reals, ints, n_out):
+def procedure(  # noqa: PLR0913, PLR0917
+    name: str,
+    kind: str,
+    plain_args: list[tuple[str, str]],
+    reals: list[str],
+    ints: list[str],
+    n_out: int,
+) -> list[str]:
+    """Return the lines of the uncertain overload of one plain procedure."""
     dummies = [a for a, _ in plain_args]
-    L = [f"  subroutine {name}_unc({', '.join(dummies + ['value', 'err', 'corr'])})"]
+    L = [f"  subroutine {name}_unc({', '.join([*dummies, 'value', 'err', 'corr'])})"]
     if ints:
         L.append(f"    integer, intent(in) :: {', '.join(ints)}")
     L.append(f"    type(hx_measured), intent(in) :: {', '.join(reals)}")
-    L += ["    type(hx_uncertain), intent(inout) :: value" + ("" if n_out == 1 else f"({n_out})"),
+    out_shape = "" if n_out == 1 else f"({n_out})"
+    L += ["    type(hx_uncertain), intent(inout) :: value" + out_shape,
           "    type(hx_error), intent(out) :: err",
           "    real(c_double), intent(in), optional :: corr(:, :)",
           f"    type(hx_uncertain) :: w({n_out})"]
@@ -252,8 +267,8 @@ def procedure(name, kind, plain_args, reals, ints, n_out):
     return L
 
 
-def wrap(line):
-    """Breaks a long line at ', ' with Fortran continuation lines."""
+def wrap(line: str) -> list[str]:
+    """Break a long line at ', ' with Fortran continuation lines."""
     out = []
     while len(line) > 110:
         cut = line.rfind(", ", 0, 100)
@@ -261,13 +276,16 @@ def wrap(line):
             break
         out.append(line[:cut + 1] + " &")
         line = "        " + line[cut + 2:]
-    return out + [line]
+    return [*out, line]
 
 
-def build_module(procs):
+def build_module(procs: list[tuple]) -> str:
+    """Return the text of the uncertain module."""
     L = [HEAD.rstrip("\n")]
-    for p in procs:
-        L.append(f'  procedure({FNS[p[1]]}), bind(c, name="rm_hx_{p[0]}_propagate") :: c_{p[0]}')
+    L.extend(
+        f'  procedure({FNS[p[1]]}), bind(c, name="rm_hx_{p[0]}_propagate") :: c_{p[0]}'
+        for p in procs
+    )
     L.append("")
     for p in procs:
         L += [f"  interface {p[0]}", f"    module procedure {p[0]}_unc", f"  end interface {p[0]}"]
@@ -425,12 +443,13 @@ contains
 """
 
 
-def test_case(p):
+def test_case(p: tuple) -> list[str]:
+    """Return the lines of the replay case of one procedure."""
     name, kind, _, reals, _, n_out = p
     n = len(reals)
     if kind == "arr" or n_out != 1 or n > 2:
         return []
-    def a(v):
+    def a(v: str) -> str:
         return ", ".join(f"{v}({i + 1})" for i in range(n))
     cnt = ", cnt" if kind == "tail" else ""
     ids, lks = ("id", "lk") if n == 2 else ("id(1:1, 1:1)", "lk(1:1, 1:1)")
@@ -455,14 +474,16 @@ end program test_uncertain_reference
 """
 
 
-def build_test(procs):
+def build_test(procs: list[tuple]) -> str:
+    """Return the text of the reference replay test."""
     cases = []
     for p in procs:
         cases += test_case(p)
     return TEST_HEAD + "\n".join(cases) + "\n" + TEST_TAIL
 
 
-def main():
+def main() -> int:
+    """Write the generated files, or with --check compare them."""
     procs = procedures()
     files = {OUT_MODULE: build_module(procs), OUT_TEST: build_test(procs)}
     bad = False
