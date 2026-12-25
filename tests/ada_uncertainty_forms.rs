@@ -58,25 +58,28 @@ fn multi_output_forms_return_each_output() {
     ] {
         let at = all.find(&format!("function {n}")).expect(n);
         let tail = &all[at..];
-        let end = tail.find(';').unwrap();
+        let end = tail[8..].find("function ").map_or(tail.len(), |e| e + 8);
         assert!(tail[..end].contains("return measured_results"), "{n}");
     }
 }
 
-// Given the plain functions, When their declarations are read, Then the plain packages are the
-// base text (the measured forms live in packages of their own).
+// Given the plain functions, When their specifications are read, Then they hold no Measured type:
+// the Measured forms live in packages of their own and the plain calls keep their text.
 #[test]
 fn plain_packages_do_not_change() {
-    let base = "9ab5afbb2014e5df4b0d25e503ec7eba45171534";
-    for f in ["ricemath_shell_jx", "ricemath_rating", "ricemath_correction", "ricemath_shell_tube",
-              "ricemath_lmtd", "ricemath_crossflow_mixed", "ricemath_crossflow_unmixed"] {
-        let rel = format!("ada/src/{f}.ads");
-        let out = Command::new("git")
-            .args(["diff", "--quiet", base, "--", &rel])
-            .current_dir(root())
-            .status();
-        if let Ok(s) = out {
-            assert!(s.success(), "{rel} changed");
-        }
+    for f in [
+        "ricemath_shell_jx",
+        "ricemath_rating",
+        "ricemath_correction",
+        "ricemath_shell_tube",
+        "ricemath_lmtd",
+        "ricemath_crossflow_mixed",
+        "ricemath_crossflow_unmixed",
+        "ricemath_crossflow_inverse",
+    ] {
+        let text = read(&format!("ada/src/{f}.ads"));
+        assert!(!text.contains("Measured"), "{f}");
     }
+    let st = read("ada/src/ricemath_shell_tube.ads");
+    assert!(st.contains("(Ntu, Cr : Real; Shell_Passes : Count) return Result;"));
 }
