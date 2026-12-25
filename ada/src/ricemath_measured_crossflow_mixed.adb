@@ -12,7 +12,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Cmax_Mixed_Effectiveness;
 
    function Crossflow_Cmax_Mixed_Effectiveness
@@ -31,7 +35,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Cmin_Mixed_Effectiveness;
 
    function Crossflow_Cmin_Mixed_Effectiveness
@@ -50,7 +58,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Both_Mixed_Effectiveness;
 
    function Crossflow_Both_Mixed_Effectiveness
@@ -69,7 +81,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Cmax_Mixed_Ntu;
 
    function Crossflow_Cmax_Mixed_Ntu
@@ -88,7 +104,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Cmin_Mixed_Ntu;
 
    function Crossflow_Cmin_Mixed_Ntu
@@ -107,7 +127,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Both_Mixed_Ntu;
 
    function Crossflow_Both_Mixed_Ntu
@@ -127,7 +151,11 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (1, 2, "cr", "u", Call);
    begin
-      return Run ([Cr.Value, others => 0.0], [Cr.Std_Dev, others => 0.0], Identity (1));
+      return
+        Run
+          ([Cr.Value, others => 0.0],
+           [Cr.Std_Dev, others => 0.0],
+           Identity (1));
    end Crossflow_Both_Mixed_Peak;
 
 end Ricemath_Measured_Crossflow_Mixed;

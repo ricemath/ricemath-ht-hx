@@ -12,7 +12,11 @@ package body Ricemath_Measured_Rating is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Effectiveness;
 
    function Effectiveness
@@ -31,7 +35,11 @@ package body Ricemath_Measured_Rating is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Ntu;
 
    function Ntu
@@ -50,7 +58,11 @@ package body Ricemath_Measured_Rating is
       function Run is new Propagate
         (5, 1, "t_hot_in,t_cold_in,c_hot,c_cold,duty", "xxppp", Call);
    begin
-      return Run ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Duty.Value, others => 0.0], [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Duty.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Duty.Value, others => 0.0],
+           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Duty.Std_Dev, others => 0.0],
+           Corr) (1);
    end Size_Ua;
 
    function Size_Ua
@@ -70,7 +82,11 @@ package body Ricemath_Measured_Rating is
       function Run is new Propagate
         (5, 3, "t_hot_in,t_cold_in,c_hot,c_cold,ua", "xxppp", Call);
    begin
-      return Run ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, others => 0.0], [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, others => 0.0], Corr);
+      return
+        Run
+          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, others => 0.0],
+           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, others => 0.0],
+           Corr);
    end Rate;
 
    function Rate
@@ -90,7 +106,11 @@ package body Ricemath_Measured_Rating is
       function Run is new Propagate
         (6, 2, "t_hot_in,t_cold_in,c_hot,c_cold,ua,z", "xxpppu", Call);
    begin
-      return Run ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, Z.Value], [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, Z.Std_Dev], Corr);
+      return
+        Run
+          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, Z.Value],
+           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, Z.Std_Dev],
+           Corr);
    end Counterflow_Temperatures_At;
 
    function Counterflow_Temperatures_At
@@ -110,7 +130,11 @@ package body Ricemath_Measured_Rating is
       function Run is new Propagate
         (6, 2, "t_hot_in,t_cold_in,c_hot,c_cold,ua,z", "xxpppu", Call);
    begin
-      return Run ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, Z.Value], [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, Z.Std_Dev], Corr);
+      return
+        Run
+          ([T_Hot_In.Value, T_Cold_In.Value, C_Hot.Value, C_Cold.Value, Ua.Value, Z.Value],
+           [T_Hot_In.Std_Dev, T_Cold_In.Std_Dev, C_Hot.Std_Dev, C_Cold.Std_Dev, Ua.Std_Dev, Z.Std_Dev],
+           Corr);
    end Parallel_Flow_Temperatures_At;
 
    function Parallel_Flow_Temperatures_At

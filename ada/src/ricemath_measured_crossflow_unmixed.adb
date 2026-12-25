@@ -12,7 +12,11 @@ package body Ricemath_Measured_Crossflow_Unmixed is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Unmixed_Effectiveness;
 
    function Crossflow_Unmixed_Effectiveness
@@ -31,7 +35,11 @@ package body Ricemath_Measured_Crossflow_Unmixed is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Unmixed_Effectiveness_Approx;
 
    function Crossflow_Unmixed_Effectiveness_Approx

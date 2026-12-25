@@ -12,7 +12,11 @@ package body Ricemath_Measured_Crossflow_Inverse is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Unmixed_Ntu;
 
    function Crossflow_Unmixed_Ntu

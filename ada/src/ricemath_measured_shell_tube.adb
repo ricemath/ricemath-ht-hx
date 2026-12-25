@@ -12,7 +12,11 @@ package body Ricemath_Measured_Shell_Tube is
       function Run is new Propagate
         (2, 1, "ntu,cr", "pu", Call);
    begin
-      return Run ([Ntu.Value, Cr.Value, others => 0.0], [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Ntu.Value, Cr.Value, others => 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Shell_Tube_Effectiveness;
 
    function Shell_Tube_Effectiveness
@@ -31,7 +35,11 @@ package body Ricemath_Measured_Shell_Tube is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Shell_Tube_Ntu;
 
    function Shell_Tube_Ntu
@@ -50,7 +58,11 @@ package body Ricemath_Measured_Shell_Tube is
       function Run is new Propagate
         (2, 1, "unit_effectiveness,cr", "uu", Call);
    begin
-      return Run ([Unit_Effectiveness.Value, Cr.Value, others => 0.0], [Unit_Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Unit_Effectiveness.Value, Cr.Value, others => 0.0],
+           [Unit_Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Series_Counterflow_Effectiveness;
 
    function Series_Counterflow_Effectiveness
@@ -69,7 +81,11 @@ package body Ricemath_Measured_Shell_Tube is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Series_Counterflow_Unit_Effectiveness;
 
    function Series_Counterflow_Unit_Effectiveness
@@ -88,7 +104,11 @@ package body Ricemath_Measured_Shell_Tube is
       function Run is new Propagate
         (2, 1, "unit_effectiveness,cr", "uu", Call);
    begin
-      return Run ([Unit_Effectiveness.Value, Cr.Value, others => 0.0], [Unit_Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Unit_Effectiveness.Value, Cr.Value, others => 0.0],
+           [Unit_Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Series_Parallel_Effectiveness;
 
    function Series_Parallel_Effectiveness
@@ -107,7 +127,11 @@ package body Ricemath_Measured_Shell_Tube is
       function Run is new Propagate
         (2, 1, "effectiveness,cr", "uu", Call);
    begin
-      return Run ([Effectiveness.Value, Cr.Value, others => 0.0], [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([Effectiveness.Value, Cr.Value, others => 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, others => 0.0],
+           Corr) (1);
    end Series_Parallel_Unit_Effectiveness;
 
    function Series_Parallel_Unit_Effectiveness

@@ -12,7 +12,11 @@ package body Ricemath_Measured_Correction is
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
-      return Run ([P.Value, R.Value, others => 0.0], [P.Std_Dev, R.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([P.Value, R.Value, others => 0.0],
+           [P.Std_Dev, R.Std_Dev, others => 0.0],
+           Corr) (1);
    end Shell_Tube_Correction_Factor;
 
    function Shell_Tube_Correction_Factor
@@ -31,7 +35,11 @@ package body Ricemath_Measured_Correction is
       function Run is new Propagate
         (1, 1, "r", "p", Call);
    begin
-      return Run ([R.Value, others => 0.0], [R.Std_Dev, others => 0.0], Identity (1)) (1);
+      return
+        Run
+          ([R.Value, others => 0.0],
+           [R.Std_Dev, others => 0.0],
+           Identity (1)) (1);
    end Shell_Tube_Max_P;
 
    function Correction_Factor
@@ -45,7 +53,11 @@ package body Ricemath_Measured_Correction is
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
-      return Run ([P.Value, R.Value, others => 0.0], [P.Std_Dev, R.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([P.Value, R.Value, others => 0.0],
+           [P.Std_Dev, R.Std_Dev, others => 0.0],
+           Corr) (1);
    end Correction_Factor;
 
    function Correction_Factor
@@ -64,7 +76,11 @@ package body Ricemath_Measured_Correction is
       function Run is new Propagate
         (2, 1, "p,r", "up", Call);
    begin
-      return Run ([P.Value, R.Value, others => 0.0], [P.Std_Dev, R.Std_Dev, others => 0.0], Corr) (1);
+      return
+        Run
+          ([P.Value, R.Value, others => 0.0],
+           [P.Std_Dev, R.Std_Dev, others => 0.0],
+           Corr) (1);
    end Crossflow_Both_Mixed_Correction_Factor;
 
    function Crossflow_Both_Mixed_Correction_Factor
