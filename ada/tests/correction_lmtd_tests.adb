@@ -95,6 +95,37 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          if Kind = 0 then Assert (Count = 405 and Errors = (if Real'Machine_Mantissa = 24 then 72 else 71), "base counts");
          elsif Kind = 2 then Assert (Count = 509 and Errors = 29, "mean counts"); end if;
       end Replay_File;
+      --  Given both_mixed_f*.tsv, when each row runs, then F is within 4096 eps or the named error is returned.
+      procedure Both_Mixed_Replay is
+         Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+         Data : constant F.Table := F.Read ("../tests/data/both_mixed_f" & Suffix);
+         Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+         Count : Natural := 0;
+      begin
+         for Row of Data.Rows loop
+            declare
+               Got : constant Result := Crossflow_Both_Mixed_Correction_Factor
+                 (F.Number (F.Get (Data, Row, "p")), F.Number (F.Get (Data, Row, "r")));
+               Key : constant String := F.Get (Data, Row, "error");
+            begin
+               if Key = "-" then
+                  declare
+                     O : constant Long_Float := F.Oracle (F.Get (Data, Row, "o"));
+                     Y : constant Long_Float := Long_Float (Got.Value);
+                  begin
+                     Assert (Got.Ok, "value row " & Row.Line'Image);
+                     Assert (abs (Y - O) <= 4096.0 * Eps * O and then Y <= 1.0 + 4.0 * Eps, "both-mixed F " & Row.Line'Image);
+                  end;
+               elsif Key = "NoValue" then
+                  Bad (Got);
+               else
+                  Bad (Got, Key (Key'First + 13 .. Key'Last));
+               end if;
+               Count := Count + 1;
+            end;
+         end loop;
+         Assert (Count >= 20, "both-mixed rows");
+      end Both_Mixed_Replay;
       type Grid is array (Positive range <>) of Real;
       procedure Properties is
          Limit, Prev, Y, Z, A, B, P : Real;
@@ -164,6 +195,11 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
          Bad (Shell_Tube_Correction_Factor (0.0, Nan, 0), "r");
          Bad (Shell_Tube_Correction_Factor (0.0, 0.0, 0), "shell_passes");
          Bad (Correction_Factor ((Kind => Crossflow_Both_Mixed), 0.0, 0.0), "arrangement");
+         Assert (Got (Crossflow_Both_Mixed_Correction_Factor (0.0, 0.7)) = 1.0, "both-mixed zero P");
+         Bad (Crossflow_Both_Mixed_Correction_Factor (-0.1, 0.5), "p");
+         Bad (Crossflow_Both_Mixed_Correction_Factor (Nan, 0.5), "p");
+         Bad (Crossflow_Both_Mixed_Correction_Factor (0.5, -1.0), "r");
+         Bad (Crossflow_Both_Mixed_Correction_Factor (0.9, 2.0));
          Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), Nan, 0.0, 0.0, 0.0, -1.0), "t_hot_in");
          Bad (Ua_From_Temperatures ((Kind => Crossflow_Both_Mixed), 100.0, 80.0, 20.0, 40.0, -1.0), "duty");
       end Properties;
@@ -171,6 +207,7 @@ procedure Correction_Lmtd_Tests with SPARK_Mode => Off is
       Replay_File ("../tests/fixtures/values", 0);
       Replay_File ("../tests/data/correction_any", 1);
       Replay_File ("../tests/data/mean_difference", 2);
+      Both_Mixed_Replay;
       Properties;
    end Checks;
    procedure Single is new Checks (Float);
