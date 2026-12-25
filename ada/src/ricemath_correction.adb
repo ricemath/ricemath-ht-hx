@@ -126,4 +126,35 @@ package body Ricemath_Correction is
              Mixed.Crossflow_Cmin_Mixed_Ntu (V, Cr));
       return (if not Na.Ok then Na else Value (Nc.Value / Na.Value));
    end Correction_Factor;
+   function Crossflow_Both_Mixed_Correction_Factor (P, R : Real) return Result
+   is
+      Check : constant Result := Check_Inputs (P, R);
+      V, Cr : Real;
+      C, B  : Result;
+   begin
+      if not Check.Ok then
+         return Check;
+      elsif P = 0.0 then
+         return Value (1.0);
+      end if;
+      if R <= 1.0 then
+         V := P;
+         Cr := R;
+      else
+         V := P * R;
+         Cr := 1.0 / R;
+      end if;
+      if V >= 1.0 then
+         return No ("P times R is at or above 1");
+      end if;
+      C := Flow.Counterflow_Ntu (V, Cr);
+      if not C.Ok then
+         return C;
+      end if;
+      B := Mixed.Crossflow_Both_Mixed_Ntu (V, Cr);
+      if not B.Ok then
+         return B;
+      end if;
+      return Value (C.Value / B.Value);
+   end Crossflow_Both_Mixed_Correction_Factor;
 end Ricemath_Correction;
