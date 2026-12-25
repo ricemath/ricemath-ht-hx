@@ -142,3 +142,9 @@ For the steps, see [python-install.md](python-install.md).
 - The Rust `Arrangement` enum is the Python `Arrangement` `IntEnum`. The Rust `ShellTube { shell_passes }` is the code `SHELL_TUBE` and the argument `shell_passes`.
 - A Rust `Error` is an exception class of the table above.
 - The package does no unit conversion. Use one temperature unit and one capacity-rate unit.
+
+## Source package and free-threaded Python
+
+The source package is made with `maturin sdist`. It holds the Rust sources of the core crate, `capi/` and `python/pyo3/`, and no built library; the pyo3 module links the C functions in and keeps them with `python/pyo3/src/keep.rs`, which `tools/gen_keep.py` writes from the C headers.
+The ctypes layer looks for the C library last in the file of the pyo3 module, so an install from the source package needs no `_lib/` folder.
+Free-threaded wheels (3.14t) are built with `--no-default-features --features free-threaded`, because PyO3 has no abi3 for the free-threaded build; the module declares `gil_used = false`.

@@ -2,6 +2,7 @@
 """Find and load the C library, and describe its functions for ctypes."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from functools import cache
@@ -162,15 +163,27 @@ def _file_name() -> str:
     return "libricemath_ht_hx_capi.so"
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module (found without an import), or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin or not Path(spec.origin).is_file():
+        return None
+    return Path(spec.origin)
+
+
 @cache
 def load() -> ctypes.CDLL:
     """Load the C library and declare its prototypes.
 
     The search order is: the path in `RICEMATH_HT_HX_LIB`, then `_lib/` next to
-    this file (an installed wheel), then `target/release/` of the checkout.
+    this file (an installed wheel), then `target/release/` of the checkout, then the file of the pyo3 module (a
+    source package install keeps the C functions in that file).
 
     Raises:
-        LibraryNotFoundError: the file is missing from all three places.
+        LibraryNotFoundError: the file is missing from all four places.
 
     """
     bundled = Path(__file__).resolve().parent / "_lib" / _file_name()
@@ -182,8 +195,16 @@ def load() -> ctypes.CDLL:
         path = bundled
     else:
         path = default
+    module = None
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}, or {bundled}, or {default}"
+        module = _module_file()
+        if module is not None:
+            path = module
+    if not path.is_file():
+        msg = (
+            f"C library not found: {ENV}={given!r}, or {bundled}, or {default}, "
+            f"or the pyo3 module file ({module})"
+        )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
     for name, sig in PROTOTYPES.items():
