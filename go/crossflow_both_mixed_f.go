@@ -6,7 +6,7 @@ package hthx
 // Errors: InvalidInputError (p then r), NoValueError (P R at or above 1, or above the
 // peak effectiveness), NoConvergenceError.
 func CrossflowBothMixedCorrectionFactor[T Float](p, r T) (T, error) {
-	if !(isFinite(p) && p >= 0 && p <= 1) {
+	if !isFinite(p) || p < 0 || p > 1 {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be finite and in [0, 1]"}
 	}
 	if err := checkNonNegative("r", r); err != nil {

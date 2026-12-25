@@ -128,7 +128,7 @@ func matMul[T Float](a, b *mat3[T]) mat3[T] {
 		for j := range c[i] {
 			var s T
 			for k := range a[i] {
-				s = s + T(a[i][k]*b[k][j])
+				s += T(a[i][k] * b[k][j])
 			}
 			c[i][j] = s
 		}

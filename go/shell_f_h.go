@@ -43,7 +43,7 @@ func checkNtu1R[T Float](ntu1, r T) error {
 }
 
 func checkPR[T Float](p, r T) error {
-	if !(isFinite(p) && p >= 0 && p <= 1) {
+	if !isFinite(p) || p < 0 || p > 1 {
 		return &InvalidInputError{Name: "p", Reason: "must be finite, at least 0 and at most 1"}
 	}
 	return checkNonNegative("r", r)
