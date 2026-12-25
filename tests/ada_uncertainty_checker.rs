@@ -100,6 +100,9 @@ fn first_half_progress_is_listed() {
     } else {
         assert_eq!(code, 1);
         assert!(!out.contains("counterflow_ntu\n") && !out.contains("parallel_flow_ntu\n"));
-        assert!(!out.contains("counterflow_lmtd\n") && !out.contains("log_mean_temperature_difference\n"));
+        assert!(
+            !out.contains("counterflow_lmtd\n")
+                && !out.contains("log_mean_temperature_difference\n")
+        );
     }
 }
