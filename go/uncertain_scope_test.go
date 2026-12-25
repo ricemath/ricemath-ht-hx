@@ -43,10 +43,7 @@ func goName(rust string) string {
 }
 
 func TestScopeComplete(t *testing.T) {
-	page, err := os.ReadFile("../docs/uncertainty-scope.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	page := repoFile(t, "docs/uncertainty-scope.md")
 	row := regexp.MustCompile("^\\| `([a-z0-9_]+)` \\| `[^`]*` \\| in scope \\|")
 	var scope []string
 	omitted := map[string]bool{}
