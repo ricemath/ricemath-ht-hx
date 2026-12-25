@@ -4,7 +4,13 @@ function failures = run_tests()
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     failures = 0;
     for index = 1:numel(files)
-        [passed, total] = test(fullfile(files(index).folder, files(index).name), 'quiet');
+        path = fullfile(files(index).folder, files(index).name);
+        [passed, total] = test(path, 'quiet');
+        if passed < total
+            % Name the failing file in the log, then rerun it verbosely so the messages show.
+            fprintf('FAILED %s: %d of %d tests passed\n', files(index).name, passed, total);
+            test(path, 'verbose');
+        end
         failures = failures + total - passed;
     end
 end
