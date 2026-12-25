@@ -1311,8 +1311,6 @@ The F shell pattern differs from the correction factor also named F.
 
 ### shell_f_p
 
-**Availability:** Rust only.
-
 **In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
 
 **More detail:** The result is the shell stream's temperature-change share P. The ideal [shell-and-tube model](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger) reduces this F shell with two tube passes to counterflow. Here ntu1 uses the shell capacity rate and r may exceed 1; no heat crosses the separating <abbr title="a partition that guides fluid inside a shell">baffle</abbr> in the model.
@@ -1335,8 +1333,6 @@ The F shell pattern differs from the correction factor also named F.
 **Uncertain form:** `shell_f_p_u` takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limits: a near_limit warning that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: seam at x < 1e-8: a small step in the value is a corner (the result has the larger std_dev and the near_limit warning), a large step is a jump (that output is unavailable, with the reason); seam at r <= 1: a small step in the value is a corner (the result has the larger std_dev and the near_limit warning), a large step is a jump (that output is unavailable, with the reason).
 
 ### shell_f_ntu1
-
-**Availability:** Rust only.
 
 **In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
 
@@ -1361,8 +1357,6 @@ The F shell pattern differs from the correction factor also named F.
 
 ### shell_f_correction_factor
 
-**Availability:** Rust only.
-
 **In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
 
 **More detail:** The returned factor is 1 for inputs that pass the range checks. In the ideal [shell-and-tube model](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger), this two-pass F shell has the same temperature relation as counterflow. The code still rejects a temperature share that needs an unbounded size.
@@ -1385,8 +1379,6 @@ The F shell pattern differs from the correction factor also named F.
 **Uncertain form:** `shell_f_correction_factor_u` takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limits: a near_limit warning that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_j_p
-
-**Availability:** Rust only.
 
 **In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
 
@@ -1411,8 +1403,6 @@ The F shell pattern differs from the correction factor also named F.
 
 ### shell_j_ntu1
 
-**Availability:** Rust only.
-
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
 
 **More detail:** The result is the size based on the shell capacity rate. A [bracketed root search](https://en.wikipedia.org/wiki/Root-finding_algorithms#Bracketing_methods) enlarges a trial interval and then narrows it around the requested P. The target must be below 2 divided by (2 + r) for r at most 2, or below one divided by r above 2.
@@ -1435,8 +1425,6 @@ The F shell pattern differs from the correction factor also named F.
 **Uncertain form:** `shell_j_ntu1_u` takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limits: a near_limit warning that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_j_correction_factor
-
-**Availability:** Rust only.
 
 **In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
 
@@ -1461,8 +1449,6 @@ The F shell pattern differs from the correction factor also named F.
 
 ### shell_j2_p
 
-**Availability:** Rust only.
-
 **In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
 
 **More detail:** The result is the shell stream's temperature-change share for two tube passes. The <abbr title="The exponential operation extended to a matrix, used to solve linked temperature balances.">[matrix exponential method](https://en.wikipedia.org/wiki/Matrix_exponential)</abbr> solves the linked heat balances of the two shell halves and both tube passes using a 3 by 3 matrix. The method accounts for their shared temperatures rather than averaging independent one-pass exchangers. The accepted range is ntu1 at most 50 and ntu1 times (1 + r) at most 60. The share can reach a peak within this model.
@@ -1485,8 +1471,6 @@ The F shell pattern differs from the correction factor also named F.
 **Uncertain form:** `shell_j2_p_u` takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limits: a near_limit warning that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: seam at ntu1 > 50 (table limit, pending): a small step in the value is a corner (the result has the larger std_dev and the near_limit warning), a large step is a jump (that output is unavailable, with the reason).
 
 ### shell_j2_ntu1
-
-**Availability:** Rust only.
 
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
 
@@ -1511,8 +1495,6 @@ The F shell pattern differs from the correction factor also named F.
 
 ### shell_j2_correction_factor
 
-**Availability:** Rust only.
-
 **In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
 
 **More detail:** The result uses the rising-branch size of the two-tube-pass J shell. The [LMTD calculation](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference) divides the counterflow size by that J-shell size at the same P and r. Zero P returns 1, while other targets must satisfy the inverse's peak and size limits.
@@ -1535,8 +1517,6 @@ The F shell pattern differs from the correction factor also named F.
 **Uncertain form:** [`shell_j2_correction_factor_u`](#shell_j2_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limits: a near_limit warning that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_x_p
-
-**Availability:** Rust only.
 
 **In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
 
@@ -1561,8 +1541,6 @@ The F shell pattern differs from the correction factor also named F.
 
 ### shell_x_ntu1
 
-**Availability:** Rust only.
-
 **In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
 
 **More detail:** The result is conductance divided by the shell capacity rate. The inverse [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method) converts P and r to the Cmin convention, solves the exact unmixed model, and converts size back. It inherits the series size cap and the corresponding attainable-share limit.
@@ -1585,8 +1563,6 @@ The F shell pattern differs from the correction factor also named F.
 **Uncertain form:** `shell_x_ntu1_u` takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limits: a near_limit warning that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
 ### shell_x_correction_factor
-
-**Availability:** Rust only.
 
 **In plain words:** Gives the correction factor of a TEMA X shell.
 
