@@ -181,8 +181,7 @@ public static class UncertainTests
         Need(rows > 100, "rows " + rows);
     }
 
-    private static T Expect<T>(Func<T> call)
-        where T : class
+    private static HtHxException Expect(Action call)
     {
         try
         {
@@ -190,7 +189,7 @@ public static class UncertainTests
         }
         catch (HtHxException error)
         {
-            return (T)(object)error;
+            return error;
         }
 
         throw new InvalidOperationException("no exception");
@@ -201,12 +200,12 @@ public static class UncertainTests
         // Given a std_dev that is negative, infinite or NaN, then the error names std_dev.
         foreach (double bad in new[] { -1.0, double.PositiveInfinity, double.NaN })
         {
-            HtHxException error = Expect<HtHxException>(() => { _ = new Measured(1.0, bad); return string.Empty; });
+            HtHxException error = Expect(() => { _ = new Measured(1.0, bad); });
             Need(error.Kind == ErrorKind.InvalidInput && error.Field == "std_dev" && error.Message.Contains("std_dev", StringComparison.Ordinal), "std_dev error " + error.Message);
         }
 
         // Given an input outside its range, then the error is the one of the plain call.
-        HtHxException range = Expect<HtHxException>(() => { _ = Hthx.CounterflowEffectiveness(new Measured(-1.0, 0.1), new Measured(0.5, 0.0)); return string.Empty; });
+        HtHxException range = Expect(() => { _ = Hthx.CounterflowEffectiveness(new Measured(-1.0, 0.1), new Measured(0.5, 0.0)); });
         Need(range.Kind == ErrorKind.InvalidInput && range.Field == "ntu", "range error " + range.Message);
 
         // Given a point near a limit or a corner, then the result is complete and the warning names the input.
@@ -219,7 +218,7 @@ public static class UncertainTests
         // Given a jump on one output of a method with two outputs, then that output is unavailable and the other is normal.
         IReadOnlyList<UncertainResult> peak = Hthx.CrossflowBothMixedPeak(new Measured(1e-160, 1e-162));
         Need(!peak[0].IsAvailable && !string.IsNullOrEmpty(peak[0].Reason), "ntu output " + peak[0]);
-        HtHxException read = Expect<HtHxException>(() => peak[0].Value);
+        HtHxException read = Expect(() => _ = peak[0].Value);
         Need(read.Kind == ErrorKind.Unavailable && read.Message.Contains(peak[0].Reason!, StringComparison.Ordinal), "reason " + read.Message);
         Need(peak[0].ToString().StartsWith("unavailable", StringComparison.Ordinal), "ToString of an unavailable output");
         Need(peak[1].IsAvailable && peak[1].Value > 0.99 && peak[1].StdDev >= 0.0, "effectiveness output " + peak[1]);
@@ -240,7 +239,7 @@ public static class UncertainTests
         double variance = (g[0] * g[0] * sd[0] * sd[0]) + (g[1] * g[1] * sd[1] * sd[1]) + (2 * g[0] * g[1] * sd[0] * sd[1] * 0.8);
         Need(Close(both.StdDev, Math.Sqrt(variance)), "linked inputs " + both.StdDev);
         Need(Bits(both.Value) == Bits(Hthx.CounterflowEffectiveness(2.0, 0.5)), "value of the lower level");
-        HtHxException shape = Expect<HtHxException>(() => Uncertain.Propagate("rm_hx_counterflow_effectiveness_propagate", value, sd, new double[] { 1, 0, 0 }, 1));
+        HtHxException shape = Expect(() => _ = Uncertain.Propagate("rm_hx_counterflow_effectiveness_propagate", value, sd, new double[] { 1, 0, 0 }, 1));
         Need(shape.Field == "corr", "matrix shape");
     }
 
