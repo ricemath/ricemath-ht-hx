@@ -306,6 +306,6 @@ refs = []
 
 ["Measured::*"]
 kind = "definition"
-method = "docs/methods/uncertain.md#measuredaccessors"
+method = "docs/methods/uncertain.md#measured-accessors"
 refs = []
 note = "The plain accessors value and std_dev."
