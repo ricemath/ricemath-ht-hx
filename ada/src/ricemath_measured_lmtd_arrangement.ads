@@ -48,4 +48,17 @@ package Ricemath_Measured_Lmtd_Arrangement with SPARK_Mode => Off, Pure is
          T_Cold_Out : Measured;
          Duty : Measured)
          return Measured_Result;
+   function P_And_R
+        (T_In : Measured;
+         T_Out : Measured;
+         T_Other_In : Measured;
+         T_Other_Out : Measured;
+         Corr : Correlation)
+         return Measured_Results;
+   function P_And_R
+        (T_In : Measured;
+         T_Out : Measured;
+         T_Other_In : Measured;
+         T_Other_Out : Measured)
+         return Measured_Results;
 end Ricemath_Measured_Lmtd_Arrangement;
