@@ -19,7 +19,9 @@ like( dies { results_path(undef) }, qr/RICEMATH_HT_HX_RESULTS/sx, 'unset variabl
 my $path = results_path( $ENV{RICEMATH_HT_HX_RESULTS} );
 my ( $rows, $end ) = read_results($path);
 my ( @differences, %seen );
+my $count = () = Replay::function_names();
 for my $row ( @{$rows} ) {
+    next if $row->{fn} >= $count;    # numbers past the table are F factor functions, replayed elsewhere
     $seen{"$row->{type}:$row->{fn}"} = 1;
     my @got  = call_row($row);
     my @want = ( $row->{status}, $row->{field}, $row->{expected} );
@@ -33,7 +35,6 @@ is( \@differences, [], 'every R line has equal status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
 is( scalar @{$rows}, $end, 'R count equals END' );
-my $count  = () = Replay::function_names();
 my @wanted = ( ( map {"f64:$_"} 0 .. $count - 1 ), ( map {"f32:$_"} 0 .. $count - 1 ) );
 is( [ grep { !$seen{$_} } @wanted ], [], 'every function has a line in both precisions' );
 done_testing;
