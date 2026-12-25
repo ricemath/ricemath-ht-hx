@@ -151,6 +151,13 @@ fn window(z: f64) -> (u32, u32, f64, f64) {
 /// - [`crate::crossflow_unmixed_ntu`]: inverse relation.
 /// - [`crate::crossflow_cmax_mixed_effectiveness`]: larger-capacity stream mixed.
 /// - [`crate::effectiveness`]: arrangement dispatcher.
+///
+/// # References
+///
+/// - Method: `docs/methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness`.
+/// - Kind: published.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: published formula; nobody read the source (read: none).
 pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     if ntu > T::from_f64(1e6) {
@@ -335,6 +342,13 @@ fn series(x: f64, cr: f64) -> f64 {
 ///
 /// - Read more: [cross-flow heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger#Cross-flow_heat_exchanger).
 /// - [`crossflow_unmixed_effectiveness`]: exact series.
+///
+/// # References
+///
+/// - Method: `docs/methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness_approx`.
+/// - Kind: published.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: published formula; nobody read the source (read: none).
 pub fn crossflow_unmixed_effectiveness_approx<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;

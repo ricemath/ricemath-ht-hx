@@ -79,6 +79,13 @@ use crate::solve::{Grow, solve_monotone};
 /// - [`crate::crossflow_unmixed_effectiveness`]: forward relation.
 /// - [`crate::crossflow_cmax_mixed_ntu`]: larger-capacity stream mixed.
 /// - [`crate::crossflow_cmin_mixed_ntu`]: smaller-capacity stream mixed.
+///
+/// # References
+///
+/// - Method: `docs/methods/crossflow_inverse.md#crossflow_unmixed_ntu`.
+/// - Kind: algorithm.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: numerical method; no source read, no derivation written.
 pub fn crossflow_unmixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;

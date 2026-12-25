@@ -62,6 +62,13 @@ use crate::flow_inverse::counterflow_ntu;
 /// - Read more: [logarithmic mean temperature difference](https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference).
 /// - [`crate::crossflow_mixed::crossflow_both_mixed_ntu`]: the NTU on the rising branch.
 /// - [`crate::correction::correction_factor`]: other arrangements.
+///
+/// # References
+///
+/// - Method: `docs/methods/crossflow_both_mixed_f.md#crossflow_both_mixed_correction_factor`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     if !(p.is_finite() && p >= T::ZERO && p <= T::ONE) {
         return Err(Error::InvalidInput {
