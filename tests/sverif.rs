@@ -2323,7 +2323,16 @@ fn d5_pending_bindings() -> std::collections::BTreeSet<String> {
 fn d5_rust_only_functions_remain_in_spec_inventory() {
     // Bindings that already expose the F factor function of HX-F-FACTOR-LANGUAGES. Add a name
     // here when its language is done; empty the pending line when every binding is done.
-    const DONE: [&str; 6] = ["c", "excel-xll", "matlab", "python", "perl", "go"];
+    const DONE: [&str; 8] = [
+        "c",
+        "excel-xll",
+        "matlab",
+        "python",
+        "perl",
+        "go",
+        "wasm",
+        "excel",
+    ];
     let pending = d5_pending_bindings();
     let functions = d5_spec_functions();
     let both_mixed = "crossflow_both_mixed_correction_factor";
