@@ -1361,6 +1361,8 @@ The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/doc
 
 ## Uncertain inputs
 
+Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.
+
 Every function above also takes a number with an uncertainty, under the same name. Write the argument as `{ value, stdDev }`. You can mix such records with plain numbers in one call. A plain number is exact.
 
 ```js

@@ -1051,6 +1051,8 @@ Set `RICEMATH_ADA_OBJ=target/ada` first so that the build writes to that folder.
 
 ## Numbers with an uncertainty (optional)
 
+Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, what `std_dev` means and what a warning looks like.
+
 You do not need this section to use the library. Add it when an input has a standard deviation.
 
 The package `Ricemath_Measured_Flow` has a function with the same name as the plain function for
