@@ -220,11 +220,11 @@ fn replay_row<T: Float>(
         .parse::<f64>()
         .unwrap_or(0.0);
     let k = match cx.col("k") {
-        Some(i) => number(&c, i)?,
+        Some(i) => number(&c, i).unwrap_or(f64::NAN),
         None => f64::NAN,
     };
     let scale = match cx.col("scale") {
-        Some(i) => number(&c, i)?,
+        Some(i) => number(&c, i).unwrap_or_else(|_| o_first.abs()),
         None => o_first.abs(),
     };
     if error == "-" && (cx.src.bound)(cx.is32, cx.name, o_first, k, scale).is_nan() {
