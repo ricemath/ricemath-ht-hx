@@ -2,3 +2,4 @@
 - Read all sources by turn 8; editing now.
 - edits done (workflow, matrices, docs, tests); running capi test
 - 2026-12-25T00:06:34Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/maven.yml, .github/workflows/nuget.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, csharp/tests/packaging.test.mjs, docs/c-api.md, docs/worker-notes/demand-0f97fc1dc7254ed1a96c6cad92b0d16f.md, java/tests/packaging.test.mjs, tests/c-archives/cpu.rs.
+- 2026-12-25T00:07:35Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/maven.yml, .github/workflows/nuget.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, csharp/tests/packaging.test.mjs, docs/c-api.md, docs/worker-notes/demand-0f97fc1dc7254ed1a96c6cad92b0d16f.md, java/tests/packaging.test.mjs, tests/c-archives/cpu.rs.
