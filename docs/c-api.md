@@ -59,13 +59,25 @@ Select the release version and the target for your system.
 The name is `ricemath-ht-hx-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-ht-hx-capi-<version>-<target>.zip`.
 
-| Target | System | Archive |
-|---|---|---|
-| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.tar.gz` |
-| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
-| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| Kind | Target | System | Archive name after the version |
+|---|---|---|---|
+| Normal (recommended) | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `-x86_64-unknown-linux-gnu.tar.gz` |
+| Normal | `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `-aarch64-unknown-linux-gnu.tar.gz` |
+| Normal | `x86_64-apple-darwin` | macOS, Intel | `-x86_64-apple-darwin.tar.gz` |
+| Normal | `aarch64-apple-darwin` | macOS, Apple silicon | `-aarch64-apple-darwin.tar.gz` |
+| Normal | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `-x86_64-pc-windows-msvc.zip` |
+| Normal | `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `-aarch64-pc-windows-msvc.zip` |
+| Processor level | `x86_64-unknown-linux-gnu` | Linux, x86-64-v3 processor | `-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz` |
+| Processor level | `x86_64-unknown-linux-gnu` | Linux, x86-64-v4 processor | `-x86_64-unknown-linux-gnu-x86-64-v4.tar.gz` |
+| Processor level | `x86_64-pc-windows-msvc` | Windows, x86-64-v3 processor | `-x86_64-pc-windows-msvc-x86-64-v3.zip` |
+| Processor level | `x86_64-pc-windows-msvc` | Windows, x86-64-v4 processor | `-x86_64-pc-windows-msvc-x86-64-v4.zip` |
+
+Use the normal archive unless you know the processor level. It runs on every processor of its target.
+A level archive is built for a fixed processor level (`-C target-cpu=x86-64-v3` or `x86-64-v4`) with fused multiply-add off, so its results have the same bits as the normal archive.
+A program that uses a level archive stops on a processor below that level.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end names the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+On Windows, look up the model of the processor in the maker's data sheet for AVX2 (v3) or AVX-512 (v4).
+If the release text says `<target> <level>: built and not run`, the build machine had no processor of that level. The archive was built but its tests did not run.
 
 Each archive has one folder with the same base name.
 It contains `include/ricemath_hx.h`, libraries in `lib/`, and the license files.
@@ -73,7 +85,7 @@ Linux and macOS include a shared library and a static library.
 Windows includes the DLL and its import library, `ricemath_ht_hx_capi.dll.lib`.
 It also includes the static library, `ricemath_ht_hx_capi.lib`, when the build produces it.
 
-Download `SHA256SUMS.txt` and all five archives to one folder.
+Download `SHA256SUMS.txt` and the archives that you need to one folder.
 Run this command in that folder:
 
 ```sh

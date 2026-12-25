@@ -200,7 +200,7 @@ fn given_c_docs_when_read_then_level_archives_are_documented() {
     let table = docs.split("## Prebuilt archives").nth(1).unwrap_or_default();
     let normal = table.find("| Normal").expect("normal row");
     for level in ["x86-64-v3", "x86-64-v4"] {
-        let at = table.find(&format!("-{level}`")).expect(level);
+        let at = table.find(&format!("-{level}.")).expect(level);
         assert!(normal < at, "normal archive must come first");
     }
     assert!(table.contains("/lib64/ld-linux-x86-64.so.2 --help"));

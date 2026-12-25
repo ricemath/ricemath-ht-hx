@@ -1,2 +1,3 @@
 - Plan: edit c-release.yml matrix (10 entries), arch choice, RUSTFLAGS, replay step, cpu.rs; release count 10; docs, changelog, maven/nuget matrices, 2 mjs tests, capi/tests/c_release_workflow.rs.
 - Read all sources by turn 8; editing now.
+- edits done (workflow, matrices, docs, tests); running capi test

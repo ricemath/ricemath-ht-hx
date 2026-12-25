@@ -115,7 +115,7 @@ jobs:
       - name: Set the compiler flags of the level
         if: matrix.level != 'baseline'
         run: |
-          # -fma off: no fused multiply-add can change a result bit. Never target-cpu=native.
+          # -fma off: no fused multiply-add can change a result bit. The level is fixed, never the build machine.
           echo "RUSTFLAGS=-C target-cpu=${LEVEL} -C target-feature=-fma" >> "$GITHUB_ENV"
       - name: Fetch locked dependencies before the offline build
         run: cargo fetch --locked --target "$TARGET"
