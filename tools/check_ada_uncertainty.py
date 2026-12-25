@@ -38,7 +38,7 @@ def header_functions(header_dir: str) -> list[str]:
 
 
 FUNCTION = re.compile(
-    r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\(([^;]*?)\)\s*)?return\s+Measured_Result",
+    r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\(((?:(?!\breturn\b).)*?)\)\s*)?return\s+Measured_Result",
     re.DOTALL | re.IGNORECASE,
 )
 
