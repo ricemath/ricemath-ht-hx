@@ -15,7 +15,7 @@ after(() => rmSync(work, { recursive: true, force: true }));
 // Given the C page, when each example is compiled and run, then its output equals the next text block.
 test('all C page examples compile and print the documented output', () => {
   const examples = [...page.matchAll(/^([ ]*)```c\n((?:(?!^[ ]*```)[\s\S])*?)^\1```\n\s*```text\n((?:(?!^[ ]*```)[\s\S])*?)^\1```/gms)];
-  assert.equal(examples.length, 39, 'two complete programs and 37 function examples');
+  assert.equal(examples.length, 51, 'two complete programs and 49 function examples');
   let source = '#include "ricemath_hx.h"\n#include <stdio.h>\n';
   const expected = [];
   for (const [index, match] of examples.entries()) {

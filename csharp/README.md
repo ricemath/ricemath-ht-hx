@@ -666,6 +666,330 @@ The Rust functions that work on number types are not in C#, because .NET already
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. C# throws `HtHxException`.
 
+### `ShellFP`
+
+**In plain words:** Finds the share of the largest temperature drop of the shell fluid in a TEMA F shell with two tube passes. It is a counterflow exchanger.
+
+**Call:** `public static double ShellFP(double ntu1, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs, shell-side heat capacity rate; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0 (may exceed 1).
+
+**Result:** P, no unit, in [0, min(1, 1/r)].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellFP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.564733
+```
+
+### `ShellFNtu1`
+
+**In plain words:** Finds the size ntu1 = UA / Cs of a TEMA F shell for a requested P.
+
+**Call:** `public static double ShellFNtu1(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellFNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.575364
+```
+
+### `ShellFCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA F shell with two tube passes. It is 1.
+
+**Call:** `public static double ShellFCorrectionFactor(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit; always 1.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellFCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+1.000000
+```
+
+### `ShellJP`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, one tube pass, shell inlet at the middle nozzle.
+
+**Call:** `public static double ShellJP(double ntu1, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit, in [0, 2/(2+r)] for r <= 2, else [0, 1/r].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.541854
+```
+
+### `ShellJNtu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, one tube pass, for a requested P.
+
+**Call:** `public static double ShellJNtu1(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.591247
+```
+
+### `ShellJCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, one tube pass.
+
+**Call:** `public static double ShellJCorrectionFactor(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.973136
+```
+
+### `ShellJ2P`
+
+**In plain words:** Finds P of a TEMA J shell, divided flow, two tube passes, shell inlet at the middle nozzle.
+
+**Call:** `public static double ShellJ2P(double ntu1, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, in [0, 50], with ntu1 (1 + r) at most 60.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit. P rises with ntu1 to a peak, then falls.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJ2P(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.539788
+```
+
+### `ShellJ2Ntu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA J shell, two tube passes, for a requested P, on the rising branch.
+
+**Call:** `public static double ShellJ2Ntu1(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJ2Ntu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.592189
+```
+
+### `ShellJ2CorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA J shell, two tube passes.
+
+**Call:** `public static double ShellJ2CorrectionFactor(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellJ2CorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.971589
+```
+
+### `ShellXP`
+
+**In plain words:** Finds P of a TEMA X shell, pure crossflow with both fluids unmixed. It equals crossflow_unmixed_effectiveness.
+
+**Call:** `public static double ShellXP(double ntu1, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `ntu1`: no unit; UA / Cs; finite, at least 0.
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** P, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellXP(1.0, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.547490
+```
+
+### `ShellXNtu1`
+
+**In plain words:** Finds ntu1 = UA / Cs of a TEMA X shell for a requested P.
+
+**Call:** `public static double ShellXNtu1(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; requested P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** ntu1, no unit.
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellXNtu1(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.588626
+```
+
+### `ShellXCorrectionFactor`
+
+**In plain words:** Gives the correction factor of a TEMA X shell.
+
+**Call:** `public static double ShellXCorrectionFactor(double p, double r)`. The overload with `float` gives single precision.
+
+**Inputs:**
+
+- `p`: no unit; P; finite in [0, 1].
+- `r`: no unit; Cs / Ct; finite, at least 0.
+
+**Result:** F, no unit, in (0, 1].
+
+**It fails when:** An input is outside its allowed range, or the result is not finite. An inverse fails when P is at or above the largest P of the arrangement. C# throws `HtHxException`.
+
+**Example:**
+
+```csharp
+Console.WriteLine(ShellXCorrectionFactor(0.4, 0.5).ToString("F6", System.Globalization.CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+0.977470
+```
+
 ## Numbers with an uncertainty
 
 Plain calls do not change: a program that gives plain numbers to `Hthx` needs no new argument, no new package and no change.
