@@ -1,0 +1,311 @@
+# One table for each public function. See docs/bibliography/README.md.
+["counterflow_effectiveness"]
+kind = "derived"
+method = "docs/methods/flow.md#counterflow_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the differential energy balances; the book is see-also, not read."
+
+["parallel_flow_effectiveness"]
+kind = "derived"
+method = "docs/methods/flow.md#parallel_flow_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the differential energy balances; the book is see-also, not read."
+
+["phase_change_effectiveness"]
+kind = "derived"
+method = "docs/methods/flow.md#phase_change_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the differential energy balances; the book is see-also, not read."
+
+["counterflow_ntu"]
+kind = "derived"
+method = "docs/methods/flow_inverse.md#counterflow_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the differential energy balances; the book is see-also, not read."
+
+["parallel_flow_ntu"]
+kind = "derived"
+method = "docs/methods/flow_inverse.md#parallel_flow_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the differential energy balances; the book is see-also, not read."
+
+["phase_change_ntu"]
+kind = "derived"
+method = "docs/methods/flow_inverse.md#phase_change_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the differential energy balances; the book is see-also, not read."
+
+["counterflow_temperatures_at"]
+kind = "derived"
+method = "docs/methods/flow.md#counterflow_temperatures_at"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Profile along the exchanger from the energy balances; the full derivation is not yet written in the section."
+
+["parallel_flow_temperatures_at"]
+kind = "derived"
+method = "docs/methods/flow.md#parallel_flow_temperatures_at"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Profile along the exchanger from the energy balances; the full derivation is not yet written in the section."
+
+["series_counterflow_effectiveness"]
+kind = "derived"
+method = "docs/methods/shell_tube.md#series_counterflow_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the counterflow and parallel-flow relations of equal units in series."
+
+["series_counterflow_unit_effectiveness"]
+kind = "derived"
+method = "docs/methods/shell_tube.md#series_counterflow_unit_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the counterflow and parallel-flow relations of equal units in series."
+
+["series_parallel_effectiveness"]
+kind = "derived"
+method = "docs/methods/shell_tube.md#series_parallel_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the counterflow and parallel-flow relations of equal units in series."
+
+["series_parallel_unit_effectiveness"]
+kind = "derived"
+method = "docs/methods/shell_tube.md#series_parallel_unit_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the counterflow and parallel-flow relations of equal units in series."
+
+["shell_tube_effectiveness"]
+kind = "published"
+method = "docs/methods/shell_tube.md#shell_tube_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; nobody read the book for this crate. The one-shell 1-2 relation is the textbook form."
+
+["shell_tube_ntu"]
+kind = "published"
+method = "docs/methods/shell_tube.md#shell_tube_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; nobody read the book for this crate. The one-shell 1-2 relation is the textbook form."
+
+["crossflow_unmixed_effectiveness"]
+kind = "published"
+method = "docs/methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; the series was checked against the oracle, not against the book."
+
+["crossflow_unmixed_effectiveness_approx"]
+kind = "published"
+method = "docs/methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness_approx"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; the series was checked against the oracle, not against the book."
+
+["crossflow_unmixed_ntu"]
+kind = "algorithm"
+method = "docs/methods/crossflow_inverse.md#crossflow_unmixed_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Numerical inversion of crossflow_unmixed_effectiveness; the method is not from a source that was read."
+
+["crossflow_cmax_mixed_effectiveness"]
+kind = "published"
+method = "docs/methods/crossflow_mixed.md#crossflow_cmax_mixed_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; nobody read the book for this crate."
+
+["crossflow_cmin_mixed_effectiveness"]
+kind = "published"
+method = "docs/methods/crossflow_mixed.md#crossflow_cmin_mixed_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; nobody read the book for this crate."
+
+["crossflow_both_mixed_effectiveness"]
+kind = "published"
+method = "docs/methods/crossflow_mixed.md#crossflow_both_mixed_effectiveness"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The formula is published in the book named in refs; nobody read the book for this crate."
+
+["crossflow_cmax_mixed_ntu"]
+kind = "derived"
+method = "docs/methods/crossflow_mixed.md#crossflow_cmax_mixed_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Closed-form inverse of the effectiveness relation; the effectiveness relation itself is a published form that nobody read, so the section gives the algebra only."
+
+["crossflow_cmin_mixed_ntu"]
+kind = "derived"
+method = "docs/methods/crossflow_mixed.md#crossflow_cmin_mixed_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Closed-form inverse of the effectiveness relation; the effectiveness relation itself is a published form that nobody read, so the section gives the algebra only."
+
+["crossflow_both_mixed_ntu"]
+kind = "algorithm"
+method = "docs/methods/crossflow_mixed.md#crossflow_both_mixed_ntu"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Root of the both-mixed effectiveness on its rising branch."
+
+["crossflow_both_mixed_peak"]
+kind = "algorithm"
+method = "docs/methods/crossflow_mixed.md#crossflow_both_mixed_peak"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Maximum of the both-mixed effectiveness over NTU."
+
+["crossflow_both_mixed_correction_factor"]
+kind = "derived"
+method = "docs/methods/crossflow_both_mixed_f.md#crossflow_both_mixed_correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "F is the ratio of two NTU values; it needs the published both-mixed relation, which nobody read."
+
+["shell_tube_correction_factor"]
+kind = "published"
+method = "docs/methods/correction.md#shell_tube_correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "The 1-2 relation is the textbook form; nobody read the book."
+
+["shell_tube_max_p"]
+kind = "derived"
+method = "docs/methods/correction.md#shell_tube_max_p"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Limit of P at an infinite NTU; derivation not yet written in the section."
+
+["correction_factor"]
+kind = "derived"
+method = "docs/methods/correction.md#correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Section derives F = NTU_counterflow / NTU_arrangement; the ShellTube branch uses shell_tube_correction_factor, which is a gap."
+
+["log_mean_temperature_difference"]
+kind = "definition"
+method = "docs/methods/lmtd.md#log_mean_temperature_difference"
+refs = []
+
+["counterflow_lmtd"]
+kind = "definition"
+method = "docs/methods/lmtd.md#counterflow_lmtd"
+refs = []
+
+["parallel_flow_lmtd"]
+kind = "definition"
+method = "docs/methods/lmtd.md#parallel_flow_lmtd"
+refs = []
+
+["p_and_r"]
+kind = "definition"
+method = "docs/methods/lmtd.md#p_and_r"
+refs = []
+
+["mean_temperature_difference"]
+kind = "definition"
+method = "docs/methods/lmtd.md#mean_temperature_difference"
+refs = []
+
+["ua_from_temperatures"]
+kind = "definition"
+method = "docs/methods/lmtd.md#ua_from_temperatures"
+refs = []
+
+["effectiveness"]
+kind = "definition"
+method = "docs/methods/rating.md#effectiveness"
+refs = []
+
+["rate"]
+kind = "definition"
+method = "docs/methods/rating.md#rate"
+refs = []
+
+["ntu"]
+kind = "definition"
+method = "docs/methods/rating.md#ntu"
+refs = []
+
+["size_ua"]
+kind = "definition"
+method = "docs/methods/rating.md#size_ua"
+refs = []
+
+["shell_f_p"]
+kind = "derived"
+method = "docs/methods/shell_f_h.md#shell_f_p"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; no fitted constant."
+
+["shell_f_ntu1"]
+kind = "derived"
+method = "docs/methods/shell_f_h.md#shell_f_ntu1"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; no fitted constant."
+
+["shell_f_correction_factor"]
+kind = "derived"
+method = "docs/methods/shell_f_h.md#shell_f_correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; no fitted constant."
+
+["shell_j_p"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_j_p"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances of the two halves of the J shell."
+
+["shell_j_ntu1"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_j_ntu1"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_j_correction_factor"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_j_correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_x_p"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_x_p"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_x_ntu1"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_x_ntu1"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_x_correction_factor"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_x_correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_j2_p"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_j2_p"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_j2_ntu1"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_j2_ntu1"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["shell_j2_correction_factor"]
+kind = "derived"
+method = "docs/methods/shell_j_x.md#shell_j2_correction_factor"
+refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch_kernel.md#batch_kernel"
+refs = []
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredaccessors"
+refs = []
+note = "The plain accessors value and std_dev."

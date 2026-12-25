@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    work: shah2003
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.3.5"
