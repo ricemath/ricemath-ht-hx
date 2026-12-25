@@ -274,7 +274,7 @@ func TestShellLimits(t *testing.T) {
 	if g[0] != 0.25 || g[1] != 0 {
 		t.Errorf("slope at the end of the range: %v", g)
 	}
-	// The branch cr = 1 is continuous with its neighbour.
+	// The branch cr = 1 is continuous with its neighbor.
 	a, aerr := SeriesCounterflowEffectivenessPropagate([]float64{0.4, 1}, []float64{0, 0}, nil, 3)
 	b, berr := SeriesCounterflowEffectivenessPropagate([]float64{0.4, 1 - 1e-7}, []float64{0, 0}, nil, 3)
 	if aerr != nil || berr != nil {
