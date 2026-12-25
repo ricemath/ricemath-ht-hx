@@ -36,6 +36,9 @@ package Ricemath_Measured with SPARK_Mode => Off, Pure is
       end case;
    end record;
 
+   --  One result for each output of a function with more than one output.
+   type Measured_Results is array (Positive range <>) of Measured_Result;
+
    --  The value. Raises Unavailable_Output when the note is Unavailable.
    function Value (R : Measured_Result) return Real
    with Pre => R.Ok;
