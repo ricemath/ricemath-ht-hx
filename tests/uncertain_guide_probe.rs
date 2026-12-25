@@ -1,3 +1,4 @@
+//! Probe.
 #[test]
 fn probe() -> Result<(), ricemath_ht_hx::Error> {
     use ricemath_ht_hx::counterflow_effectiveness;
