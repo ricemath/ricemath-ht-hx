@@ -6,8 +6,6 @@ import "math"
 // src/uncertain_hx.rs: the same branches, the stable derivative of g, the
 // implicit derivative of each inverse and the NTU ratio of the correction factors.
 
-func (a dual) sqr() dual { return a.mul(a) }
-
 // shellGValue and shellGDeriv are g(x) = -expm1(-x) / x and its derivative.
 func shellGValue(x float64) float64 {
 	if x < 1e-8 {
