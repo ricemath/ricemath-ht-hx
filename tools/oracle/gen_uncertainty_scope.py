@@ -24,7 +24,7 @@ NOT_IN_SCOPE = {
     "p_and_r_batch": "batch function: it takes arrays and an output slice",
     "batch_kernel": "helper: it takes no number and returns a name",
 }
-# In-scope functions with no plain call in Go (the Go page says so on its 'Not in this language' line).
+# In-scope functions with no plain call in Go (named on the 'Not in this language' line).
 GO_MISSING_PREFIXES = (
     "shell_f_", "shell_j_", "shell_x_", "shell_j2_", "crossflow_both_mixed_correction_factor",
 )
