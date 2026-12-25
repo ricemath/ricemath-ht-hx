@@ -91,6 +91,47 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Assert (Seen = 11, "all reference rows replayed");
       end Reference;
 
+      --  Given the phase_change_ntu rows, the gradient agrees, the value has the plain bits and the edge cases hold.
+      procedure Phase_Change_Ntu_Reference is
+         File : Ada.Text_IO.File_Type;
+         Seen : Natural := 0;
+         Tab  : constant String := "" & ASCII.HT;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../tests/data/uncertain_reference.tsv");
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               T1   : constant Natural := Ada.Strings.Fixed.Index (Line, Tab);
+            begin
+               if T1 > 0 and then Line (Line'First .. T1 - 1) = "phase_change_ntu" then
+                  declare
+                     T2 : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T1 + 1);
+                     T3 : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T2 + 1);
+                     T4 : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T3 + 1);
+                     E  : constant Real := Real'Value (Line (T1 + 1 .. T2 - 1));
+                     W1 : constant Real := Real'Value (Line (T3 + 1 .. T4 - 1));
+                     R  : constant Measured_Result := Inv.Phase_Change_Ntu ((E, 0.01));
+                     P  : constant Types.Result := Inv_Plain.Phase_Change_Ntu (E);
+                  begin
+                     Assert (R.Ok and then P.Ok, "phase change ntu ok");
+                     Assert (Value (R) = P.Value, "phase change ntu same bits");
+                     Assert (Near (R.Grad (1), W1), "phase change ntu gradient");
+                     Seen := Seen + 1;
+                  end;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Seen = 3, "phase change ntu rows replayed");
+         --  Near the limit: 1 +/- 2 std_dev leaves the range.
+         Assert (Inv.Phase_Change_Ntu ((0.999, 0.01)).Ok
+                 and then Has (Image (Inv.Phase_Change_Ntu ((0.999, 0.01))), "near_limit"),
+                 "phase change ntu near limit");
+         --  An input out of range is an error, as for the plain call.
+         Assert (not Inv.Phase_Change_Ntu ((1.5, 0.01)).Ok, "phase change ntu range");
+         Assert (not Inv.Phase_Change_Ntu ((0.5, -1.0)).Ok, "phase change ntu bad std_dev");
+      end Phase_Change_Ntu_Reference;
+
       --  Given the reference rows of the inverse forms, the gradient agrees and the value has the plain bits.
       procedure Inverse_Reference is
          File : Ada.Text_IO.File_Type;
@@ -225,6 +266,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    begin
       Reference;
       Inverse_Reference;
+      Phase_Change_Ntu_Reference;
       Lmtd_Checks;
       Rules;
    end Checks;
