@@ -64,14 +64,14 @@ package body Ricemath_Measured_Inverse is
    begin
       if abs D < 1.0E-5 then
          --  Series of ln (1 + w d) / d about d = 0.
-         return [G, W * W / 2.0 - 2.0 * W * W * W * D / 3.0, 0.0, 0.0, 0.0];
+         return [G, W * W / 2.0 - 2.0 * W * W * W * D / 3.0, 0.0, 0.0, 0.0, 0.0];
       end if;
       return
         [G,
          (-E / ((1.0 - Cr * E) * D))
          + Ln ((1.0 - Cr * E) / (1.0 - E)) / (D * D),
          0.0,
-         0.0, 0.0];
+         0.0, 0.0, 0.0];
    end Counter_Gradient;
 
    --  ntu = -ln (1 - e (1 + cr)) / (1 + cr).
@@ -79,7 +79,7 @@ package body Ricemath_Measured_Inverse is
       S : constant Real := 1.0 + Cr;
       A : constant Real := 1.0 - E * S;
    begin
-      return [1.0 / A, E / (A * S) - Ntu / S, 0.0, 0.0, 0.0];
+      return [1.0 / A, E / (A * S) - Ntu / S, 0.0, 0.0, 0.0, 0.0];
    end Parallel_Gradient;
 
    function Counterflow_Ntu
@@ -91,8 +91,8 @@ package body Ricemath_Measured_Inverse is
       return
         Finish
           (B,
-           [Effectiveness.Value, Cr.Value, 0.0, 0.0, 0.0],
-           [Effectiveness.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0],
+           [Effectiveness.Value, Cr.Value, 0.0, 0.0, 0.0, 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0, 0.0],
            (if B.Ok
             then Counter_Gradient (Effectiveness.Value, Cr.Value)
             else [others => 0.0]),
@@ -112,8 +112,8 @@ package body Ricemath_Measured_Inverse is
       return
         Finish
           (B,
-           [Effectiveness.Value, Cr.Value, 0.0, 0.0, 0.0],
-           [Effectiveness.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0],
+           [Effectiveness.Value, Cr.Value, 0.0, 0.0, 0.0, 0.0],
+           [Effectiveness.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0, 0.0],
            (if B.Ok
             then Parallel_Gradient (Effectiveness.Value, Cr.Value, B.Value)
             else [others => 0.0]),
@@ -132,10 +132,10 @@ package body Ricemath_Measured_Inverse is
       return
         Finish
           (B,
-           [Effectiveness.Value, 0.0, 0.0, 0.0, 0.0],
-           [Effectiveness.Std_Dev, 0.0, 0.0, 0.0, 0.0],
+           [Effectiveness.Value, 0.0, 0.0, 0.0, 0.0, 0.0],
+           [Effectiveness.Std_Dev, 0.0, 0.0, 0.0, 0.0, 0.0],
            (if B.Ok
-            then [1.0 / (1.0 - Effectiveness.Value), 0.0, 0.0, 0.0, 0.0]
+            then [1.0 / (1.0 - Effectiveness.Value), 0.0, 0.0, 0.0, 0.0, 0.0]
             else [others => 0.0]),
            Identity (2));
    end Phase_Change_Ntu;

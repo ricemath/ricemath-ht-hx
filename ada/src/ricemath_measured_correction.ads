@@ -1,0 +1,40 @@
+with Ricemath_Ht_Hx;
+with Ricemath_Correction;
+with Ricemath_Measured;
+with Ricemath_Measured_Diff;
+
+generic
+   type Real is digits <>;
+   with package Types is new Ricemath_Ht_Hx.Real_Types (Real);
+   with package Plain is new Ricemath_Correction (Real, Types);
+   with package Meas is new Ricemath_Measured (Real);
+   with package Diff is new Ricemath_Measured_Diff (Real, Types, Meas);
+package Ricemath_Measured_Correction with SPARK_Mode => Off, Pure is
+   use Meas;
+   --  Same names as Ricemath_Correction; one Measured per input in the order of the plain function.
+   --  The value has the bits of the plain result. Plain calls do not change.
+   --  A nominal value outside the range, or a bad std_dev, is an error value.
+   --  The gradient is a numeric difference of the plain function; near a limit of an input
+   --  the result has the note Near_Limit.
+   function Shell_Tube_Correction_Factor
+        (P, R : Measured; Shell_Passes : Natural; Corr : Correlation)
+         return Measured_Result;
+   function Shell_Tube_Correction_Factor
+        (P, R : Measured; Shell_Passes : Natural)
+         return Measured_Result;
+   function Shell_Tube_Max_P
+        (R : Measured; Shell_Passes : Natural; Corr : Correlation)
+         return Measured_Result;
+   function Correction_Factor
+        (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured; Corr : Correlation)
+         return Measured_Result;
+   function Correction_Factor
+        (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured)
+         return Measured_Result;
+   function Crossflow_Both_Mixed_Correction_Factor
+        (P, R : Measured; Corr : Correlation)
+         return Measured_Result;
+   function Crossflow_Both_Mixed_Correction_Factor
+        (P, R : Measured)
+         return Measured_Result;
+end Ricemath_Measured_Correction;

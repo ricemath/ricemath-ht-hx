@@ -9,7 +9,7 @@ package Ricemath_Measured with SPARK_Mode => Off, Pure is
       Std_Dev : Real := 0.0;
    end record;
 
-   Max_Inputs : constant := 5;
+   Max_Inputs : constant := 6;
 
    --  Correlation of the inputs in the order of the plain function.
    type Correlation is array (Positive range <>, Positive range <>) of Real;

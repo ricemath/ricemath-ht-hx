@@ -14,7 +14,7 @@ package body Ricemath_Measured_Flow is
       S : constant Real := (1.0 + Ntu) * (1.0 + Ntu);
    begin
       if D = 0.0 then
-         return [1.0 / S, -(Ntu * Ntu) / (2.0 * S), 0.0, 0.0, 0.0];
+         return [1.0 / S, -(Ntu * Ntu) / (2.0 * S), 0.0, 0.0, 0.0, 0.0];
       end if;
       declare
          E : constant Real := Exp (-(Ntu * D));
@@ -24,7 +24,7 @@ package body Ricemath_Measured_Flow is
            [D * D * E / Q,
             E * ((1.0 - E) * (1.0 + Cr * Ntu) - Ntu * (1.0 - Cr * E)) / Q,
             0.0,
-            0.0, 0.0];
+            0.0, 0.0, 0.0];
       end;
    end Counter_Gradient;
 
@@ -32,7 +32,7 @@ package body Ricemath_Measured_Flow is
       S : constant Real := 1.0 + Cr;
       E : constant Real := Exp (-(Ntu * S));
    begin
-      return [E, Ntu * E / S - (1.0 - E) / (S * S), 0.0, 0.0, 0.0];
+      return [E, Ntu * E / S - (1.0 - E) / (S * S), 0.0, 0.0, 0.0, 0.0];
    end Parallel_Gradient;
 
    function Join (A, B : String) return String
@@ -107,7 +107,7 @@ package body Ricemath_Measured_Flow is
       then
          declare
             Side_B : constant Gradient :=
-              [1.0 / ((1.0 + X (1)) * (1.0 + X (1))), 0.0, 0.0, 0.0, 0.0];
+              [1.0 / ((1.0 + X (1)) * (1.0 + X (1))), 0.0, 0.0, 0.0, 0.0, 0.0];
             Ub     : constant Real := Combined (Side_B, U, N, Corr);
             Ua     : constant Real := Sd;
             Big    : constant Real := Maximum (Ua, Ub);
@@ -146,8 +146,8 @@ package body Ricemath_Measured_Flow is
         Build
           (Counterflow,
            B,
-           [Ntu.Value, Cr.Value, 0.0, 0.0, 0.0],
-           [Ntu.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0],
+           [Ntu.Value, Cr.Value, 0.0, 0.0, 0.0, 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0, 0.0],
            2,
            (if B.Ok
             then Counter_Gradient (Ntu.Value, Cr.Value)
@@ -169,8 +169,8 @@ package body Ricemath_Measured_Flow is
         Build
           (Parallel_Flow,
            B,
-           [Ntu.Value, Cr.Value, 0.0, 0.0, 0.0],
-           [Ntu.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0],
+           [Ntu.Value, Cr.Value, 0.0, 0.0, 0.0, 0.0],
+           [Ntu.Std_Dev, Cr.Std_Dev, 0.0, 0.0, 0.0, 0.0],
            2,
            (if B.Ok
             then Parallel_Gradient (Ntu.Value, Cr.Value)
@@ -191,11 +191,11 @@ package body Ricemath_Measured_Flow is
         Build
           (Phase_Change,
            B,
-           [Ntu.Value, 0.0, 0.0, 0.0, 0.0],
-           [Ntu.Std_Dev, 0.0, 0.0, 0.0, 0.0],
+           [Ntu.Value, 0.0, 0.0, 0.0, 0.0, 0.0],
+           [Ntu.Std_Dev, 0.0, 0.0, 0.0, 0.0, 0.0],
            1,
            (if B.Ok
-            then [Exp (-Ntu.Value), 0.0, 0.0, 0.0, 0.0]
+            then [Exp (-Ntu.Value), 0.0, 0.0, 0.0, 0.0, 0.0]
             else [others => 0.0]),
            Identity (1));
    end Phase_Change_Effectiveness;
