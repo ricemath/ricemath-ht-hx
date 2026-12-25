@@ -116,18 +116,18 @@ fn bound_shell_j2(is32: bool, _: &str, o: f64, k: f64, _: f64) -> Option<f64> {
     }
 }
 
-fn data_text(file: &str) -> String {
+fn data_text(file: &str) -> Result<String, String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("data")
         .join(file);
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// Gives an arrangement of a reference row: short codes of the sizing files, or the long names.
-fn arrangement_of(code: &str) -> ricemath_ht_hx::Arrangement {
+fn arrangement_of(code: &str) -> Result<ricemath_ht_hx::Arrangement, Error> {
     use ricemath_ht_hx::Arrangement as A;
-    match code {
+    Ok(match code {
         "cf" | "Counterflow" => A::Counterflow,
         "pf" | "ParallelFlow" => A::ParallelFlow,
         "st0" => A::ShellTube { shell_passes: 0 },
@@ -138,13 +138,146 @@ fn arrangement_of(code: &str) -> ricemath_ht_hx::Arrangement {
         "cmaxm" | "CrossflowCmaxMixed" => A::CrossflowCmaxMixed,
         "cminm" | "CrossflowCminMixed" => A::CrossflowCminMixed,
         "both" | "CrossflowBothMixed" => A::CrossflowBothMixed,
-        other => panic!("not an arrangement: {other}"),
-    }
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "arrangement",
+                reason: "not an arrangement code of the reference files",
+            });
+        }
+    })
 }
 
 /// Turns a one-value result into the list form of `push_ref`.
 fn one<T: Float>(r: Result<T, Error>) -> Result<Vec<f64>, Error> {
     r.map(|y| vec![y.to_f64()])
+}
+
+/// The counts of one replayed entry.
+#[derive(Default)]
+struct Tally {
+    rows: usize,
+    error_rows: usize,
+    x_rows: usize,
+    worst: f64,
+}
+
+/// One file and one function: the header and the names for messages.
+struct Context<'a> {
+    file: &'a str,
+    name: &'a str,
+    src: &'a Source,
+    head: Vec<&'a str>,
+    is32: bool,
+}
+
+impl Context<'_> {
+    fn col(&self, c: &str) -> Option<usize> {
+        self.head.iter().position(|h| *h == c)
+    }
+
+    fn need(&self, c: &str) -> Result<usize, String> {
+        self.col(c).ok_or(format!("{}: no column {c}", self.file))
+    }
+}
+
+fn cell<'a>(c: &[&'a str], i: usize) -> Result<&'a str, String> {
+    c.get(i).copied().ok_or(format!("short row at column {i}"))
+}
+
+fn number(c: &[&str], i: usize) -> Result<f64, String> {
+    let t = cell(c, i)?;
+    t.parse().map_err(|_| format!("bad number {t:?}"))
+}
+
+/// Checks the error text of a row that must give an error.
+fn error_matches(error: &str, got: &Result<Vec<f64>, Error>) -> bool {
+    match error.strip_prefix("InvalidInput:") {
+        Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if *name == want),
+        None => matches!(got, Err(Error::NoValue { .. })),
+    }
+}
+
+/// Replays one row; returns `false` when the rule of the source skips it.
+fn replay_row<T: Float>(
+    cx: &Context<'_>,
+    line: &str,
+    f: &impl Fn(&str, &[T]) -> Result<Vec<f64>, Error>,
+    tally: &mut Tally,
+) -> Result<(), String> {
+    let c: Vec<&str> = line.split('\t').collect();
+    if cell(&c, cx.col("function").unwrap_or(0))? != cx.name {
+        return Ok(());
+    }
+    let variant = match cx.col("variant").or_else(|| cx.col("arrangement")) {
+        Some(i) => cell(&c, i)?,
+        None => "",
+    };
+    let error = match cx.col("error") {
+        Some(i) => cell(&c, i)?,
+        None => "-",
+    };
+    let o_first = cell(&c, cx.need(cx.src.outs.first().map_or("o", |p| p.0))?)?
+        .parse::<f64>()
+        .unwrap_or(0.0);
+    let k = match cx.col("k") {
+        Some(i) => number(&c, i)?,
+        None => f64::NAN,
+    };
+    let scale = match cx.col("scale") {
+        Some(i) => number(&c, i)?,
+        None => o_first.abs(),
+    };
+    if error == "-" && (cx.src.bound)(cx.is32, cx.name, o_first, k, scale).is_none() {
+        return Ok(());
+    }
+    let mut a: Vec<T> = Vec::new();
+    for column in cx.src.args {
+        let t = cell(&c, cx.need(column)?)?;
+        if t != "-" {
+            a.push(T::from_f64(number(&c, cx.need(column)?)?));
+        }
+    }
+    tally.rows += 1;
+    let got = f(variant, &a);
+    if error != "-" {
+        tally.error_rows += 1;
+        return if error_matches(error, &got) {
+            Ok(())
+        } else {
+            Err(format!(
+                "{} {}: expected {error}, got {got:?}: {line}",
+                cx.file, cx.name
+            ))
+        };
+    }
+    let y = got.map_err(|e| format!("{} {}: error {e:?}: {line}", cx.file, cx.name))?;
+    let mut counted_x = false;
+    for (i, (oc, xc)) in cx.src.outs.iter().enumerate() {
+        let got_i = y.get(i).copied().ok_or("missing output value")?;
+        let o = number(&c, cx.need(oc)?)?;
+        let bound = (cx.src.bound)(cx.is32, cx.name, o, k, scale).unwrap_or(0.0);
+        let unit = machine_eps(cx.is32) * scale;
+        if unit > 0.0 {
+            tally.worst = tally.worst.max((got_i - o).abs() / unit);
+        }
+        if (got_i - o).abs() > bound {
+            return Err(format!(
+                "{} {}: got {got_i:e}, oracle {o:e}: {line}",
+                cx.file, cx.name
+            ));
+        }
+        let x = cx
+            .col(xc)
+            .and_then(|j| cell(&c, j).ok()?.parse::<f64>().ok());
+        if let (true, Some(x)) = (cx.src.use_x, x) {
+            counted_x = true;
+            if (got_i - x).abs() > bound + (x - o).abs() {
+                return Err(format!("{} {}: route X: {line}", cx.file, cx.name));
+            }
+        }
+    }
+    tally.x_rows += usize::from(counted_x);
+    Ok(())
 }
 
 /// Replays the rows of `name` in the file of `src` and appends one report line.
@@ -153,95 +286,50 @@ fn push_ref<T: Float>(
     name: &str,
     src: &Source,
     f: impl Fn(&str, &[T]) -> Result<Vec<f64>, Error>,
-) {
+) -> Result<(), String> {
     let is32 = T::MANTISSA_DIGITS != 53;
     let ty = if is32 { "f32" } else { "f64" };
     let Some(file) = (if is32 { src.file32 } else { Some(src.file) }) else {
-        return;
+        return Ok(());
     };
-    let text = data_text(file);
+    let text = data_text(file)?;
     let mut rows_iter = text.lines().filter(|l| !l.starts_with('#'));
-    let head: Vec<&str> = rows_iter.next().unwrap_or("").split('\t').collect();
-    let col = |c: &str| head.iter().position(|h| *h == c);
-    let col_f = col("function").unwrap_or(0);
-    let col_v = col("variant").or_else(|| col("arrangement"));
-    let col_e = col("error");
-    let col_s = col("scale");
-    let col_k = col("k");
-    let arg_cols: Vec<usize> = src
-        .args
-        .iter()
-        .map(|c| col(c).unwrap_or_else(|| panic!("{file}: no column {c}")))
+    let head: Vec<&str> = rows_iter
+        .next()
+        .ok_or(format!("{file}: no header"))?
+        .split('\t')
         .collect();
-    let (mut rows, mut error_rows, mut x_rows, mut worst) = (0_usize, 0_usize, 0_usize, 0.0_f64);
+    let cx = Context {
+        file,
+        name,
+        src,
+        head,
+        is32,
+    };
+    let mut tally = Tally::default();
     for line in rows_iter {
-        let c: Vec<&str> = line.split('\t').collect();
-        if c[col_f] != name {
-            continue;
-        }
-        let variant = col_v.map_or("", |i| c[i]);
-        let first_o = c[col(src.outs[0].0).unwrap_or(0)];
-        let k = col_k.map_or(f64::NAN, |i| c[i].parse().unwrap_or(f64::NAN));
-        let o_first = first_o.parse::<f64>().unwrap_or(0.0);
-        let scale = col_s.map_or(o_first.abs(), |i| c[i].parse().unwrap_or(1.0));
-        if col_e.is_none_or(|i| c[i] == "-") && (src.bound)(is32, name, o_first, k, scale).is_none()
-        {
-            continue;
-        }
-        let a: Vec<T> = arg_cols
-            .iter()
-            .filter(|&&i| c[i] != "-")
-            .map(|&i| T::from_f64(c[i].parse().unwrap_or_else(|_| panic!("{line}"))))
-            .collect();
-        rows += 1;
-        let got = f(variant, &a);
-        let error = col_e.map_or("-", |i| c[i]);
-        if error != "-" {
-            error_rows += 1;
-            let ok = match error.strip_prefix("InvalidInput:") {
-                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                None => matches!(got, Err(Error::NoValue { .. })),
-            };
-            assert!(ok, "{file} {name}: expected {error}, got {got:?}: {line}");
-            continue;
-        }
-        let y = got.unwrap_or_else(|e| panic!("{file} {name}: error {e:?}: {line}"));
-        let mut counted_x = false;
-        for (i, (oc, xc)) in src.outs.iter().enumerate() {
-            let o: f64 = c[col(oc).unwrap_or(0)].parse().unwrap_or(0.0);
-            let bound = (src.bound)(is32, name, o, k, scale).unwrap_or(0.0);
-            let unit = machine_eps(is32) * scale;
-            if unit > 0.0 {
-                worst = worst.max((y[i] - o).abs() / unit);
-            }
-            assert!(
-                (y[i] - o).abs() <= bound,
-                "{file} {name}: got {:e}, oracle {o:e}: {line}",
-                y[i]
-            );
-            if src.use_x {
-                if let Some(x) = col(xc).and_then(|j| c[j].parse::<f64>().ok()) {
-                    counted_x = true;
-                    assert!(
-                        (y[i] - x).abs() <= bound + (x - o).abs(),
-                        "{file} {name}: route X: {line}"
-                    );
-                }
-            }
-        }
-        x_rows += usize::from(counted_x);
+        replay_row(&cx, line, &f, &mut tally)?;
     }
-    assert!(rows > 0, "{file}: no rows of {name}");
+    if tally.rows == 0 {
+        return Err(format!("{file}: no rows of {name}"));
+    }
+    let Tally {
+        rows,
+        error_rows,
+        x_rows,
+        worst,
+    } = tally;
     lines.push(format!(
         "{{\"name\": \"{name}\", \"type\": \"{ty}\", \"rows\": {rows}, \"error_rows\": {error_rows}, \"x_rows\": {x_rows}, \"worst\": {worst:.3e}}}"
     ));
+    Ok(())
 }
 
 /// Appends the `f64` entry, then the `f32` entry when the source has `f32` rows.
 macro_rules! reference {
     ($lines:ident, $name:literal, $src:expr, |$v:tt, $a:ident| $body:expr) => {
-        push_ref::<f64>($lines, $name, &$src, |$v, $a| $body);
-        push_ref::<f32>($lines, $name, &$src, |$v, $a| $body);
+        push_ref::<f64>($lines, $name, &$src, |$v, $a| $body)?;
+        push_ref::<f32>($lines, $name, &$src, |$v, $a| $body)?;
     };
 }
 
@@ -357,7 +445,7 @@ fn collect_flow_and_rating(lines: &mut Vec<String>) {
 }
 
 /// Entries of the functions that the first release did not report, in the order of `src/lib.rs`.
-fn collect_more(lines: &mut Vec<String>) {
+fn collect_more(lines: &mut Vec<String>) -> Result<(), String> {
     use ricemath_ht_hx as h;
     let g = |f: &'static str, f32: bool| Source {
         file: f,
@@ -376,7 +464,7 @@ fn collect_more(lines: &mut Vec<String>) {
         "correction_factor",
         two("correction_any.tsv", "correction_any_f32.tsv"),
         |v, a| one(h::correction::correction_factor(
-            arrangement_of(v),
+            arrangement_of(v)?,
             argument(a, 0)?,
             argument(a, 1)?
         ))
@@ -459,12 +547,12 @@ fn collect_more(lines: &mut Vec<String>) {
         )
         .map(|r| vec![r[0].to_f64(), r[1].to_f64()])
     });
-    collect_more_temperatures(lines);
-    collect_more_shells(lines);
+    collect_more_temperatures(lines)?;
+    collect_more_shells(lines)
 }
 
 /// The temperature-based, sizing and series functions of the second group.
-fn collect_more_temperatures(lines: &mut Vec<String>) {
+fn collect_more_temperatures(lines: &mut Vec<String>) -> Result<(), String> {
     use ricemath_ht_hx as h;
     let six = |f: &'static str, f32f: &'static str| Source {
         file: f,
@@ -477,7 +565,7 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
     let diff = || six("mean_difference.tsv", "mean_difference_f32.tsv");
     reference!(lines, "mean_temperature_difference", diff(), |v, a| one(
         h::lmtd::mean_temperature_difference(
-            arrangement_of(v),
+            arrangement_of(v)?,
             argument(a, 0)?,
             argument(a, 1)?,
             argument(a, 2)?,
@@ -490,10 +578,17 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         argument(a, 2)?,
         argument(a, 3)?
     )
-    .and_then(|p| Ok(p[count(a, 5)? as usize]))));
+    .and_then(|p| {
+        p.get(count(a, 5)? as usize)
+            .copied()
+            .ok_or(Error::InvalidInput {
+                name: "args",
+                reason: "index outside the pair",
+            })
+    })));
     reference!(lines, "ua_from_temperatures", diff(), |v, a| one(
         h::lmtd::ua_from_temperatures(
-            arrangement_of(v),
+            arrangement_of(v)?,
             argument(a, 0)?,
             argument(a, 1)?,
             argument(a, 2)?,
@@ -503,12 +598,12 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
     ));
     let sizing = || six("sizing.tsv", "sizing_f32.tsv");
     reference!(lines, "ntu", sizing(), |v, a| one(h::rating::ntu(
-        arrangement_of(v),
+        arrangement_of(v)?,
         argument(a, 0)?,
         argument(a, 1)?
     )));
     reference!(lines, "size_ua", sizing(), |v, a| one(h::rating::size_ua(
-        arrangement_of(v),
+        arrangement_of(v)?,
         argument(a, 0)?,
         argument(a, 1)?,
         argument(a, 2)?,
@@ -559,10 +654,11 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
             count(a, 2)?
         ))
     );
+    Ok(())
 }
 
 /// The TEMA F, J, J2 and X shell functions.
-fn collect_more_shells(lines: &mut Vec<String>) {
+fn collect_more_shells(lines: &mut Vec<String>) -> Result<(), String> {
     use ricemath_ht_hx as h;
     let shell =
         |f: &'static str, f32: bool, bound: fn(bool, &str, f64, f64, f64) -> Option<f64>| Source {
@@ -636,6 +732,7 @@ fn collect_more_shells(lines: &mut Vec<String>) {
         shell_j_x,
         bound_shell_forward
     );
+    Ok(())
 }
 
 fn write_report(path: &str, lines: &[String]) -> io::Result<()> {
@@ -664,7 +761,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         .ok_or("usage: validation_report <output.json>")?;
     let mut lines = Vec::new();
     collect(&mut lines);
-    collect_more(&mut lines);
+    collect_more(&mut lines)?;
     assert_eq!(
         lines.len(),
         92,
