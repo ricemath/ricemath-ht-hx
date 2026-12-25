@@ -9,6 +9,8 @@ with Ricemath_Flow_Inverse;
 with Ricemath_Measured_Inverse;
 with Ricemath_Lmtd;
 with Ricemath_Measured_Lmtd;
+with Ricemath_Crossflow_Unmixed;
+with Ricemath_Measured_Crossflow_Unmixed;
 procedure Uncertain_Tests with SPARK_Mode => Off is
    --  Uncertain overloads of the flow functions, in both precisions.
    generic type Real is digits <>;
@@ -23,6 +25,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       package Inv is new Ricemath_Measured_Inverse (Real, Types, Inv_Plain, Meas);
       package Lm_Plain is new Ricemath_Lmtd (Real, Types);
       package Lm is new Ricemath_Measured_Lmtd (Real, Types, Lm_Plain, Meas);
+      package Cu_Plain is new Ricemath_Crossflow_Unmixed (Real, Types);
+      package Cu is new Ricemath_Measured_Crossflow_Unmixed (Real, Types, Cu_Plain, Meas);
       use Plain; use Flow; use Meas;
 
       Volatile_Big : Real := Real'Last with Volatile;
@@ -263,8 +267,63 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
             when Unavailable_Output => null;
          end;
       end Rules;
+      --  The approximate unmixed crossflow form: same bits, gradient against a central
+      --  difference of the plain call, the ntu = 0 slope, the range note and the errors.
+      procedure Crossflow_Approx_Checks is
+         type Pair is array (1 .. 3) of Real;
+         Ntus : constant Pair := [0.5, 2.0, 7.5];
+         Crs  : constant Pair := [0.0, 0.6, 1.0];
+         H    : constant Real := (if Real'Digits > 8 then 1.0E-6 else 1.0E-2);
+         Tol  : constant Real := (if Real'Digits > 8 then 1.0E-6 else 5.0E-2);
+      begin
+         for N of Ntus loop
+            for C of Crs loop
+               declare
+                  R  : constant Measured_Result := Cu.Crossflow_Unmixed_Effectiveness_Approx ((N, 0.01), (C, 0.0));
+                  P  : constant Types.Result := Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N, C);
+                  Hn : constant Real := H * N;
+                  Dn : constant Real :=
+                    (Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N + Hn, C).Value
+                     - Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N - Hn, C).Value) / (2.0 * Hn);
+                  Dc : constant Real :=
+                    (if C >= 1.0 then 0.0
+                     else (Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N, C + H).Value
+                           - Cu_Plain.Crossflow_Unmixed_Effectiveness_Approx (N, abs (C - H)).Value)
+                          / (if C = 0.0 then H else 2.0 * H));
+               begin
+                  Assert (R.Ok and then P.Ok, "approx ok");
+                  Assert (Value (R) = P.Value, "approx same bits");
+                  Assert (abs (R.Grad (1) - Dn) <= Tol * (1.0 + abs Dn), "approx d ntu");
+                  if C < 1.0 then
+                     Assert (abs (R.Grad (2) - Dc) <= Tol * (1.0 + abs Dc), "approx d cr");
+                  end if;
+               end;
+            end loop;
+         end loop;
+         --  Correlated inputs: the combined std_dev follows the correlation.
+         declare
+            Rho : constant Correlation := [[1.0, 1.0], [1.0, 1.0]];
+            A   : constant Measured_Result := Cu.Crossflow_Unmixed_Effectiveness_Approx ((2.0, 0.1), (0.5, 0.05), Rho);
+            I   : constant Measured_Result := Cu.Crossflow_Unmixed_Effectiveness_Approx ((2.0, 0.1), (0.5, 0.05));
+            Want : constant Real := abs (A.Grad (1) * 0.1 + A.Grad (2) * 0.05);
+         begin
+            Assert (A.Ok and then I.Ok, "approx corr ok");
+            Assert (abs (A.Std_Dev - Want) <= Tol * Want, "approx correlated std_dev");
+            Assert (I.Std_Dev < A.Std_Dev or else A.Grad (1) * A.Grad (2) <= 0.0, "approx identity differs");
+         end;
+         --  Seam: cr = 1 is inside the range; cr + 2 std_dev above 1 gives a note.
+         Assert (Cu.Crossflow_Unmixed_Effectiveness_Approx ((2.0, 0.1), (0.95, 0.05)).Note = Near_Limit, "approx near cr");
+         Assert (Cu.Crossflow_Unmixed_Effectiveness_Approx ((0.1, 0.1), (0.5, 0.0)).Note = Near_Limit, "approx near ntu");
+         Assert (Cu.Crossflow_Unmixed_Effectiveness_Approx ((2.0, 0.1), (0.5, 0.0)).Note = None, "approx no note");
+         --  ntu = 0: exact input is a plain zero, an uncertain input is unavailable.
+         Assert (Cu.Crossflow_Unmixed_Effectiveness_Approx ((0.0, 0.0), (0.5, 0.0)).Note = None, "approx ntu 0 exact");
+         Assert (Cu.Crossflow_Unmixed_Effectiveness_Approx ((0.0, 0.1), (0.5, 0.0)).Note = Unavailable, "approx ntu 0 unavailable");
+         Assert (not Cu.Crossflow_Unmixed_Effectiveness_Approx ((-1.0, 0.1), (0.5, 0.0)).Ok, "approx bad ntu");
+         Assert (not Cu.Crossflow_Unmixed_Effectiveness_Approx ((1.0, -0.1), (0.5, 0.0)).Ok, "approx bad std_dev");
+      end Crossflow_Approx_Checks;
    begin
       Reference;
+      Crossflow_Approx_Checks;
       Inverse_Reference;
       Phase_Change_Ntu_Reference;
       Lmtd_Checks;
