@@ -32,8 +32,6 @@ COPY RMHXTYPES.
 01 WS-P COMP-2.
 01 WS-R COMP-2.
 01 WS-O COMP-2.
-01 WS-P-F COMP-1.
-01 WS-R-F COMP-1.
 01 WS-GOT COMP-2.
 01 WS-EPS COMP-2.
 01 WS-DIFF COMP-2.
@@ -102,11 +100,12 @@ ONE-ROW.
     MOVE WS-SENTINEL TO WS-GOT
     IF WS-SINGLE = "Y"
         ADD 1 TO WS-ROWS-S
-        MOVE WS-P TO WS-P-F
-        MOVE WS-R TO WS-R-F
+        *> A float goes in the low bytes of the area that RM-HX-ARG-n-D redefines.
+        MOVE WS-P TO RM-HX-ARG-1-F
+        MOVE WS-R TO RM-HX-ARG-2-F
         MOVE WS-SENTINEL TO RM-HX-OUT-F(1)
         CALL "rm_hx_crossflow_both_mixed_correction_factor_f32" USING
-            BY VALUE WS-P-F WS-R-F
+            BY VALUE RM-HX-ARG-1-D RM-HX-ARG-2-D
             BY REFERENCE RM-HX-OUT-F(1) RM-HX-ERROR-DETAIL
             RETURNING RM-HX-STATUS
         END-CALL
@@ -152,5 +151,5 @@ ONE-ROW.
     END-IF
     IF WS-OK = "N"
         ADD 1 TO WS-FAILURES
-        DISPLAY "difference: " FUNCTION TRIM(CASE-LINE(1:200))
+        DISPLAY "difference: " FUNCTION TRIM(CASE-LINE(1:200)) " status " RM-HX-STATUS " field " FUNCTION TRIM(WS-FIELD)
     END-IF.
