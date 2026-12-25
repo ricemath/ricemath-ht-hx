@@ -643,6 +643,51 @@ The Rust functions that work on number types are not in C#, because .NET already
 
 **It fails when:** An input is outside its allowed range, or the result is not finite. Equal inlet temperatures require zero duty and then give zero conductance. Otherwise the derived effectiveness must be valid and below the selected inverse limit. Both-mixed crossflow is unsupported when an inverse is needed. A solver can reach its step limit. C# throws `HtHxException`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: a program that gives plain numbers to `Hthx` needs no new argument, no new package and no change.
+Use this section only when your inputs are measured and you want the `StdDev` of the result.
+
+A `Measured` is a value and a standard deviation: `new Measured(2.0, 0.01)`. Use `Measured.Exact(0.5)` for an exact input.
+A standard deviation that is negative, infinite or NaN throws an `HtHxException` that names `std_dev`.
+Each method that you can call with numbers has a method of the same name that takes a `Measured` for each real input, in the order of the plain call.
+An arrangement and a number of shell passes or units stay exact, and keep their place.
+The result is an `UncertainResult` with `Value` (the same bits as the plain call), `StdDev`, `Gradient` and `Warnings`.
+A method with several outputs gives an `IReadOnlyList<UncertainResult>`, one for each output.
+
+```csharp
+double plain = Hthx.CounterflowEffectiveness(2.0, 0.5);
+Console.WriteLine(plain);
+UncertainResult result = Hthx.CounterflowEffectiveness(new Measured(2.0, 0.01), Measured.Exact(0.5));
+Console.WriteLine(result);
+UncertainResult near = Hthx.CounterflowEffectiveness(new Measured(0.01, 0.01), Measured.Exact(0.5));
+Console.WriteLine(near);
+try
+{
+    _ = new Measured(2.0, -1.0);
+}
+catch (HtHxException error)
+{
+    Console.WriteLine(error.Message);
+}
+```
+
+The program prints:
+
+```text
+0.7746003264394359
+0.7746003264394359 +/- 0.001381023432008865
+0.00992553778839195 +/- 0.009851609514676063 [near_limit: input ntu is within 2 std_dev of a limit or seam]
+InvalidInput: std_dev must be finite and not negative
+```
+
+The second call is within 2 standard deviations of the lower limit of `ntu`. It gives the full result and a `near_limit` warning that names the input. `ToString` shows the warnings, as in the third line. A warning is not an error.
+
+An output can be unavailable: at a place where the formula jumps, the output has no `StdDev` that is true. `IsAvailable` is `false` and `Reason` says why. To read `Value`, `StdDev` or `Gradient` of that output throws an `HtHxException` with `Kind` `Unavailable`. The other outputs of the call are normal.
+
+For inputs that are linked, call `Uncertain.Propagate` with the C function name (for example `rm_hx_counterflow_effectiveness_propagate`), spans of the values and the standard deviations, and a correlation matrix (row by row, or an empty span for independent inputs).
+The variance of an output is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j].
+
 ## Release notes
 
 - Rust 0.1.0 and 0.1.1 (2026-12-08) set the calculations that this library holds. They are all in this page.
