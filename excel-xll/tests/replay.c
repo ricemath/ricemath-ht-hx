@@ -188,7 +188,7 @@ static void replay_row(HMODULE module, const char *line, unsigned long *total, u
         char precision[8]; char at[256]; char inputs[512]; char outputs[256]; char field[64]; char extra;
         char fn_text[16]; char status_text[16];
         unsigned long function; unsigned long status;
-        double a[8] = {0}; double want[8] = {0};
+        double a[12] = {0}; double want[8] = {0};
         size_t argc = 0; size_t count = 0;
         FARPROC proc;
         char symbol[128];
