@@ -1,4 +1,6 @@
 //! Tests of `tools/check_ada_uncertainty.py`: the coverage checker of the Ada uncertainty forms.
+mod tool_present;
+use tool_present::tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -33,6 +35,7 @@ fn run(args: &[&str]) -> (i32, String, String) {
 // When the checker runs, Then it exits 1 and lists each f64 name once, in alphabetical order.
 #[test]
 fn missing_forms_are_listed() {
+    if !tool_present("python3", "--version") { return; }
     let d = scratch("missing");
     fs::write(
         d.join("include/h.h"),
@@ -77,6 +80,7 @@ fn missing_forms_are_listed() {
 // When the checker validates its exception list, Then it reports the entry.
 #[test]
 fn a_bad_reason_is_rejected() {
+    if !tool_present("python3", "--version") { return; }
     let code = "import importlib.util,sys\n\
         s=importlib.util.spec_from_file_location('c',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\n\
         print(sorted(m.validate_exceptions({'a':'','b':'Not written yet','c':'no Ada type for it'})))\n";
@@ -94,6 +98,7 @@ fn a_bad_reason_is_rejected() {
 // The first half is not complete in this task: the test pins the progress, not the end state.
 #[test]
 fn first_half_progress_is_listed() {
+    if !tool_present("python3", "--version") { return; }
     let (code, out, _) = run(&["--half", "first"]);
     if code == 0 {
         assert_eq!(out, "");

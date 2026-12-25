@@ -1,5 +1,7 @@
 //! Checks the canonical explanations without a Markdown renderer or network access.
 
+mod tool_present;
+use tool_present::tool_present;
 use std::fs;
 use std::path::Path;
 
@@ -84,6 +86,7 @@ fn explain_each_computation_and_connect_related_functions() {
 
 #[test]
 fn accessible_referenced_drawings_are_safe_and_legible() {
+    if !tool_present("python3", "--version") { return; }
     if !repository_checkout() {
         return;
     }
@@ -165,6 +168,7 @@ fn terminology_has_visible_definitions_and_english_links() {
 #[test]
 #[ignore = "requires network access; run explicitly when checking Wikipedia destinations"]
 fn wikipedia_destinations_resolve_to_english_articles() {
+    if !tool_present("python3", "--version") { return; }
     if !repository_checkout() {
         return;
     }

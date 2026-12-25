@@ -1,9 +1,12 @@
 //! Repository lint policy regression tests.
+mod tool_present;
+use tool_present::tool_present;
 use std::process::Command;
 
 /// Given the lint standard, when checked and mutation-tested, then it passes.
 #[test]
 fn lint_standard_and_rejected_mutations() {
+    if !tool_present("python3", "--version") { return; }
     let Ok(result) = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -28,6 +31,7 @@ fn source_hash_refresh_with_replacement_fixtures() {
 }
 
 fn check_source_hash_refresh(replace_fixture: bool) {
+    if !tool_present("python3", "--version") { return; }
     let script = r##"
 from pathlib import Path
 import hashlib

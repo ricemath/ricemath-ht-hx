@@ -1,6 +1,8 @@
 //! Tests of the Measured forms of the other C functions: the coverage checker, the width of the
 //! gradient and the plain declarations. The value and gradient replay is in
 //! `ada/tests/measured_forms_tests.adb`. Scenarios: `tests/features/ada_uncertainty_forms.feature`.
+mod tool_present;
+use tool_present::tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -17,6 +19,7 @@ fn read(rel: &str) -> String {
 // no name.
 #[test]
 fn checker_is_clean() {
+    if !tool_present("python3", "--version") { return; }
     let out = Command::new("python3")
         .arg("-I")
         .arg(root().join("tools/check_ada_uncertainty.py"))
