@@ -23,7 +23,7 @@ package Ricemath_Measured_Correction with SPARK_Mode => Off, Pure is
         (P, R : Measured; Shell_Passes : Natural)
          return Measured_Result;
    function Shell_Tube_Max_P
-        (R : Measured; Shell_Passes : Natural; Corr : Correlation)
+        (R : Measured; Shell_Passes : Natural)
          return Measured_Result;
    function Correction_Factor
         (A : Ricemath_Ht_Hx.Arrangement; P, R : Measured; Corr : Correlation)

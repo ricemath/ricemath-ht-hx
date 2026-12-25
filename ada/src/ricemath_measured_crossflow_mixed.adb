@@ -104,7 +104,7 @@ package body Ricemath_Measured_Crossflow_Mixed is
    is (Crossflow_Both_Mixed_Ntu (Effectiveness, Cr, Identity (2)));
 
    function Crossflow_Both_Mixed_Peak
-        (Cr : Measured; Corr : Correlation)
+        (Cr : Measured)
          return Measured_Results
    is
       function Call (X : Vec) return Outs is
@@ -115,7 +115,7 @@ package body Ricemath_Measured_Crossflow_Mixed is
       function Run is new Propagate
         (1, 2, "cr", "u", Call);
    begin
-      return Run ([Cr.Value, others => 0.0], [Cr.Std_Dev, others => 0.0], Corr);
+      return Run ([Cr.Value, others => 0.0], [Cr.Std_Dev, others => 0.0], Identity (1));
    end Crossflow_Both_Mixed_Peak;
 
 end Ricemath_Measured_Crossflow_Mixed;

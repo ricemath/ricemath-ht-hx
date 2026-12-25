@@ -19,7 +19,7 @@ package body Ricemath_Measured_Correction is
    is (Shell_Tube_Correction_Factor (P, R, Shell_Passes, Identity (2)));
 
    function Shell_Tube_Max_P
-        (R : Measured; Shell_Passes : Natural; Corr : Correlation)
+        (R : Measured; Shell_Passes : Natural)
          return Measured_Result
    is
       function Call (X : Vec) return Outs
@@ -27,7 +27,7 @@ package body Ricemath_Measured_Correction is
       function Run is new Propagate
         (1, 1, "r", "p", Call);
    begin
-      return Run ([R.Value, others => 0.0], [R.Std_Dev, others => 0.0], Corr) (1);
+      return Run ([R.Value, others => 0.0], [R.Std_Dev, others => 0.0], Identity (1)) (1);
    end Shell_Tube_Max_P;
 
    function Correction_Factor

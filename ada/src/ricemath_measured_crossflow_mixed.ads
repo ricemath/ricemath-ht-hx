@@ -53,6 +53,6 @@ package Ricemath_Measured_Crossflow_Mixed with SPARK_Mode => Off, Pure is
         (Effectiveness, Cr : Measured)
          return Measured_Result;
    function Crossflow_Both_Mixed_Peak
-        (Cr : Measured; Corr : Correlation)
+        (Cr : Measured)
          return Measured_Results;
 end Ricemath_Measured_Crossflow_Mixed;

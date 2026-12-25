@@ -92,7 +92,7 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
            (if Tag = "shell2" then (Kind => Ricemath_Ht_Hx.Shell_Tube, Shell_Passes => 2)
             elsif Tag = "crossflow_unmixed" then (Kind => Ricemath_Ht_Hx.Crossflow_Unmixed)
             else Layout_Counter);
-         N    : constant St.Plain.Count := St.Plain.Count (Cnt);
+         N    : constant St_P.Count := St_P.Count (Cnt);
       begin
          if Fn = "shell_tube_effectiveness" then
             return [St.Shell_Tube_Effectiveness (M (1), M (2), N)];
@@ -191,8 +191,50 @@ procedure Measured_Forms_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Close (File);
          Assert (Seen > 40, "rows replayed");
       end Reference;
+
+      --  Given plain inputs, each remaining form returns the bits of the plain call, a gradient
+      --  and the errors of the plain call, and ua_from_temperatures takes five Measured inputs.
+      procedure Spot is
+         Mx : constant Measured := (0.5, 0.01);
+         Pm : constant Measured := (0.3, 0.01);
+         A1 : constant Types.Result := Jx_P.Shell_F_P (0.5, 0.3);
+         B1 : constant Measured_Result := Jx.Shell_F_P (Mx, Pm);
+         A2 : constant Types.Result := Co_P.Correction_Factor (Layout_Counter, 0.5, 0.3);
+         B2 : constant Measured_Result := Co.Correction_Factor (Layout_Counter, Mx, Pm);
+         B3 : constant Measured_Result := Co.Shell_Tube_Max_P ((0.5, 0.01), 2);
+         B4 : constant Measured_Results := Cm.Crossflow_Both_Mixed_Peak ((0.5, 0.01));
+         A5 : constant Types.Result :=
+           Lm_P.Ua_From_Temperatures (Layout_Counter, 100.0, 60.0, 20.0, 40.0, 500.0);
+         B5 : constant Measured_Result :=
+           Lm.Ua_From_Temperatures
+             (Layout_Counter, (100.0, 0.1), (60.0, 0.1), (20.0, 0.1), (40.0, 0.1), (500.0, 1.0));
+         B6 : constant Measured_Result :=
+           Lm.Mean_Temperature_Difference
+             (Layout_Counter, (100.0, 0.1), (60.0, 0.1), (20.0, 0.1), (40.0, 0.1));
+         B7 : constant Measured_Result := Ra.Effectiveness (Layout_Counter, Mx, Pm);
+         B8 : constant Measured_Result := Ra.Ntu (Layout_Counter, Mx, Pm);
+         B9 : constant Measured_Result := Cu.Crossflow_Unmixed_Effectiveness ((1.0, 0.01), Pm);
+         Bad : constant Measured_Result := Jx.Shell_F_P (Mx, (-1.0, 0.01));
+         Corr : constant Measured_Result := Jx.Shell_F_P (Mx, Pm, Identity (3));
+         Neg  : constant Measured_Result := Jx.Shell_F_P (Mx, (0.3, -1.0));
+         Edge : constant Measured_Result := Jx.Shell_F_P ((0.5, 0.01), (0.0, 0.01));
+      begin
+         Assert (A1.Ok and then B1.Ok and then Value (B1) = A1.Value, "shell f bits");
+         Assert (B1.Std_Dev > 0.0, "shell f std_dev");
+         Assert (A2.Ok and then B2.Ok and then Value (B2) = A2.Value, "correction bits");
+         Assert (B3.Ok, "max p");
+         Assert (B4'Length = 2 and then B4 (1).Ok and then B4 (2).Ok, "peak has two outputs");
+         Assert (A5.Ok and then B5.Ok and then Value (B5) = A5.Value, "ua bits");
+         Assert (B5.Grad (5) /= 0.0 and then B5.Grad (1) /= 0.0, "ua gradient has five inputs");
+         Assert (B6.Ok and then B7.Ok and then B8.Ok and then B9.Ok, "other forms ok");
+         Assert (not Bad.Ok, "plain error propagates");
+         Assert (not Corr.Ok, "correlation size is checked");
+         Assert (not Neg.Ok, "bad std_dev");
+         Assert (Edge.Ok, "edge of the range uses a one-sided difference");
+      end Spot;
    begin
       Reference;
+      Spot;
    end Checks;
    procedure Check_Long is new Checks (Long_Float, 1.0E-8);
 begin
