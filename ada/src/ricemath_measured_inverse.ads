@@ -21,6 +21,8 @@ package Ricemath_Measured_Inverse with SPARK_Mode => Off, Pure is
      (Effectiveness, Cr : Measured) return Measured_Result;
    function Parallel_Flow_Ntu
      (Effectiveness, Cr : Measured; Corr : Correlation) return Measured_Result;
+   --  One input, so no correlation. ntu = -ln (1 - e); the gradient is 1 / (1 - e).
+   function Phase_Change_Ntu (Effectiveness : Measured) return Measured_Result;
 private
    function Name (I : Positive) return String;
 
