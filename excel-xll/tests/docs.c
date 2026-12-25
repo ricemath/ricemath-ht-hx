@@ -76,10 +76,10 @@ int docs_check(HMODULE module, int registered, const char registered_names[][128
     FILE *file = fopen("docs/excel-xll.md", "r");
     docs_lines expected;
     char line[2048];
-    unsigned char seen[64] = {0};
+    unsigned char seen[128] = {0};
     int markers = 0; int errors = 0;
     if (file == NULL) { fprintf(stderr, "XLL docs: missing docs/excel-xll.md\n"); return 1; }
-    if (registered < 0 || registered > 64) { (void)fclose(file); return 1; }
+    if (registered < 0 || registered > 128) { (void)fclose(file); return 1; }
     if (docs_example(module, &expected) != 0) { (void)fclose(file); return 1; }
     while (docs_line(file, line, sizeof line)) {
         docs_names(line, registered, registered_names, seen);

@@ -15,7 +15,10 @@ func TestSeamCorner(t *testing.T) {
 	if r.Warning != "near_limit: cr" {
 		t.Fatalf("warning %q", r.Warning)
 	}
-	p, _ := CounterflowEffectivenessPropagate([]float64{2, 0.99}, []float64{0.02, 0.01}, nil)
+	p, perr := CounterflowEffectivenessPropagate([]float64{2, 0.99}, []float64{0.02, 0.01}, nil)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	g := p.Gradient
 	want := math.Hypot(g[0]*0.02, g[1]*0.01)
 	if math.Abs(p.StdDev-want) > 1e-12*want || p.Warning == "" {
@@ -29,7 +32,10 @@ func TestSeamCorner(t *testing.T) {
 	if err != nil || l.Warning != "near_limit: dt_a" || math.Abs(l.StdDev-0.4*math.Sqrt(0.5)) > 1e-12 {
 		t.Fatalf("lmtd %v %v", l, err)
 	}
-	lp, _ := LogMeanTemperatureDifferencePropagate([]float64{40, 40.2}, []float64{0.4, 0.4}, nil)
+	lp, lerr := LogMeanTemperatureDifferencePropagate([]float64{40, 40.2}, []float64{0.4, 0.4}, nil)
+	if lerr != nil {
+		t.Fatal(lerr)
+	}
 	v := lp.Gradient[0]*0.4*lp.Gradient[0]*0.4 + lp.Gradient[1]*0.4*lp.Gradient[1]*0.4
 	if math.Abs(lp.StdDev*lp.StdDev-v) > 1e-12 {
 		t.Fatalf("variance %v vs %v", lp.StdDev*lp.StdDev, v)
@@ -99,7 +105,10 @@ func TestSeamJump(t *testing.T) {
 		t.Fatalf("%+v", res)
 	}
 	// a step below 0.01 u is a corner: std_dev = u + s
-	res, _ = seamPropagateN(plain, stepModel(1e-4), []float64{1, 0.01}, []float64{0.1, 0.1}, nil, lim)
+	res, serr := seamPropagateN(plain, stepModel(1e-4), []float64{1, 0.01}, []float64{0.1, 0.1}, nil, lim)
+	if serr != nil {
+		t.Fatal(serr)
+	}
 	if res[0].Err != nil || math.Abs(res[0].StdDev-(0.1+1e-4)) > 1e-12 {
 		t.Fatalf("%+v", res[0])
 	}

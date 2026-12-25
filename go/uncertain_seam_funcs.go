@@ -6,7 +6,7 @@ import "math"
 // counterflow effectiveness, extended across cr = 1. Near cr = 1 the closed form
 // loses digits, so the gradient is a quadratic fit through the exact gradient at
 // cr = 1 and the closed form at cr = 1 +/- 1e-3.
-func counterflowEffectivenessGrad(ntu, cr float64) (float64, []float64) {
+func counterflowEffectivenessGrad(ntu, cr float64) (val float64, grad []float64) {
 	d := 1 - cr
 	const h = 1e-3
 	if d == 0 {
@@ -63,7 +63,7 @@ func CounterflowEffectivenessU[T Float](ntu, cr Measured[T]) (Result[T], error) 
 // logMeanGrad gives the log mean (a - b) / ln(a / b) and its partial derivatives.
 // With z = (a - b) / (a + b) and t = atanh z, L = (a + b) z / (2 t); z / t and its
 // derivative have series for small z, so there is no 0/0 near a = b.
-func logMeanGrad(a, b float64) (float64, []float64) {
+func logMeanGrad(a, b float64) (val float64, grad []float64) {
 	if a == b {
 		return a, []float64{0.5, 0.5}
 	}
