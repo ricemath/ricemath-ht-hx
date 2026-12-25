@@ -10,7 +10,7 @@ from .test_threads import outcome
 
 
 def test_four_threads_equal_one_thread_bits() -> None:
-    """Given the replay rows, when 4 threads run them, then each result has the bits of one thread."""
+    """Given the replay rows, when 4 threads run them, then the bits equal one thread's."""
     rows, end = read_rows()
     assert rows
     assert len(rows) == end
@@ -26,7 +26,7 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 
 def test_import_keeps_the_gil_state() -> None:
-    """Given a GIL that is off before the import, when the package loads, then the GIL is still off."""
+    """Given a GIL that is off before the import, when it loads, then the GIL is still off."""
     code = (
         "import sys\n"
         "check = getattr(sys, '_is_gil_enabled', None)\n"
@@ -35,5 +35,7 @@ def test_import_keeps_the_gil_state() -> None:
         "import pyrmathhthx\n"
         "assert not sys._is_gil_enabled()\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    done = subprocess.run(  # noqa: S603 - the interpreter and a fixed string
+        [sys.executable, "-c", code], capture_output=True, text=True, check=False
+    )
     assert done.returncode == 0, done.stderr

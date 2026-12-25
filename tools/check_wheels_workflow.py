@@ -110,18 +110,19 @@ def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check sdist and freethreaded: artifact names start with extra-, and no id-token."""
     for name, lines in jobs:
         text = "\n".join(lines)
-        names = re.findall(r"^\s+name: (\S+)\s*$", text, ML)
         uploads = re.findall(r"upload-artifact@[^\n]*\n\s+with:\n\s+name: (\S+)", text)
         if not uploads or not all(u.startswith("extra-") for u in uploads) or "wheels-" in text:
-            errors.append(f"{name} artifacts must be named extra-... (found {uploads}, {len(names)} names)")
+            errors.append(f"{name} artifacts must be named extra-..., found {uploads}")
         if "id-token" in text:
             errors.append(f"id-token permission must be only on publish, not {name}")
     sdist = "\n".join(jobs[0][1])
-    if "sdist_install_check.sh" not in sdist or "cargo build" in sdist or "-p ricemath-ht-hx-capi" in sdist:
+    built_c_library = "cargo build" in sdist or "-p ricemath-ht-hx-capi" in sdist
+    if "sdist_install_check.sh" not in sdist or built_c_library:
         errors.append("sdist must run sdist_install_check.sh and build no C library")
     free = "\n".join(jobs[1][1])
-    if "--features free-threaded" not in free or '"3.14t"' not in free or "workflow_dispatch" not in free:
-        errors.append("freethreaded needs 3.14t, --features free-threaded and the workflow_dispatch condition")
+    needed = ("--features free-threaded", '"3.14t"', "workflow_dispatch")
+    if not all(item in free for item in needed):
+        errors.append("freethreaded needs 3.14t, free-threaded feature and workflow_dispatch")
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -245,7 +246,7 @@ MUTATIONS = (
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
     ("          name: extra-sdist\n", "          name: wheels-sdist\n"),
-    ("          name: extra-freethreaded-${{ matrix.python }}", "          name: wheels-freethreaded-${{ matrix.python }}"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
     ("--features free-threaded -i python", "-i python"),
     ("  sdist:\n", "  source:\n"),
     ("- os: macos-15-intel\n", "- os: macos-13\n"),
