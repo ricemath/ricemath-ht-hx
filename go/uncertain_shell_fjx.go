@@ -129,7 +129,7 @@ func j2PDual(ntu, r dual) dual {
 }
 
 // shellPhi is -ln(1 - z) / z and its derivative.
-func shellPhi(z float64) (float64, float64) {
+func shellPhi(z float64) (phi, dphi float64) {
 	if math.Abs(z) < 1e-3 {
 		f, d, zp := 0.0, 0.0, 1.0
 		for k := 0; k <= 7; k++ {
@@ -144,7 +144,7 @@ func shellPhi(z float64) (float64, float64) {
 }
 
 // fNtuGrad is the value and the gradient (p, r) of the single-shell NTU.
-func fNtuGrad(p, r float64) (float64, [2]float64) {
+func fNtuGrad(p, r float64) (ntu float64, grad [2]float64) {
 	den := 1 - r*p
 	u := p / den
 	d := 1 - r
@@ -153,7 +153,7 @@ func fNtuGrad(p, r float64) (float64, [2]float64) {
 	return u * f, [2]float64{f*up + u*fp*d*up, f*ur + u*fp*(d*ur-u)}
 }
 
-func unmixedNtuGrad(e, c float64) (float64, [2]float64, error) {
+func unmixedNtuGrad(e, c float64) (ntu float64, grad [2]float64, err error) {
 	n, err := CrossflowUnmixedNtu(e, c)
 	if err != nil {
 		return 0, [2]float64{}, err
@@ -182,7 +182,7 @@ func xPGrad(ntu1, r float64) ([]float64, error) {
 	return []float64{e[0], (e[0]*ntu1-e[1]/(r*r))/r - v/(r*r)}, nil
 }
 
-func xNtuGrad(p, r float64) (float64, [2]float64, error) {
+func xNtuGrad(p, r float64) (ntu float64, grad [2]float64, err error) {
 	if r <= 1 {
 		return unmixedNtuGrad(p, r)
 	}
@@ -193,7 +193,7 @@ func xNtuGrad(p, r float64) (float64, [2]float64, error) {
 	return n / r, [2]float64{g[0], (g[0]*p-g[1]/(r*r))/r - n/(r*r)}, nil
 }
 
-func jNtuGrad(p, r float64) (float64, [2]float64, error) {
+func jNtuGrad(p, r float64) (ntu float64, grad [2]float64, err error) {
 	x, err := ShellJNtu1(p, r)
 	if err != nil {
 		return 0, [2]float64{}, err
@@ -203,7 +203,7 @@ func jNtuGrad(p, r float64) (float64, [2]float64, error) {
 	return x, [2]float64{g[0], g[1]}, nil
 }
 
-func j2NtuGrad(p, r float64) (float64, [2]float64, error) {
+func j2NtuGrad(p, r float64) (ntu float64, grad [2]float64, err error) {
 	x, err := ShellJ2Ntu1(p, r)
 	if err != nil {
 		return 0, [2]float64{}, err

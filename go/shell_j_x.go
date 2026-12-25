@@ -203,7 +203,7 @@ func j2Check[T Float](ntu1, r T) error {
 }
 
 // j2Peak is the position and the value of the largest P of the J2 shell for r.
-func j2Peak[T Float](r T) (T, T) {
+func j2Peak[T Float](r T) (pos, peak T) {
 	g := T(0.6180339887498949)
 	top := fmin(T(j2NtuMax), T(j2StiffMax)/(1+r))
 	lo, hi := T(0), top
