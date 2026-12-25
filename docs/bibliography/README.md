@@ -38,4 +38,4 @@ A spec citation of a publication has `work: <key>`; its `read` may not say more 
 
 ## Tests
 
-`node --test tests/bibliography/` proves each failure of `--check` on a small sample.
+`node --test tests/bibliography/bibliography.test.mjs` proves each failure of `--check` on a small sample.
