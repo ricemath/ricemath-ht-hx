@@ -358,7 +358,7 @@ def readme_line(root, text, functions, gaps, public) -> str:
     total = len(public)
     done = sum(1 for n in public if lookup(functions, n) is not None and n not in gaps)
     line = (f"Sources and methods: {done} of {total} public functions in the checked modules have a complete source or "
-            f"derivation; the others are listed in the [bibliography](docs/pages/bibliography.md).")
+            f"derivation; the others are listed in the [bibliography](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/bibliography.md).")
     return re.sub(r"(?m)^<!-- bibliography -->\n.*\n", lambda _: f"<!-- bibliography -->\n{line}\n", text)
 
 
