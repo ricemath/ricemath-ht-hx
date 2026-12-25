@@ -297,6 +297,11 @@ public static class Program
 
             string[] row = line.Split('\t');
             rows++;
+            if (int.Parse(row[2], CultureInfo.InvariantCulture) >= Names.Length)
+            {
+                continue; // numbers 37 and above are the F factor functions, not in this replay
+            }
+
             seen.Add(row[1] + ":" + row[2]);
             string[] got = Replay(row);
             if (got[0] != row[6] || got[1] != row[7] || got[2] != row[5])
