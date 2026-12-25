@@ -74,6 +74,8 @@ module ricemath_hx_uncertain
   procedure(plain_fn), bind(c, &
         name="rm_hx_counterflow_temperatures_at_propagate") :: c_counterflow_temperatures_at
   procedure(plain_fn), bind(c, &
+        name="rm_hx_crossflow_both_mixed_correction_factor_propagate") :: c_crossflow_both_mixed_correction_factor
+  procedure(plain_fn), bind(c, &
         name="rm_hx_crossflow_both_mixed_effectiveness_propagate") :: c_crossflow_both_mixed_effectiveness
   procedure(plain_fn), bind(c, name="rm_hx_crossflow_both_mixed_ntu_propagate") :: c_crossflow_both_mixed_ntu
   procedure(plain_fn), bind(c, &
@@ -137,6 +139,9 @@ module ricemath_hx_uncertain
   interface counterflow_temperatures_at
     module procedure counterflow_temperatures_at_unc
   end interface counterflow_temperatures_at
+  interface crossflow_both_mixed_correction_factor
+    module procedure crossflow_both_mixed_correction_factor_unc
+  end interface crossflow_both_mixed_correction_factor
   interface crossflow_both_mixed_effectiveness
     module procedure crossflow_both_mixed_effectiveness_unc
   end interface crossflow_both_mixed_effectiveness
@@ -290,6 +295,17 @@ contains
         [character(len=24) :: 't_hot_in', 't_cold_in', 'c_hot', 'c_cold', 'ua', 'z'], corr, w, err)
     if (err%ok()) value = w
   end subroutine counterflow_temperatures_at_unc
+
+  subroutine crossflow_both_mixed_correction_factor_unc(p, r, value, err, corr)
+    type(hx_measured), intent(in) :: p, r
+    type(hx_uncertain), intent(inout) :: value
+    type(hx_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(hx_uncertain) :: w(1)
+    call run_plain(c_crossflow_both_mixed_correction_factor, [p, r], [character(len=24) :: 'p', &
+        'r'], corr, w, err)
+    if (err%ok()) value = w(1)
+  end subroutine crossflow_both_mixed_correction_factor_unc
 
   subroutine crossflow_both_mixed_effectiveness_unc(ntu, cr, value, err, corr)
     type(hx_measured), intent(in) :: ntu, cr
