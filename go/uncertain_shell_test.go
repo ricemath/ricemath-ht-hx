@@ -342,7 +342,7 @@ func TestRateGradients(t *testing.T) {
 				}
 				for o := 0; o < 3; o++ {
 					for i := range v {
-						fd, ferr := shellDiff(func(x float64) (float64, error) {
+						fd, err := shellDiff(func(x float64) (float64, error) {
 							w := append([]float64(nil), v...)
 							w[i] = x
 							r, err := Rate(a, w[0], w[1], w[2], w[3], w[4])
@@ -378,7 +378,7 @@ func TestSizeUaGradients(t *testing.T) {
 				t.Fatal(err)
 			}
 			for i := range v {
-				fd, ferr := shellDiff(func(x float64) (float64, error) {
+				fd, err := shellDiff(func(x float64) (float64, error) {
 					w := append([]float64(nil), v...)
 					w[i] = x
 					return SizeUa(a, w[0], w[1], w[2], w[3], w[4])
