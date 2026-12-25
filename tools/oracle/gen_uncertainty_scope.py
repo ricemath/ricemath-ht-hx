@@ -25,7 +25,9 @@ NOT_IN_SCOPE = {
     "batch_kernel": "helper: it takes no number and returns a name",
 }
 # In-scope functions with no plain call in Go (the Go page says so on its 'Not in this language' line).
-GO_MISSING_PREFIXES = ("shell_f_", "shell_j_", "shell_x_", "shell_j2_")
+GO_MISSING_PREFIXES = (
+    "shell_f_", "shell_j_", "shell_x_", "shell_j2_", "crossflow_both_mixed_correction_factor",
+)
 # Seams read from src/ (file:line of the branch). Numbers are computed below where a closed
 # form is known; "pending" means the seam is listed and its step is not yet calculated.
 SEAMS = {
