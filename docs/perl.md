@@ -1738,7 +1738,7 @@ so rethrow exceptions that are not the typed error you intend to handle.
 ## Accuracy
 
 The Perl module does not calculate the formulas. It calls the C library, which calls the Rust core. For the same inputs and precision, the results have the same bits as the C library and the Rust core.
-The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) lists 44 entries: 22 functions, each in double and single precision. The Rust tests compared each with mpmath at 70 digits and with numpy and scipy.
+The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, in double and single precision where the reference rows cover both. The Rust tests compared each with mpmath at 70 digits and with numpy and scipy.
 The largest error in the report is 16.5 times the machine epsilon multiplied by the scale of the row. These numbers are checks of stored rows. They are not a bound for every input.
 
 ## Uncertain inputs

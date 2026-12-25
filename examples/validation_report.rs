@@ -382,10 +382,12 @@ fn collect_more(lines: &mut Vec<String>) {
         lines,
         "crossflow_both_mixed_correction_factor",
         both_f,
-        |_, a| one(h::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor(
-            argument(a, 0)?,
-            argument(a, 1)?
-        ))
+        |_, a| one(
+            h::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor(
+                argument(a, 0)?,
+                argument(a, 1)?
+            )
+        )
     );
     let inverse = two("both_mixed_inverse.tsv", "both_mixed_inverse_f32.tsv");
     reference!(lines, "crossflow_both_mixed_ntu", inverse, |_, a| one(
@@ -399,16 +401,21 @@ fn collect_more(lines: &mut Vec<String>) {
         outs: &[("o", "")],
         bound: bound_o,
         use_x: false,
-        ..two("crossflow_approximation.tsv", "crossflow_approximation_f32.tsv")
+        ..two(
+            "crossflow_approximation.tsv",
+            "crossflow_approximation_f32.tsv",
+        )
     };
     reference!(
         lines,
         "crossflow_unmixed_effectiveness_approx",
         approx,
-        |_, a| one(h::crossflow_unmixed::crossflow_unmixed_effectiveness_approx(
-            argument(a, 0)?,
-            argument(a, 1)?
-        ))
+        |_, a| one(
+            h::crossflow_unmixed::crossflow_unmixed_effectiveness_approx(
+                argument(a, 0)?,
+                argument(a, 1)?
+            )
+        )
     );
     let profile = Source {
         args: &["a1", "a2", "a3", "a4", "a5", "a6"],
@@ -467,15 +474,13 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
             argument(a, 3)?,
         )
     ));
-    reference!(lines, "p_and_r", diff(), |_, a| one(
-        h::lmtd::p_and_r(
-            argument(a, 0)?,
-            argument(a, 1)?,
-            argument(a, 2)?,
-            argument(a, 3)?
-        )
-        .and_then(|p| Ok(p[argument(a, 5)?.to_f64() as usize]))
-    ));
+    reference!(lines, "p_and_r", diff(), |_, a| one(h::lmtd::p_and_r(
+        argument(a, 0)?,
+        argument(a, 1)?,
+        argument(a, 2)?,
+        argument(a, 3)?
+    )
+    .and_then(|p| Ok(p[argument(a, 5)?.to_f64() as usize]))));
     reference!(lines, "ua_from_temperatures", diff(), |v, a| one(
         h::lmtd::ua_from_temperatures(
             arrangement_of(v),
@@ -504,49 +509,60 @@ fn collect_more_temperatures(lines: &mut Vec<String>) {
         args: &["a1", "a2", "a3"],
         ..six("series_units.tsv", "series_units_f32.tsv")
     };
-    reference!(lines, "series_counterflow_effectiveness", series(), |_, a| one(
-        h::shell_tube::series_counterflow_effectiveness(
+    reference!(
+        lines,
+        "series_counterflow_effectiveness",
+        series(),
+        |_, a| one(h::shell_tube::series_counterflow_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
             argument(a, 2)?.to_f64() as u32
-        )
-    ));
-    reference!(lines, "series_counterflow_unit_effectiveness", series(), |_, a| one(
-        h::shell_tube::series_counterflow_unit_effectiveness(
+        ))
+    );
+    reference!(
+        lines,
+        "series_counterflow_unit_effectiveness",
+        series(),
+        |_, a| one(h::shell_tube::series_counterflow_unit_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
             argument(a, 2)?.to_f64() as u32
-        )
-    ));
-    reference!(lines, "series_parallel_effectiveness", series(), |_, a| one(
-        h::shell_tube::series_parallel_effectiveness(
+        ))
+    );
+    reference!(
+        lines,
+        "series_parallel_effectiveness",
+        series(),
+        |_, a| one(h::shell_tube::series_parallel_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
             argument(a, 2)?.to_f64() as u32
-        )
-    ));
-    reference!(lines, "series_parallel_unit_effectiveness", series(), |_, a| one(
-        h::shell_tube::series_parallel_unit_effectiveness(
+        ))
+    );
+    reference!(
+        lines,
+        "series_parallel_unit_effectiveness",
+        series(),
+        |_, a| one(h::shell_tube::series_parallel_unit_effectiveness(
             argument(a, 0)?,
             argument(a, 1)?,
             argument(a, 2)?.to_f64() as u32
-        )
-    ));
+        ))
+    );
 }
 
 /// The TEMA F, J, J2 and X shell functions.
 fn collect_more_shells(lines: &mut Vec<String>) {
     use ricemath_ht_hx as h;
-    let shell = |f: &'static str,
-                 f32: bool,
-                 bound: fn(bool, &str, f64, f64, f64) -> Option<f64>| Source {
-        file: f,
-        file32: if f32 { Some(f) } else { None },
-        args: &["a1", "a2"],
-        outs: &[("o", "")],
-        bound,
-        use_x: false,
-    };
+    let shell =
+        |f: &'static str, f32: bool, bound: fn(bool, &str, f64, f64, f64) -> Option<f64>| Source {
+            file: f,
+            file32: if f32 { Some(f) } else { None },
+            args: &["a1", "a2"],
+            outs: &[("o", "")],
+            bound,
+            use_x: false,
+        };
     macro_rules! shells {
         ($file:literal, $p:ident, $ntu1:ident, $f:ident, $name_p:literal, $name_n:literal, $name_f:literal, $module:ident, $bp:expr) => {
             reference!(lines, $name_p, shell($file, true, $bp), |_, a| one(
@@ -566,14 +582,50 @@ fn collect_more_shells(lines: &mut Vec<String>) {
             );
         };
     }
-    shells!("shell_f_h.tsv", shell_f_p, shell_f_ntu1, shell_f_correction_factor,
-        "shell_f_p", "shell_f_ntu1", "shell_f_correction_factor", shell_f_h, bound_shell_forward);
-    shells!("shell_j_x.tsv", shell_j_p, shell_j_ntu1, shell_j_correction_factor,
-        "shell_j_p", "shell_j_ntu1", "shell_j_correction_factor", shell_j_x, bound_shell_forward);
-    shells!("shell_j_x.tsv", shell_j2_p, shell_j2_ntu1, shell_j2_correction_factor,
-        "shell_j2_p", "shell_j2_ntu1", "shell_j2_correction_factor", shell_j_x, bound_shell_j2);
-    shells!("shell_j_x.tsv", shell_x_p, shell_x_ntu1, shell_x_correction_factor,
-        "shell_x_p", "shell_x_ntu1", "shell_x_correction_factor", shell_j_x, bound_shell_forward);
+    shells!(
+        "shell_f_h.tsv",
+        shell_f_p,
+        shell_f_ntu1,
+        shell_f_correction_factor,
+        "shell_f_p",
+        "shell_f_ntu1",
+        "shell_f_correction_factor",
+        shell_f_h,
+        bound_shell_forward
+    );
+    shells!(
+        "shell_j_x.tsv",
+        shell_j_p,
+        shell_j_ntu1,
+        shell_j_correction_factor,
+        "shell_j_p",
+        "shell_j_ntu1",
+        "shell_j_correction_factor",
+        shell_j_x,
+        bound_shell_forward
+    );
+    shells!(
+        "shell_j_x.tsv",
+        shell_j2_p,
+        shell_j2_ntu1,
+        shell_j2_correction_factor,
+        "shell_j2_p",
+        "shell_j2_ntu1",
+        "shell_j2_correction_factor",
+        shell_j_x,
+        bound_shell_j2
+    );
+    shells!(
+        "shell_j_x.tsv",
+        shell_x_p,
+        shell_x_ntu1,
+        shell_x_correction_factor,
+        "shell_x_p",
+        "shell_x_ntu1",
+        "shell_x_correction_factor",
+        shell_j_x,
+        bound_shell_forward
+    );
 }
 
 fn write_report(path: &str, lines: &[String]) -> io::Result<()> {
@@ -605,7 +657,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     collect_more(&mut lines);
     assert_eq!(
         lines.len(),
-        44 + 2 * 14 + 2 * 14 - 2 * 4 + 0,
+        92,
         "one entry for each reported function and float type"
     );
     write_report(&path, &lines)?;
