@@ -1782,13 +1782,6 @@ Plain calls do not change.
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 **Why this route**
@@ -1856,3 +1849,10 @@ It skips with a reason if make is missing. It leaves no build or archive files
 in the checkout. Neither test uploads anything to CPAN.
 
 Run `perl/t/20-docs.t` and `perl/t/22-examples.t` to check this page. The first runs the example script. The second runs every function example in this page and compares its output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

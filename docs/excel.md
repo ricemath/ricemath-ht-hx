@@ -1767,13 +1767,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx/bl
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 ### Status
@@ -1833,3 +1826,10 @@ block against its file, and verifies every metadata id appears in the table.
 Lint exceptions, if needed, must name a rule and give a reason on the preceding
 line: `// eslint-disable-next-line <rule> -- <reason>`.
 Keep TypeScript erasable and Prettier clean.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
