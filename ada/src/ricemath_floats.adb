@@ -7,6 +7,8 @@ is
       Sum  : Real := X;
       Next : Real;
    begin
+      goto Planted;
+      <<Planted>> null;
       if abs X > 0.5 then
          return Exp (X) - 1.0;
       end if;
