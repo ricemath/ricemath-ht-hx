@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the checked copy of the shared number crate against its SNAPSHOT file.
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -7,6 +6,7 @@ Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
 Each `file <sha256> <path>` line of SNAPSHOT must match one regular file. A missing, extra,
 changed or linked file fails and the message names it. Standard library only.
 """
+
 import hashlib
 import os
 import shutil
@@ -84,7 +84,10 @@ def self_test():
         else:
             ok = any(needle in p for p in problems)
         if not ok:
-            print(f"check_core_snapshot self-test failed: {label}: {problems}", file=sys.stderr)
+            print(
+                f"check_core_snapshot self-test failed: {label}: {problems}",
+                file=sys.stderr,
+            )
             shutil.rmtree(base, ignore_errors=True)
             sys.exit(1)
 
