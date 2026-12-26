@@ -5,7 +5,10 @@
 
 use std::collections::BTreeSet;
 
-const WORKFLOW: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/.github/workflows/release-ci.yml");
+const WORKFLOW: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/.github/workflows/release-ci.yml"
+);
 
 /// Names of the `LIB_` variables that appear as `$LIB_X` or `${LIB_X}` in `text`.
 fn lib_vars_in(text: &str) -> BTreeSet<String> {
@@ -20,7 +23,11 @@ fn lib_vars_in(text: &str) -> BTreeSet<String> {
             }
             if text[j..].starts_with("LIB_") {
                 let start = j;
-                while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == b'_') {
+                while j < bytes.len()
+                    && (bytes[j].is_ascii_uppercase()
+                        || bytes[j].is_ascii_digit()
+                        || bytes[j] == b'_')
+                {
                     j += 1;
                 }
                 found.insert(text[start..j].to_string());
@@ -68,9 +75,14 @@ fn every_lib_variable_used_in_an_alpine_container_is_passed_with_e() {
         let mut sh_line = idx;
         while sh_line < lines.len() && !lines[sh_line].contains("sh -eu -c '") {
             sh_line += 1;
+            if sh_line < lines.len() && lines[sh_line].contains("docker run") {
+                break;
+            }
         }
-        if sh_line >= lines.len() {
-            break;
+        if sh_line >= lines.len() || lines[sh_line].contains("docker run") {
+            // A docker run without a container script (for example binfmt): skip it.
+            idx = sh_line.max(idx + 1);
+            continue;
         }
         // The script ends at the line whose trimmed text is a lone `'`.
         let mut end = sh_line + 1;
@@ -82,7 +94,11 @@ fn every_lib_variable_used_in_an_alpine_container_is_passed_with_e() {
 
         let given = passed_vars(&header);
         let used = lib_vars_in(&script);
-        assert!(!used.is_empty(), "docker block at line {} uses no LIB_ variable", start + 1);
+        assert!(
+            !used.is_empty(),
+            "docker block at line {} uses no LIB_ variable",
+            start + 1
+        );
         let missing: Vec<&String> = used.iter().filter(|v| !given.contains(*v)).collect();
         assert!(
             missing.is_empty(),
@@ -94,7 +110,10 @@ fn every_lib_variable_used_in_an_alpine_container_is_passed_with_e() {
         idx = end + 1;
     }
 
-    assert!(blocks_checked >= 2, "expected the two Alpine jobs, found {blocks_checked}");
+    assert!(
+        blocks_checked >= 2,
+        "expected the two Alpine jobs, found {blocks_checked}"
+    );
 }
 
 #[test]
@@ -104,13 +123,23 @@ fn lib_crate_is_passed_into_the_alpine_container() {
         .lines()
         .skip_while(|l| !l.contains("docker run --rm -v"))
         .take(3)
-        .any(|l| l.split_whitespace().any(|w| w == "-e" || w == "-eLIB_CRATE") && l.contains("LIB_CRATE"));
-    assert!(header_has_crate, "-e LIB_CRATE is missing from the Alpine docker run");
+        .any(|l| {
+            l.split_whitespace()
+                .any(|w| w == "-e" || w == "-eLIB_CRATE")
+                && l.contains("LIB_CRATE")
+        });
+    assert!(
+        header_has_crate,
+        "-e LIB_CRATE is missing from the Alpine docker run"
+    );
 }
 
 #[test]
 fn lib_vars_finds_plain_and_braced_forms() {
     let found = lib_vars_in("cargo test -p \"$LIB_CAPI_PACKAGE\" x ${LIB_CRATE}-* $HOME");
-    let expected: BTreeSet<String> = ["LIB_CAPI_PACKAGE", "LIB_CRATE"].iter().map(|s| s.to_string()).collect();
+    let expected: BTreeSet<String> = ["LIB_CAPI_PACKAGE", "LIB_CRATE"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
     assert_eq!(found, expected);
 }
