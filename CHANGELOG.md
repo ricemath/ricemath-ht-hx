@@ -10,6 +10,7 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- CI: the `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; one run per ref replaces an older run of the same branch, except for tags and release branches.
 - Excel XLL: add the 50 uncertain forms `HX.<NAME>_U` (a standard deviation for each real input; value, std_dev and note for each output); `tools/gen_xll_uncertain.py` writes the list and the replay test checks each form against the plain result.
 - Fortran: add the twelve shell functions `shell_f_*`, `shell_j_*`, `shell_x_*` and `shell_j2_*` (p, ntu1, correction factor) with their uncertain overloads; `fortran/test/test_shell.f90` replays the reference rows and `fortran/test/test_coverage.f90` checks the C header against the module.
 - Ada: the gate runs `tools/check_ada_uncertainty.py` (no `--half`) and fails when a C uncertainty form has no Ada form; `docs/ada.md` lists every Ada uncertainty function and has a plain and an uncertainty example (`ada/examples/hx_uncertain_example_main.adb`) whose output the gate compares with the page.
