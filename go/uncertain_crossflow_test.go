@@ -134,8 +134,8 @@ func TestCrossflowLimits(t *testing.T) {
 	if _, err = CrossflowUnmixedEffectivenessApproxPropagate([]float64{0, 0.5}, []float64{0.01, 0}, nil); !errors.Is(err, ErrUnavailable) {
 		t.Errorf("approx at ntu 0 with a std dev: %v", err)
 	}
-	if u, err := CrossflowUnmixedEffectivenessApproxU(Exact(0.0), Exact(0.5)); err != nil || u.StdDev != 0 {
-		t.Errorf("approx at ntu 0, exact: %+v %v", u, err)
+	if u, uerr := CrossflowUnmixedEffectivenessApproxU(Exact(0.0), Exact(0.5)); uerr != nil || u.StdDev != 0 {
+		t.Errorf("approx at ntu 0, exact: %+v %v", u, uerr)
 	}
 	if _, err = CrossflowUnmixedEffectivenessPropagate([]float64{1}, []float64{0}, nil); err == nil {
 		t.Error("wrong length must fail")

@@ -307,10 +307,10 @@ func TestShellTubeMaxP(t *testing.T) {
 	if err != nil || u.StdDev != 0 {
 		t.Errorf("exact: %v %v", u, err)
 	}
-	if _, err := ShellTubeMaxPU(Exact(-1.0), 2); err == nil {
+	if _, err = ShellTubeMaxPU(Exact(-1.0), 2); err == nil {
 		t.Error("negative r is an error")
 	}
-	if _, err := ShellTubeMaxPPropagate([]float64{1, 2}, []float64{0, 0}, nil, 2); err == nil {
+	if _, err = ShellTubeMaxPPropagate([]float64{1, 2}, []float64{0, 0}, nil, 2); err == nil {
 		t.Error("wrong length is an error")
 	}
 	r, err := ShellTubeMaxPU(Measured[float64]{0.01, 0.02}, 2)
@@ -342,14 +342,14 @@ func TestRateGradients(t *testing.T) {
 				}
 				for o := 0; o < 3; o++ {
 					for i := range v {
-						fd, err := shellDiff(func(x float64) (float64, error) {
+						fd, derr := shellDiff(func(x float64) (float64, error) {
 							w := append([]float64(nil), v...)
 							w[i] = x
-							r, err := Rate(a, w[0], w[1], w[2], w[3], w[4])
-							return [3]float64{r.Duty, r.THotOut, r.TColdOut}[o], err
+							r, rerr := Rate(a, w[0], w[1], w[2], w[3], w[4])
+							return [3]float64{r.Duty, r.THotOut, r.TColdOut}[o], rerr
 						}, v[i])
-						if err != nil {
-							t.Fatal(err)
+						if derr != nil {
+							t.Fatal(derr)
 						}
 						if !closeTo(res[o].Gradient[i], fd) {
 							t.Errorf("%v output %d input %d got %v want %v", v, o, i, res[o].Gradient[i], fd)
@@ -413,9 +413,9 @@ func TestRateSeam(t *testing.T) {
 		t.Errorf("warning %q", r[0].Warning)
 	}
 	for _, hot := range []float64{2.4, 2.6} {
-		side, err := RateU(a, m(100, 0.5), m(20, 0.5), m(hot, 0.1), m(2.5, 0.1), m(4, 0.1))
-		if err != nil {
-			t.Fatal(err)
+		side, serr := RateU(a, m(100, 0.5), m(20, 0.5), m(hot, 0.1), m(2.5, 0.1), m(4, 0.1))
+		if serr != nil {
+			t.Fatal(serr)
 		}
 		if side[0].Warning != "near_limit: c_hot" {
 			t.Errorf("c_hot %v warning %q", hot, side[0].Warning)

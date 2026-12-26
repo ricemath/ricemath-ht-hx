@@ -199,7 +199,7 @@ function uncertainCall(row, given, rawU) {
   let correlation = null;
   const last = args[args.length - 1];
   if (args.length === names.length + 1 && isObject(last) && !isRecord(last) && 'correlation' in last) {
-    correlation = last.correlation;
+    correlation = /** @type {number[][] | null} */ (last.correlation);
     args.pop();
   }
   if (args.length !== names.length) {
