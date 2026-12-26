@@ -10,6 +10,7 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of `PATH` when it exists, so `gnatcheck` runs where it is installed (the `SKIPPED: gnatcheck` line stays where it is not). `ada/gnatcheck.rules` uses the rule name `Metrics_Cyclomatic_Complexity:20` (the old name `Cyclomatic_Complexity` is unknown to gnatcheck, so it was never checked). When `gprbuild` is found, a missing or broken AUnit makes the gate red and names AUnit; `/usr/share/gpr` is added to `GPR_PROJECT_PATH`.
 - CI: the `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; one run per ref replaces an older run of the same branch, except for tags and release branches.
 - Excel XLL: add the 50 uncertain forms `HX.<NAME>_U` (a standard deviation for each real input; value, std_dev and note for each output); `tools/gen_xll_uncertain.py` writes the list and the replay test checks each form against the plain result.
 - Fortran: add the twelve shell functions `shell_f_*`, `shell_j_*`, `shell_x_*` and `shell_j2_*` (p, ntu1, correction factor) with their uncertain overloads; `fortran/test/test_shell.f90` replays the reference rows and `fortran/test/test_coverage.f90` checks the C header against the module.
