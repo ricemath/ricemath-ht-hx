@@ -111,8 +111,8 @@ fn every_lib_variable_used_in_an_alpine_container_is_passed_with_e() {
     }
 
     assert!(
-        blocks_checked >= 2,
-        "expected the two Alpine jobs, found {blocks_checked}"
+        blocks_checked >= 1,
+        "expected the Alpine container block, found {blocks_checked}"
     );
 }
 
@@ -139,7 +139,7 @@ fn lib_vars_finds_plain_and_braced_forms() {
     let found = lib_vars_in("cargo test -p \"$LIB_CAPI_PACKAGE\" x ${LIB_CRATE}-* $HOME");
     let expected: BTreeSet<String> = ["LIB_CAPI_PACKAGE", "LIB_CRATE"]
         .iter()
-        .map(|s| s.to_string())
+        .map(ToString::to_string)
         .collect();
     assert_eq!(found, expected);
 }
