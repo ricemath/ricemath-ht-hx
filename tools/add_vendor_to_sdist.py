@@ -26,21 +26,22 @@ def vendor_files(repo: Path) -> list[Path]:
 def add(archive: Path, repo: Path) -> None:
     """Rewrite the archive with the vendored crate added (it replaces an older copy)."""
     with tarfile.open(archive, "r:gz") as old:
-        members = [(m, old.extractfile(m).read() if m.isfile() else None) for m in old.getmembers()]
+        members = []
+        for m in old.getmembers():
+            handle = old.extractfile(m) if m.isfile() else None
+            members.append((m, handle.read() if handle else None))
     top = members[0][0].name.split("/", 1)[0]
     prefix = f"{top}/{VENDOR}"
     kept = [(m, data) for m, data in members if not (m.name == prefix or m.name.startswith(prefix + "/"))]
     raw = io.BytesIO()
-    with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
-        with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as new:
-            for member, data in kept:
-                new.addfile(member, io.BytesIO(data) if data is not None else None)
-            for path in vendor_files(repo):
-                info = tarfile.TarInfo(f"{top}/{VENDOR}/{path.relative_to(repo / VENDOR).as_posix()}")
-                content = path.read_bytes()
-                info.size = len(content)
-                info.mode = 0o644
-                new.addfile(info, io.BytesIO(content))
+    with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz, tarfile.open(
+        fileobj=gz, mode="w", format=tarfile.PAX_FORMAT
+    ) as new:
+        for member, data in kept:
+            new.addfile(member, io.BytesIO(data) if data is not None else None)
+        for path in vendor_files(repo):
+            name = f"{top}/{VENDOR}/{path.relative_to(repo / VENDOR).as_posix()}"
+            new.add(path, arcname=name, recursive=False)
     archive.write_bytes(raw.getvalue())
 
 
