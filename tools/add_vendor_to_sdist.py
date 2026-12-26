@@ -19,8 +19,7 @@ VENDOR = "vendor/generated/num-core"
 def vendor_files(repo: Path) -> list[Path]:
     """Return the files of the vendored crate (each a regular file, no link)."""
     root = repo / VENDOR
-    files = sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink())
-    return files
+    return sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink())
 
 
 def add(archive: Path, repo: Path) -> None:
@@ -32,7 +31,11 @@ def add(archive: Path, repo: Path) -> None:
             members.append((m, handle.read() if handle else None))
     top = members[0][0].name.split("/", 1)[0]
     prefix = f"{top}/{VENDOR}"
-    kept = [(m, data) for m, data in members if not (m.name == prefix or m.name.startswith(prefix + "/"))]
+    kept = [
+        (m, data)
+        for m, data in members
+        if not (m.name == prefix or m.name.startswith(prefix + "/"))
+    ]
     raw = io.BytesIO()
     with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz, tarfile.open(
         fileobj=gz, mode="w", format=tarfile.PAX_FORMAT
