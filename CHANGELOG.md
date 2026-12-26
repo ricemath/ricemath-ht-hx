@@ -10,6 +10,7 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+- Rust API (for release 0.2.0): `uncertain::{Measured, Uncertain, Warning, WarningKind, Unavailable, Field}` are now the shared types of the ricemath libraries (`ricemath_core::measured`, alias `num_core`), so a measured value of this library goes into another ricemath library. `Measured::new` returns the shared `num_core::measured::UncertainError`; `From` turns it into this library's `UncertainError` with the same texts. The fields of `Measured` are read with `value()` and `std_dev()`. `uncertain::Fraction` is exported for `Measured::from_fraction`. Results, C, wasm and Python do not change. `tools/check_core_snapshot.py` checks the vendored copy in the gate.
 - CI: the `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; one run per ref replaces an older run of the same branch, except for tags and release branches.
 - Excel XLL: add the 50 uncertain forms `HX.<NAME>_U` (a standard deviation for each real input; value, std_dev and note for each output); `tools/gen_xll_uncertain.py` writes the list and the replay test checks each form against the plain result.
 - Fortran: add the twelve shell functions `shell_f_*`, `shell_j_*`, `shell_x_*` and `shell_j2_*` (p, ntu1, correction factor) with their uncertain overloads; `fortran/test/test_shell.f90` replays the reference rows and `fortran/test/test_coverage.f90` checks the C header against the module.

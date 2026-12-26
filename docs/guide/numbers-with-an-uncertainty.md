@@ -74,6 +74,10 @@ Inputs are independent by default. If two inputs are linked, for example two tem
 
 The `std_dev` comes from the first derivatives at the nominal point. It is a good guide when the `std_dev` of the inputs is small compared with the scale on which the function bends. For large `std_dev` the real spread can differ.
 
+## One type for all ricemath libraries
+
+`Measured`, `Uncertain` and `Warning` are the shared types of `ricemath-core` (`ricemath_core::measured`). A `Measured` value that you make for one ricemath library goes into this library with no conversion. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+
 ## Related
 
 - [Functions](../pages/functions.md): the uncertain form of each function, with its limits, corners and jumps.

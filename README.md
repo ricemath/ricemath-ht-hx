@@ -2693,7 +2693,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Numbers with an uncertainty
 
-If your inputs are measured, give each one a value and a standard deviation. The call gives the same value and adds the standard deviation of the result. The plain call does not change.
+If your inputs are measured, give each one a value and a standard deviation. The call gives the same value and adds the standard deviation of the result. The plain call does not change. The types `Measured`, `Uncertain` and `Warning` are shared by the ricemath libraries (`ricemath-core`), so a measured value goes from one ricemath library into another with no conversion.
 
 ```rust
 use ricemath_ht_hx::uncertain::Measured;

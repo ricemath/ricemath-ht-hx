@@ -1,5 +1,8 @@
 //! Numbers with an uncertainty: the types of the `_u` and `_propagate` calls.
 //!
+//! [`Measured`], [`Uncertain`], [`Warning`], [`WarningKind`], [`Unavailable`] and [`Field`] are the
+//! shared types of the ricemath libraries (`ricemath-core`, alias `num_core`), exported here again.
+//!
 //! The plain functions do not use this module. A `_u` function takes one [`Measured`] for each
 //! real input and returns an [`Uncertain`] result: the value (the same bits as the plain call),
 //! the standard deviation and an optional [`Warning`]. A `_propagate` function takes arrays and
