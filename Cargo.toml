@@ -20,6 +20,7 @@ include = [
     "!/tests/ada_uncertainty_gate.rs", "!/tests/cobol_uncertain.rs", "!/tests/fortran_uncertain.rs",
     "!/tests/hx_uncertain_abi.rs", "!/tests/plain_api_unchanged.rs", "!/tests/python_uncertain.rs",
     "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/alpine_container_env.rs",
 ]
 
 [lib]

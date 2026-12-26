@@ -16,7 +16,9 @@ fn both_mixed_switch_at_one_eighth() {
         let e_below = fwd(0.125_f64 - f64::EPSILON / 8.0, cr).unwrap();
         assert!((e - closed(0.125, cr)).abs() < 1e-15, "cr={cr}");
         assert!((e - e_below).abs() < 1e-15);
-        assert_eq!(e, closed(0.125, cr), "cr={cr}");
+        // Exact bits are not compared: the crate uses the system `exp_m1`, which
+        // differs from `libm::expm1` in the last bit on some systems (Windows).
+        // The tolerance above is the cross-platform check.
     }
 }
 
