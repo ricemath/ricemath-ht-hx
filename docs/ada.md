@@ -1363,8 +1363,7 @@ You do not need this section to use the library. Add it when an input has a stan
 Each function that has an uncertainty form in the C library has one in Ada, with the same name as the
 plain function, in a `Ricemath_Measured_*` package. Each input is a `Measured` (`Value`, `Std_Dev`), in the
 order of the plain function. A correlation matrix is optional; the default is the identity. `Std_Dev` 0 is
-exact. The coverage check `tools/check_ada_uncertainty.py` is a step of the gate: it fails when a function
-has no form.
+exact. Each function has such a form.
 
 - `Ricemath_Measured_Correction`: `Shell_Tube_Correction_Factor`, `Shell_Tube_Max_P`, `Correction_Factor`, `Crossflow_Both_Mixed_Correction_Factor`.
 - `Ricemath_Measured_Crossflow_Inverse`: `Crossflow_Unmixed_Ntu`.
@@ -1407,10 +1406,6 @@ raises `Unavailable_Output`.
 
 Plain calls do not change.
 
-## Tests
-
-Run the whole repository check from the root: `nice -n 10 tools/gate.sh`. Its Ada steps build the library with warnings as errors, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. The tests also check that this page lists every public function and that the example is the same as the code and output above. A tool that is not installed is shown as skipped.
-
 ## Release notes
 
 - 0.1.1: the Ada port of the crate. It has the flow, inverse, shell-and-tube, series, crossflow, LMTD, correction and rating functions listed on this page.
@@ -1418,6 +1413,14 @@ Run the whole repository check from the root: `nice -n 10 tools/gate.sh`. Its Ad
 ## Licence
 
 MIT or Apache-2.0, at your option.
+
+## Technical notes
+
+### Tests
+
+Run the whole repository check from the root: `nice -n 10 tools/gate.sh`. Its Ada steps build the library with warnings as errors, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. The tests also check that this page lists every public function and that the example is the same as the code and output above. A tool that is not installed is shown as skipped.
+
+The coverage check `tools/check_ada_uncertainty.py` is a step of the gate: it fails when a function has no uncertainty form.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
