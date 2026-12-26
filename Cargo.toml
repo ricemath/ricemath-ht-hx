@@ -16,6 +16,10 @@ include = [
     # Tests of the repository (docs, tools, other folders): left out of the package.
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
     "!/tests/sverif.rs", "!/tests/committed_output.rs",
+    "!/tests/ada_plain_ports.rs", "!/tests/ada_uncertainty_checker.rs", "!/tests/ada_uncertainty_forms.rs",
+    "!/tests/ada_uncertainty_gate.rs", "!/tests/cobol_uncertain.rs", "!/tests/fortran_uncertain.rs",
+    "!/tests/hx_uncertain_abi.rs", "!/tests/plain_api_unchanged.rs", "!/tests/python_uncertain.rs",
+    "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
 ]
 
 [lib]
