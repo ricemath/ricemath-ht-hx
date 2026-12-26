@@ -117,7 +117,7 @@ fn flow_profiles_follow_the_heat_balance() {
     let [ch2, cc2] = [2.0_f64, 3.0_f64];
     let a = ua * (1.0 / ch2 - 1.0 / cc2);
     assert!(a > 0.0);
-    let tco = counterflow_temperatures_at(thi, tci, ch2, cc2, ua, 1.0).unwrap()[1];
+    let tco = counterflow_temperatures_at(thi, tci, ch2, cc2, ua, 0.0).unwrap()[1];
     let q2 = (thi - tco) * ua * z * phi(a * z);
     let [h2, c2] = counterflow_temperatures_at(thi, tci, ch2, cc2, ua, z).unwrap();
     close(h2, thi - q2 / ch2, 1e-12);
