@@ -11,7 +11,8 @@ from pathlib import Path
 
 BUILT = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
 NEEDED = ("Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/src/lib.rs",
-          "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml")
+          "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml",
+          "vendor/generated/num-core/Cargo.toml", "vendor/generated/num-core/SNAPSHOT")
 
 
 def check(names: list[str]) -> list[str]:
