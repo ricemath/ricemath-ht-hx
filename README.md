@@ -139,7 +139,7 @@ bad cr: must be finite, at least 0 and at most 1
 The examples of single functions below are lines for the inside of a function that returns `Result<(), ricemath_ht_hx::Error>`.
 
 <!-- bibliography -->
-Sources and methods: 29 of 55 public functions in the checked modules have a complete source or derivation; the others are listed in the [bibliography](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/bibliography.md).
+Sources and methods: 25 of 51 public functions in the checked modules have a complete source or derivation; the others are listed in the [bibliography](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/bibliography.md).
 
 ## Functions
 
@@ -2693,7 +2693,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Numbers with an uncertainty
 
-If your inputs are measured, give each one a value and a standard deviation. The call gives the same value and adds the standard deviation of the result. The plain call does not change.
+If your inputs are measured, give each one a value and a standard deviation. The call gives the same value and adds the standard deviation of the result. The plain call does not change. The types `Measured`, `Uncertain` and `Warning` are shared by the ricemath libraries (`ricemath-core`), so a measured value goes from one ricemath library into another with no conversion.
 
 ```rust
 use ricemath_ht_hx::uncertain::Measured;
