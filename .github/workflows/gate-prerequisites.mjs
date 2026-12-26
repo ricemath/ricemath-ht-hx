@@ -174,9 +174,9 @@ test('real release files pass the release gate step', () => {
 test('push and pull request workflow installs Rust and runs the gate', () => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate\n/m);
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\nconcurrency:\n {2}group: gate-\$\{\{ github\.ref \}\}\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.equal((workflow.match(/^  \w+:$/gm) || []).length, 1);
+  assert.equal((workflow.split(/^jobs:$/m)[1].match(/^  \w+:$/gm) || []).length, 1);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
   assert.match(workflow, /node-version: '22\.22\.1'/);
