@@ -167,13 +167,13 @@ func TestShellPairGradients(t *testing.T) {
 				t.Fatal(err)
 			}
 			for i := 0; i < 2; i++ {
-				fd, err := shellDiff(func(x float64) (float64, error) {
+				fd, ferr := shellDiff(func(x float64) (float64, error) {
 					w := c.x
 					w[i] = x
 					return c.plain(w[0], w[1])
 				}, c.x[i])
-				if err != nil {
-					t.Fatal(err)
+				if ferr != nil {
+					t.Fatal(ferr)
 				}
 				if !closeTo(res.Gradient[i], fd) {
 					t.Errorf("gradient %d got %v want %v", i, res.Gradient[i], fd)
@@ -186,7 +186,10 @@ func TestShellPairGradients(t *testing.T) {
 			if u.Gradient != nil || u.StdDev != res.StdDev {
 				t.Errorf("U form differs: %v vs %v", u, res)
 			}
-			want, _ := c.plain(c.x[0], c.x[1])
+			want, werr := c.plain(c.x[0], c.x[1])
+			if werr != nil {
+				t.Fatal(werr)
+			}
 			if math.Float64bits(u.Value) != math.Float64bits(want) {
 				t.Errorf("value %v is not the plain value %v", u.Value, want)
 			}
@@ -271,9 +274,12 @@ func TestShellLimits(t *testing.T) {
 	if g[0] != 0.25 || g[1] != 0 {
 		t.Errorf("slope at the end of the range: %v", g)
 	}
-	// The branch cr = 1 is continuous with its neighbour.
-	a, _ := SeriesCounterflowEffectivenessPropagate([]float64{0.4, 1}, []float64{0, 0}, nil, 3)
-	b, _ := SeriesCounterflowEffectivenessPropagate([]float64{0.4, 1 - 1e-7}, []float64{0, 0}, nil, 3)
+	// The branch cr = 1 is continuous with its neighbor.
+	a, aerr := SeriesCounterflowEffectivenessPropagate([]float64{0.4, 1}, []float64{0, 0}, nil, 3)
+	b, berr := SeriesCounterflowEffectivenessPropagate([]float64{0.4, 1 - 1e-7}, []float64{0, 0}, nil, 3)
+	if aerr != nil || berr != nil {
+		t.Fatal(aerr, berr)
+	}
 	for i := range a.Gradient {
 		if !closeTo(a.Gradient[i], b.Gradient[i]) {
 			t.Errorf("gradient %d jumps at cr = 1: %v %v", i, a.Gradient[i], b.Gradient[i])

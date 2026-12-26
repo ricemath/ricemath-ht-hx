@@ -40,9 +40,9 @@ func TestShellFJXForms(t *testing.T) {
 		sd := []float64{0.01 * math.Abs(c.x[0]), 0.01 * math.Abs(c.x[1])}
 		for _, rho := range []float64{0, 0.6} {
 			corr := [][]float64{{1, rho}, {rho, 1}}
-			res, err := c.prop(c.x[:], sd, corr)
-			if err != nil {
-				t.Errorf("%s: propagate %v", c.name, err)
+			res, perr := c.prop(c.x[:], sd, corr)
+			if perr != nil {
+				t.Errorf("%s: propagate %v", c.name, perr)
 				continue
 			}
 			if math.Float64bits(res.Value) != math.Float64bits(want) {
@@ -54,8 +54,11 @@ func TestShellFJXForms(t *testing.T) {
 				lo, hi := c.x, c.x
 				lo[i] -= h
 				hi[i] += h
-				a, _ := c.plain(lo[0], lo[1])
-				b, _ := c.plain(hi[0], hi[1])
+				a, aerr := c.plain(lo[0], lo[1])
+				b, berr := c.plain(hi[0], hi[1])
+				if aerr != nil || berr != nil {
+					t.Fatal(aerr, berr)
+				}
 				g[i] = (b - a) / (2 * h)
 				if math.Abs(res.Gradient[i]-g[i]) > 1e-5*math.Max(1, math.Abs(g[i])) {
 					t.Errorf("%s: gradient[%d] %g, difference %g", c.name, i, res.Gradient[i], g[i])
@@ -67,7 +70,10 @@ func TestShellFJXForms(t *testing.T) {
 			}
 		}
 		ru, err := c.u(Measured[float64]{c.x[0], sd[0]}, Measured[float64]{c.x[1], sd[1]})
-		rp, _ := c.prop(c.x[:], sd, nil)
+		rp, rerr := c.prop(c.x[:], sd, nil)
+		if rerr != nil {
+			t.Fatal(rerr)
+		}
 		if err != nil || ru.Value != rp.Value || ru.StdDev != rp.StdDev {
 			t.Errorf("%s: U and Propagate differ (%v)", c.name, err)
 		}

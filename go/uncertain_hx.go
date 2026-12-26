@@ -77,7 +77,7 @@ func applyChecks[T Float](res *Result[T], v, s []T, corr [][]T, checks []check) 
 // counterflowNtuGrad gives the NTU and its gradient (effectiveness, cr). At
 // cr >= 1 the plain call returns w; the slope there is that of the limit
 // w - w^2 d / 2 with d = 1 - cr.
-func counterflowNtuGrad(e, cr float64) (float64, [2]float64) {
+func counterflowNtuGrad(e, cr float64) (ntu float64, grad [2]float64) {
 	w := e / (1 - e)
 	dwde := 1 / ((1 - e) * (1 - e))
 	d := 1 - cr
@@ -99,7 +99,7 @@ func counterflowNtuGrad(e, cr float64) (float64, [2]float64) {
 	return n, [2]float64{dnw * dwde, -dnd}
 }
 
-func parallelNtuGrad(e, cr float64) (float64, [2]float64) {
+func parallelNtuGrad(e, cr float64) (ntu float64, grad [2]float64) {
 	s := 1 + cr
 	u := e * s
 	n := -math.Log1p(-u) / s
@@ -360,7 +360,7 @@ func richardson(f func(float64) (float64, error), x float64) (float64, error) {
 }
 
 // mtdGrad gives the mean temperature difference and its gradient.
-func mtdGrad(a Arrangement, v []float64) (float64, []float64, error) {
+func mtdGrad(a Arrangement, v []float64) (mtd float64, grad []float64, err error) {
 	m, err := MeanTemperatureDifference(a, v[0], v[1], v[2], v[3])
 	if err != nil {
 		return 0, nil, err

@@ -179,8 +179,8 @@ def load() -> ctypes.CDLL:
     """Load the C library and declare its prototypes.
 
     The search order is: the path in `RICEMATH_HT_HX_LIB`, then `_lib/` next to
-    this file (an installed wheel), then `target/release/` of the checkout, then the file of the pyo3 module (a
-    source package install keeps the C functions in that file).
+    this file (an installed wheel), then `target/release/` of the checkout, then the file of
+    the pyo3 module (a source package install keeps the C functions in that file).
 
     Raises:
         LibraryNotFoundError: the file is missing from all four places.

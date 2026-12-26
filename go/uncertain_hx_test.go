@@ -98,7 +98,10 @@ func TestUncertainHxGradients(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			plain, _ := c.plain(c.x)
+			plain, perr := c.plain(c.x)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			for k, r := range res {
 				if r.Value != plain[k] {
 					t.Errorf("output %d: value %v, plain %v", k, r.Value, plain[k])
@@ -136,7 +139,10 @@ func TestUncertainHxExactAndLinked(t *testing.T) {
 			for i := range s {
 				s[i] = 0.01
 			}
-			ind, _ := c.prop(c.x, s, nil)
+			ind, ierr := c.prop(c.x, s, nil)
+			if ierr != nil {
+				t.Fatal(ierr)
+			}
 			corr := make([][]float64, c.n)
 			for i := range corr {
 				corr[i] = make([]float64, c.n)
@@ -199,14 +205,14 @@ func TestUncertainHxSeamsAndTemperatures(t *testing.T) {
 	if err != nil || l.Warning != "near_limit: t_hot_in" {
 		t.Fatalf("seam: %v %v", l, err)
 	}
-	if _, err := ParallelFlowLmtdU(Exact(100.0), Exact(60.0), Exact(20.0), Exact(70.0)); err == nil {
+	if _, err = ParallelFlowLmtdU(Exact(100.0), Exact(60.0), Exact(20.0), Exact(70.0)); err == nil {
 		t.Fatal("negative end difference must fail")
 	}
 	pr, err := PAndRU(Measured[float64]{20, 0.1}, Measured[float64]{50, 0.1}, Measured[float64]{100, 0.1}, Measured[float64]{60, 0.1})
 	if err != nil || pr[0].Gradient != nil || pr[1].StdDev <= 0 {
 		t.Fatalf("p_and_r %v %v", pr, err)
 	}
-	if _, err := PAndRU(Exact(20.0), Exact(10.0), Exact(100.0), Exact(60.0)); err == nil {
+	if _, err = PAndRU(Exact(20.0), Exact(10.0), Exact(100.0), Exact(60.0)); err == nil {
 		t.Fatal("P below 0 must fail")
 	}
 	m, err := MeanTemperatureDifferenceU(ShellTube(2), Exact(100.0), Exact(60.0), Exact(20.0), Exact(50.0))

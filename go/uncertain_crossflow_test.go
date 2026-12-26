@@ -34,7 +34,10 @@ func centralDiff(f func(a, b float64) (float64, error), x []float64, i int) floa
 	at := func(d float64) float64 {
 		y := []float64{x[0], x[1]}
 		y[i] += d
-		r, _ := f(y[0], y[1])
+		r, err := f(y[0], y[1])
+		if err != nil {
+			panic(err)
+		}
 		return r
 	}
 	return (at(h) - at(-h)) / (2 * h)
@@ -48,7 +51,10 @@ func TestCrossflowGradientsMatchCentralDifference(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		want, _ := c.plain(c.x[0], c.x[1])
+		want, werr := c.plain(c.x[0], c.x[1])
+		if werr != nil {
+			t.Fatalf("%s: %v", c.name, werr)
+		}
 		if math.Float64bits(r.Value) != math.Float64bits(want) {
 			t.Errorf("%s: value bits differ", c.name)
 		}
@@ -72,7 +78,10 @@ func TestCrossflowExactInputs(t *testing.T) {
 		if err != nil || u.StdDev != 0 {
 			t.Errorf("%s: %+v %v", c.name, u, err)
 		}
-		g, _ := c.prop(c.x, []float64{0.02, 0}, nil)
+		g, gerr := c.prop(c.x, []float64{0.02, 0}, nil)
+		if gerr != nil {
+			t.Fatalf("%s: %v", c.name, gerr)
+		}
 		want := 0.02 * math.Abs(g.Gradient[0])
 		if math.Abs(g.StdDev-want) > 1e-12*math.Max(want, 1e-12) {
 			t.Errorf("%s: std dev %v want %v", c.name, g.StdDev, want)
@@ -85,7 +94,10 @@ func TestCrossflowCorrelation(t *testing.T) {
 	r := [][]float64{{1, 0.7}, {0.7, 1}}
 	s := []float64{0.01, 0.02}
 	for _, c := range cfCases() {
-		a, _ := c.prop(c.x, s, nil)
+		a, aerr := c.prop(c.x, s, nil)
+		if aerr != nil {
+			t.Fatalf("%s: %v", c.name, aerr)
+		}
 		b, err := c.prop(c.x, s, r)
 		if err != nil {
 			t.Fatal(err)
@@ -138,21 +150,27 @@ func TestCrossflowBothMixedPeak(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, _ := CrossflowBothMixedPeak(cr)
+		want, werr := CrossflowBothMixedPeak(cr)
 		h := 1e-6
-		hi, _ := CrossflowBothMixedPeak(cr + h)
-		lo, _ := CrossflowBothMixedPeak(cr - h)
+		hi, herr := CrossflowBothMixedPeak(cr + h)
+		lo, lerr := CrossflowBothMixedPeak(cr - h)
+		if werr != nil || herr != nil || lerr != nil {
+			t.Fatal(werr, herr, lerr)
+		}
 		for k := 0; k < 2; k++ {
 			fd := (hi[k] - lo[k]) / (2 * h)
 			if p[k].Value != want[k] || math.Abs(p[k].Gradient[0]-fd) > 1e-5*math.Max(math.Abs(fd), 1e-3) {
 				t.Errorf("cr %v output %d: %+v want %v %v", cr, k, p[k], want[k], fd)
 			}
 		}
-		u, err := CrossflowBothMixedPeakU(Measured[float64]{Value: cr, StdDev: 0.01})
-		if err != nil || u[0].Gradient != nil || u[1].StdDev != p[1].StdDev {
-			t.Errorf("U form: %+v %v", u, err)
+		u, uerr := CrossflowBothMixedPeakU(Measured[float64]{Value: cr, StdDev: 0.01})
+		if uerr != nil || u[0].Gradient != nil || u[1].StdDev != p[1].StdDev {
+			t.Errorf("U form: %+v %v", u, uerr)
 		}
-		e, _ := CrossflowBothMixedPeakU(Exact(cr))
+		e, eerr := CrossflowBothMixedPeakU(Exact(cr))
+		if eerr != nil {
+			t.Fatal(eerr)
+		}
 		if e[0].StdDev != 0 || e[1].StdDev != 0 {
 			t.Errorf("exact input: %+v", e)
 		}
