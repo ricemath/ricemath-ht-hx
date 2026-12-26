@@ -557,7 +557,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr || fail "the AUnit tests did not build (AUnit)"
   (cd ada && "$ADA_OBJ/bin/test_runner")
 else
-  echo "SKIPPED: AUnit (no gprbuild)"
+  echo "SKIPPED: AUnit"
 fi
 [ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
