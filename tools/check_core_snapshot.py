@@ -7,113 +7,108 @@ Each `file <sha256> <path>` line of SNAPSHOT must match one regular file. A miss
 changed or linked file fails and the message names it. Standard library only.
 """
 
+from __future__ import annotations
+
 import hashlib
-import os
 import shutil
 import sys
+from pathlib import Path
 
-DEFAULT = "vendor/generated/num-core"
-
-
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(65536), b""):
-            h.update(block)
-    return h.hexdigest()
+DEFAULT = Path("vendor/generated/num-core")
+SELF_TEST_DIR = Path("target/core_snapshot_selftest")
 
 
-def check(folder):
-    """Return a list of problems (empty when the folder matches its SNAPSHOT)."""
-    problems = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
+def digest(path: Path) -> str:
+    """Return the sha256 of a file as hex."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_snapshot(snap: Path) -> tuple[dict[str, str], list[str]]:
+    """Read the `file` lines of SNAPSHOT: the path to digest map, and the problems."""
+    expected: dict[str, str] = {}
+    problems: list[str] = []
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if parts[0] == "file" and len(parts) == 3:
+            if parts[2] in expected:
+                problems.append(f"{parts[2]}: listed twice")
+            expected[parts[2]] = parts[1]
+    return expected, problems
+
+
+def check(folder: Path) -> list[str]:
+    """Return the problems of a folder (empty when it matches its SNAPSHOT)."""
+    snap = folder / "SNAPSHOT"
+    if snap.is_symlink() or not snap.is_file():
         return [f"{snap}: missing"]
-    expected = {}
-    with open(snap, encoding="utf-8") as f:
-        for line in f:
-            parts = line.rstrip("\n").split(" ", 2)
-            if parts[0] == "file" and len(parts) == 3:
-                digest, rel = parts[1], parts[2]
-                if rel in expected:
-                    problems.append(f"{rel}: listed twice")
-                expected[rel] = digest
-    actual = set()
-    for root, dirs, files in os.walk(folder):
-        for name in dirs + files:
-            full = os.path.join(root, name)
-            if os.path.islink(full):
-                problems.append(f"{os.path.relpath(full, folder)}: is a link")
-        for name in files:
-            full = os.path.join(root, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if rel != "SNAPSHOT" and not os.path.islink(full):
-                actual.add(rel)
+    expected, problems = read_snapshot(snap)
+    actual: set[str] = set()
+    for full in sorted(folder.rglob("*")):
+        rel = full.relative_to(folder).as_posix()
+        if full.is_symlink():
+            problems.append(f"{rel}: is a link")
+        elif full.is_file() and rel != "SNAPSHOT":
+            actual.add(rel)
     for rel in sorted(expected):
-        full = os.path.join(folder, rel)
-        if rel not in actual:
-            if not os.path.islink(full):
-                problems.append(f"{rel}: missing")
-        elif sha256(full) != expected[rel]:
-            problems.append(f"{rel}: changed")
-    for rel in sorted(actual - set(expected)):
-        problems.append(f"{rel}: extra")
+        full = folder / rel
+        if rel in actual:
+            if digest(full) != expected[rel]:
+                problems.append(f"{rel}: changed")
+        elif not full.is_symlink():
+            problems.append(f"{rel}: missing")
+    problems.extend(f"{rel}: extra" for rel in sorted(actual - set(expected)))
     return problems
 
 
-def run(folder):
-    problems = check(folder)
-    for p in problems:
-        print(f"check_core_snapshot: {p}", file=sys.stderr)
-    return 1 if problems else 0
+def self_test() -> int:
+    """Check that each kind of fault is found, on copies below target/."""
+    base = SELF_TEST_DIR
 
-
-def self_test():
-    base = os.path.join("target", "core_snapshot_selftest")
-    shutil.rmtree(base, ignore_errors=True)
-    os.makedirs("target", exist_ok=True)
-
-    def fresh():
+    def fresh() -> None:
         shutil.rmtree(base, ignore_errors=True)
         shutil.copytree(DEFAULT, base, symlinks=True)
 
-    def expect(label, needle):
+    def fails(label: str, needle: str | None) -> bool:
         problems = check(base)
-        if needle is None:
-            ok = not problems
-        else:
-            ok = any(needle in p for p in problems)
+        ok = not problems if needle is None else any(needle in p for p in problems)
         if not ok:
-            print(
-                f"check_core_snapshot self-test failed: {label}: {problems}",
-                file=sys.stderr,
+            sys.stderr.write(
+                f"check_core_snapshot self-test failed: {label}: {problems}\n"
             )
-            shutil.rmtree(base, ignore_errors=True)
-            sys.exit(1)
+        return ok
 
+    results = []
     fresh()
-    expect("clean copy", None)
-    target = os.path.join(base, "src", "measured.rs")
-    with open(target, "ab") as f:
+    results.append(fails("clean copy", None))
+    with (base / "src" / "measured.rs").open("ab") as f:
         f.write(b" ")
-    expect("changed file", "src/measured.rs: changed")
+    results.append(fails("changed file", "src/measured.rs: changed"))
     fresh()
-    os.remove(os.path.join(base, "src", "measured.rs"))
-    expect("missing file", "src/measured.rs: missing")
+    (base / "src" / "measured.rs").unlink()
+    results.append(fails("missing file", "src/measured.rs: missing"))
     fresh()
-    with open(os.path.join(base, "src", "extra.rs"), "wb") as f:
-        f.write(b"")
-    expect("extra file", "src/extra.rs: extra")
+    (base / "src" / "extra.rs").write_bytes(b"")
+    results.append(fails("extra file", "src/extra.rs: extra"))
     fresh()
-    os.remove(os.path.join(base, "src", "rules.rs"))
-    os.symlink("measured.rs", os.path.join(base, "src", "rules.rs"))
-    expect("linked file", "src/rules.rs: is a link")
+    (base / "src" / "rules.rs").unlink()
+    (base / "src" / "rules.rs").symlink_to("measured.rs")
+    results.append(fails("linked file", "src/rules.rs: is a link"))
     shutil.rmtree(base, ignore_errors=True)
-    print("check_core_snapshot self-test ok")
-    return 0
+    if all(results):
+        sys.stdout.write("check_core_snapshot self-test ok\n")
+        return 0
+    return 1
+
+
+def main(argv: list[str]) -> int:
+    """Run the check on a folder, or the self-test."""
+    if argv == ["--self-test"]:
+        return self_test()
+    problems = check(Path(argv[0]) if argv else DEFAULT)
+    for p in problems:
+        sys.stderr.write(f"check_core_snapshot: {p}\n")
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--self-test"]:
-        sys.exit(self_test())
-    sys.exit(run(sys.argv[1] if len(sys.argv) > 1 else DEFAULT))
+    sys.exit(main(sys.argv[1:]))
