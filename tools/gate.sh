@@ -208,6 +208,88 @@ require(size <= LIMIT, f"archive is {size} bytes, limit {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CHECK_PACKAGE
 
+step "crates.io package: unpack it and run its tests as a user gets them"
+python3 -I - <<'CHECK_UNPACKED'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = os.getcwd()
+env_base = dict(os.environ)
+tmp = tempfile.mkdtemp(prefix="hx-package-test-")
+try:
+    for old in glob.glob("target/package/ricemath-ht-hx-*.crate"):
+        os.remove(old)
+    made = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    crates = glob.glob("target/package/ricemath-ht-hx-*.crate")
+    unpacked = os.path.join(tmp, "unpacked")
+    os.makedirs(unpacked)
+    patch = None
+    if made.returncode == 0 and len(crates) == 1:
+        with tarfile.open(crates[0]) as tar:
+            tar.extractall(unpacked, filter="data")
+        names = os.listdir(unpacked)
+        assert len(names) == 1, names
+        pkg = os.path.join(unpacked, names[0])
+    else:
+        # The shared number crate is not on the registry yet: cargo package cannot resolve it offline.
+        # Build the same file set from the package list and point the dependency at the checked copy.
+        print("gate: note: cargo package failed offline; using the package file list instead")
+        listing = subprocess.run(
+            ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+            capture_output=True, text=True, check=True,
+        )
+        pkg = os.path.join(unpacked, "ricemath-ht-hx-unlisted")
+        for path in listing.stdout.split():
+            if os.path.isfile(path):
+                os.makedirs(os.path.join(pkg, os.path.dirname(path)), exist_ok=True)
+                shutil.copy(path, os.path.join(pkg, path))
+        manifest = open(os.path.join(pkg, "Cargo.toml")).read()
+        manifest = manifest.replace('path = "vendor/generated/num-core"',
+                                    'path = "%s/vendor/generated/num-core"' % root)
+        manifest = re.sub(r"^members = .*$", "members = []", manifest, flags=re.M)
+        manifest = re.sub(r"^exclude = .*$", "", manifest, flags=re.M)
+        open(os.path.join(pkg, "Cargo.toml"), "w").write(manifest)
+    # A thin PATH: the build tools, and stubs that end with 127 for the programs a user may not have.
+    tools = os.path.join(tmp, "bin")
+    os.makedirs(tools)
+    home_bin = os.path.expanduser("~/.cargo/bin")
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name, path=home_bin + os.pathsep + os.environ.get("PATH", ""))
+        if found:
+            os.symlink(found, os.path.join(tools, name))
+    for name in ("python3", "node", "git"):
+        stub = os.path.join(tools, name)
+        with open(stub, "w") as handle:
+            handle.write("#!/bin/sh\necho 'gate: %s is not available in the package test' >&2\nexit 127\n" % name)
+        os.chmod(stub, 0o755)
+    env = dict(env_base)
+    env["PATH"] = tools
+    env["CARGO_TARGET_DIR"] = os.path.join(root, "target", "package-test")
+    env.setdefault("HOME", os.path.expanduser("~"))
+    run = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=pkg, env=env,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
+    )
+    total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", run.stdout, flags=re.M))
+    if run.returncode != 0:
+        print(run.stdout)
+        raise SystemExit("gate: ERROR: the tests of the unpacked package failed")
+    print(f"unpacked package: {total} tests passed")
+    if total == 0:
+        raise SystemExit("gate: ERROR: the unpacked package ran 0 tests")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+CHECK_UNPACKED
+
 step "user pages: shared plain words, coverage and page structure"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

@@ -32,3 +32,4 @@ __pycache__/
 # Octave session scratch written in the working directory.
 /octave-workspace
 /octave-workspace~
+.git-msg/

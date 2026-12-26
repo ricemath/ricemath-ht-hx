@@ -414,6 +414,26 @@ for (const name of ['ci.yml', 'release-ci.yml']) {
   });
 }
 
+// Given release-ci.yml, when the platform jobs run, then each one tests the unpacked package.
+test('release-ci.yml tests the unpacked package in the native, Alpine and emulated jobs', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
+  const jobs = {
+    native: workflow.split('\n  native:')[1].split('\n  musl:')[0],
+    musl: workflow.split('\n  musl:')[1].split('\n  emulated:')[0],
+    emulated: workflow.split('\n  emulated:')[1],
+  };
+  for (const [name, job] of Object.entries(jobs)) {
+    assert.match(job, /cargo package --no-verify --allow-dirty --locked/, `${name} packages the crate`);
+    assert.match(job, /tar -xzf/, `${name} unpacks the package`);
+    assert.match(job, /package-test|unpacked/, `${name} tests the unpacked folder`);
+  }
+  for (const name of ['native', 'musl']) {
+    assert.match(jobs[name], /expected exactly one \.crate file/, `${name} checks for one .crate file`);
+  }
+  assert.match(jobs.emulated, /expected exactly one \.crate file/);
+  assert.match(jobs.native, /cygpath -u/, 'the Windows path goes through cygpath');
+});
+
 // Given a missing module or lockfile fetch, when coverage runs, then it identifies it.
 for (const [name, provider] of [
   ['FFI::Platypus', 'libffi-platypus-perl'], ['Test2::V0', 'libtest2-suite-perl'],
