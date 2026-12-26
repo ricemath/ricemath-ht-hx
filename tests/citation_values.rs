@@ -1,12 +1,12 @@
 //! Numeric checks for the register: each test computes the printed formula (or the starting
 //! equation of a derivation) in plain `f64` and compares it with the crate.
 use ricemath_ht_hx::crossflow_mixed::{
-    crossflow_both_mixed_effectiveness, crossflow_both_mixed_peak, crossflow_cmax_mixed_effectiveness,
+    crossflow_both_mixed_effectiveness, crossflow_both_mixed_ntu, crossflow_both_mixed_peak, crossflow_cmax_mixed_effectiveness,
     crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
 };
 use ricemath_ht_hx::flow::{counterflow_temperatures_at, parallel_flow_temperatures_at};
 use ricemath_ht_hx::{
-    crossflow_both_mixed_ntu, crossflow_unmixed_effectiveness, shell_tube_correction_factor,
+    crossflow_unmixed_effectiveness, shell_tube_correction_factor,
     shell_tube_effectiveness, shell_tube_max_p, shell_tube_ntu,
 };
 
@@ -113,17 +113,13 @@ fn flow_profiles_follow_the_heat_balance() {
     let [h, c] = parallel_flow_temperatures_at(thi, tci, ch, cc, ua, z).unwrap();
     close(h, thi - q / ch, 1e-13);
     close(c, tci + q / cc, 1e-13);
-    // counterflow, a < 0: start from the cold-in end, at the fraction w = 1 - z
+    // counterflow, a >= 0 (Ch < Cc gives a > 0): the difference at the hot inlet is Thi - Tco
     let [ch2, cc2] = [2.0_f64, 3.0_f64];
     let a = ua * (1.0 / ch2 - 1.0 / cc2);
     assert!(a > 0.0);
-    let (tho, tco) = {
-        let [h1, c1] = counterflow_temperatures_at(thi, tci, ch2, cc2, ua, 1.0).unwrap();
-        (h1, c1)
-    };
+    let tco = counterflow_temperatures_at(thi, tci, ch2, cc2, ua, 1.0).unwrap()[1];
     let q2 = (thi - tco) * ua * z * phi(a * z);
     let [h2, c2] = counterflow_temperatures_at(thi, tci, ch2, cc2, ua, z).unwrap();
     close(h2, thi - q2 / ch2, 1e-12);
     close(c2, tco - q2 / cc2, 1e-12);
-    let _ = tho;
 }
