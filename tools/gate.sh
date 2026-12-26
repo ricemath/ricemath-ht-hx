@@ -496,6 +496,16 @@ grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml v
 
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
+# The gnatcheck tool lives in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+# The installed AUnit project (/usr/share/gpr/aunit.gpr) needs no other path.
+if [ -d /usr/share/gpr ]; then
+  GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+  export GPR_PROJECT_PATH
+fi
 ADA_STATUS_BEFORE=$(git status --porcelain --untracked-files=all -- ada)
 
 step "Ada: build with warnings as errors (ada/)"
@@ -544,8 +554,11 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float (ada/)"
-if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr -c -u -f -s -n >/dev/null 2>&1; then
-  gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr
+if command -v gprbuild >/dev/null 2>&1; then
+  if ! gprls -P aunit >/dev/null 2>&1 && ! [ -f /usr/share/gpr/aunit.gpr ]; then
+    fail "AUnit is missing: gprbuild is installed but the project aunit.gpr was not found"
+  fi
+  gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr || fail "the AUnit tests did not build (AUnit)"
   (cd ada && "$ADA_OBJ/bin/test_runner")
 else
   echo "SKIPPED: AUnit"
