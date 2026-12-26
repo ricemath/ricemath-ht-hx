@@ -4,8 +4,8 @@ use ricemath_ht_hx::crossflow_mixed::{
 };
 
 fn closed(ntu: f64, cr: f64) -> f64 {
-    let c = cr / (-(-(cr * ntu)).exp_m1());
-    let h = 1.0 / (-(-ntu).exp_m1()) - 1.0 / ntu;
+    let c = cr / (-libm::expm1(-(cr * ntu)));
+    let h = 1.0 / (-libm::expm1(-ntu)) - 1.0 / ntu;
     1.0 / (h + c)
 }
 
