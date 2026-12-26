@@ -2107,13 +2107,6 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 The package page is https://pkg.go.dev/ricemath.com/ht-hx. The guide is https://github.com/ricemath/ricemath-ht-hx/blob/HEAD/docs/go.md. To change the code, read [CONTRIBUTING.md](CONTRIBUTING.md).
 The licence is MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 **Results and bits**
@@ -2169,3 +2162,9 @@ Import `ricemath.com/ht-hx/cgo` as `hthxcgo` for Rust results through the C libr
 | CrossflowCmaxMixedEffectivenessGo | 1177 |
 | CrossflowCmaxMixedEffectivenessCgo | 16079 |
 
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

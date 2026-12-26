@@ -1794,13 +1794,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx/bl
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-hx/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 ### Bits
@@ -1823,3 +1816,10 @@ Lint exceptions require a reason: `%| pragma Justify(mh_metric, "<metric>", "<re
 ### Status
 
 The unpublished `ricemath.hthx` functions call the [C library](c-api.md) through one MEX gateway; no formulas live in MATLAB. Licence: MIT OR Apache-2.0. No File Exchange upload is available. The Octave tarball contains a prebuilt MEX specific to its platform and Octave ABI; build from the same checkout as the C library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-hx/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
