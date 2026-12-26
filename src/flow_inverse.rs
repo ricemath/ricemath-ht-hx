@@ -76,6 +76,13 @@ use crate::float::Float;
 /// - [`crate::counterflow_effectiveness`]: forward relation.
 /// - [`crate::parallel_flow_ntu`]: same-direction flow.
 /// - [`crate::phase_change_ntu`]: zero capacity ratio.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow_inverse.md#counterflow_ntu`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -131,6 +138,13 @@ pub fn counterflow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::parallel_flow_effectiveness`]: forward relation.
 /// - [`crate::counterflow_ntu`]: opposite-direction flow.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow_inverse.md#parallel_flow_ntu`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -181,6 +195,13 @@ pub fn parallel_flow_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> 
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::phase_change_effectiveness`]: forward relation.
 /// - [`crate::counterflow_ntu`]: nonzero capacity ratio in counterflow.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow_inverse.md#phase_change_ntu`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     if effectiveness == T::ONE {

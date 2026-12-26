@@ -66,6 +66,13 @@ use crate::rating::rate;
 /// - [`crate::counterflow_ntu`]: inverse relation.
 /// - [`crate::parallel_flow_effectiveness`]: same-direction flow.
 /// - [`crate::phase_change_effectiveness`]: zero capacity ratio.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow.md#counterflow_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -118,6 +125,13 @@ pub fn counterflow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::parallel_flow_ntu`]: inverse relation.
 /// - [`crate::counterflow_effectiveness`]: opposite-direction flow.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow.md#parallel_flow_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -165,6 +179,13 @@ pub fn parallel_flow_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> 
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`crate::phase_change_ntu`]: inverse relation.
 /// - [`crate::counterflow_effectiveness`]: nonzero capacity ratio in counterflow.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow.md#phase_change_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn phase_change_effectiveness<T: Float>(ntu: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     value(-(-ntu).exp_m1())
@@ -211,6 +232,13 @@ fn phi<T: Float>(s: T) -> T {
 ///
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`parallel_flow_temperatures_at`]: same-direction flow.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow.md#counterflow_temperatures_at`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn counterflow_temperatures_at<T: Float>(
     t_hot_in: T,
     t_cold_in: T,
@@ -281,6 +309,13 @@ pub fn counterflow_temperatures_at<T: Float>(
 ///
 /// - Read more: [effectiveness–NTU method](https://en.wikipedia.org/wiki/NTU_method).
 /// - [`counterflow_temperatures_at`]: opposite-direction flow.
+///
+/// # References
+///
+/// - Method: `docs/methods/flow.md#parallel_flow_temperatures_at`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn parallel_flow_temperatures_at<T: Float>(
     t_hot_in: T,
     t_cold_in: T,

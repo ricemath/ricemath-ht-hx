@@ -107,6 +107,13 @@ use crate::float::Float;
 /// - [`shell_tube_ntu`]: invert the combined effectiveness to total NTU.
 /// - [`crate::effectiveness`]: select an arrangement at runtime.
 /// - [`crate::shell_tube_correction_factor`]: find the LMTD correction from P and R.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_tube.md#shell_tube_effectiveness`.
+/// - Kind: published.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: published formula; nobody read the source (read: none).
 pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -183,6 +190,13 @@ pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> R
 /// - [`shell_tube_effectiveness`]: compute combined effectiveness from total NTU.
 /// - [`crate::counterflow_ntu`]: invert the ideal counterflow relation instead.
 /// - [`crate::rate`]: compute duty and outlets from UA and capacity rates.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_tube.md#shell_tube_ntu`.
+/// - Kind: published.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: published formula; nobody read the source (read: none).
 pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -259,6 +273,13 @@ pub(crate) fn largest_effectiveness<T: Float>(cr: T, shell_passes: u32) -> T {
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 ///
 /// [`series_counterflow_unit_effectiveness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_tube.md#series_counterflow_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn series_counterflow_effectiveness<T: Float>(
     unit_effectiveness: T,
     cr: T,
@@ -298,6 +319,13 @@ pub fn series_counterflow_effectiveness<T: Float>(
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 ///
 /// [`series_counterflow_effectiveness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_tube.md#series_counterflow_unit_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn series_counterflow_unit_effectiveness<T: Float>(
     effectiveness: T,
     cr: T,
@@ -336,6 +364,13 @@ pub fn series_counterflow_unit_effectiveness<T: Float>(
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 ///
 /// [`series_parallel_unit_effectiveness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_tube.md#series_parallel_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn series_parallel_effectiveness<T: Float>(
     unit_effectiveness: T,
     cr: T,
@@ -373,6 +408,13 @@ pub fn series_parallel_effectiveness<T: Float>(
 /// - Read more: [shell-and-tube heat exchanger](https://en.wikipedia.org/wiki/Shell_and_tube_heat_exchanger).
 ///
 /// [`series_parallel_effectiveness`].
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_tube.md#series_parallel_unit_effectiveness`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn series_parallel_unit_effectiveness<T: Float>(
     effectiveness: T,
     cr: T,

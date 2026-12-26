@@ -139,6 +139,13 @@ pub(crate) fn check_p_r<T: Float>(p: T, r: T) -> Result<(), Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_f_h.md#shell_f_p`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn shell_f_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     value(counter_p(ntu1, r))
@@ -173,6 +180,13 @@ pub fn shell_f_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_f_h.md#shell_f_ntu1`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn shell_f_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     counter_ntu_p(p, r)
@@ -207,6 +221,13 @@ pub fn shell_f_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_f_h.md#shell_f_correction_factor`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn shell_f_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     counter_ntu_p(p, r)?;

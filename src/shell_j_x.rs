@@ -118,6 +118,13 @@ fn j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_j_p`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: complete.
 pub fn shell_j_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     value(j_p(ntu1, r))
@@ -152,6 +159,13 @@ pub fn shell_j_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_j_ntu1`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     j_ntu1(p, r)
@@ -186,6 +200,13 @@ pub fn shell_j_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_j_correction_factor`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_j_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     if p == T::ZERO {
@@ -244,6 +265,13 @@ fn x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_x_p`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     x_p(ntu1, r)
@@ -278,6 +306,13 @@ pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_x_ntu1`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     x_ntu1(p, r)
@@ -312,6 +347,13 @@ pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_x_correction_factor`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_x_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     if p == T::ZERO {
@@ -530,6 +572,13 @@ fn j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_j2_p`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_j2_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     j2_check(ntu1, r)?;
     value(j2_p(ntu1, r))
@@ -565,6 +614,13 @@ pub fn shell_j2_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_j2_ntu1`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     j2_ntu1(p, r)
@@ -599,6 +655,13 @@ pub fn shell_j2_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 ///
 /// f32 rule: All arithmetic uses the caller's number type; transcendental operations use libm.
 /// Citation: differential energy-balance derivation in the module doc; locator: missing; read: none.
+///
+/// # References
+///
+/// - Method: `docs/methods/shell_j_x.md#shell_j2_correction_factor`.
+/// - Kind: derived.
+/// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
+/// - Status: gap: derivation not yet written in the section; no source read (read: none).
 pub fn shell_j2_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     if p == T::ZERO {

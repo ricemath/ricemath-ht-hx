@@ -88,6 +88,12 @@ use crate::{Arrangement, Error, Float, Rating};
 /// - [`rate`]: compute duty and outlet temperatures from dimensional inputs.
 /// - [`crate::counterflow_effectiveness`]: evaluate counterflow directly.
 /// - [`crate::shell_tube_effectiveness`]: evaluate shells in series directly.
+///
+/// # References
+///
+/// - Method: `docs/methods/rating.md#effectiveness`.
+/// - Kind: definition.
+/// - Status: complete.
 pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Result<T, Error> {
     match arrangement {
         Arrangement::Counterflow => crate::flow::counterflow_effectiveness(ntu, cr),
@@ -162,6 +168,12 @@ pub fn effectiveness<T: Float>(arrangement: Arrangement, ntu: T, cr: T) -> Resul
 /// - [`effectiveness`]: compute only the dimensionless effectiveness.
 /// - [`crate::counterflow_lmtd`]: compute LMTD from known end temperatures.
 /// - [`crate::shell_tube_ntu`]: find total shell-and-tube NTU from effectiveness.
+///
+/// # References
+///
+/// - Method: `docs/methods/rating.md#rate`.
+/// - Kind: definition.
+/// - Status: complete.
 pub fn rate<T: Float>(
     arrangement: Arrangement,
     t_hot_in: T,
@@ -236,6 +248,12 @@ pub fn rate<T: Float>(
 /// [`Error::InvalidInput`] with name `"arrangement"` for both fluids mixed, or the error of
 /// the arrangement's inverse for an invalid `effectiveness` or `cr`. [`Error::NoValue`] at
 /// or above the largest effectiveness of the arrangement.
+///
+/// # References
+///
+/// - Method: `docs/methods/rating.md#ntu`.
+/// - Kind: definition.
+/// - Status: complete.
 pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Result<T, Error> {
     match arrangement {
         Arrangement::Counterflow => crate::flow_inverse::counterflow_ntu(effectiveness, cr),
@@ -298,6 +316,12 @@ pub fn ntu<T: Float>(arrangement: Arrangement, effectiveness: T, cr: T) -> Resul
 ///
 /// [`Error::InvalidInput`] for an invalid input (name as in [`rate`], or `"duty"`), or the
 /// error of [`ntu`] for the derived effectiveness. [`Error::NoValue`] as described above.
+///
+/// # References
+///
+/// - Method: `docs/methods/rating.md#size_ua`.
+/// - Kind: definition.
+/// - Status: complete.
 pub fn size_ua<T: Float>(
     arrangement: Arrangement,
     t_hot_in: T,
