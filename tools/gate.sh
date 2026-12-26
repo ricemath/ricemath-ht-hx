@@ -61,6 +61,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "shared number crate: the checked copy matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "workflow action pins: no known-bad publish pin, every sha is 40 hex characters"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test

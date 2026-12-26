@@ -2666,9 +2666,12 @@ fn d1_types_dependencies_and_version() {
     ] {
         assert!(float.contains(&format!("const {c}")), "{c}");
     }
-    // D1.12: libm is the only dependency, no dev-dependency (release 0.1.2 has no root publish guard).
+    // D1.12: libm and the shared number crate (owner exception 2026-12-25) are the only
+    // dependencies, no dev-dependency (release 0.1.2 has no root publish guard).
     let cargo = repo_file("Cargo.toml");
-    assert!(cargo.contains("\n[dependencies]\nlibm = \"0.2\"\n\n"));
+    assert!(cargo.contains(
+        "\n[dependencies]\nlibm = \"0.2\"\nnum_core = { package = \"ricemath-core\", version = \"0.1.3\" }\n\n"
+    ));
     assert!(!cargo.contains("dev-dependencies"));
 }
 
