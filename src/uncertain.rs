@@ -17,7 +17,7 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 
 pub use num_core::Fraction;
 pub use num_core::measured::{
-    Field, Measured, MeasuredFloat, Uncertain, Unavailable, Warning, WarningKind,
+    Field, Measured, MeasuredFloat, Unavailable, Uncertain, Warning, WarningKind,
 };
 
 /// The error of an uncertain call.
