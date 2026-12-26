@@ -22,7 +22,7 @@ The package is in this repository. It is in no package registry, and there is no
 - Platform: the commands below are for Linux. Other platforms need their own Rust library file name and linker flags.
 - Import line: none. Call the package name in full, for example `ricemath.hthx.counterflow_effectiveness(2, 0.5)`.
 
-Install Octave >= 8.0.0, development tools (`mkoctfile`), Rust/Cargo, a C compiler and Python 3. Run the gate's Linux build commands from the repository root:
+Install Octave >= 8.0.0, development tools (`mkoctfile`), Rust/Cargo, a C compiler and Python 3. Run these Linux build commands from the repository root:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-ht-hx-capi
@@ -55,13 +55,13 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-output', 'ricemath_hthx_mex');
 ```
 
-Add the checkout paths as above. Other platforms need their native Rust library filename and linker flags. The gate has no MATLAB licence; the native build and `checkcode` are owner validation steps (D54). MATLAB uses source directories and MEX; `pkg` installation applies only to Octave.
+Add the checkout paths as above. Other platforms need their native Rust library filename and linker flags. The native build and `checkcode` are not tested with MATLAB for this library; run them yourself. MATLAB uses source directories and MEX; `pkg` installation applies only to Octave.
 
 ### What differs between MATLAB and Octave
 
 - MATLAB uses the source folders and the MEX file on its path. Octave can also install a package with `pkg`.
 - The Octave package holds a prebuilt MEX that fits one platform and one Octave version.
-- The gate checks the Octave build. The MATLAB build is an owner check, because the gate has no MATLAB licence.
+- The Octave build is tested. The MATLAB build is a check that you can run, because it needs a MATLAB licence.
 - Both programs give the same results and the same error identifiers.
 
 ## Quick start
