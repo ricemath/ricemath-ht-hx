@@ -293,19 +293,3 @@ note = "Derived here from the energy balances; the section gives the setup, the 
 kind = "definition"
 method = "docs/methods/batch_kernel.md#batch_kernel"
 refs = []
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-refs = []
-note = "The plain accessors value and std_dev."
