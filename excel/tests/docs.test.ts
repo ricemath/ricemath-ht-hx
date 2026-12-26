@@ -90,7 +90,7 @@ await test("Given metadata, when documentation is read, then every Excel id is i
   for (const section of ["Status", "How it works", "Lint and tests"]) {
     assert.ok(document.includes(`### ${section}\n`), section);
   }
-  assert.match(document, /Owner steps/);
+  assert.match(document, /Do these steps by hand/);
   assert.ok(!document.includes("TODO"));
 });
 
