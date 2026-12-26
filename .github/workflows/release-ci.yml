@@ -127,7 +127,7 @@ jobs:
       - name: Test in Alpine
         run: |
           docker run --rm -v "$PWD:/w" -w /w \
-            -e CARGO_TERM_COLOR -e CARGO_BUILD_JOBS -e LIB_CAPI_PACKAGE \
+            -e CARGO_TERM_COLOR -e CARGO_BUILD_JOBS -e LIB_CRATE -e LIB_CAPI_PACKAGE \
             "$LIB_MUSL_IMAGE" sh -eu -c '
               apk add --no-cache build-base curl
               if command -v git >/dev/null 2>&1; then git config --global --add safe.directory /w; fi
