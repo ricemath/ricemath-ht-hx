@@ -1,0 +1,9 @@
+# One table for each work. `checked` says where the data were checked and when, or "no".
+
+[shah2003]
+kind = "book"
+authors = ["Shah, R. K.", "Sekulic, D. P."]
+title = "Fundamentals of Heat Exchanger Design"
+year = 2003
+publisher = "John Wiley & Sons"
+checked = "no"

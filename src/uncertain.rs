@@ -43,6 +43,12 @@ impl<T: Float> Measured<T> {
     /// assert!(Measured::new(2.0_f64, 0.1).is_ok());
     /// assert!(Measured::new(2.0_f64, -0.1).is_err());
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measurednew`.
+    /// - Kind: definition.
+    /// - Status: complete.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -67,6 +73,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and its other methods.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredexact`.
+    /// - Kind: definition.
+    /// - Status: complete.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -91,6 +103,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and its other methods.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - Kind: definition.
+    /// - Status: complete.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -112,6 +130,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`] and its other methods.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - Kind: definition.
+    /// - Status: complete.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

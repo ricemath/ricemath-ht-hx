@@ -20,6 +20,12 @@ pub(super) const MAX_LANES: usize = 64;
 /// ```
 /// # See also
 /// - [`crate::batch::p_and_r_batch`]: a batch function.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch_kernel.md#batch_kernel`.
+/// - Kind: definition.
+/// - Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

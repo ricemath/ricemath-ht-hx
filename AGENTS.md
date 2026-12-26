@@ -8,7 +8,8 @@
    source was read for the formulas). To add a source: check its licence, then add a row to `PROVENANCE.md`
    first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+   text), GSL and any other GPL or LGPL code. Public academic papers, government publications and open source works with a licence that fits
+   MIT OR Apache-2.0 may be read. Standards (ISO, IEC, ASTM and others) may not be read: see rule 6.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names the Python package `ht` (MIT) as a source: no `ht` code was read or copied for the seed
    (it is not installed where the seed was made), and a row does not write `ht` code from memory. mpmath,
@@ -17,6 +18,9 @@
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
+6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+7. A function whose only named source is a paid standard stays in the gap list (`docs/missing-citations.txt`) with the reason "only a paid standard; closed by the owner's decision of 2026-12-25", with a comment of the same words beside its code. Do not extend it. Write "the formula is published in ...", never that a paper makes a work public domain.
+8. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`. `python3 -I tools/bibliography.py --check` (a gate step) fails without them; `--write` makes the generated files. Form: `docs/bibliography/README.md`.
 
 ## 2. Fixture rule
 

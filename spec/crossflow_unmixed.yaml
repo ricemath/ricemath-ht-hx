@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design (book; the source that the plan row BUILD-2 names; not on this machine)"
+    work: shah2003
     locator: "missing"
     read: none
   - source: "The series of the crossflow solution: derived in the seed session from the crossflow equations (the kernel exp(-a - b) I0(2 sqrt(a b))) and checked against its double integral in mpmath"
