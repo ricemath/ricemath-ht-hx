@@ -13,7 +13,7 @@ Steps in the code: `a = -exp_m1(-ntu)`; `cr = 0` gives `a`; else `-exp_m1(-(cr a
 
 Range and errors: `ntu >= 0`, `0 <= cr <= 1`.
 
-Source: published relation, nobody read the source; gap.
+Source: A Heat Transfer Textbook (Lienhard IV and Lienhard V, version 6.00, 2024), Table 3.1, p. 125 (PDF page 139); the planner read that place on 2026-12-26. The code agrees with the printed form (`Cmax` mixed, `Cmin` unmixed).
 
 ## crossflow_cmin_mixed_effectiveness
 
@@ -25,7 +25,7 @@ Steps in the code: `cr = 0` gives `-exp_m1(-ntu)`; else `b = -exp_m1(-(cr ntu))`
 
 Range and errors: as above.
 
-Source: published relation, nobody read the source; gap.
+Source: A Heat Transfer Textbook (Lienhard IV and Lienhard V, version 6.00, 2024), Table 3.1, p. 125 (PDF page 139); the planner read that place on 2026-12-26. The code agrees with the printed form (`Cmin` mixed, `Cmax` unmixed).
 
 ## crossflow_both_mixed_effectiveness
 
@@ -39,7 +39,15 @@ else `1 / (-exp_m1(-t)) - 1 / t`. `eps = 1 / (h + c)`.
 
 Range and errors: as above. The function is not monotonic in NTU.
 
-Source: published relation, nobody read the source; gap.
+Derivation: both streams are mixed across their flow, so the hot temperature `Th(x)` depends only on its path `x` and the cold
+temperature `Tc(y)` only on `y`, both in 0..1. Let `m_c` be the mean of `Tc` over `y` and `m_h` the mean of `Th` over `x`. Hot stream:
+`Ch dTh/dx = -UA (Th - m_c)`, so `Th - m_c` falls by the factor `exp(-n_h)`, `n_h = UA / Ch`; the mean of this exponential approach gives
+`Th_in - Th_out = (1 - exp(-n_h)) (Th_in - m_c)`. Cold stream, in the same way with `n_c = UA / Cc`:
+`Tc_out - Tc_in = (1 - exp(-n_c)) (m_h - Tc_in)`. The duty is `Q = Ch (Th_in - Th_out) = Cc (Tc_out - Tc_in) = UA (m_h - m_c)`.
+Write `Th_in - m_c = Q / (Ch (1 - exp(-n_h)))` and `m_h - Tc_in = Q / (Cc (1 - exp(-n_c)))`; then
+`Th_in - Tc_in = (Th_in - m_c) + (m_c - m_h) + (m_h - Tc_in) = Q (1 / (Ch (1 - exp(-n_h))) + 1 / (Cc (1 - exp(-n_c))) - 1 / UA)`.
+With `eps = Q / (Cmin (Th_in - Tc_in))`, `NTU = UA / Cmin`, `Cr = Cmin / Cmax` and `Cmin` = the smaller capacity this gives
+`1 / eps = 1 / (1 - exp(-NTU)) + Cr / (1 - exp(-Cr NTU)) - 1 / NTU`, which is the form the code sums (`h + c`).
 
 ## crossflow_cmax_mixed_ntu
 
@@ -51,7 +59,9 @@ Steps in the code: `v = 0` gives 0. `a = v` if `cr = 0`, else `-ln_1p(-(cr v)) /
 
 Range and errors: `0 <= v`, and `a < 1`.
 
-Source: closed-form inverse of a published relation; gap.
+Source: A Heat Transfer Textbook (Lienhard IV and Lienhard V, version 6.00, 2024), Table 3.1, p. 125 (PDF page 139); the planner read that place on 2026-12-26. The printed relation `eps = (1 - exp(-Cr (1 - exp(-NTU)))) / Cr` gives
+`Cr eps = 1 - exp(-Cr a)` with `a = 1 - exp(-NTU)`, so `a = -ln(1 - Cr eps) / Cr` and `NTU = -ln(1 - a) = -ln(1 + ln(1 - Cr eps) / Cr)`;
+`a >= 1` has no NTU.
 
 ## crossflow_cmin_mixed_ntu
 
@@ -64,7 +74,9 @@ Steps in the code: `v = 0` gives 0, `v = 1` gives `NoValue`; `cr = 0` gives `-ln
 
 Range and errors: as above.
 
-Source: closed-form inverse of a published relation; gap.
+Source: A Heat Transfer Textbook (Lienhard IV and Lienhard V, version 6.00, 2024), Table 3.1, p. 125 (PDF page 139); the planner read that place on 2026-12-26. The printed relation `eps = 1 - exp(-(1 - exp(-Cr NTU)) / Cr)` gives
+`ln(1 - eps) = -(1 - exp(-Cr NTU)) / Cr`, so `exp(-Cr NTU) = 1 + Cr ln(1 - eps)` and `NTU = -ln(1 + Cr ln(1 - eps)) / Cr`;
+a non-positive argument of the log has no NTU.
 
 ## crossflow_both_mixed_peak
 
@@ -76,7 +88,10 @@ Steps in the code: a numerical search for the maximum of the both-mixed effectiv
 
 Range and errors: `0 < cr <= 1`; an invalid `cr` gives `InvalidInput`, `cr = 0` gives `NoValue`.
 
-Source: no source was read; gap.
+Derivation: the effectiveness `eps(NTU)` of crossflow_both_mixed_effectiveness is zero at `NTU = 0`, rises, and then falls
+slowly, because `1 / eps = g(NTU)` with `g(NTU) = 1 / (1 - exp(-NTU)) + Cr / (1 - exp(-Cr NTU)) - 1 / NTU` and `g` has a minimum.
+The peak is the zero of `g'(NTU)`, which is the zero of `d eps / d NTU` (`eps' = -g' / g^2`). The code finds that zero by a numerical
+search; the peak value is `eps(NTU*) = 1 / g(NTU*)`.
 
 ## crossflow_both_mixed_ntu
 
@@ -86,4 +101,6 @@ Steps in the code: inversion below `crossflow_both_mixed_peak` with the monotone
 
 Range and errors: `0 <= v`, and `v` at most the peak value.
 
-Source: no source was read; gap.
+Derivation: `eps(NTU)` of crossflow_both_mixed_effectiveness rises up to the peak `NTU*` of crossflow_both_mixed_peak and then falls
+(see there), so on `[0, NTU*]` it is strictly increasing and `eps(NTU) = v` has one root. The code solves that root with the monotone
+solver below `NTU*`; a `v` above the peak value has no root and gives `NoValue`.

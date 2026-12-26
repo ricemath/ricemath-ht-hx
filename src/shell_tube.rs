@@ -112,8 +112,9 @@ use crate::float::Float;
 ///
 /// - Method: `docs/methods/shell_tube.md#shell_tube_effectiveness`.
 /// - Kind: published.
+/// - Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -195,8 +196,9 @@ pub fn shell_tube_effectiveness<T: Float>(ntu: T, cr: T, shell_passes: u32) -> R
 ///
 /// - Method: `docs/methods/shell_tube.md#shell_tube_ntu`.
 /// - Kind: published.
+/// - Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn shell_tube_ntu<T: Float>(effectiveness: T, cr: T, shell_passes: u32) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;

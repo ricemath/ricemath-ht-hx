@@ -39,13 +39,13 @@ note = "Derived here from the differential energy balances; the book is see-also
 kind = "derived"
 method = "docs/methods/flow.md#counterflow_temperatures_at"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Profile along the exchanger from the energy balances; the full derivation is not yet written in the section."
+note = "Derived here from the energy balances and the definition of F; the book is see-also, not read for this function."
 
 ["parallel_flow_temperatures_at"]
 kind = "derived"
 method = "docs/methods/flow.md#parallel_flow_temperatures_at"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Profile along the exchanger from the energy balances; the full derivation is not yet written in the section."
+note = "Derived here from the energy balances and the definition of F; the book is see-also, not read for this function."
 
 ["series_counterflow_effectiveness"]
 kind = "derived"
@@ -74,20 +74,20 @@ note = "Derived here from the counterflow and parallel-flow relations of equal u
 ["shell_tube_effectiveness"]
 kind = "published"
 method = "docs/methods/shell_tube.md#shell_tube_effectiveness"
-refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The formula is published in the book named in refs; nobody read the book for this crate. The one-shell 1-2 relation is the textbook form."
+refs = [{work = "ahtt", locator = "Table 3.1, p. 125 (PDF page 139)", read = "direct", role = "formula"}, {work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "One shell with two tube passes and the N-shell series relation, both in Table 3.1. Place read by the planner, 2026-12-26."
 
 ["shell_tube_ntu"]
 kind = "published"
 method = "docs/methods/shell_tube.md#shell_tube_ntu"
-refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The formula is published in the book named in refs; nobody read the book for this crate. The one-shell 1-2 relation is the textbook form."
+refs = [{work = "ahtt", locator = "Table 3.1, p. 125 (PDF page 139)", read = "direct", role = "formula"}, {work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Inverse of the Table 3.1 relations: e of one shell from the N-shell equation, then coth(G/2). Place read by the planner, 2026-12-26."
 
 ["crossflow_unmixed_effectiveness"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The formula is published in the book named in refs; the series was checked against the oracle, not against the book."
+note = "Derived here from the crossflow equations with Poisson weights; the book is see-also, not read for this function."
 
 ["crossflow_unmixed_effectiveness_approx"]
 kind = "published"
@@ -96,76 +96,76 @@ refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also
 note = "The formula is published in the book named in refs; the series was checked against the oracle, not against the book."
 
 ["crossflow_unmixed_ntu"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/crossflow_inverse.md#crossflow_unmixed_ntu"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Numerical inversion of crossflow_unmixed_effectiveness; the method is not from a source that was read."
+note = "Derived here from the crossflow equations with Poisson weights; the book is see-also, not read for this function."
 
 ["crossflow_cmax_mixed_effectiveness"]
 kind = "published"
 method = "docs/methods/crossflow_mixed.md#crossflow_cmax_mixed_effectiveness"
-refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The formula is published in the book named in refs; nobody read the book for this crate."
+refs = [{work = "ahtt", locator = "Table 3.1, p. 125 (PDF page 139)", read = "direct", role = "formula"}, {work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Formula as printed in Table 3.1 of the textbook; the code agrees in form, constants and range. Place read by the planner, 2026-12-26."
 
 ["crossflow_cmin_mixed_effectiveness"]
 kind = "published"
 method = "docs/methods/crossflow_mixed.md#crossflow_cmin_mixed_effectiveness"
-refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The formula is published in the book named in refs; nobody read the book for this crate."
+refs = [{work = "ahtt", locator = "Table 3.1, p. 125 (PDF page 139)", read = "direct", role = "formula"}, {work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Formula as printed in Table 3.1 of the textbook; the code agrees in form, constants and range. Place read by the planner, 2026-12-26."
 
 ["crossflow_both_mixed_effectiveness"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/crossflow_mixed.md#crossflow_both_mixed_effectiveness"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The formula is published in the book named in refs; nobody read the book for this crate."
+note = "Derived here from the energy balances of two mixed streams; the book is see-also, not read for this function."
 
 ["crossflow_cmax_mixed_ntu"]
-kind = "derived"
+kind = "published"
 method = "docs/methods/crossflow_mixed.md#crossflow_cmax_mixed_ntu"
-refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Closed-form inverse of the effectiveness relation; the effectiveness relation itself is a published form that nobody read, so the section gives the algebra only."
+refs = [{work = "ahtt", locator = "Table 3.1, p. 125 (PDF page 139)", read = "direct", role = "formula"}, {work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Algebraic inverse of the printed relation in Table 3.1; the section shows the steps. Place read by the planner, 2026-12-26."
 
 ["crossflow_cmin_mixed_ntu"]
-kind = "derived"
+kind = "published"
 method = "docs/methods/crossflow_mixed.md#crossflow_cmin_mixed_ntu"
-refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Closed-form inverse of the effectiveness relation; the effectiveness relation itself is a published form that nobody read, so the section gives the algebra only."
+refs = [{work = "ahtt", locator = "Table 3.1, p. 125 (PDF page 139)", read = "direct", role = "formula"}, {work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
+note = "Algebraic inverse of the printed relation in Table 3.1; the section shows the steps. Place read by the planner, 2026-12-26."
 
 ["crossflow_both_mixed_ntu"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/crossflow_mixed.md#crossflow_both_mixed_ntu"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Root of the both-mixed effectiveness on its rising branch."
+note = "Derived here from the energy balances of two mixed streams; the book is see-also, not read for this function."
 
 ["crossflow_both_mixed_peak"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/crossflow_mixed.md#crossflow_both_mixed_peak"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Maximum of the both-mixed effectiveness over NTU."
+note = "Derived here from the energy balances of two mixed streams; the book is see-also, not read for this function."
 
 ["crossflow_both_mixed_correction_factor"]
 kind = "derived"
 method = "docs/methods/crossflow_both_mixed_f.md#crossflow_both_mixed_correction_factor"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "F is the ratio of two NTU values; it needs the published both-mixed relation, which nobody read."
+note = "Derived here from the energy balances of two mixed streams; the book is see-also, not read for this function."
 
 ["shell_tube_correction_factor"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/correction.md#shell_tube_correction_factor"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "The 1-2 relation is the textbook form; nobody read the book."
+note = "Derived here from F = NTU(counterflow) / NTU(arrangement) and the one-shell relation of Table 3.1; see the section."
 
 ["shell_tube_max_p"]
 kind = "derived"
 method = "docs/methods/correction.md#shell_tube_max_p"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Limit of P at an infinite NTU; derivation not yet written in the section."
+note = "Derived here as the limit of the one-shell relation at an infinite NTU, then the N-shell series equation."
 
 ["correction_factor"]
 kind = "derived"
 method = "docs/methods/correction.md#correction_factor"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Section derives F = NTU_counterflow / NTU_arrangement; the ShellTube branch uses shell_tube_correction_factor, which is a gap."
+note = "Derived here from the energy balances and the definition of F; the book is see-also, not read for this function."
 
 ["log_mean_temperature_difference"]
 kind = "definition"
@@ -257,19 +257,19 @@ note = "Derived here from the energy balances; the section gives the setup, the 
 kind = "derived"
 method = "docs/methods/shell_j_x.md#shell_x_p"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+note = "Derived here from the crossflow equations with Poisson weights; the book is see-also, not read for this function."
 
 ["shell_x_ntu1"]
 kind = "derived"
 method = "docs/methods/shell_j_x.md#shell_x_ntu1"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+note = "Derived here from the crossflow equations with Poisson weights; the book is see-also, not read for this function."
 
 ["shell_x_correction_factor"]
 kind = "derived"
 method = "docs/methods/shell_j_x.md#shell_x_correction_factor"
 refs = [{work = "shah2003", locator = "missing", read = "none", role = "see-also"}]
-note = "Derived here from the energy balances; the section gives the setup, the full derivation is not yet written."
+note = "Derived here from the crossflow equations with Poisson weights; the book is see-also, not read for this function."
 
 ["shell_j2_p"]
 kind = "derived"

@@ -238,7 +238,7 @@ fn phi<T: Float>(s: T) -> T {
 /// - Method: `docs/methods/flow.md#counterflow_temperatures_at`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn counterflow_temperatures_at<T: Float>(
     t_hot_in: T,
     t_cold_in: T,
@@ -315,7 +315,7 @@ pub fn counterflow_temperatures_at<T: Float>(
 /// - Method: `docs/methods/flow.md#parallel_flow_temperatures_at`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn parallel_flow_temperatures_at<T: Float>(
     t_hot_in: T,
     t_cold_in: T,

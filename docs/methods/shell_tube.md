@@ -16,8 +16,10 @@ Steps in the code: `ntu = 0` gives 0; `cr = 0` gives `-exp_m1(-ntu)`. `e = exp_m
 
 Range and errors: `ntu >= 0`, `0 <= cr <= 1`, `shell_passes >= 1`.
 
-Source: the one-shell relation is the textbook 1-2 relation. Nobody read a source for it (register: `read: none`),
-so the function stays in the gap list.
+Source: A Heat Transfer Textbook (Lienhard IV and Lienhard V, version 6.00, 2024), Table 3.1, p. 125 (PDF page 139); the planner read that place on 2026-12-26. The code agrees with both printed relations: one shell with two tube passes,
+`eps = 2 / (1 + R + S coth(G / 2))`, `S = sqrt(1 + R^2)`, `G = NTU S` (with the NTU of one shell, `NTU / N`), and `N` shells,
+`eps = (rho^N - 1) / (rho^N - R)`, `rho = (1 - e R) / (1 - e)`. The code form `e1 = -2 w1 / (S (2 + w1) - (1 + R) w1)`, `w1 = exp(-G) - 1`, equals
+the printed one: with `w = exp(-G)`, `coth(G / 2) = (1 + w) / (1 - w)`, so `2 / (1 + R + S (1 + w) / (1 - w)) = 2 (1 - w) / ((1 + R)(1 - w) + S (1 + w))`, and `1 - w = -w1`, `1 + w = 2 + w1`.
 
 ## shell_tube_ntu
 
@@ -29,7 +31,10 @@ Steps in the code: `v = 0` gives 0, `v = 1` gives `NoValue`, `cr = 0` gives `-ln
 
 Range and errors: `0 <= v < 1`, and `v` below the largest value of the arrangement.
 
-Source: the inverse of the published 1-2 relation; no source was read, so the function stays in the gap list.
+Source: A Heat Transfer Textbook (Lienhard IV and Lienhard V, version 6.00, 2024), Table 3.1, p. 125 (PDF page 139); the planner read that place on 2026-12-26. The code inverts the printed relations: from the `N`-shell equation, `rho^N = 1 + v d / (1 - v)`
+(`d = 1 - R`), so `e1 = (rho - 1) / (rho - R)`; then the one-shell equation gives `coth(G / 2) = (2 / e1 - 1 - R) / S`, and
+`coth(G / 2) = (1 + w) / (1 - w) = q` gives `w = (q - 1) / (q + 1)`, `G = -ln w = ln((q + 1) / (q - 1)) = ln_1p(2 / (q - 1))`. The total
+`NTU` is `N G / S`. `q <= 1` has no value.
 
 ## series_counterflow_effectiveness
 

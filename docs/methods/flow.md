@@ -70,8 +70,11 @@ it is 1, else `-exp_m1(-s) / s`), and pass each result through `value`.
 
 Range and errors: as `rate`, plus `0 <= z <= 1`.
 
-Source: the profile follows from the same balances as counterflow_effectiveness; the full derivation is not
-yet written here, so the function stays in the gap list.
+Derivation: let `D = Th - Tc` and `z` the fraction of the area from the hot inlet. Counterflow: the hot stream runs toward rising `z` and the cold stream toward falling `z` (it enters at `z = 1`), so
+`dTh/dz = -UA D / Ch` and `dTc/dz = -UA D / Cc`, and `dD/dz = -UA (1/Ch - 1/Cc) D = -a D`. So `D(z) = D(0) exp(-a z)`
+with `D(0) = Thi - Tco`, and the heat up to `z` is `q = UA integral from 0 to z of D dz = (Thi - Tco) UA z phi(a z)`, `phi(x) = (1 - exp(-x)) / x`.
+Then `Th = Thi - q / Ch` and `Tc = Tco - q / Cc` from the heat balance of each stream. For `a < 0` that exponential would grow, so the code starts from the other
+end: `D(1) = Tho - Tci`, `w = 1 - z`, `q = (Tho - Tci) UA w phi(-a w)` is the heat from the end up to `z`, `Th = Tho + q / Ch`, `Tc = Tci + q / Cc`. The end temperatures come from `rate`.
 
 ## parallel_flow_temperatures_at
 
@@ -84,4 +87,6 @@ through `value`.
 
 Range and errors: as `rate`, plus `0 <= z <= 1`.
 
-Source: the full derivation is not yet written here, so the function stays in the gap list.
+Derivation: in parallel flow both streams run in the direction of `z`, so with `D = Th - Tc`, `dTh/dz = -UA D / Ch`, `dTc/dz = UA D / Cc` and
+`dD/dz = -UA (1/Ch + 1/Cc) D = -b D`. Then `D(z) = (Thi - Tci) exp(-b z)`, the heat up to `z` is `q = UA integral of D = (Thi - Tci) UA z phi(b z)`, `phi(x) = (1 - exp(-x)) / x`,
+`phi(0) = 1`, and the heat balances give `Th = Thi - q / Ch`, `Tc = Tci + q / Cc`.

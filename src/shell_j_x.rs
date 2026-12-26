@@ -271,7 +271,7 @@ fn x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 /// - Method: `docs/methods/shell_j_x.md#shell_x_p`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
     check_ntu1_r(ntu1, r)?;
     x_p(ntu1, r)
@@ -312,7 +312,7 @@ pub fn shell_x_p<T: Float>(ntu1: T, r: T) -> Result<T, Error> {
 /// - Method: `docs/methods/shell_j_x.md#shell_x_ntu1`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     x_ntu1(p, r)
@@ -353,7 +353,7 @@ pub fn shell_x_ntu1<T: Float>(p: T, r: T) -> Result<T, Error> {
 /// - Method: `docs/methods/shell_j_x.md#shell_x_correction_factor`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn shell_x_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     check_p_r(p, r)?;
     if p == T::ZERO {

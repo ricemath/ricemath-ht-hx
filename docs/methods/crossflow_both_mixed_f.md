@@ -11,5 +11,8 @@ Steps in the code: check `p` in [0, 1] and `r >= 0`. `p = 0` gives 1. Set `v`, `
 
 Range and errors: `v` must be at most the peak of the both-mixed effectiveness, else `NoValue`.
 
-Source: the ratio follows from the definition of `F` (see correction.md, correction_factor), but it needs the published
-both-mixed effectiveness, which nobody read; gap.
+Derivation: `Q = U A F LMTD_counterflow` defines `F`. For the same `P`, `R` and the same duty, `U A = Cmin NTU`, so
+`F = NTU_counterflow(v, cr) / NTU_both_mixed(v, cr)` at equal `v` and `cr`, the NTU of the counterflow exchanger that gives the same `eps` over the NTU of the arrangement.
+For `R <= 1` the stream of `P` has the smaller capacity, so `v = P`, `cr = R`. For `R > 1` the other stream has the smaller capacity:
+`v = P R` (`eps = Q / (Cmin dT) = P R`), `cr = 1 / R`, and `NTU` is measured on that `Cmin`, the same for both NTU in the ratio. `v` at or
+above 1 has no counterflow NTU (`NoValue`); a `v` above the peak of the both-mixed effectiveness has no NTU of the arrangement.

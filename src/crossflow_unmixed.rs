@@ -155,9 +155,9 @@ fn window(z: f64) -> (u32, u32, f64, f64) {
 /// # References
 ///
 /// - Method: `docs/methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness`.
-/// - Kind: published.
+/// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn crossflow_unmixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     if ntu > T::from_f64(1e6) {

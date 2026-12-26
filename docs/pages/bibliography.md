@@ -4,6 +4,21 @@ Written by `tools/bibliography.py --write`. Each public function of the checked 
 
 ## Works
 
+### ahtt
+
+Lienhard IV, J. H., Lienhard V, J. H. (2024), *A Heat Transfer Textbook*, Phlogiston Press. Kind: book. Checked: 2026-12-26.
+
+Read state: read directly.
+
+Functions that use it:
+
+- `crossflow_cmax_mixed_effectiveness`: role formula, locator Table 3.1, p. 125 (PDF page 139), read direct
+- `crossflow_cmax_mixed_ntu`: role formula, locator Table 3.1, p. 125 (PDF page 139), read direct
+- `crossflow_cmin_mixed_effectiveness`: role formula, locator Table 3.1, p. 125 (PDF page 139), read direct
+- `crossflow_cmin_mixed_ntu`: role formula, locator Table 3.1, p. 125 (PDF page 139), read direct
+- `shell_tube_effectiveness`: role formula, locator Table 3.1, p. 125 (PDF page 139), read direct
+- `shell_tube_ntu`: role formula, locator Table 3.1, p. 125 (PDF page 139), read direct
+
 ### shah2003
 
 Shah, R. K., Sekulic, D. P. (2003), *Fundamentals of Heat Exchanger Design*, John Wiley & Sons. Kind: book. Checked: no.
@@ -55,29 +70,9 @@ Functions that use it:
 
 ## Functions that are not complete
 
-- `correction_factor`: derivation not yet written in the section; no source read (read: none)
-- `counterflow_temperatures_at`: derivation not yet written in the section; no source read (read: none)
-- `crossflow_both_mixed_correction_factor`: derivation not yet written in the section; no source read (read: none)
-- `crossflow_both_mixed_effectiveness`: published formula; nobody read the source (read: none)
-- `crossflow_both_mixed_ntu`: numerical method; no source read, no derivation written
-- `crossflow_both_mixed_peak`: numerical method; no source read, no derivation written
-- `crossflow_cmax_mixed_effectiveness`: published formula; nobody read the source (read: none)
-- `crossflow_cmax_mixed_ntu`: derivation not yet written in the section; no source read (read: none)
-- `crossflow_cmin_mixed_effectiveness`: published formula; nobody read the source (read: none)
-- `crossflow_cmin_mixed_ntu`: derivation not yet written in the section; no source read (read: none)
-- `crossflow_unmixed_effectiveness`: published formula; nobody read the source (read: none)
 - `crossflow_unmixed_effectiveness_approx`: published formula; nobody read the source (read: none)
-- `crossflow_unmixed_ntu`: numerical method; no source read, no derivation written
-- `parallel_flow_temperatures_at`: derivation not yet written in the section; no source read (read: none)
 - `shell_j2_correction_factor`: derivation not yet written in the section; no source read (read: none)
 - `shell_j2_ntu1`: derivation not yet written in the section; no source read (read: none)
 - `shell_j2_p`: derivation not yet written in the section; no source read (read: none)
 - `shell_j_correction_factor`: derivation not yet written in the section; no source read (read: none)
 - `shell_j_ntu1`: derivation not yet written in the section; no source read (read: none)
-- `shell_tube_correction_factor`: published formula; nobody read the source (read: none)
-- `shell_tube_effectiveness`: published formula; nobody read the source (read: none)
-- `shell_tube_max_p`: derivation not yet written in the section; no source read (read: none)
-- `shell_tube_ntu`: published formula; nobody read the source (read: none)
-- `shell_x_correction_factor`: derivation not yet written in the section; no source read (read: none)
-- `shell_x_ntu1`: derivation not yet written in the section; no source read (read: none)
-- `shell_x_p`: derivation not yet written in the section; no source read (read: none)
