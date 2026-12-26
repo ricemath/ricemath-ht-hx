@@ -1,11 +1,60 @@
 # Excel XLL
 
-## Status
+## Install
 
 The private XLL supports **64-bit Excel for Windows only**. It is not signed
-and not published. Owner decision D55: this add-in is never code-signed.
-The gate checks a simulated Excel host under wine; installation and use in Excel
-are owner steps.
+and not published. This add-in is never code-signed.
+You build it and install it by hand, as shown below.
+
+### Build
+
+From the repository root, build the XLL with the commands below.
+
+The host needs mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target, wine, clang-tidy and cppcheck, plus the other
+other language tools of the full repository check. Cargo steps use `--offline --locked`
+and `-j 2`. The XLL build commands are:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-ht-hx-capi
+x86_64-w64-mingw32-gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -I capi/include -I excel-xll/src -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_ht_hx_capi.a -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/hx.xll
+```
+
+The build creates `target/excel-xll/` and writes `target/excel-xll/hx.xll`.
+To prepare the installation filename `target/xll/ricemath_hthx.xll`, copy that
+artifact after a successful build:
+
+```sh
+mkdir -p target/xll
+cp target/excel-xll/hx.xll target/xll/ricemath_hthx.xll
+```
+
+There is no signing step and no certificate placeholder in the build.
+The Rust static library is linked into the XLL; no separate ricemath DLL is
+needed at installation.
+
+### Install and unblock
+
+Do these steps by hand on your Windows computer:
+
+1. Copy `ricemath_hthx.xll` to a trusted folder that you control. Use the built
+   artifact above, or a copy from the maker of this library.
+2. The add-in is never code-signed. For a downloaded file, right-click the XLL,
+   select **Properties**, tick **Unblock**, then select **Apply** and **OK**
+   before adding it to Excel. If Windows shows no Unblock checkbox, the file
+   may already be unblocked. Only unblock a file whose origin you trust.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At
+   **Manage**, choose **Excel Add-ins**, select **Go**, then **Browse** to the
+   XLL. Select its checkbox and confirm.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Review the
+   file's origin and your organization's policy. Unblocking does not override
+   an administrator's policy; ask your administrator if Excel still blocks it.
+5. Enter `=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5)`. Use your locale's argument
+   separator. For array results, leave cells to the right empty; Excel versions
+   without dynamic arrays require a matching one-row array formula selection.
+
+To stop loading it, clear its checkbox in Excel Add-ins. Keep only one of the
+Office.js add-in and the XLL loaded.
 
 ## Which route
 
@@ -186,60 +235,6 @@ The XLL returns an Excel error value, without the Office.js hover message.
 For example, negative NTU returns `#NUM!`. Worksheet arguments are doubles;
 integer arguments are checked before conversion to C integer types.
 
-## Build
-
-From the repository root, run the declared gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The host needs mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
-`x86_64-pc-windows-gnu` target, wine, clang-tidy and cppcheck, plus the other
-language tools required by the full gate. Cargo steps use `--offline --locked`
-and `-j 2`. The XLL build commands in the gate are:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-ht-hx-capi
-x86_64-w64-mingw32-gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -I capi/include -I excel-xll/src -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_ht_hx_capi.a -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/hx.xll
-```
-
-The gate creates `target/excel-xll/` and writes `target/excel-xll/hx.xll`.
-To prepare the installation filename `target/xll/ricemath_hthx.xll`, copy that
-artifact after a successful gate:
-
-```sh
-mkdir -p target/xll
-cp target/excel-xll/hx.xll target/xll/ricemath_hthx.xll
-```
-
-There is no signing step and no certificate placeholder in the build.
-The Rust static library is linked into the XLL; no separate ricemath DLL is
-needed at installation.
-
-## Install and unblock
-
-These are **owner steps**, performed in Windows, outside the gate:
-
-1. Copy `ricemath_hthx.xll` to a trusted folder that you control. Use the built
-   artifact above, or the copy provided by the owner.
-2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
-   select **Properties**, tick **Unblock**, then select **Apply** and **OK**
-   before adding it to Excel. If Windows shows no Unblock checkbox, the file
-   may already be unblocked. Only unblock a file whose origin you trust.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At
-   **Manage**, choose **Excel Add-ins**, select **Go**, then **Browse** to the
-   XLL. Select its checkbox and confirm.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Review the
-   file's origin and your organization's policy. Unblocking does not override
-   an administrator's policy; ask your administrator if Excel still blocks it.
-5. Enter `=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5)`. Use your locale's argument
-   separator. For array results, leave cells to the right empty; Excel versions
-   without dynamic arrays require a matching one-row array formula selection.
-
-To stop loading it, clear its checkbox in Excel Add-ins. Keep only one of the
-Office.js add-in and the XLL loaded.
-
 ## The declarations
 
 [excel-xll/src/xll_abi.h](../excel-xll/src/xll_abi.h) is our own text describing
@@ -254,7 +249,31 @@ union occupies 24 bytes. This is why the header rejects non-64-bit Windows
 builds. The adapter resolves Excel's `MdCallBack12` from the host and registers
 the UDFs with `xlfRegister`; it does not link an SDK import library.
 
-## Lint and tests
+## Example
+
+The first three calls cover flow, shell-and-tube and crossflow. The last call
+shows the negative-NTU error. Run the harness command in the Technical notes to print and check
+these lines; the output also includes fixture and registration summaries.
+
+<!-- expected output of the XLL harness example -->
+```text
+=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5) | 0.774600326439
+=HX.SHELL_TUBE_EFFECTIVENESS(2,0.5,2) | 0.752227200588
+=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS(2,0.5) | 0.732409252482
+=HX.COUNTERFLOW_EFFECTIVENESS(-1,0.5) | #NUM!
+```
+
+## Technical notes
+
+### Full repository check
+
+From the repository root, run the declared gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+### Lint and tests
 
 The gate compiles C11 with `-Wall -Wextra -Wpedantic -Werror` and performs a
 separate `-fanalyzer` compilation. It runs clang-tidy with
@@ -293,18 +312,4 @@ It calls the four examples below through the XLL exports, prints their results
 with 12 significant digits (`%.12g`), and compares them with the marked block.
 A missing document, missing id, missing fence or changed example fails the
 harness; an example mismatch prints the first differing line and both values.
-A successful full gate ends with `GATE GREEN`. The gate does not open Excel.
-
-## Example
-
-The first three calls cover flow, shell-and-tube and crossflow. The last call
-shows the negative-NTU error. Run the harness command above to print and check
-these lines; the output also includes fixture and registration summaries.
-
-<!-- expected output of the XLL harness example -->
-```text
-=HX.COUNTERFLOW_EFFECTIVENESS(2,0.5) | 0.774600326439
-=HX.SHELL_TUBE_EFFECTIVENESS(2,0.5,2) | 0.752227200588
-=HX.CROSSFLOW_UNMIXED_EFFECTIVENESS(2,0.5) | 0.732409252482
-=HX.COUNTERFLOW_EFFECTIVENESS(-1,0.5) | #NUM!
-```
+A successful full gate ends with `GATE GREEN`.

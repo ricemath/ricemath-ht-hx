@@ -121,7 +121,7 @@ fn the_page_names_each_function() {
         .find("## Numbers with an uncertainty")
         .expect("section");
     let section = &page[start..];
-    let end = section.find("\n## Tests").expect("next section");
+    let end = section.find("\n## Release notes").expect("next section");
     let section = &section[..end];
     let out = Command::new("python3")
         .arg("-I")

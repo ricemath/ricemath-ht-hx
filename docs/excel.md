@@ -23,10 +23,10 @@ Load only one of them in an Excel session.
 
 Neither add-in is in a store or a package registry. Build them from a checkout. Supported: Excel with custom functions and SharedRuntime 1.1 (Office add-in), and 64-bit Excel for Windows (XLL). Import line: none. The functions work in any cell after the add-in loads.
 
-Owner steps (not run by the gate in Excel):
+Do these steps by hand on your computer:
 
 1. Install Node 22 and the host tools listed below. Build the wasm module using
-   the [WebAssembly build steps](wasm.md), or run the gate to prepare
+   the [WebAssembly build steps](wasm.md), or use the build to make
    `target/wasm/ricemath_ht_hx_wasm.wasm`.
 2. From the repository root, with the host tools on PATH, build the add-in:
 
@@ -37,7 +37,7 @@ Owner steps (not run by the gate in Excel):
 3. Serve `target/excel/dist` as the HTTPS document root on `localhost:3000`,
    using a certificate trusted by the Excel host. Preserve the directory tree.
    The manifest's `https://localhost:3000/...` URLs are sideload placeholders,
-   not a published service. Configure deployment URLs and certificates as owner work.
+   not a published service. Configure deployment URLs and certificates yourself.
 4. In an Excel host that supports custom functions and SharedRuntime 1.1,
    use **Insert > Add-ins > Upload My Add-in** and select the built
    `target/excel/dist/excel/manifest.xml`. Host versions may label this menu differently.
@@ -47,7 +47,7 @@ Owner steps (not run by the gate in Excel):
    argument separator for your Excel locale.
 
 The local manifest check validates the supported subset and resource paths.
-The online validator is a separate owner check, outside the offline gate:
+The online validator is a separate check that you can run:
 
 ```sh
 office-addin-manifest validate target/excel/dist/excel/manifest.xml
