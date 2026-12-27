@@ -1,0 +1,148 @@
+// Given the root licence files, when packages are built, then each package carries them.
+// Feature: packages carry the licence texts (the project has no pytest, so this is a Rust test).
+// Scenario: "Built packages carry the root licence files".
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+const FILES: [&str; 3] = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"];
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn scratch(tag: &str) -> PathBuf {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("clock")
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("hx-licence-{tag}-{}-{nanos}", std::process::id()));
+    fs::create_dir_all(&dir).expect("scratch folder");
+    dir
+}
+
+fn read_text(path: &Path) -> String {
+    fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
+}
+
+// Given a fake maturin that refuses any licence copy in its folder, when build_sdist.sh runs,
+// then the script moves the copies aside, the archive is written, and the copies are back.
+#[test]
+fn build_sdist_has_no_copies_while_maturin_runs_and_restores_them() {
+    let root = root();
+    let python = root.join("python");
+    let fake = scratch("fake");
+    let script = fake.join("fake-maturin.sh");
+    fs::write(
+        &script,
+        "#!/bin/sh\n\
+         for f in LICENSE-MIT LICENSE-APACHE NOTICE; do\n\
+           if [ -e \"$f\" ]; then echo \"copy present: $f\" >&2; exit 3; fi\n\
+         done\n\
+         mkdir -p \"$3\" && : > \"$3/pyrmathhthx-0.1.2.tar.gz\"\n",
+    )
+    .expect("write fake maturin");
+    let status = Command::new("chmod").arg("+x").arg(&script).status().expect("chmod");
+    assert!(status.success());
+
+    // Given copies in python/ (as the wheel step leaves them), when the script runs.
+    let created: Vec<&str> = FILES
+        .iter()
+        .copied()
+        .filter(|name| !python.join(name).exists())
+        .collect();
+    for name in FILES {
+        if !python.join(name).exists() {
+            fs::copy(root.join(name), python.join(name)).expect("copy licence file");
+        }
+    }
+
+    let out = fake.join("out");
+    let result = Command::new("bash")
+        .arg(root.join("tools/python/build_sdist.sh"))
+        .arg(&out)
+        .env("MATURIN", script.as_os_str())
+        .current_dir(&root)
+        .output()
+        .expect("run build_sdist.sh");
+
+    // Then the fake maturin saw no copy, the archive exists, and the copies are back.
+    let stderr = String::from_utf8_lossy(&result.stderr).into_owned();
+    assert!(result.status.success(), "build_sdist.sh failed: {stderr}");
+    assert!(out.join("pyrmathhthx-0.1.2.tar.gz").is_file());
+    for name in FILES {
+        let copy = python.join(name);
+        assert!(copy.is_file(), "{name} is not back in python/");
+        assert_eq!(
+            fs::read(&copy).expect("copy"),
+            fs::read(root.join(name)).expect("root"),
+            "{name} in python/ differs from the root file"
+        );
+    }
+
+    for name in created {
+        fs::remove_file(python.join(name)).expect("remove the copy this test made");
+    }
+    fs::remove_dir_all(&fake).expect("remove scratch");
+}
+
+// Given the gate and the sdist job, when they build the source package, then both call the script
+// and neither copies the licence files into python/ first.
+#[test]
+fn gate_and_sdist_job_use_the_script_without_copying() {
+    let root = root();
+    let gate = read_text(&root.join("tools/gate.sh"));
+    assert!(gate.contains("bash tools/python/build_sdist.sh target/sdist-out"));
+    assert!(!gate.contains("maturin sdist"), "gate still calls maturin sdist directly");
+    let workflow = read_text(&root.join(".github/workflows/wheels.yml"));
+    assert!(workflow.contains("bash tools/python/build_sdist.sh sdist-out"));
+    for line in workflow.lines() {
+        assert!(
+            !(line.contains("sdist") && line.contains("cp ")),
+            "sdist job copies files: {line}"
+        );
+    }
+}
+
+// Given the root NOTICE, when the packages are checked, then NOTICE is current and each copy
+// in a package folder equals its root file.
+#[test]
+fn notice_is_current_and_copies_equal_the_root_files() {
+    let root = root();
+    let check = Command::new("python3")
+        .args(["-I", "tools/third_party_notices.py", "--check"])
+        .current_dir(&root)
+        .output()
+        .expect("run the NOTICE check");
+    assert!(
+        check.status.success(),
+        "NOTICE is old: {}",
+        String::from_utf8_lossy(&check.stdout)
+    );
+    for folder in ["python", "go", "wasm/js"] {
+        for name in FILES {
+            let copy = root.join(folder).join(name);
+            if copy.is_file() {
+                assert_eq!(
+                    fs::read(&copy).expect("copy"),
+                    fs::read(root.join(name)).expect("root"),
+                    "{folder}/{name} differs from the root file"
+                );
+            }
+        }
+    }
+}
+
+// Given libm is MIT only, when NOTICE names it, then the first part says MIT and not "MIT OR Apache".
+#[test]
+fn notice_names_libm_as_mit_only() {
+    let notice = read_text(&root().join("NOTICE"));
+    let line = notice
+        .lines()
+        .find(|l| l.contains("libm (Rust crate)"))
+        .expect("libm entry in NOTICE");
+    assert!(line.contains("MIT (its Cargo.toml says so)"), "{line}");
+    assert!(!line.contains("Apache"), "{line}");
+}
