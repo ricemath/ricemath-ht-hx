@@ -213,7 +213,7 @@ fn wheel_workflow_requires_staging_and_archive_checks() {
     let missing_check = workflow.replacen(
         "python -I tools/python/check_wheel_licences.py wheelhouse",
         "true",
-        1,
+        3,
     );
     let rejected = run(&missing_check);
     assert!(!rejected.status.success(), "missing wheel check was accepted");

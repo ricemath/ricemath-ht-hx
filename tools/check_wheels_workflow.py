@@ -115,15 +115,17 @@ def check_wheel_licence_steps(jobs: Jobs, errors: list[str]) -> None:
         if job_name == "sdist":
             continue
         text = "\n".join(lines)
-        steps = [
-            step_lines(lines, index)
-            for index, line in enumerate(lines)
-            if re.match(r"^\s*-\s+name:", line)
+        step_starts = [
+            index for index, line in enumerate(lines)
+            if re.match(r"^\s*-\s+(?:name:|uses:)", line)
         ]
-        for step in steps:
+        steps = [step_lines(lines, index) for index in step_starts]
+        for start, step in zip(step_starts, steps):
             content = "\n".join(step)
             if "maturin build" in content and script not in content:
                 errors.append(f"{job_name}: maturin build step must call {script}")
+            if "upload-artifact@" in content and checker not in "\n".join(lines[:start]):
+                errors.append(f"{job_name}: {checker} must run before wheel upload")
         builds = sum("maturin build" in "\n".join(step) for step in steps)
         checks = sum(checker in "\n".join(step) for step in steps)
         if builds and checks == 0:
