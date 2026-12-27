@@ -144,9 +144,7 @@ def kdoc(method: dict, c_name: str) -> str:
             text = "@throws HtHxException when the library rejects an input"
         body.append(text)
     first = body[0] if body else "Calls the library."
-    out.append(f"     * {first}")
-    out.append("     *")
-    out.append(f"     * C function: `{c_name}`.")
+    out.extend((f"     * {first}", "     *", f"     * C function: `{c_name}`."))
     out.extend(f"     * {text}" for text in body[1:] if text)
     out.append("     */")
     return "\n".join(out)
