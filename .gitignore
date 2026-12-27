@@ -37,3 +37,7 @@ __pycache__/
 /python/LICENSE-APACHE
 /python/NOTICE
 /python/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
