@@ -11,10 +11,9 @@ public final class LoaderTest {
                 || System.getenv(Native.ENVIRONMENT) != null) {
             throw new AssertionError("loader test must have no override");
         }
-        if (Hthx.counterflowEffectiveness(1.0, 1.0) != 0.5) {
-            throw new AssertionError("jar library returned a wrong result");
-        }
         // Given an absent platform, when opened, then the diagnostic names it and the property.
+        // This runs before the first call that loads the library: with a SONAME, a library already
+        // loaded in the process by its short name would be accepted for the absent platform.
         String os = System.getProperty("os.name");
         String arch = System.getProperty("os.arch");
         try {
@@ -46,6 +45,10 @@ public final class LoaderTest {
         } finally {
             System.setProperty("os.name", os);
             System.setProperty("os.arch", arch);
+        }
+        // Given a jar on this platform, when called, then the bundled library returns the right result.
+        if (Hthx.counterflowEffectiveness(1.0, 1.0) != 0.5) {
+            throw new AssertionError("jar library returned a wrong result");
         }
         System.out.println("LoaderTest: passed");
     }

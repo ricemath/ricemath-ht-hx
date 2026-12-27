@@ -28,22 +28,21 @@ fn profile_dir() -> Result<PathBuf, String> {
 }
 
 fn shared_library() -> Result<PathBuf, String> {
-    let path = profile_dir()?.join(SONAME);
-    if !path.exists() {
-        let status = Command::new(env!("CARGO"))
-            .args([
-                "build",
-                "--offline",
-                "--locked",
-                "-p",
-                "ricemath-ht-hx-capi",
-            ])
-            .status()
-            .map_err(|e| format!("cargo build runs: {e}"))?;
-        if !status.success() {
-            return Err("cargo build of the C library failed".to_string());
-        }
+    // Always build first: an old file in target/ may be left from before the change.
+    let status = Command::new(env!("CARGO"))
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-ht-hx-capi",
+        ])
+        .status()
+        .map_err(|e| format!("cargo build runs: {e}"))?;
+    if !status.success() {
+        return Err("cargo build of the C library failed".to_string());
     }
+    let path = profile_dir()?.join(SONAME);
     if !path.exists() {
         return Err(format!("missing {}", path.display()));
     }
