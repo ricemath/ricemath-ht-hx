@@ -120,7 +120,7 @@ def check_wheel_licence_steps(jobs: Jobs, errors: list[str]) -> None:
             if re.match(r"^\s*-\s+(?:name:|uses:)", line)
         ]
         steps = [step_lines(lines, index) for index in step_starts]
-        for start, step in zip(step_starts, steps):
+        for start, step in zip(step_starts, steps, strict=True):
             content = "\n".join(step)
             if "maturin build" in content and script not in content:
                 errors.append(f"{job_name}: maturin build step must call {script}")
