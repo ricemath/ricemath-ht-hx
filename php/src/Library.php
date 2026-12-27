@@ -150,7 +150,7 @@ final class Library
     /** Call a function that returns a static text. */
     public static function text(string $name, array $args): string
     {
-        return \FFI::string(self::ffi()->$name(...$args));
+        return (string) self::ffi()->$name(...$args);
     }
 
     private static function numbers(string $ctype, array $list, int $size, string $field): \FFI\CData
