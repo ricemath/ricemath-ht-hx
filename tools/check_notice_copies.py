@@ -47,7 +47,7 @@ def differs_errors() -> list[str]:
     """Return one message for each present copy that differs from its root file."""
     return [
         f"{folder}/{name} differs from the root {name}"
-        for folder in ("python", "wasm/js")
+        for folder in ("python", "wasm/js", "go")
         for name in FILES
         if (ROOT / folder / name).is_file()
         and (ROOT / folder / name).read_bytes() != (ROOT / name).read_bytes()

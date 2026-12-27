@@ -1,0 +1,2 @@
+- start: plan: add tools/third_party_notices.py, gate step --check, fix libm licence in NOTICE, copy licence files into python/, check npm/C NOTICE copy.
+- found go/NOTICE stale vs root (TestLicenceFiles failure); syncing it, then go test
