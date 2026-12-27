@@ -240,7 +240,8 @@ def propagate_body(func: Func, shape: tuple[int, int]) -> tuple[str, str]:
     decl = [("Arrangement " if p.name == "arrangement" else "int ") + "$" + camel(p.name)
             for p in plain if p.name in {"arrangement", "shell_passes"}]
     decl += ["array $value", "array $stdDev", "?array $corr"]
-    decl += [f"int ${camel(p.name)}" for p in plain if p.name not in {"arrangement", "shell_passes"}]
+    decl += [f"int ${camel(p.name)}" for p in plain
+             if p.name not in {"arrangement", "shell_passes"}]
     call = (f"Library::propagate('{func.name}', '{ctype}', [{shape[0]}, {shape[1]}], "
             f"[{', '.join(lead)}], [$value, $stdDev, $corr], [{', '.join(trail)}])")
     return ", ".join(decl), call
@@ -351,7 +352,8 @@ def table(model: Model, sections: dict[str, dict[str, str]]) -> str:
         names = ", ".join(f"`{method_name(f)}`" for f in forms)
         section = sections.get(base, {})
         first = forms[0]
-        cell = inputs_text(section.get("Inputs", ""), first if not first.name.endswith("_u") else None)
+        plain_form = None if first.name.endswith("_u") else first
+        cell = inputs_text(section.get("Inputs", ""), plain_form)
         result = re.sub(r"^\*\*Result:\*\*\s*", "", section.get("Result", "")).replace("|", "/")
         result = " ".join(result.split()) or "a number"
         rows.append(f"| {names} | {cell or 'none'} | {result} |")
@@ -377,7 +379,8 @@ def page_sections(model: Model, sections: dict[str, dict[str, str]]) -> str:
                  entry.get("Result", ""), fails.rstrip() + " PHP throws `HtHxException`."]
         out.append("\n\n".join(part for part in parts if part))
     omitted = [name for name, entry in sections.items()
-               if name not in emitted and "**Availability:** Rust only." not in "\n".join(entry.values())]
+               if name not in emitted
+               and "**Availability:** Rust only." not in "\n".join(entry.values())]
     out.append("Not in this language: " + ", ".join(omitted))
     return "\n\n".join(out)
 
