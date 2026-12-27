@@ -2,6 +2,38 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-ht-hx/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-ht-hx/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-ht-hx/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-hx/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-ht-hx/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-ht-hx/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-ht-hx/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-ht-hx/blob/main/cobol/README.md)
 
+<a id="kotlin"></a>
+
+## Kotlin
+
+Under construction.
+The planned package will let Kotlin programs calculate heat moved between two streams and their outlet temperatures.
+Use the [C language page](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) now to build and call the C library from a checkout.
+
+<a id="php"></a>
+
+## PHP
+
+Under construction.
+The planned package will let PHP programs calculate heat moved between two streams and their outlet temperatures.
+Use the [C language page](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) now to build and call the C library from a checkout.
+
+<a id="swift"></a>
+
+## Swift
+
+Under construction.
+The planned package will let Swift programs calculate heat moved between two streams and their outlet temperatures.
+Use the [C language page](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) now to build and call the C library from a checkout.
+
+<a id="vb"></a>
+
+## Visual Basic
+
+Under construction.
+The planned package will let Visual Basic programs calculate heat moved between two streams and their outlet temperatures.
+Use the [C language page](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) now to build and call the C library from a checkout.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
