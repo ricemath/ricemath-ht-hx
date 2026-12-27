@@ -29,7 +29,8 @@ def copy_errors() -> list[str]:
 def npm_errors() -> list[str]:
     """Return one message for each licence file that wasm/js/package.json does not list."""
     npm = json.loads((ROOT / "wasm/js/package.json").read_text(encoding="utf-8"))
-    return [f"wasm/js/package.json files does not list {name}" for name in FILES if name not in npm["files"]]
+    listed = npm["files"]
+    return [f"wasm/js/package.json files does not list {name}" for name in FILES if name not in listed]
 
 
 def pyproject_errors() -> list[str]:
@@ -46,7 +47,8 @@ def differs_errors() -> list[str]:
         f"{folder}/{name} differs from the root {name}"
         for folder in ("python", "wasm/js")
         for name in FILES
-        if (ROOT / folder / name).is_file() and (ROOT / folder / name).read_bytes() != (ROOT / name).read_bytes()
+        if (ROOT / folder / name).is_file()
+        and (ROOT / folder / name).read_bytes() != (ROOT / name).read_bytes()
     ]
 
 
