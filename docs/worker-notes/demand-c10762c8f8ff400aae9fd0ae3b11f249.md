@@ -1,0 +1,2 @@
+- Plan: replace ci.yml gate job with image container + digest, fetch-depth 0, safe.directory; trim gate-setup.sh to cargo fetch only; update gate-prerequisites.mjs cases.
+- Only .github/workflows/ files change; tools/gate.sh untouched.
