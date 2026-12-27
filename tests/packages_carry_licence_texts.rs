@@ -203,7 +203,11 @@ fn wheel_workflow_requires_staging_and_archive_checks() {
         .current_dir(&root)
         .output()
         .expect("run checker self-test");
-    assert!(baseline.status.success(), "{}", String::from_utf8_lossy(&baseline.stderr));
+    assert!(
+        baseline.status.success(),
+        "{}",
+        String::from_utf8_lossy(&baseline.stderr)
+    );
 
     let missing_stage = workflow.replacen("bash tools/python/stage_licences.sh", "true", 1);
     let rejected = run(&missing_stage);
@@ -216,5 +220,8 @@ fn wheel_workflow_requires_staging_and_archive_checks() {
         3,
     );
     let rejected = run(&missing_check);
-    assert!(!rejected.status.success(), "missing wheel check was accepted");
+    assert!(
+        !rejected.status.success(),
+        "missing wheel check was accepted"
+    );
 }
