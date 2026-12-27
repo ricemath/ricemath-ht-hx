@@ -15,7 +15,12 @@ fn manifest() -> PathBuf {
 fn profile_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
     exe.ancestors()
-        .find(|dir| matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .find(|dir| {
+            matches!(
+                dir.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
         .expect("target profile folder")
         .to_path_buf()
 }
@@ -24,7 +29,13 @@ fn shared_library() -> PathBuf {
     let path = profile_dir().join(SONAME);
     if !path.exists() {
         let status = Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--locked", "-p", "ricemath-ht-hx-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "-p",
+                "ricemath-ht-hx-capi",
+            ])
             .status()
             .expect("cargo build runs");
         assert!(status.success(), "cargo build of the C library failed");
@@ -93,5 +104,8 @@ fn given_program_linked_by_full_path_when_read_then_needed_is_short_name() {
     let dynamic = readelf_dynamic(&program);
     let needed = needed_of(&dynamic);
     assert!(needed.iter().any(|n| n == SONAME), "{dynamic}");
-    assert!(needed.iter().all(|n| !n.contains('/')), "NEEDED has a path: {needed:?}");
+    assert!(
+        needed.iter().all(|n| !n.contains('/')),
+        "NEEDED has a path: {needed:?}"
+    );
 }
