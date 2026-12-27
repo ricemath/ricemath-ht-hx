@@ -44,6 +44,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_ht_hx_capi -lm -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library is named by its own name (SONAME on Linux, `@rpath` install name on macOS), not by the build folder. A program finds it through an rpath or from a standard folder, so you can move the library after you link.
+
 For a microcontroller with the Rust target installed, build a static library that needs no standard library:
 
 ```sh

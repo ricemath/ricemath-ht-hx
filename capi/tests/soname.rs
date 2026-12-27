@@ -10,11 +10,12 @@ fn manifest() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-// Finds target/<profile>/ from the test binary, which lives in target/<profile>/deps/.
+// Finds target/<profile>/ from the test binary: the nearest ancestor named debug or release.
+// (Under some layouts the binary sits in target/<profile>/build/<pkg>/<hash>/out/.)
 fn profile_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
-    exe.parent()
-        .and_then(|deps| deps.parent())
+    exe.ancestors()
+        .find(|dir| matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
         .expect("target profile folder")
         .to_path_buf()
 }
