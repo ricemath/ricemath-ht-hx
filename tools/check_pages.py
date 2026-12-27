@@ -201,6 +201,14 @@ def check(root: Path) -> list[str]:
     return faults
 
 
+def check_marked_language_pages() -> None:
+    """Given each language page of the shell functions, it is checked and it is marked."""
+    for name in ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "csharp/README.md",
+                 "cobol/README.md", "go/README.md", "docs/ada.md"):
+        assert name in LANGUAGE_PAGES or name.startswith("docs/"), name
+        assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
+
+
 def self_test() -> None:
     """Given marked pages, reject each broken contract and accept language spellings."""
     reference = {"rafterlength": "Tells you how long to cut a rafter."}
@@ -249,18 +257,16 @@ def self_test() -> None:
         assert bool(results) == (path != "python/README.md")
         assert check_sections(path, "", reference,
                               required_functions(path, functions, rust_only))
-    # Given each language page of the shell functions, it is checked and it is marked.
-    for name in ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "csharp/README.md",
-                 "cobol/README.md", "go/README.md", "docs/ada.md"):
-        assert name in LANGUAGE_PAGES or name.startswith("docs/"), name
-        assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
+    check_marked_language_pages()
     assert not check(ROOT), "repository pages must meet the shared contract"
     wrong = f"**Languages:** [R]({BASE}docs/pages/under-construction.md#r)"
     assert check_finished(ROOT, wrong, "sample.md")
-    # Given Kotlin has a folder README in the merged tree, a link to its under-construction anchor is a fault.
+    # Given Kotlin has a folder README in the merged tree,
+    # a link to its under-construction anchor is a fault.
     assert check_finished(ROOT, wrong.replace("#r)", "#kotlin)"), "sample.md")
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
-    # Given the four pages still in preparation, each has an under-construction section with no year.
+    # Given the four pages still in preparation,
+    # each has an under-construction section with no year.
     for key in ("kotlin", "php", "swift", "vb"):
         body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
         assert "Under construction" in body
