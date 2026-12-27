@@ -13,7 +13,7 @@ FILES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 COPIES = {
     "wasm/build-npm.sh": "cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/",
     ".github/workflows/c-release.yml": 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"',
-    ".github/workflows/wheels.yml": "cp ../LICENSE-MIT ../LICENSE-APACHE ../NOTICE .",
+    ".github/workflows/wheels.yml": "bash tools/python/stage_licences.sh",
 }
 
 

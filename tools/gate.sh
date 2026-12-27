@@ -736,12 +736,13 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build (maturin, pyo3 abi3), install in a fresh virtual environment and replay"
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 find target/wheels -maxdepth 1 -name 'pyrmathhthx-*.whl' -delete 2>/dev/null || true
 mkdir -p target/wheels target/wheel-test
 # maturin builds python/pyo3 into pyrmathhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmathhthx).
 (cd python && PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$PYO3_TARGET" maturin build --quiet --release --offline --locked $J \
   --compatibility linux --out ../target/wheels)
+python3 -I tools/python/check_wheel_licences.py target/wheels
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathhthx-0.1.2-cp311-abi3-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathhthx-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 case "${WHEELS[0]}" in *-any.whl) fail "the wheel is not a platform wheel: ${WHEELS[0]}" ;; esac
