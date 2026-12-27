@@ -54,7 +54,9 @@ fn build_sdist_has_no_copies_while_maturin_runs_and_restores_them() {
          mkdir -p \"$3\" && : > \"$3/pyrmathhthx-0.1.2.tar.gz\"\n",
     )
     .expect("write fake maturin");
-    let mut perms = fs::metadata(&script).expect("stat fake maturin").permissions();
+    let mut perms = fs::metadata(&script)
+        .expect("stat fake maturin")
+        .permissions();
     std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
     fs::set_permissions(&script, perms).expect("make fake maturin executable");
 
