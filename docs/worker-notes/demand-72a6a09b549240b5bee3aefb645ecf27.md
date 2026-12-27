@@ -4,3 +4,4 @@
 - wrote Makevars, README Install section, test-readme-examples.R. Next: build capi, R CMD INSTALL to tmp lib, run test.
 - fixed 3 README examples: hx.Arrangement.COUNTERFLOW -> arrangement_codes[["counterflow"]]
 - fixed 3 README examples: added shell_passes arg 1 (signature takes it)
+- verified: test passes, no rpath/libricemath NEEDED, check_pages ok. Committing.
