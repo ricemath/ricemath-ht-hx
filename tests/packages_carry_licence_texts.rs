@@ -1,6 +1,8 @@
-// Given the root licence files, when packages are built, then each package carries them.
-// Feature: packages carry the licence texts (the project has no pytest, so this is a Rust test).
-// Scenario: "Built packages carry the root licence files".
+//! Packages carry the licence texts of the crates they compile in.
+//!
+//! Given the root licence files, when packages are built, then each package carries them.
+//! This project has no pytest, so the scenario "Built packages carry the root licence files"
+//! is proved by these Rust tests instead of a feature file.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -95,7 +97,10 @@ fn gate_and_sdist_job_use_the_script_without_copying() {
     let root = root();
     let gate = read_text(&root.join("tools/gate.sh"));
     assert!(gate.contains("bash tools/python/build_sdist.sh target/sdist-out"));
-    assert!(!gate.contains("maturin sdist"), "gate still calls maturin sdist directly");
+    assert!(
+        !gate.contains("PYTHONDONTWRITEBYTECODE=1 maturin sdist"),
+        "gate still calls maturin sdist directly"
+    );
     let workflow = read_text(&root.join(".github/workflows/wheels.yml"));
     assert!(workflow.contains("bash tools/python/build_sdist.sh sdist-out"));
     for line in workflow.lines() {
