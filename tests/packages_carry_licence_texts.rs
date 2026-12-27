@@ -25,6 +25,11 @@ fn scratch(tag: &str) -> PathBuf {
     dir
 }
 
+// The unpacked source package has no tools/ or python/ folders; its tests skip the repository checks.
+fn in_repository() -> bool {
+    root().join("tools/gate.sh").is_file()
+}
+
 fn read_text(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
 }
@@ -33,6 +38,9 @@ fn read_text(path: &Path) -> String {
 // then the script moves the copies aside, the archive is written, and the copies are back.
 #[test]
 fn build_sdist_has_no_copies_while_maturin_runs_and_restores_them() {
+    if !in_repository() {
+        return;
+    }
     let root = root();
     let python = root.join("python");
     let fake = scratch("fake");
@@ -46,8 +54,9 @@ fn build_sdist_has_no_copies_while_maturin_runs_and_restores_them() {
          mkdir -p \"$3\" && : > \"$3/pyrmathhthx-0.1.2.tar.gz\"\n",
     )
     .expect("write fake maturin");
-    let status = Command::new("chmod").arg("+x").arg(&script).status().expect("chmod");
-    assert!(status.success());
+    let mut perms = fs::metadata(&script).expect("stat fake maturin").permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
+    fs::set_permissions(&script, perms).expect("make fake maturin executable");
 
     // Given copies in python/ (as the wheel step leaves them), when the script runs.
     let created: Vec<&str> = FILES
@@ -94,6 +103,9 @@ fn build_sdist_has_no_copies_while_maturin_runs_and_restores_them() {
 // and neither copies the licence files into python/ first.
 #[test]
 fn gate_and_sdist_job_use_the_script_without_copying() {
+    if !in_repository() {
+        return;
+    }
     let root = root();
     let gate = read_text(&root.join("tools/gate.sh"));
     assert!(gate.contains("bash tools/python/build_sdist.sh target/sdist-out"));
@@ -115,6 +127,9 @@ fn gate_and_sdist_job_use_the_script_without_copying() {
 // in a package folder equals its root file.
 #[test]
 fn notice_is_current_and_copies_equal_the_root_files() {
+    if !in_repository() {
+        return;
+    }
     let root = root();
     let check = Command::new("python3")
         .args(["-I", "tools/third_party_notices.py", "--check"])
