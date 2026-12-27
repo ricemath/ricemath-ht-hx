@@ -5,11 +5,11 @@ package com.ricemath.hthx.kotlin
 import com.ricemath.hthx.Hthx
 
 /**
- * Heat exchanger calculations of the RiceMath C library, through the Java package.
+ * Heat exchanger calculations of the RiceMath C library, through Java.
  *
- * Each function has a `Double` form, a `Float` form and a `Measured` form (a number
- * with a standard deviation). A function throws [HtHxException] when the library
- * rejects an input.
+ * Each function has a `Double` form, a `Float` form and a `Measured` form
+ * (a number with a standard deviation). A function throws [HtHxException]
+ * when the library rejects an input.
  */
 object Hx {
     /**

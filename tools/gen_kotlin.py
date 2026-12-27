@@ -165,9 +165,9 @@ def result_expr(method: dict, call: str) -> tuple[str, str]:
     if ret in ("double[]", "float[]"):
         for key, (target, count) in ARRAYS.items():
             if method["name"].lower().endswith(key.lower()):
-                target += "F32" if ret == "float[]" else ""
+                name = target + ("F32" if ret == "float[]" else "")
                 items = ", ".join(f"it[{index}]" for index in range(count))
-                return target, f"{call}.let {{ {target}({items}) }}"
+                return name, f"{call}.let {{ {name}({items}) }}"
     if ret in ("Rating", "RatingF32", "Peak", "PeakF32"):
         parts = ", ".join(f"it.{part}()" for part in record_parts(ret.replace("F32", "")))
         return ret, f"{call}.let {{ {ret}({parts}) }}"
@@ -250,13 +250,14 @@ def generate_hx(methods: list[dict], names: list[str]) -> str:
     found = lookup(methods)
     by_c = covered(names, found)
     c_of = {id(method): name for name, method in by_c.items()}
+    intro = (
+        "/**\n * Heat exchanger calculations of the RiceMath C library, through Java.\n"
+        " *\n * Each function has a `Double` form, a `Float` form and a `Measured` form\n"
+        " * (a number with a standard deviation). A function throws [HtHxException]\n"
+        " * when the library rejects an input.\n */\n"
+    )
     out = [BANNER, COPYRIGHT, "package com.ricemath.hthx.kotlin\n\n",
-           "import com.ricemath.hthx.Hthx\n\n",
-           "/**\n * Heat exchanger calculations of the RiceMath C library, through the Java package.\n"
-           " *\n * Each function has a `Double` form, a `Float` form and a `Measured` form (a number\n"
-           " * with a standard deviation). A function throws [HtHxException] when the library\n"
-           " * rejects an input.\n */\n",
-           "object Hx {\n"]
+           "import com.ricemath.hthx.Hthx\n\n", intro, "object Hx {\n"]
     seen = set()
     for method in methods:
         c_name = c_of.get(id(method))
