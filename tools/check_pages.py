@@ -9,7 +9,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{path})" for label, path in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
@@ -135,6 +135,18 @@ def required_functions(path: str, functions: set[str], rust_only: set[str]) -> s
     return functions - rust_only
 
 
+FOLDERS = {"r": "r", "kotlin": "kotlin", "php": "php", "swift": "swift", "vb": "vb"}
+
+
+def check_finished(root: Path, source: str, path: str) -> list[str]:
+    """Fault a page that calls a language under construction when its folder has a README.md."""
+    return [
+        f"{path}: calls {key} under construction but {folder}/README.md exists"
+        for key, folder in FOLDERS.items()
+        if f"under-construction.md#{key})" in source and (root / folder / "README.md").is_file()
+    ]
+
+
 def check_uncertainty_guide(root: Path) -> list[str]:
     """Check the guide page on numbers with an uncertainty: order, links and banned text."""
     name = "docs/guide/numbers-with-an-uncertainty.md"
@@ -181,11 +193,20 @@ def check(root: Path) -> list[str]:
     pending = note_rust_only(root) | rust_only
     for page in paths:
         if page.is_file():
+            faults += check_finished(root, page.read_text(), page.relative_to(root).as_posix())
             faults += check_page(page.relative_to(root).as_posix(), page.read_text(), reference,
                                  required_functions(page.relative_to(root).as_posix(),
                                                     {normal(name) for name in functions},
                                                     {normal(name) for name in pending}))
     return faults
+
+
+def check_marked_language_pages() -> None:
+    """Given each language page of the shell functions, it is checked and it is marked."""
+    for name in ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "csharp/README.md",
+                 "cobol/README.md", "go/README.md", "docs/ada.md"):
+        assert name in LANGUAGE_PAGES or name.startswith("docs/"), name
+        assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
 
 
 def self_test() -> None:
@@ -236,16 +257,20 @@ def self_test() -> None:
         assert bool(results) == (path != "python/README.md")
         assert check_sections(path, "", reference,
                               required_functions(path, functions, rust_only))
-    # Given each language page of the shell functions, it is checked and it is marked.
-    for name in ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "csharp/README.md",
-                 "cobol/README.md", "go/README.md", "docs/ada.md"):
-        assert name in LANGUAGE_PAGES or name.startswith("docs/"), name
-        assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
+    check_marked_language_pages()
     assert not check(ROOT), "repository pages must meet the shared contract"
+    wrong = f"**Languages:** [R]({BASE}docs/pages/under-construction.md#r)"
+    assert check_finished(ROOT, wrong, "sample.md")
+    # Given Kotlin has a folder README in the merged tree,
+    # a link to its under-construction anchor is a fault.
+    assert check_finished(ROOT, wrong.replace("#r)", "#kotlin)"), "sample.md")
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
-    body = construction.split('<a id="r"></a>', 1)[1].split('<a id="', 1)[0]
-    assert "Under construction" in body
-    assert not re.search(r"\b20\d\d\b", body.split("---")[0])
+    # Given the four pages still in preparation,
+    # each has an under-construction section with no year.
+    for key in ("kotlin", "php", "swift", "vb"):
+        body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
+        assert "Under construction" in body
+        assert not re.search(r"\b20\d\d\b", body.split("---")[0])
     # Given a language page in preparation, skip function checks; when the line is gone, check.
     prep = f"{LANGUAGES}\n\n{PREPARING}\nText.\n\n## Release notes\n\n{FOOTER}"
     assert not check_page("kotlin/README.md", prep, reference, set(reference))
