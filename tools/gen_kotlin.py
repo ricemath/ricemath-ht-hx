@@ -38,10 +38,8 @@ TYPES = {
     "Rating": "Rating", "RatingF32": "RatingF32", "Peak": "Peak", "PeakF32": "PeakF32",
 }
 ARRAYS = {
-    ("pAndR", "double[]"): ("PAndR", ("p", "r")),
-    ("pAndR", "float[]"): ("PAndRF32", ("p", "r")),
-    ("temperaturesAt", "double[]"): ("Temperatures", ("hot", "cold")),
-    ("temperaturesAt", "float[]"): ("TemperaturesF32", ("hot", "cold")),
+    "pAndR": ("PAndR", 2),
+    "temperaturesAt": ("Temperatures", 2),
 }
 REASONS = {
     "u": "the Java package calls the _propagate form; the Measured overload covers this call",
@@ -164,12 +162,12 @@ def kotlin_type(java: str) -> str:
 def result_expr(method: dict, call: str) -> tuple[str, str]:
     """Return the Kotlin result type and the expression that makes it."""
     ret = method["ret"]
-    for (suffix, java), (target, parts) in ARRAYS.items():
-        if ret == java and method["name"].endswith(suffix[0].upper() + suffix[1:]) or (
-            ret == java and method["name"] == suffix
-        ):
-            items = ", ".join(f"it[{index}]" for index in range(len(parts)))
-            return target, f"{call}.let {{ {target}({items}) }}"
+    if ret in ("double[]", "float[]"):
+        for key, (target, count) in ARRAYS.items():
+            if method["name"].lower().endswith(key.lower()):
+                target += "F32" if ret == "float[]" else ""
+                items = ", ".join(f"it[{index}]" for index in range(count))
+                return target, f"{call}.let {{ {target}({items}) }}"
     if ret in ("Rating", "RatingF32", "Peak", "PeakF32"):
         parts = ", ".join(f"it.{part}()" for part in record_parts(ret.replace("F32", "")))
         return ret, f"{call}.let {{ {ret}({parts}) }}"
@@ -195,7 +193,7 @@ def c_names() -> list[str]:
     names = []
     for header in HEADERS:
         text = (ROOT / header).read_text()
-        names += re.findall(r"^(?:int32_t|const char \*) (rm_\w+)\(", text, re.MULTILINE)
+        names += re.findall(r"^[A-Za-z0-9_ ]+?[ *](rm_\w+)\(", text, re.MULTILINE)
     return names
 
 
