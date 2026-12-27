@@ -179,20 +179,24 @@ fn wheel_workflow_requires_staging_and_archive_checks() {
     let checker = root.join("tools/check_wheels_workflow.py");
     let workflow = read_text(&root.join(".github/workflows/wheels.yml"));
     let run = |text: &str| {
-        let path = scratch("workflow").join("wheels.yml");
-        fs::create_dir_all(path.parent().expect("parent")).expect("workflow folder");
+        let dir = scratch("workflow");
+        let path = dir.join("wheels.yml");
         fs::write(&path, text).expect("workflow text");
-        let mut command = Command::new("python3");
-        command.args(["-I", "-c"]);
-        command.arg(format!(
+        let helper = format!(
             "import sys; sys.path.insert(0, {tools:?}); import check_wheels_workflow as c; \
              c.WORKFLOW = __import__('pathlib').Path({path:?}); \
              errors = c.check(open({path:?}, encoding='utf-8').read()); \
              print('\\n'.join(errors)); sys.exit(bool(errors))",
             tools = root.join("tools").to_string_lossy(),
             path = path.to_string_lossy(),
-        ));
-        command.current_dir(&root).output().expect("run workflow checker")
+        );
+        let result = Command::new("python3")
+            .args(["-I", "-c", &helper])
+            .current_dir(&root)
+            .output()
+            .expect("run workflow checker");
+        fs::remove_dir_all(dir).expect("remove scratch");
+        result
     };
     let baseline = Command::new("python3")
         .args(["-I", checker.to_str().expect("checker path"), "--self-test"])
