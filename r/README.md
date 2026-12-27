@@ -353,7 +353,7 @@ Output:
 
 ```r
 library(ricemathhthx)
-value <- mean_temperature_difference(hx.Arrangement.COUNTERFLOW, 100.0, 60.0, 20.0, 50.0)
+value <- mean_temperature_difference(arrangement_codes[["counterflow"]], 1, 100.0, 60.0, 20.0, 50.0)
 cat(sprintf("%.6f\n", value))
 ```
 
@@ -378,7 +378,7 @@ Output:
 
 ```r
 library(ricemathhthx)
-value <- ua_from_temperatures(hx.Arrangement.COUNTERFLOW, 100.0, 60.0, 20.0, 50.0, 80000.0)
+value <- ua_from_temperatures(arrangement_codes[["counterflow"]], 1, 100.0, 60.0, 20.0, 50.0, 80000.0)
 cat(sprintf("%.6f\n", value))
 ```
 
@@ -485,7 +485,7 @@ Output:
 
 ```r
 library(ricemathhthx)
-value <- size_ua(hx.Arrangement.COUNTERFLOW, 100.0, 20.0, 2000.0, 3000.0, 80000.0)
+value <- size_ua(arrangement_codes[["counterflow"]], 1, 100.0, 20.0, 2000.0, 3000.0, 80000.0)
 cat(sprintf("%.6f\n", value))
 ```
 
