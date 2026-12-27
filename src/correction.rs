@@ -137,9 +137,9 @@ fn p_of_one_shell<T: Float>(p: T, r: T, shell_passes: u32) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/correction.md#shell_tube_correction_factor`.
-/// - Kind: published.
+/// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> Result<T, Error> {
     check_p(p)?;
     check_non_negative("r", r)?;
@@ -224,7 +224,7 @@ pub fn shell_tube_correction_factor<T: Float>(p: T, r: T, shell_passes: u32) -> 
 /// - Method: `docs/methods/correction.md#shell_tube_max_p`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
     check_non_negative("r", r)?;
     check_shell_passes(shell_passes)?;
@@ -292,7 +292,7 @@ pub fn shell_tube_max_p<T: Float>(r: T, shell_passes: u32) -> Result<T, Error> {
 /// - Method: `docs/methods/correction.md#correction_factor`.
 /// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn correction_factor<T: Float>(arrangement: Arrangement, p: T, r: T) -> Result<T, Error> {
     check_p(p)?;
     check_non_negative("r", r)?;

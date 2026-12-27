@@ -12,4 +12,5 @@ monotone solver (`crate::solve::solve_monotone`, start 1, growing upward). The r
 
 Range and errors: `0 <= v < 1`, and `v` below the value at NTU `1e6`.
 
-Source: numerical inversion of a function that stays in the gap list; no source was read for the solver choice.
+Derivation: `eps(NTU, Cr)` of crossflow_unmixed_effectiveness is solved for NTU numerically with the monotone solver; the equation solved is the derived series and no other formula enters.
+That `eps` increases with NTU at fixed `Cr` is checked by the oracle fixtures, not proved here.

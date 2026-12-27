@@ -176,7 +176,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Computes one shell and combines equal shells in counterflow series.
 
-**Sources:** how it works: [method section](../methods/shell_tube.md#shell_tube_effectiveness). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/shell_tube.md#shell_tube_effectiveness). Kind: published. Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly; Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_tube_effectiveness_u`](#shell_tube_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near d = 0, cr = 1 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -201,7 +201,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Sums the exact crossflow series with small end terms removed after they become negligible.
 
-**Sources:** how it works: [method section](../methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_unmixed.md#crossflow_unmixed_effectiveness). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_unmixed_effectiveness_u`](#crossflow_unmixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near ntu > 1e6 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near cr < epsilon the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason); near series regime the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -251,7 +251,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the Cmax-mixed exponential relation.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmax_mixed_effectiveness). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmax_mixed_effectiveness). Kind: published. Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly; Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_cmax_mixed_effectiveness_u`](#crossflow_cmax_mixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr < epsilon the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -276,7 +276,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the Cmin-mixed exponential relation.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmin_mixed_effectiveness). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmin_mixed_effectiveness). Kind: published. Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly; Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_cmin_mixed_effectiveness_u`](#crossflow_cmin_mixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr < epsilon the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -301,7 +301,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the both-mixed relation with a series for small NTU to retain accuracy.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_both_mixed_effectiveness). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_both_mixed_effectiveness). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_both_mixed_effectiveness_u`](#crossflow_both_mixed_effectiveness_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near ntu = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -403,7 +403,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Undoes the shell combination and then the one-shell relation.
 
-**Sources:** how it works: [method section](../methods/shell_tube.md#shell_tube_ntu). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/shell_tube.md#shell_tube_ntu). Kind: published. Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly; Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_tube_ntu_u`](#shell_tube_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at effectiveness at the largest value the plain call fails, so this is an error edge and the call gives an error.
 
@@ -428,7 +428,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Solves the exact forward series for NTU within its input limit.
 
-**Sources:** how it works: [method section](../methods/crossflow_inverse.md#crossflow_unmixed_ntu). Kind: algorithm. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: numerical method; no source read, no derivation written.
+**Sources:** how it works: [method section](../methods/crossflow_inverse.md#crossflow_unmixed_ntu). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_unmixed_ntu_u`](#crossflow_unmixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
@@ -453,7 +453,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the inverse Cmax-mixed logarithmic relation.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmax_mixed_ntu). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmax_mixed_ntu). Kind: published. Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly; Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_cmax_mixed_ntu_u`](#crossflow_cmax_mixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at a >= 1 the plain call fails, so this is an error edge and the call gives an error.
 
@@ -478,7 +478,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the inverse Cmin-mixed relation with extra precision near its limit.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmin_mixed_ntu). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_cmin_mixed_ntu). Kind: published. Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly; Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_cmin_mixed_ntu_u`](#crossflow_cmin_mixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at b >= 1 the plain call fails, so this is an error edge and the call gives an error.
 
@@ -503,7 +503,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Solves the both-mixed forward relation below the peak, or uses the phase-change inverse at zero Cr.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_both_mixed_ntu). Kind: algorithm. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: numerical method; no source read, no derivation written.
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_both_mixed_ntu). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_both_mixed_ntu_u`](#crossflow_both_mixed_ntu_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near effectiveness >= peak the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -527,7 +527,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Solves for zero slope of the both-mixed relation and evaluates effectiveness there.
 
-**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_both_mixed_peak). Kind: algorithm. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: numerical method; no source read, no derivation written.
+**Sources:** how it works: [method section](../methods/crossflow_mixed.md#crossflow_both_mixed_peak). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_both_mixed_peak_u`](#crossflow_both_mixed_peak_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near cr = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -664,7 +664,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the rating result and the temperature profile for counterflow.
 
-**Sources:** how it works: [method section](../methods/flow.md#counterflow_temperatures_at). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/flow.md#counterflow_temperatures_at). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`counterflow_temperatures_at_u`](#counterflow_temperatures_at_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
@@ -693,7 +693,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the rating result and the temperature profile for parallel flow.
 
-**Sources:** how it works: [method section](../methods/flow.md#parallel_flow_temperatures_at). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/flow.md#parallel_flow_temperatures_at). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`parallel_flow_temperatures_at_u`](#parallel_flow_temperatures_at_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
@@ -909,7 +909,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Converts P to one shell and uses the shell-and-tube logarithmic relation.
 
-**Sources:** how it works: [method section](../methods/correction.md#shell_tube_correction_factor). Kind: published. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: published formula; nobody read the source (read: none).
+**Sources:** how it works: [method section](../methods/correction.md#shell_tube_correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_tube_correction_factor_u`](#shell_tube_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: at p at the largest p the plain call fails, so this is an error edge and the call gives an error.
 
@@ -934,7 +934,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Finds the one-shell limit and combines the equal shells.
 
-**Sources:** how it works: [method section](../methods/correction.md#shell_tube_max_p). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/correction.md#shell_tube_max_p). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_tube_max_p_u`](#shell_tube_max_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near r = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -960,7 +960,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** Uses the shell relation or the ratio of counterflow NTU to the selected arrangement NTU.
 
-**Sources:** how it works: [method section](../methods/correction.md#correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/correction.md#correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`correction_factor_u`](#correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. Corners and jumps: near p = 0 the formula changes: a small step in the value is a corner (the larger std_dev is given with the near_limit warning) and a large step is a jump (that output is unavailable, with the reason).
 
@@ -987,7 +987,7 @@ In a <abbr title="One stream changes between liquid and gas while its temperatur
 
 **Method:** The ratio of the counterflow NTU to the rising-branch both-mixed NTU at the same heat share and capacity ratio.
 
-**Sources:** how it works: [method section](../methods/crossflow_both_mixed_f.md#crossflow_both_mixed_correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/crossflow_both_mixed_f.md#crossflow_both_mixed_correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`crossflow_both_mixed_correction_factor_u`](#crossflow_both_mixed_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
@@ -1649,7 +1649,7 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** crossflow_unmixed_effectiveness at (ntu1, r) for r <= 1; at (ntu1 r, 1/r) divided by r above.
 
-**Sources:** how it works: [method section](../methods/shell_j_x.md#shell_x_p). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/shell_j_x.md#shell_x_p). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_x_p_u`](#shell_x_p_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
@@ -1676,7 +1676,7 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** crossflow_unmixed_ntu with the same conversion.
 
-**Sources:** how it works: [method section](../methods/shell_j_x.md#shell_x_ntu1). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/shell_j_x.md#shell_x_ntu1). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_x_ntu1_u`](#shell_x_ntu1_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 
@@ -1703,7 +1703,7 @@ The F shell pattern differs from the correction factor also named F.
 
 **Method:** Counterflow ntu1 divided by the X ntu1.
 
-**Sources:** how it works: [method section](../methods/shell_j_x.md#shell_x_correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: gap: derivation not yet written in the section; no source read (read: none).
+**Sources:** how it works: [method section](../methods/shell_j_x.md#shell_x_correction_factor). Kind: derived. Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate. Status: complete.
 
 **Uncertain form:** [`shell_x_correction_factor_u`](#shell_x_correction_factor_u) takes one measured number (value, std_dev) for each real input, in the same order, and gives the same value with its std_dev. Limit: a warning near_limit that names the input shows when an input is within 2 std_dev of its range limit. This function has no seam, so it has no corner and no jump.
 

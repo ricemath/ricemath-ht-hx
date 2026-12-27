@@ -55,7 +55,8 @@ Steps in the code: check `ntu1`, `r`; `x_p` calls `crossflow_unmixed_effectivene
 
 Range and errors: as crossflow_unmixed_effectiveness.
 
-Source: it uses the unmixed crossflow series, which is a gap; so the function stays in the gap list.
+Derivation: the TEMA X shell is the unmixed crossflow exchanger of crossflow_unmixed_effectiveness. For `R <= 1` the stream of `P` has the smaller
+capacity, so `P = eps(ntu1, R)`. For `R > 1` exchange the streams: `eps = P R` at `NTU' = ntu1 R` and `Cr' = 1 / R`; `Q = Cmin eps dT` gives `P = eps(ntu1 R, 1 / R) / R`.
 
 ## shell_x_ntu1
 
@@ -65,7 +66,8 @@ Steps in the code: `r <= 1`: `crossflow_unmixed_ntu(p, r)`; `r > 1`: `p r > 1` g
 
 Range and errors: as crossflow_unmixed_ntu.
 
-Source: it uses a gap function; gap.
+Derivation: invert shell_x_p. For `R <= 1`, `ntu1 = NTU(P, R)` of crossflow_unmixed_ntu. For `R > 1`, `eps = P R` must be below 1, and
+`NTU' = ntu1 R` at `Cr' = 1 / R`, so `ntu1 = crossflow_unmixed_ntu(P R, 1 / R) / R`.
 
 ## shell_x_correction_factor
 
@@ -77,7 +79,7 @@ Steps in the code: `p = 0` gives 1; else `counter_ntu_p(p, r) / x_ntu1(p, r)` th
 
 Range and errors: as shell_x_ntu1.
 
-Source: it uses a gap function; gap.
+Derivation: `F = NTU_counterflow(P, R) / ntu1(P, R)` by the definition of `F` (correction.md, correction_factor), with `ntu1` of shell_x_ntu1. At `P = 0`, `F = 1`.
 
 ## shell_j2_p
 

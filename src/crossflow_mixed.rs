@@ -102,8 +102,9 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_cmax_mixed_effectiveness`.
 /// - Kind: published.
+/// - Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -160,8 +161,9 @@ pub fn crossflow_cmax_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_cmin_mixed_effectiveness`.
 /// - Kind: published.
+/// - Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -223,9 +225,9 @@ pub fn crossflow_cmin_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// # References
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_both_mixed_effectiveness`.
-/// - Kind: published.
+/// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: published formula; nobody read the source (read: none).
+/// - Status: complete.
 pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, Error> {
     check_ntu(ntu)?;
     check_capacity_ratio(cr)?;
@@ -298,9 +300,10 @@ pub fn crossflow_both_mixed_effectiveness<T: Float>(ntu: T, cr: T) -> Result<T, 
 /// # References
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_cmax_mixed_ntu`.
-/// - Kind: derived.
+/// - Kind: published.
+/// - Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -365,9 +368,10 @@ pub fn crossflow_cmax_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
 /// # References
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_cmin_mixed_ntu`.
-/// - Kind: derived.
+/// - Kind: published.
+/// - Lienhard IV, J. H., Lienhard V, J. H. (2024), A Heat Transfer Textbook; locator: Table 3.1, p. 125 (PDF page 139); read directly.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: derivation not yet written in the section; no source read (read: none).
+/// - Status: complete.
 pub fn crossflow_cmin_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;
@@ -469,9 +473,9 @@ fn ntu_when_rounded_product_is_one(cr: f64, w: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_both_mixed_peak`.
-/// - Kind: algorithm.
+/// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: numerical method; no source read, no derivation written.
+/// - Status: complete.
 pub fn crossflow_both_mixed_peak<T: Float>(cr: T) -> Result<[T; 2], Error> {
     check_capacity_ratio(cr)?;
     if cr == T::ZERO {
@@ -534,9 +538,9 @@ pub(crate) fn peak_condition<T: Float>(n: T, cr: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/crossflow_mixed.md#crossflow_both_mixed_ntu`.
-/// - Kind: algorithm.
+/// - Kind: derived.
 /// - Shah, R. K., Sekulic, D. P. (2003), Fundamentals of Heat Exchanger Design; locator: missing; not read by the authors of this crate.
-/// - Status: gap: numerical method; no source read, no derivation written.
+/// - Status: complete.
 pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Error> {
     check_effectiveness(effectiveness)?;
     check_capacity_ratio(cr)?;

@@ -17,7 +17,15 @@ else (`d = 1 - r`) `p / (N - (N - 1) p)` at `d = 0`, `h / (h + d)` with `h = exp
 
 Range and errors: `0 <= p <= 1`, `r >= 0`, `shell_passes >= 1`.
 
-Source: textbook 1-2 relation; nobody read the source; gap.
+Derivation: `F` is defined by `Q = U A F LMTD_counterflow`, so at the same `P` and `R`, `F = NTU_counterflow(P, R) / NTU_arrangement(P, R)`.
+Counterflow: `P = (1 - exp(-(1 - R) NTU)) / (1 - R exp(-(1 - R) NTU))` gives `NTU_c = ln((1 - P) / (1 - P R)) / (R - 1)`.
+One shell: put `w = exp(-S NTU)`, `S = sqrt(1 + R^2)`, in `P = 2 / (1 + R + S (1 + w) / (1 - w))`. Then
+`S (1 + w) / (1 - w) = 2 / P - 1 - R`, so `S (1 + w) = (2 / P - 1 - R)(1 - w)` and `w = (2 - P (1 + R + S)) / (2 - P (1 + R - S))`.
+So `NTU = ln((2 - P (R + 1 - S)) / (2 - P (R + 1 + S))) / S`, and
+`F = S ln((1 - P) / (1 - P R)) / ((R - 1) ln((2 - P (R + 1 - S)) / (2 - P (R + 1 + S))))`. This is the code form with `num = ln((1 - P) / (1 - P R)) / (R - 1)`
+(written with `ln_1p`) and `den = ln_1p(2 P S / lo)`, `lo = 2 - P (R + 1 + S)`, because `(2 - P (R + 1 - S)) / lo = 1 + 2 P S / lo`.
+For `N` shells in counterflow series the counterflow NTU adds over the shells (`rho^N`, see series_counterflow_effectiveness), as does the
+shell NTU, so `F` of `N` shells at `P` equals `F` of one shell at its `p1`; the code uses `p1`. At `R = 1` the limit of `num` is `P / (1 - P)`.
 
 ## shell_tube_max_p
 
@@ -28,7 +36,10 @@ at `d = 0`, `(N w) / (N w + 1)`; else `g = exp_m1(N ln_1p(w d))` and `1 / (1 + d
 
 Range and errors: `r >= 0`, `shell_passes >= 1`.
 
-Source: derivation of the limit is not written here; gap.
+Derivation: for one shell, `P = 2 / (1 + R + S (1 + w) / (1 - w))`, `w = exp(-S NTU)`, grows as `w` falls, that is as NTU grows, and
+at `NTU -> infinity`, `w = 0` and `P = 2 / (1 + R + S)`, `S = sqrt(1 + R^2)`. For `N` shells in counterflow series, apply the `N`-shell equation of
+shell_tube_effectiveness with this `p1` as `e`: `rho = (1 - p1 R) / (1 - p1) = 1 + w d`, `w = p1 / (1 - p1)`, `d = 1 - R`, and
+`P_max = (rho^N - 1) / (rho^N - R)`; at `d = 0`, `P_max = N w / (N w + 1)`. At `R = 0`, `P_max = 1`.
 
 ## correction_factor
 
@@ -42,4 +53,7 @@ comes from the inverse function of that arrangement and the result is `ntu_c / n
 
 Range and errors: `0 <= p <= 1`, `r >= 0`.
 
-Source: the ratio follows from `Q = U A F LMTD`, but the `ShellTube` branch uses a gap function, so this function stays in the gap list.
+Derivation: `Q = U A F LMTD_counterflow` and `Q = Cmin eps (Th_in - Tc_in)`, `U A = Cmin NTU` give, for the same `P` and `R`,
+`F = NTU_counterflow / NTU_arrangement`. The code calls the inverse NTU function of the arrangement and the counterflow inverse, and
+divides. `p = 0` gives 1 (no duty, the limit of the ratio); `Counterflow` gives 1 by definition; `ShellTube` uses the closed form of
+shell_tube_correction_factor; `CrossflowBothMixed` is `InvalidInput` here (it has its own function).

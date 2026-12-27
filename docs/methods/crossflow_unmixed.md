@@ -18,8 +18,16 @@ The loop runs at most about `24 sqrt(NTU) + 100` times.
 
 Range and errors: `0 <= ntu <= 1e6`, `0 <= cr <= 1`; a result that is not finite gives `NoValue`.
 
-Source: the series was derived in an earlier session from the crossflow equations and checked against its double integral
-in the oracle. The derivation is not written in this section and no source was read, so the function stays in the gap list.
+Derivation: use the coordinates `x` in `0..n` along the hot path and `y` in `0..c` along the cold path, `n = NTU`, `c = Cr NTU`, and
+temperatures scaled so that the hot inlet is 1 and the cold inlet is 0: `dT/dx = -(T - t)`, `dt/dy = T - t`, `T(0, y) = 1`, `t(x, 0) = 0`.
+With `p_k(x) = exp(-x) x^k / k!` and `P(k + 1, x) = 1 - sum over j <= k of p_j(x)`, take `1 - T = sum over k of p_k(y) P(k + 1, x)` and
+`t = T - sum over k of p_k(y) p_k(x)`. Check: `d/dx P(k + 1, x) = p_k(x)`, so `dT/dx = -sum p_k(y) p_k(x) = -(T - t)`. With `d/dy p_k = p_(k-1) - p_k`
+(`p_(-1) = 0`), `dT/dy = -sum over k of (p_(k-1)(y) - p_k(y)) P(k + 1, x)`; collecting by `p_k(y)` and using `P(k + 1, x) - P(k + 2, x) = p_(k+1)(x)`
+gives `dT/dy = sum p_k(y) p_(k+1)(x)`, and `dt/dy = dT/dy - sum (p_(k-1)(y) - p_k(y)) p_k(x) = sum p_k(y) p_k(x) = T - t`. Boundaries: `T(0, y) = 1` as `P(k + 1, 0) = 0`;
+`p_k(0)` is 1 for `k = 0` and 0 otherwise, so `T(x, 0) = 1 - P(1, x) = exp(-x)` and `t(x, 0) = exp(-x) - p_0(x) = 0`.
+The hot-stream outlet mean is `1 - eps` with `eps = (1 / c) integral over y of (1 - T(n, y)) dy`, and `integral over 0..c of p_k(y) dy = P(k + 1, c)`, so
+`eps = (1 / c) sum over k >= 0 of P(k + 1, n) P(k + 1, c)`. All terms are positive. This is the hot stream with the smaller capacity (`Cr <= 1`);
+`tests/citation_values.rs` checks the starting equations by central differences.
 
 ## crossflow_unmixed_effectiveness_approx
 
