@@ -1,2 +1,4 @@
 - Plan: replace ci.yml gate job with image container + digest, fetch-depth 0, safe.directory; trim gate-setup.sh to cargo fetch only; update gate-prerequisites.mjs cases.
 - Only .github/workflows/ files change; tools/gate.sh untouched.
+- Edited ci.yml, gate-setup.sh, release-ci gate job, gate-prerequisites.mjs; next: run node --test
+- Fixed bogus loop in setup check; rerun node tests
