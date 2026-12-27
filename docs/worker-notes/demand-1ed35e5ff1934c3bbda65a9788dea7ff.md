@@ -4,3 +4,4 @@
 - wrote tools/third_party_notices.py; running --write
 - wheels.yml, pyproject, .gitignore edited; next check script + gate step
 - notices --write/--check pass, copies check passes; committing
+- last: gate syntax ok; CHANGELOG not edited; stopping
