@@ -123,7 +123,8 @@ private fun replayRow(row: List<String>): List<String> {
         listOf("0", "-", render(method.invoke(Hx, *args.toTypedArray())))
     } catch (wrapped: InvocationTargetException) {
         val error = wrapped.cause as? HtHxException ?: throw wrapped
-        val status = error.kind().code() + 256 * (error.inputPosition() + 1)
+        // The library status codes 1 to 6 are the first six kinds, in order.
+        val status = (error.kind().ordinal + 1) + 256 * (error.inputPosition() + 1)
         listOf(status.toString(), error.field().ifEmpty { "-" }, "-")
     }
 }
