@@ -1,4 +1,0 @@
-- Start: fix post-check finding FURB138 (list comprehension) in tools/check_notice_copies.py line 22; also reduce complexity.
-- Plan: read file, rewrite the loop as a comprehension, run that file's checks only.
-- ran check script + ruff/refurb on the file
-- last: committed; refurb/ruff not installed here, so FURB138 not re-run
