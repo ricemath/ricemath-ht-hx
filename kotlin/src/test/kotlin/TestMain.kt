@@ -110,7 +110,7 @@ private fun replayRow(row: List<String>): List<String> {
     val single = row[1] == "f32"
     val given = if (row[4] == "-") emptyList() else row[4].split(",")
     val method = find(camel(NAMES[row[2].toInt()]), given.size, single)
-    val args = given.mapIndexed { i, text ->
+    val args: List<Any> = given.mapIndexed { i, text ->
         val value = java.lang.Double.longBitsToDouble(java.lang.Long.parseUnsignedLong(text, 16))
         when (method.parameterTypes[i]) {
             Arrangement::class.java -> Arrangement.fromCode(value.toInt())
@@ -120,7 +120,7 @@ private fun replayRow(row: List<String>): List<String> {
         }
     }
     return try {
-        listOf("0", "-", render(method.invoke(Hx, *args.toTypedArray())))
+        listOf("0", "-", render(method.invoke(Hx, *args.toTypedArray<Any>())))
     } catch (wrapped: InvocationTargetException) {
         val error = wrapped.cause as? HtHxException ?: throw wrapped
         // The library status codes 1 to 6 are the first six kinds, in order.
