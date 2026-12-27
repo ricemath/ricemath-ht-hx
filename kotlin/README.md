@@ -2,6 +2,100 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-ht-hx/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-ht-hx/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-hx/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-ht-hx/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-ht-hx/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-ht-hx/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-ht-hx/blob/main/cobol/README.md)
 
+This library helps you calculate how much heat moves between two flowing liquids or gases.
+A heat exchanger is a device that moves heat from one flow to another.
+The library helps you choose its size or find how warm each flow will be when it leaves.
+Engineers and scientists can use these results when they design heating or cooling equipment.
+The Kotlin package is `com.ricemath.hthx.kotlin`. It is a thin layer over the Java package of this library, and gives named arguments, default arguments and results with field names. It does no calculation of its own.
+It runs on the desktop and server JVM with Java 22 or later. It does not run on Android.
+
+## Install
+
+Build the package from the source folders of this repository with `javac` and `kotlinc`. You need Java 22 or later and Kotlin 2 or later.
+
+1. Build the C library:
+
+```sh
+cargo build --release -p ricemath-ht-hx-capi
+```
+
+2. Compile the Java classes and then the Kotlin source:
+
+```sh
+mkdir -p build/java build/kotlin
+javac --release 22 -d build/java $(find java/src/main/java -name '*.java')
+kotlinc -jvm-target 22 -cp build/java -d build/kotlin kotlin/src/main/kotlin/com/ricemath/hthx/kotlin/*.kt
+```
+
+3. Put `build/kotlin`, `build/java` and `kotlin-stdlib.jar` on the class path of your program.
+
+4. Start the program with `--enable-native-access=ALL-UNNAMED` and set the system property `ricemath.ht-hx.lib` to the full path of the C library from step 1. It is in `target/release/`. For example, use `-Dricemath.ht-hx.lib=<path>`.
+
+The Java page, [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md), tells how the library file is found when you do not set the property.
+
+## Example
+
+```kotlin
+import com.ricemath.hthx.kotlin.Arrangement
+import com.ricemath.hthx.kotlin.HtHxException
+import com.ricemath.hthx.kotlin.Hx
+import com.ricemath.hthx.kotlin.Measured
+import java.util.Locale
+
+fun main() {
+    val effectiveness = Hx.counterflowEffectiveness(ntu = 1.0, cr = 1.0)
+    println(String.format(Locale.ROOT, "Effectiveness: %.6f", effectiveness))
+    val rating = Hx.rate(
+        Arrangement.COUNTERFLOW, tHotIn = 400.0, tColdIn = 300.0, cHot = 10.0, cCold = 20.0, ua = 15.0,
+    )
+    println(String.format(Locale.ROOT, "Duty: %.3f", rating.duty))
+    println(String.format(Locale.ROOT, "Hot outlet: %.3f", rating.tHotOut))
+    val measured = Hx.counterflowEffectiveness(Measured(1.0, 0.1), Measured(1.0))
+    println(String.format(Locale.ROOT, "With uncertainty: %.4f +/- %.4f", measured.value(), measured.stdDev()))
+    println("Warnings: " + measured.warnings())
+    try {
+        Hx.counterflowEffectiveness(ntu = -1.0, cr = 1.0)
+    } catch (error: HtHxException) {
+        println(error.message)
+    }
+}
+```
+
+The program prints:
+
+```text
+OUTPUT
+```
+
+Write `400.0` and not `400` for a value with a fraction: Kotlin does not change a whole number to a `Double`.
+
+## How to read an error
+
+A call that the library rejects throws `HtHxException`. It is an unchecked exception.
+`kind()` gives an `ErrorKind`: `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR` or `LIBRARY_NOT_FOUND`.
+`field()` is the name of the input at fault and `inputPosition()` is its place, counted from 0, or -1 when no input is named.
+`reason()` is a short text. `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()` give more detail when the library has it.
+The program goes on after an error. The error text is in the last line of the example above.
+
+## How to read a result with a standard deviation
+
+Give a `Measured(value, stdDev)` for each input that has a standard deviation. `Measured(x)` is a number with a standard deviation of 0.
+The call then returns an `UncertainResult`, or a list of them when the function has more than one result.
+`value()` is the result and `stdDev()` is its standard deviation. `gradient()` is the change of the result for a change of each input.
+`warnings()` is the list of notes for the call. A note such as `near_limit` tells you that an input is close to the edge of its allowed range, so the standard deviation may be too small.
+When a result cannot be given, `isAvailable()` is false, `reason()` tells why, and `value()` throws `HtHxException`.
+
+## Functions
+
+Each function is a function of the object `Hx`. Names are the function names in lowerCamelCase.
+A call with `Double` arguments uses the 64-bit form. A call with `Float` arguments uses the 32-bit form. A call with `Measured` arguments is the form with a standard deviation.
+Where a function has an arrangement, give the `Arrangement`. The number of shell passes is `shellPasses`, and it is 1 when you leave it out.
+A result with several values has field names: `Rating` (`duty`, `tHotOut`, `tColdOut`), `Peak` (`ntu`, `effectiveness`), `PAndR` (`p`, `r`) and `Temperatures` (`hot`, `cold`). The 32-bit forms end in `F32`.
+Use one temperature unit for all temperatures.
+`Hx.version()` gives the version of the native library.
+Every function of the table has a `Double` form, a `Float` form and a `Measured` form, except where the Forms column shows fewer.
+The C library has no `bulk` or `batch` call at this time.
+
 <!-- functions:begin (written by tools/gen_kotlin.py) -->
 
 | Function | Inputs, with units | Result, with unit | Forms |
