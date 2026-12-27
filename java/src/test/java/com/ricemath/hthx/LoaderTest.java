@@ -19,10 +19,10 @@ public final class LoaderTest {
                 || System.getenv(Native.ENVIRONMENT) != null) {
             throw new AssertionError("loader test must have no override");
         }
+        checkAliases();
         // Given an absent platform, when opened, then the diagnostic names it and the property.
-        // The check runs in a Java process of its own, before this process loads the library:
-        // with a SONAME, a library that this process loaded already by its short name is found
-        // for any platform, so the check would pass for the wrong reason.
+        // This check runs in a Java process of its own: loading the library here first would
+        // let a later open by its SONAME (the short name) find it for any platform.
         Process child = new ProcessBuilder(
                         Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                         "--enable-native-access=ALL-UNNAMED",
@@ -39,7 +39,7 @@ public final class LoaderTest {
         System.out.println("LoaderTest: passed");
     }
 
-    private static void checkAbsentPlatform() {
+    private static void checkAliases() {
         String os = System.getProperty("os.name");
         String arch = System.getProperty("os.arch");
         try {
@@ -58,20 +58,35 @@ public final class LoaderTest {
                     throw new AssertionError("platform alias: " + Native.platform());
                 }
             }
-            System.setProperty("os.name", "AbsentOS");
-            System.setProperty("os.arch", "absentarch");
-            Native.open(null, null);
-            throw new AssertionError("missing platform was accepted");
-        } catch (HtHxException error) {
-            if (error.kind() != ErrorKind.LIBRARY_NOT_FOUND
-                    || !error.getMessage().contains("absentos-absentarch")
-                    || !error.getMessage().contains(Native.PROPERTY)) {
-                throw new AssertionError(error.getMessage());
-            }
         } finally {
             System.setProperty("os.name", os);
             System.setProperty("os.arch", arch);
         }
+    }
+
+    // Runs in its own JVM: the first use of Native sets up the library for the absent platform.
+    private static void checkAbsentPlatform() {
+        System.setProperty("os.name", "AbsentOS");
+        System.setProperty("os.arch", "absentarch");
+        try {
+            Native.open(null, null);
+            throw new AssertionError("missing platform was accepted");
+        } catch (HtHxException error) {
+            verifyAbsent(error);
+        } catch (ExceptionInInitializerError error) {
+            if (!(error.getCause() instanceof HtHxException cause)) {
+                throw error;
+            }
+            verifyAbsent(cause);
+        }
         System.out.println("LoaderTest: absent platform rejected");
+    }
+
+    private static void verifyAbsent(HtHxException error) {
+        if (error.kind() != ErrorKind.LIBRARY_NOT_FOUND
+                || !error.getMessage().contains("absentos-absentarch")
+                || !error.getMessage().contains(Native.PROPERTY)) {
+            throw new AssertionError(error.getMessage());
+        }
     }
 }
