@@ -17,24 +17,42 @@ COPIES = {
 }
 
 
+def copy_errors() -> list[str]:
+    """Return one message for each copy command that is missing from its script."""
+    return [
+        f"{relative} does not copy the licence files: {command}"
+        for relative, command in COPIES.items()
+        if command not in (ROOT / relative).read_text(encoding="utf-8")
+    ]
+
+
+def npm_errors() -> list[str]:
+    """Return one message for each licence file that wasm/js/package.json does not list."""
+    npm = json.loads((ROOT / "wasm/js/package.json").read_text(encoding="utf-8"))
+    return [f"wasm/js/package.json files does not list {name}" for name in FILES if name not in npm["files"]]
+
+
+def pyproject_errors() -> list[str]:
+    """Return a message when python/pyproject.toml does not name the three licence files."""
+    pyproject = (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
+    if 'license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]' in pyproject:
+        return []
+    return ["python/pyproject.toml license-files does not name the three files"]
+
+
+def differs_errors() -> list[str]:
+    """Return one message for each present copy that differs from its root file."""
+    return [
+        f"{folder}/{name} differs from the root {name}"
+        for folder in ("python", "wasm/js")
+        for name in FILES
+        if (ROOT / folder / name).is_file() and (ROOT / folder / name).read_bytes() != (ROOT / name).read_bytes()
+    ]
+
+
 def main() -> int:
     """Return 0 when every copy command and every present copy agrees with the root files."""
-    errors = []
-    for relative, command in COPIES.items():
-        if command not in (ROOT / relative).read_text(encoding="utf-8"):
-            errors.append(f"{relative} does not copy the licence files: {command}")
-    npm = json.loads((ROOT / "wasm/js/package.json").read_text(encoding="utf-8"))
-    for name in FILES:
-        if name not in npm["files"]:
-            errors.append(f"wasm/js/package.json files does not list {name}")
-    pyproject = (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
-    if 'license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]' not in pyproject:
-        errors.append("python/pyproject.toml license-files does not name the three files")
-    for folder in ("python", "wasm/js"):
-        for name in FILES:
-            copy = ROOT / folder / name
-            if copy.is_file() and copy.read_bytes() != (ROOT / name).read_bytes():
-                errors.append(f"{folder}/{name} differs from the root {name}")
+    errors = copy_errors() + npm_errors() + pyproject_errors() + differs_errors()
     for line in errors:
         print("check_notice_copies: " + line, file=sys.stderr)
     return 1 if errors else 0
