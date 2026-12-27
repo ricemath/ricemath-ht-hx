@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the PHP declarations, wrapper classes and page tables from the C headers.
 
 Use `python3 tools/gen_php.py` to write the files and `--check` to compare them.
