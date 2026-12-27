@@ -124,7 +124,9 @@ def check_wheel_licence_steps(jobs: Jobs, errors: list[str]) -> None:
             content = "\n".join(step)
             if "maturin build" in content and script not in content:
                 errors.append(f"{job_name}: maturin build step must call {script}")
-        if "maturin build" in text and checker not in text:
+        builds = sum("maturin build" in "\n".join(step) for step in steps)
+        checks = sum(checker in "\n".join(step) for step in steps)
+        if builds and checks == 0:
             errors.append(f"{job_name}: wheel job must call {checker}")
         if checker in text and "upload-artifact@" in text:
             upload = next(
@@ -293,7 +295,7 @@ def self_test(text: str) -> list[str]:
     for old, new in MUTATIONS:
         if old not in text:
             failures.append(f"mutation source not found: {old!r}")
-        elif not check(text.replace(old, new, 1)):
+        elif not check(text.replace(old, new, text.count(old))):
             failures.append(f"mutation not rejected: {old!r} -> {new!r}")
     return failures
 
