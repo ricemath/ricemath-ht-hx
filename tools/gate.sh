@@ -736,6 +736,7 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_HX_LIB="$PWD/target/release/libricemath_ht_hx_capi.so" RICEMATH_HT_HX_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build (maturin, pyo3 abi3), install in a fresh virtual environment and replay"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 find target/wheels -maxdepth 1 -name 'pyrmathhthx-*.whl' -delete 2>/dev/null || true
 mkdir -p target/wheels target/wheel-test
 # maturin builds python/pyo3 into pyrmathhthx._native_pyo3 and packs it with the ctypes layer (python/pyrmathhthx).
@@ -765,6 +766,7 @@ assert pyrmathhthx.counterflow_effectiveness is native.counterflow_effectiveness
 )
 
 step "Python: source package (maturin sdist), contents, install with no C library, replay"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 python3 -I tools/gen_keep.py --check
 mkdir -p target/sdist-out
 find target/sdist-out -maxdepth 1 -name 'pyrmathhthx-*.tar.gz' -delete 2>/dev/null || true
