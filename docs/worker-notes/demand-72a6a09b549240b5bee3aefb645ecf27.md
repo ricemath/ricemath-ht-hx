@@ -1,8 +1,0 @@
-- Plan: fix r/README.md install block, static lib link in r/src/Makevars, add testthat test running README examples.
-- Scope: r/, capi/, tools/, tests/ only. No full gate; run focused checks.
-- Edits: Makevars static lib; README install block before Quick start; new test-readme-examples.R running ### Example r blocks.
-- wrote Makevars, README Install section, test-readme-examples.R. Next: build capi, R CMD INSTALL to tmp lib, run test.
-- fixed 3 README examples: hx.Arrangement.COUNTERFLOW -> arrangement_codes[["counterflow"]]
-- fixed 3 README examples: added shell_passes arg 1 (signature takes it)
-- verified: test passes, no rpath/libricemath NEEDED, check_pages ok. Committing.
-- last: committed 2cac4fc0 (R files in it). Gate not run (time); focused checks only. Stopping.
