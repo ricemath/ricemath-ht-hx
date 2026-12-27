@@ -2,3 +2,4 @@
 - Plan: add gate step --check; copy NOTICE/LICENSE files into python/ per workflow; add test for npm/C NOTICE equality.
 - Budget: no full gate run; run focused tests only.
 - wrote tools/third_party_notices.py; running --write
+- wheels.yml, pyproject, .gitignore edited; next check script + gate step

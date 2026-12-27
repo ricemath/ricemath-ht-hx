@@ -46,6 +46,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party licence texts: NOTICE is current and the packages carry the licence files"
+python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
+
 step "workflow actions are pinned by full commit hash"
 uses_line='^[[:space:]]*(-[[:space:]]*)?uses[[:space:]]*:'
 pinned_action='^[[:space:]]*(-[[:space:]]*)?uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-fA-F]{40} # [^[:space:]].*$'
