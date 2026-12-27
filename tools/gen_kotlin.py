@@ -12,6 +12,7 @@ Use ``--check`` to compare instead of write: a difference is an error with exit 
 """
 
 import argparse
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -19,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-import check_pages  # noqa: E402
+check_pages = importlib.import_module("check_pages")
 
 JAVA = ROOT / "java/src/main/java/com/ricemath/hthx"
 HEADERS = ("capi/include/ricemath_hx.h", "capi/include/ricemath_ht_hx_uncertain.h")
