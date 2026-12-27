@@ -30,7 +30,9 @@ def npm_errors() -> list[str]:
     """Return one message for each licence file that wasm/js/package.json does not list."""
     npm = json.loads((ROOT / "wasm/js/package.json").read_text(encoding="utf-8"))
     listed = npm["files"]
-    return [f"wasm/js/package.json files does not list {name}" for name in FILES if name not in listed]
+    return [
+        f"wasm/js/package.json files does not list {name}" for name in FILES if name not in listed
+    ]
 
 
 def pyproject_errors() -> list[str]:
