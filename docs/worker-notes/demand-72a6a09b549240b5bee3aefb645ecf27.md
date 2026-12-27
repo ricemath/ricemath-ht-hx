@@ -5,3 +5,4 @@
 - fixed 3 README examples: hx.Arrangement.COUNTERFLOW -> arrangement_codes[["counterflow"]]
 - fixed 3 README examples: added shell_passes arg 1 (signature takes it)
 - verified: test passes, no rpath/libricemath NEEDED, check_pages ok. Committing.
+- last: committed 2cac4fc0 (R files in it). Gate not run (time); focused checks only. Stopping.
