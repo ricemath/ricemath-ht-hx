@@ -257,7 +257,8 @@ def self_test() -> None:
     assert not check(ROOT), "repository pages must meet the shared contract"
     wrong = f"**Languages:** [R]({BASE}docs/pages/under-construction.md#r)"
     assert check_finished(ROOT, wrong, "sample.md")
-    assert not check_finished(ROOT, wrong.replace("#r)", "#kotlin)"), "sample.md")
+    # Given Kotlin has a folder README in the merged tree, a link to its under-construction anchor is a fault.
+    assert check_finished(ROOT, wrong.replace("#r)", "#kotlin)"), "sample.md")
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
     # Given the four pages still in preparation, each has an under-construction section with no year.
     for key in ("kotlin", "php", "swift", "vb"):
