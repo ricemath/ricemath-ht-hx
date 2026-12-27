@@ -25,7 +25,8 @@ def check(folder: Path, root: Path | None = None) -> list[str]:
             with zipfile.ZipFile(wheel) as archive:
                 names = archive.namelist()
                 for name, contents in expected.items():
-                    matches = [path for path in names if path.endswith(f".dist-info/licenses/{name}")]
+                    suffix = f".dist-info/licenses/{name}"
+                    matches = [path for path in names if path.endswith(suffix)]
                     if not matches:
                         errors.append(f"{wheel}: missing .dist-info/licenses/{name}")
                     elif len(matches) != 1:
@@ -38,6 +39,7 @@ def check(folder: Path, root: Path | None = None) -> list[str]:
 
 
 def main() -> int:
+    """Run wheel licence checks for the folder named on the command line."""
     if len(sys.argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
