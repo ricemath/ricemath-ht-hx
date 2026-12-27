@@ -2,3 +2,4 @@
 - Only .github/workflows/ files change; tools/gate.sh untouched.
 - Edited ci.yml, gate-setup.sh, release-ci gate job, gate-prerequisites.mjs; next: run node --test
 - Fixed bogus loop in setup check; rerun node tests
+- Committed. Done; final message next.
