@@ -13,14 +13,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        *((f"{label} (under construction)", f"docs/pages/under-construction.md#{key}")
-          for key, label in (("kotlin", "Kotlin"),)),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        *((f"{label} (under construction)", f"docs/pages/under-construction.md#{key}")
-          for key, label in (("php", "PHP"), ("swift", "Swift"), ("vb", "Visual Basic"))),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md"),
     )
 )
@@ -34,7 +34,9 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap")
 LANGUAGE_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
                   "fortran/README.md", "java/README.md", "csharp/README.md", "r/README.md",
-                  "cobol/README.md")
+                  "cobol/README.md", "kotlin/README.md", "php/README.md", "swift/README.md",
+                  "vb/README.md")
+PREPARING = "<!-- package: in preparation -->"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -88,6 +90,8 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
         faults.append(f"{path}: Technical notes must be the last section")
     faults.extend(f"{path}: banned text {text!r}" for text in BANNED
                   if text.lower() in main.lower())
+    if PREPARING in source.splitlines():
+        return faults
     faults.extend(check_sections(path, source, reference, required))
     return faults
 
@@ -255,10 +259,22 @@ def self_test() -> None:
     assert check_finished(ROOT, wrong, "sample.md")
     assert not check_finished(ROOT, wrong.replace("#r)", "#kotlin)"), "sample.md")
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
+<<<<<<< HEAD
     for key in ("kotlin", "php", "swift", "vb"):
         body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
         assert "Under construction" in body
         assert not re.search(r"\b20\d\d\b", body.split("---")[0])
+=======
+    body = construction.split('<a id="r"></a>', 1)[1].split('<a id="', 1)[0]
+    assert "Under construction" in body
+    assert not re.search(r"\b20\d\d\b", body.split("---")[0])
+    # Given a language page in preparation, skip function checks; when the line is gone, check.
+    prep = f"{LANGUAGES}\n\n{PREPARING}\nText.\n\n## Release notes\n\n{FOOTER}"
+    assert not check_page("kotlin/README.md", prep, reference, set(reference))
+    assert check_page("kotlin/README.md", prep.replace(PREPARING, ""), reference, set(reference))
+    for name in ("kotlin", "php", "swift", "vb"):
+        assert f"{name}/README.md" in LANGUAGE_PAGES
+>>>>>>> origin/dev-001
     releases = (ROOT / "CHANGELOG.md").read_text()
     for title in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
                   "Python 0.1.1 — 2026-12-11", "JavaScript and TypeScript 0.1.1 — 2026-12-12"):
