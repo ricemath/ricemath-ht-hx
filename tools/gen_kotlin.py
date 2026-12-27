@@ -331,7 +331,11 @@ def page_block(methods: list[dict]) -> str:
             sections.append(f"### {name}\n\n**In plain words:** {plain}\n")
     omitted = sorted(f for f in functions if check_pages.normal(f) not in keys
                      and check_pages.normal(f) not in pending)
-    tail = ["Not in this language: " + ", ".join(omitted)] if omitted else []
+    note = (
+        "A Rust function that ends in `_u` or `_propagate` is the `Measured` form of the "
+        "function with the same name in Kotlin."
+    )
+    tail = [note, "", "Not in this language: " + ", ".join(omitted)] if omitted else []
     return "\n".join([*lines, "", *tail, "", *sections])
 
 

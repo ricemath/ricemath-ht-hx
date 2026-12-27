@@ -64,7 +64,12 @@ fun main() {
 The program prints:
 
 ```text
-OUTPUT
+Effectiveness: 0.500000
+Duty: 690.785
+Hot outlet: 330.921
+With uncertainty: 0.5000 +/- 0.0250
+Warnings: []
+INVALID_INPUT in input ntu (position 0): must be finite and at least 0
 ```
 
 Write `400.0` and not `400` for a value with a fraction: Kotlin does not change a whole number to a `Double`.
@@ -151,6 +156,8 @@ The C library has no `bulk` or `batch` call at this time.
 | `Hx.sizeUa` | `arrangement` no unit; `tHotIn` °C or K; `tColdIn` same temperature unit; `cHot` W/K; `cCold` W/K; `duty` W | Conductance in W/K. | `Double`, `Float`, `Measured` |
 | `Hx.uaFromTemperatures` | `a` no unit; `tHotIn` °C or K; `tHotOut` same temperature unit; `tColdIn` same temperature unit; `tColdOut` same temperature unit; `duty` W | Conductance in W/K. | `Double`, `Float`, `Measured` |
 | `Hx.version` | none | see the section | `Double` |
+
+A Rust function that ends in `_u` or `_propagate` is the `Measured` form of the function with the same name in Kotlin.
 
 Not in this language: abs, correction_factor_propagate, correction_factor_u, crossflow_both_mixed_correction_factor_propagate, crossflow_both_mixed_correction_factor_u, crossflow_both_mixed_peak_propagate, crossflow_both_mixed_peak_u, effectiveness_propagate, effectiveness_u, exp, exp_m1, from_f64, is_finite, is_nan, ln, ln_1p, log_mean_temperature_difference_propagate, log_mean_temperature_difference_u, max, mean_temperature_difference_propagate, mean_temperature_difference_u, min, ntu_propagate, ntu_u, p_and_r_batch, p_and_r_propagate, p_and_r_u, phase_change_effectiveness_propagate, phase_change_effectiveness_u, phase_change_ntu_propagate, phase_change_ntu_u, rate_propagate, rate_u, shell_tube_correction_factor_propagate, shell_tube_correction_factor_u, shell_tube_max_p_propagate, shell_tube_max_p_u, size_ua_propagate, size_ua_u, sqrt, to_f64, ua_from_temperatures_propagate, ua_from_temperatures_u
 
