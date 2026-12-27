@@ -5,6 +5,19 @@ It finds heat moved, device size and outlet temperatures.
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-ht-hx/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-hx/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-hx/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-hx/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-hx/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-ht-hx/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-hx/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-ht-hx/blob/main/cobol/README.md)
 
+## Install
+
+You need R, a C compiler, and Rust with `cargo`. The package builds the C library from this repository, then links it into the R package. Run these commands in a shell, from the first to the last, in a new folder:
+
+```sh
+git clone https://github.com/ricemath/ricemath-ht-hx.git
+cd ricemath-ht-hx
+cargo build --release --manifest-path capi/Cargo.toml
+RICEMATH_HT_HX_INCLUDE="$PWD/capi/include" RICEMATH_HT_HX_LIBDIR="$PWD/target/release" R CMD INSTALL r
+```
+
+Then start R and load the package with `library(ricemathhthx)`. The package has the C library inside it, so you can delete or move the folder after the install.
+
 ## Quick start
 
 ```r
@@ -340,7 +353,7 @@ Output:
 
 ```r
 library(ricemathhthx)
-value <- mean_temperature_difference(hx.Arrangement.COUNTERFLOW, 100.0, 60.0, 20.0, 50.0)
+value <- mean_temperature_difference(arrangement_codes[["counterflow"]], 1, 100.0, 60.0, 20.0, 50.0)
 cat(sprintf("%.6f\n", value))
 ```
 
@@ -365,7 +378,7 @@ Output:
 
 ```r
 library(ricemathhthx)
-value <- ua_from_temperatures(hx.Arrangement.COUNTERFLOW, 100.0, 60.0, 20.0, 50.0, 80000.0)
+value <- ua_from_temperatures(arrangement_codes[["counterflow"]], 1, 100.0, 60.0, 20.0, 50.0, 80000.0)
 cat(sprintf("%.6f\n", value))
 ```
 
@@ -472,7 +485,7 @@ Output:
 
 ```r
 library(ricemathhthx)
-value <- size_ua(hx.Arrangement.COUNTERFLOW, 100.0, 20.0, 2000.0, 3000.0, 80000.0)
+value <- size_ua(arrangement_codes[["counterflow"]], 1, 100.0, 20.0, 2000.0, 3000.0, 80000.0)
 cat(sprintf("%.6f\n", value))
 ```
 
