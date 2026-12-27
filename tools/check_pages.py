@@ -259,22 +259,17 @@ def self_test() -> None:
     assert check_finished(ROOT, wrong, "sample.md")
     assert not check_finished(ROOT, wrong.replace("#r)", "#kotlin)"), "sample.md")
     construction = (ROOT / "docs/pages/under-construction.md").read_text()
-<<<<<<< HEAD
+    # Given the four pages still in preparation, each has an under-construction section with no year.
     for key in ("kotlin", "php", "swift", "vb"):
         body = construction.split(f'<a id="{key}"></a>', 1)[1].split('<a id="', 1)[0]
         assert "Under construction" in body
         assert not re.search(r"\b20\d\d\b", body.split("---")[0])
-=======
-    body = construction.split('<a id="r"></a>', 1)[1].split('<a id="', 1)[0]
-    assert "Under construction" in body
-    assert not re.search(r"\b20\d\d\b", body.split("---")[0])
     # Given a language page in preparation, skip function checks; when the line is gone, check.
     prep = f"{LANGUAGES}\n\n{PREPARING}\nText.\n\n## Release notes\n\n{FOOTER}"
     assert not check_page("kotlin/README.md", prep, reference, set(reference))
     assert check_page("kotlin/README.md", prep.replace(PREPARING, ""), reference, set(reference))
     for name in ("kotlin", "php", "swift", "vb"):
         assert f"{name}/README.md" in LANGUAGE_PAGES
->>>>>>> origin/dev-001
     releases = (ROOT / "CHANGELOG.md").read_text()
     for title in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
                   "Python 0.1.1 — 2026-12-11", "JavaScript and TypeScript 0.1.1 — 2026-12-12"):
