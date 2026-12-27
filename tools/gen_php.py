@@ -73,12 +73,6 @@ def camel(snake: str) -> str:
     return head + "".join(word[:1].upper() + word[1:] for word in rest)
 
 
-def upper_camel(snake: str) -> str:
-    """Return UpperCamelCase for a snake_case name."""
-    name = camel(snake)
-    return name[:1].upper() + name[1:]
-
-
 def parse_params(text: str) -> tuple[Param, ...]:
     """Split a parameter list."""
     if text.strip() in {"", "void"}:
