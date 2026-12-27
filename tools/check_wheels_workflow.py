@@ -96,6 +96,7 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
         errors.append(f"jobs must be wheels, sdist, freethreaded, publish, found {names}")
         return
     check_extra_jobs(jobs[1:3], errors)
+    check_wheel_licence_steps(jobs, errors)
     if "id-token" in "\n".join(jobs[0][1]):
         errors.append("id-token permission must be only on publish")
     publish_lines = jobs[3][1]
@@ -104,6 +105,38 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_wheel_licence_steps(jobs: Jobs, errors: list[str]) -> None:
+    """Require staging before each wheel build and verification before each wheel upload."""
+    script = "tools/python/stage_licences.sh"
+    checker = "tools/python/check_wheel_licences.py"
+    for job_name, lines in jobs:
+        if job_name == "sdist":
+            continue
+        text = "\n".join(lines)
+        step_starts = [
+            index for index, line in enumerate(lines)
+            if re.match(r"^\s*-\s+(?:name:|uses:)", line)
+        ]
+        steps = [step_lines(lines, index) for index in step_starts]
+        for start, step in zip(step_starts, steps, strict=True):
+            content = "\n".join(step)
+            if "maturin build" in content and script not in content:
+                errors.append(f"{job_name}: maturin build step must call {script}")
+            if "upload-artifact@" in content and checker not in "\n".join(lines[:start]):
+                errors.append(f"{job_name}: {checker} must run before wheel upload")
+        builds = sum("maturin build" in "\n".join(step) for step in steps)
+        checks = sum(checker in "\n".join(step) for step in steps)
+        if builds and checks == 0:
+            errors.append(f"{job_name}: wheel job must call {checker}")
+        if checker in text and "upload-artifact@" in text:
+            upload = next(
+                (index for index, line in enumerate(lines) if "upload-artifact@" in line),
+                len(lines),
+            )
+            if not any(checker in line for line in lines[:upload]):
+                errors.append(f"{job_name}: {checker} must run before wheel upload")
 
 
 def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
@@ -251,6 +284,8 @@ MUTATIONS = (
     ("  sdist:\n", "  source:\n"),
     ("- os: macos-15-intel\n", "- os: macos-13\n"),
     ("- os: macos-15\n", "- os: macos-14\n"),
+    ("bash tools/python/stage_licences.sh\n", "true\n"),
+    ("python -I tools/python/check_wheel_licences.py wheelhouse\n", "true\n"),
 )
 
 
@@ -262,7 +297,7 @@ def self_test(text: str) -> list[str]:
     for old, new in MUTATIONS:
         if old not in text:
             failures.append(f"mutation source not found: {old!r}")
-        elif not check(text.replace(old, new, 1)):
+        elif not check(text.replace(old, new, text.count(old))):
             failures.append(f"mutation not rejected: {old!r} -> {new!r}")
     return failures
 

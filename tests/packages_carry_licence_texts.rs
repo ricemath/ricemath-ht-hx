@@ -168,3 +168,60 @@ fn notice_names_libm_as_mit_only() {
     assert!(line.contains("MIT (its Cargo.toml says so)"), "{line}");
     assert!(!line.contains("Apache"), "{line}");
 }
+
+// Given wheel workflows, when a build step lacks licence staging or checking, then the workflow gate rejects it.
+#[test]
+fn wheel_workflow_requires_staging_and_archive_checks() {
+    if !in_repository() {
+        return;
+    }
+    let root = root();
+    let checker = root.join("tools/check_wheels_workflow.py");
+    let workflow = read_text(&root.join(".github/workflows/wheels.yml"));
+    let run = |text: &str| {
+        let dir = scratch("workflow");
+        let path = dir.join("wheels.yml");
+        fs::write(&path, text).expect("workflow text");
+        let helper = format!(
+            "import sys; sys.path.insert(0, {tools:?}); import check_wheels_workflow as c; \
+             c.WORKFLOW = __import__('pathlib').Path({path:?}); \
+             errors = c.check(open({path:?}, encoding='utf-8').read()); \
+             print('\\n'.join(errors)); sys.exit(bool(errors))",
+            tools = root.join("tools").to_string_lossy(),
+            path = path.to_string_lossy(),
+        );
+        let result = Command::new("python3")
+            .args(["-I", "-c", &helper])
+            .current_dir(&root)
+            .output()
+            .expect("run workflow checker");
+        fs::remove_dir_all(dir).expect("remove scratch");
+        result
+    };
+    let baseline = Command::new("python3")
+        .args(["-I", checker.to_str().expect("checker path"), "--self-test"])
+        .current_dir(&root)
+        .output()
+        .expect("run checker self-test");
+    assert!(
+        baseline.status.success(),
+        "{}",
+        String::from_utf8_lossy(&baseline.stderr)
+    );
+
+    let missing_stage = workflow.replacen("bash tools/python/stage_licences.sh", "true", 1);
+    let rejected = run(&missing_stage);
+    assert!(!rejected.status.success(), "missing staging was accepted");
+    assert!(String::from_utf8_lossy(&rejected.stdout).contains("maturin build step"));
+
+    let missing_check = workflow.replacen(
+        "python -I tools/python/check_wheel_licences.py wheelhouse",
+        "true",
+        3,
+    );
+    let rejected = run(&missing_check);
+    assert!(
+        !rejected.status.success(),
+        "missing wheel check was accepted"
+    );
+}
