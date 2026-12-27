@@ -1,0 +1,2 @@
+- Plan: fix r/README.md install block, static lib link in r/src/Makevars, add testthat test running README examples.
+- Scope: r/, capi/, tools/, tests/ only. No full gate; run focused checks.
