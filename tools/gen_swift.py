@@ -276,18 +276,23 @@ def replay_text(protos: list[Proto]) -> str:
                 else:
                     value = f"Float(a[{i}])" if single else f"a[{i}]"
                 args.append(f"{camel(label)}: {value}")
-            out.append(f"    case ({index}, {str(single).lower()}):")
-            out.append(f"        return try {camel(name)}({', '.join(args)}).replayBits")
+            call = f"        return try {camel(name)}({', '.join(args)}).replayBits"
+            out.extend((f"    case ({index}, {str(single).lower()}):", call))
     out += ["    default:", "        throw ReplayError.unknownFunction(index)", "    }", "}\n"]
     names = ", ".join(f'"{camel(n)}"' for n in REPLAY_NAMES)
-    out.append(f"let replayNames: Set<String> = [{names}]")
-    out.append(f"let REPLAY_COUNT = {len(REPLAY_NAMES)}\n")
+    out.extend(
+        (f"let replayNames: Set<String> = [{names}]", f"let REPLAY_COUNT = {len(REPLAY_NAMES)}\n")
+    )
     for name, fields in SHAPES.values():
         for suffix in ("", "Float"):
-            out.append(f"extension {name}{suffix}: ReplayBits {{")
             body = ", ".join(f"Double({f}).bitPattern" for f in fields)
-            out.append(f"    var replayBits: [String] {{ bitStrings([{body}]) }}")
-            out.append("}\n")
+            out.extend(
+                (
+                    f"extension {name}{suffix}: ReplayBits {{",
+                    f"    var replayBits: [String] {{ bitStrings([{body}]) }}",
+                    "}\n",
+                )
+            )
     return "\n".join(out)
 
 
