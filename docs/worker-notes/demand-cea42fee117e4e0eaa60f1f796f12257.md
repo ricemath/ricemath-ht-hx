@@ -6,3 +6,4 @@ Plan: read AGENTS.md, java README/ReplayTest, tools/gate.sh java step; build gen
 - turn ~20: ruff clean; swift test running in bg to /tmp/swift-test.log; next: README page
 - turn ~23: README written, check_pages ok; running swift test
 - turn ~26: 13 tests pass; now fill example output, run swift/gate.sh, commit
+- turn ~32: gate green (13 tests), skip path ok, ruff/lints/pages ok. Final.
