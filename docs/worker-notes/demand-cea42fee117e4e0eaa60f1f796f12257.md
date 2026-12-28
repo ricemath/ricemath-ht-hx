@@ -4,3 +4,4 @@ Plan: read AGENTS.md, java README/ReplayTest, tools/gate.sh java step; build gen
 - turn ~12: tools/gen_swift.py written; now Package.swift, Support.swift, tests, gate.sh, README
 - turn ~16: tests+gate.sh written; compiling swift (cargo build in bg)
 - turn ~20: ruff clean; swift test running in bg to /tmp/swift-test.log; next: README page
+- turn ~23: README written, check_pages ok; running swift test
