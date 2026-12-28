@@ -2,14 +2,20 @@
 
 use crate::{Error, Float};
 use core::arch::x86_64::{
-    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_storeu_pd,
+    _CMP_GE_OQ, _CMP_LE_OQ, _mm256_and_pd, _mm256_and_ps, _mm256_andnot_pd, _mm256_andnot_ps,
+    _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
+    _mm256_movemask_pd, _mm256_movemask_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd,
     _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
 
-// Packing uses exact conversions for the sealed Float types. Each operation stays in
-// the caller's precision. No multiplication, fused operation or sum is used.
+// One kernel for each type. The slices load straight into vectors. One vector compare and
+// a mask check a whole group. A group with an invalid lane uses the scalar function.
+// Each operation stays in the caller's precision. No fused operation or sum is used.
+// A non-finite input gives a non-finite difference, so the checks of the differences,
+// P and R cover the inputs.
 macro_rules! kernel {
-    ($name:ident, $ty:ty, $n:expr, $load:ident, $sub:ident, $div:ident, $store:ident) => {
+    ($name:ident, $ty:ty, $n:expr, $load:ident, $sub:ident, $div:ident, $store:ident,
+     $set1:ident, $andnot:ident, $cmp:ident, $and:ident, $movemask:ident, $le:expr, $ge:expr) => {
         #[target_feature(enable = "avx2")]
         unsafe fn $name<T: Float>(
             a: &[T],
@@ -19,6 +25,11 @@ macro_rules! kernel {
             out: &mut [Result<[T; 2], Error>],
         ) -> usize {
             let mut done = 0;
+            let zero = $set1(<$ty>::from(0_u8));
+            let one = $set1(<$ty>::from(1_u8));
+            let sign = $set1(-<$ty>::from(0_u8));
+            let max = $set1(<$ty>::MAX);
+            let all = (1_i32 << $n) - 1;
             let chunks = a
                 .chunks_exact($n)
                 .zip(b.chunks_exact($n))
@@ -26,46 +37,49 @@ macro_rules! kernel {
                 .zip(d.chunks_exact($n))
                 .zip(out.chunks_exact_mut($n));
             for ((((a, b), c), d), out) in chunks {
-                let pack = |s: &[T]| {
-                    core::array::from_fn::<_, $n, _>(|i| {
-                        <$ty as Float>::from_f64(s.get(i).copied().unwrap_or(T::ZERO).to_f64())
-                    })
+                // SAFETY: T is the type of this kernel (the caller checked the mantissa
+                // width of the sealed Float), and each chunk holds exactly one full vector.
+                let (av, bv, cv, dv) = unsafe {
+                    (
+                        $load(a.as_ptr().cast::<$ty>()),
+                        $load(b.as_ptr().cast::<$ty>()),
+                        $load(c.as_ptr().cast::<$ty>()),
+                        $load(d.as_ptr().cast::<$ty>()),
+                    )
                 };
-                let (aa, bb, cc, dd) = (pack(a), pack(b), pack(c), pack(d));
-                // SAFETY: each local array contains exactly one full vector of elements.
-                let av = unsafe { $load(aa.as_ptr()) };
-                // SAFETY: bb has one full vector of elements; unaligned loads are allowed.
-                let bv = unsafe { $load(bb.as_ptr()) };
-                // SAFETY: cc has one full vector of elements; unaligned loads are allowed.
-                let cv = unsafe { $load(cc.as_ptr()) };
-                // SAFETY: dd has one full vector of elements; unaligned loads are allowed.
-                let dv = unsafe { $load(dd.as_ptr()) };
                 let change = $sub(bv, av);
                 let inlet = $sub(cv, av);
                 let other = $sub(cv, dv);
                 let p = $div(change, inlet);
                 let r = $div(other, change);
-                let mut values = [[<$ty as Float>::ZERO; $n]; 5];
-                for (slot, vector) in values.iter_mut().zip([change, inlet, other, p, r]) {
-                    // SAFETY: slot has space for exactly one full vector.
-                    unsafe { $store(slot.as_mut_ptr(), vector) };
-                }
-                for (i, slot) in out.iter_mut().enumerate() {
-                    let get = |s: &[T]| s.get(i).copied().unwrap_or(T::ZERO);
-                    let v = values.map(|s| T::from_f64(s.get(i).copied().unwrap_or(0.0).to_f64()));
-                    let [_, _, _, p, r] = v;
-                    *slot = if [get(a), get(b), get(c), get(d)]
-                        .iter()
-                        .all(|x| x.is_finite())
-                        && v.iter().all(|x| x.is_finite())
-                        && p >= T::ZERO
-                        && p <= T::ONE
-                        && r >= T::ZERO
-                    {
-                        Ok([p, r])
-                    } else {
-                        crate::lmtd::p_and_r(get(a), get(b), get(c), get(d))
-                    };
+                let finite = |x| $cmp::<$le>($andnot(sign, x), max);
+                let mut ok = $and(finite(change), finite(inlet));
+                ok = $and(ok, $and(finite(other), $and(finite(p), finite(r))));
+                ok = $and(ok, $and($cmp::<$ge>(p, zero), $cmp::<$le>(p, one)));
+                ok = $and(ok, $cmp::<$ge>(r, zero));
+                if $movemask(ok) == all {
+                    let mut pv = [<$ty>::from(0_u8); $n];
+                    let mut rv = [<$ty>::from(0_u8); $n];
+                    // SAFETY: each array holds exactly one full vector.
+                    unsafe {
+                        $store(pv.as_mut_ptr(), p);
+                        $store(rv.as_mut_ptr(), r);
+                    }
+                    for ((slot, p), r) in out.iter_mut().zip(pv).zip(rv) {
+                        // SAFETY: T is the type of this kernel, so T and the vector element type
+                        // have the same size and the same bit pattern for each value.
+                        *slot = Ok(unsafe {
+                            [
+                                core::mem::transmute_copy::<$ty, T>(&p),
+                                core::mem::transmute_copy::<$ty, T>(&r),
+                            ]
+                        });
+                    }
+                } else {
+                    let lanes = a.iter().zip(b).zip(c).zip(d).zip(out.iter_mut());
+                    for ((((a, b), c), d), slot) in lanes {
+                        *slot = crate::lmtd::p_and_r(*a, *b, *c, *d);
+                    }
                 }
                 done += $n;
             }
@@ -80,7 +94,14 @@ kernel!(
     _mm256_loadu_pd,
     _mm256_sub_pd,
     _mm256_div_pd,
-    _mm256_storeu_pd
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_andnot_pd,
+    _mm256_cmp_pd,
+    _mm256_and_pd,
+    _mm256_movemask_pd,
+    _CMP_LE_OQ,
+    _CMP_GE_OQ
 );
 kernel!(
     f32_lanes,
@@ -89,7 +110,14 @@ kernel!(
     _mm256_loadu_ps,
     _mm256_sub_ps,
     _mm256_div_ps,
-    _mm256_storeu_ps
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_andnot_ps,
+    _mm256_cmp_ps,
+    _mm256_and_ps,
+    _mm256_movemask_ps,
+    _CMP_LE_OQ,
+    _CMP_GE_OQ
 );
 
 #[target_feature(enable = "avx2")]
