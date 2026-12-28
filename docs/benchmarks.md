@@ -5,22 +5,32 @@
 
 Processor family: Intel Xeon E5 v4 (Broadwell), x86-64, with AVX2.
 Compiler: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
-Measured on 2026-12-15 with the optimized Cargo bench profile and default `std`.
+Measured on 2026-12-27 with the optimized Cargo bench profile and default `std`.
 The selected SIMD kernel was `avx2`. No NEON times were measured.
 
 | Function | Type | Elements | Scalar loop (ns/element) | Batch scalar (ns/element) | Batch SIMD (ns/element) |
 |---|---|---:|---:|---:|---:|
-| p_and_r_batch | f32 | 64 | 13.580 | 19.799 | 91.484 |
-| p_and_r_batch | f32 | 1000 | 11.366 | 16.009 | 75.375 |
-| p_and_r_batch | f32 | 100000 | 13.112 | 26.766 | 102.782 |
-| p_and_r_batch | f64 | 64 | 8.850 | 21.018 | 17.391 |
-| p_and_r_batch | f64 | 1000 | 12.055 | 23.503 | 14.907 |
-| p_and_r_batch | f64 | 100000 | 12.106 | 19.829 | 18.988 |
+| p_and_r_batch | f32 | 64 | 17.950 | 16.075 | 4.792 |
+| p_and_r_batch | f32 | 1000 | 16.393 | 17.212 | 4.493 |
+| p_and_r_batch | f32 | 100000 | 18.423 | 16.852 | 5.094 |
+| p_and_r_batch | f64 | 64 | 13.556 | 16.395 | 4.798 |
+| p_and_r_batch | f64 | 1000 | 13.109 | 15.780 | 4.889 |
+| p_and_r_batch | f64 | 100000 | 13.893 | 16.180 | 5.127 |
 
-Lower times are better. AVX2 was slower than the scalar loop in every row.
-It was also slower than the scalar batch for `f32`. The `f64` batch gain over
-the scalar batch was small at 100,000 elements. These results do not show a
-general speed gain from SIMD. Times can change with processor load and compiler.
+Lower times are better. Before the repair (measured 2026-12-15) the AVX2 batch took
+13 to 100 ns per element and was slower than the scalar loop in every `f32` row and
+in most `f64` rows (worst: `f32` at 64 elements, 91.484 ns against 13.580 ns).
+After the repair, measured on 2026-12-27 (median of five runs for each column, the two
+ways in turn), both kernels are about three times faster than the scalar loop.
+
+Cause: the old kernel sent each element through `T::from_f64(x.to_f64())`, built an
+array for each lane, and checked each lane alone. The `f32` conversion is not a plain
+cast, so it dominated. The new kernels, one for `f32` and one for `f64`, load the slices
+directly, check the full group with vector compares and one mask, and call the scalar
+function only for a group with an invalid lane. The results are written without
+conversion. The bits stay equal to `lmtd::p_and_r`. Both `p_and_r_batch` kernels (`f32`
+and `f64`) keep their AVX2 path; no kernel was removed. The NEON kernel was not changed
+and not measured.
 
 Run these commands from the repository root. They use no new dependency and
 need no network. Check that the first run reports `Kernel: avx2` or `Kernel: neon`.
