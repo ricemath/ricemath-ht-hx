@@ -10,6 +10,8 @@ Install the Go module with `go get ricemath.com/ht-hx@latest` (v0.1.2 is release
 See [the Go build instructions](docs/go.md).
 
 ## Unreleased
+
+- Performance: the AVX2 kernels of `batch::p_and_r_batch` (feature `simd`) load the slices directly and check a group with one mask; they are now about three times faster than the scalar loop (were slower). Same result bits. See `docs/benchmarks.md`.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them.
 - C library: the shared library now names itself (SONAME on Linux, `@rpath` install name on macOS), so a program that links with it still starts after the library is moved out of the build folder.
 - Licences: `NOTICE` carries the licence texts of the crates that compiled packages contain (written by `tools/third_party_notices.py --write`, checked by the gate). The wheel, the npm package and the C archive carry `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`, and the gate checks that the copies equal the root files (`tools/check_notice_copies.py`). `libm` is listed as MIT only.

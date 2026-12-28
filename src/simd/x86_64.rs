@@ -3,9 +3,9 @@
 use crate::{Error, Float};
 use core::arch::x86_64::{
     _CMP_GE_OQ, _CMP_LE_OQ, _mm256_and_pd, _mm256_and_ps, _mm256_andnot_pd, _mm256_andnot_ps,
-    _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd,
-    _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps, _mm256_set1_pd, _mm256_set1_ps,
-    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
+    _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
+    _mm256_movemask_pd, _mm256_movemask_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd,
+    _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
 
 // One kernel for each type. The slices load straight into vectors. One vector compare and
@@ -76,8 +76,9 @@ macro_rules! kernel {
                         });
                     }
                 } else {
-                    for (i, slot) in out.iter_mut().enumerate() {
-                        *slot = crate::lmtd::p_and_r(a[i], b[i], c[i], d[i]);
+                    let lanes = a.iter().zip(b).zip(c).zip(d).zip(out.iter_mut());
+                    for ((((a, b), c), d), slot) in lanes {
+                        *slot = crate::lmtd::p_and_r(*a, *b, *c, *d);
                     }
                 }
                 done += $n;
@@ -87,14 +88,36 @@ macro_rules! kernel {
     };
 }
 kernel!(
-    f64_lanes, f64, 4, _mm256_loadu_pd, _mm256_sub_pd, _mm256_div_pd, _mm256_storeu_pd,
-    _mm256_set1_pd, _mm256_andnot_pd, _mm256_cmp_pd, _mm256_and_pd, _mm256_movemask_pd,
-    _CMP_LE_OQ, _CMP_GE_OQ
+    f64_lanes,
+    f64,
+    4,
+    _mm256_loadu_pd,
+    _mm256_sub_pd,
+    _mm256_div_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_andnot_pd,
+    _mm256_cmp_pd,
+    _mm256_and_pd,
+    _mm256_movemask_pd,
+    _CMP_LE_OQ,
+    _CMP_GE_OQ
 );
 kernel!(
-    f32_lanes, f32, 8, _mm256_loadu_ps, _mm256_sub_ps, _mm256_div_ps, _mm256_storeu_ps,
-    _mm256_set1_ps, _mm256_andnot_ps, _mm256_cmp_ps, _mm256_and_ps, _mm256_movemask_ps,
-    _CMP_LE_OQ, _CMP_GE_OQ
+    f32_lanes,
+    f32,
+    8,
+    _mm256_loadu_ps,
+    _mm256_sub_ps,
+    _mm256_div_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_andnot_ps,
+    _mm256_cmp_ps,
+    _mm256_and_ps,
+    _mm256_movemask_ps,
+    _CMP_LE_OQ,
+    _CMP_GE_OQ
 );
 
 #[target_feature(enable = "avx2")]
