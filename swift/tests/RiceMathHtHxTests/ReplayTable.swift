@@ -157,6 +157,9 @@ func replayCall(_ index: Int, single: Bool, _ a: [Double]) throws -> [String] {
     }
 }
 
+let replayNames: Set<String> = ["crossflowCmaxMixedEffectiveness", "crossflowCminMixedEffectiveness", "crossflowBothMixedEffectiveness", "crossflowCmaxMixedNtu", "crossflowCminMixedNtu", "crossflowBothMixedPeak", "crossflowBothMixedNtu", "crossflowUnmixedEffectiveness", "crossflowUnmixedEffectivenessApprox", "crossflowUnmixedNtu", "counterflowNtu", "parallelFlowNtu", "phaseChangeNtu", "shellTubeCorrectionFactor", "shellTubeMaxP", "correctionFactor", "logMeanTemperatureDifference", "counterflowLmtd", "parallelFlowLmtd", "pAndR", "meanTemperatureDifference", "uaFromTemperatures", "shellTubeEffectiveness", "shellTubeNtu", "seriesCounterflowEffectiveness", "seriesCounterflowUnitEffectiveness", "seriesParallelEffectiveness", "seriesParallelUnitEffectiveness", "counterflowEffectiveness", "parallelFlowEffectiveness", "phaseChangeEffectiveness", "counterflowTemperaturesAt", "parallelFlowTemperaturesAt", "effectiveness", "rate", "ntu", "sizeUa"]
+let REPLAY_COUNT = 37
+
 extension Peak: ReplayBits {
     var replayBits: [String] { bitStrings([Double(ntu).bitPattern, Double(effectiveness).bitPattern]) }
 }

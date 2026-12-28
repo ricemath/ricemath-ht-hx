@@ -250,6 +250,9 @@ def replay_text(protos: list[Proto]) -> str:
             out.append(f"    case ({index}, {str(single).lower()}):")
             out.append(f"        return try {camel(name)}({', '.join(args)}).replayBits")
     out += ["    default:", "        throw ReplayError.unknownFunction(index)", "    }", "}\n"]
+    names = ", ".join(f'"{camel(n)}"' for n in REPLAY_NAMES)
+    out.append(f"let replayNames: Set<String> = [{names}]")
+    out.append(f"let REPLAY_COUNT = {len(REPLAY_NAMES)}\n")
     for name, fields in SHAPES.values():
         for suffix in ("", "Float"):
             out.append(f"extension {name}{suffix}: ReplayBits {{")
