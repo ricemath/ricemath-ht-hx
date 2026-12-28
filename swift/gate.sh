@@ -35,8 +35,8 @@ echo "Swift: $executed tests executed"
 echo "== Swift: the example of the page"
 swift build "${PACKAGE[@]}" "${LINK[@]}" --product RiceMathHtHxExample
 bin=$(swift build "${PACKAGE[@]}" --show-bin-path)
-awk '$0 == "```swift" { block = 1; next } block && $0 == "```" { exit } block { print }' swift/README.md > target/swift/example.swift
-awk '$0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' swift/README.md > target/swift/example.expected
+awk '$0 == "## Example" { on = 1 } on && $0 == "```swift" { block = 1; next } block && $0 == "```" { exit } block { print }' swift/README.md > target/swift/example.swift
+awk '$0 == "## Example" { on = 1 } on && $0 == "```text" { block = 1; next } block && $0 == "```" { exit } block { print }' swift/README.md > target/swift/example.expected
 test -s target/swift/example.swift || fail "the page has no swift example"
 test -s target/swift/example.expected || fail "the page has no text output of the example"
 diff -u target/swift/example.swift swift/Sources/RiceMathHtHxExample/main.swift
