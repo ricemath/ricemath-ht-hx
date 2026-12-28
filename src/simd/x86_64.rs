@@ -66,7 +66,14 @@ macro_rules! kernel {
                         $store(rv.as_mut_ptr(), r);
                     }
                     for ((slot, p), r) in out.iter_mut().zip(pv).zip(rv) {
-                        *slot = Ok([T::from_f64(p.into()), T::from_f64(r.into())]);
+                        // SAFETY: T is the type of this kernel, so T and the vector element type
+                        // have the same size and the same bit pattern for each value.
+                        *slot = Ok(unsafe {
+                            [
+                                core::mem::transmute_copy::<$ty, T>(&p),
+                                core::mem::transmute_copy::<$ty, T>(&r),
+                            ]
+                        });
                     }
                 } else {
                     for (i, slot) in out.iter_mut().enumerate() {
