@@ -25,9 +25,9 @@ macro_rules! kernel {
             out: &mut [Result<[T; 2], Error>],
         ) -> usize {
             let mut done = 0;
-            let zero = $set1(0.0);
-            let one = $set1(1.0);
-            let sign = $set1(-0.0);
+            let zero = $set1(<$ty>::from(0_u8));
+            let one = $set1(<$ty>::from(1_u8));
+            let sign = $set1(-<$ty>::from(0_u8));
             let max = $set1(<$ty>::MAX);
             let all = (1_i32 << $n) - 1;
             let chunks = a
@@ -58,15 +58,15 @@ macro_rules! kernel {
                 ok = $and(ok, $and($cmp::<$ge>(p, zero), $cmp::<$le>(p, one)));
                 ok = $and(ok, $cmp::<$ge>(r, zero));
                 if $movemask(ok) == all {
-                    let mut pv = [0.0 as $ty; $n];
-                    let mut rv = [0.0 as $ty; $n];
+                    let mut pv = [<$ty>::from(0_u8); $n];
+                    let mut rv = [<$ty>::from(0_u8); $n];
                     // SAFETY: each array holds exactly one full vector.
                     unsafe {
                         $store(pv.as_mut_ptr(), p);
                         $store(rv.as_mut_ptr(), r);
                     }
                     for ((slot, p), r) in out.iter_mut().zip(pv).zip(rv) {
-                        *slot = Ok([T::from_f64(f64::from(p)), T::from_f64(f64::from(r))]);
+                        *slot = Ok([T::from_f64(p.into()), T::from_f64(r.into())]);
                     }
                 } else {
                     for (i, slot) in out.iter_mut().enumerate() {
