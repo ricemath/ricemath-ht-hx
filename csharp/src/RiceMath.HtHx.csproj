@@ -24,8 +24,8 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <!-- NativeDir holds runtimes/<rid>/native/<library>; the pack puts those files in the package. -->
+  <!-- NativeDir holds <rid>/native/<library>; the pack puts those files in the package. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
