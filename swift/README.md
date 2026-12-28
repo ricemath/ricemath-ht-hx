@@ -73,7 +73,13 @@ do {
 The program prints:
 
 ```text
-EXAMPLE_OUTPUT
+Effectiveness: 0.500000
+Duty: 690.785408
+Hot outlet: 330.921459
+Effectiveness (measured): 0.500000
+Standard deviation: 0.025000
+Note: none
+invalid_input in input ntu (position 0): must be finite and at least 0
 ```
 
 Write `400.0` and not `400` for a value with a fraction. A call with a plain number uses the `Double` form.
