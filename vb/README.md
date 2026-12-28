@@ -58,7 +58,10 @@ End Module
 The program prints:
 
 ```text
-PENDING
+0.7746003264394359
+Duty: 690.785
+0.7746003264394359 +/- 0.001381023432008865
+InvalidInput ntu 0
 ```
 
 The first line is a plain call. The second line is a structure with three results: `Duty`, `THotOut` and `TColdOut`.
