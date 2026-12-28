@@ -53,6 +53,10 @@ jobs:
             os: windows-2025
             shared: dll
             rid: win-x64
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            shared: dll
+            rid: win-arm64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -86,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025, windows-11-arm]
     runs-on: ${{ matrix.os }}
     defaults:
       run:

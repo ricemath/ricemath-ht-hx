@@ -23,6 +23,7 @@ if [ -z "$native" ]; then
     Darwin-x86_64) rid=osx-x64; file=libricemath_ht_hx_capi.dylib ;;
     Darwin-arm64) rid=osx-arm64; file=libricemath_ht_hx_capi.dylib ;;
     MINGW*-x86_64|MSYS*-x86_64) rid=win-x64; file=ricemath_ht_hx_capi.dll ;;
+    MINGW*-aarch64|MINGW*-arm64|MSYS*-aarch64|MSYS*-arm64) rid=win-arm64; file=ricemath_ht_hx_capi.dll ;;
     *) echo "csharp/pack.sh: unknown platform $(uname -s)-$(uname -m)" >&2; exit 1 ;;
   esac
   [ -f "target/release/$file" ] || { echo "csharp/pack.sh: build the C library first (target/release/$file)" >&2; exit 1; }
