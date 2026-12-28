@@ -46,8 +46,12 @@ Module Program
         Return BitConverter.DoubleToInt64Bits(x)
     End Function
 
+    Private Function HexBits(cell As String) As Long
+        Return BitConverter.ToInt64(BitConverter.GetBytes(ULong.Parse(cell, NumberStyles.HexNumber, Inv)), 0)
+    End Function
+
     Private Function FromHex(cell As String) As Double
-        Return BitConverter.Int64BitsToDouble(CLng(ULong.Parse(cell, NumberStyles.HexNumber, Inv)))
+        Return BitConverter.Int64BitsToDouble(HexBits(cell))
     End Function
 
     ' The rows of the replay data for one function number and one precision.
@@ -76,7 +80,7 @@ Module Program
             Dim a As Double() = Args(row)
             Try
                 Dim got As Double = Hthx.CounterflowEffectiveness(a(0), a(1))
-                Check(row(6) = "0" AndAlso Bits(got) = CLng(ULong.Parse(row(5), NumberStyles.HexNumber, Inv)), "row " & row(3))
+                Check(row(6) = "0" AndAlso Bits(got) = HexBits(row(5)), "row " & row(3))
             Catch ex As HtHxException
                 Check(row(6) <> "0" AndAlso row(7) = ex.Field, "error row " & row(3))
             End Try
@@ -89,7 +93,7 @@ Module Program
             Dim a As Double() = Args(row)
             Try
                 Dim got As Single = Hthx.CounterflowEffectiveness(CSng(a(0)), CSng(a(1)))
-                Check(row(6) = "0" AndAlso Bits(got) = CLng(ULong.Parse(row(5), NumberStyles.HexNumber, Inv)), "row " & row(3))
+                Check(row(6) = "0" AndAlso Bits(got) = HexBits(row(5)), "row " & row(3))
             Catch ex As HtHxException
                 Check(row(6) <> "0" AndAlso row(7) = ex.Field, "error row " & row(3))
             End Try
@@ -104,9 +108,9 @@ Module Program
             Dim a As Double() = Args(row)
             Dim got As Rating = Hthx.Rate(CType(CInt(a(0)), Arrangement), CUInt(a(1)), a(2), a(3), a(4), a(5), a(6))
             Dim want As String() = row(5).Split(","c)
-            Check(Bits(got.Duty) = CLng(ULong.Parse(want(0), NumberStyles.HexNumber, Inv)), "duty row " & row(3))
-            Check(Bits(got.THotOut) = CLng(ULong.Parse(want(1), NumberStyles.HexNumber, Inv)), "hot row " & row(3))
-            Check(Bits(got.TColdOut) = CLng(ULong.Parse(want(2), NumberStyles.HexNumber, Inv)), "cold row " & row(3))
+            Check(Bits(got.Duty) = HexBits(want(0)), "duty row " & row(3))
+            Check(Bits(got.THotOut) = HexBits(want(1)), "hot row " & row(3))
+            Check(Bits(got.TColdOut) = HexBits(want(2)), "cold row " & row(3))
             count += 1
         Next
         Check(count > 0, "no good rate row")
