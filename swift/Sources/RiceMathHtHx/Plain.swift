@@ -600,20 +600,20 @@ public func shellJ2CorrectionFactor(p: Float, r: Float) throws -> Float {
 }
 
 /// P and R of the temperatures; `out` holds two values, P then R (dimensionless).
-public func pAndR(tIn: Double, tOut: Double, tOtherIn: Double, tOtherOut: Double) throws -> Double {
-    var out: Double = 0
+public func pAndR(tIn: Double, tOut: Double, tOtherIn: Double, tOtherOut: Double) throws -> PAndR {
+    var out = [Double](repeating: 0, count: 2)
     var detail = rm_hx_error_detail()
     let status = rm_hx_p_and_r(tIn, tOut, tOtherIn, tOtherOut, &out, &detail)
     try throwIfFailed(status, detail)
-    return out
+    return PAndR(p: out[0], r: out[1])
 }
 
-public func pAndR(tIn: Float, tOut: Float, tOtherIn: Float, tOtherOut: Float) throws -> Float {
-    var out: Float = 0
+public func pAndR(tIn: Float, tOut: Float, tOtherIn: Float, tOtherOut: Float) throws -> PAndRFloat {
+    var out = [Float](repeating: 0, count: 2)
     var detail = rm_hx_error_detail()
     let status = rm_hx_p_and_r_f32(tIn, tOut, tOtherIn, tOtherOut, &out, &detail)
     try throwIfFailed(status, detail)
-    return out
+    return PAndRFloat(p: out[0], r: out[1])
 }
 
 /// Mean temperature difference by arrangement code, in the input temperature unit.
@@ -721,37 +721,37 @@ public func seriesParallelUnitEffectiveness(effectiveness: Float, cr: Float, uni
 }
 
 /// Counterflow temperatures at position z; `out` holds two values, hot then cold.
-public func counterflowTemperaturesAt(tHotIn: Double, tColdIn: Double, cHot: Double, cCold: Double, ua: Double, z: Double) throws -> Double {
-    var out: Double = 0
+public func counterflowTemperaturesAt(tHotIn: Double, tColdIn: Double, cHot: Double, cCold: Double, ua: Double, z: Double) throws -> Temperatures {
+    var out = [Double](repeating: 0, count: 2)
     var detail = rm_hx_error_detail()
     let status = rm_hx_counterflow_temperatures_at(tHotIn, tColdIn, cHot, cCold, ua, z, &out, &detail)
     try throwIfFailed(status, detail)
-    return out
+    return Temperatures(tHot: out[0], tCold: out[1])
 }
 
-public func counterflowTemperaturesAt(tHotIn: Float, tColdIn: Float, cHot: Float, cCold: Float, ua: Float, z: Float) throws -> Float {
-    var out: Float = 0
+public func counterflowTemperaturesAt(tHotIn: Float, tColdIn: Float, cHot: Float, cCold: Float, ua: Float, z: Float) throws -> TemperaturesFloat {
+    var out = [Float](repeating: 0, count: 2)
     var detail = rm_hx_error_detail()
     let status = rm_hx_counterflow_temperatures_at_f32(tHotIn, tColdIn, cHot, cCold, ua, z, &out, &detail)
     try throwIfFailed(status, detail)
-    return out
+    return TemperaturesFloat(tHot: out[0], tCold: out[1])
 }
 
 /// Parallel-flow temperatures at position z; `out` holds two values, hot then cold.
-public func parallelFlowTemperaturesAt(tHotIn: Double, tColdIn: Double, cHot: Double, cCold: Double, ua: Double, z: Double) throws -> Double {
-    var out: Double = 0
+public func parallelFlowTemperaturesAt(tHotIn: Double, tColdIn: Double, cHot: Double, cCold: Double, ua: Double, z: Double) throws -> Temperatures {
+    var out = [Double](repeating: 0, count: 2)
     var detail = rm_hx_error_detail()
     let status = rm_hx_parallel_flow_temperatures_at(tHotIn, tColdIn, cHot, cCold, ua, z, &out, &detail)
     try throwIfFailed(status, detail)
-    return out
+    return Temperatures(tHot: out[0], tCold: out[1])
 }
 
-public func parallelFlowTemperaturesAt(tHotIn: Float, tColdIn: Float, cHot: Float, cCold: Float, ua: Float, z: Float) throws -> Float {
-    var out: Float = 0
+public func parallelFlowTemperaturesAt(tHotIn: Float, tColdIn: Float, cHot: Float, cCold: Float, ua: Float, z: Float) throws -> TemperaturesFloat {
+    var out = [Float](repeating: 0, count: 2)
     var detail = rm_hx_error_detail()
     let status = rm_hx_parallel_flow_temperatures_at_f32(tHotIn, tColdIn, cHot, cCold, ua, z, &out, &detail)
     try throwIfFailed(status, detail)
-    return out
+    return TemperaturesFloat(tHot: out[0], tCold: out[1])
 }
 
 /// NTU by arrangement code (dimensionless).

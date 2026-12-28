@@ -136,6 +136,9 @@ def parse(root: Path) -> list[Proto]:
             proto.pair = "2 measured outputs" in match.group(3)
             found.append(proto)
             comment = ""
+    pairs = {p.base for p in found if p.pair}
+    for proto in found:
+        proto.pair = proto.kind != "propagate" and proto.base in pairs
     return found
 
 
