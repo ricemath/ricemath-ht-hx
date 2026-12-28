@@ -119,13 +119,13 @@ Module Program
         Dim sd As Double = 0.01
         Dim result As UncertainResult = Hthx.CounterflowEffectiveness(New Measured(ntu, sd), Measured.Exact(cr))
         Check(Bits(result.Value) = Bits(Hthx.CounterflowEffectiveness(ntu, cr)), "value bits")
-        Dim step As Double = 0.000001
-        Dim slope As Double = (Hthx.CounterflowEffectiveness(ntu + step, cr) - Hthx.CounterflowEffectiveness(ntu - step, cr)) / (2.0 * step)
+        Dim delta As Double = 0.000001
+        Dim slope As Double = (Hthx.CounterflowEffectiveness(ntu + delta, cr) - Hthx.CounterflowEffectiveness(ntu - delta, cr)) / (2.0 * delta)
         Dim want As Double = Math.Abs(slope) * sd
         Check(Math.Abs(result.StdDev - want) <= 0.000001 * want, "std dev " & result.StdDev.ToString("R", Inv))
         Check(result.Warnings.Count = 0, "unexpected warning")
-        Dim near As UncertainResult = Hthx.CounterflowEffectiveness(New Measured(0.01, 0.01), Measured.Exact(0.5))
-        Check(near.Warnings.Count = 1, "no near_limit warning")
+        Dim closeCall As UncertainResult = Hthx.CounterflowEffectiveness(New Measured(0.01, 0.01), Measured.Exact(0.5))
+        Check(closeCall.Warnings.Count = 1, "no near_limit warning")
     End Sub
 
     ' Given a rejected input, when Visual Basic calls the function, then the exception has the kind and the field.
