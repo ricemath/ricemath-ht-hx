@@ -25,6 +25,8 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`,
+//! which supplies the shared `Fraction` and measured-value types.
 //!
 //! ```
 //! use ricemath_ht_hx::{counterflow_effectiveness, parallel_flow_effectiveness};

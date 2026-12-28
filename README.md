@@ -20,7 +20,7 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 - Unsafe code is forbidden unless the optional `simd` feature is enabled.
 - `f32` and `f64` through the sealed `Float` trait.
 - Same bits on every platform: all transcendental math uses `libm`.
-- One dependency: `libm`.
+- Two dependencies: `libm`, for the elementary functions, and `ricemath-core`, for the shared `Fraction` and measured-value types.
 
 ## Install
 
@@ -189,6 +189,7 @@ Words to know:
 - **Float:** the Rust trait that supplies number operations for `f32` and `f64`.
 - **Natural logarithm and exponential:** inverse number operations based on the mathematical constant e, about 2.718.
 - **libm:** the math package used for square roots, logarithms and exponentials.
+- **ricemath-core:** the shared number crate that supplies the `Fraction` and measured-value types used by the uncertainty functions.
 - **Solver:** a calculation that tries successive values until it finds the requested answer.
 
 Index of the functions at the crate root:
