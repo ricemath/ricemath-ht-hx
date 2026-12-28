@@ -5,18 +5,13 @@ import test from 'node:test';
 
 const workflow = readFileSync('.github/workflows/nuget.yml', 'utf8');
 
-// Given nuget.yml, when read, then only a v* tag publishes, from the environment nuget.
-test('NuGet publishing is tag-only, protected and skips an existing version', () => {
+// Given nuget.yml, when read, then it uploads the artifact nuget-package and has no publish step and no key.
+test('NuGet workflow uploads the artifact and publishes nothing', () => {
   assert.match(workflow, /tags: \['v\*'\]/);
   assert.match(workflow, /workflow_dispatch:/);
-  const publish = workflow.split('\n  publish:\n')[1];
-  assert.ok(publish);
-  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
-  assert.match(publish, /environment: nuget\n/);
-  assert.match(publish, /needs: replay/);
-  assert.match(publish, /secret NUGET_API_KEY is not set/);
-  assert.match(publish, /already on NuGet/);
-  assert.equal(workflow.split('dotnet nuget push').length, 2, 'only one step pushes');
+  assert.match(workflow, /name: nuget-package\n/);
+  assert.doesNotMatch(workflow, /dotnet nuget push|NUGET_API_KEY|api-key|secrets\./);
+  assert.doesNotMatch(workflow, /\n  publish:/);
 });
 
 // Given nuget.yml, when read, then each action has a full commit id and none is from another repository's workflow.
@@ -29,18 +24,17 @@ test('NuGet workflow pins every action and calls no workflow of another reposito
   }
 });
 
-// Given the C release targets, when the package is built and replayed, then both matrices cover them.
-test('NuGet builds and replays all C release targets', () => {
-  const targets = (text) => [...text.matchAll(/- target: (\S+)/g)].map((match) => match[1]);
-  const source = [...new Set(targets(readFileSync('.github/workflows/c-release.yml', 'utf8')))];
-  assert.equal(source.length, 6);
-  const native = workflow.split('\n  package:\n')[0];
-  const replay = workflow.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
-  assert.deepEqual(targets(native), source);
-  assert.deepEqual(targets(replay), source);
+// Given the C release targets, when the package is built, then the matrix covers the five package platforms.
+test('NuGet builds the native file of each platform and packs it with the script', () => {
   for (const rid of ['linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64', 'win-x64']) {
-    assert.match(native, new RegExp(`rid: ${rid}\\n`));
+    assert.match(workflow, new RegExp(`rid: ${rid}\\n`));
   }
+  assert.match(workflow, /run: bash csharp\/pack\.sh target\/csharp\/native/);
+});
+
+// Given gate.sh, when read, then its C# step runs the pack script.
+test('gate runs csharp/pack.sh', () => {
+  assert.match(readFileSync('tools/gate.sh', 'utf8'), /^bash csharp\/pack\.sh$/m);
 });
 
 // Given the project file, when read, then it has the package fields and no package dependency.
