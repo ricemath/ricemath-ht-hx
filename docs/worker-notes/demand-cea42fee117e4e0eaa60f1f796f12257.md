@@ -3,3 +3,4 @@ Plan: read AGENTS.md, java README/ReplayTest, tools/gate.sh java step; build gen
 - 2026-12-28T00:05:34Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-cea42fee117e4e0eaa60f1f796f12257.md.
 - turn ~12: tools/gen_swift.py written; now Package.swift, Support.swift, tests, gate.sh, README
 - turn ~16: tests+gate.sh written; compiling swift (cargo build in bg)
+- turn ~20: ruff clean; swift test running in bg to /tmp/swift-test.log; next: README page

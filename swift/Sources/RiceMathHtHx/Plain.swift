@@ -357,7 +357,7 @@ public func rate(arrangement: Arrangement, shellPasses: UInt32, tHotIn: Double, 
     var detail = rm_hx_error_detail()
     let status = rm_hx_rate(arrangement.rawValue, shellPasses, tHotIn, tColdIn, cHot, cCold, ua, &out, &detail)
     try throwIfFailed(status, detail)
-    return Rating(duty: out.duty, tHotOut: out.t_hot_out, tColdOut: out.t_cold_out)
+    return Rating(duty: (out.duty), tHotOut: (out.t_hot_out), tColdOut: (out.t_cold_out))
 }
 
 /// Effectiveness by arrangement code (dimensionless).
@@ -375,7 +375,7 @@ public func rate(arrangement: Arrangement, shellPasses: UInt32, tHotIn: Float, t
     var detail = rm_hx_error_detail()
     let status = rm_hx_rate_f32(arrangement.rawValue, shellPasses, tHotIn, tColdIn, cHot, cCold, ua, &out, &detail)
     try throwIfFailed(status, detail)
-    return RatingFloat(duty: out.duty, tHotOut: out.t_hot_out, tColdOut: out.t_cold_out)
+    return RatingFloat(duty: (out.duty), tHotOut: (out.t_hot_out), tColdOut: (out.t_cold_out))
 }
 
 /// Crossflow both mixed correction factor (dimensionless).
@@ -796,7 +796,7 @@ public func crossflowBothMixedPeak(cr: Double) throws -> Peak {
     var detail = rm_hx_error_detail()
     let status = rm_hx_crossflow_both_mixed_peak(cr, &out, &detail)
     try throwIfFailed(status, detail)
-    return Peak(ntu: out.ntu, effectiveness: out.effectiveness)
+    return Peak(ntu: (out.ntu), effectiveness: (out.effectiveness))
 }
 
 public func crossflowBothMixedPeak(cr: Float) throws -> PeakFloat {
@@ -804,7 +804,7 @@ public func crossflowBothMixedPeak(cr: Float) throws -> PeakFloat {
     var detail = rm_hx_error_detail()
     let status = rm_hx_crossflow_both_mixed_peak_f32(cr, &out, &detail)
     try throwIfFailed(status, detail)
-    return PeakFloat(ntu: out.ntu, effectiveness: out.effectiveness)
+    return PeakFloat(ntu: (out.ntu), effectiveness: (out.effectiveness))
 }
 
 /// Both-mixed rising-branch NTU (dimensionless).

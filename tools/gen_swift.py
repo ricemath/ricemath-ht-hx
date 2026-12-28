@@ -28,18 +28,44 @@ PROPAGATE_REASON = (
 )
 # Function numbers of the replay data, in the order of the data file.
 REPLAY_NAMES = (
-    "crossflow_cmax_mixed_effectiveness crossflow_cmin_mixed_effectiveness "
-    "crossflow_both_mixed_effectiveness crossflow_cmax_mixed_ntu crossflow_cmin_mixed_ntu "
-    "crossflow_both_mixed_peak crossflow_both_mixed_ntu crossflow_unmixed_effectiveness "
-    "crossflow_unmixed_effectiveness_approx crossflow_unmixed_ntu counterflow_ntu "
-    "parallel_flow_ntu phase_change_ntu shell_tube_correction_factor shell_tube_max_p "
-    "correction_factor log_mean_temperature_difference counterflow_lmtd parallel_flow_lmtd "
-    "p_and_r mean_temperature_difference ua_from_temperatures shell_tube_effectiveness "
-    "shell_tube_ntu series_counterflow_effectiveness series_counterflow_unit_effectiveness "
-    "series_parallel_effectiveness series_parallel_unit_effectiveness counterflow_effectiveness "
-    "parallel_flow_effectiveness phase_change_effectiveness counterflow_temperatures_at "
-    "parallel_flow_temperatures_at effectiveness rate ntu size_ua"
-).split()
+    "crossflow_cmax_mixed_effectiveness",
+    "crossflow_cmin_mixed_effectiveness",
+    "crossflow_both_mixed_effectiveness",
+    "crossflow_cmax_mixed_ntu",
+    "crossflow_cmin_mixed_ntu",
+    "crossflow_both_mixed_peak",
+    "crossflow_both_mixed_ntu",
+    "crossflow_unmixed_effectiveness",
+    "crossflow_unmixed_effectiveness_approx",
+    "crossflow_unmixed_ntu",
+    "counterflow_ntu",
+    "parallel_flow_ntu",
+    "phase_change_ntu",
+    "shell_tube_correction_factor",
+    "shell_tube_max_p",
+    "correction_factor",
+    "log_mean_temperature_difference",
+    "counterflow_lmtd",
+    "parallel_flow_lmtd",
+    "p_and_r",
+    "mean_temperature_difference",
+    "ua_from_temperatures",
+    "shell_tube_effectiveness",
+    "shell_tube_ntu",
+    "series_counterflow_effectiveness",
+    "series_counterflow_unit_effectiveness",
+    "series_parallel_effectiveness",
+    "series_parallel_unit_effectiveness",
+    "counterflow_effectiveness",
+    "parallel_flow_effectiveness",
+    "phase_change_effectiveness",
+    "counterflow_temperatures_at",
+    "parallel_flow_temperatures_at",
+    "effectiveness",
+    "rate",
+    "ntu",
+    "size_ua",
+)
 # Result shapes: name and the Swift field names, in the order of the C struct or array.
 SHAPES = {
     "peak": ("Peak", ("ntu", "effectiveness")),
@@ -113,8 +139,9 @@ def parse(root: Path) -> list[Proto]:
     return found
 
 
-def swift_params(proto: Proto, single: bool, measured: bool) -> list[tuple[str, str, str]]:
+def swift_params(proto: Proto) -> list[tuple[str, str, str]]:
     """Return the Swift label, type and C argument of each input."""
+    single = proto.single
     real = "Float" if single else "Double"
     kinds = {"int32_t": ("Arrangement", ".rawValue"), "uint32_t": ("UInt32", "")}
     result = []
@@ -129,7 +156,6 @@ def swift_params(proto: Proto, single: bool, measured: bool) -> list[tuple[str, 
         else:
             message = f"{proto.name}: unknown parameter type {ctype}"
             raise SystemExit(message)
-    del measured
     return result
 
 
@@ -171,8 +197,8 @@ def out_lines(proto: Proto) -> tuple[list[str], str]:
     if shape in {"peak", "rating"}:
         fields = SHAPES[shape][1]
         cfields = {"tHotOut": "t_hot_out", "tColdOut": "t_cold_out"}
-        parts = [f"{f}: " + (f"MeasuredResult{'Float' if proto.single else ''}(out.{cfields.get(f, f)})"
-                             if measured else f"out.{cfields.get(f, f)}") for f in fields]
+        wrap = f"MeasuredResult{'Float' if proto.single else ''}" if measured else ""
+        parts = [f"{f}: {wrap}(out.{cfields.get(f, f)})" for f in fields]
         return [f"var out = {ctype}()"], f"{result}({', '.join(parts)})"
     if proto.pair:
         fields = SHAPES[shape][1]
@@ -191,7 +217,7 @@ def out_lines(proto: Proto) -> tuple[list[str], str]:
 
 def function_text(proto: Proto) -> str:
     """Return the Swift source of one wrapper function."""
-    params = swift_params(proto, proto.single, proto.kind == "measured")
+    params = swift_params(proto)
     declared = ", ".join(f"{label}: {kind}" for label, kind, _ in params)
     lines, value = out_lines(proto)
     arguments = ", ".join([arg for _, _, arg in params] + ["&out", "&detail"])
@@ -288,7 +314,7 @@ def page_region(protos: list[Proto], root: Path) -> str:
     sections = []
     for base in bases:
         plain = next(p for p in protos if p.base == base and p.kind == "plain" and not p.single)
-        labels = "".join(f"{label}:" for label, _, _ in swift_params(plain, False, False))
+        labels = "".join(f"{label}:" for label, _, _ in swift_params(plain))
         item = by_norm.get(normal(base), {"plain": "", "inputs": "see the C header", "result": ""})
         rows.append(f"| `{camel(base)}({labels})` | {item['inputs']} | {item['result']} |")
         if item["plain"]:
