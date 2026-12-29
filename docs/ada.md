@@ -1418,7 +1418,7 @@ MIT or Apache-2.0, at your option.
 
 ### Tests
 
-Run the whole repository check from the root: `nice -n 10 tools/gate.sh`. Its Ada steps build the library with warnings as errors, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. The tests also check that this page lists every public function and that the example is the same as the code and output above. A tool that is not installed is shown as skipped.
+Run the whole repository check from the root: `nice -n 10 tools/gate.sh`. Its Ada steps build the library with warnings as errors, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. The tests also check that this page lists every public function and that the example is the same as the code and output above. `gprbuild` must be installed for the Ada build, tests and example check; a missing `gprbuild` fails the gate.
 
 The coverage check `tools/check_ada_uncertainty.py` is a step of the gate: it fails when a function has no uncertainty form.
 

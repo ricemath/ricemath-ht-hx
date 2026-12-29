@@ -558,7 +558,7 @@ step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -q -P ada/ricemath_ht_hx.gpr
 else
-  echo "SKIPPED: gprbuild"
+  fail "required tool gprbuild must be installed for the Ada library build"
 fi
 
 step "Ada: gnatformat --check (ada/)"
@@ -607,7 +607,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr || fail "the AUnit tests did not build (AUnit)"
   (cd ada && "$ADA_OBJ/bin/test_runner")
 else
-  echo "SKIPPED: AUnit"
+  fail "required tool gprbuild must be installed for the Ada AUnit tests"
 fi
 [ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
@@ -615,7 +615,9 @@ step "Ada: every C uncertainty form has an Ada form (tools/check_ada_uncertainty
 python3 -I tools/check_ada_uncertainty.py || fail "a C uncertainty form has no Ada form (names above)"
 
 step "Ada: the uncertainty example of docs/ada.md, output as in the document"
-if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/examples/hx_example.gpr; then
+if ! command -v gprbuild >/dev/null 2>&1; then
+  fail "required tool gprbuild must be installed for the Ada example"
+elif gprbuild -q -P ada/examples/hx_example.gpr; then
   "$ADA_OBJ/bin/hx_uncertain_example_main" > "$ADA_OBJ/uncertain_example.actual"
   awk '
     $0 == "<!-- output of ada/examples/hx_uncertain_example_main.adb -->" { marker = 1; next }
@@ -624,7 +626,7 @@ if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -P ada/examples/hx_example
     block { print }
   ' docs/ada.md | diff - "$ADA_OBJ/uncertain_example.actual" || fail "the uncertainty example output differs from docs/ada.md"
 else
-  echo "no gprbuild: the Ada example is not built here"
+  fail "gprbuild failed to build the Ada example"
 fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
