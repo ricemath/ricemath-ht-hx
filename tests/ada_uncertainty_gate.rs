@@ -129,10 +129,14 @@ fn missing_gprbuild_fails_the_ada_gate_branch() {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     let gate = read("tools/gate.sh");
-    let start = gate.find("step \"Ada: build with warnings as errors (ada/)\"").unwrap();
+    let start = gate
+        .find("step \"Ada: build with warnings as errors (ada/)\"")
+        .unwrap();
     let end = gate[start..].find("\nstep \"Ada: gnatformat").unwrap() + start;
     let branch = &gate[start..end];
-    let script = format!("set -eu\nstep() {{ :; }}\nfail() {{ echo \"gate: ERROR: $1\" >&2; exit 1; }}\n{branch}\n");
+    let script = format!(
+        "set -eu\nstep() {{ :; }}\nfail() {{ echo \"gate: ERROR: $1\" >&2; exit 1; }}\n{branch}\n"
+    );
     let out = Command::new("/bin/bash")
         .arg("-c")
         .arg(script)
