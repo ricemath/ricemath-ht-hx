@@ -11,8 +11,6 @@ See [the Go build instructions](docs/go.md).
 
 ## Unreleased
 
-- Ada gate: a missing `gprbuild` now fails the library build, AUnit test and example checks instead of skipping them.
-
 - Performance: the AVX2 kernels of `batch::p_and_r_batch` (feature `simd`) load the slices directly and check a group with one mask; they are now about three times faster than the scalar loop (were slower). Same result bits. See `docs/benchmarks.md`.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them.
 - C library: the shared library now names itself (SONAME on Linux, `@rpath` install name on macOS), so a program that links with it still starts after the library is moved out of the build folder.
