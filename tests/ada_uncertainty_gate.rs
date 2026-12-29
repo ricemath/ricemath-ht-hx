@@ -121,6 +121,32 @@ fn the_gate_requires_gprbuild_for_ada_checks() {
     assert!(!gate.contains("SKIPPED: AUnit"));
 }
 
+// Scenario 'The Ada gate fails when gprbuild is missing'.
+// Given a PATH without gprbuild, When the Ada build branch runs, Then it exits nonzero and names gprbuild.
+#[test]
+fn missing_gprbuild_fails_the_ada_gate_branch() {
+    let dir = std::env::temp_dir().join(format!("ada_no_gprbuild_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let gate = read("tools/gate.sh");
+    let header_end = gate.find("step \"Ada: version of alire.toml").unwrap();
+    let header = &gate[..header_end];
+    let start = gate.find("step \"Ada: build with warnings as errors (ada/)\"").unwrap();
+    let end = gate[start..].find("\nstep \"Ada: gnatformat").unwrap() + start;
+    let branch = &gate[start..end];
+    let script = format!("set -eu\n{header}\nfail() {{ echo \"gate: ERROR: $1\" >&2; exit 1; }}\n{branch}\n");
+    let out = Command::new("/bin/bash")
+        .arg("-c")
+        .arg(script)
+        .env("PATH", &dir)
+        .output()
+        .expect("bash runs");
+    let _ = fs::remove_dir_all(&dir);
+    assert!(!out.status.success());
+    let text = String::from_utf8_lossy(&out.stderr);
+    assert!(text.contains("gprbuild"), "output: {text}");
+}
+
 // Scenario 'The page names each function'.
 // Given docs/ada.md, When it is compared with the functions the checker finds, Then each one is named.
 #[test]
