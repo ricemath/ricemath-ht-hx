@@ -109,6 +109,18 @@ fn the_gate_runs_the_coverage_check() {
     );
 }
 
+// Scenario 'The gate requires gprbuild for Ada checks'.
+// Given tools/gate.sh, When its Ada build and test branches are examined, Then missing gprbuild fails by name.
+#[test]
+fn the_gate_requires_gprbuild_for_ada_checks() {
+    let gate = read("tools/gate.sh");
+    assert!(gate.contains("required tool gprbuild must be installed for the Ada library build"));
+    assert!(gate.contains("required tool gprbuild must be installed for the Ada AUnit tests"));
+    assert!(gate.contains("required tool gprbuild must be installed for the Ada example"));
+    assert!(!gate.contains("SKIPPED: gprbuild"));
+    assert!(!gate.contains("SKIPPED: AUnit"));
+}
+
 // Scenario 'The page names each function'.
 // Given docs/ada.md, When it is compared with the functions the checker finds, Then each one is named.
 #[test]
@@ -153,8 +165,7 @@ fn the_page_names_each_function() {
 #[test]
 fn the_examples_run() {
     if !tool_present("gprbuild", "--version") {
-        eprintln!("SKIPPED: gprbuild");
-        return;
+        panic!("required tool gprbuild must be installed to run Ada examples");
     }
     let obj = std::env::temp_dir().join(format!("ada_ex_{}", std::process::id()));
     let st = Command::new("gprbuild")
