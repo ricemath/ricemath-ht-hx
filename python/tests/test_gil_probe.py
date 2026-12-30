@@ -14,7 +14,7 @@ def consistent(pair: list[bool], *, free_threaded: bool) -> bool:
     """Return True when the pair (before, after) fits the kind of Python."""
     before, after = pair
     if free_threaded:
-        return before is False and after is False
+        return not before and not after
     return before == after
 
 
