@@ -2,8 +2,8 @@
 
 Every public function shows where its method comes from and how it works inside. The statement must be true, so a gap stays
 visible until it is closed. `python3 -I tools/bibliography.py --check` (a step of `tools/gate.sh`) checks the files below;
-`--write` makes the generated files (`works.bib`, `docs/pages/bibliography.md`, the `# References` part of each rustdoc, a
-`**Sources:**` line in `docs/pages/functions.md` and one line in `README.md`). The modules that the check covers are the `SCOPE`
+`--write` makes the generated files (`works.bib`, `docs/pages/bibliography.md`, the `# References` part of each rustdoc and a
+`**Sources:**` line in `docs/pages/functions.md`). `works.bib` and the page are not in git: `--check` writes them and does not compare them. The modules that the check covers are the `SCOPE`
 list in the tool; a row that documents more modules adds them there.
 
 ## works.toml
