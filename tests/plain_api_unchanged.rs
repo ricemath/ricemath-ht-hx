@@ -710,3 +710,7 @@ fn libm_version_is_exact() {
         .expect("Cargo.toml names libm");
     assert!(line.contains("\"=0.2.16\""), "libm must be =0.2.16: {line}");
 }
+
+// not here: error_kind: C-only helper, tested in capi/tests
+// not here: error_kind_name: C-only helper, tested in capi/tests
+// not here: version: C-only helper, tested in capi/tests

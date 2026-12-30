@@ -219,3 +219,7 @@ fn batch_wrong_lengths() {
         assert!(r.is_ok(), "panic in p_and_r_batch with wrong lengths");
     }
 }
+
+// not here: error_kind: C-only helper, no number argument
+// not here: error_kind_name: C-only helper, no number argument
+// not here: version: C-only helper, no argument
