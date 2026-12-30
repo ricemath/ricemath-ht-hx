@@ -213,6 +213,9 @@ fn whole_number_edges() {
     }
 }
 
+/// Four input lists of the batch call.
+type Case<'a> = (&'a [f64], &'a [f64], &'a [f64], &'a [f64]);
+
 /// Empty lists and lists of a wrong length: the batch call gives an error, not a panic.
 #[test]
 fn batch_wrong_lengths() {
@@ -221,7 +224,7 @@ fn batch_wrong_lengths() {
     let mut empty: [Result<[f64; 2], Error>; 0] = [];
     let mut out1 = [Ok([0.0; 2])];
     let mut out2 = [Ok([0.0; 2]), Ok([0.0; 2])];
-    let cases: [(&[f64], &[f64], &[f64], &[f64]); 4] = [
+    let cases: [Case<'_>; 4] = [
         (&[], &[], &[], &[]),
         (&one, &two, &one, &one),
         (&two, &two, &two, &one),
