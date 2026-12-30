@@ -1,13 +1,13 @@
 {
   "title": "ricemath-ht-hx",
+  "version": "0.1.2",
   "upload_type": "software",
   "creators": [
     {
-      "name": "Rice, Kevin J.",
-      "orcid": ""
+      "name": "Rice, Kevin J."
     }
   ],
   "license": "MIT OR Apache-2.0",
-  "doi": "",
-  "publication_date": ""
+  "keywords": ["heat-exchanger", "ntu", "lmtd", "heat-transfer", "no-std"],
+  "description": "Heat exchanger relations for f32 and f64: effectiveness-NTU for counterflow, parallel flow, shell-and-tube and crossflow, LMTD with the F correction factor, and rating."
 }
