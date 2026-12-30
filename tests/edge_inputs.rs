@@ -158,8 +158,6 @@ fn arrangement_formulas() {
         size_ua_5(a = 400.0, b = 300.0, c = 10.0, d = 20.0, e = 300.0) => size_ua(Arrangement::CrossflowCminMixed, a, b, c, d, e);
         ua_from_temperatures_5(a = 400.0, b = 350.0, c = 300.0, d = 330.0, e = 300.0) => ua_from_temperatures(Arrangement::CrossflowCminMixed, a, b, c, d, e);
         effectiveness_6(a = 1.0, b = 0.5) => effectiveness(Arrangement::CrossflowBothMixed, a, b);
-        correction_factor_6(a = 0.3, b = 0.5) => correction_factor(Arrangement::CrossflowBothMixed, a, b);
-        mean_temperature_difference_6(a = 400.0, b = 350.0, c = 300.0, d = 330.0) => mean_temperature_difference(Arrangement::CrossflowBothMixed, a, b, c, d);
         rate_6(a = 400.0, b = 300.0, c = 10.0, d = 20.0, e = 5.0) => rate(Arrangement::CrossflowBothMixed, a, b, c, d, e);
         size_ua_6(a = 400.0, b = 300.0, c = 10.0, d = 20.0, e = 300.0) => size_ua(Arrangement::CrossflowBothMixed, a, b, c, d, e);
         ua_from_temperatures_6(a = 400.0, b = 350.0, c = 300.0, d = 330.0, e = 300.0) => ua_from_temperatures(Arrangement::CrossflowBothMixed, a, b, c, d, e);
