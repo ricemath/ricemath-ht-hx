@@ -1,19 +1,23 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. A failure gives the seed case.
 
+use ricemath_ht_hx::Arrangement;
 use ricemath_ht_hx::batch::p_and_r_batch;
 use ricemath_ht_hx::correction::shell_tube_correction_factor;
 use ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu;
-use ricemath_ht_hx::crossflow_mixed::{crossflow_cmax_mixed_effectiveness, crossflow_cmax_mixed_ntu};
-use ricemath_ht_hx::crossflow_mixed::{crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu};
+use ricemath_ht_hx::crossflow_mixed::{
+    crossflow_cmax_mixed_effectiveness, crossflow_cmax_mixed_ntu,
+};
+use ricemath_ht_hx::crossflow_mixed::{
+    crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
+};
 use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness;
-use ricemath_ht_hx::flow::{counterflow_effectiveness, parallel_flow_effectiveness};
 use ricemath_ht_hx::flow::phase_change_effectiveness;
+use ricemath_ht_hx::flow::{counterflow_effectiveness, parallel_flow_effectiveness};
 use ricemath_ht_hx::flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
 use ricemath_ht_hx::lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
 use ricemath_ht_hx::rating::{effectiveness, ntu, rate};
 use ricemath_ht_hx::shell_f_h::{shell_f_ntu1, shell_f_p};
 use ricemath_ht_hx::shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
-use ricemath_ht_hx::Arrangement;
 
 const CASES: u32 = 2000;
 
@@ -63,41 +67,83 @@ fn phase_change_round_trip_and_order() {
         close("phase change ntu", phase_change_ntu(e).unwrap(), n, 1e-8);
         let c = counterflow_effectiveness(n, cr).unwrap();
         let p = parallel_flow_effectiveness(n, cr).unwrap();
-        assert!(p <= c * (1.0 + 1e-12), "parallel above counterflow at {n} {cr}");
-        assert!(c <= e * (1.0 + 1e-12), "counterflow above phase change at {n} {cr}");
+        assert!(
+            p <= c * (1.0 + 1e-12),
+            "parallel above counterflow at {n} {cr}"
+        );
+        assert!(
+            c <= e * (1.0 + 1e-12),
+            "counterflow above phase change at {n} {cr}"
+        );
     });
 }
 
 #[test]
 fn mean_temperature_difference_laws() {
-    law(13, [(1.0, 100.0), (1.0, 100.0), (0.5, 20.0)], |[a, b, k]| {
-        let m = log_mean_temperature_difference(a, b).unwrap();
-        close("symmetry", log_mean_temperature_difference(b, a).unwrap(), m, 1e-12);
-        close("scale", log_mean_temperature_difference(k * a, k * b).unwrap(), k * m, 1e-12);
-        assert!(m >= a.min(b) * (1.0 - 1e-12) && m <= a.max(b) * (1.0 + 1e-12));
-    });
+    law(
+        13,
+        [(1.0, 100.0), (1.0, 100.0), (0.5, 20.0)],
+        |[a, b, k]| {
+            let m = log_mean_temperature_difference(a, b).unwrap();
+            close(
+                "symmetry",
+                log_mean_temperature_difference(b, a).unwrap(),
+                m,
+                1e-12,
+            );
+            close(
+                "scale",
+                log_mean_temperature_difference(k * a, k * b).unwrap(),
+                k * m,
+                1e-12,
+            );
+            assert!(m >= a.min(b) * (1.0 - 1e-12) && m <= a.max(b) * (1.0 + 1e-12));
+        },
+    );
 }
 
 #[test]
 fn flow_lmtd_is_not_below_parallel() {
-    law(14, [(380.0, 500.0), (300.0, 360.0), (0.1, 0.5), (0.1, 0.4)], |[th, tc, fh, fc]| {
-        let h_out = th - fh * (th - tc);
-        let c_out = tc + fc * (th - tc) * 0.5;
-        let cf = counterflow_lmtd(th, h_out, tc, c_out).unwrap();
-        let pf = parallel_flow_lmtd(th, h_out, tc, c_out).unwrap();
-        assert!(cf >= pf * (1.0 - 1e-12), "counterflow lmtd below parallel: {cf} {pf}");
-    });
+    law(
+        14,
+        [(380.0, 500.0), (300.0, 360.0), (0.1, 0.5), (0.1, 0.4)],
+        |[th, tc, fh, fc]| {
+            let h_out = th - fh * (th - tc);
+            let c_out = tc + fc * (th - tc) * 0.5;
+            let cf = counterflow_lmtd(th, h_out, tc, c_out).unwrap();
+            let pf = parallel_flow_lmtd(th, h_out, tc, c_out).unwrap();
+            assert!(
+                cf >= pf * (1.0 - 1e-12),
+                "counterflow lmtd below parallel: {cf} {pf}"
+            );
+        },
+    );
 }
 
 #[test]
 fn crossflow_round_trips() {
     law(15, [(0.1, 3.0), (0.05, 0.95)], |[n, cr]| {
         let e = crossflow_cmax_mixed_effectiveness(n, cr).unwrap();
-        close("cmax ntu", crossflow_cmax_mixed_ntu(e, cr).unwrap(), n, 1e-8);
+        close(
+            "cmax ntu",
+            crossflow_cmax_mixed_ntu(e, cr).unwrap(),
+            n,
+            1e-8,
+        );
         let e = crossflow_cmin_mixed_effectiveness(n, cr).unwrap();
-        close("cmin ntu", crossflow_cmin_mixed_ntu(e, cr).unwrap(), n, 1e-8);
+        close(
+            "cmin ntu",
+            crossflow_cmin_mixed_ntu(e, cr).unwrap(),
+            n,
+            1e-8,
+        );
         let e = crossflow_unmixed_effectiveness(n, cr).unwrap();
-        close("unmixed ntu", crossflow_unmixed_ntu(e, cr).unwrap(), n, 1e-6);
+        close(
+            "unmixed ntu",
+            crossflow_unmixed_ntu(e, cr).unwrap(),
+            n,
+            1e-6,
+        );
     });
 }
 
@@ -130,16 +176,31 @@ fn shell_f_p_and_ntu1_are_inverse_functions() {
 
 #[test]
 fn rating_laws() {
-    law(19, [(350.0, 500.0), (280.0, 340.0), (5.0, 50.0), (5.0, 50.0), (0.5, 30.0)], |[th, tc, ch, cc, ua]| {
-        let r = rate(Arrangement::Counterflow, th, tc, ch, cc, ua).unwrap();
-        close("hot side balance", ch * (th - r.t_hot_out), r.duty, 1e-9);
-        close("cold side balance", cc * (r.t_cold_out - tc), r.duty, 1e-9);
-        let cmin = ch.min(cc);
-        let nt = ua / cmin;
-        let e = effectiveness(Arrangement::Counterflow, nt, cmin / ch.max(cc)).unwrap();
-        close("duty", r.duty, e * cmin * (th - tc), 1e-9);
-        close("round trip", ntu(Arrangement::Counterflow, e, cmin / ch.max(cc)).unwrap(), nt, 1e-6);
-    });
+    law(
+        19,
+        [
+            (350.0, 500.0),
+            (280.0, 340.0),
+            (5.0, 50.0),
+            (5.0, 50.0),
+            (0.5, 30.0),
+        ],
+        |[th, tc, ch, cc, ua]| {
+            let r = rate(Arrangement::Counterflow, th, tc, ch, cc, ua).unwrap();
+            close("hot side balance", ch * (th - r.t_hot_out), r.duty, 1e-9);
+            close("cold side balance", cc * (r.t_cold_out - tc), r.duty, 1e-9);
+            let cmin = ch.min(cc);
+            let nt = ua / cmin;
+            let e = effectiveness(Arrangement::Counterflow, nt, cmin / ch.max(cc)).unwrap();
+            close("duty", r.duty, e * cmin * (th - tc), 1e-9);
+            close(
+                "round trip",
+                ntu(Arrangement::Counterflow, e, cmin / ch.max(cc)).unwrap(),
+                nt,
+                1e-6,
+            );
+        },
+    );
 }
 
 #[test]

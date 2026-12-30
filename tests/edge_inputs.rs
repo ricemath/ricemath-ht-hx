@@ -3,7 +3,6 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_ht_hx::*;
 use ricemath_ht_hx::batch::*;
 use ricemath_ht_hx::correction::*;
 use ricemath_ht_hx::crossflow_both_mixed_f::*;
@@ -13,6 +12,7 @@ use ricemath_ht_hx::flow::*;
 use ricemath_ht_hx::lmtd::*;
 use ricemath_ht_hx::rating::*;
 use ricemath_ht_hx::shell_tube::*;
+use ricemath_ht_hx::*;
 use std::panic::catch_unwind;
 
 const SPECIAL: [f64; 12] = [
@@ -181,14 +181,32 @@ fn pass_count_formulas() {
 fn whole_number_edges() {
     for n in [0u32, 1, u32::MAX, u32::MAX - 1] {
         for (name, call) in [
-            ("shell_tube_effectiveness", shell_tube_effectiveness::<f64>(1.0, 0.5, n)),
+            (
+                "shell_tube_effectiveness",
+                shell_tube_effectiveness::<f64>(1.0, 0.5, n),
+            ),
             ("shell_tube_ntu", shell_tube_ntu::<f64>(0.4, 0.5, n)),
-            ("shell_tube_correction_factor", shell_tube_correction_factor::<f64>(0.3, 0.5, n)),
+            (
+                "shell_tube_correction_factor",
+                shell_tube_correction_factor::<f64>(0.3, 0.5, n),
+            ),
             ("shell_tube_max_p", shell_tube_max_p::<f64>(0.5, n)),
-            ("series_counterflow_effectiveness", series_counterflow_effectiveness::<f64>(0.4, 0.5, n)),
-            ("series_counterflow_unit_effectiveness", series_counterflow_unit_effectiveness::<f64>(0.4, 0.5, n)),
-            ("series_parallel_effectiveness", series_parallel_effectiveness::<f64>(0.4, 0.5, n)),
-            ("series_parallel_unit_effectiveness", series_parallel_unit_effectiveness::<f64>(0.4, 0.5, n)),
+            (
+                "series_counterflow_effectiveness",
+                series_counterflow_effectiveness::<f64>(0.4, 0.5, n),
+            ),
+            (
+                "series_counterflow_unit_effectiveness",
+                series_counterflow_unit_effectiveness::<f64>(0.4, 0.5, n),
+            ),
+            (
+                "series_parallel_effectiveness",
+                series_parallel_effectiveness::<f64>(0.4, 0.5, n),
+            ),
+            (
+                "series_parallel_unit_effectiveness",
+                series_parallel_unit_effectiveness::<f64>(0.4, 0.5, n),
+            ),
         ] {
             run(name, &[f64::from(n)], || call);
         }
@@ -209,7 +227,9 @@ fn batch_wrong_lengths() {
         (&two, &two, &two, &one),
         (&one, &one, &one, &[]),
     ];
-    let a = catch_unwind(AssertUnwindSafe(|| p_and_r_batch::<f64>(&[], &[], &[], &[], &mut empty)));
+    let a = catch_unwind(AssertUnwindSafe(|| {
+        p_and_r_batch::<f64>(&[], &[], &[], &[], &mut empty)
+    }));
     assert!(a.is_ok(), "panic in p_and_r_batch with empty lists");
     for (t, o, ti, to) in cases {
         let r = catch_unwind(AssertUnwindSafe(|| {
