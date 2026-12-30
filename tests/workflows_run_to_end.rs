@@ -21,7 +21,9 @@ fn workflows() -> Option<PathBuf> {
 fn read(name: &str) -> Option<String> {
     let dir = workflows()?;
     let path = dir.join(name);
-    Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())))
+    Some(
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())),
+    )
 }
 
 /// Split a workflow into jobs: (job name, text). Jobs are the two-space keys under `jobs:`.
@@ -51,7 +53,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 }
 
 fn all_files() -> Vec<(String, String)> {
-    let Some(dir) = workflows() else { return Vec::new() };
+    let Some(dir) = workflows() else {
+        return Vec::new();
+    };
     let mut v = Vec::new();
     for e in fs::read_dir(dir).expect("workflows folder") {
         let p = e.expect("entry").path();
@@ -65,9 +69,15 @@ fn all_files() -> Vec<(String, String)> {
 
 fn uses_word(job: &str, word: &str) -> bool {
     job.lines().any(|l| {
-        let t = l.trim_start().trim_start_matches("- ").trim_start_matches("run: ");
+        let t = l
+            .trim_start()
+            .trim_start_matches("- ")
+            .trim_start_matches("run: ");
         !t.starts_with('#') && !t.starts_with("name:") && t.split_whitespace().next() == Some(word)
-            || (!l.trim_start().starts_with('#') && l.contains(&format!(" {word} ")) && l.contains("-m ") && word == "pytest")
+            || (!l.trim_start().starts_with('#')
+                && l.contains(&format!(" {word} "))
+                && l.contains("-m ")
+                && word == "pytest")
     })
 }
 
@@ -77,9 +87,13 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     let bytes: Vec<char> = text.chars().collect();
     let mut i = 0;
     while i + 4 < bytes.len() {
-        if bytes[i..].iter().take(4).collect::<String>() == "LIB_" && (i == 0 || !bytes[i - 1].is_alphanumeric() && bytes[i - 1] != '_') {
+        if bytes[i..].iter().take(4).collect::<String>() == "LIB_"
+            && (i == 0 || !bytes[i - 1].is_alphanumeric() && bytes[i - 1] != '_')
+        {
             let mut j = i;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit()) {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit())
+            {
                 j += 1;
             }
             let n: String = bytes[i..j].iter().collect();
@@ -93,7 +107,11 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     }
     names
         .into_iter()
-        .filter(|n| !text.lines().any(|l| l.trim_start().starts_with(&format!("{n}:"))))
+        .filter(|n| {
+            !text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{n}:")))
+        })
         .collect()
 }
 
@@ -115,10 +133,18 @@ fn undefined_lib_name_is_found_and_named() {
 fn cpanm_is_installed_with_perl5lib_before_use() {
     let Some(text) = read("cpan.yml") else { return };
     for (job, body) in jobs(&text) {
-        let Some(first_use) = body.find("cpanm --notest") else { continue };
+        let Some(first_use) = body.find("cpanm --notest") else {
+            continue;
+        };
         let before = &body[..first_use];
-        assert!(before.contains("apt-get install -y cpanminus"), "{job}: cpanm not installed first");
-        assert!(before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{job}: PERL5LIB missing");
+        assert!(
+            before.contains("apt-get install -y cpanminus"),
+            "{job}: cpanm not installed first"
+        );
+        assert!(
+            before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+            "{job}: PERL5LIB missing"
+        );
     }
 }
 
@@ -127,7 +153,10 @@ fn pytest_is_installed_before_use() {
     for (name, text) in all_files() {
         for (job, body) in jobs(&text) {
             if let Some(use_at) = body.find("-m pytest") {
-                assert!(body[..use_at].contains("pip install") && body[..use_at].contains("pytest"), "{name} {job}: pytest not installed first");
+                assert!(
+                    body[..use_at].contains("pip install") && body[..use_at].contains("pytest"),
+                    "{name} {job}: pytest not installed first"
+                );
             }
         }
     }
@@ -143,7 +172,10 @@ fn java_jobs_have_setup_java() {
                     body.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961"),
                     "{name} {job}: no setup-java step"
                 );
-                assert!(!body.contains("JAVA_HOME_"), "{name} {job}: searches for a JAVA_HOME name");
+                assert!(
+                    !body.contains("JAVA_HOME_"),
+                    "{name} {job}: searches for a JAVA_HOME name"
+                );
             }
         }
     }
@@ -151,15 +183,21 @@ fn java_jobs_have_setup_java() {
 
 #[test]
 fn cpu_level_folder_is_made_first() {
-    let Some(text) = read("c-release.yml") else { return };
+    let Some(text) = read("c-release.yml") else {
+        return;
+    };
     let rustc = text.find("-o target/cpu-level").expect("cpu-level command");
-    let mk = text[..rustc].rfind("mkdir -p target\n").expect("mkdir before rustc");
+    let mk = text[..rustc]
+        .rfind("mkdir -p target\n")
+        .expect("mkdir before rustc");
     assert!(rustc - mk < 80, "mkdir is not directly before rustc");
 }
 
 #[test]
 fn release_fetches_each_cargo_lock() {
-    let Some(text) = read("release.yml") else { return };
+    let Some(text) = read("release.yml") else {
+        return;
+    };
     assert!(text.contains("git ls-files -- 'Cargo.lock' '*/Cargo.lock'"));
     assert!(!text.contains("      - run: cargo fetch --locked\n"));
 }
@@ -202,7 +240,9 @@ fn run_tag_step(script: &str, tag: &str) -> bool {
 
 #[test]
 fn cpan_tag_step_accepts_matching_tags_only() {
-    let Some(script) = tag_step_script() else { return };
+    let Some(script) = tag_step_script() else {
+        return;
+    };
     assert!(run_tag_step(&script, "v0.2.0"));
     assert!(run_tag_step(&script, "perl-v0.2.0"));
     assert!(!run_tag_step(&script, "v0.2.1"));
