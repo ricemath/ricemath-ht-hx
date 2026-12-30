@@ -113,3 +113,29 @@
 9. The Ada crate `ada/` (`ricemath_ht_hx`, Ada 2022) ports the public API; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, and keep the Ada steps of `tools/gate.sh` green (they build in `target/ada`; later Ada rows do not edit the gate). Write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");` with a reason, or `pragma Warnings (Off, "<text>", Reason => "<reason>");`. Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
 
 9. The Java package `java/` (`com.ricemath.hthx`) binds the C library with the Foreign Function and Memory API (Java 22 or later, no JNI, no other package); Java rows edit only `java/` (the document row also `README.md`), keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, plain-Java tests with a `main`, `javadoc -Xdoclint:all` without a warning).
+
+## One file for each writer
+
+Many tasks run side by side, and two tasks never write the same file. The folder NAME.d/ makes the file NAME.EXT:
+`python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
+Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
+a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
+
+| For | Your file |
+|---|---|
+| a source that was read | `PROVENANCE.d/WRITER.KEY.md` (one table row) and `docs/bibliography/works.d/WRITER.KEY.toml` |
+| a remark on the sources | `PROVENANCE.d/WRITER.md` |
+| the change log | `CHANGELOG.d/WRITER.md` (lines that start with `- `) |
+| the register of the functions | `docs/bibliography/functions.d/WRITER.toml` |
+| a function with no source | `docs/missing-citations.d/WRITER.txt` (`name<TAB>reason`; `-name` removes a line of another file) |
+| lint exceptions | `tools/lint/baseline.d/WRITER.txt` (`PATH COUNT`; `-PATH` removes a line) |
+| a gate step | `tools/gate.d/NN-WRITER.sh` |
+| the rules of a language folder | `AGENTS.md` in that folder |
+
+A function cites only works of its own WRITER, of `seed` or of the frame. When another module has the source already, write your
+own file with the same KEY; the join keeps one. src/lib.rs, Cargo.toml, Cargo.lock, README.md, the pages in docs/ and this file have no part: only a
+task whose text names the file changes it, and two such tasks never run at the same time. A task for a new module needs a task
+before it that adds the empty module to src/lib.rs.
+`cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran. A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (`std::process::Command`, `current_dir` `CARGO_MANIFEST_DIR`); it does not use `include_str!` or read a joined file with `read_to_string`. A test that reads files outside of the package gets a line `"!/tests/NAME.rs"` in `include` of Cargo.toml when it cannot pass in the package.
+After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
+git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.

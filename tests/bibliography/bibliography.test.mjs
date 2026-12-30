@@ -88,9 +88,19 @@ test("a direct ref with no locator fails", () => {
   fails(sample({ "docs/bibliography/functions.toml": f }), "locator");
 });
 
-test("a written file that differs from --write fails", () => {
+test("a rustdoc that differs from --write fails", () => {
+  const root = sample();
+  const path = join(root, "src/s.rs");
+  writeFileSync(path, readFileSync(path, "utf8").replace("Status: complete", "Status: edited"));
+  fails(root, "s.rs", "--write");
+});
+
+test("--check writes the two files that are not in git and does not compare them", () => {
   const root = sample();
   const path = join(root, "docs/pages/bibliography.md");
-  writeFileSync(path, readFileSync(path, "utf8") + "edited by hand\n");
-  fails(root, "bibliography.md", "--write");
+  const good = readFileSync(path, "utf8");
+  writeFileSync(path, good + "edited by hand\n");
+  const r = run(root, "--check");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(readFileSync(path, "utf8"), good);
 });

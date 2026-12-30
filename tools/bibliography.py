@@ -3,8 +3,9 @@
 python3 -I tools/bibliography.py --check
     fail, with the name and what to write, when the register is wrong
 python3 -I tools/bibliography.py --write
-    write works.bib, the bibliography page, the `# References` part of each rustdoc,
-    the Sources line of docs/pages/functions.md and the README line
+    write works.bib, the bibliography page, the `# References` part of each rustdoc
+    and the Sources line of each function in docs/pages/functions.md
+    (--check writes works.bib and the page, which are not in git, and does not compare them)
 Options: --root DIR (default: the repository) and --scope FILE (repeatable; default: SCOPE below).
 Form of the files: docs/bibliography/README.md.
 """
@@ -16,6 +17,7 @@ import sys
 import tomllib
 from typing import NamedTuple
 
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 HERE = pathlib.Path(__file__).resolve().parent.parent
 SCOPE = [
     "src/batch/kernel.rs", "src/correction.rs", "src/crossflow_both_mixed_f.rs",
@@ -269,7 +271,9 @@ def check(root: pathlib.Path, scope: list[str]) -> list[str]:
     errors += check_specs(root, works, functions)
     for rel, text in render(reg, scope, public).items():
         path = root / rel
-        if not path.is_file() or path.read_text() != text:
+        if rel in MADE:
+            path.write_text(text)
+        elif not path.is_file() or path.read_text() != text:
             errors.append(
                 f"{rel}: differs from what --write gives; "
                 f"run python3 -I tools/bibliography.py --write",
@@ -359,9 +363,6 @@ def render(reg: Reg, scope: list[str], public: dict) -> dict[str, str]:
     pages = reg.root / "docs/pages/functions.md"
     if pages.is_file():
         out["docs/pages/functions.md"] = sources_lines(reg, pages.read_text())
-    readme = reg.root / "README.md"
-    if readme.is_file():
-        out["README.md"] = readme_line(readme.read_text(), reg.functions, reg.gaps, public)
     return out
 
 
@@ -452,20 +453,6 @@ def sources_lines(reg: Reg, text: str) -> str:
             out += ["", text]
         i += 1
     return "\n".join(out)
-
-
-def readme_line(text: str, functions: dict, gaps: dict, public: dict) -> str:
-    """Return the README with the bibliography line written."""
-    total = len(public)
-    done = sum(1 for n in public if lookup(functions, n) is not None and n not in gaps)
-    line = (
-        f"Sources and methods: {done} of {total} public functions in the checked modules have a "
-        f"complete source or derivation; the others are listed in the "
-        f"[bibliography](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/bibliography.md)."
-    )
-    return re.sub(
-        r"(?m)^<!-- bibliography -->\n.*\n", lambda _: f"<!-- bibliography -->\n{line}\n", text,
-    )
 
 
 def main() -> int:
