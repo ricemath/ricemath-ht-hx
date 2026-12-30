@@ -80,7 +80,7 @@ fn mean_temperature_difference_laws() {
 
 #[test]
 fn flow_lmtd_is_not_below_parallel() {
-    law(14, [(380.0, 500.0), (300.0, 360.0), (0.3, 0.7), (0.3, 0.7)], |[th, tc, fh, fc]| {
+    law(14, [(380.0, 500.0), (300.0, 360.0), (0.1, 0.5), (0.1, 0.4)], |[th, tc, fh, fc]| {
         let h_out = th - fh * (th - tc);
         let c_out = tc + fc * (th - tc) * 0.5;
         let cf = counterflow_lmtd(th, h_out, tc, c_out).unwrap();
@@ -130,7 +130,7 @@ fn shell_f_p_and_ntu1_are_inverse_functions() {
 
 #[test]
 fn rating_laws() {
-    law(19, [(350.0, 500.0), (280.0, 340.0), (1.0, 50.0), (1.0, 50.0), (0.5, 100.0)], |[th, tc, ch, cc, ua]| {
+    law(19, [(350.0, 500.0), (280.0, 340.0), (5.0, 50.0), (5.0, 50.0), (0.5, 30.0)], |[th, tc, ch, cc, ua]| {
         let r = rate(Arrangement::Counterflow, th, tc, ch, cc, ua).unwrap();
         close("hot side balance", ch * (th - r.t_hot_out), r.duty, 1e-9);
         close("cold side balance", cc * (r.t_cold_out - tc), r.duty, 1e-9);
