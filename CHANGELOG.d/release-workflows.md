@@ -1,0 +1,1 @@
+- Workflows: cpanm install step, setup-java 25, mkdir target before cpu-level, CPAN tag check strips v on both sides, release.yml fetches each Cargo.lock; new test tests/workflows_run_to_end.rs.
