@@ -12,5 +12,5 @@ cp target/release/libricemath_ht_hx_capi.so "$basics_tmp/pkg/lib/"
 python3 -I tools/c_pkg_config.py "$basics_tmp/pkg" ricemath_ht_hx_capi
 PKG_CONFIG_PATH="$basics_tmp/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_ht_hx_capi > "$basics_tmp/flags"
 # shellcheck disable=SC2046
-cc -std=c99 $(cat "$basics_tmp/flags") capi/tests/smoke.c -o "$basics_tmp/smoke"
+cc -std=c99 capi/tests/smoke.c -o "$basics_tmp/smoke" $(cat "$basics_tmp/flags")
 LD_LIBRARY_PATH="$basics_tmp/pkg/lib" "$basics_tmp/smoke"
