@@ -101,6 +101,7 @@ jobs:
         if: matrix.level != 'baseline'
         run: |
           mkdir -p notes
+          mkdir -p target
           rustc -O tests/c-archives/cpu.rs -o target/cpu-level
           short="v${LEVEL##*-v}"
           if target/cpu-level "$short"; then
