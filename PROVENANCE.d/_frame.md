@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.3.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
 | scipy (`scipy.special.gammainc`, `scipy.optimize.brentq`) | 1.16.3 | BSD-3-Clause | documentation | route X values of the crossflow series and its inverse; source not read |
 | Shah, R. K. and Sekulic, D. P., Fundamentals of Heat Exchanger Design | as published | book (cite, no text copied) | text | named by the plan as a source of the relations; not read for the seed (`read: none`), not on the machine of the seed session |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations (the effectiveness-NTU relations, the energy
 balance of two streams, the 1-2 shell-and-tube relation and its N-shell combination, the series solution of
