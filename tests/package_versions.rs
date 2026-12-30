@@ -7,7 +7,8 @@ fn version_in(text: &str, key: &str) -> String {
         .lines()
         .find(|l| l.trim_start().starts_with(key))
         .expect("version line");
-    line.split('"').nth(1).expect("quoted version").to_string()
+    let value = line.split_once(['=', ':']).expect("separator").1;
+    value.split('"').nth(1).expect("quoted version").to_string()
 }
 
 #[test]
