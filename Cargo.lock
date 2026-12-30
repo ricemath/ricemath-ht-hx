@@ -25,14 +25,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-ht-hx-capi"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ricemath-ht-hx",
 ]
 
 [[package]]
 name = "ricemath-ht-hx-wasm"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ricemath-ht-hx",
  "ricemath-ht-hx-capi",
