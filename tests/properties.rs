@@ -7,8 +7,8 @@ use ricemath_ht_hx::crossflow_mixed::{crossflow_cmax_mixed_effectiveness, crossf
 use ricemath_ht_hx::crossflow_mixed::{crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu};
 use ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness;
 use ricemath_ht_hx::flow::{counterflow_effectiveness, parallel_flow_effectiveness};
-use ricemath_ht_hx::flow::{phase_change_effectiveness, phase_change_ntu};
-use ricemath_ht_hx::flow_inverse::{counterflow_ntu, parallel_flow_ntu};
+use ricemath_ht_hx::flow::phase_change_effectiveness;
+use ricemath_ht_hx::flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
 use ricemath_ht_hx::lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
 use ricemath_ht_hx::rating::{effectiveness, ntu, rate};
 use ricemath_ht_hx::shell_f_h::{shell_f_ntu1, shell_f_p};
