@@ -699,3 +699,14 @@ fn every_pinned_scalar_function_is_public() {
     }
     assert_ne!(batch::batch_kernel(), "");
 }
+
+/// Every ricemath library uses one libm version, so two of them can be used together.
+#[test]
+fn libm_version_is_exact() {
+    let text = fs::read_to_string(format!("{ROOT}/Cargo.toml")).unwrap();
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(line.contains("\"=0.2.16\""), "libm must be =0.2.16: {line}");
+}
