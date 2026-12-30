@@ -232,8 +232,7 @@ fn run_tag_step(script: &str, tag: &str) -> bool {
         .env("TAG_REF", tag)
         .env("GITHUB_ENV", &env_file)
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+        .is_ok_and(|s| s.success());
     let _ = fs::remove_dir_all(&dir);
     ok
 }
