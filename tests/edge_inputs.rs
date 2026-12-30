@@ -246,3 +246,4 @@ fn batch_wrong_lengths() {
 // not here: error_kind: C-only helper, no number argument
 // not here: error_kind_name: C-only helper, no number argument
 // not here: version: C-only helper, no argument
+// not here: batch_kernel: helper that selects a kernel, no number argument to sweep

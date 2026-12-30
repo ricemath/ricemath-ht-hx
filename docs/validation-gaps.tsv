@@ -2,3 +2,4 @@
 error_kind	gives a number code, no calculation
 error_kind_name	gives a text
 version	gives a text
+batch_kernel	gives a kernel name, no calculation
