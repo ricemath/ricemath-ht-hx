@@ -367,7 +367,7 @@ C functions with no Kotlin call (the file `kotlin/not-in-this-package.tsv` gives
 
 ## Release notes
 
-No release yet.
+Install the Kotlin package with the Gradle command shown in Install.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

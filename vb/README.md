@@ -887,7 +887,7 @@ The Rust functions that work on number types are not in Visual Basic, because .N
 
 ## Release notes
 
-No release yet.
+Install the package with `dotnet add package RiceMath.HtHx` as shown above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
