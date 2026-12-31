@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-ht-hx/blob/main/"
@@ -255,6 +256,15 @@ def self_test_registry_absence(page: str, reference: dict[str, str]) -> None:
         assert any("registry absence claim" in item and "sample.md" in item for item in results)
 
 
+def self_test_section_edges(page: str, faults: Callable[[str], list[str]]) -> None:
+    """Given malformed sections, check omission and code-fence handling."""
+    omitted = "Not in this language: rafter_length\n### other"
+    assert not faults(page.replace("### rafter_length", omitted))
+    assert faults(page.replace("### rafter_length", "```\n### rafter_length") + "\n```")
+    assert faults(page + "\n### rafter_length\n\n**In plain words:** Changed.")
+    assert faults(page + "\n## Technical notes\n### rafter_length\nChanged.")
+
+
 def self_test() -> None:
     """Given marked pages, reject each broken contract and accept language spellings."""
     reference = {"rafterlength": "Tells you how long to cut a rafter."}
@@ -278,11 +288,7 @@ def self_test() -> None:
         assert not faults(page + "\n## Technical notes\n" + text)
     self_test_registry_absence(page, reference)
     assert faults(page + "\n## Technical notes\nfixture\n## Later\n")
-    omitted = "Not in this language: rafter_length\n### other"
-    assert not faults(page.replace("### rafter_length", omitted))
-    assert faults(page.replace("### rafter_length", "```\n### rafter_length") + "\n```")
-    assert faults(page + "\n### rafter_length\n\n**In plain words:** Changed.")
-    assert faults(page + "\n## Technical notes\n### rafter_length\nChanged.")
+    self_test_section_edges(page, faults)
     assert not plain("**In plain words:**\n\n**Inputs:** values")
     assert not check_page("sample.md", "Unmarked page", reference, set(reference))
     expected = [("one", "body\n"), ("two", "body")]
