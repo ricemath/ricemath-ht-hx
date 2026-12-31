@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+crossflow_cmax_mixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+crossflow_cmin_mixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+crossflow_both_mixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+crossflow_cmax_mixed_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5	
+crossflow_cmin_mixed_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5	
+crossflow_both_mixed_peak	yes	native	yes	rounded	yes		0.5_f64	
+crossflow_both_mixed_ntu	yes	native	yes	rounded	yes		0.0_f64, 0.5	

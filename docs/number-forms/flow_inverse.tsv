@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+counterflow_ntu	yes	native	yes	rounded	yes		0.75_f64, 1.0	
+parallel_flow_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5	
+phase_change_ntu	yes	native	yes	rounded	yes		0.5_f64	

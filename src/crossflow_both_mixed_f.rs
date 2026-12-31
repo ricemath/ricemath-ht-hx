@@ -94,3 +94,8 @@ pub fn crossflow_both_mixed_correction_factor<T: Float>(p: T, r: T) -> Result<T,
     let ntu_b = crossflow_both_mixed_ntu(v, cr)?;
     value(ntu_c / ntu_b)
 }
+
+#[rustfmt::skip]
+#[path = "generated/crossflow_both_mixed_f.rs"]
+mod forms;
+pub use forms::*;

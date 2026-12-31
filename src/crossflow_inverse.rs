@@ -106,3 +106,8 @@ pub fn crossflow_unmixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, Err
     }
     value(solve_monotone(f, T::ZERO, T::ONE, Grow::Up, effectiveness)?)
 }
+
+#[rustfmt::skip]
+#[path = "generated/crossflow_inverse.rs"]
+mod forms;
+pub use forms::*;

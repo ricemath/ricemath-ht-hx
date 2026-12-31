@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+crossflow_both_mixed_correction_factor	yes	native	yes	rounded	yes		0.3_f64, 0.5	

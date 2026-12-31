@@ -233,3 +233,8 @@ pub fn shell_f_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     counter_ntu_p(p, r)?;
     Ok(T::ONE)
 }
+
+#[rustfmt::skip]
+#[path = "generated/shell_f_h.rs"]
+mod forms;
+pub use forms::*;
