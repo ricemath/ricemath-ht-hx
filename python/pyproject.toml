@@ -50,3 +50,4 @@ module-name = "pyrmathhthx._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathhthx"]
 locked = true
+include = [{ path = "pyrmathhthx/assistant.json", format = ["sdist", "wheel"] }]  # data for the MCP server
