@@ -1078,7 +1078,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 ## Release notes
 
 - Rust 0.1.0 and 0.1.1 (2026-12-08) set the calculations that this library holds. They are all in this page.
-- This language has no release of its own today.
+- Install the Java package with the Maven or Gradle declaration shown above.
 - The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).
 
 ## Help
