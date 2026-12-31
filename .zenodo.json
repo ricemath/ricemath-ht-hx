@@ -4,10 +4,19 @@
   "upload_type": "software",
   "creators": [
     {
-      "name": "Rice, Kevin J."
+      "name": "Rice, Kevin J.",
+      "orcid": ""
     }
   ],
   "license": "MIT OR Apache-2.0",
-  "keywords": ["heat-exchanger", "ntu", "lmtd", "heat-transfer", "no-std"],
-  "description": "Heat exchanger relations for f32 and f64: effectiveness-NTU for counterflow, parallel flow, shell-and-tube and crossflow, LMTD with the F correction factor, and rating."
+  "keywords": [
+    "heat-exchanger",
+    "ntu",
+    "lmtd",
+    "heat-transfer",
+    "no-std"
+  ],
+  "description": "Heat exchanger relations for f32 and f64: effectiveness-NTU for counterflow, parallel flow, shell-and-tube and crossflow, LMTD with the F correction factor, and rating.",
+  "doi": "",
+  "publication_date": ""
 }
