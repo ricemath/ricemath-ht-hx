@@ -3,3 +3,4 @@ I will add only the missing language declarations or documentation and regenerat
 I will run focused checks for the changed files; the factory runs the full gate after this session.
 Both version interfaces are absent; I will implement a COBOL pointer-return paragraph and an XLL text UDF, with runtime checks against the existing version sources.
 The COBOL test failed before implementation because both version copybooks were absent. Both interfaces are now written; regenerated coverage removes only the version line. Focused runtime and lint checks are starting.
+Coverage and its self-test pass; the gap diff removes exactly `version: cobol excel-xll` and adds nothing. mw-test cannot collect Rust tests here, so I am using the focused Cargo test command and the existing XLL registration/replay harness directly.
