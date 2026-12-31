@@ -154,3 +154,20 @@ fn list_names_present_languages_without_running_tools() {
     assert!(out.status.success(), "{out:?}");
     assert_eq!(String::from_utf8_lossy(&out.stdout), "wasm\ncobol\n");
 }
+
+#[test]
+fn gate_retains_excel_eslint_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        eprintln!("no tools/ folder here; Excel ESLint gate check skipped");
+        return;
+    }
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("tools/gate.sh is missing");
+    assert!(
+        gate.lines().any(|line| {
+            line.trim()
+                == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+        }),
+        "the gate must retain the Excel ESLint command with its configuration and strict warning limit"
+    );
+}
