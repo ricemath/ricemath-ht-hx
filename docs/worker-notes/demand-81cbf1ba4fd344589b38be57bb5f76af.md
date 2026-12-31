@@ -1,3 +1,4 @@
 - Plan: write tools/gen_number_forms.py from the task text (spaces for indent, equal to expand -i -t 4), verify sha256.
 - Then add gate step (tools/gate.sh or tools/gate.d/12-number-forms.sh if joined), AGENTS.md section, CHANGELOG entry.
 - Run only focused checks (--check, sha256, lint of changed files); no whole gate.
+- file written; checking sha and --check
