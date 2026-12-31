@@ -1,4 +1,0 @@
-- Plan: fix the clippy findings in capi/tests/soname.rs (ptr_arg, map_unwrap_or, print_stdout) without lint exceptions.
-- Edited soname.rs: &Path params, map_or_else, writeln to stdout.
-- Next: focused clippy on ricemath-ht-hx-capi, then run soname test, commit.
-- fmt applied, clippy + soname tests pass. Committing.
