@@ -1,0 +1,1 @@
+- Added docs/pages/examples.md with worked examples; tests/examples_page.rs checks their code and printed results.
