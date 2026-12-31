@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn crossflow_both_mixed_ntu_forms() {
-        assert_eq!(crossflow_both_mixed_ntu_ratio(0_i64, (1, 2)), super::super::crossflow_both_mixed_ntu(0.0, 0.5));
+        assert_eq!(crossflow_both_mixed_ntu_ratio((2, 5), (1, 2)), super::super::crossflow_both_mixed_ntu(0.4, 0.5));
         let big = crossflow_both_mixed_ntu_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("effectiveness")));
     }

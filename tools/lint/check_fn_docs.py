@@ -133,6 +133,9 @@ def main() -> int:
     """Report every missing function section and fail if any are absent."""
     count = 0
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation of their plain function.
+        if path.is_relative_to(ROOT / "src/generated"):
+            continue
         for line, message in check_source(path.read_text(encoding="utf-8")):
             print(f"{path.relative_to(ROOT)}:{line}: {message}")
             count += 1

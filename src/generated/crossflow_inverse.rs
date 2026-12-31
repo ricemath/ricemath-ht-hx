@@ -18,4 +18,10 @@ pub fn crossflow_unmixed_ntu_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn crossflow_unmixed_ntu_forms() {
+        assert_eq!(crossflow_unmixed_ntu_ratio((2, 5), (1, 2)), super::super::crossflow_unmixed_ntu(0.4, 0.5));
+        let big = crossflow_unmixed_ntu_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("effectiveness")));
+    }
 }

@@ -96,6 +96,13 @@ mod tests {
     }
 
     #[test]
+    fn shell_j_ntu1_forms() {
+        assert_eq!(shell_j_ntu1_ratio((2, 5), (1, 2)), super::super::shell_j_ntu1(0.4, 0.5));
+        let big = shell_j_ntu1_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
     fn shell_j_correction_factor_forms() {
         assert_eq!(shell_j_correction_factor_ratio((2, 5), 1_i64), super::super::shell_j_correction_factor(0.4, 1.0));
         let big = shell_j_correction_factor_ratio(9_007_199_254_740_993_i64, 1_i64);
@@ -110,6 +117,13 @@ mod tests {
     }
 
     #[test]
+    fn shell_x_ntu1_forms() {
+        assert_eq!(shell_x_ntu1_ratio((2, 5), (1, 2)), super::super::shell_x_ntu1(0.4, 0.5));
+        let big = shell_x_ntu1_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
     fn shell_x_correction_factor_forms() {
         assert_eq!(shell_x_correction_factor_ratio((2, 5), (1, 2)), super::super::shell_x_correction_factor(0.4, 0.5));
         let big = shell_x_correction_factor_ratio(9_007_199_254_740_993_i64, (1, 2));
@@ -121,6 +135,13 @@ mod tests {
         assert_eq!(shell_j2_p_ratio(1_i64, 0_i64), super::super::shell_j2_p(1.0, 0.0));
         let big = shell_j2_p_ratio(9_007_199_254_740_993_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("ntu1")));
+    }
+
+    #[test]
+    fn shell_j2_ntu1_forms() {
+        assert_eq!(shell_j2_ntu1_ratio((2, 5), (1, 2)), super::super::shell_j2_ntu1(0.4, 0.5));
+        let big = shell_j2_ntu1_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]

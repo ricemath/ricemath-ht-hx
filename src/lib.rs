@@ -111,25 +111,48 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 
 // Every public function, at the crate root. Names are unique (design point C4).
-pub use correction::{shell_tube_correction_factor, shell_tube_max_p};
-pub use crossflow_inverse::crossflow_unmixed_ntu;
+pub use correction::{
+    shell_tube_correction_factor, shell_tube_correction_factor_ratio, shell_tube_max_p,
+    shell_tube_max_p_ratio,
+};
+pub use crossflow_inverse::{crossflow_unmixed_ntu, crossflow_unmixed_ntu_ratio};
 pub use crossflow_mixed::{
-    crossflow_both_mixed_effectiveness, crossflow_cmax_mixed_effectiveness,
-    crossflow_cmax_mixed_ntu, crossflow_cmin_mixed_effectiveness, crossflow_cmin_mixed_ntu,
+    crossflow_both_mixed_effectiveness, crossflow_both_mixed_effectiveness_ratio,
+    crossflow_cmax_mixed_effectiveness, crossflow_cmax_mixed_effectiveness_ratio,
+    crossflow_cmax_mixed_ntu, crossflow_cmax_mixed_ntu_ratio, crossflow_cmin_mixed_effectiveness,
+    crossflow_cmin_mixed_effectiveness_ratio, crossflow_cmin_mixed_ntu,
+    crossflow_cmin_mixed_ntu_ratio,
 };
-pub use crossflow_unmixed::crossflow_unmixed_effectiveness;
+pub use crossflow_unmixed::{
+    crossflow_unmixed_effectiveness, crossflow_unmixed_effectiveness_ratio,
+};
 pub use flow::{
-    counterflow_effectiveness, parallel_flow_effectiveness, phase_change_effectiveness,
+    counterflow_effectiveness, counterflow_effectiveness_ratio, parallel_flow_effectiveness,
+    parallel_flow_effectiveness_ratio, phase_change_effectiveness,
+    phase_change_effectiveness_ratio,
 };
-pub use flow_inverse::{counterflow_ntu, parallel_flow_ntu, phase_change_ntu};
-pub use lmtd::{counterflow_lmtd, log_mean_temperature_difference, parallel_flow_lmtd};
-pub use rating::{effectiveness, rate};
-pub use shell_f_h::{shell_f_correction_factor, shell_f_ntu1, shell_f_p};
+pub use flow_inverse::{
+    counterflow_ntu, counterflow_ntu_ratio, parallel_flow_ntu, parallel_flow_ntu_ratio,
+    phase_change_ntu, phase_change_ntu_ratio,
+};
+pub use lmtd::{
+    counterflow_lmtd, counterflow_lmtd_ratio, log_mean_temperature_difference,
+    log_mean_temperature_difference_ratio, parallel_flow_lmtd, parallel_flow_lmtd_ratio,
+};
+pub use rating::{effectiveness, effectiveness_ratio, rate, rate_ratio};
+pub use shell_f_h::{
+    shell_f_correction_factor, shell_f_correction_factor_ratio, shell_f_ntu1, shell_f_ntu1_ratio,
+    shell_f_p, shell_f_p_ratio,
+};
 pub use shell_j_x::{
-    shell_j_correction_factor, shell_j_ntu1, shell_j_p, shell_j2_correction_factor, shell_j2_ntu1,
-    shell_j2_p, shell_x_correction_factor, shell_x_ntu1, shell_x_p,
+    shell_j_correction_factor, shell_j_correction_factor_ratio, shell_j_ntu1, shell_j_ntu1_ratio,
+    shell_j_p, shell_j_p_ratio, shell_j2_correction_factor, shell_j2_correction_factor_ratio,
+    shell_j2_ntu1, shell_j2_ntu1_ratio, shell_j2_p, shell_j2_p_ratio, shell_x_correction_factor,
+    shell_x_correction_factor_ratio, shell_x_ntu1, shell_x_ntu1_ratio, shell_x_p, shell_x_p_ratio,
 };
-pub use shell_tube::{shell_tube_effectiveness, shell_tube_ntu};
+pub use shell_tube::{
+    shell_tube_effectiveness, shell_tube_effectiveness_ratio, shell_tube_ntu, shell_tube_ntu_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
