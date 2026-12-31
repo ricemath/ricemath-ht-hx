@@ -241,6 +241,20 @@ def check_marked_language_pages() -> None:
         assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
 
 
+def self_test_registry_absence(page: str, reference: dict[str, str]) -> None:
+    """Given registry absence wording, reject each supported registry name."""
+    for sentence in (
+        "The package is not on NuGet yet.",
+        "The package is not in Maven Central.",
+        "The package is not on npm.",
+        "The package is not on CPAN.",
+        "The package is not on PyPI.",
+        "The crate is not in crates.io.",
+    ):
+        results = check_page("sample.md", page + "\n" + sentence, reference, set(reference))
+        assert any("registry absence claim" in item and "sample.md" in item for item in results)
+
+
 def self_test() -> None:
     """Given marked pages, reject each broken contract and accept language spellings."""
     reference = {"rafterlength": "Tells you how long to cut a rafter."}
@@ -262,16 +276,7 @@ def self_test() -> None:
     for text in BANNED:
         assert any("banned text" in item for item in faults(page + "\n" + text.upper()))
         assert not faults(page + "\n## Technical notes\n" + text)
-    for sentence in (
-        "The package is not on NuGet yet.",
-        "The package is not in Maven Central.",
-        "The package is not on npm.",
-        "The package is not on CPAN.",
-        "The package is not on PyPI.",
-        "The crate is not in crates.io.",
-    ):
-        results = faults(page + "\n" + sentence)
-        assert any("registry absence claim" in item and "sample.md" in item for item in results)
+    self_test_registry_absence(page, reference)
     assert faults(page + "\n## Technical notes\nfixture\n## Later\n")
     omitted = "Not in this language: rafter_length\n### other"
     assert not faults(page.replace("### rafter_length", omitted))
