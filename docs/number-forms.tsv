@@ -1,0 +1,53 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch	p_and_r_batch	yes	native	-	rounded	yes		&[20.0], &[40.0], &[100.0], &[80.0], &mut [Ok([0.0; 2]); 1]	uncertain: the result is a batch of results, not one number
+correction	shell_tube_correction_factor	yes	native	yes	rounded	yes		0.5_f64, 1.0, 1	
+correction	shell_tube_max_p	yes	native	yes	rounded	yes		1.0_f64, 1	
+correction	correction_factor	yes	native	yes	rounded	yes		Arrangement::ParallelFlow, 0.25_f64, 0.5	
+crossflow_both_mixed_f	crossflow_both_mixed_correction_factor	yes	native	yes	rounded	yes		0.3_f64, 0.5	
+crossflow_inverse	crossflow_unmixed_ntu	yes	native	yes	rounded	yes		0.4_f64, 0.5	
+crossflow_mixed	crossflow_cmax_mixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+crossflow_mixed	crossflow_cmin_mixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+crossflow_mixed	crossflow_both_mixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+crossflow_mixed	crossflow_cmax_mixed_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5	
+crossflow_mixed	crossflow_cmin_mixed_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5	
+crossflow_mixed	crossflow_both_mixed_peak	yes	native	yes	rounded	yes		0.5_f64	
+crossflow_mixed	crossflow_both_mixed_ntu	yes	native	yes	rounded	yes		0.4_f64, 0.5	
+crossflow_unmixed	crossflow_unmixed_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.0	
+crossflow_unmixed	crossflow_unmixed_effectiveness_approx	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+flow	counterflow_effectiveness	yes	native	yes	rounded	yes		3.0_f64, 1.0	
+flow	parallel_flow_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+flow	phase_change_effectiveness	yes	native	yes	rounded	yes		2.0_f64	
+flow	counterflow_temperatures_at	yes	native	yes	rounded	yes		100.0_f64, 20.0, 1.0, 1.0, 3.0, 0.0	
+flow	parallel_flow_temperatures_at	yes	native	yes	rounded	yes		100.0_f64, 20.0, 1.0, 1.0, 0.0, 1.0	
+flow_inverse	counterflow_ntu	yes	native	yes	rounded	yes		0.75_f64, 1.0	
+flow_inverse	parallel_flow_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5	
+flow_inverse	phase_change_ntu	yes	native	yes	rounded	yes		0.5_f64	
+lmtd	log_mean_temperature_difference	yes	native	yes	rounded	yes		60.0_f64, 60.0	
+lmtd	counterflow_lmtd	yes	native	yes	rounded	yes		100.0_f64, 80.0, 20.0, 40.0	
+lmtd	parallel_flow_lmtd	yes	native	yes	rounded	yes		100.0_f64, 80.0, 20.0, 40.0	
+lmtd	p_and_r	yes	native	yes	rounded	yes		20.0_f64, 40.0, 100.0, 80.0	
+lmtd	mean_temperature_difference	yes	native	yes	-	-		Arrangement::Counterflow, 100.0_f64, 80.0, 20.0, 40.0	ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form
+lmtd	ua_from_temperatures	yes	native	yes	-	-		Arrangement::Counterflow, 100.0_f64, 80.0, 20.0, 40.0, 120.0	ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form
+rating	effectiveness	yes	native	yes	rounded	yes		Arrangement::Counterflow, 1.0_f64, 1.0	
+rating	rate	yes	native	yes	rounded	yes		Arrangement::Counterflow, 100.0_f64, 20.0, 2.0, 2.0, 2.0	
+rating	ntu	yes	native	yes	rounded	yes		Arrangement::Counterflow, 0.5_f64, 1.0	
+rating	size_ua	yes	native	yes	rounded	yes		Arrangement::Counterflow, 80.0_f64, 20.0, 100.0, 100.0, 3000.0	
+shell_f_h	shell_f_p	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+shell_f_h	shell_f_ntu1	yes	native	yes	rounded	yes		0.5_f64, 1.0	
+shell_f_h	shell_f_correction_factor	yes	native	yes	exact	yes	1	0.5_f64, 1.0	
+shell_j_x	shell_j_p	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+shell_j_x	shell_j_ntu1	yes	native	yes	rounded	yes		0.4_f64, 0.5	
+shell_j_x	shell_j_correction_factor	yes	native	yes	rounded	yes		0.4_f64, 1.0	
+shell_j_x	shell_x_p	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+shell_j_x	shell_x_ntu1	yes	native	yes	rounded	yes		0.4_f64, 0.5	
+shell_j_x	shell_x_correction_factor	yes	native	yes	rounded	yes		0.4_f64, 0.5	
+shell_j_x	shell_j2_p	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+shell_j_x	shell_j2_ntu1	yes	native	yes	rounded	yes		0.4_f64, 0.5	
+shell_j_x	shell_j2_correction_factor	yes	native	yes	rounded	yes		0.3_f64, 1.0	
+shell_tube	shell_tube_effectiveness	yes	native	yes	rounded	yes		2.0_f64, 0.5, 2	
+shell_tube	shell_tube_ntu	yes	native	yes	rounded	yes		0.5_f64, 0.5, 2	
+shell_tube	series_counterflow_effectiveness	yes	native	yes	rounded	yes		0.25_f64, 0.5, 1	
+shell_tube	series_counterflow_unit_effectiveness	yes	native	yes	rounded	yes		0.25_f64, 0.5, 1	
+shell_tube	series_parallel_effectiveness	yes	native	yes	rounded	yes		0.25_f64, 0.5, 1	
+shell_tube	series_parallel_unit_effectiveness	yes	native	yes	rounded	yes		0.25_f64, 0.5, 1	
