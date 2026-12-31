@@ -43,7 +43,7 @@ W="-Wall -Wextra -Wpedantic -Werror"
 
 lint_wasm() {
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files: nothing to check"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi

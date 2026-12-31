@@ -1,0 +1,1 @@
+- Gate: a missing program, Rust target, module or component now prints `MISSING TOOL: name` and ends the run with exit code 1. One function at the start of `tools/gate.sh` names all missing tools at one time. The language gates of Kotlin, PHP, Swift and Visual Basic fail the same way, and the gnatprove step no longer says SKIPPED.

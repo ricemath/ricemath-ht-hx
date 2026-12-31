@@ -25,34 +25,59 @@ J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+# Every missing program, Rust target, module or component is named at once; the run ends with code 1.
+MISSING_COUNT=0
+note_missing() { printf 'MISSING TOOL: %s\n' "$1" >&2; MISSING_COUNT=$((MISSING_COUNT + 1)); }
+# check_tools NAME...: prints "MISSING TOOL: name" for each program that is not on PATH; fails when one is.
+check_tools() {
+  local tool status=0
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || { note_missing "$tool"; status=1; }
+  done
+  return "$status"
+}
+check_target() {
+  case $'\n'"$1"$'\n' in
+    *$'\n'"$2"$'\n'*) ;;
+    *) note_missing "Rust target $2 (rustup target add $2)" ;;
   esac
 }
+# The gnatcheck tool lives in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet eslint g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc jar maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prettier prove python3 R Rscript ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-for module in typescript typescript-eslint @types/node; do
-  node -e 'require("node:module").createRequire(process.argv[1] + "/package.json").resolve(process.argv[2] + "/package.json")' \
-    "$JS_TOOLS" "$module" >/dev/null 2>&1 || fail "required Node module $module is missing"
-done
-require_target aarch64-unknown-linux-gnu
-require_target thumbv7em-none-eabihf
-require_target wasm32-unknown-unknown
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+check_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet eslint g++ gcc gnatcheck gnatprove go gofumpt goimports \
+  golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
+  php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift tsc || true
+if command -v node >/dev/null 2>&1; then
+  for module in typescript typescript-eslint @types/node; do
+    node -e 'require("node:module").createRequire(process.argv[1] + "/package.json").resolve(process.argv[2] + "/package.json")' \
+      "$JS_TOOLS" "$module" >/dev/null 2>&1 || note_missing "Node module $module"
+  done
+fi
+if command -v rustup >/dev/null 2>&1; then
+  INSTALLED_TARGETS=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
+    check_target "$INSTALLED_TARGETS" "$target"
+  done
+fi
+if command -v perl >/dev/null 2>&1; then
+  perl -MFFI::Platypus -e1 >/dev/null 2>&1 || note_missing "Perl module FFI::Platypus"
+  perl -MTest2::V0 -e1 >/dev/null 2>&1 || note_missing "Perl module Test2::V0"
+fi
+if command -v Rscript >/dev/null 2>&1; then
+  Rscript -e 'library(testthat)' >/dev/null 2>&1 || note_missing "R package testthat"
+fi
+if command -v python3 >/dev/null 2>&1; then
+  python3 -c 'import pytest' >/dev/null 2>&1 || note_missing "Python module pytest"
+fi
+if command -v cargo >/dev/null 2>&1; then
+  cargo fmt --version >/dev/null 2>&1 || note_missing "Rust component rustfmt"
+  cargo clippy --version >/dev/null 2>&1 || note_missing "Rust component clippy"
+fi
+[ "$MISSING_COUNT" -eq 0 ] || exit 1
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -339,7 +364,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files: nothing to lint"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -544,11 +569,6 @@ grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml v
 
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
-# The gnatcheck tool lives in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-  export PATH
-fi
 # The installed AUnit project (/usr/share/gpr/aunit.gpr) needs no other path.
 if [ -d /usr/share/gpr ]; then
   GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
@@ -557,28 +577,18 @@ fi
 ADA_STATUS_BEFORE=$(git status --porcelain --untracked-files=all -- ada)
 
 step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -q -P ada/ricemath_ht_hx.gpr
-else
-  fail "required tool gprbuild must be installed for the Ada library build"
-fi
+gprbuild -q -P ada/ricemath_ht_hx.gpr
 
 step "Ada: gnatprove level 2, silver, on the SPARK units (ada/)"
-if command -v gnatprove >/dev/null 2>&1; then
-  (cd ada && gnatprove -P ricemath_ht_hx.gpr --level=2 --mode=silver --report=fail -j2 --warnings=error)
-else
-  echo "SKIPPED: gnatprove"
-fi
+(cd ada && gnatprove -P ricemath_ht_hx.gpr --level=2 --mode=silver --report=fail -j2 --warnings=error)
 
 step "Ada: AUnit tests for Float and Long_Float (ada/)"
-if command -v gprbuild >/dev/null 2>&1; then
+if true; then # gprbuild is a checked tool
   if ! gprls -P aunit >/dev/null 2>&1 && ! [ -f /usr/share/gpr/aunit.gpr ]; then
     fail "AUnit is missing: gprbuild is installed but the project aunit.gpr was not found"
   fi
   gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr || fail "the AUnit tests did not build (AUnit)"
   (cd ada && "$ADA_OBJ/bin/test_runner")
-else
-  fail "required tool gprbuild must be installed for the Ada AUnit tests"
 fi
 [ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
@@ -586,9 +596,7 @@ step "Ada: every C uncertainty form has an Ada form (tools/check_ada_uncertainty
 python3 -I tools/check_ada_uncertainty.py || fail "a C uncertainty form has no Ada form (names above)"
 
 step "Ada: the uncertainty example of docs/ada.md, output as in the document"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  fail "required tool gprbuild must be installed for the Ada example"
-elif gprbuild -q -P ada/examples/hx_example.gpr; then
+if gprbuild -q -P ada/examples/hx_example.gpr; then
   "$ADA_OBJ/bin/hx_uncertain_example_main" > "$ADA_OBJ/uncertain_example.actual"
   awk '
     $0 == "<!-- output of ada/examples/hx_uncertain_example_main.adb -->" { marker = 1; next }
