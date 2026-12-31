@@ -114,9 +114,9 @@ fn the_gate_runs_the_coverage_check() {
 #[test]
 fn the_gate_requires_gprbuild_for_ada_checks() {
     let gate = read("tools/gate.sh");
-    assert!(gate.contains("required tool gprbuild must be installed for the Ada library build"));
-    assert!(gate.contains("required tool gprbuild must be installed for the Ada AUnit tests"));
-    assert!(gate.contains("required tool gprbuild must be installed for the Ada example"));
+    assert!(gate.contains("check_tools aarch64-linux-gnu-gcc"));
+    assert!(gate.contains("gprbuild gprls"));
+    assert!(gate.contains("MISSING TOOL: %s"));
     assert!(!gate.contains("SKIPPED: gprbuild"));
     assert!(!gate.contains("SKIPPED: AUnit"));
 }
