@@ -2,8 +2,7 @@
 
 ## Install
 
-The private XLL supports **64-bit Excel for Windows only**. It is not signed
-and not published. This add-in is never code-signed.
+The XLL supports **64-bit Excel for Windows only**. It is never code-signed.
 You build it and install it by hand, as shown below.
 
 ### Build

@@ -16,7 +16,7 @@ The package calls the C library through one MEX file (a compiled MATLAB and Octa
 
 ## Install
 
-The package is in this repository. It is in no package registry, and there is no File Exchange upload. Build it from a checkout.
+Build the package from this checkout.
 
 - Supported: Octave 8.0.0 or later, and MATLAB with a configured C compiler (`mex -setup C`).
 - Platform: the commands below are for Linux. Other platforms need their own Rust library file name and linker flags.
@@ -1784,7 +1784,7 @@ Plain calls do not change.
 
 ## Release notes
 
-- MATLAB and Octave have no release in a package registry. Build the package from a checkout (see Install).
+- Build the MATLAB and Octave package from this checkout (see Install).
 - The package follows the library version 0.1.2.
 - The library has these registry releases: Rust 0.1.1 and 0.1.0 (2026-12-08), Python 0.1.1 (2026-12-11), JavaScript and TypeScript 0.1.1 (2026-12-12).
 

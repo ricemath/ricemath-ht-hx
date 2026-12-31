@@ -34,6 +34,8 @@ fn read_text(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
 }
 
+// The shell script and the file modes exist only on Unix; Windows runs the other tests.
+#[cfg(unix)]
 // Given a fake maturin that refuses any licence copy in its folder, when build_sdist.sh runs,
 // then the script moves the copies aside, the archive is written, and the copies are back.
 #[test]

@@ -1,0 +1,1 @@
+- Repository: `.zenodo.json` has the version, keywords and description; the Excel add-in package has the crate version (0.1.2), and `tools/check_basics.py` checks it.

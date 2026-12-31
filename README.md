@@ -26,7 +26,7 @@ It also gives shell-and-tube correction factors, heat duty and outlet temperatur
 
 For Perl, run `cpanm Math::RiceMath::HtHx`. See [docs/perl.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/perl.md) for the steps.
 
-For Ada, the package is not in the Alire index yet. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md) for the steps from the source.
+For Ada, install with `alr with ricemath_ht_hx`. If the registry does not have this version, build it from source as shown in [docs/ada.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/ada.md).
 
 For Rust, run this command in your project:
 
@@ -3570,7 +3570,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx
   Calculations need no memory allocation.
 
 The repository also has a C library and bindings for Perl, MATLAB and Octave, and Excel.
-Build these from a checkout; they have no package-registry release.
+Build these from a checkout using the instructions on their linked pages.
 Install the Go module with `go get ricemath.com/ht-hx@latest`. Its package page is https://pkg.go.dev/ricemath.com/ht-hx.
 See [the Go build instructions](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/go.md).
 

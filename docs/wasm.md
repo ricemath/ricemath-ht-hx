@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-ht-hx-wasm`, not published) builds a WebAssembly module with a plain
+The workspace member `wasm/` (crate `ricemath-ht-hx-wasm`) builds a WebAssembly module with a plain
 C ABI. It has no import and no formula: each call goes to the core functions, with the error codes of `capi/`.
 ## Status
 
@@ -151,7 +151,7 @@ try {
 - The argument list has a limit of 16,777,216 values. A request above that
   limit returns status 100 (`bad_call`), rather than truncating.
 - A panic traps as a `WebAssembly.RuntimeError`; it is not caught as `HtHxError`.
-- The `@ricemath/ht-hx` package is on npm. The workspace crate `ricemath-ht-hx-wasm` is not published.
+- The `@ricemath/ht-hx` package is on npm. The workspace crate `ricemath-ht-hx-wasm` is a build-time module.
 
 ## Example
 
