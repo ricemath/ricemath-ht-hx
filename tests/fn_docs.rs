@@ -136,7 +136,7 @@ fn given_generated_and_handwritten_forms_when_checked_then_only_generated_docs_a
         .args([
             "-I",
             "-c",
-            r#"import pathlib, runpy, tempfile
+            r"import pathlib, runpy, tempfile
 checker = runpy.run_path('tools/lint/check_fn_docs.py')['main']
 with tempfile.TemporaryDirectory() as folder:
     root = pathlib.Path(folder)
@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert checker() == 0
     (root / 'src/plain.rs').write_text('pub fn handwritten_ratio() {}')
     assert checker() == 1
-"#,
+",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()

@@ -10,3 +10,5 @@ Initial generated tests exposed an unresolved Arrangement import in the LMTD wra
 48 generated tests pass, and workspace clippy with warnings denied passes. Running module fixture/property tests, plain-API pins, documentation checks, and the remaining focused lint commands.
 
 Module fixture/property tests and plain_signatures_and_results_are_pinned all passed; generator, fixture manifest, bibliography, spec/page/language coverage, Ruff, and lint-policy checks passed. Added a regression test proving only generated paths inherit documentation, while handwritten ratio functions still fail missing-doc checks.
+
+Final checks: all 48 generated tests also pass in no_std mode; API/spec and documentation source tests pass. Corrected a needless raw-string hash found by final Clippy, and reran Clippy and the changed documentation tests. The full gate remains for the factory as instructed.
