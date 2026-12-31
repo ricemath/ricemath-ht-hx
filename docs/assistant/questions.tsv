@@ -1,0 +1,37 @@
+What is the LMTD from the temperature differences at both ends	log_mean_temperature_difference
+Mean temperature difference from four temperatures with streams in opposite directions	counterflow_lmtd
+Mean temperature difference from four temperatures with both streams in the same direction	parallel_flow_lmtd
+Which heat share does my condenser reach	phase_change_effectiveness
+How big must a condenser be for a wanted heat share	phase_change_ntu
+Heat share of a shell and tube exchanger with two casings	shell_tube_effectiveness
+How many transfer units do I need for shell and tube casings	shell_tube_ntu
+Heat share of an air coil where neither stream mixes	crossflow_unmixed_effectiveness
+Quick approximate heat share of a crossflow device with unmixed streams	crossflow_unmixed_effectiveness_approx
+Heat share of a crossflow device with both fluids mixed	crossflow_both_mixed_effectiveness
+At what size does a fully mixed crossflow device stop improving	crossflow_both_mixed_peak
+Heat share of a counterflow heat exchanger	counterflow_effectiveness
+Heat share of a cocurrent heat exchanger	parallel_flow_effectiveness
+Required size of a counterflow exchanger for a wanted heat share	counterflow_ntu
+Required size of a parallel flow exchanger for a wanted heat share	parallel_flow_ntu
+Heat share of a row of equal units with streams in opposite order	series_counterflow_effectiveness
+Which heat share must each equal unit give in a row with streams in the same order	series_parallel_unit_effectiveness
+Which temperature does the hot stream have at a point inside a counterflow device	counterflow_temperatures_at
+Which temperature do the streams have at a point inside a parallel flow device	parallel_flow_temperatures_at
+How warm do both streams leave and how much heat moves	rate
+Which conductance do I need to move a wanted heat duty	size_ua
+Calculate the NTU from a wanted heat share for any arrangement	ntu
+Which P and R ratios come from four temperatures	p_and_r
+Conductance from measured temperatures and a known duty	ua_from_temperatures
+Corrected driving temperature difference for a chosen device from four temperatures	mean_temperature_difference
+Correction factor of the temperature difference for shell and tube casings	shell_tube_correction_factor
+Largest temperature ratio a shell and tube device can reach	shell_tube_max_p
+Correction factor for any flow arrangement	correction_factor
+Correction factor for crossflow with both fluids mixed	crossflow_both_mixed_correction_factor
+Heat share when my program picks the device type at run time	effectiveness
+Correction factor of a TEMA J shell with two tube passes	shell_j2_correction_factor
+Size of a TEMA F shell for a wanted P	shell_f_ntu1
+Pure crossflow TEMA X shell temperature ratio	shell_x_p
+Heat share when the larger stream mixes in crossflow	crossflow_cmax_mixed_effectiveness
+Required size when the smaller stream mixes in crossflow	crossflow_cmin_mixed_ntu
+Required size of an air coil with unmixed crossflow	crossflow_unmixed_ntu
+Heat share of a TEMA J shell with one tube pass	shell_j_p
