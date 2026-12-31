@@ -32,6 +32,7 @@ VERSIONS = {  # the version line of each package file
     "ada/alire.toml": r'^version\s*=\s*"([^"]+)"',
     "fortran/fpm.toml": r'^version\s*=\s*"([^"]+)"',
     "wasm/js/package.json": r'^\s*"version"\s*:\s*"([^"]+)"',
+    "excel/package.json": r'^\s*"version"\s*:\s*"([^"]+)"',
     "java/pom.xml": r"\A.*?<artifactId>ricemath[^<]*</artifactId>\s*<version>([^<]+)<",
     "csharp/src/*.csproj": r"<Version>([^<]+)<",
     "r/DESCRIPTION": r"^Version:\s*(\S+)",
