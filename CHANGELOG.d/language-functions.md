@@ -1,0 +1,1 @@
+- Gate: new step `tools/check_language_functions.py` compares each language folder with the C header (gaps in `tools/language_gaps.txt`, reasons in `docs/language-coverage.md`), and the header with the C library.
