@@ -186,7 +186,9 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
         f"{n}: {' '.join(sorted(x for x, m in now if m == n))}"
         for n in sorted({n for _, n in now})
     ]
-    head = "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
+    head = (
+        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
+    )
     path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
 
 
