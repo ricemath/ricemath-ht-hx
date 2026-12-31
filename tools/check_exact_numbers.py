@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import bisect
+import string
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -18,7 +19,7 @@ SCOPE_FILE = "tools/exact_scope.txt"
 CFG_TEST = "#[cfg(test)]"
 IDENT_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")
 IDENT_START = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_")
-DIGITS = frozenset("0123456789")
+DIGITS = frozenset(string.digits)
 MARKS = ("cited", "exact-ok")
 
 
