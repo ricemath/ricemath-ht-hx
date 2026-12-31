@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-ht-hx/blob/main/"
@@ -37,6 +38,10 @@ LANGUAGE_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/READ
                   "cobol/README.md", "kotlin/README.md", "php/README.md", "swift/README.md",
                   "vb/README.md")
 PREPARING = "<!-- package: in preparation -->"
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -83,6 +88,10 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
         for text, label in ((LANGUAGES, "Languages line"), (FOOTER, "footer"))
         if text not in source
     ]
+    faults.extend(
+        f"{path}: registry absence claim {match.group(0)!r}"
+        for match in REGISTRY_ABSENCE.finditer(source)
+    )
     if not special and "## Release notes" not in source.splitlines():
         faults.append(f"{path}: missing Release notes")
     main, marker, tail = source.partition("\n## Technical notes\n")
@@ -147,6 +156,29 @@ def check_finished(root: Path, source: str, path: str) -> list[str]:
     ]
 
 
+def check_install_order(root: Path) -> list[str]:
+    """Check registry install commands precede source-build fallback instructions."""
+    commands = {
+        "csharp/README.md": "dotnet add package RiceMath.HtHx",
+        "vb/README.md": "dotnet add package RiceMath.HtHx",
+        "java/README.md": "com.ricemath:ricemath-ht-hx:0.1.2",
+        "wasm/js/README.md": "npm install @ricemath/ht-hx",
+        "python/README.md": "pip install pyrmathhthx",
+        "docs/perl.md": "cpanm Math::RiceMath::HtHx",
+    }
+    faults = []
+    for name, command in commands.items():
+        page = root / name
+        if not page.is_file():
+            continue
+        source = page.read_text()
+        install = source.find(command)
+        fallback = source.find("If the registry does not have this version")
+        if fallback >= 0 and (install < 0 or install > fallback):
+            faults.append(f"{name}: install command must appear before source-build fallback")
+    return faults
+
+
 def check_uncertainty_guide(root: Path) -> list[str]:
     """Check the guide page on numbers with an uncertainty: order, links and banned text."""
     name = "docs/guide/numbers-with-an-uncertainty.md"
@@ -178,6 +210,7 @@ def check(root: Path) -> list[str]:
     source = path.read_text()
     reference = {}
     faults = check_uncertainty_guide(root)
+    faults.extend(check_install_order(root))
     rust_only = set()
     for heading, body in sections(source):
         if "**Availability:** Rust only." in body.splitlines():
@@ -209,6 +242,29 @@ def check_marked_language_pages() -> None:
         assert "<!-- user-page -->" in (ROOT / name).read_text().splitlines(), name
 
 
+def self_test_registry_absence(page: str, reference: dict[str, str]) -> None:
+    """Given registry absence wording, reject each supported registry name."""
+    for sentence in (
+        "The package is not on NuGet yet.",
+        "The package is not in Maven Central.",
+        "The package is not on npm.",
+        "The package is not on CPAN.",
+        "The package is not on PyPI.",
+        "The crate is not in crates.io.",
+    ):
+        results = check_page("sample.md", page + "\n" + sentence, reference, set(reference))
+        assert any("registry absence claim" in item and "sample.md" in item for item in results)
+
+
+def self_test_section_edges(page: str, faults: Callable[[str], list[str]]) -> None:
+    """Given malformed sections, check omission and code-fence handling."""
+    omitted = "Not in this language: rafter_length\n### other"
+    assert not faults(page.replace("### rafter_length", omitted))
+    assert faults(page.replace("### rafter_length", "```\n### rafter_length") + "\n```")
+    assert faults(page + "\n### rafter_length\n\n**In plain words:** Changed.")
+    assert faults(page + "\n## Technical notes\n### rafter_length\nChanged.")
+
+
 def self_test() -> None:
     """Given marked pages, reject each broken contract and accept language spellings."""
     reference = {"rafterlength": "Tells you how long to cut a rafter."}
@@ -230,12 +286,9 @@ def self_test() -> None:
     for text in BANNED:
         assert any("banned text" in item for item in faults(page + "\n" + text.upper()))
         assert not faults(page + "\n## Technical notes\n" + text)
+    self_test_registry_absence(page, reference)
     assert faults(page + "\n## Technical notes\nfixture\n## Later\n")
-    omitted = "Not in this language: rafter_length\n### other"
-    assert not faults(page.replace("### rafter_length", omitted))
-    assert faults(page.replace("### rafter_length", "```\n### rafter_length") + "\n```")
-    assert faults(page + "\n### rafter_length\n\n**In plain words:** Changed.")
-    assert faults(page + "\n## Technical notes\n### rafter_length\nChanged.")
+    self_test_section_edges(page, faults)
     assert not plain("**In plain words:**\n\n**Inputs:** values")
     assert not check_page("sample.md", "Unmarked page", reference, set(reference))
     expected = [("one", "body\n"), ("two", "body")]

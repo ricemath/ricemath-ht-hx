@@ -12,16 +12,16 @@ The library gives numbers that your program can use.
 
 ## Install
 
-Install `Math::RiceMath::HtHx` with cpanm. The CPAN release is at [https://metacpan.org/pod/Math::RiceMath::HtHx](https://metacpan.org/pod/Math::RiceMath::HtHx).
-
-- Step 1: Get the C library. Download a prebuilt `libricemath_ht_hx_capi.so` (Linux) or `libricemath_ht_hx_capi.dylib` (macOS) from [https://github.com/ricemath/ricemath-ht-hx/releases](https://github.com/ricemath/ricemath-ht-hx/releases). Or install it in a system library path.
-- Step 2: Set `RICEMATH_HT_HX_LIB` to the absolute path of the library file. If the library is in a system path, you do not need this step.
-- Step 3: Install the module:
+Install the module:
 
 ```sh
 cpanm Math::RiceMath::HtHx
 ```
 
+If the registry does not have this version, build it from the source:
+
+- Step 1: Get the C library. Download a prebuilt `libricemath_ht_hx_capi.so` (Linux) or `libricemath_ht_hx_capi.dylib` (macOS) from [https://github.com/ricemath/ricemath-ht-hx/releases](https://github.com/ricemath/ricemath-ht-hx/releases). Or install it in a system library path.
+- Step 2: Set `RICEMATH_HT_HX_LIB` to the absolute path of the library file. If the library is in a system path, you do not need this step.
 - The cpanm command also installs the Perl modules that the code needs. The tests need Test2::V0.
 
 ### Build from source
@@ -1775,7 +1775,7 @@ Plain calls do not change.
 ## Release notes
 
 - Rust 0.1.0 and 0.1.1 (2026-12-08) set the calculations that this library holds. They are all in this page.
-- This language has no release of its own today.
+- Install the Perl module with `cpanm Math::RiceMath::HtHx` as shown above.
 - The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).
 
 ## Help

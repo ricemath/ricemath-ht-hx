@@ -12,7 +12,9 @@ VBA in Office (Excel, Word and others) is not covered here. For Excel, read the 
 
 ## Install
 
-The package is not on NuGet. Build it from the source in this repository.
+Install the package with `dotnet add package RiceMath.HtHx`.
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library:
 
@@ -885,7 +887,7 @@ The Rust functions that work on number types are not in Visual Basic, because .N
 
 ## Release notes
 
-No release yet.
+Install the package with `dotnet add package RiceMath.HtHx` as shown above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

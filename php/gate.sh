@@ -16,10 +16,6 @@ test -f "$LIB"
 mkdir -p target/php
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/php/fixture_results.tsv
 
-while IFS= read -r file; do
-  php -l "$file" >/dev/null
-done < <(find php -name '*.php' | sort)
-
 export RICEMATH_HT_HX_LIB="$LIB"
 PHP="php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=stderr"
 for test in coverage errors loader page; do

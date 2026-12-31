@@ -10,7 +10,9 @@ The library helps you size and rate heat exchangers. It tells you how much heat 
 
 ## Install
 
-The crate is not in the Alire index yet. Use a copy of this repository:
+Install with `alr with ricemath_ht_hx`.
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-ht-hx

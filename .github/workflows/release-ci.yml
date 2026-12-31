@@ -73,7 +73,8 @@ jobs:
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
           cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib
-          cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test replay --test threads
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test replay --test threads --test soname
       - name: Build the C library
         if: hashFiles('capi/tests/smoke.c') != ''
         run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
@@ -130,10 +131,10 @@ jobs:
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
+              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
               (cd /tmp/unpacked/"$LIB_CRATE"-* && cargo test --release)
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib
-              cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test replay --test threads
-              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+              cargo test --release --locked -p "$LIB_CAPI_PACKAGE" --test replay --test threads --test soname
             '
 
   emulated:
