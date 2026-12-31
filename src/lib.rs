@@ -25,6 +25,8 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios
+//! ([`ExactNumber`]).
 //! The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`,
 //! which supplies the shared `Fraction` and measured-value types.
 //!
@@ -72,6 +74,7 @@
 mod arrangement;
 mod error;
 mod float;
+mod number;
 mod solve;
 pub mod uncertain;
 pub mod uncertain_calls;
@@ -105,6 +108,7 @@ pub mod shell_tube;
 pub use arrangement::{Arrangement, Rating};
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Every public function, at the crate root. Names are unique (design point C4).
 pub use correction::{shell_tube_correction_factor, shell_tube_max_p};
