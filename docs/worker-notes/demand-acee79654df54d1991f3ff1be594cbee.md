@@ -8,3 +8,5 @@ Completed the four missing examples and selected the constant shell F correction
 Initial generated tests exposed an unresolved Arrangement import in the LMTD wrappers. Disabled only mean_temperature_difference_ratio and ua_from_temperatures_ratio with explicit reasons, as the task requires; the generator and plain functions stay unchanged.
 
 48 generated tests pass, and workspace clippy with warnings denied passes. Running module fixture/property tests, plain-API pins, documentation checks, and the remaining focused lint commands.
+
+Module fixture/property tests and plain_signatures_and_results_are_pinned all passed; generator, fixture manifest, bibliography, spec/page/language coverage, Ruff, and lint-policy checks passed. Added a regression test proving only generated paths inherit documentation, while handwritten ratio functions still fail missing-doc checks.
