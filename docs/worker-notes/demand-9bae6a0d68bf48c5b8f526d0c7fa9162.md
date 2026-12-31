@@ -1,0 +1,1 @@
+Plan: fix tests/packages_carry_licence_texts.rs (cfg unix), capi/tests/soname.rs (search lib paths, skip on musl/cross), build C lib in CI workflow. Test with focused cargo test only.
