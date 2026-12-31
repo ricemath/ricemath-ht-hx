@@ -14,3 +14,5 @@ Module fixture/property tests and plain_signatures_and_results_are_pinned all pa
 Final checks: all 48 generated tests also pass in no_std mode; API/spec and documentation source tests pass. Corrected a needless raw-string hash found by final Clippy, and reran Clippy and the changed documentation tests. The full gate remains for the factory as instructed.
 
 Finished: 12 completed lists and 48 generated wrappers/tests, native f32 retained, 34 root ratio exports, two documented disabled LMTD ratio forms. All focused tests and required Rust/Python lint commands pass. Source comparison confirms plain module bodies and protected inputs are unchanged; TSV trailing empty fields are the generator format. Full gate deferred to factory.
+
+Handoff: final source diff confirms only the five generated-link lines were added to each assigned plain module, with no deletions. Protected generator, dependency files, fixtures, shared helpers and aggregate list have no diff from the authorized base.
