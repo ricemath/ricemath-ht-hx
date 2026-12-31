@@ -1,4 +1,5 @@
 //! The language lint entry point selects changes and reports failures without real linters.
+#![cfg(unix)]
 use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
