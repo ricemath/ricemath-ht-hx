@@ -129,3 +129,27 @@ fn missing_tool_fails() {
     assert_eq!(out.status.code(), Some(1), "{out:?}");
     assert!(String::from_utf8_lossy(&out.stdout).contains("lint: wasm has findings"));
 }
+
+#[test]
+fn committed_change_selects_only_its_language() {
+    let Some(repo) = sandbox() else { return };
+    fake_node(&repo);
+    fs::write(repo.0.join("wasm/check.js"), "const changed = 2;\n").unwrap();
+    for args in [
+        ["add", "wasm/check.js"].as_slice(),
+        &["commit", "-qm", "change"],
+    ] {
+        assert!(command(&repo.0, "/usr/bin/git", args).status.success());
+    }
+    let out = lint(&repo, &[], false);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "lint: wasm is done\n");
+}
+
+#[test]
+fn list_names_present_languages_without_running_tools() {
+    let Some(repo) = sandbox() else { return };
+    let out = lint(&repo, &["--list"], false);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "wasm\ncobol\n");
+}
