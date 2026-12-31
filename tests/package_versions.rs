@@ -13,6 +13,10 @@ fn version_in(text: &str, key: &str) -> String {
 
 #[test]
 fn packages_have_the_crate_version() {
+    // The crates.io package holds only the crate: the other packages are not in it.
+    if !std::path::Path::new("excel/package.json").exists() {
+        return;
+    }
     let crate_text = fs::read_to_string("Cargo.toml").unwrap();
     let want = version_in(&crate_text, "version");
     for (path, key) in [

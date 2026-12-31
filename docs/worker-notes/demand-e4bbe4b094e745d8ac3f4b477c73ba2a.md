@@ -1,0 +1,1 @@
+- tests/package_versions.rs skips when package folders are absent (unpacked crate). CITATION/orcid prerequisite tests: 91 pass. Not run: full gate.
