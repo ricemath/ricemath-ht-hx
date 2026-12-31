@@ -2,3 +2,4 @@
 - Then add gate step (tools/gate.sh or tools/gate.d/12-number-forms.sh if joined), AGENTS.md section, CHANGELOG entry.
 - Run only focused checks (--check, sha256, lint of changed files); no whole gate.
 - file written; checking sha and --check
+- lint: ruff check passes; ruff format wants reflow of gen_number_forms.py but its sha is fixed; checking gate
