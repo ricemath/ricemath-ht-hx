@@ -238,17 +238,25 @@ run_lint() {
 }
 
 first_pid=
+second_pid=
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
+    # Reuse whichever slot finishes first, without starting more than two workers.
+    while [ -n "$first_pid" ] && [ -n "$second_pid" ]; do
+        if ! kill -0 "$first_pid" 2>/dev/null; then
+            wait "$first_pid"
+            first_pid=
+        elif ! kill -0 "$second_pid" 2>/dev/null; then
+            wait "$second_pid"
+            second_pid=
+        else
+            sleep 0.1
+        fi
+    done
     run_lint "$language" &
-    if [ -z "$first_pid" ]; then
-        first_pid=$!
-    else
-        wait "$first_pid"
-        wait "$!"
-        first_pid=
-    fi
+    if [ -z "$first_pid" ]; then first_pid=$!; else second_pid=$!; fi
 done
 [ -z "$first_pid" ] || wait "$first_pid"
+[ -z "$second_pid" ] || wait "$second_pid"
 test ! -e "$RESULTS/red"

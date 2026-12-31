@@ -66,8 +66,8 @@ fn sandbox() -> Option<Sandbox> {
     }
     // Only shell utilities and the selected fake linter are visible to the script.
     for tool in [
-        "dirname", "mktemp", "mkdir", "git", "cut", "sort", "grep", "cat", "touch", "find",
-        "python3", "tr",
+        "dirname", "mktemp", "mkdir", "sleep", "git", "cut", "sort", "grep", "cat", "touch",
+        "find", "python3", "tr",
     ] {
         std::os::unix::fs::symlink(format!("/usr/bin/{tool}"), dir.join("bin").join(tool))
             .expect("link shell utility");
