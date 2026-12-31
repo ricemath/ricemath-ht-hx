@@ -4,3 +4,5 @@ Adjust only readers that must exclude generated forms, and preserve existing API
 Run focused Rust tests and the relevant gate lint commands; the factory owns the full gate run.
 
 Completed the four missing examples and selected the constant shell F correction factor as exact; other results require transcendental math or structured outputs. Added root ratio exports and excluded generated files from recursive documentation readers.
+
+Initial generated tests exposed an unresolved Arrangement import in the LMTD wrappers. Disabled only mean_temperature_difference_ratio and ua_from_temperatures_ratio with explicit reasons, as the task requires; the generator and plain functions stay unchanged.
