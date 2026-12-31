@@ -351,3 +351,27 @@ test('gate-setup.sh with an installed tool fails and names it', () => {
   assert.notEqual(changed, setupText);
   assert.throws(() => checkSetupInstallsNothing(changed), /setup must install no tool: sudo apt-get install -y gfortran/);
 });
+
+// Given an offline Cargo job, when its workflow steps are checked, then a locked fetch precedes the offline call.
+function checkOfflineCargoFetch(job) {
+  const lines = job.split('\n');
+  const fetchIndex = lines.findIndex((line) => /\bcargo fetch --locked\b/.test(line));
+  const offlineIndex = lines.findIndex((line) => /\bcargo\b.*\s--offline\b/.test(line));
+  assert.ok(offlineIndex < 0 || (fetchIndex >= 0 && fetchIndex < offlineIndex),
+    'cargo fetch --locked must precede every offline Cargo call');
+}
+
+test('nuget.yml fetches locked dependencies before every offline Cargo job and pack script', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/nuget.yml'), 'utf8');
+  const jobs = workflow.split(/^  [\w-]+:\n/m).slice(1);
+  assert.equal(jobs.length, 2, 'NuGet workflow has build and package jobs');
+  for (const job of jobs) checkOfflineCargoFetch(job);
+  const packageJob = jobs.find((job) => job.includes('csharp/pack.sh'));
+  assert.ok(packageJob, 'NuGet workflow invokes the pack script');
+  const fetchAt = packageJob.indexOf('cargo fetch --locked');
+  const packAt = packageJob.indexOf('csharp/pack.sh');
+  assert.ok(fetchAt >= 0 && fetchAt < packAt, 'locked fetch precedes csharp/pack.sh');
+  assert.match(packageJob, /dtolnay\/rust-toolchain@[0-9a-f]{40}[\s\S]*?toolchain: 1\.100\.1/);
+  assert.throws(() => checkOfflineCargoFetch('      - run: cargo build --offline --locked'),
+    /cargo fetch --locked must precede/);
+});
