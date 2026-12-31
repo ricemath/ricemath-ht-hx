@@ -83,7 +83,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.971654102636218
    },
    "source": "derivation"
   },
@@ -124,7 +124,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.6907854082479168
    },
    "source": "derivation"
   },
@@ -177,7 +177,7 @@
      "t_cold_in": 20.0,
      "t_cold_out": 40.0
     },
-    "result": null
+    "result": 34.76059496782207
    },
    "source": "definition"
   },
@@ -218,7 +218,7 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.1192315758708453
    },
    "source": "derivation"
   },
@@ -288,7 +288,10 @@
      "ua": 1500.0,
      "z": 0.5
     },
-    "result": null
+    "result": [
+     62.0,
+     38.0
+    ]
    },
    "source": "derivation"
   },
@@ -329,7 +332,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.9715693736222819
    },
    "source": "derivation"
   },
@@ -370,7 +373,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.6376827863225606
    },
    "source": "derivation"
   },
@@ -411,7 +414,7 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.2702114965694347
    },
    "source": "derivation"
   },
@@ -452,7 +455,10 @@
     "arguments": {
      "cr": 0.5
     },
-    "result": null
+    "result": [
+     4.1027648485384,
+     0.74248552406383
+    ]
    },
    "source": "derivation"
   },
@@ -493,7 +499,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.6437652952570432
    },
    "source": "ahtt"
   },
@@ -534,7 +540,7 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.2494929284799574
    },
    "source": "ahtt"
   },
@@ -575,7 +581,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.651900490943612
    },
    "source": "ahtt"
   },
@@ -616,7 +622,7 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.22551503270248
    },
    "source": "ahtt"
   },
@@ -658,7 +664,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.6597320566405476
    },
    "source": "derivation"
   },
@@ -699,7 +705,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.6622518310500377
    },
    "source": "shah2003"
   },
@@ -740,13 +746,13 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.2048778603797647
    },
    "source": "derivation"
   },
   {
    "function": "effectiveness",
-   "summary": "Share of the possible heat moved by a device whose arrangement you choose",
+   "summary": "Heat share of a device whose arrangement your program picks at run time",
    "other_names": [
     "effectiveness any arrangement",
     "epsilon from NTU",
@@ -793,7 +799,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.6907854082479168
    },
    "source": "definition"
   },
@@ -835,7 +841,7 @@
      "dt_a": 40.0,
      "dt_b": 30.0
     },
-    "result": null
+    "result": 34.76059496782207
    },
    "source": "definition"
   },
@@ -900,7 +906,7 @@
      "t_cold_in": 20.0,
      "t_cold_out": 40.0
     },
-    "result": null
+    "result": 34.76059496782207
    },
    "source": "definition"
   },
@@ -953,7 +959,7 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.1192315758708453
    },
    "source": "definition"
   },
@@ -1012,7 +1018,10 @@
      "t_other_in": 80.0,
      "t_other_out": 50.0
     },
-    "result": null
+    "result": [
+     0.3333333333333333,
+     1.5
+    ]
    },
    "source": "definition"
   },
@@ -1053,7 +1062,7 @@
      "ntu": 1.5,
      "cr": 0.5
     },
-    "result": null
+    "result": 0.5964005169587571
    },
    "source": "derivation"
   },
@@ -1106,7 +1115,7 @@
      "t_cold_in": 20.0,
      "t_cold_out": 40.0
     },
-    "result": null
+    "result": 27.905531327562365
    },
    "source": "definition"
   },
@@ -1147,7 +1156,7 @@
      "effectiveness": 0.6,
      "cr": 0.5
     },
-    "result": null
+    "result": 1.5350567286626966
    },
    "source": "derivation"
   },
@@ -1217,7 +1226,10 @@
      "ua": 1500.0,
      "z": 0.5
     },
-    "result": null
+    "result": [
+     56.6939048044529,
+     43.3060951955471
+    ]
    },
    "source": "derivation"
   },
@@ -1253,7 +1265,7 @@
     "arguments": {
      "ntu": 1.5
     },
-    "result": null
+    "result": 0.7768698398515702
    },
    "source": "derivation"
   },
@@ -1289,13 +1301,13 @@
     "arguments": {
      "effectiveness": 0.6
     },
-    "result": null
+    "result": 0.916290731874155
    },
    "source": "derivation"
   },
   {
    "function": "rate",
-   "summary": "Heat moved and outlet temperatures of a device of known size, from inlet conditions",
+   "summary": "Heat moved and how warm both streams leave a device of known size, from inlet conditions",
    "other_names": [
     "heat duty",
     "outlet temperature",
@@ -1371,7 +1383,11 @@
      "c_cold": 1000.0,
      "ua": 1500.0
     },
-    "result": null
+    "result": {
+     "duty": 36000.0,
+     "t_hot_out": 44.0,
+     "t_cold_out": 56.0
+    }
    },
    "source": "definition"
   },
@@ -1418,7 +1434,7 @@
      "cr": 0.5,
      "units": 3
     },
-    "result": null
+    "result": 0.8260869565217391
    },
    "source": "derivation"
   },
@@ -1465,7 +1481,7 @@
      "cr": 0.5,
      "units": 3
     },
-    "result": null
+    "result": 0.37026862835119556
    },
    "source": "derivation"
   },
@@ -1512,7 +1528,7 @@
      "cr": 0.5,
      "units": 3
     },
-    "result": null
+    "result": 0.65625
    },
    "source": "derivation"
   },
@@ -1559,7 +1575,7 @@
      "cr": 0.5,
      "units": 3
     },
-    "result": null
+    "result": 0.35722741109248135
    },
    "source": "derivation"
   },
@@ -1600,7 +1616,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 1.0
    },
    "source": "derivation"
   },
@@ -1641,7 +1657,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.5753641449035618
    },
    "source": "derivation"
   },
@@ -1682,7 +1698,7 @@
      "ntu1": 1.0,
      "r": 0.5
     },
-    "result": null
+    "result": 0.5647334016064162
    },
    "source": "derivation"
   },
@@ -1723,7 +1739,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.971588691688772
    },
    "source": "derivation"
   },
@@ -1764,7 +1780,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.5921890094289689
    },
    "source": "derivation"
   },
@@ -1805,7 +1821,7 @@
      "ntu1": 1.0,
      "r": 0.5
     },
-    "result": null
+    "result": 0.5397877362269277
    },
    "source": "derivation"
   },
@@ -1846,7 +1862,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.9731363320981793
    },
    "source": "derivation"
   },
@@ -1887,7 +1903,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.591247213700283
    },
    "source": "derivation"
   },
@@ -1928,7 +1944,7 @@
      "ntu1": 1.0,
      "r": 0.5
     },
-    "result": null
+    "result": 0.5418536724020947
    },
    "source": "derivation"
   },
@@ -1975,7 +1991,7 @@
      "r": 0.5,
      "shell_passes": 1
     },
-    "result": null
+    "result": 0.971654102636218
    },
    "source": "derivation"
   },
@@ -2022,7 +2038,7 @@
      "cr": 0.5,
      "shell_passes": 2
     },
-    "result": null
+    "result": 0.6768495114257466
    },
    "source": "ahtt"
   },
@@ -2063,13 +2079,13 @@
      "r": 1.0,
      "shell_passes": 1
     },
-    "result": null
+    "result": 0.585786437626905
    },
    "source": "derivation"
   },
   {
    "function": "shell_tube_ntu",
-   "summary": "Total size, as NTU, for a wanted heat share across equal shell-and-tube casings",
+   "summary": "Number of transfer units (NTU) for a wanted heat share across equal shell-and-tube casings",
    "other_names": [
     "required ntu shell and tube",
     "size shell and tube exchanger",
@@ -2110,7 +2126,7 @@
      "cr": 0.5,
      "shell_passes": 2
     },
-    "result": null
+    "result": 1.1500232352796877
    },
    "source": "ahtt"
   },
@@ -2151,7 +2167,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.9774704727207029
    },
    "source": "derivation"
   },
@@ -2192,7 +2208,7 @@
      "p": 0.4,
      "r": 0.5
     },
-    "result": null
+    "result": 0.5886256014486928
    },
    "source": "derivation"
   },
@@ -2233,7 +2249,7 @@
      "ntu1": 1.0,
      "r": 0.5
     },
-    "result": null
+    "result": 0.54748983388114
    },
    "source": "derivation"
   },
@@ -2305,7 +2321,7 @@
      "c_cold": 1000.0,
      "duty": 20000.0
     },
-    "result": null
+    "result": 499.99999999999994
    },
    "source": "definition"
   },
@@ -2376,7 +2392,7 @@
      "t_cold_out": 40.0,
      "duty": 30000.0
     },
-    "result": null
+    "result": 863.0462173553427
    },
    "source": "definition"
   }
