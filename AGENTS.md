@@ -77,6 +77,10 @@
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
    --locked` and needs only cargo and python3 (standard library).
+Before hand-in, run `sh tools/lint.sh --all` and correct its findings. `sh tools/lint.sh` checks only
+language folders changed by the branch or working tree; `--list` names the supported folders. Missing
+lint tools are errors. The script builds no library and is also run by the gate.
+
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
