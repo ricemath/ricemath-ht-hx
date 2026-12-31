@@ -142,7 +142,7 @@ bad cr: must be finite, at least 0 and at most 1
 The examples of single functions below are lines for the inside of a function that returns `Result<(), ricemath_ht_hx::Error>`.
 
 <!-- bibliography -->
-The [bibliography](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/bibliography.md) names the source of each function.
+The bibliography, in the file `docs/pages/bibliography.md`, names the source of each function.
 
 ## Functions
 
