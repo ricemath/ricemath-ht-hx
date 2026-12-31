@@ -11,7 +11,25 @@ It needs Java 22 or later and no other package.
 
 ## Install
 
-The package is not on Maven Central yet. Build it from the source in this repository. Java 22 or later is required.
+Install the package with these commands. Java 22 or later is required.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-ht-hx</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-ht-hx:0.1.2")
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library:
 
@@ -31,23 +49,7 @@ jar --create --file build/ricemath-ht-hx.jar -C build/classes .
 
 4. Set the system property `ricemath.ht-hx.lib` to the full path of the C library from step 1 (it is in `target/release/`). For example, start Java with `-Dricemath.ht-hx.lib=<path>`.
 
-When the package is on Maven Central, this command installs it. The jar then includes the native C library, so there is no separate native installation.
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-ht-hx</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation("com.ricemath:ricemath-ht-hx:0.1.2")
-```
+The jar includes the native C library, so there is no separate native installation.
 
 The jar supports Linux (glibc) and macOS on x86_64 and aarch64, and Windows on x86_64.
 Windows aarch64 is not bundled.
@@ -68,7 +70,7 @@ Start Java with `--enable-native-access=ALL-UNNAMED` to allow native access.
 The Maven workflow builds and replays all five platforms on their native runners.
 A manual run builds and tests only. A `v*` tag can publish from the `maven-central`
 environment, after the tag matches the package version and all jar replays pass.
-An existing version on Maven Central is skipped. Publishing requires environment secrets
+If this version is already on Maven Central, publishing is skipped. Publishing requires environment secrets
 `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` and
 `MAVEN_GPG_PASSPHRASE`. No credentials are needed for a manual build.
 
@@ -1076,7 +1078,7 @@ The Rust functions that work on number types are not in Java, because Java alrea
 ## Release notes
 
 - Rust 0.1.0 and 0.1.1 (2026-12-08) set the calculations that this library holds. They are all in this page.
-- This language has no release of its own today.
+- Install the Java package with the Maven or Gradle declaration shown above.
 - The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).
 
 ## Help

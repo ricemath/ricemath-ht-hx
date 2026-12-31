@@ -21,7 +21,7 @@ There are two add-ins. Both give the same functions with the same names.
 
 Load only one of them in an Excel session.
 
-Neither add-in is in a store or a package registry. Build them from a checkout. Supported: Excel with custom functions and SharedRuntime 1.1 (Office add-in), and 64-bit Excel for Windows (XLL). Import line: none. The functions work in any cell after the add-in loads.
+Build both add-ins from this checkout. Supported: Excel with custom functions and SharedRuntime 1.1 (Office add-in), and 64-bit Excel for Windows (XLL). Import line: none. The functions work in any cell after the add-in loads.
 
 Do these steps by hand on your computer:
 
@@ -1757,7 +1757,7 @@ The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/doc
 
 ## Release notes
 
-- Excel has no release in a store or a package registry. Build the add-ins from a checkout (see Install).
+- Build the Excel add-ins from this checkout (see Install).
 - The add-ins follow the library version 0.1.1.
 - The library has these registry releases: Rust 0.1.1 and 0.1.0 (2026-12-08), Python 0.1.1 (2026-12-11), JavaScript and TypeScript 0.1.1 (2026-12-12).
 
@@ -1772,7 +1772,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 ### Status
 
 The private Office.js add-in in `excel/` exposes the WebAssembly wrapper in namespace `HX`.
-Nothing is published to AppSource or npm. The XLL chain follows this Office.js chain.
+The Office.js add-in uses the local HTTPS server described in Install. The XLL chain follows this Office.js chain.
 
 ### How it works
 
