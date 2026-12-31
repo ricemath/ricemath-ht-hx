@@ -30,7 +30,7 @@ mod tests {
 
     #[test]
     fn p_and_r_batch_forms() {
-        assert_eq!(p_and_r_batch_ratio(&[20_i64], &[40_i64], &[100_i64], &[80_i64], &mut [Ok([0.0; 2]); 1], &mut [0.0; 64]), super::super::p_and_r_batch(&[20.0], &[40.0], &[100.0], &[80.0], &mut [Ok([0.0; 2]); 1]));
+        assert_eq!(p_and_r_batch_ratio(&[20_i64], &[40_i64], &[100_i64], &[80_i64], &mut [Ok([0.0; 2]); 1], &mut [0.0; 64]), Ok(super::super::p_and_r_batch(&[20.0], &[40.0], &[100.0], &[80.0], &mut [Ok([0.0; 2]); 1])));
         let big = p_and_r_batch_ratio(&[9_007_199_254_740_993_i64], &[40_i64], &[100_i64], &[80_i64], &mut [Ok([0.0; 2]); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t_in")));
     }
