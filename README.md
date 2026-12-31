@@ -148,6 +148,8 @@ The [bibliography](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pag
 
 All 22 functions in the index are at the crate root. Each returns `Result<_, Error>`.
 The crate has more functions in its public modules and in the `Float` trait. They follow the index.
+
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers, each with a value and a standard deviation. The form `name_ratio` takes integers and exact ratios, given as a pair `(numerator, denominator)`. The ratio result is exact only when the list gives a formula for the function; otherwise it is the `f64` result, rounded. A 64-bit integer that `f64` cannot hold (above 2^53) is an error. The file `docs/number-forms.tsv` has the list of the forms of every function. For example, `counterflow_effectiveness(2.0, 0.5)` gives `0.7746003264394359`. The uncertain form, which adds a standard deviation, is in [Numbers with an uncertainty](#numbers-with-an-uncertainty).
 The crate has no units. The sections use W, W/K and degrees C or K as a consistent example.
 Use one unit for all temperatures. Use one consistent unit system for heat rates and conductances.
 A temperature difference in K has the same value as a difference in degrees C.
