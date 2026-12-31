@@ -12,6 +12,7 @@ PATH="$PATH:$JS_TOOLS/node_modules/.bin"
 export PATH LC_ALL=C.UTF-8
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export GOMAXPROCS=2 DOTNET_PROCESSOR_COUNT=2
 OUT=$(mktemp -d) || exit 1
 trap 'python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$OUT"' EXIT
 COBOL_FORM=-free
@@ -214,18 +215,40 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+# Two independent language checks may run together; each has its own scratch directory.
+RESULTS=$OUT
+run_lint() {
+    language=$1
+    function_name=$(printf '%s' "$language" | tr - _)
+    # A simple command preserves errexit inside the function, including loops and pipelines.
+    (
+        OUT="$RESULTS/$language"
+        mkdir -p "$OUT"
+        export RICEMATH_ADA_OBJ="$OUT/ada"
+        set -e
+        lint_"$function_name"
+    ) >"$RESULTS/$language.txt" 2>&1
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        cat "$RESULTS/$language.txt"
+        echo "lint: $language has findings"
+        touch "$RESULTS/red"
+    fi
+    echo "lint: $language is done"
+}
+
+first_pid=
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    function_name=$(printf '%s' "$language" | tr - _)
-    # Invoke the function as a simple command so errexit applies to every check in it.
-    (set -e; lint_"$function_name") >"$OUT/$language.txt" 2>&1
-    status=$?
-    if [ "$status" -ne 0 ]; then
-        cat "$OUT/$language.txt"
-        echo "lint: $language has findings"
-        touch "$OUT/red"
+    run_lint "$language" &
+    if [ -z "$first_pid" ]; then
+        first_pid=$!
+    else
+        wait "$first_pid"
+        wait "$!"
+        first_pid=
     fi
-    echo "lint: $language is done"
 done
-test ! -e "$OUT/red"
+[ -z "$first_pid" ] || wait "$first_pid"
+test ! -e "$RESULTS/red"
