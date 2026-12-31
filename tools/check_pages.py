@@ -238,9 +238,16 @@ def self_test() -> None:
     for text in BANNED:
         assert any("banned text" in item for item in faults(page + "\n" + text.upper()))
         assert not faults(page + "\n## Technical notes\n" + text)
-    absent = page + "\nThe package is not on NuGet yet."
-    results = faults(absent)
-    assert any("registry absence claim" in item and "sample.md" in item for item in results)
+    for sentence in (
+        "The package is not on NuGet yet.",
+        "The package is not in Maven Central.",
+        "The package is not on npm.",
+        "The package is not on CPAN.",
+        "The package is not on PyPI.",
+        "The crate is not in crates.io.",
+    ):
+        results = faults(page + "\n" + sentence)
+        assert any("registry absence claim" in item and "sample.md" in item for item in results)
     assert faults(page + "\n## Technical notes\nfixture\n## Later\n")
     omitted = "Not in this language: rafter_length\n### other"
     assert not faults(page.replace("### rafter_length", omitted))

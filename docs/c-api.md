@@ -14,7 +14,7 @@ The C library is in the folder `capi/`. It is a thin C layer over the Rust libra
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout:
+Build the C library from this checkout:
 
 ```sh
 cargo build --release -p ricemath-ht-hx-capi
@@ -2332,7 +2332,7 @@ The [validation report](https://github.com/ricemath/ricemath-ht-hx/blob/main/doc
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-hx/blob/main/CHANGELOG.md).
 
-- The C library is in this repository. It has no package-registry release. Build it from a checkout, as the Install section shows.
+- The C library is built from this repository, as the Install section shows.
 - The C library supports both number formats (double and single precision). It builds as a static or a shared library.
 
 ## Help
