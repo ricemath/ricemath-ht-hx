@@ -30,10 +30,10 @@ print(f"effectiveness: {effectiveness:.6f}")
 
 <!-- expected output of example-1 -->
 ```text
-effectiveness: EFF1
+effectiveness: 0.774600
 ```
 
-This result means that the exchanger reaches about three quarters of the highest possible heat transfer.
+This result means that the exchanger reaches about 77 % of the highest possible heat transfer.
 
 ## Find the NTU that a counterflow exchanger needs
 
@@ -62,10 +62,10 @@ print(f"NTU: {ntu:.6f}")
 
 <!-- expected output of example-2 -->
 ```text
-NTU: NTU2
+NTU: 1.119232
 ```
 
-This result means that the designer needs a unit size of about 0.9 to reach an effectiveness of 0.6.
+This result means that the exchanger needs an NTU of about 1.12 to reach an effectiveness of 0.6.
 
 ## Find the average temperature difference of a counterflow exchanger
 
@@ -93,10 +93,10 @@ print(f"LMTD: {lmtd:.6f} C")
 
 <!-- expected output of example-3 -->
 ```text
-LMTD: LMTD3 C
+LMTD: 60.000000 C
 ```
 
-This result means that the average driving temperature difference between the two water flows is about 49 °C.
+This result means that both ends of the exchanger have a temperature difference of 60 °C, so the average difference is 60 °C.
 
 ## Find the effectiveness of a shell-and-tube exchanger with two shell passes
 
@@ -126,7 +126,7 @@ print(f"effectiveness: {effectiveness:.6f}")
 
 <!-- expected output of example-4 -->
 ```text
-effectiveness: EFF4
+effectiveness: 0.752227
 ```
 
-This result means that two shell passes reach a higher effectiveness than one counterflow pass with the same NTU and Cr.
+This result means that this exchanger reaches about 75 % of the highest possible heat transfer for this NTU and Cr.

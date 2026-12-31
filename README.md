@@ -75,6 +75,8 @@ use ricemath_ht_hx::{
 };
 ```
 
+For worked examples with code and printed results, see [Worked examples](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/pages/examples.md).
+
 ## Quick start
 
 The first program gets a result. It calculates the effectiveness of a counterflow exchanger, and the heat duty and outlet temperatures of a rated exchanger.
