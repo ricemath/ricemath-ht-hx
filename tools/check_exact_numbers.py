@@ -114,10 +114,10 @@ def has_fraction_dot(s: str, i: int) -> bool:
     if i >= len(s) or s[i] != ".":
         return False
     nxt = s[i + 1 : i + 2]
-    return nxt != "." and nxt not in IDENT_START or nxt in ("e", "E") and False
+    return nxt != "." and nxt not in IDENT_START
 
 
-def scan_number(s: str, i: int, tuple_index: bool) -> tuple[int, str | None]:  # noqa: FBT001
+def scan_number(s: str, i: int, *, tuple_index: bool) -> tuple[int, str | None]:
     """Scan the number token at i; return its end and its text when it is a decimal literal."""
     if tuple_index:
         return take(s, i, DIGITS), None
@@ -171,29 +171,30 @@ def scan_code(s: str) -> tuple[list[tuple[int, str]], dict[int, str]]:
     return lits, comments
 
 
-def scan_step(
-    s: str, i: int, lits: list[tuple[int, str]], comments: dict[int, str]
-) -> int:
+def scan_step(s: str, i: int, lits: list[tuple[int, str]], comments: dict[int, str]) -> int:
     """Handle the token at i and return the index of the next one."""
     c = s[i]
     if s.startswith("//", i):
         end = skip_line_comment(s, i)
         comments[i] = s[i + 2 : end]
         return end
-    if s.startswith("/*", i):
-        return skip_block_comment(s, i)
-    if c == '"':
-        return skip_string(s, i)
-    if c == "'":
-        return skip_quote(s, i)
+    if c in "/\"'":
+        return scan_quoted(s, i)
     if c in DIGITS:
-        end, text = scan_number(s, i, after_dot(s, i))
+        end, text = scan_number(s, i, tuple_index=after_dot(s, i))
         if text is not None:
             lits.append((i, text))
         return end
     if c in IDENT_START:
         return scan_ident(s, i)
     return i + 1
+
+
+def scan_quoted(s: str, i: int) -> int:
+    """Skip a block comment, a string or a quote at i; step over a lone `/`."""
+    if s[i] == "/":
+        return skip_block_comment(s, i) if s.startswith("/*", i) else i + 1
+    return skip_string(s, i) if s[i] == '"' else skip_quote(s, i)
 
 
 def scan_ident(s: str, i: int) -> int:
