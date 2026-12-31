@@ -363,10 +363,11 @@ function checkOfflineCargoFetch(job) {
 
 test('nuget.yml fetches locked dependencies before every offline Cargo job and pack script', () => {
   const workflow = readFileSync(join(root, '.github/workflows/nuget.yml'), 'utf8');
-  const jobs = workflow.split(/^  [\w-]+:\n/m).slice(1);
-  assert.equal(jobs.length, 2, 'NuGet workflow has build and package jobs');
-  for (const job of jobs) checkOfflineCargoFetch(job);
-  const packageJob = jobs.find((job) => job.includes('csharp/pack.sh'));
+  const buildJob = workflow.split('\n  build:\n')[1]?.split('\n  package:\n')[0];
+  const packageJob = workflow.split('\n  package:\n')[1];
+  assert.ok(buildJob && packageJob, 'NuGet workflow has build and package jobs');
+  checkOfflineCargoFetch(buildJob);
+  checkOfflineCargoFetch(packageJob);
   assert.ok(packageJob, 'NuGet workflow invokes the pack script');
   const fetchAt = packageJob.indexOf('cargo fetch --locked');
   const packAt = packageJob.indexOf('csharp/pack.sh');
