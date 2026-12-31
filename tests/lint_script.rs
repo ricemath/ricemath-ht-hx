@@ -36,23 +36,37 @@ fn sandbox() -> Option<Sandbox> {
     }
     let script = fs::read(root.join("tools/lint.sh")).expect("tools/lint.sh is missing");
     let dir = std::env::temp_dir().join(format!(
-        "hx-lint-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+        "hx-lint-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
     ));
     for folder in ["tools", "wasm", "cobol", "bin", "home"] {
         fs::create_dir_all(dir.join(folder)).expect("create sandbox folder");
     }
     fs::write(dir.join("tools/lint.sh"), script).expect("copy lint script");
     fs::write(dir.join("wasm/check.js"), "const value = 1;\n").expect("source");
-    fs::write(dir.join("cobol/check.cob"), "       identification division.\n").expect("source");
+    fs::write(
+        dir.join("cobol/check.cob"),
+        "       identification division.\n",
+    )
+    .expect("source");
     for args in [
-        vec!["init", "-q"], vec!["add", "."], vec!["commit", "-qm", "initial"],
+        vec!["init", "-q"],
+        vec!["add", "."],
+        vec!["commit", "-qm", "initial"],
         vec!["update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         let out = command(&dir, "/usr/bin/git", &args);
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
     // Only shell utilities and the selected fake linter are visible to the script.
-    for tool in ["dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "find", "rm"] {
+    for tool in [
+        "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "find", "python3", "tr",
+    ] {
         std::os::unix::fs::symlink(format!("/usr/bin/{tool}"), dir.join("bin").join(tool))
             .expect("link shell utility");
     }
@@ -61,11 +75,14 @@ fn sandbox() -> Option<Sandbox> {
 
 fn lint(repo: &Sandbox, args: &[&str], fail: bool) -> Output {
     Command::new("/bin/sh")
-        .arg("tools/lint.sh").args(args).current_dir(&repo.0)
+        .arg("tools/lint.sh")
+        .args(args)
+        .current_dir(&repo.0)
         .env("HOME", repo.0.join("home"))
         .env("PATH", repo.0.join("bin"))
         .env("FAKE_FAIL", if fail { "1" } else { "0" })
-        .output().expect("run lint script")
+        .output()
+        .expect("run lint script")
 }
 
 fn fake_node(repo: &Sandbox) {
