@@ -89,6 +89,7 @@ Other functions return one number.
 
 | Excel name | Arguments with units and ranges, in order | C function |
 |---|---|---|
+| `HX.VERSION` | `=HX.VERSION()`; no arguments; returns the linked C library version as text. |
 | `HX.CROSSFLOW_CMAX_MIXED_EFFECTIVENESS` | `ntu`: Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.; `cr`: Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1]. | `rm_hx_crossflow_cmax_mixed_effectiveness` |
 | `HX.CROSSFLOW_CMIN_MIXED_EFFECTIVENESS` | `ntu`: Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.; `cr`: Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1]. | `rm_hx_crossflow_cmin_mixed_effectiveness` |
 | `HX.CROSSFLOW_BOTH_MIXED_EFFECTIVENESS` | `ntu`: Number of transfer units UA/Cmin, dimensionless, finite and nonnegative.; `cr`: Capacity rate ratio Cmin/Cmax, dimensionless, finite in [0, 1]. | `rm_hx_crossflow_both_mixed_effectiveness` |

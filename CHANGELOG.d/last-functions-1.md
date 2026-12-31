@@ -1,0 +1,1 @@
+- Add COBOL version copybooks and the HX.VERSION() XLL text function, with runtime version checks; close both version language gaps.

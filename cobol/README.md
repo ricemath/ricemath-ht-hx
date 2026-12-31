@@ -28,6 +28,14 @@ The copybooks `RMHXCONST` (status and arrangement codes) and `RMHXTYPES` (result
 
 Every function has the name below. Order is the order of `docs/pages/functions.md`.
 
+### `version`
+**In plain words:** Returns the version of the linked C library as text.
+
+- **Call** (paragraph `RM-HX-VERSION`): `CALL "rm_hx_version" RETURNING RM-HX-VERSION-PTR END-CALL`
+- **Inputs:** None. Copy `RMHXVDATA` into working storage and `RMHXVCALL` after the main procedure to use `PERFORM RM-HX-VERSION`.
+- **Result:** `RM-HX-VERSION-PTR`, a pointer to a read-only, NUL-terminated C string. Set the address of a linkage text area to this pointer and read up to the first `LOW-VALUES` byte. The library owns the string for the life of the program; do not modify or free it.
+- **Errors:** None. There is no status code or error detail argument.
+
 ### `counterflow_effectiveness`
 **In plain words:** Tells you what share of the possible heat a device moves when the streams travel in opposite directions. Use it when you know the device size and both flow capacities.
 

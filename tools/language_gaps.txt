@@ -249,4 +249,3 @@ ua_from_temperatures_f32_u: ada cobol csharp excel excel-xll fortran go java mat
 ua_from_temperatures_propagate: ada excel excel-xll matlab perl r
 ua_from_temperatures_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 ua_from_temperatures_u: ada csharp excel-xll fortran java matlab perl r wasm
-version: cobol excel-xll
