@@ -1,3 +1,4 @@
 I will inspect the existing COBOL and Excel XLL version interfaces and their coverage tests.
 I will add only the missing language declarations or documentation and regenerate the gap lists.
 I will run focused checks for the changed files; the factory runs the full gate after this session.
+Both version interfaces are absent; I will implement a COBOL pointer-return paragraph and an XLL text UDF, with runtime checks against the existing version sources.
