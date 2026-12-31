@@ -141,6 +141,18 @@ fn readme_indexes_every_root_function_with_units() {
     // Given the root re-exports, when reading the index, then every function has a row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
+    // Generated forms follow their plain function's documentation.
+    let generated: String = std::fs::read_dir(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"),
+    )
+    .unwrap()
+    .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+    .collect();
+    let generated_names: std::collections::BTreeSet<_> = generated
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn "))
+        .filter_map(|signature| signature.split(['(', '<']).next())
+        .collect();
     assert!(readme.contains("Index of the functions at the crate root:"));
     let exports = root
         .split("// Every public function, at the crate root.")
@@ -152,6 +164,7 @@ fn readme_indexes_every_root_function_with_units() {
             .split([',', '{', '}'])
             .map(str::trim)
             .filter(|s| !s.is_empty())
+            .filter(|name| !generated_names.contains(name))
         {
             assert!(
                 readme.contains(&format!("- [`{name}`](#{name}): returns ")),
