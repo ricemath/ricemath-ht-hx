@@ -2,7 +2,11 @@
 //! linked with its full path records only the short name as NEEDED.
 #![cfg(target_os = "linux")]
 
-use std::{path::PathBuf, process::Command};
+use std::{
+    io::Write,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 const SONAME: &str = "libricemath_ht_hx_capi.so";
 
@@ -28,7 +32,7 @@ fn profile_dir() -> Result<PathBuf, String> {
 }
 
 // The folder of the target triple, when the build used --target (its parent is then not "target").
-fn triple_dir(profile: &PathBuf) -> Option<PathBuf> {
+fn triple_dir(profile: &Path) -> Option<PathBuf> {
     let parent = profile.parent()?;
     let name = parent.file_name()?.to_str()?;
     if name == "target" || name == "release" || name == "debug" {
@@ -40,10 +44,9 @@ fn triple_dir(profile: &PathBuf) -> Option<PathBuf> {
 
 // Places where the shared library can be: the target folder, with and without the folder of the
 // target triple, then release/.
-fn candidates(profile: &PathBuf) -> Vec<PathBuf> {
+fn candidates(profile: &Path) -> Vec<PathBuf> {
     let base = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| manifest().join("..").join("target"));
+        .map_or_else(|| manifest().join("..").join("target"), PathBuf::from);
     let mut list = vec![profile.join(SONAME), base.join(SONAME)];
     if let Some(triple) = triple_dir(profile) {
         list.push(triple.join(SONAME));
@@ -54,7 +57,7 @@ fn candidates(profile: &PathBuf) -> Vec<PathBuf> {
 
 // Given a build for musl, or for a system that is not the build machine (a target triple folder),
 // when no shared library exists, then the test prints one line and ends. Elsewhere it is an error.
-fn may_skip_missing_library(profile: &PathBuf) -> bool {
+fn may_skip_missing_library(profile: &Path) -> bool {
     cfg!(target_env = "musl") || triple_dir(profile).is_some()
 }
 
@@ -75,7 +78,11 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         return Ok(Some(found));
     }
     if may_skip_missing_library(&profile) {
-        println!("soname: no shared library here (musl or cross build); skipped");
+        // Write to stdout directly: the print macros are denied by the project lint.
+        let _ = writeln!(
+            std::io::stdout(),
+            "soname: no shared library here (musl or cross build); skipped"
+        );
         return Ok(None);
     }
     if !built_ok {
@@ -84,7 +91,7 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
     Err(format!("missing {SONAME} in {}", profile.display()))
 }
 
-fn readelf_dynamic(path: &PathBuf) -> Result<String, String> {
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
