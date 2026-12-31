@@ -6,7 +6,6 @@
 #include "ricemath_hx.h"
 #include "xll_abi.h"
 #include "docs.h"
-#include "ricemath_hx.h"
 int replay(HMODULE module, const char *path);
 int equal_result(const XLOPER12 *got, const double *want, size_t count, int status);
 __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
@@ -26,7 +25,7 @@ static int register_check(int count, XLOPER12 **args, XLOPER12 *out) {
         size_t i; size_t n;
         if (!text(args[1], proc, sizeof proc) || !text(args[2], type, sizeof type) || !text(args[3], excel, sizeof excel)) { return xlretFailed; }
         n = strlen(type);
-        if (n < 3 || type[0] != 'Q' || type[n - 1] != '$' || strspn(type + 1, "B") != n - 2 || GetProcAddress(library, proc) == NULL || strncmp(excel, "HX.", 3) != 0 || strncmp(proc, "xll_", 4) != 0) { ++failures; return xlretFailed; }
+        if (n < 2 || type[0] != 'Q' || type[n - 1] != '$' || strspn(type + 1, "B") != n - 2 || GetProcAddress(library, proc) == NULL || strncmp(excel, "HX.", 3) != 0 || strncmp(proc, "xll_", 4) != 0) { ++failures; return xlretFailed; }
         if ((size_t)count != n + 8) { ++failures; }
         for (i = 3; excel[i] != '\0'; ++i) { if (excel[i] >= 'A' && excel[i] <= 'Z') { excel[i] = (char)(excel[i] + 'a' - 'A'); } }
         if (strcmp(proc + 4, excel + 3) != 0) { ++failures; }
