@@ -1,1 +1,2 @@
 - Add tools/lint.sh for changed-language checks and the full gate, with isolated selection and failure regression tests.
+- Restore the direct Excel ESLint gate check and verify that its configuration and warning limit remain present.
