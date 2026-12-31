@@ -344,6 +344,11 @@ pub fn parallel_flow_temperatures_at<T: Float>(
     Ok([value(t_hot_in - q / c_hot)?, value(t_cold_in + q / c_cold)?])
 }
 
+#[rustfmt::skip]
+#[path = "generated/flow.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

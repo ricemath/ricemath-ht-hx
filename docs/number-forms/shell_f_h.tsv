@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+shell_f_p	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+shell_f_ntu1	yes	native	yes	rounded	yes		0.5_f64, 1.0	
+shell_f_correction_factor	yes	native	yes	exact	yes	1	0.5_f64, 1.0	

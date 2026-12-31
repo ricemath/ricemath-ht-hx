@@ -209,3 +209,8 @@ pub fn phase_change_ntu<T: Float>(effectiveness: T) -> Result<T, Error> {
     }
     value(-(-effectiveness).ln_1p())
 }
+
+#[rustfmt::skip]
+#[path = "generated/flow_inverse.rs"]
+mod forms;
+pub use forms::*;

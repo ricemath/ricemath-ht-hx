@@ -85,7 +85,8 @@ def public_functions() -> dict[str, str]:
     """Read every top-level pub fn name of src/ with its file."""
     found = {}
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        if "simd" in path.parts:
+        # Generated forms share the scope row of their plain function.
+        if "simd" in path.parts or path.is_relative_to(ROOT / "src/generated"):
             continue
         for match in re.finditer(r"^pub fn (\w+)", path.read_text(), re.MULTILINE):
             found[match[1]] = path.relative_to(ROOT).as_posix()

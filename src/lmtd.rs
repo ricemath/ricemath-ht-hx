@@ -405,3 +405,8 @@ pub fn ua_from_temperatures<T: Float>(
     crate::error::check_non_negative("duty", duty)?;
     value(duty / mean_temperature_difference(a, t_hot_in, t_hot_out, t_cold_in, t_cold_out)?)
 }
+
+#[rustfmt::skip]
+#[path = "generated/lmtd.rs"]
+mod forms;
+pub use forms::*;

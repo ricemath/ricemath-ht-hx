@@ -1,0 +1,2 @@
+- Add integer and exact-ratio inputs for the correction, crossflow, flow, inverse, LMTD, rating and shell modules, retaining native f32 forms and exporting ratio forms alongside existing root functions.
+- Record the shell F correction factor as an exact Fraction; document unavailable generated ratio forms for mean_temperature_difference and ua_from_temperatures.

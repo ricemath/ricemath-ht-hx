@@ -331,3 +331,8 @@ pub fn correction_factor<T: Float>(arrangement: Arrangement, p: T, r: T) -> Resu
     };
     value(ntu_c / ntu_a)
 }
+
+#[rustfmt::skip]
+#[path = "generated/correction.rs"]
+mod forms;
+pub use forms::*;

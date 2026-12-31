@@ -392,6 +392,11 @@ pub(crate) fn approx_gradient(n: f64, c: f64) -> Result<[f64; 2], Error> {
     Ok([-w * dn, -w * dc])
 }
 
+#[rustfmt::skip]
+#[path = "generated/crossflow_unmixed.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::window;

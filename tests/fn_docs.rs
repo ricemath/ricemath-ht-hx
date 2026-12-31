@@ -127,3 +127,33 @@ fn given_crate_sources_when_cli_runs_then_all_public_functions_pass() {
     };
     assert!(output.status.success(), "{output:?}");
 }
+#[test]
+fn given_generated_and_handwritten_forms_when_checked_then_only_generated_docs_are_inherited() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r"import pathlib, runpy, tempfile
+checker = runpy.run_path('tools/lint/check_fn_docs.py')['main']
+with tempfile.TemporaryDirectory() as folder:
+    root = pathlib.Path(folder)
+    generated = root / 'src/generated'
+    generated.mkdir(parents=True)
+    (generated / 'forms.rs').write_text('pub fn generated_ratio() {}')
+    checker.__globals__['ROOT'] = root
+    assert checker() == 0
+    (root / 'src/plain.rs').write_text('pub fn handwritten_ratio() {}')
+    assert checker() == 1
+",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let diagnostics = String::from_utf8(output.stdout).unwrap();
+    assert!(diagnostics.contains("handwritten_ratio: missing"));
+    assert!(!diagnostics.contains("generated_ratio: missing"));
+}

@@ -555,6 +555,11 @@ pub fn crossflow_both_mixed_ntu<T: Float>(effectiveness: T, cr: T) -> Result<T, 
     value(solve_monotone(f, T::ZERO, n, Grow::No, effectiveness)?)
 }
 
+#[rustfmt::skip]
+#[path = "generated/crossflow_mixed.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::*;

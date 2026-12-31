@@ -670,3 +670,8 @@ pub fn shell_j2_correction_factor<T: Float>(p: T, r: T) -> Result<T, Error> {
     let n = j2_ntu1(p, r)?;
     value(counter_ntu_p(p, r)? / n)
 }
+
+#[rustfmt::skip]
+#[path = "generated/shell_j_x.rs"]
+mod forms;
+pub use forms::*;
