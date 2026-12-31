@@ -2383,7 +2383,7 @@ For correlated inputs or the full gradient, use the lower-level form, `rm_hx_<na
 
 ## Technical notes
 
-- `capi/` is a thin C layer over the Rust crate. The calculation layer has no state and allocates nothing. The Rust crate forbids unsafe code. `capi/` uses unsafe code only at the C boundary. The C library is not published.
+- `capi/` is a thin C layer over the Rust crate. The calculation layer has no state and allocates nothing. The Rust crate forbids unsafe code. `capi/` uses unsafe code only at the C boundary. Build the C library from this repository.
 - The header [capi/include/ricemath_hx.h](https://github.com/ricemath/ricemath-ht-hx/blob/main/capi/include/ricemath_hx.h) is generated from the C boundary declarations. Regenerate it with `python3 -I tools/gen_capi.py`. The gate checks that it matches the generator, runs the C lint and runs the C tests.
 - The status codes and names are stable for bindings, including .NET, Java, Perl and Ada.
 - Layout of `rm_hx_error_detail`: 208 bytes on every target, with these byte offsets.

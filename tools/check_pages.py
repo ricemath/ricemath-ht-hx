@@ -37,6 +37,10 @@ LANGUAGE_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/READ
                   "cobol/README.md", "kotlin/README.md", "php/README.md", "swift/README.md",
                   "vb/README.md")
 PREPARING = "<!-- package: in preparation -->"
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -83,6 +87,10 @@ def check_page(path: str, source: str, reference: dict[str, str], required: set[
         for text, label in ((LANGUAGES, "Languages line"), (FOOTER, "footer"))
         if text not in source
     ]
+    faults.extend(
+        f"{path}: registry absence claim {match.group(0)!r}"
+        for match in REGISTRY_ABSENCE.finditer(source)
+    )
     if not special and "## Release notes" not in source.splitlines():
         faults.append(f"{path}: missing Release notes")
     main, marker, tail = source.partition("\n## Technical notes\n")
@@ -230,6 +238,9 @@ def self_test() -> None:
     for text in BANNED:
         assert any("banned text" in item for item in faults(page + "\n" + text.upper()))
         assert not faults(page + "\n## Technical notes\n" + text)
+    absent = page + "\nThe package is not on NuGet yet."
+    results = faults(absent)
+    assert any("registry absence claim" in item and "sample.md" in item for item in results)
     assert faults(page + "\n## Technical notes\nfixture\n## Later\n")
     omitted = "Not in this language: rafter_length\n### other"
     assert not faults(page.replace("### rafter_length", omitted))
