@@ -236,7 +236,7 @@ def dynamic_names(library: str) -> set[str]:
                 int.from_bytes(data[pos + a : pos + a + n], "little")
                 for a, n in ((0, 4), (4, 1), (5, 1), (6, 2))
             )
-            if index == 0 or info >> 4 == 0 or other & 3 in (1, 2):
+            if 0 in (index, info >> 4) or other & 3 in (1, 2):
                 continue  # undefined, local or hidden
             end = data.index(b"\0", str_offset + name)
             found.add(data[str_offset + name : end].decode("ascii", "replace"))
