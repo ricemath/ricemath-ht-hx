@@ -149,14 +149,14 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
     if not entry["outputs"] or any({"name", "unit", "meaning"} - x.keys() for x in parts):
         out.append(f"{name}: each input and output has name, unit and meaning")
     module = inspect.getmodule(functions[name])
-    for form in entry["forms"]:
-        if (
-            not isinstance(form, str)
-            or not form.startswith(name)
-            or module is None
-            or not callable(getattr(module, form, None))
-        ):
-            out.append(f"{name}: no form {form}")
+    out.extend(
+        f"{name}: no form {form}"
+        for form in entry["forms"]
+        if not isinstance(form, str)
+        or not form.startswith(name)
+        or module is None
+        or not callable(getattr(module, form, None))
+    )
     result = run(functions[name], entry)
     if not same(result, entry["example"].get("result")):
         out.append(f"{name}: the example gives {result}")
