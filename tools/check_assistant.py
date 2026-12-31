@@ -54,7 +54,14 @@ def words(value: object) -> list[str]:
 
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
-    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_"}
+    exported = getattr(package, "__all__", vars(package))
+    every = {
+        n: f
+        for n, f in vars(package).items()
+        if n in exported
+        and not n.startswith("_")
+        and (inspect.isfunction(f) or inspect.isbuiltin(f))
+    }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
 
@@ -141,6 +148,15 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
     parts = entry["inputs"] + entry["outputs"]
     if not entry["outputs"] or any({"name", "unit", "meaning"} - x.keys() for x in parts):
         out.append(f"{name}: each input and output has name, unit and meaning")
+    module = inspect.getmodule(functions[name])
+    for form in entry["forms"]:
+        if (
+            not isinstance(form, str)
+            or not form.startswith(name)
+            or module is None
+            or not callable(getattr(module, form, None))
+        ):
+            out.append(f"{name}: no form {form}")
     result = run(functions[name], entry)
     if not same(result, entry["example"].get("result")):
         out.append(f"{name}: the example gives {result}")
@@ -194,7 +210,14 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+        text = re.sub(
+            r"(?ms)^  \{\n.*?^  \}(,?)$",
+            lambda match: (
+                "  " + json.dumps(json.loads(match[0].rstrip(",")), ensure_ascii=False) + match[1]
+            ),
+            text,
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)

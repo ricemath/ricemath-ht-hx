@@ -24,7 +24,9 @@ def test_package_has_the_assistant_file() -> None:
 
 def test_checker_inventories_native_functions() -> None:
     """Given native functions, when inventoried, then their plain forms are included."""
-    spec = importlib.util.spec_from_file_location("check_assistant", ROOT / "tools/check_assistant.py")
+    spec = importlib.util.spec_from_file_location(
+        "check_assistant", ROOT / "tools/check_assistant.py"
+    )
     assert spec is not None
     assert spec.loader is not None
     checker = importlib.util.module_from_spec(spec)
