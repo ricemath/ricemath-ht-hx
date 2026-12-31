@@ -291,6 +291,7 @@ try:
         os.chmod(stub, 0o755)
     env = dict(env_base)
     env["PATH"] = tools
+    env["RICEMATH_CORE_DIR"] = os.path.join(root, "vendor/generated/num-core")
     # A fresh target folder per run: the tests read their fixtures from CARGO_MANIFEST_DIR, which the
     # compiler writes into the binary, so a binary built from an earlier unpacked copy points at a missing folder.
     env["CARGO_TARGET_DIR"] = os.path.join(tmp, "target")
