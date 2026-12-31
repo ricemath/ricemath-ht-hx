@@ -1,0 +1,1 @@
+- Rust API: add `ExactNumber` and re-export the shared `Fraction` type for exact integer and ratio inputs.

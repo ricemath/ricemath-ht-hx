@@ -1,0 +1,252 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+correction_factor_f32: ada cobol excel excel-xll matlab r wasm
+correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+correction_factor_propagate: ada excel excel-xll matlab perl r
+correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+correction_factor_u: ada csharp excel-xll fortran java matlab perl r wasm
+counterflow_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+counterflow_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+counterflow_effectiveness_propagate: ada excel excel-xll matlab perl r
+counterflow_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+counterflow_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+counterflow_lmtd_f32: ada cobol excel excel-xll matlab r wasm
+counterflow_lmtd_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+counterflow_lmtd_propagate: ada excel excel-xll matlab perl r
+counterflow_lmtd_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+counterflow_lmtd_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+counterflow_ntu_f32: ada cobol excel excel-xll matlab r wasm
+counterflow_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+counterflow_ntu_propagate: ada excel excel-xll matlab perl r
+counterflow_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+counterflow_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+counterflow_temperatures_at_f32: ada cobol excel excel-xll matlab r wasm
+counterflow_temperatures_at_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+counterflow_temperatures_at_propagate: ada excel excel-xll matlab perl r
+counterflow_temperatures_at_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+counterflow_temperatures_at_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_both_mixed_correction_factor_f32: ada cobol excel excel-xll go matlab r wasm
+crossflow_both_mixed_correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_both_mixed_correction_factor_propagate: ada excel excel-xll matlab perl r
+crossflow_both_mixed_correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_both_mixed_correction_factor_u: ada csharp excel-xll fortran java matlab perl r wasm
+crossflow_both_mixed_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_both_mixed_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_both_mixed_effectiveness_propagate: ada excel excel-xll matlab perl r
+crossflow_both_mixed_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_both_mixed_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_both_mixed_ntu_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_both_mixed_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_both_mixed_ntu_propagate: ada excel excel-xll matlab perl r
+crossflow_both_mixed_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_both_mixed_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_both_mixed_peak_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_both_mixed_peak_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_both_mixed_peak_propagate: ada excel excel-xll matlab perl r
+crossflow_both_mixed_peak_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_both_mixed_peak_u: ada csharp excel-xll fortran java matlab perl r wasm
+crossflow_cmax_mixed_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_cmax_mixed_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_cmax_mixed_effectiveness_propagate: ada excel excel-xll matlab perl r
+crossflow_cmax_mixed_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_cmax_mixed_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_cmax_mixed_ntu_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_cmax_mixed_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_cmax_mixed_ntu_propagate: ada excel excel-xll matlab perl r
+crossflow_cmax_mixed_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_cmax_mixed_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_cmin_mixed_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_cmin_mixed_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_cmin_mixed_effectiveness_propagate: ada excel excel-xll matlab perl r
+crossflow_cmin_mixed_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_cmin_mixed_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_cmin_mixed_ntu_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_cmin_mixed_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_cmin_mixed_ntu_propagate: ada excel excel-xll matlab perl r
+crossflow_cmin_mixed_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_cmin_mixed_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_unmixed_effectiveness_approx_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_unmixed_effectiveness_approx_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_unmixed_effectiveness_approx_propagate: ada excel excel-xll matlab perl r
+crossflow_unmixed_effectiveness_approx_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_unmixed_effectiveness_approx_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_unmixed_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_unmixed_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_unmixed_effectiveness_propagate: ada excel excel-xll matlab perl r
+crossflow_unmixed_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_unmixed_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+crossflow_unmixed_ntu_f32: ada cobol excel excel-xll matlab r wasm
+crossflow_unmixed_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+crossflow_unmixed_ntu_propagate: ada excel excel-xll matlab perl r
+crossflow_unmixed_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+crossflow_unmixed_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+effectiveness_propagate: ada excel excel-xll matlab perl r
+effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+effectiveness_u: ada csharp excel-xll fortran java matlab perl r wasm
+log_mean_temperature_difference_f32: ada cobol excel excel-xll matlab r wasm
+log_mean_temperature_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log_mean_temperature_difference_propagate: ada excel excel-xll matlab perl r
+log_mean_temperature_difference_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+log_mean_temperature_difference_u: ada csharp excel-xll fortran java matlab perl r wasm
+mean_temperature_difference_f32: ada cobol excel excel-xll matlab r wasm
+mean_temperature_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mean_temperature_difference_propagate: ada excel excel-xll matlab perl r
+mean_temperature_difference_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+mean_temperature_difference_u: ada csharp excel-xll fortran java matlab perl r wasm
+ntu_f32: ada cobol excel excel-xll matlab r wasm
+ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ntu_propagate: excel excel-xll matlab perl r
+ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+ntu_u: ada csharp excel-xll fortran java matlab perl r wasm
+p_and_r_f32: ada cobol excel excel-xll matlab r wasm
+p_and_r_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+p_and_r_propagate: ada excel excel-xll matlab perl r
+p_and_r_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+p_and_r_u: ada csharp excel-xll fortran java matlab perl r wasm
+parallel_flow_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+parallel_flow_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+parallel_flow_effectiveness_propagate: ada excel excel-xll matlab perl r
+parallel_flow_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+parallel_flow_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+parallel_flow_lmtd_f32: ada cobol excel excel-xll matlab r wasm
+parallel_flow_lmtd_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+parallel_flow_lmtd_propagate: ada excel excel-xll matlab perl r
+parallel_flow_lmtd_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+parallel_flow_lmtd_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+parallel_flow_ntu_f32: ada cobol excel excel-xll matlab r wasm
+parallel_flow_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+parallel_flow_ntu_propagate: ada excel excel-xll matlab perl r
+parallel_flow_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+parallel_flow_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+parallel_flow_temperatures_at_f32: ada cobol excel excel-xll matlab r wasm
+parallel_flow_temperatures_at_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+parallel_flow_temperatures_at_propagate: ada excel excel-xll matlab perl r
+parallel_flow_temperatures_at_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+parallel_flow_temperatures_at_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+phase_change_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+phase_change_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+phase_change_effectiveness_propagate: ada excel excel-xll matlab perl r
+phase_change_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+phase_change_effectiveness_u: ada csharp excel-xll fortran java matlab perl r wasm
+phase_change_ntu_f32: ada cobol excel excel-xll matlab r wasm
+phase_change_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+phase_change_ntu_propagate: ada excel excel-xll matlab perl r
+phase_change_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+phase_change_ntu_u: ada csharp excel-xll fortran java matlab perl r wasm
+rate_f32: ada cobol excel excel-xll matlab r wasm
+rate_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rate_propagate: ada excel excel-xll matlab perl r
+rate_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+rate_u: ada csharp excel-xll fortran java matlab perl r wasm
+series_counterflow_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+series_counterflow_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+series_counterflow_effectiveness_propagate: ada excel excel-xll matlab perl r
+series_counterflow_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+series_counterflow_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+series_counterflow_unit_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+series_counterflow_unit_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+series_counterflow_unit_effectiveness_propagate: ada excel excel-xll matlab perl r
+series_counterflow_unit_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+series_counterflow_unit_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+series_parallel_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+series_parallel_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+series_parallel_effectiveness_propagate: ada excel excel-xll matlab perl r
+series_parallel_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+series_parallel_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+series_parallel_unit_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+series_parallel_unit_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+series_parallel_unit_effectiveness_propagate: ada excel excel-xll matlab perl r
+series_parallel_unit_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+series_parallel_unit_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_f_correction_factor_f32: ada cobol excel excel-xll go matlab r wasm
+shell_f_correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_f_correction_factor_propagate: ada excel excel-xll matlab perl r
+shell_f_correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_f_correction_factor_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_f_ntu1_f32: ada cobol excel excel-xll go matlab r wasm
+shell_f_ntu1_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_f_ntu1_propagate: ada excel excel-xll matlab perl r
+shell_f_ntu1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_f_ntu1_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_f_p_f32: ada cobol excel excel-xll go matlab r wasm
+shell_f_p_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_f_p_propagate: ada excel excel-xll matlab perl r
+shell_f_p_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_f_p_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_j2_correction_factor_f32: ada cobol excel excel-xll go matlab r wasm
+shell_j2_correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_j2_correction_factor_propagate: ada excel excel-xll matlab perl r
+shell_j2_correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_j2_correction_factor_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_j2_ntu1_f32: ada cobol excel excel-xll go matlab r wasm
+shell_j2_ntu1_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_j2_ntu1_propagate: ada excel excel-xll matlab perl r
+shell_j2_ntu1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_j2_ntu1_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_j2_p_f32: ada cobol excel excel-xll go matlab r wasm
+shell_j2_p_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_j2_p_propagate: ada excel excel-xll matlab perl r
+shell_j2_p_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_j2_p_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_j_correction_factor_f32: ada cobol excel excel-xll go matlab r wasm
+shell_j_correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_j_correction_factor_propagate: ada excel excel-xll matlab perl r
+shell_j_correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_j_correction_factor_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_j_ntu1_f32: ada cobol excel excel-xll go matlab r wasm
+shell_j_ntu1_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_j_ntu1_propagate: ada excel excel-xll matlab perl r
+shell_j_ntu1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_j_ntu1_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_j_p_f32: ada cobol excel excel-xll go matlab r wasm
+shell_j_p_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_j_p_propagate: ada excel excel-xll matlab perl r
+shell_j_p_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_j_p_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_tube_correction_factor_f32: ada cobol excel excel-xll matlab r wasm
+shell_tube_correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_tube_correction_factor_propagate: ada excel excel-xll matlab perl r
+shell_tube_correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_tube_correction_factor_u: ada csharp excel-xll fortran java matlab perl r wasm
+shell_tube_effectiveness_f32: ada cobol excel excel-xll matlab r wasm
+shell_tube_effectiveness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_tube_effectiveness_propagate: ada excel excel-xll matlab perl r
+shell_tube_effectiveness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_tube_effectiveness_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_tube_max_p_f32: ada cobol excel excel-xll matlab r wasm
+shell_tube_max_p_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_tube_max_p_propagate: ada excel excel-xll matlab perl r
+shell_tube_max_p_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_tube_max_p_u: ada csharp excel-xll fortran java matlab perl r wasm
+shell_tube_ntu_f32: ada cobol excel excel-xll matlab r wasm
+shell_tube_ntu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_tube_ntu_propagate: ada excel excel-xll matlab perl r
+shell_tube_ntu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_tube_ntu_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_x_correction_factor_f32: ada cobol excel excel-xll go matlab r wasm
+shell_x_correction_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_x_correction_factor_propagate: ada excel excel-xll matlab perl r
+shell_x_correction_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_x_correction_factor_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_x_ntu1_f32: ada cobol excel excel-xll go matlab r wasm
+shell_x_ntu1_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_x_ntu1_propagate: ada excel excel-xll matlab perl r
+shell_x_ntu1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_x_ntu1_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+shell_x_p_f32: ada cobol excel excel-xll go matlab r wasm
+shell_x_p_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shell_x_p_propagate: ada excel excel-xll matlab perl r
+shell_x_p_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shell_x_p_u: ada cobol csharp excel-xll fortran java matlab perl r wasm
+size_ua_f32: ada cobol excel excel-xll matlab r wasm
+size_ua_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+size_ua_propagate: ada excel excel-xll matlab perl r
+size_ua_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+size_ua_u: ada csharp excel-xll fortran java matlab perl r wasm
+ua_from_temperatures_f32: ada cobol excel excel-xll matlab r wasm
+ua_from_temperatures_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ua_from_temperatures_propagate: ada excel excel-xll matlab perl r
+ua_from_temperatures_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+ua_from_temperatures_u: ada csharp excel-xll fortran java matlab perl r wasm
+version: cobol excel-xll
