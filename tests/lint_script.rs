@@ -82,6 +82,7 @@ fn lint(repo: &Sandbox, args: &[&str], fail: bool) -> Output {
         .current_dir(&repo.0)
         .env("HOME", repo.0.join("home"))
         .env("PATH", repo.0.join("bin"))
+        .env("RICEMATH_JS_TOOLS", repo.0.join("js-tools"))
         .env("FAKE_FAIL", if fail { "1" } else { "0" })
         .output()
         .expect("run lint script")
@@ -129,6 +130,21 @@ fn missing_tool_fails() {
     let out = lint(&repo, &["wasm"], false);
     assert_eq!(out.status.code(), Some(1), "{out:?}");
     assert!(String::from_utf8_lossy(&out.stdout).contains("lint: wasm has findings"));
+}
+
+#[test]
+fn configured_js_tools_take_precedence_over_path() {
+    use std::os::unix::fs::PermissionsExt;
+    let Some(repo) = sandbox() else { return };
+    fake_node(&repo);
+    let bin = repo.0.join("js-tools/node_modules/.bin");
+    fs::create_dir_all(&bin).unwrap();
+    let node = bin.join("node");
+    fs::write(&node, "#!/bin/sh\nexit 0\n").unwrap();
+    fs::set_permissions(node, fs::Permissions::from_mode(0o755)).unwrap();
+    let out = lint(&repo, &["wasm"], true);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "lint: wasm is done\n");
 }
 
 #[test]
