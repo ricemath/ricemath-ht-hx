@@ -3,3 +3,4 @@
 - Run only focused checks (--check, sha256, lint of changed files); no whole gate.
 - file written; checking sha and --check
 - lint: ruff check passes; ruff format wants reflow of gen_number_forms.py but its sha is fixed; checking gate
+- done: sha ok, --check exit 0, ruff/ruff-baseline/check_lints ok; check_basics fails on a README link (README untouched). Stopping.
