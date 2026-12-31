@@ -39,10 +39,9 @@ def checker() -> ModuleType:
 def test_checker_inventories_native_functions(checker: ModuleType) -> None:
     """Given native functions, when inventoried, then their plain forms are included."""
     package = ModuleType("example")
-    package.__all__ = ["sin", "sin_f32"]
-    package.sin = math.sin
-    package.sin_f32 = math.sin
-    package.helper = math.cos
+    vars(package).update(
+        __all__=["sin", "sin_f32"], sin=math.sin, sin_f32=math.sin, helper=math.cos
+    )
     assert checker.public(package) == {"sin": math.sin}
 
 
