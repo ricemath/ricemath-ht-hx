@@ -2670,7 +2670,7 @@ fn d1_types_dependencies_and_version() {
     // dependencies, no dev-dependency (release 0.1.2 has no root publish guard).
     let cargo = repo_file("Cargo.toml");
     assert!(cargo.contains(
-        "\n[dependencies]\nlibm = \"0.2\"\nnum_core = { package = \"ricemath-core\", version = \"0.1.3\" }\n\n"
+        "\n[dependencies]\nlibm = \"=0.2.16\"\nnum_core = { package = \"ricemath-core\", version = \"0.1.3\" }\n\n"
     ));
     assert!(!cargo.contains("dev-dependencies"));
 }
