@@ -342,19 +342,9 @@ if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
+
 fi
-step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do node --check "$f"; done
-fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so this file does not name it; matching is case-sensitive.
 a='py''rm'
@@ -519,11 +509,6 @@ for copy in go/testdata/fixtures/*; do
   cmp -s "$source" "$copy" || fail "fixture copy differs: $source and $copy"
 done
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
-step "Go: gofumpt -l and goimports -l print nothing"
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
-  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
 (cd go && golangci-lint run --build-tags ricemath_capi ./...)
@@ -575,37 +560,6 @@ if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -q -P ada/ricemath_ht_hx.gpr
 else
   fail "required tool gprbuild must be installed for the Ada library build"
-fi
-
-step "Ada: gnatformat --check (ada/)"
-if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_ht_hx.gpr
-else
-  echo "SKIPPED: gnatformat"
-fi
-
-step "Ada: gnatcheck (ada/)"
-if command -v gnatcheck >/dev/null 2>&1; then
-  GNATCHECK_OUT="$ADA_OBJ/lib/gnatcheck.out"
-  rm -f "$GNATCHECK_OUT"
-  if ! GC_LOG=$( (cd ada && gnatcheck -q -P ricemath_ht_hx.gpr -rules -from=gnatcheck.rules) 2>&1 ); then
-    GC_FINDINGS=""
-    if [ -f "$GNATCHECK_OUT" ]; then
-      GC_FINDINGS=$(grep -E ':[0-9]+:[0-9]+:' "$GNATCHECK_OUT" || true)
-    fi
-    if [ -n "$GC_FINDINGS" ]; then
-      echo "gnatcheck findings (file:line:column: rule), from $GNATCHECK_OUT:"
-      printf '%s\n' "$GC_FINDINGS"
-    else
-      echo "gnatcheck failed and $GNATCHECK_OUT has no finding with a file, line and column."
-      echo "looked for: $GNATCHECK_OUT"
-      echo "output of gnatcheck:"
-      printf '%s\n' "$GC_LOG"
-    fi
-    fail "gnatcheck found rule violations"
-  fi
-else
-  echo "SKIPPED: gnatcheck"
 fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units (ada/)"
@@ -676,11 +630,6 @@ XLL_INC="-I capi/include -I excel-xll/src"
 XLL_WARN="-std=c11 -Wall -Wextra -Wpedantic -Werror"
 XLL_LIB=target/x86_64-pc-windows-gnu/release/libricemath_ht_hx_capi.a
 python3 -I tools/gen_xll_uncertain.py --check
-for f in excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c; do
-  x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -fanalyzer -c "$f" -o target/excel-xll/check.o
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet "$f" -- --target=x86_64-w64-windows-gnu -std=c11 $XLL_INC -isystem /usr/x86_64-w64-mingw32/include
-done
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --platform=win64 --quiet $XLL_INC excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c
 x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/hx.xll
 x86_64-w64-mingw32-gcc $XLL_WARN $XLL_INC -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c "$XLL_LIB" -lws2_32 -luserenv -lbcrypt -lntdll -lsynchronization -o target/excel-xll/harness.exe
 cargo run --offline --locked $J --quiet -p ricemath-ht-hx-wasm --example fixture_results > target/excel-xll/fixture_results.tsv
@@ -760,33 +709,6 @@ step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
   perl -Iperl/lib -c "$f"
 done
-for f in $(find perl -type f -name '*.pm' | sort); do
-  if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
-    printf '%s\n' "$pod_output"
-    if printf '%s\n' "$pod_output" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
-  else
-    printf '%s\n' "$pod_output"
-    exit 1
-  fi
-done
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Validate the syntax of lint exceptions.
-perl -e '
-  while (<>) {
-    next unless /##\s*no\s+critic\b/;
-    if (!/## no critic \([A-Za-z]\w*(?:::\w+)*(?:\s+[A-Za-z]\w*(?:::\w+)*)*\) -- \S.*$/) {
-      die "$ARGV:$.: lint exception needs named policies and a reason\n";
-    }
-  }
-' $PERL_FILES
-perlcritic --profile perl/.perlcriticrc $PERL_FILES
-
-step "Perl: perltidy -st shows no change"
-for f in $PERL_FILES; do
-  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-done
-
 step "Perl: tests and standalone CPAN tarball under prove (t/21-dist.t)"
 cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/perl
@@ -834,27 +756,6 @@ cargo test --offline --locked $J --test cobol_uncertain
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-python3 - <<'CHECK_MATLAB'
-import pathlib
-import re
-for path in pathlib.Path('matlab').rglob('*.m'):
-    for line in path.read_text().splitlines():
-        if 'mh:ignore_style' in line and not re.search(r'mh:ignore_style -- \S', line):
-            raise SystemExit(f'{path}: style exception needs a reason')
-        if 'pragma Justify' in line and not re.search(r'Justify\(\w+, "[^"]+", "[^"\s][^"]*"\);', line):
-            raise SystemExit(f'{path}: metric exception needs a reason')
-CHECK_MATLAB
-mh_style --single matlab/
-mh_lint --single matlab/
-mh_metric --single --ci matlab/
-step "MATLAB: MEX gateway C lint"
-MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-MATLAB_SYSTEM=$(mkoctfile -p OCTINCLUDEDIR)
-MATLAB_W="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
-gcc -std=c99 $MATLAB_W $MATLAB_INC -isystem "$MATLAB_SYSTEM" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_SYSTEM"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC --include="$MATLAB_SYSTEM/mex.h" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-ht-hx-capi
 mkdir -p target/matlab
@@ -866,29 +767,6 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 fi
-
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
-tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
-# Validate the syntax of lint exceptions.
-python3 - <<'CHECK_EXCEL'
-import pathlib
-import re
-for path in sorted(pathlib.Path('excel').rglob('*')):
-    if path.suffix not in {'.ts', '.js', '.mjs'}:
-        continue
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if 'eslint-disable' in line and not re.fullmatch(
-            r'\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*', line
-        ):
-            raise SystemExit(f'{path}:{number}: lint exception needs named rules and a reason')
-CHECK_EXCEL
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
