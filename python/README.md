@@ -34,8 +34,8 @@ Wheels are available for these platforms:
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 and later) | wheels (abi3) | on PyPI |
-| Any platform with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheels without abi3 | built by the workflow, not on PyPI yet |
+| Any platform with Rust (for example FreeBSD, riscv64, ppc64le) | source package | build from source |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheels without abi3 | build from source |
 
 A wheel has no runtime dependency. It uses only the Python standard library and the installed package.
 For more, read the [install guide](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-ht-hx/blob/main/docs/python-notes.md).
