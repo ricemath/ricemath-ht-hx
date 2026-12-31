@@ -142,12 +142,11 @@ fn readme_indexes_every_root_function_with_units() {
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
     // Generated forms follow their plain function's documentation.
-    let generated: String = std::fs::read_dir(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"),
-    )
-    .unwrap()
-    .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
-    .collect();
+    let generated: String =
+        std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .unwrap()
+            .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+            .collect();
     let generated_names: std::collections::BTreeSet<_> = generated
         .lines()
         .filter_map(|line| line.strip_prefix("pub fn "))
