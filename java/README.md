@@ -70,7 +70,7 @@ Start Java with `--enable-native-access=ALL-UNNAMED` to allow native access.
 The Maven workflow builds and replays all five platforms on their native runners.
 A manual run builds and tests only. A `v*` tag can publish from the `maven-central`
 environment, after the tag matches the package version and all jar replays pass.
-An existing version on Maven Central is skipped. Publishing requires environment secrets
+If this version is already on Maven Central, publishing is skipped. Publishing requires environment secrets
 `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` and
 `MAVEN_GPG_PASSPHRASE`. No credentials are needed for a manual build.
 
