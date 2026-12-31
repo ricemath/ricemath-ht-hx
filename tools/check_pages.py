@@ -155,6 +155,29 @@ def check_finished(root: Path, source: str, path: str) -> list[str]:
     ]
 
 
+def check_install_order(root: Path) -> list[str]:
+    """Check registry install commands precede source-build fallback instructions."""
+    commands = {
+        "csharp/README.md": "dotnet add package RiceMath.HtHx",
+        "vb/README.md": "dotnet add package RiceMath.HtHx",
+        "java/README.md": "com.ricemath:ricemath-ht-hx:0.1.2",
+        "wasm/js/README.md": "npm install @ricemath/ht-hx",
+        "python/README.md": "pip install pyrmathhthx",
+        "docs/perl.md": "cpanm Math::RiceMath::HtHx",
+    }
+    faults = []
+    for name, command in commands.items():
+        page = root / name
+        if not page.is_file():
+            continue
+        source = page.read_text()
+        install = source.find(command)
+        fallback = source.find("If the registry does not have this version")
+        if fallback >= 0 and (install < 0 or install > fallback):
+            faults.append(f"{name}: install command must appear before source-build fallback")
+    return faults
+
+
 def check_uncertainty_guide(root: Path) -> list[str]:
     """Check the guide page on numbers with an uncertainty: order, links and banned text."""
     name = "docs/guide/numbers-with-an-uncertainty.md"
@@ -186,6 +209,7 @@ def check(root: Path) -> list[str]:
     source = path.read_text()
     reference = {}
     faults = check_uncertainty_guide(root)
+    faults.extend(check_install_order(root))
     rust_only = set()
     for heading, body in sections(source):
         if "**Availability:** Rust only." in body.splitlines():
