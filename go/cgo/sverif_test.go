@@ -182,11 +182,12 @@ func sverifRecord(t *testing.T, cells []string, groups []sverifGroup, funcs map[
 	status, field := 0, "-"
 	var invalid *hthx.InvalidInputError
 	var noValue *hthx.NoValueError
-	if errors.As(err, &invalid) {
+	switch {
+	case errors.As(err, &invalid):
 		status, field = 1, invalid.Name
-	} else if errors.As(err, &noValue) {
+	case errors.As(err, &noValue):
 		status = 2
-	} else if err != nil {
+	case err != nil:
 		t.Fatal(err)
 	}
 	wantStatus, err := strconv.Atoi(cells[6])
