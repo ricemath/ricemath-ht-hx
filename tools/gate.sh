@@ -48,9 +48,9 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH
 fi
 
-check_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet eslint g++ gcc gnatcheck gnatprove go gofumpt goimports \
+check_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm eslint g++ gcc gfortran gnatcheck gnatformat gnatprove go gofumpt goimports \
   golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift tsc || true
+  php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc || true
 if command -v node >/dev/null 2>&1; then
   for module in typescript typescript-eslint @types/node; do
     node -e 'require("node:module").createRequire(process.argv[1] + "/package.json").resolve(process.argv[2] + "/package.json")' \
@@ -59,7 +59,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 if command -v rustup >/dev/null 2>&1; then
   INSTALLED_TARGETS=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
+  for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
     check_target "$INSTALLED_TARGETS" "$target"
   done
 fi
@@ -72,6 +72,9 @@ if command -v Rscript >/dev/null 2>&1; then
 fi
 if command -v python3 >/dev/null 2>&1; then
   python3 -c 'import pytest' >/dev/null 2>&1 || note_missing "Python module pytest"
+fi
+if command -v gprls >/dev/null 2>&1; then
+  gprls -P aunit >/dev/null 2>&1 || [ -f /usr/share/gpr/aunit.gpr ] || note_missing "Ada project AUnit (aunit.gpr)"
 fi
 if command -v cargo >/dev/null 2>&1; then
   cargo fmt --version >/dev/null 2>&1 || note_missing "Rust component rustfmt"
@@ -583,13 +586,8 @@ step "Ada: gnatprove level 2, silver, on the SPARK units (ada/)"
 (cd ada && gnatprove -P ricemath_ht_hx.gpr --level=2 --mode=silver --report=fail -j2 --warnings=error)
 
 step "Ada: AUnit tests for Float and Long_Float (ada/)"
-if true; then # gprbuild is a checked tool
-  if ! gprls -P aunit >/dev/null 2>&1 && ! [ -f /usr/share/gpr/aunit.gpr ]; then
-    fail "AUnit is missing: gprbuild is installed but the project aunit.gpr was not found"
-  fi
-  gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr || fail "the AUnit tests did not build (AUnit)"
-  (cd ada && "$ADA_OBJ/bin/test_runner")
-fi
+gprbuild -q -P ada/tests/ricemath_ht_hx_tests.gpr || fail "the AUnit tests did not build (AUnit)"
+(cd ada && "$ADA_OBJ/bin/test_runner")
 [ "$(git status --porcelain --untracked-files=all -- ada)" = "$ADA_STATUS_BEFORE" ] || fail "the Ada steps left a change under ada/"
 
 step "Ada: every C uncertainty form has an Ada form (tools/check_ada_uncertainty.py, no --half)"
@@ -630,9 +628,6 @@ test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Excel XLL: Windows build, C lint, registration and fixture replay"
-require_tool x86_64-w64-mingw32-gcc
-require_tool wine
-require_target x86_64-pc-windows-gnu
 mkdir -p target/excel-xll
 cargo build --offline --locked $J --release --target x86_64-pc-windows-gnu -p ricemath-ht-hx-capi
 XLL_INC="-I capi/include -I excel-xll/src"
@@ -734,8 +729,6 @@ R_LIBS="$PWD/target/r-lib" RICEMATH_HT_HX_RESULTS="$PWD/target/perl/fixture_resu
   Rscript -e 'library(testthat); library(ricemathhthx); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
 step "Fortran: build and fpm tests from a copy (fortran/), example output as in the README"
-require_tool gfortran
-require_tool fpm
 mkdir -p target/fortran/lib
 FORTRAN_DIR=$(mktemp -d "$PWD/target/fortran/build.XXXXXX")
 cp -r fortran/fpm.toml fortran/src fortran/test fortran/example "$FORTRAN_DIR/"
@@ -759,7 +752,6 @@ test -s target/fortran/example.expected
 diff -u target/fortran/example.expected "$FORTRAN_DIR/example.actual"
 
 step "COBOL: generated copybooks current; -U entries, reference table, notes and examples (cobol/)"
-require_tool cobc
 python3 -I cobol/tools/gen_cobol.py --check
 cargo test --offline --locked $J --test cobol_uncertain
 

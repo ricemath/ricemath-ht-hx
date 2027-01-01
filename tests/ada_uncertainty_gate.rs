@@ -137,8 +137,10 @@ fn missing_gprbuild_fails_the_ada_gate_branch() {
         .expect("another gate step follows the Ada library build")
         + start;
     let branch = &gate[start..end];
+    let helpers = &gate[gate.find("MISSING_COUNT=0").unwrap()
+        ..gate.find("# The gnatcheck tool").unwrap()];
     let script = format!(
-        "set -eu\nstep() {{ :; }}\nfail() {{ echo \"gate: ERROR: $1\" >&2; exit 1; }}\n{branch}\n"
+        "set -eu\nstep() {{ :; }}\n{helpers}\ncheck_tools gprbuild || exit 1\n{branch}\n"
     );
     let out = Command::new("/bin/bash")
         .arg("-c")
@@ -147,9 +149,9 @@ fn missing_gprbuild_fails_the_ada_gate_branch() {
         .output()
         .expect("bash runs");
     let _ = fs::remove_dir_all(&dir);
-    assert!(!out.status.success());
+    assert_eq!(out.status.code(), Some(1));
     let text = String::from_utf8_lossy(&out.stderr);
-    assert!(text.contains("gprbuild"), "output: {text}");
+    assert_eq!(text.trim(), "MISSING TOOL: gprbuild");
 }
 
 // Scenario 'The page names each function'.
@@ -197,7 +199,7 @@ fn the_page_names_each_function() {
 fn the_examples_run() {
     if !tool_present("gprbuild", "--version") {
         let gate = read("tools/gate.sh");
-        assert!(gate.contains("required tool gprbuild must be installed for the Ada example"));
+        assert!(gate.contains("gprbuild gprls"));
         return;
     }
     let obj = std::env::temp_dir().join(format!("ada_ex_{}", std::process::id()));
