@@ -121,3 +121,33 @@ def test_exact_result_is_a_fraction() -> None:
     """Given a function with an exact form, when called with ratios, then a Fraction returns."""
     value = number_forms.shell_f_correction_factor_ratio(Fraction(1, 2), 1)
     assert isinstance(value, Fraction)
+
+
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("counterflow_temperatures_at", (100, 20, 2, 3, 4, 1)),
+        ("parallel_flow_temperatures_at", (100, 20, 2, 3, 4, 1)),
+        ("rate", (hx.Arrangement.COUNTERFLOW, 100, 20, 2, 3, 4)),
+        ("size_ua", (hx.Arrangement.COUNTERFLOW, 100, 20, 2, 3, 10)),
+    ],
+)
+@pytest.mark.parametrize("form", ["ratio", "i64"])
+def test_large_signatures_preserve_positional_keyword_and_default_calls(
+    name: str, args: tuple, form: str
+) -> None:
+    """Given a large signature, when either call style is used, then the result is unchanged."""
+    function = getattr(number_forms, f"{name}_{form}")
+    signature = inspect.signature(function)
+    expected = getattr(hx, name)(*args)
+    positional = function(*args)
+    keywords = dict(zip(signature.parameters, args, strict=False))
+    assert function(**keywords) == positional
+    if name == "rate":
+        assert positional == expected
+    else:
+        assert positional == pytest.approx(expected)
+    with pytest.raises(TypeError):
+        function(*args, unknown=1)
+    with pytest.raises(TypeError):
+        function()
