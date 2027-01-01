@@ -26,21 +26,12 @@ def names() -> list[str]:
     return re.findall(r'c"(\w+)"', source.split("];", 1)[0])[:37]
 
 
-def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
-    """Moderate, distinct inputs with no asymptote or invalid physical state."""
-    u = (i + 0.314159) / 101
-    n, c, e = 0.131 + 1.7 * u, 0.21 + 0.51 * u, 0.051 + 0.15 * u
-    count = (1, 2, 3, 5, 8)[i % 5]
+def temperature_inputs(
+    name: str, n: float, c: float, u: float
+) -> tuple[str, tuple[float, ...], list[float]] | None:
+    """Separate temperature-result shapes from the scalar argument families."""
     variant = "-"
-    if name == "phase_change_effectiveness":
-        x = (n,)
-    elif name == "phase_change_ntu":
-        x = (e,)
-    elif name == "crossflow_both_mixed_peak":
-        x = (c,)
-    elif name == "shell_tube_max_p":
-        variant, x = str(count), (c,)
-    elif name == "log_mean_temperature_difference":
+    if name == "log_mean_temperature_difference":
         x = (13.17 + n, 31.23 + c)
     elif name in ("counterflow_lmtd", "parallel_flow_lmtd"):
         x = (181.13 + n, 131.17 + c, 23.19 + c, 53.27 + n)
@@ -50,6 +41,28 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
         x = (181.13 + n, 23.19 + c, 2.31 + c, 3.17 + c, n)
         variant = f"{0.13 + 0.7 * u}/0"
         return variant, x, [*x, float(variant.split("/")[0])]
+    else:
+        return None
+    return variant, x, list(x)
+
+
+def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
+    """Moderate, distinct inputs with no asymptote or invalid physical state."""
+    u = (i + 0.314159) / 101
+    n, c, e = 0.131 + 1.7 * u, 0.21 + 0.51 * u, 0.051 + 0.15 * u
+    count = (1, 2, 3, 5, 8)[i % 5]
+    thermal = temperature_inputs(name, n, c, u)
+    if thermal is not None:
+        return thermal
+    variant = "-"
+    if name == "phase_change_effectiveness":
+        x = (n,)
+    elif name == "phase_change_ntu":
+        x = (e,)
+    elif name == "crossflow_both_mixed_peak":
+        x = (c,)
+    elif name == "shell_tube_max_p":
+        variant, x = str(count), (c,)
     elif name in ("mean_temperature_difference", "ua_from_temperatures"):
         variant = fp.ARRANGEMENTS[i % 6]
         x = (181.13 + n, 131.17 + c, 23.19 + c, 53.27 + n)

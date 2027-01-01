@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import dataclasses
+import importlib
 import json
 import os
 import struct
@@ -16,8 +17,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathhthx as hx
-from pyrmathhthx import _errors, _native
+hx = importlib.import_module("pyrmathhthx")
+_errors = importlib.import_module("pyrmathhthx._errors")
+_native = importlib.import_module("pyrmathhthx._native")
+KINDS = vars(_native)["_KINDS"]
 
 
 def bits(x: float) -> str:
@@ -25,12 +28,14 @@ def bits(x: float) -> str:
     return struct.pack(">d", x).hex()
 
 
-def c_call(name: str, args: list[float], single: bool) -> tuple[int, str, list[float]]:
+def c_call(
+    name: str, args: list[float], *, single: bool
+) -> tuple[int, str, list[float]]:
     """Call the declared C ABI directly, without the Python public wrapper."""
     symbol = "rm_hx_" + name + ("_f32" if single else "")
     kinds, output = _native.PROTOTYPES[symbol].split(">")
     values = [int(a) if k in "iu" else a for k, a in zip(kinds, args, strict=True)]
-    out = _native._KINDS[output]()
+    out = KINDS[output]()
     detail = _native.ErrorDetail()
     status = getattr(_native.load(), symbol)(
         *values, ctypes.byref(out), ctypes.byref(detail)
@@ -49,7 +54,7 @@ def c_call(name: str, args: list[float], single: bool) -> tuple[int, str, list[f
 
 
 def python_call(
-    name: str, args: list[float], single: bool
+    name: str, args: list[float], *, single: bool
 ) -> tuple[int, str, list[float]]:
     """Use the public Python argument order and result types."""
     symbol = "rm_hx_" + name + ("_f32" if single else "")
@@ -71,10 +76,10 @@ def python_call(
     return 0, "-", result
 
 
-def record(index: int, name: str, args: list[float], single: bool, at: str) -> str:
+def record(index: int, name: str, args: list[float], *, single: bool, at: str) -> str:
     """Compare direct C to Python and serialize the exact call for wasm, Go and Perl."""
-    status, field, result = c_call(name, args, single)
-    ps, pf, py = python_call(name, args, single)
+    status, field, result = c_call(name, args, single=single)
+    ps, pf, py = python_call(name, args, single=single)
     assert (status, field, [bits(y) for y in result]) == (
         ps,
         pf,
@@ -118,14 +123,17 @@ def main() -> None:
         assert len({tuple(row["args"]) for row in rows}) == 100, name
         for i, row in enumerate(rows):
             for single in (False, True):
-                status, _, values = c_call(name, row["args"], single)
+                status, _, values = c_call(name, row["args"], single=single)
                 expected = row["o32" if single else "o"]
-                assert status == 0 and len(values) == len(expected), (name, i, status)
+                assert status == 0, (name, i, status)
+                assert len(values) == len(expected), (name, i)
                 for got, want, bound in zip(
                     values, expected, row["bounds"][int(single)], strict=True
                 ):
                     assert abs(got - want) <= bound, (name, i, single, got, want, bound)
-                records.append(record(index, name, row["args"], single, f"{name}:{i}"))
+                records.append(
+                    record(index, name, row["args"], single=single, at=f"{name}:{i}")
+                )
         kinds = _native.PROTOTYPES["rm_hx_" + name].split(">")[0]
         for position, kind in enumerate(kinds):
             if kind != "d" or len(bad) >= 50:
@@ -134,8 +142,10 @@ def main() -> None:
             values[position] = float("nan")
             # Both precisions must classify the same bad real argument.
             for single in (False, True):
-                assert c_call(name, values, single)[0] % 256 == 1
-                records.append(record(index, name, values, single, f"bad:{len(bad)}"))
+                assert c_call(name, values, single=single)[0] % 256 == 1
+                records.append(
+                    record(index, name, values, single=single, at=f"bad:{len(bad)}")
+                )
             bad.append((name, position))
     assert len(bad) == 50
     with tempfile.TemporaryDirectory() as folder:
@@ -145,13 +155,20 @@ def main() -> None:
             os.environ, RICEMATH_SVERIF_CALLS=str(path), GOMAXPROCS="2", GOPROXY="off"
         )
         subprocess.run(
-            ["node", "tools/sverif/cross_surface.mjs", str(args.wasm), str(path)],
+            [
+                "/usr/bin/env",
+                "node",
+                "tools/sverif/cross_surface.mjs",
+                str(args.wasm),
+                str(path),
+            ],
             cwd=ROOT,
             env=env,
             check=True,
         )
         subprocess.run(
             [
+                "/usr/bin/env",
                 "perl",
                 "-Iperl/lib",
                 "-Iperl/t/lib",
@@ -164,6 +181,7 @@ def main() -> None:
         )
         subprocess.run(
             [
+                "/usr/bin/env",
                 "go",
                 "test",
                 "-C",
@@ -180,7 +198,8 @@ def main() -> None:
             check=True,
         )
     print(
-        f"cross-surface: 37 functions x 100 points x 2 precisions; 50 bad calls x 2; {len(records)} exact C/Python comparisons"
+        "cross-surface: 37 functions x 100 points x 2 precisions; "
+        f"50 bad calls x 2; {len(records)} exact C/Python comparisons"
     )
 
 

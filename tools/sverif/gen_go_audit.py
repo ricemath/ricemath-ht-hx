@@ -3,6 +3,7 @@
 
 import argparse
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,18 +36,21 @@ def generate() -> str:
 
 def main() -> None:
     """Write inventory; gofmt is applied without computing reference values."""
-    import subprocess
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     text = subprocess.run(
-        ["gofmt"], input=generate(), text=True, capture_output=True, check=True
+        ["/usr/bin/env", "gofmt"],
+        input=generate(),
+        text=True,
+        capture_output=True,
+        check=True,
     ).stdout
     path = ROOT / "go/cgo/sverif_functions_test.go"
     if args.check:
         if path.read_text() != text:
-            raise SystemExit("stale Go audit inventory")
+            message = "stale Go audit inventory"
+            raise SystemExit(message)
     else:
         path.write_text(text)
 
