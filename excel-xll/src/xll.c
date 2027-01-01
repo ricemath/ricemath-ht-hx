@@ -21,6 +21,7 @@ static double g_ids[xll_reg_max];
 static int g_id_count;
 static _Thread_local XLOPER12 g_result;
 static _Thread_local XLOPER12 g_info;
+static _Thread_local XCHAR g_version_text[xll_chars];
 static _Thread_local XCHAR g_info_text[32];
 #define TEXT_BB "QBB$"
 #define TEXT_B_peak "QB$"
@@ -35,6 +36,7 @@ static _Thread_local XCHAR g_info_text[32];
 #define TEXT_BBBBBB_pair "QBBBBBB$"
 #define TEXT_IUBBBBB_rating "QBBBBBBB$"
 static const xll_row g_rows[] = {
+    {"xll_version", "Q$", "HX.VERSION", "", "Version of the linked C library.", {NULL}},
 #define XLL_UDF(name, id, shape, summary, args, ...) \
     {"xll_" #name, TEXT_##shape, "HX." #id, args, summary, {__VA_ARGS__}},
 #include "udf_list.h"
@@ -44,6 +46,7 @@ static const xll_row g_rows[] = {
 #include "udf_u_list.h"
 #undef XLL_UDFU
 };
+__declspec(dllexport) XLOPER12 *__stdcall xll_version(void);
 __declspec(dllexport) int __stdcall xlAutoOpen(void);
 __declspec(dllexport) int __stdcall xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action);
@@ -93,6 +96,14 @@ static int set_text(XLOPER12 *op, XCHAR *buf, size_t cap, const char *text) {
     op->xltype = xltypeStr;
     op->val.str = buf;
     return 1;
+}
+__declspec(dllexport) XLOPER12 *__stdcall xll_version(void) {
+    if (set_text(&g_result, g_version_text,
+                 sizeof g_version_text / sizeof g_version_text[0], rm_hx_version()) == 0) {
+        g_result.xltype = xltypeErr;
+        g_result.val.err = xlerrValue;
+    }
+    return &g_result;
 }
 static int register_row(XLOPER12 *module, const xll_row *row, double *id_out) {
     XCHAR bufs[xll_slots][xll_chars];

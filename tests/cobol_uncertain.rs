@@ -116,3 +116,13 @@ fn examples_compile_and_run() {
     );
     assert!(new.contains("error, status"), "{new}");
 }
+
+/// Given the package version, when the public COBOL paragraph is called twice,
+/// then both calls return the same nonempty C string with that version.
+#[test]
+fn version_matches_package() {
+    let Some(text) = build_and_run("cobol/test/version.cob", "version") else {
+        return;
+    };
+    assert_eq!(text.trim(), env!("CARGO_PKG_VERSION"));
+}

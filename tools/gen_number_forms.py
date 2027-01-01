@@ -498,11 +498,12 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     checked = f.result.startswith("Result")
+    same_error = f.result.endswith(", Error>")
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    lines = [f"        assert_eq!({call}, {plain if same_error else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -656,7 +657,7 @@ def main() -> None:
                     path.unlink()
     elif args == ["--join"]:
         JOINED.write_text(
-            joined([m for m in modules() if (LISTS / f"{m}.tsv").is_file()]), encoding="utf-8"
+            joined(sorted(m for m in modules() if (LISTS / f"{m}.tsv").is_file())), encoding="utf-8"
         )
     elif args and set(args) <= {"--check", "--complete"}:
         check(complete="--complete" in args)

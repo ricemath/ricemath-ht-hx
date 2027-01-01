@@ -359,3 +359,8 @@ pub fn size_ua<T: Float>(
     let units = ntu(arrangement, eps, cmin / cmax)?;
     value(units * cmin)
 }
+
+#[rustfmt::skip]
+#[path = "generated/rating.rs"]
+mod forms;
+pub use forms::*;

@@ -456,6 +456,11 @@ fn check_series<T: Float>(
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/shell_tube.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::largest_effectiveness;

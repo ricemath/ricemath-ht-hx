@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+log_mean_temperature_difference	yes	native	yes	rounded	yes		60.0_f64, 60.0	
+counterflow_lmtd	yes	native	yes	rounded	yes		100.0_f64, 80.0, 20.0, 40.0	
+parallel_flow_lmtd	yes	native	yes	rounded	yes		100.0_f64, 80.0, 20.0, 40.0	
+p_and_r	yes	native	yes	rounded	yes		20.0_f64, 40.0, 100.0, 80.0	
+mean_temperature_difference	yes	native	yes	-	-		Arrangement::Counterflow, 100.0_f64, 80.0, 20.0, 40.0	ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form
+ua_from_temperatures	yes	native	yes	-	-		Arrangement::Counterflow, 100.0_f64, 80.0, 20.0, 40.0, 120.0	ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form

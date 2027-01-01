@@ -1,0 +1,1 @@
+- Gate step "Exact numbers": tools/check_exact_numbers.py stops rounded decimal literals in the files of tools/exact_scope.txt (21 files).
