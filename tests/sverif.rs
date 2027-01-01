@@ -2904,8 +2904,8 @@ fn d7_6_forward_grids_and_argument_errors() {
                         assert!(
                             table.rows.iter().any(|row| row[0] == function
                                 && row[1] == *variant
-                                && common::num(&row[2]) == round(n)
-                                && common::num(&row[3]) == round(c)
+                                && common::num(&row[2]).to_bits() == round(n).to_bits()
+                                && common::num(&row[3]).to_bits() == round(c).to_bits()
                                 && row[table.col("error")] == "-"),
                             "{file} missing {function} {variant} {n} {c}"
                         );
