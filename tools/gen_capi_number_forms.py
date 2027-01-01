@@ -124,7 +124,7 @@ def rust_test(row: dict, params: list[tuple[str, str]], out: str) -> str:
 
     plain = f"rm_hx_{name}({', '.join(values)}, {pointer('plain')}, detail)"
     exact = row["ratio"] == "exact"
-    body = f"""\n#[test]\nfn {name}_forms() {{
+    body = f"""\n#[rustfmt::skip]\n#[test]\nfn {name}_forms() {{
     let detail = core::ptr::null_mut();
     let mut plain: {dtype} = {init};
     // SAFETY: all outputs are aligned, writable and disjoint.
@@ -215,11 +215,13 @@ def single_test(row: dict, singles: list[str], init: str, dtype: str, pointer: s
 
 def outputs() -> dict[str, str]:
     """Return generated Rust implementations, tests and header declarations."""
-    code = BANNER + "//! Indexed C integer and ratio forms.\nuse super::*;\n"
-    tests = (
-        BANNER
-        + "//! Indexed C number-form examples and boundaries.\nuse ricemath_ht_hx_capi::*;\nuse ricemath_ht_hx_capi::number_forms::*;\n"
+    code = (
+        BANNER + "//! Indexed C integer and ratio forms.\n"
+        "use super::{RmHxErrorDetail, RmHxPeak, RmHxRating, RmRatio, call, finish};\n"
     )
+    tests = BANNER + "//! Indexed C number-form examples and boundaries.\n"
+    tests += "use ricemath_ht_hx_capi::{RmHxPeak, RmHxRating, RmRatio};\n"
+    tests += "use ricemath_ht_hx_capi as c;\nuse c::number_forms as forms;\n"
     declarations = []
     for row, params, out in inputs():
         tests += rust_test(row, params, out)
@@ -242,6 +244,11 @@ def outputs() -> dict[str, str]:
                 "rm_hx_error_detail *detail",
             ]
             declarations.append(f"int32_t rm_hx_{row['function']}_{form}({', '.join(args)});")
+    tests = re.sub(
+        r"\brm_hx_\w+(?=\()",
+        lambda m: ("forms::" if m[0].endswith(("_ratio", "_i64")) else "c::") + m[0],
+        tests,
+    )
     return {
         "capi/src/number_forms.rs": code,
         "capi/tests/generated_number_forms.rs": tests,
