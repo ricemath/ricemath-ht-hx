@@ -5,3 +5,4 @@ The failing test invokes the source-audit generator in check mode; its report in
 Reproduced remaining_source_audit_is_current failing with stale SVERIF source audit, then regenerated docs/sverif/source-audit.md. Only two tests/api_names.rs line references changed (75 to 83 and 86 to 94); focused Rust tests, number-form generation checks and all-language lint are now running.
 All 84 focused Rust tests passed: 80 SVERIF, 2 API-name and 2 number-form tests. Both number-form generator checks and the source-audit check passed; all-language lint is still running.
 The regenerated report diff is limited to the two stale line references. Lint has completed wasm, Go, C API, R, Java, C#, Fortran and COBOL; waiting for the remaining language checks.
+Lint also passed Perl, Ada and MATLAB. The repair and focused validation remain complete; the remaining all-language lint checks are still running.
