@@ -29,7 +29,7 @@ Fix row HX-SVERIF-FIX-R2-2 (2026-12-07): the fresh-point file now has 1076 data 
 Fix row HX-SVERIF-FIX-R2-1 (2026-12-07): the generator now writes the columns `route_x`, `route_s` and `oracle_120` and 5 more crossflow unmixed rows (NTU 1e4 to 1e6): 806 data rows. The header names `mpmath 1.3.0 numpy 2.3.5 scipy 1.16.3`. A second run of `python3 -I tools/sverif/fresh_points.py --out target/fresh_points_rerun.tsv` gives a file that `cmp` finds identical to the committed TSV. `cargo test --offline --locked -j 2 --test sverif`: 25 passed, 0 failed, 0 ignored. No check showed a wrong crate value, so there is no new C/D/F finding and no new ignored test. Merge with dev-001 (fix row HX-SVERIF-FIX-R2-2 rows plus the 5 rows of D2.4): 1081 data rows; the regenerated TSV keeps the three route columns, and a second run is identical to it under `cmp`.
 
 ## Statements
-A grouped SKIPPED result applies to every id in that group; partial checks in its evidence do not establish the full statement.
+The statement table describes the current audit. Earlier recheck sections retain historical results; the final recheck below determines the current grade. Partial checks do not establish a full statement.
 
 | ids | result | evidence |
 |---|---|---|
@@ -145,7 +145,7 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D7.7 | yes | Recheck 3: the header line `# rows not written` gives `inverse rows within 1024 eps of the largest effectiveness: 25` in values.tsv and `73` in values_f32.tsv, as the statement says; `d3_7_d3_8_inverse_limits_every_arrangement` checks the inverses at those limits with new points and passes. |
 | D7.8 | yes | Recheck 3: docs/mutants holds 3 summaries. 1-solve.md: cargo-mutants 27.1.0, 114 tested, 109 caught, 2 missed, both listed as equivalent (src/solve.rs, crate-private, not a scope function). 2-crossflow-mixed.md: 41 not caught before, 39 killed, 2 equivalent; both survivors are in the scope function `crossflow_both_mixed_effectiveness` (src/crossflow_mixed.rs:198, `<` to `<=` and `<` to `==` at the NTU 1/8 switch, same bits on both branches). 4-correction.md: 1 not caught, 1 killed, 0 equivalent. The survivors in a scope function are the 2 crossflow_both_mixed_effectiveness mutants named here. The summaries cover src/solve.rs, src/crossflow_mixed.rs and src/correction.rs only. |
 | D7.9 | yes | Scratch copy: `git archive -o target/sverif-scratch/base.tar HEAD`, extracted under target/sverif-scratch (ignored; the base is not changed). Bodies replaced by a constant after the input checks in 5 functions: counterflow_effectiveness (`value(T::ZERO)`), parallel_flow_lmtd (`value(T::ZERO)`), p_and_r (`Ok([T::ZERO, T::ONE])`), mean_temperature_difference (`value(T::ZERO)`), series_parallel_effectiveness (`value(unit_effectiveness)`). Command: `cargo test --offline -j 2 --no-fail-fast --manifest-path target/sverif-scratch/Cargo.toml -p ricemath-ht-hx --tests`. Output (summary lines): lib 2 failed; correction_any 2 failed; crossflow_unmixed 2 failed; doc_examples 3 failed; flow 5 failed; flow_inverse 1 failed; flow_profiles 1 failed; lmtd 2 failed (replay_f64, replay_f32); mean_difference 3 failed; rating 3 failed; series_units 2 failed (0 passed); sizing 1 failed; sverif 5 failed. Each of the 5 functions makes at least one test of its own file fail. |
-| D7.10 | yes | `tools/gate.sh` exits 0, last line `GATE GREEN` (see Gate result). |
+| D7.10 | SKIPPED | Full gate reserved for factory merge tests by the current session rules. Earlier gate results below apply only to their named historical bases; no current GATE GREEN is claimed. |
 
 Gate result: `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (Rust, C, Go, wasm, Excel XLL and the other steps). This run used the default TMPDIR and XDG_CACHE_HOME, because the environment-prefixed form of the command was not permitted in this session. The Wine failure of the first check did not occur again. Row HX-SVERIF-FIX-R2-4: `bash tools/gate.sh` ends with `GATE GREEN` with the new test `d5_binding_inventory_matches_report` (tests/sverif.rs now 23 tests, all pass); src/ and the binding folders are unchanged against the base.
 
@@ -172,7 +172,9 @@ D5-inventory excel-xll: exposed 37/37; not exposed: []; untested functions: []; 
 
 Summary of uncovered items: wasm 11 functions and 2 error variants; Go cgo 15 functions not exposed and 3 error variants untested; Python 5 error variants not named (checked through the status table); MATLAB 2 error variants; Excel add-in 4 functions; Excel XLL 2 error variants (its harness compares error results with `equal_result`, excel-xll/tests/harness.c lines 67 to 74, without the variant names). C, Go pure and Perl have no uncovered function and no uncovered error variant.
 
-## Findings
+## Historical findings
+
+The final recheck section gives the current disposition of every finding.
 F1, grade B, still open: the audit is not complete. Closed part: D2.1, D2.2, D2.6, D2.8, D2.10, D2.11, D2.12, D2.14, D2.15, D2.16, D2.18, D2.22 and D7.10 are now yes (evidence in the table). Fix row HX-SVERIF-FIX-R2-1 closed D2.3, D2.4, D2.5, D2.7, D2.9 and D2.21 (route S, route X and 120 digits). Fix row HX-SVERIF-FIX-R2-2 closed D2.13, D2.17, D2.19 and D2.20. The D3 and D4 part of F1 is closed by the clause audit of row HX-SVERIF-FIX-R2-3 (one row per statement above); it opened findings F2 to F10. Open part: the D5 statements still SKIPPED (the binding inventory is done by row HX-SVERIF-FIX-R2-4: D5.1, D5.2, D5.10, D5.11, D5.20 yes; D5.8 and D5.13 no, see "D5 binding inventory"), the documentation review (D6) and the mutation checks (D7). In the open part, no check showed a wrong value; this is an audit limitation, not a code fault, so there is no ignored failing test for it. The follow-up rows are in docs/sverif/followups.md.
 
 Row HX-SVERIF-FIX-R2-5 (scope, documentation, test meaning): D1.1 to D1.7, D1.10, D1.12 to D1.14, D6.3, D6.5, D6.7, D6.9, D6.10, D7.4, D7.5 and D7.9 are now yes, checked by five new tests in tests/sverif.rs (`cargo test --offline --locked -j 2 --test sverif`: 27 passed, 0 failed) and by a scratch-body run. Documentation gaps found (grade C for the docs, no code fault): (1) PLAN.md lines 34 and 35 say release 0.1 has no both-mixed inverse, but spec/both_mixed_inverse.yaml, `crossflow_both_mixed_peak` and `crossflow_both_mixed_ntu` exist (D6.7; PLAN.md is not edited by this row); (2) no function doc states its f32 rule (D6.2); (3) function docs carry no citation with a `read` value, only module docs name the source (D6.4); (4) src/lib.rs says every public function is re-exported at the root, but 15 functions of D1.5 to D1.7 are only on their module path (D6.1). Still open in this group: D1.8, D1.9, D6.6, D6.8, D7.2, D7.3, D7.6, D7.7, D7.8.
@@ -256,3 +258,31 @@ agree on 7500 call records. The source/grid audit tests pass in the focused Rust
 run (80 sverif and 12 flow tests, no ignored tests). The repair matrix in followups.md
 records D1.8's release-scope boundary and the mathematical reason the original
 D7.3 blanket wording cannot be affirmed. No new grade or full-gate result is assigned.
+## Final independent recheck (HX-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
+
+Date: 2027-01-01. Reviewed base: 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613.
+This recheck evaluates the repaired audit on the supplied base. It changes no
+library code, fixture, formula, tolerance, task plan or definition of done.
+Evidence from earlier rechecks remains historical, including their gate results.
+The current full gate is reserved for the factory; D7.10 is therefore SKIPPED.
+
+Two statement limits remain open under F1, grade B:
+
+- D1.8: no. The supplied MIT export index is available, but the original claim
+  that every upstream callable is implemented or named in the PLAN.md Later list
+  is false. Mechanical geometry and standalone conversions remain explicit
+  scope gaps in docs/sverif/source-audit.md. Classification is evidence of the
+  gaps, not evidence that those APIs exist. Extending the library is outside
+  this verification task. No prohibited source is needed to establish this limit.
+- D7.3: no. A finite-NTU asymptotic remainder and a property input perturbation
+  are not rounding-error multipliers. The unchanged blanket statement cannot
+  describe all such tests as bounded by a fixture's C9 multiplier. The source
+  inventory remains evidence to inspect, not a mathematical proof for every
+  tolerance. The small-NTU test uses an analytic remainder; oracle replay
+  bounds remain checked independently. This is a statement limit, not grounds
+  to widen a numerical bound or amend the definition of done in this task.
+
+The grade remains B while either limit is open. Factory gate execution is a
+pending validation, not evidence that the current head passes the full gate.
+
+SVERIF: B 2027-01-01 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613
