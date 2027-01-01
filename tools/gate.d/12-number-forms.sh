@@ -3,3 +3,4 @@ python3 -I tools/gen_number_forms.py --check --complete
 python3 -I tools/gen_capi_number_forms.py --check
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/number_forms.c target/release/libricemath_ht_hx_capi.a -ldl -lpthread -lm -o target/capi/number_forms
 target/capi/number_forms
+python3 -I tools/gen_python_number_forms.py --check

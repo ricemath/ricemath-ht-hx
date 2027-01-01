@@ -1,0 +1,1 @@
+- Python package: add `name_ratio` and `name_i64` in `pyrmathhthx.number_forms`, written by `tools/gen_python_number_forms.py` from `docs/number-forms.tsv`; the plain and `_f32` functions are unchanged.

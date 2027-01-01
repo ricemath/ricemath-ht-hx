@@ -2508,12 +2508,23 @@ The module `pyrmathhthx.number_forms` has two more forms of each function. Its f
 
 ```python
 from fractions import Fraction
+
 from pyrmathhthx import number_forms as nf
 
-nf.counterflow_effectiveness_ratio(Fraction(1, 2), Fraction(1, 4))  # 0.3723...
-nf.shell_f_correction_factor_ratio(Fraction(1, 2), 1)  # Fraction(1, 1)
-nf.phase_change_effectiveness_i64(1)  # 0.6321205588285577
-nf.counterflow_effectiveness_ratio(2**53 + 1, 0.5)  # OverflowError
+print(nf.counterflow_effectiveness_ratio(Fraction(1, 2), Fraction(1, 4)))
+print(nf.shell_f_correction_factor_ratio(Fraction(1, 2), 1))
+print(nf.phase_change_effectiveness_i64(1))
+try:
+    nf.counterflow_effectiveness_ratio(2**53 + 1, 0.5)
+except OverflowError as error:
+    print("error:", error)
+```
+
+```text
+0.37758892644257075
+1
+0.6321205588285577
+error: 9007199254740993 cannot be held by a float
 ```
 
 These functions have no `_ratio` or `_i64` form: `p_and_r_batch` (it takes lists, and the C form has
