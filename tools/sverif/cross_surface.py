@@ -16,8 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathhthx as hx  # noqa: E402
-from pyrmathhthx import _errors, _native  # noqa: E402
+import pyrmathhthx as hx
+from pyrmathhthx import _errors, _native
 
 
 def bits(x: float) -> str:
@@ -32,7 +32,9 @@ def c_call(name: str, args: list[float], single: bool) -> tuple[int, str, list[f
     values = [int(a) if k in "iu" else a for k, a in zip(kinds, args, strict=True)]
     out = _native._KINDS[output]()
     detail = _native.ErrorDetail()
-    status = getattr(_native.load(), symbol)(*values, ctypes.byref(out), ctypes.byref(detail))
+    status = getattr(_native.load(), symbol)(
+        *values, ctypes.byref(out), ctypes.byref(detail)
+    )
     if status:
         return status, detail.field.decode() or "-", []
     if output in "Rr":
@@ -46,7 +48,9 @@ def c_call(name: str, args: list[float], single: bool) -> tuple[int, str, list[f
     return 0, "-", result
 
 
-def python_call(name: str, args: list[float], single: bool) -> tuple[int, str, list[float]]:
+def python_call(
+    name: str, args: list[float], single: bool
+) -> tuple[int, str, list[float]]:
     """Use the public Python argument order and result types."""
     symbol = "rm_hx_" + name + ("_f32" if single else "")
     kinds = _native.PROTOTYPES[symbol].split(">")[0]
@@ -71,17 +75,38 @@ def record(index: int, name: str, args: list[float], single: bool, at: str) -> s
     """Compare direct C to Python and serialize the exact call for wasm, Go and Perl."""
     status, field, result = c_call(name, args, single)
     ps, pf, py = python_call(name, args, single)
-    assert (status, field, [bits(y) for y in result]) == (ps, pf, [bits(y) for y in py]), at
-    return "\t".join(("R", "f32" if single else "f64", str(index), at,
-                      ",".join(map(bits, args)), ",".join(map(bits, result)) or "-",
-                      str(status), field))
+    assert (status, field, [bits(y) for y in result]) == (
+        ps,
+        pf,
+        [bits(y) for y in py],
+    ), at
+    return "\t".join(
+        (
+            "R",
+            "f32" if single else "f64",
+            str(index),
+            at,
+            ",".join(map(bits, args)),
+            ",".join(map(bits, result)) or "-",
+            str(status),
+            field,
+        )
+    )
 
 
 def main() -> None:
     """Require 100 fresh calls per original function and 50 shared bad-input calls."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--points", type=Path, default=ROOT / "tests/sverif/generated/binding_points.jsonl")
-    parser.add_argument("--wasm", type=Path, default=ROOT / "target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm")
+    parser.add_argument(
+        "--points",
+        type=Path,
+        default=ROOT / "tests/sverif/generated/binding_points.jsonl",
+    )
+    parser.add_argument(
+        "--wasm",
+        type=Path,
+        default=ROOT / "target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm",
+    )
     args = parser.parse_args()
     groups = [json.loads(line) for line in args.points.read_text().splitlines()][1:]
     assert len(groups) == 37
@@ -96,7 +121,9 @@ def main() -> None:
                 status, _, values = c_call(name, row["args"], single)
                 expected = row["o32" if single else "o"]
                 assert status == 0 and len(values) == len(expected), (name, i, status)
-                for got, want, bound in zip(values, expected, row["bounds"][int(single)], strict=True):
+                for got, want, bound in zip(
+                    values, expected, row["bounds"][int(single)], strict=True
+                ):
                     assert abs(got - want) <= bound, (name, i, single, got, want, bound)
                 records.append(record(index, name, row["args"], single, f"{name}:{i}"))
         kinds = _native.PROTOTYPES["rm_hx_" + name].split(">")[0]
@@ -114,11 +141,47 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "calls.tsv"
         path.write_text("\n".join([*records, f"END {len(records)}"]) + "\n")
-        env = dict(os.environ, RICEMATH_SVERIF_CALLS=str(path), GOMAXPROCS="2", GOPROXY="off")
-        subprocess.run(["node", "tools/sverif/cross_surface.mjs", str(args.wasm), str(path)], cwd=ROOT, env=env, check=True)
-        subprocess.run(["perl", "-Iperl/lib", "-Iperl/t/lib", "tools/sverif/cross_surface.pl", str(path)], cwd=ROOT, env=env, check=True)
-        subprocess.run(["go", "test", "-C", "go", "-tags", "ricemath_capi", "-run", "^TestSverifCrossSurface$", "-count=1", "./cgo"], cwd=ROOT, env=env, check=True)
-    print(f"cross-surface: 37 functions x 100 points x 2 precisions; 50 bad calls x 2; {len(records)} exact C/Python comparisons")
+        env = dict(
+            os.environ, RICEMATH_SVERIF_CALLS=str(path), GOMAXPROCS="2", GOPROXY="off"
+        )
+        subprocess.run(
+            ["node", "tools/sverif/cross_surface.mjs", str(args.wasm), str(path)],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
+        subprocess.run(
+            [
+                "perl",
+                "-Iperl/lib",
+                "-Iperl/t/lib",
+                "tools/sverif/cross_surface.pl",
+                str(path),
+            ],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
+        subprocess.run(
+            [
+                "go",
+                "test",
+                "-C",
+                "go",
+                "-tags",
+                "ricemath_capi",
+                "-run",
+                "^TestSverifCrossSurface$",
+                "-count=1",
+                "./cgo",
+            ],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
+    print(
+        f"cross-surface: 37 functions x 100 points x 2 precisions; 50 bad calls x 2; {len(records)} exact C/Python comparisons"
+    )
 
 
 if __name__ == "__main__":
