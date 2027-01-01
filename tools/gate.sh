@@ -50,7 +50,7 @@ fi
 
 check_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm eslint g++ gcc gfortran gnatcheck gnatformat gnatprove go gofumpt goimports \
   golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc || true
+  php pkg-config podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc || true
 if command -v node >/dev/null 2>&1; then
   for module in typescript typescript-eslint @types/node; do
     node -e 'require("node:module").createRequire(process.argv[1] + "/package.json").resolve(process.argv[2] + "/package.json")' \

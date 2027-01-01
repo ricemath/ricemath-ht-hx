@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm eslint g++ gcc gfortran gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm eslint g++ gcc gfortran gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
@@ -28,6 +28,7 @@ function runGate(dir, missing = '', extraEnv = {}) {
     if (tool === 'perl') body = 'case "$*" in *"$MISSING_MODULE"*) [ -z "$MISSING_MODULE" ] || exit 9;; esac';
     if (tool === 'node') body = '[ "$MISSING_MODULE" != "${@: -1}" ]';
     if (tool === 'python3') body = '[ "$MISSING_MODULE" != pytest ]';
+    if (tool === 'Rscript') body = '[ "$MISSING_MODULE" != testthat ]';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
     chmodSync(join(bin, tool), 0o755);
   }
@@ -70,6 +71,22 @@ for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
       `MISSING TOOL: ${module === 'pytest' ? 'Python' : 'Perl'} module ${module}`);
   }));
 }
+
+// Given an absent R package, when startup checks run, then it is named before builds.
+test('missing R package testthat', () => sandbox((dir) => {
+  failure(runGate(dir, '', { MISSING_MODULE: 'testthat' }), 'MISSING TOOL: R package testthat');
+}));
+
+// Given gnatcheck in its dedicated folder, when startup checks run, then it is found.
+test('gnatcheck dedicated folder is searched before checking tools', () => sandbox((dir) => {
+  const bin = join(dir, '.local/opt/gnatcheck/gate-bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'gnatcheck'), '#!/bin/bash\nexit 0\n');
+  chmodSync(join(bin, 'gnatcheck'), 0o755);
+  const result = runGate(dir, 'gnatcheck swift');
+  failure(result, 'MISSING TOOL: swift\n');
+  assert.ok(!result.stderr.includes('MISSING TOOL: gnatcheck'), result.stderr);
+}));
 
 // Given a missing Excel module, when the gate starts, then it fails before builds.
 for (const module of ['typescript', 'typescript-eslint', '@types/node']) {
