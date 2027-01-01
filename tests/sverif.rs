@@ -2985,7 +2985,10 @@ fn final_recheck_grade_tracks_open_findings() {
         .1;
     let mut findings = std::collections::BTreeSet::new();
     let mut lowest = "A";
-    for row in dispositions.lines().filter(|line| line.starts_with("| F")) {
+    for row in dispositions
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding"))
+    {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(cells.len() >= 6, "incomplete finding: {row}");
         let (id, grade, status, evidence) = (cells[1], cells[2], cells[3], cells[4]);
