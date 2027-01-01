@@ -8,8 +8,8 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet eslint g++ gcc gnatcheck gnatprove go gofumpt goimports golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift tsc'.split(' ');
-const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm eslint g++ gcc gfortran gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy php podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
   const dir = mkdtempSync(join(tmpdir(), 'hx-gate-'));
@@ -379,4 +379,9 @@ test('nuget.yml fetches locked dependencies before every offline Cargo job and p
   assert.match(packageJob, /dtolnay\/rust-toolchain@[0-9a-f]{40}[\s\S]*?toolchain: 1\.100\.1/);
   assert.throws(() => checkOfflineCargoFetch('      - run: cargo build --offline --locked'),
     /cargo fetch --locked must precede/);
+});
+
+// Given the merged gate, when prerequisites are inspected, then no removed helper is called.
+test('all step prerequisites use the startup check', () => {
+  assert.doesNotMatch(gate, /^require_(?:tool|target) /m);
 });
