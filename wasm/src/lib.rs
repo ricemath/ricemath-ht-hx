@@ -206,7 +206,10 @@ fn is_whole(name: &str) -> bool {
 
 /// Reads one ratio argument as `f64`. An integer that `f64` cannot hold is an error, as in the C library.
 fn ratio_real(num: i64, den: i64, name: &'static str, exact: bool) -> Result<hx::Fraction, Error> {
-    let invalid = || Error::InvalidInput { name, reason: "denominator must be nonzero; integers must fit f64 without rounding" };
+    let invalid = || Error::InvalidInput {
+        name,
+        reason: "denominator must be nonzero; integers must fit f64 without rounding",
+    };
     let value = hx::Fraction::new(num.into(), den.into()).ok_or_else(invalid)?;
     if !exact && value.denom() == 1 {
         let size = value.numer().unsigned_abs();
@@ -221,10 +224,17 @@ fn ratio_real(num: i64, den: i64, name: &'static str, exact: bool) -> Result<hx:
 /// for each other argument. A rounded result goes to `out`; an exact result goes to `exact` as `num`, `den`.
 /// # Errors
 /// `BadCall` for an unknown function, a function with no ratio form or a wrong count; `Core` for an error of the core.
-pub fn call_ratio(function: u32, args: &[i64], out: &mut Vec<f64>, exact: &mut Vec<i64>) -> Result<(), Fault> {
+pub fn call_ratio(
+    function: u32,
+    args: &[i64],
+    out: &mut Vec<f64>,
+    exact: &mut Vec<i64>,
+) -> Result<(), Fault> {
     out.clear();
     exact.clear();
-    let text = ARG_NAMES.get(index(function)).ok_or(Fault::BadCall("unknown function number"))?;
+    let text = ARG_NAMES
+        .get(index(function))
+        .ok_or(Fault::BadCall("unknown function number"))?;
     if NO_RATIO.contains(&function) {
         return Err(Fault::BadCall("the function has no ratio form"));
     }
@@ -235,23 +245,31 @@ pub fn call_ratio(function: u32, args: &[i64], out: &mut Vec<f64>, exact: &mut V
     }
     let core = |e: Error| Fault::Core(fault_of(&e, &names));
     let is_exact = EXACT_RATIO.contains(&function);
-    let (mut plain, mut at) = (Vec::new(), 0);
+    let mut plain = Vec::new();
     let mut fractions = Vec::new();
+    let mut next = args.iter().copied();
     for name in &names {
         if is_whole(name) {
-            // An i64 above 2^53 is not a whole number argument of the module: the plain call refuses it.
-            plain.push(u32::try_from(args[at]).map_or(f64::NAN, f64::from));
-            at += 1;
+            // A value outside u32 is not a whole-number argument of the module: the plain call refuses it.
+            plain.push(
+                next.next()
+                    .and_then(|v| u32::try_from(v).ok())
+                    .map_or(f64::NAN, f64::from),
+            );
         } else {
-            let value = ratio_real(args[at], args[at + 1], name, is_exact).map_err(core)?;
+            let (num, den) = (next.next().unwrap_or(0), next.next().unwrap_or(0));
+            let value = ratio_real(num, den, name, is_exact).map_err(core)?;
             plain.push(value.to_float::<f64>().unwrap_or(f64::NAN));
             fractions.push(value);
-            at += 2;
         }
     }
-    if is_exact {
-        let value = hx::shell_f_correction_factor_ratio(fractions[0], fractions[1]).map_err(core)?;
-        let overflow = || core(Error::NoValue { reason: "exact result does not fit a 64-bit ratio" });
+    if let (true, [p, r]) = (is_exact, fractions.as_slice()) {
+        let value = hx::shell_f_correction_factor_ratio(*p, *r).map_err(core)?;
+        let overflow = || {
+            core(Error::NoValue {
+                reason: "exact result does not fit a 64-bit ratio",
+            })
+        };
         exact.push(i64::try_from(value.numer()).map_err(|_| overflow())?);
         exact.push(i64::try_from(value.denom()).map_err(|_| overflow())?);
         return Ok(());
