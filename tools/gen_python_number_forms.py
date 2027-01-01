@@ -8,7 +8,9 @@ write it and add `--check` to fail when it differs. Only the Python standard lib
 
 from __future__ import annotations
 
+import json
 import re
+import textwrap
 import sys
 from pathlib import Path
 
@@ -80,6 +82,13 @@ def function(name: str, form: str, params: list[tuple[str, str]], result: str) -
     layout = "".join(kind for kind, _ in ordered)
     args = ", ".join(label for _, label in ordered)
     tail = "," if len(ordered) == 1 else ""
+    if len(ordered) > 5:
+        labels = " ".join(label for _, label in ordered)
+        return wrap(
+            f"{name}_{form} = _k.make(",
+            [json.dumps(item) for item in (name, form, labels, layout, result)],
+            ")",
+        ) + "\n"
     head = wrap(f"def {name}_{form}(", shown, f") -> {RESULTS[result]}:")
     what = "exact ratio" if form == "ratio" else "whole-number"
     call = wrap(
@@ -91,13 +100,13 @@ def function(name: str, form: str, params: list[tuple[str, str]], result: str) -
 
 
 def wrap(open_: str, items: list[str], close: str) -> str:
-    """Return the text in the layout of `ruff format` (88 columns)."""
+    """Return the text in the layout of `ruff format` (100 columns)."""
     one = open_ + ", ".join(items) + close
-    if len(one) <= 88:
+    if len(one) <= 100:
         return one
     indent = " " * (len(open_) - len(open_.lstrip()))
     inner = indent + "    " + ", ".join(items)
-    if len(inner) <= 88 or len(items) == 1:
+    if len(inner) <= 100 or len(items) == 1:
         return f"{open_}\n{inner}\n{indent}{close}"
     lines = "".join(f"{indent}    {item},\n" for item in items)
     return f"{open_}\n{lines}{indent}{close}"
@@ -115,7 +124,7 @@ def build() -> str:
         "from fractions import Fraction",
         "",
         "from pyrmathhthx import _number_kinds as _k",
-        "from pyrmathhthx._functions import Arrangement, Rating",
+        "from pyrmathhthx._functions import Arrangement",
         "",
         "Exact = int | Fraction | float",
         "",
@@ -135,11 +144,18 @@ def build() -> str:
                 out += ["", function(name, form, params, result)]
                 names.append(f"{name}_{form}")
     out.extend(("", "FORMS = (" + "".join(f'\n    "{n}",' for n in names) + "\n)"))
-    out.append(
-        "LEFT_OUT = {"
-        + "".join(f'\n    "{k}": "{v}",' for k, v in left_out.items())
-        + "\n}"
-    )
+    out.append("LEFT_OUT = {")
+    for key, value in left_out.items():
+        one = f"    {json.dumps(key)}: {json.dumps(value)},"
+        if len(one) <= 100:
+            out.append(one)
+        else:
+            out.append(f"    {json.dumps(key)}: (")
+            chunks = textwrap.wrap(value, width=84)
+            for index, chunk in enumerate(chunks):
+                out.append("        " + json.dumps(chunk + (" " if index < len(chunks) - 1 else "")))
+            out.append("    ),")
+    out.append("}")
     text = "\n".join(out) + "\n"
     return text.replace("\n\n\n\n", "\n\n\n")
 

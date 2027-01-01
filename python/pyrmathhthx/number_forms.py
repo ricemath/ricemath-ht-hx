@@ -5,23 +5,19 @@
 from fractions import Fraction
 
 from pyrmathhthx import _number_kinds as _k
-from pyrmathhthx._functions import Arrangement, Rating
+from pyrmathhthx._functions import Arrangement
 
 Exact = int | Fraction | float
 
 
 def shell_tube_correction_factor_ratio(p: Exact, r: Exact, shell_passes: int) -> float:
     """Call `shell_tube_correction_factor` with exact ratio inputs."""
-    return _k.call(
-        "shell_tube_correction_factor", "ratio", "xxu", (p, r, shell_passes), "d"
-    )
+    return _k.call("shell_tube_correction_factor", "ratio", "xxu", (p, r, shell_passes), "d")
 
 
 def shell_tube_correction_factor_i64(p: int, r: int, shell_passes: int) -> float:
     """Call `shell_tube_correction_factor` with whole-number inputs."""
-    return _k.call(
-        "shell_tube_correction_factor", "i64", "xxu", (p, r, shell_passes), "d"
-    )
+    return _k.call("shell_tube_correction_factor", "i64", "xxu", (p, r, shell_passes), "d")
 
 
 def shell_tube_max_p_ratio(r: Exact, shell_passes: int) -> float:
@@ -38,18 +34,12 @@ def correction_factor_ratio(
     arrangement: Arrangement, p: Exact, r: Exact, shell_passes: int = 1
 ) -> float:
     """Call `correction_factor` with exact ratio inputs."""
-    return _k.call(
-        "correction_factor", "ratio", "axxu", (arrangement, p, r, shell_passes), "d"
-    )
+    return _k.call("correction_factor", "ratio", "axxu", (arrangement, p, r, shell_passes), "d")
 
 
-def correction_factor_i64(
-    arrangement: Arrangement, p: int, r: int, shell_passes: int = 1
-) -> float:
+def correction_factor_i64(arrangement: Arrangement, p: int, r: int, shell_passes: int = 1) -> float:
     """Call `correction_factor` with whole-number inputs."""
-    return _k.call(
-        "correction_factor", "i64", "axxu", (arrangement, p, r, shell_passes), "d"
-    )
+    return _k.call("correction_factor", "i64", "axxu", (arrangement, p, r, shell_passes), "d")
 
 
 def crossflow_both_mixed_correction_factor_ratio(p: Exact, r: Exact) -> float:
@@ -154,16 +144,12 @@ def crossflow_unmixed_effectiveness_i64(ntu: int, cr: int) -> float:
 
 def crossflow_unmixed_effectiveness_approx_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `crossflow_unmixed_effectiveness_approx` with exact ratio inputs."""
-    return _k.call(
-        "crossflow_unmixed_effectiveness_approx", "ratio", "xx", (ntu, cr), "d"
-    )
+    return _k.call("crossflow_unmixed_effectiveness_approx", "ratio", "xx", (ntu, cr), "d")
 
 
 def crossflow_unmixed_effectiveness_approx_i64(ntu: int, cr: int) -> float:
     """Call `crossflow_unmixed_effectiveness_approx` with whole-number inputs."""
-    return _k.call(
-        "crossflow_unmixed_effectiveness_approx", "i64", "xx", (ntu, cr), "d"
-    )
+    return _k.call("crossflow_unmixed_effectiveness_approx", "i64", "xx", (ntu, cr), "d")
 
 
 def counterflow_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
@@ -196,56 +182,24 @@ def phase_change_effectiveness_i64(ntu: int) -> float:
     return _k.call("phase_change_effectiveness", "i64", "x", (ntu,), "d")
 
 
-def counterflow_temperatures_at_ratio(
-    t_hot_in: Exact, t_cold_in: Exact, c_hot: Exact, c_cold: Exact, ua: Exact, z: Exact
-) -> tuple[float, float]:
-    """Call `counterflow_temperatures_at` with exact ratio inputs."""
-    return _k.call(
-        "counterflow_temperatures_at",
-        "ratio",
-        "xxxxxx",
-        (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
-        "P",
-    )
+counterflow_temperatures_at_ratio = _k.make(
+    "counterflow_temperatures_at", "ratio", "t_hot_in t_cold_in c_hot c_cold ua z", "xxxxxx", "P"
+)
 
 
-def counterflow_temperatures_at_i64(
-    t_hot_in: int, t_cold_in: int, c_hot: int, c_cold: int, ua: int, z: int
-) -> tuple[float, float]:
-    """Call `counterflow_temperatures_at` with whole-number inputs."""
-    return _k.call(
-        "counterflow_temperatures_at",
-        "i64",
-        "xxxxxx",
-        (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
-        "P",
-    )
+counterflow_temperatures_at_i64 = _k.make(
+    "counterflow_temperatures_at", "i64", "t_hot_in t_cold_in c_hot c_cold ua z", "xxxxxx", "P"
+)
 
 
-def parallel_flow_temperatures_at_ratio(
-    t_hot_in: Exact, t_cold_in: Exact, c_hot: Exact, c_cold: Exact, ua: Exact, z: Exact
-) -> tuple[float, float]:
-    """Call `parallel_flow_temperatures_at` with exact ratio inputs."""
-    return _k.call(
-        "parallel_flow_temperatures_at",
-        "ratio",
-        "xxxxxx",
-        (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
-        "P",
-    )
+parallel_flow_temperatures_at_ratio = _k.make(
+    "parallel_flow_temperatures_at", "ratio", "t_hot_in t_cold_in c_hot c_cold ua z", "xxxxxx", "P"
+)
 
 
-def parallel_flow_temperatures_at_i64(
-    t_hot_in: int, t_cold_in: int, c_hot: int, c_cold: int, ua: int, z: int
-) -> tuple[float, float]:
-    """Call `parallel_flow_temperatures_at` with whole-number inputs."""
-    return _k.call(
-        "parallel_flow_temperatures_at",
-        "i64",
-        "xxxxxx",
-        (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
-        "P",
-    )
+parallel_flow_temperatures_at_i64 = _k.make(
+    "parallel_flow_temperatures_at", "i64", "t_hot_in t_cold_in c_hot c_cold ua z", "xxxxxx", "P"
+)
 
 
 def counterflow_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
@@ -293,24 +247,14 @@ def counterflow_lmtd_ratio(
 ) -> float:
     """Call `counterflow_lmtd` with exact ratio inputs."""
     return _k.call(
-        "counterflow_lmtd",
-        "ratio",
-        "xxxx",
-        (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
-        "d",
+        "counterflow_lmtd", "ratio", "xxxx", (t_hot_in, t_hot_out, t_cold_in, t_cold_out), "d"
     )
 
 
-def counterflow_lmtd_i64(
-    t_hot_in: int, t_hot_out: int, t_cold_in: int, t_cold_out: int
-) -> float:
+def counterflow_lmtd_i64(t_hot_in: int, t_hot_out: int, t_cold_in: int, t_cold_out: int) -> float:
     """Call `counterflow_lmtd` with whole-number inputs."""
     return _k.call(
-        "counterflow_lmtd",
-        "i64",
-        "xxxx",
-        (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
-        "d",
+        "counterflow_lmtd", "i64", "xxxx", (t_hot_in, t_hot_out, t_cold_in, t_cold_out), "d"
     )
 
 
@@ -319,24 +263,14 @@ def parallel_flow_lmtd_ratio(
 ) -> float:
     """Call `parallel_flow_lmtd` with exact ratio inputs."""
     return _k.call(
-        "parallel_flow_lmtd",
-        "ratio",
-        "xxxx",
-        (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
-        "d",
+        "parallel_flow_lmtd", "ratio", "xxxx", (t_hot_in, t_hot_out, t_cold_in, t_cold_out), "d"
     )
 
 
-def parallel_flow_lmtd_i64(
-    t_hot_in: int, t_hot_out: int, t_cold_in: int, t_cold_out: int
-) -> float:
+def parallel_flow_lmtd_i64(t_hot_in: int, t_hot_out: int, t_cold_in: int, t_cold_out: int) -> float:
     """Call `parallel_flow_lmtd` with whole-number inputs."""
     return _k.call(
-        "parallel_flow_lmtd",
-        "i64",
-        "xxxx",
-        (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
-        "d",
+        "parallel_flow_lmtd", "i64", "xxxx", (t_hot_in, t_hot_out, t_cold_in, t_cold_out), "d"
     )
 
 
@@ -344,130 +278,64 @@ def p_and_r_ratio(
     t_in: Exact, t_out: Exact, t_other_in: Exact, t_other_out: Exact
 ) -> tuple[float, float]:
     """Call `p_and_r` with exact ratio inputs."""
-    return _k.call(
-        "p_and_r", "ratio", "xxxx", (t_in, t_out, t_other_in, t_other_out), "P"
-    )
+    return _k.call("p_and_r", "ratio", "xxxx", (t_in, t_out, t_other_in, t_other_out), "P")
 
 
-def p_and_r_i64(
-    t_in: int, t_out: int, t_other_in: int, t_other_out: int
-) -> tuple[float, float]:
+def p_and_r_i64(t_in: int, t_out: int, t_other_in: int, t_other_out: int) -> tuple[float, float]:
     """Call `p_and_r` with whole-number inputs."""
-    return _k.call(
-        "p_and_r", "i64", "xxxx", (t_in, t_out, t_other_in, t_other_out), "P"
-    )
+    return _k.call("p_and_r", "i64", "xxxx", (t_in, t_out, t_other_in, t_other_out), "P")
 
 
 def effectiveness_ratio(
     arrangement: Arrangement, ntu: Exact, cr: Exact, shell_passes: int = 1
 ) -> float:
     """Call `effectiveness` with exact ratio inputs."""
-    return _k.call(
-        "effectiveness", "ratio", "axxu", (arrangement, ntu, cr, shell_passes), "d"
-    )
+    return _k.call("effectiveness", "ratio", "axxu", (arrangement, ntu, cr, shell_passes), "d")
 
 
-def effectiveness_i64(
-    arrangement: Arrangement, ntu: int, cr: int, shell_passes: int = 1
-) -> float:
+def effectiveness_i64(arrangement: Arrangement, ntu: int, cr: int, shell_passes: int = 1) -> float:
     """Call `effectiveness` with whole-number inputs."""
-    return _k.call(
-        "effectiveness", "i64", "axxu", (arrangement, ntu, cr, shell_passes), "d"
-    )
+    return _k.call("effectiveness", "i64", "axxu", (arrangement, ntu, cr, shell_passes), "d")
 
 
-def rate_ratio(
-    arrangement: Arrangement,
-    t_hot_in: Exact,
-    t_cold_in: Exact,
-    c_hot: Exact,
-    c_cold: Exact,
-    ua: Exact,
-    shell_passes: int = 1,
-) -> Rating:
-    """Call `rate` with exact ratio inputs."""
-    return _k.call(
-        "rate",
-        "ratio",
-        "axxxxxu",
-        (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, ua, shell_passes),
-        "R",
-    )
+rate_ratio = _k.make(
+    "rate", "ratio", "arrangement t_hot_in t_cold_in c_hot c_cold ua shell_passes", "axxxxxu", "R"
+)
 
 
-def rate_i64(
-    arrangement: Arrangement,
-    t_hot_in: int,
-    t_cold_in: int,
-    c_hot: int,
-    c_cold: int,
-    ua: int,
-    shell_passes: int = 1,
-) -> Rating:
-    """Call `rate` with whole-number inputs."""
-    return _k.call(
-        "rate",
-        "i64",
-        "axxxxxu",
-        (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, ua, shell_passes),
-        "R",
-    )
+rate_i64 = _k.make(
+    "rate", "i64", "arrangement t_hot_in t_cold_in c_hot c_cold ua shell_passes", "axxxxxu", "R"
+)
 
 
 def ntu_ratio(
     arrangement: Arrangement, effectiveness: Exact, cr: Exact, shell_passes: int = 1
 ) -> float:
     """Call `ntu` with exact ratio inputs."""
-    return _k.call(
-        "ntu", "ratio", "axxu", (arrangement, effectiveness, cr, shell_passes), "d"
-    )
+    return _k.call("ntu", "ratio", "axxu", (arrangement, effectiveness, cr, shell_passes), "d")
 
 
-def ntu_i64(
-    arrangement: Arrangement, effectiveness: int, cr: int, shell_passes: int = 1
-) -> float:
+def ntu_i64(arrangement: Arrangement, effectiveness: int, cr: int, shell_passes: int = 1) -> float:
     """Call `ntu` with whole-number inputs."""
-    return _k.call(
-        "ntu", "i64", "axxu", (arrangement, effectiveness, cr, shell_passes), "d"
-    )
+    return _k.call("ntu", "i64", "axxu", (arrangement, effectiveness, cr, shell_passes), "d")
 
 
-def size_ua_ratio(
-    arrangement: Arrangement,
-    t_hot_in: Exact,
-    t_cold_in: Exact,
-    c_hot: Exact,
-    c_cold: Exact,
-    duty: Exact,
-    shell_passes: int = 1,
-) -> float:
-    """Call `size_ua` with exact ratio inputs."""
-    return _k.call(
-        "size_ua",
-        "ratio",
-        "axxxxxu",
-        (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, duty, shell_passes),
-        "d",
-    )
+size_ua_ratio = _k.make(
+    "size_ua",
+    "ratio",
+    "arrangement t_hot_in t_cold_in c_hot c_cold duty shell_passes",
+    "axxxxxu",
+    "d",
+)
 
 
-def size_ua_i64(
-    arrangement: Arrangement,
-    t_hot_in: int,
-    t_cold_in: int,
-    c_hot: int,
-    c_cold: int,
-    duty: int,
-    shell_passes: int = 1,
-) -> float:
-    """Call `size_ua` with whole-number inputs."""
-    return _k.call(
-        "size_ua",
-        "i64",
-        "axxxxxu",
-        (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, duty, shell_passes),
-        "d",
-    )
+size_ua_i64 = _k.make(
+    "size_ua",
+    "i64",
+    "arrangement t_hot_in t_cold_in c_hot c_cold duty shell_passes",
+    "axxxxxu",
+    "d",
+)
 
 
 def shell_f_p_ratio(ntu1: Exact, r: Exact) -> float:
@@ -592,30 +460,22 @@ def shell_j2_correction_factor_i64(p: int, r: int) -> float:
 
 def shell_tube_effectiveness_ratio(ntu: Exact, cr: Exact, shell_passes: int) -> float:
     """Call `shell_tube_effectiveness` with exact ratio inputs."""
-    return _k.call(
-        "shell_tube_effectiveness", "ratio", "xxu", (ntu, cr, shell_passes), "d"
-    )
+    return _k.call("shell_tube_effectiveness", "ratio", "xxu", (ntu, cr, shell_passes), "d")
 
 
 def shell_tube_effectiveness_i64(ntu: int, cr: int, shell_passes: int) -> float:
     """Call `shell_tube_effectiveness` with whole-number inputs."""
-    return _k.call(
-        "shell_tube_effectiveness", "i64", "xxu", (ntu, cr, shell_passes), "d"
-    )
+    return _k.call("shell_tube_effectiveness", "i64", "xxu", (ntu, cr, shell_passes), "d")
 
 
 def shell_tube_ntu_ratio(effectiveness: Exact, cr: Exact, shell_passes: int) -> float:
     """Call `shell_tube_ntu` with exact ratio inputs."""
-    return _k.call(
-        "shell_tube_ntu", "ratio", "xxu", (effectiveness, cr, shell_passes), "d"
-    )
+    return _k.call("shell_tube_ntu", "ratio", "xxu", (effectiveness, cr, shell_passes), "d")
 
 
 def shell_tube_ntu_i64(effectiveness: int, cr: int, shell_passes: int) -> float:
     """Call `shell_tube_ntu` with whole-number inputs."""
-    return _k.call(
-        "shell_tube_ntu", "i64", "xxu", (effectiveness, cr, shell_passes), "d"
-    )
+    return _k.call("shell_tube_ntu", "i64", "xxu", (effectiveness, cr, shell_passes), "d")
 
 
 def series_counterflow_effectiveness_ratio(
@@ -623,24 +483,14 @@ def series_counterflow_effectiveness_ratio(
 ) -> float:
     """Call `series_counterflow_effectiveness` with exact ratio inputs."""
     return _k.call(
-        "series_counterflow_effectiveness",
-        "ratio",
-        "xxu",
-        (unit_effectiveness, cr, units),
-        "d",
+        "series_counterflow_effectiveness", "ratio", "xxu", (unit_effectiveness, cr, units), "d"
     )
 
 
-def series_counterflow_effectiveness_i64(
-    unit_effectiveness: int, cr: int, units: int
-) -> float:
+def series_counterflow_effectiveness_i64(unit_effectiveness: int, cr: int, units: int) -> float:
     """Call `series_counterflow_effectiveness` with whole-number inputs."""
     return _k.call(
-        "series_counterflow_effectiveness",
-        "i64",
-        "xxu",
-        (unit_effectiveness, cr, units),
-        "d",
+        "series_counterflow_effectiveness", "i64", "xxu", (unit_effectiveness, cr, units), "d"
     )
 
 
@@ -649,76 +499,42 @@ def series_counterflow_unit_effectiveness_ratio(
 ) -> float:
     """Call `series_counterflow_unit_effectiveness` with exact ratio inputs."""
     return _k.call(
-        "series_counterflow_unit_effectiveness",
-        "ratio",
-        "xxu",
-        (effectiveness, cr, units),
-        "d",
+        "series_counterflow_unit_effectiveness", "ratio", "xxu", (effectiveness, cr, units), "d"
     )
 
 
-def series_counterflow_unit_effectiveness_i64(
-    effectiveness: int, cr: int, units: int
-) -> float:
+def series_counterflow_unit_effectiveness_i64(effectiveness: int, cr: int, units: int) -> float:
     """Call `series_counterflow_unit_effectiveness` with whole-number inputs."""
     return _k.call(
-        "series_counterflow_unit_effectiveness",
-        "i64",
-        "xxu",
-        (effectiveness, cr, units),
-        "d",
+        "series_counterflow_unit_effectiveness", "i64", "xxu", (effectiveness, cr, units), "d"
     )
 
 
-def series_parallel_effectiveness_ratio(
-    unit_effectiveness: Exact, cr: Exact, units: int
-) -> float:
+def series_parallel_effectiveness_ratio(unit_effectiveness: Exact, cr: Exact, units: int) -> float:
     """Call `series_parallel_effectiveness` with exact ratio inputs."""
     return _k.call(
-        "series_parallel_effectiveness",
-        "ratio",
-        "xxu",
-        (unit_effectiveness, cr, units),
-        "d",
+        "series_parallel_effectiveness", "ratio", "xxu", (unit_effectiveness, cr, units), "d"
     )
 
 
-def series_parallel_effectiveness_i64(
-    unit_effectiveness: int, cr: int, units: int
-) -> float:
+def series_parallel_effectiveness_i64(unit_effectiveness: int, cr: int, units: int) -> float:
     """Call `series_parallel_effectiveness` with whole-number inputs."""
     return _k.call(
-        "series_parallel_effectiveness",
-        "i64",
-        "xxu",
-        (unit_effectiveness, cr, units),
-        "d",
+        "series_parallel_effectiveness", "i64", "xxu", (unit_effectiveness, cr, units), "d"
     )
 
 
-def series_parallel_unit_effectiveness_ratio(
-    effectiveness: Exact, cr: Exact, units: int
-) -> float:
+def series_parallel_unit_effectiveness_ratio(effectiveness: Exact, cr: Exact, units: int) -> float:
     """Call `series_parallel_unit_effectiveness` with exact ratio inputs."""
     return _k.call(
-        "series_parallel_unit_effectiveness",
-        "ratio",
-        "xxu",
-        (effectiveness, cr, units),
-        "d",
+        "series_parallel_unit_effectiveness", "ratio", "xxu", (effectiveness, cr, units), "d"
     )
 
 
-def series_parallel_unit_effectiveness_i64(
-    effectiveness: int, cr: int, units: int
-) -> float:
+def series_parallel_unit_effectiveness_i64(effectiveness: int, cr: int, units: int) -> float:
     """Call `series_parallel_unit_effectiveness` with whole-number inputs."""
     return _k.call(
-        "series_parallel_unit_effectiveness",
-        "i64",
-        "xxu",
-        (effectiveness, cr, units),
-        "d",
+        "series_parallel_unit_effectiveness", "i64", "xxu", (effectiveness, cr, units), "d"
     )
 
 
@@ -821,12 +637,30 @@ FORMS = (
     "series_parallel_unit_effectiveness_i64",
 )
 LEFT_OUT = {
-    "p_and_r_batch_ratio": "no binding in this package: the function takes a list, and the C form has no list input",
-    "p_and_r_batch_i64": "no binding in this package: the function takes a list, and the C form has no list input",
+    "p_and_r_batch_ratio": (
+        "no binding in this package: the function takes a list, and the C form has no list "
+        "input"
+    ),
+    "p_and_r_batch_i64": (
+        "no binding in this package: the function takes a list, and the C form has no list "
+        "input"
+    ),
     "batch_kernel_ratio": "no real number",
     "batch_kernel_i64": "no real number",
-    "mean_temperature_difference_ratio": "ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form",
-    "mean_temperature_difference_i64": "ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form",
-    "ua_from_temperatures_ratio": "ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form",
-    "ua_from_temperatures_i64": "ratio: generator imports Arrangement from the parent module, which has no such import; integer: requires the unavailable ratio form",
+    "mean_temperature_difference_ratio": (
+        "ratio: generator imports Arrangement from the parent module, which has no such "
+        "import; integer: requires the unavailable ratio form"
+    ),
+    "mean_temperature_difference_i64": (
+        "ratio: generator imports Arrangement from the parent module, which has no such "
+        "import; integer: requires the unavailable ratio form"
+    ),
+    "ua_from_temperatures_ratio": (
+        "ratio: generator imports Arrangement from the parent module, which has no such "
+        "import; integer: requires the unavailable ratio form"
+    ),
+    "ua_from_temperatures_i64": (
+        "ratio: generator imports Arrangement from the parent module, which has no such "
+        "import; integer: requires the unavailable ratio form"
+    ),
 }

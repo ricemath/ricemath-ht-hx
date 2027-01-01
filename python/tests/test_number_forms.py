@@ -1,13 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The ratio and integer forms: coverage of docs/number-forms.tsv, values and edge cases."""
 
+import inspect
 import math
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathhthx as hx
 import pytest
-from pyrmathhthx import _errors, _native, number_forms
+from pyrmathhthx import _errors, _native, _number_kinds, number_forms
+from pyrmathhthx._number_kinds import _prototype
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
@@ -43,17 +45,16 @@ def test_ratio_form_matches_the_plain_function() -> None:
 
 
 def test_each_function_with_each_form() -> None:
-    """Given the example 1/2 and 1/4 as inputs, when each form is called, then it is the plain one."""
+    """Given exact example inputs, when each form is called, then it matches the plain form."""
     hits = 0
     for name in number_forms.FORMS:
         base, form = name.rsplit("_", 1)
         function = getattr(number_forms, name)
-        arity = function.__code__.co_argcount
+        parameters = inspect.signature(function).parameters
+        arity = len(parameters)
         if base in {"effectiveness", "rate", "ntu", "size_ua", "correction_factor"}:
             continue
-        if "shell_passes" in function.__code__.co_varnames[:arity] or base.startswith(
-            "series"
-        ):
+        if "shell_passes" in parameters or base.startswith("series"):
             continue
         args = (Fraction(1, 2),) * arity if form == "ratio" else (1,) * arity
         try:
@@ -72,9 +73,9 @@ def test_int_beside_float_must_be_exact() -> None:
     """Given 2**53 + 1 beside a float, when called, then the result is an error."""
     with pytest.raises(OverflowError):
         number_forms.counterflow_effectiveness_ratio(2**53 + 1, 0.5)
-    assert number_forms.counterflow_effectiveness_ratio(
-        2**53, 0.5
-    ) == hx.counterflow_effectiveness(float(2**53), 0.5)
+    assert number_forms.counterflow_effectiveness_ratio(2**53, 0.5) == hx.counterflow_effectiveness(
+        float(2**53), 0.5
+    )
 
 
 def test_two_to_the_53_plus_one_alone_is_an_error() -> None:
@@ -91,19 +92,19 @@ def test_two_to_the_53_plus_one_alone_is_an_error() -> None:
 def test_bool_is_refused() -> None:
     """Given a bool, when a form gets it, then TypeError."""
     with pytest.raises(TypeError):
-        number_forms.phase_change_effectiveness_i64(True)
+        number_forms.phase_change_effectiveness_i64(ntu=True)
     with pytest.raises(TypeError):
-        number_forms.phase_change_effectiveness_ratio(True)
+        number_forms.phase_change_effectiveness_ratio(ntu=True)
 
 
 def test_denominator_zero_is_an_error() -> None:
     """Given a ratio with denominator 0, when the C function gets it, then InvalidInputError."""
-    raw = number_forms._k._prototype("rm_hx_phase_change_effectiveness_ratio", "x", "d")
+    raw = _prototype("rm_hx_phase_change_effectiveness_ratio", "x", "d")
     function, result = raw
     del result
     slot = _native.ctypes.c_double()
     detail = _native.ErrorDetail()
-    bad = number_forms._k.RatioC(1, 0)
+    bad = _number_kinds.RatioC(1, 0)
     status = function(bad, _native.ctypes.byref(slot), _native.ctypes.byref(detail))
     with pytest.raises(hx.InvalidInputError):
         _errors.check(status, detail)

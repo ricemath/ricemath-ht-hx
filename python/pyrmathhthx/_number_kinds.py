@@ -2,19 +2,19 @@
 """One call path for all `name_ratio` and `name_i64` functions (the functions are generated)."""
 
 import ctypes
+import inspect
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from functools import cache
-from typing import Any
+from typing import Any, cast
 
 from pyrmathhthx import _functions
 from pyrmathhthx._errors import check
 from pyrmathhthx._native import _KINDS, ErrorDetail, load
 
 INT64 = 2**63
-FLOAT_EXACT = (
-    2**53
-)  # the largest whole number below which each whole number is a `float`
+FLOAT_EXACT = 2**53  # the largest whole number below which each whole number is a `float`
 
 
 class RatioC(ctypes.Structure):
@@ -66,7 +66,7 @@ def _is_f32(value: object) -> bool:
 
 
 @cache
-def _prototype(c_name: str, layout: str, out: str) -> Any:
+def _prototype(c_name: str, layout: str, out: str) -> tuple[Callable[..., int], type]:
     function = getattr(load(), c_name)
     kinds = {"x": RatioC if c_name.endswith("_ratio") else ctypes.c_int64} | _ARGUMENT
     order = layout
@@ -81,7 +81,7 @@ def _prototype(c_name: str, layout: str, out: str) -> Any:
     return function, last
 
 
-def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> Any:
+def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> object:
     """Call the plain, f32, ratio or integer form by the types of the real arguments."""
     _reject_bool(args)
     reals = [a for a, k in zip(args, layout, strict=True) if k == "x"]
@@ -92,18 +92,14 @@ def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> 
     elif reals and all(_is_f32(r) for r in reals):
         return _functions.PUBLIC[name + "_f32"](*args)
     elif any(isinstance(r, float) for r in reals):
-        plain = [
-            _as_float(a) if k == "x" else a for a, k in zip(args, layout, strict=True)
-        ]
+        plain = [_as_float(a) if k == "x" else a for a, k in zip(args, layout, strict=True)]
         return _functions.PUBLIC[name](*plain)
     values = [
         _ratio_of(a) if k == "x" and form == "ratio" else a
         for a, k in zip(args, layout, strict=True)
     ]
     if form == "i64":
-        values = [
-            _whole(a) if k == "x" else a for a, k in zip(args, layout, strict=True)
-        ]
+        values = [_whole(a) if k == "x" else a for a, k in zip(args, layout, strict=True)]
     if layout.startswith("a"):
         values = [int(values[0]), values[-1], *values[1:-1]]
     function, result = _prototype(f"rm_hx_{name}_{form}", layout, out)
@@ -113,7 +109,8 @@ def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> 
     return _result(slot, out)
 
 
-def _result(slot: Any, out: str) -> Any:
+def _result(slot: object, out: str) -> object:
+    slot = cast("Any", slot)
     if out == "q":
         return Fraction(slot.num, slot.den)
     if out == "R":
@@ -123,3 +120,45 @@ def _result(slot: Any, out: str) -> Any:
     if out == "P":
         return (slot[0], slot[1])
     return slot.value
+
+
+def make(name: str, form: str, params: str, layout: str, out: str) -> Callable[..., object]:
+    """Build a large signature in the same way as the existing plain bindings."""
+    hints = {
+        "a": _functions.Arrangement,
+        "u": int,
+        "x": int if form == "i64" else int | Fraction | float,
+    }
+    parameters = [
+        inspect.Parameter(
+            label,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            annotation=hints[kind],
+            default=1 if kind == "u" and layout.startswith("a") else inspect.Parameter.empty,
+        )
+        for label, kind in zip(params.split(), layout, strict=True)
+    ]
+    returns = {
+        "d": float,
+        "q": Fraction,
+        "P": tuple[float, float],
+        "K": tuple[float, float],
+        "R": _functions.Rating,
+    }
+    signature = inspect.Signature(parameters, return_annotation=returns[out])
+
+    def invoke(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        bound.apply_defaults()
+        return call(name, form, layout, tuple(bound.arguments.values()), out)
+
+    for attribute, value in {
+        "__name__": f"{name}_{form}",
+        "__qualname__": f"{name}_{form}",
+        "__module__": "pyrmathhthx.number_forms",
+        "__doc__": f"Call `{name}` with {form} inputs.",
+        "__signature__": signature,
+        "__annotations__": {**{p.name: p.annotation for p in parameters}, "return": returns[out]},
+    }.items():
+        setattr(invoke, attribute, value)
+    return invoke
