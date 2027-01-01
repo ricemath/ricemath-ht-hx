@@ -212,6 +212,8 @@ def classify(name: str) -> tuple[str, str]:
 
 def reason_for(name: str) -> str:
     """Return the reason that a C function has no Kotlin call."""
+    if name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if name in ("rm_hx_error_kind", "rm_hx_error_kind_name"):
         return REASONS["kind"]
     if name.endswith("_propagate_f32"):

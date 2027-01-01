@@ -4,6 +4,7 @@
 //! The last argument of each fallible function is an optional caller-owned detail struct, written once per call.
 //! Names and version point to static nul-terminated strings.
 #![cfg_attr(not(feature = "std"), no_std)]
+pub mod number_forms;
 pub mod uncertain;
 pub mod uncertain_measured;
 use core::ffi::c_char;
@@ -44,6 +45,42 @@ pub const RM_HX_ARRANGEMENT_CROSSFLOW_CMAX_MIXED: i32 = 4;
 pub const RM_HX_ARRANGEMENT_CROSSFLOW_CMIN_MIXED: i32 = 5;
 /// Arrangement code: crossflow both mixed.
 pub const RM_HX_ARRANGEMENT_CROSSFLOW_BOTH_MIXED: i32 = 6;
+/// Exact C input or output ratio, normalized by the core on use.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Nonzero denominator.
+    pub den: i64,
+}
+impl RmRatio {
+    fn fraction(self, name: &'static str, exact: bool) -> Result<ricemath_ht_hx::Fraction, Error> {
+        let invalid = || Error::InvalidInput {
+            name,
+            reason: "denominator must be nonzero; integers must fit f64 without rounding",
+        };
+        let value =
+            ricemath_ht_hx::Fraction::new(self.num.into(), self.den.into()).ok_or_else(invalid)?;
+        if !exact && value.denom() == 1 {
+            let size = value.numer().unsigned_abs();
+            let bits = 128 - size.leading_zeros();
+            if bits > 53 + size.trailing_zeros() {
+                return Err(invalid());
+            }
+        }
+        Ok(value)
+    }
+    fn from_fraction(value: ricemath_ht_hx::Fraction) -> Result<Self, Error> {
+        let overflow = || Error::NoValue {
+            reason: "exact result does not fit rm_ratio",
+        };
+        Ok(Self {
+            num: i64::try_from(value.numer()).map_err(|_| overflow())?,
+            den: i64::try_from(value.denom()).map_err(|_| overflow())?,
+        })
+    }
+}
 /// C layout of the core rating, in the same units as its inputs.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1116,5 +1153,39 @@ mod tests {
         }
         layout!(f64, 24, 8, 16);
         layout!(f32, 12, 4, 8);
+    }
+}
+
+#[cfg(test)]
+mod number_form_tests {
+    use super::RmRatio;
+    use ricemath_ht_hx::Fraction;
+
+    #[test]
+    fn exact_output_must_fit_both_c_fields() {
+        assert!(
+            RmRatio {
+                num: i64::MIN,
+                den: -1
+            }
+            .fraction("ntu", false)
+            .is_ok()
+        );
+        assert!(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            }
+            .fraction("ntu", false)
+            .is_err()
+        );
+        assert_eq!(
+            RmRatio::from_fraction(Fraction::new(2, 4).unwrap()),
+            Ok(RmRatio { num: 1, den: 2 })
+        );
+        assert!(RmRatio::from_fraction(Fraction::from_int(i128::from(i64::MAX) + 1)).is_err());
+        assert!(
+            RmRatio::from_fraction(Fraction::new(1, i128::from(i64::MAX) + 1).unwrap()).is_err()
+        );
     }
 }

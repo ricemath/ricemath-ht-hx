@@ -125,7 +125,7 @@ def generate() -> dict[Path, str]:
     files = {DEST / "miss_hit.cfg": "enable: false\n"}
     adapters, entries, plain = [], [], {}
     for help_text, name, signature in matches:
-        if name.endswith("_f32"):
+        if name.endswith(("_f32", "_ratio", "_i64")):
             continue
         parameters = [p.strip().rsplit(" ", 1) for p in signature.split(",")]
         args = [(t, n) for t, n in parameters[:-2]]
