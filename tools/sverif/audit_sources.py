@@ -24,7 +24,8 @@ def upstream_names() -> list[str]:
     if hashlib.sha256(snapshot).hexdigest() != (
         "ec3d6a9d296328b2754efe250a3019d3ccba03efc04bf613e730a52720d7ca5c"
     ):
-        raise ValueError("upstream source snapshot differs from the supplied evidence")
+        message = "upstream source snapshot differs from the supplied evidence"
+        raise ValueError(message)
     tree = ast.parse(snapshot.decode("utf-8"))
     exports = next(
         ast.literal_eval(node.value)
