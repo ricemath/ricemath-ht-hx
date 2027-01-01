@@ -14,36 +14,33 @@ def shell_tube_correction_factor_ratio(p: Exact, r: Exact, shell_passes: int) ->
     """Call `shell_tube_correction_factor` with exact ratio inputs."""
     return _k.call(
         "shell_tube_correction_factor", "ratio", "xxu", (p, r, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def shell_tube_correction_factor_i64(p: int, r: int, shell_passes: int) -> float:
     """Call `shell_tube_correction_factor` with whole-number inputs."""
     return _k.call(
         "shell_tube_correction_factor", "i64", "xxu", (p, r, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def shell_tube_max_p_ratio(r: Exact, shell_passes: int) -> float:
     """Call `shell_tube_max_p` with exact ratio inputs."""
-    return _k.call("shell_tube_max_p", "ratio", "xu", (r, shell_passes), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_tube_max_p", "ratio", "xu", (r, shell_passes), "d")
 
 
 def shell_tube_max_p_i64(r: int, shell_passes: int) -> float:
     """Call `shell_tube_max_p` with whole-number inputs."""
-    return _k.call("shell_tube_max_p", "i64", "xu", (r, shell_passes), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_tube_max_p", "i64", "xu", (r, shell_passes), "d")
 
 
 def correction_factor_ratio(
-    arrangement: Arrangement,
-    p: Exact,
-    r: Exact,
-    shell_passes: int = 1,
+    arrangement: Arrangement, p: Exact, r: Exact, shell_passes: int = 1
 ) -> float:
     """Call `correction_factor` with exact ratio inputs."""
     return _k.call(
         "correction_factor", "ratio", "axxu", (arrangement, p, r, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def correction_factor_i64(
@@ -52,160 +49,155 @@ def correction_factor_i64(
     """Call `correction_factor` with whole-number inputs."""
     return _k.call(
         "correction_factor", "i64", "axxu", (arrangement, p, r, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def crossflow_both_mixed_correction_factor_ratio(p: Exact, r: Exact) -> float:
     """Call `crossflow_both_mixed_correction_factor` with exact ratio inputs."""
-    return _k.call("crossflow_both_mixed_correction_factor", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_correction_factor", "ratio", "xx", (p, r), "d")
 
 
 def crossflow_both_mixed_correction_factor_i64(p: int, r: int) -> float:
     """Call `crossflow_both_mixed_correction_factor` with whole-number inputs."""
-    return _k.call("crossflow_both_mixed_correction_factor", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_correction_factor", "i64", "xx", (p, r), "d")
 
 
 def crossflow_unmixed_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
     """Call `crossflow_unmixed_ntu` with exact ratio inputs."""
-    return _k.call("crossflow_unmixed_ntu", "ratio", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_unmixed_ntu", "ratio", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_unmixed_ntu_i64(effectiveness: int, cr: int) -> float:
     """Call `crossflow_unmixed_ntu` with whole-number inputs."""
-    return _k.call("crossflow_unmixed_ntu", "i64", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_unmixed_ntu", "i64", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_cmax_mixed_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `crossflow_cmax_mixed_effectiveness` with exact ratio inputs."""
-    return _k.call("crossflow_cmax_mixed_effectiveness", "ratio", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmax_mixed_effectiveness", "ratio", "xx", (ntu, cr), "d")
 
 
 def crossflow_cmax_mixed_effectiveness_i64(ntu: int, cr: int) -> float:
     """Call `crossflow_cmax_mixed_effectiveness` with whole-number inputs."""
-    return _k.call("crossflow_cmax_mixed_effectiveness", "i64", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmax_mixed_effectiveness", "i64", "xx", (ntu, cr), "d")
 
 
 def crossflow_cmin_mixed_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `crossflow_cmin_mixed_effectiveness` with exact ratio inputs."""
-    return _k.call("crossflow_cmin_mixed_effectiveness", "ratio", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmin_mixed_effectiveness", "ratio", "xx", (ntu, cr), "d")
 
 
 def crossflow_cmin_mixed_effectiveness_i64(ntu: int, cr: int) -> float:
     """Call `crossflow_cmin_mixed_effectiveness` with whole-number inputs."""
-    return _k.call("crossflow_cmin_mixed_effectiveness", "i64", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmin_mixed_effectiveness", "i64", "xx", (ntu, cr), "d")
 
 
 def crossflow_both_mixed_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `crossflow_both_mixed_effectiveness` with exact ratio inputs."""
-    return _k.call("crossflow_both_mixed_effectiveness", "ratio", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_effectiveness", "ratio", "xx", (ntu, cr), "d")
 
 
 def crossflow_both_mixed_effectiveness_i64(ntu: int, cr: int) -> float:
     """Call `crossflow_both_mixed_effectiveness` with whole-number inputs."""
-    return _k.call("crossflow_both_mixed_effectiveness", "i64", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_effectiveness", "i64", "xx", (ntu, cr), "d")
 
 
 def crossflow_cmax_mixed_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
     """Call `crossflow_cmax_mixed_ntu` with exact ratio inputs."""
-    return _k.call("crossflow_cmax_mixed_ntu", "ratio", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmax_mixed_ntu", "ratio", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_cmax_mixed_ntu_i64(effectiveness: int, cr: int) -> float:
     """Call `crossflow_cmax_mixed_ntu` with whole-number inputs."""
-    return _k.call("crossflow_cmax_mixed_ntu", "i64", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmax_mixed_ntu", "i64", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_cmin_mixed_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
     """Call `crossflow_cmin_mixed_ntu` with exact ratio inputs."""
-    return _k.call("crossflow_cmin_mixed_ntu", "ratio", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmin_mixed_ntu", "ratio", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_cmin_mixed_ntu_i64(effectiveness: int, cr: int) -> float:
     """Call `crossflow_cmin_mixed_ntu` with whole-number inputs."""
-    return _k.call("crossflow_cmin_mixed_ntu", "i64", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_cmin_mixed_ntu", "i64", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_both_mixed_peak_ratio(cr: Exact) -> tuple[float, float]:
     """Call `crossflow_both_mixed_peak` with exact ratio inputs."""
-    return _k.call("crossflow_both_mixed_peak", "ratio", "x", (cr,), "K")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_peak", "ratio", "x", (cr,), "K")
 
 
 def crossflow_both_mixed_peak_i64(cr: int) -> tuple[float, float]:
     """Call `crossflow_both_mixed_peak` with whole-number inputs."""
-    return _k.call("crossflow_both_mixed_peak", "i64", "x", (cr,), "K")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_peak", "i64", "x", (cr,), "K")
 
 
 def crossflow_both_mixed_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
     """Call `crossflow_both_mixed_ntu` with exact ratio inputs."""
-    return _k.call("crossflow_both_mixed_ntu", "ratio", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_ntu", "ratio", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_both_mixed_ntu_i64(effectiveness: int, cr: int) -> float:
     """Call `crossflow_both_mixed_ntu` with whole-number inputs."""
-    return _k.call("crossflow_both_mixed_ntu", "i64", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_both_mixed_ntu", "i64", "xx", (effectiveness, cr), "d")
 
 
 def crossflow_unmixed_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `crossflow_unmixed_effectiveness` with exact ratio inputs."""
-    return _k.call("crossflow_unmixed_effectiveness", "ratio", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_unmixed_effectiveness", "ratio", "xx", (ntu, cr), "d")
 
 
 def crossflow_unmixed_effectiveness_i64(ntu: int, cr: int) -> float:
     """Call `crossflow_unmixed_effectiveness` with whole-number inputs."""
-    return _k.call("crossflow_unmixed_effectiveness", "i64", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("crossflow_unmixed_effectiveness", "i64", "xx", (ntu, cr), "d")
 
 
 def crossflow_unmixed_effectiveness_approx_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `crossflow_unmixed_effectiveness_approx` with exact ratio inputs."""
     return _k.call(
         "crossflow_unmixed_effectiveness_approx", "ratio", "xx", (ntu, cr), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def crossflow_unmixed_effectiveness_approx_i64(ntu: int, cr: int) -> float:
     """Call `crossflow_unmixed_effectiveness_approx` with whole-number inputs."""
     return _k.call(
         "crossflow_unmixed_effectiveness_approx", "i64", "xx", (ntu, cr), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def counterflow_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `counterflow_effectiveness` with exact ratio inputs."""
-    return _k.call("counterflow_effectiveness", "ratio", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("counterflow_effectiveness", "ratio", "xx", (ntu, cr), "d")
 
 
 def counterflow_effectiveness_i64(ntu: int, cr: int) -> float:
     """Call `counterflow_effectiveness` with whole-number inputs."""
-    return _k.call("counterflow_effectiveness", "i64", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("counterflow_effectiveness", "i64", "xx", (ntu, cr), "d")
 
 
 def parallel_flow_effectiveness_ratio(ntu: Exact, cr: Exact) -> float:
     """Call `parallel_flow_effectiveness` with exact ratio inputs."""
-    return _k.call("parallel_flow_effectiveness", "ratio", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("parallel_flow_effectiveness", "ratio", "xx", (ntu, cr), "d")
 
 
 def parallel_flow_effectiveness_i64(ntu: int, cr: int) -> float:
     """Call `parallel_flow_effectiveness` with whole-number inputs."""
-    return _k.call("parallel_flow_effectiveness", "i64", "xx", (ntu, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("parallel_flow_effectiveness", "i64", "xx", (ntu, cr), "d")
 
 
 def phase_change_effectiveness_ratio(ntu: Exact) -> float:
     """Call `phase_change_effectiveness` with exact ratio inputs."""
-    return _k.call("phase_change_effectiveness", "ratio", "x", (ntu,), "d")  # type: ignore[no-any-return]
+    return _k.call("phase_change_effectiveness", "ratio", "x", (ntu,), "d")
 
 
 def phase_change_effectiveness_i64(ntu: int) -> float:
     """Call `phase_change_effectiveness` with whole-number inputs."""
-    return _k.call("phase_change_effectiveness", "i64", "x", (ntu,), "d")  # type: ignore[no-any-return]
+    return _k.call("phase_change_effectiveness", "i64", "x", (ntu,), "d")
 
 
 def counterflow_temperatures_at_ratio(
-    t_hot_in: Exact,
-    t_cold_in: Exact,
-    c_hot: Exact,
-    c_cold: Exact,
-    ua: Exact,
-    z: Exact,
+    t_hot_in: Exact, t_cold_in: Exact, c_hot: Exact, c_cold: Exact, ua: Exact, z: Exact
 ) -> tuple[float, float]:
     """Call `counterflow_temperatures_at` with exact ratio inputs."""
     return _k.call(
@@ -214,16 +206,11 @@ def counterflow_temperatures_at_ratio(
         "xxxxxx",
         (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
         "P",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def counterflow_temperatures_at_i64(
-    t_hot_in: int,
-    t_cold_in: int,
-    c_hot: int,
-    c_cold: int,
-    ua: int,
-    z: int,
+    t_hot_in: int, t_cold_in: int, c_hot: int, c_cold: int, ua: int, z: int
 ) -> tuple[float, float]:
     """Call `counterflow_temperatures_at` with whole-number inputs."""
     return _k.call(
@@ -232,16 +219,11 @@ def counterflow_temperatures_at_i64(
         "xxxxxx",
         (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
         "P",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def parallel_flow_temperatures_at_ratio(
-    t_hot_in: Exact,
-    t_cold_in: Exact,
-    c_hot: Exact,
-    c_cold: Exact,
-    ua: Exact,
-    z: Exact,
+    t_hot_in: Exact, t_cold_in: Exact, c_hot: Exact, c_cold: Exact, ua: Exact, z: Exact
 ) -> tuple[float, float]:
     """Call `parallel_flow_temperatures_at` with exact ratio inputs."""
     return _k.call(
@@ -250,16 +232,11 @@ def parallel_flow_temperatures_at_ratio(
         "xxxxxx",
         (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
         "P",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def parallel_flow_temperatures_at_i64(
-    t_hot_in: int,
-    t_cold_in: int,
-    c_hot: int,
-    c_cold: int,
-    ua: int,
-    z: int,
+    t_hot_in: int, t_cold_in: int, c_hot: int, c_cold: int, ua: int, z: int
 ) -> tuple[float, float]:
     """Call `parallel_flow_temperatures_at` with whole-number inputs."""
     return _k.call(
@@ -268,54 +245,51 @@ def parallel_flow_temperatures_at_i64(
         "xxxxxx",
         (t_hot_in, t_cold_in, c_hot, c_cold, ua, z),
         "P",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def counterflow_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
     """Call `counterflow_ntu` with exact ratio inputs."""
-    return _k.call("counterflow_ntu", "ratio", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("counterflow_ntu", "ratio", "xx", (effectiveness, cr), "d")
 
 
 def counterflow_ntu_i64(effectiveness: int, cr: int) -> float:
     """Call `counterflow_ntu` with whole-number inputs."""
-    return _k.call("counterflow_ntu", "i64", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("counterflow_ntu", "i64", "xx", (effectiveness, cr), "d")
 
 
 def parallel_flow_ntu_ratio(effectiveness: Exact, cr: Exact) -> float:
     """Call `parallel_flow_ntu` with exact ratio inputs."""
-    return _k.call("parallel_flow_ntu", "ratio", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("parallel_flow_ntu", "ratio", "xx", (effectiveness, cr), "d")
 
 
 def parallel_flow_ntu_i64(effectiveness: int, cr: int) -> float:
     """Call `parallel_flow_ntu` with whole-number inputs."""
-    return _k.call("parallel_flow_ntu", "i64", "xx", (effectiveness, cr), "d")  # type: ignore[no-any-return]
+    return _k.call("parallel_flow_ntu", "i64", "xx", (effectiveness, cr), "d")
 
 
 def phase_change_ntu_ratio(effectiveness: Exact) -> float:
     """Call `phase_change_ntu` with exact ratio inputs."""
-    return _k.call("phase_change_ntu", "ratio", "x", (effectiveness,), "d")  # type: ignore[no-any-return]
+    return _k.call("phase_change_ntu", "ratio", "x", (effectiveness,), "d")
 
 
 def phase_change_ntu_i64(effectiveness: int) -> float:
     """Call `phase_change_ntu` with whole-number inputs."""
-    return _k.call("phase_change_ntu", "i64", "x", (effectiveness,), "d")  # type: ignore[no-any-return]
+    return _k.call("phase_change_ntu", "i64", "x", (effectiveness,), "d")
 
 
 def log_mean_temperature_difference_ratio(dt_a: Exact, dt_b: Exact) -> float:
     """Call `log_mean_temperature_difference` with exact ratio inputs."""
-    return _k.call("log_mean_temperature_difference", "ratio", "xx", (dt_a, dt_b), "d")  # type: ignore[no-any-return]
+    return _k.call("log_mean_temperature_difference", "ratio", "xx", (dt_a, dt_b), "d")
 
 
 def log_mean_temperature_difference_i64(dt_a: int, dt_b: int) -> float:
     """Call `log_mean_temperature_difference` with whole-number inputs."""
-    return _k.call("log_mean_temperature_difference", "i64", "xx", (dt_a, dt_b), "d")  # type: ignore[no-any-return]
+    return _k.call("log_mean_temperature_difference", "i64", "xx", (dt_a, dt_b), "d")
 
 
 def counterflow_lmtd_ratio(
-    t_hot_in: Exact,
-    t_hot_out: Exact,
-    t_cold_in: Exact,
-    t_cold_out: Exact,
+    t_hot_in: Exact, t_hot_out: Exact, t_cold_in: Exact, t_cold_out: Exact
 ) -> float:
     """Call `counterflow_lmtd` with exact ratio inputs."""
     return _k.call(
@@ -324,7 +298,7 @@ def counterflow_lmtd_ratio(
         "xxxx",
         (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def counterflow_lmtd_i64(
@@ -337,14 +311,11 @@ def counterflow_lmtd_i64(
         "xxxx",
         (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def parallel_flow_lmtd_ratio(
-    t_hot_in: Exact,
-    t_hot_out: Exact,
-    t_cold_in: Exact,
-    t_cold_out: Exact,
+    t_hot_in: Exact, t_hot_out: Exact, t_cold_in: Exact, t_cold_out: Exact
 ) -> float:
     """Call `parallel_flow_lmtd` with exact ratio inputs."""
     return _k.call(
@@ -353,7 +324,7 @@ def parallel_flow_lmtd_ratio(
         "xxxx",
         (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def parallel_flow_lmtd_i64(
@@ -366,19 +337,16 @@ def parallel_flow_lmtd_i64(
         "xxxx",
         (t_hot_in, t_hot_out, t_cold_in, t_cold_out),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def p_and_r_ratio(
-    t_in: Exact,
-    t_out: Exact,
-    t_other_in: Exact,
-    t_other_out: Exact,
+    t_in: Exact, t_out: Exact, t_other_in: Exact, t_other_out: Exact
 ) -> tuple[float, float]:
     """Call `p_and_r` with exact ratio inputs."""
     return _k.call(
         "p_and_r", "ratio", "xxxx", (t_in, t_out, t_other_in, t_other_out), "P"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def p_and_r_i64(
@@ -387,19 +355,16 @@ def p_and_r_i64(
     """Call `p_and_r` with whole-number inputs."""
     return _k.call(
         "p_and_r", "i64", "xxxx", (t_in, t_out, t_other_in, t_other_out), "P"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def effectiveness_ratio(
-    arrangement: Arrangement,
-    ntu: Exact,
-    cr: Exact,
-    shell_passes: int = 1,
+    arrangement: Arrangement, ntu: Exact, cr: Exact, shell_passes: int = 1
 ) -> float:
     """Call `effectiveness` with exact ratio inputs."""
     return _k.call(
         "effectiveness", "ratio", "axxu", (arrangement, ntu, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def effectiveness_i64(
@@ -408,7 +373,7 @@ def effectiveness_i64(
     """Call `effectiveness` with whole-number inputs."""
     return _k.call(
         "effectiveness", "i64", "axxu", (arrangement, ntu, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def rate_ratio(
@@ -427,7 +392,7 @@ def rate_ratio(
         "axxxxxu",
         (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, ua, shell_passes),
         "R",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def rate_i64(
@@ -446,19 +411,16 @@ def rate_i64(
         "axxxxxu",
         (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, ua, shell_passes),
         "R",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def ntu_ratio(
-    arrangement: Arrangement,
-    effectiveness: Exact,
-    cr: Exact,
-    shell_passes: int = 1,
+    arrangement: Arrangement, effectiveness: Exact, cr: Exact, shell_passes: int = 1
 ) -> float:
     """Call `ntu` with exact ratio inputs."""
     return _k.call(
         "ntu", "ratio", "axxu", (arrangement, effectiveness, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def ntu_i64(
@@ -467,7 +429,7 @@ def ntu_i64(
     """Call `ntu` with whole-number inputs."""
     return _k.call(
         "ntu", "i64", "axxu", (arrangement, effectiveness, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def size_ua_ratio(
@@ -486,7 +448,7 @@ def size_ua_ratio(
         "axxxxxu",
         (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, duty, shell_passes),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def size_ua_i64(
@@ -505,161 +467,159 @@ def size_ua_i64(
         "axxxxxu",
         (arrangement, t_hot_in, t_cold_in, c_hot, c_cold, duty, shell_passes),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def shell_f_p_ratio(ntu1: Exact, r: Exact) -> float:
     """Call `shell_f_p` with exact ratio inputs."""
-    return _k.call("shell_f_p", "ratio", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_f_p", "ratio", "xx", (ntu1, r), "d")
 
 
 def shell_f_p_i64(ntu1: int, r: int) -> float:
     """Call `shell_f_p` with whole-number inputs."""
-    return _k.call("shell_f_p", "i64", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_f_p", "i64", "xx", (ntu1, r), "d")
 
 
 def shell_f_ntu1_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_f_ntu1` with exact ratio inputs."""
-    return _k.call("shell_f_ntu1", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_f_ntu1", "ratio", "xx", (p, r), "d")
 
 
 def shell_f_ntu1_i64(p: int, r: int) -> float:
     """Call `shell_f_ntu1` with whole-number inputs."""
-    return _k.call("shell_f_ntu1", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_f_ntu1", "i64", "xx", (p, r), "d")
 
 
 def shell_f_correction_factor_ratio(p: Exact, r: Exact) -> Fraction:
     """Call `shell_f_correction_factor` with exact ratio inputs."""
-    return _k.call("shell_f_correction_factor", "ratio", "xx", (p, r), "q")  # type: ignore[no-any-return]
+    return _k.call("shell_f_correction_factor", "ratio", "xx", (p, r), "q")
 
 
 def shell_f_correction_factor_i64(p: int, r: int) -> Fraction:
     """Call `shell_f_correction_factor` with whole-number inputs."""
-    return _k.call("shell_f_correction_factor", "i64", "xx", (p, r), "q")  # type: ignore[no-any-return]
+    return _k.call("shell_f_correction_factor", "i64", "xx", (p, r), "q")
 
 
 def shell_j_p_ratio(ntu1: Exact, r: Exact) -> float:
     """Call `shell_j_p` with exact ratio inputs."""
-    return _k.call("shell_j_p", "ratio", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j_p", "ratio", "xx", (ntu1, r), "d")
 
 
 def shell_j_p_i64(ntu1: int, r: int) -> float:
     """Call `shell_j_p` with whole-number inputs."""
-    return _k.call("shell_j_p", "i64", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j_p", "i64", "xx", (ntu1, r), "d")
 
 
 def shell_j_ntu1_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_j_ntu1` with exact ratio inputs."""
-    return _k.call("shell_j_ntu1", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j_ntu1", "ratio", "xx", (p, r), "d")
 
 
 def shell_j_ntu1_i64(p: int, r: int) -> float:
     """Call `shell_j_ntu1` with whole-number inputs."""
-    return _k.call("shell_j_ntu1", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j_ntu1", "i64", "xx", (p, r), "d")
 
 
 def shell_j_correction_factor_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_j_correction_factor` with exact ratio inputs."""
-    return _k.call("shell_j_correction_factor", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j_correction_factor", "ratio", "xx", (p, r), "d")
 
 
 def shell_j_correction_factor_i64(p: int, r: int) -> float:
     """Call `shell_j_correction_factor` with whole-number inputs."""
-    return _k.call("shell_j_correction_factor", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j_correction_factor", "i64", "xx", (p, r), "d")
 
 
 def shell_x_p_ratio(ntu1: Exact, r: Exact) -> float:
     """Call `shell_x_p` with exact ratio inputs."""
-    return _k.call("shell_x_p", "ratio", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_x_p", "ratio", "xx", (ntu1, r), "d")
 
 
 def shell_x_p_i64(ntu1: int, r: int) -> float:
     """Call `shell_x_p` with whole-number inputs."""
-    return _k.call("shell_x_p", "i64", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_x_p", "i64", "xx", (ntu1, r), "d")
 
 
 def shell_x_ntu1_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_x_ntu1` with exact ratio inputs."""
-    return _k.call("shell_x_ntu1", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_x_ntu1", "ratio", "xx", (p, r), "d")
 
 
 def shell_x_ntu1_i64(p: int, r: int) -> float:
     """Call `shell_x_ntu1` with whole-number inputs."""
-    return _k.call("shell_x_ntu1", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_x_ntu1", "i64", "xx", (p, r), "d")
 
 
 def shell_x_correction_factor_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_x_correction_factor` with exact ratio inputs."""
-    return _k.call("shell_x_correction_factor", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_x_correction_factor", "ratio", "xx", (p, r), "d")
 
 
 def shell_x_correction_factor_i64(p: int, r: int) -> float:
     """Call `shell_x_correction_factor` with whole-number inputs."""
-    return _k.call("shell_x_correction_factor", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_x_correction_factor", "i64", "xx", (p, r), "d")
 
 
 def shell_j2_p_ratio(ntu1: Exact, r: Exact) -> float:
     """Call `shell_j2_p` with exact ratio inputs."""
-    return _k.call("shell_j2_p", "ratio", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j2_p", "ratio", "xx", (ntu1, r), "d")
 
 
 def shell_j2_p_i64(ntu1: int, r: int) -> float:
     """Call `shell_j2_p` with whole-number inputs."""
-    return _k.call("shell_j2_p", "i64", "xx", (ntu1, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j2_p", "i64", "xx", (ntu1, r), "d")
 
 
 def shell_j2_ntu1_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_j2_ntu1` with exact ratio inputs."""
-    return _k.call("shell_j2_ntu1", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j2_ntu1", "ratio", "xx", (p, r), "d")
 
 
 def shell_j2_ntu1_i64(p: int, r: int) -> float:
     """Call `shell_j2_ntu1` with whole-number inputs."""
-    return _k.call("shell_j2_ntu1", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j2_ntu1", "i64", "xx", (p, r), "d")
 
 
 def shell_j2_correction_factor_ratio(p: Exact, r: Exact) -> float:
     """Call `shell_j2_correction_factor` with exact ratio inputs."""
-    return _k.call("shell_j2_correction_factor", "ratio", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j2_correction_factor", "ratio", "xx", (p, r), "d")
 
 
 def shell_j2_correction_factor_i64(p: int, r: int) -> float:
     """Call `shell_j2_correction_factor` with whole-number inputs."""
-    return _k.call("shell_j2_correction_factor", "i64", "xx", (p, r), "d")  # type: ignore[no-any-return]
+    return _k.call("shell_j2_correction_factor", "i64", "xx", (p, r), "d")
 
 
 def shell_tube_effectiveness_ratio(ntu: Exact, cr: Exact, shell_passes: int) -> float:
     """Call `shell_tube_effectiveness` with exact ratio inputs."""
     return _k.call(
         "shell_tube_effectiveness", "ratio", "xxu", (ntu, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def shell_tube_effectiveness_i64(ntu: int, cr: int, shell_passes: int) -> float:
     """Call `shell_tube_effectiveness` with whole-number inputs."""
     return _k.call(
         "shell_tube_effectiveness", "i64", "xxu", (ntu, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def shell_tube_ntu_ratio(effectiveness: Exact, cr: Exact, shell_passes: int) -> float:
     """Call `shell_tube_ntu` with exact ratio inputs."""
     return _k.call(
         "shell_tube_ntu", "ratio", "xxu", (effectiveness, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def shell_tube_ntu_i64(effectiveness: int, cr: int, shell_passes: int) -> float:
     """Call `shell_tube_ntu` with whole-number inputs."""
     return _k.call(
         "shell_tube_ntu", "i64", "xxu", (effectiveness, cr, shell_passes), "d"
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_counterflow_effectiveness_ratio(
-    unit_effectiveness: Exact,
-    cr: Exact,
-    units: int,
+    unit_effectiveness: Exact, cr: Exact, units: int
 ) -> float:
     """Call `series_counterflow_effectiveness` with exact ratio inputs."""
     return _k.call(
@@ -668,7 +628,7 @@ def series_counterflow_effectiveness_ratio(
         "xxu",
         (unit_effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_counterflow_effectiveness_i64(
@@ -681,13 +641,11 @@ def series_counterflow_effectiveness_i64(
         "xxu",
         (unit_effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_counterflow_unit_effectiveness_ratio(
-    effectiveness: Exact,
-    cr: Exact,
-    units: int,
+    effectiveness: Exact, cr: Exact, units: int
 ) -> float:
     """Call `series_counterflow_unit_effectiveness` with exact ratio inputs."""
     return _k.call(
@@ -696,7 +654,7 @@ def series_counterflow_unit_effectiveness_ratio(
         "xxu",
         (effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_counterflow_unit_effectiveness_i64(
@@ -709,7 +667,7 @@ def series_counterflow_unit_effectiveness_i64(
         "xxu",
         (effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_parallel_effectiveness_ratio(
@@ -722,7 +680,7 @@ def series_parallel_effectiveness_ratio(
         "xxu",
         (unit_effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_parallel_effectiveness_i64(
@@ -735,7 +693,7 @@ def series_parallel_effectiveness_i64(
         "xxu",
         (unit_effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_parallel_unit_effectiveness_ratio(
@@ -748,7 +706,7 @@ def series_parallel_unit_effectiveness_ratio(
         "xxu",
         (effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 def series_parallel_unit_effectiveness_i64(
@@ -761,7 +719,7 @@ def series_parallel_unit_effectiveness_i64(
         "xxu",
         (effectiveness, cr, units),
         "d",
-    )  # type: ignore[no-any-return]
+    )
 
 
 FORMS = (

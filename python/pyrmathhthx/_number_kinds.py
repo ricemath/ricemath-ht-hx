@@ -1,0 +1,125 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""One call path for all `name_ratio` and `name_i64` functions (the functions are generated)."""
+
+import ctypes
+import sys
+from fractions import Fraction
+from functools import cache
+from typing import Any
+
+from pyrmathhthx import _functions
+from pyrmathhthx._errors import check
+from pyrmathhthx._native import _KINDS, ErrorDetail, load
+
+INT64 = 2**63
+FLOAT_EXACT = (
+    2**53
+)  # the largest whole number below which each whole number is a `float`
+
+
+class RatioC(ctypes.Structure):
+    """Mirror of `rm_ratio`."""
+
+    _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
+
+
+_ARGUMENT = {"a": ctypes.c_int32, "u": ctypes.c_uint32}
+_OUT = {"d": ctypes.c_double, "q": RatioC, "P": ctypes.c_double * 2}
+
+
+def _reject_bool(args: tuple[Any, ...]) -> None:
+    for value in args:
+        if isinstance(value, bool):
+            msg = "a bool is not a number here"
+            raise TypeError(msg)
+
+
+def _whole(value: int) -> int:
+    if not -INT64 <= value < INT64:
+        msg = f"{value} does not fit in a 64-bit integer"
+        raise OverflowError(msg)
+    return value
+
+
+def _ratio_of(value: object) -> RatioC:
+    if isinstance(value, int):
+        return RatioC(_whole(value), 1)
+    if isinstance(value, Fraction):
+        return RatioC(_whole(value.numerator), _whole(value.denominator))
+    msg = f"expected int or Fraction, got {type(value).__name__}"
+    raise TypeError(msg)
+
+
+def _as_float(value: object) -> float:
+    """Return a `float` for the plain form; an `int` that a `float` cannot hold is an error."""
+    if isinstance(value, int):
+        if float(value) != value:
+            msg = f"{value} cannot be held by a float"
+            raise OverflowError(msg)
+        return float(value)
+    return float(value)  # type: ignore[arg-type]
+
+
+def _is_f32(value: object) -> bool:
+    numpy = sys.modules.get("numpy")  # numpy is never imported here
+    return numpy is not None and isinstance(value, numpy.float32)
+
+
+@cache
+def _prototype(c_name: str, layout: str, out: str) -> Any:  # noqa: ANN401
+    function = getattr(load(), c_name)
+    kinds = {"x": RatioC if c_name.endswith("_ratio") else ctypes.c_int64, **_ARGUMENT}
+    order = layout
+    if layout.startswith("a"):
+        order = "a" + layout[-1] + layout[1:-1]
+    last = _KINDS["K"] if out == "K" else _KINDS["R"] if out == "R" else _OUT[out]
+    function.argtypes = [kinds[k] for k in order] + [
+        ctypes.POINTER(last),
+        ctypes.POINTER(ErrorDetail),
+    ]
+    function.restype = ctypes.c_int32
+    return function, last
+
+
+def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> Any:  # noqa: ANN401
+    """Call the plain, f32, ratio or integer form by the types of the real arguments."""
+    _reject_bool(args)
+    reals = [a for a, k in zip(args, layout, strict=True) if k == "x"]
+    if form == "i64":
+        if not all(isinstance(r, int) for r in reals):
+            msg = "the integer form takes int only"
+            raise TypeError(msg)
+    elif reals and all(_is_f32(r) for r in reals):
+        return _functions.PUBLIC[name + "_f32"](*args)
+    elif any(isinstance(r, float) for r in reals):
+        plain = [
+            _as_float(a) if k == "x" else a for a, k in zip(args, layout, strict=True)
+        ]
+        return _functions.PUBLIC[name](*plain)
+    values = [
+        _ratio_of(a) if k == "x" and form == "ratio" else a
+        for a, k in zip(args, layout, strict=True)
+    ]
+    if form == "i64":
+        values = [
+            _whole(a) if k == "x" else a for a, k in zip(args, layout, strict=True)
+        ]
+    if layout.startswith("a"):
+        values = [int(values[0]), values[-1], *values[1:-1]]
+    function, result = _prototype(f"rm_hx_{name}_{form}", layout, out)
+    slot = result()
+    detail = ErrorDetail()
+    check(function(*values, ctypes.byref(slot), ctypes.byref(detail)), detail)
+    return _result(slot, out)
+
+
+def _result(slot: Any, out: str) -> Any:  # noqa: ANN401
+    if out == "q":
+        return Fraction(slot.num, slot.den)
+    if out == "R":
+        return _functions.Rating(slot.duty, slot.t_hot_out, slot.t_cold_out)
+    if out == "K":
+        return (slot.ntu, slot.effectiveness)
+    if out == "P":
+        return (slot[0], slot[1])
+    return slot.value

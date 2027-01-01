@@ -80,21 +80,27 @@ def function(name: str, form: str, params: list[tuple[str, str]], result: str) -
     layout = "".join(kind for kind, _ in ordered)
     args = ", ".join(label for _, label in ordered)
     tail = "," if len(ordered) == 1 else ""
-    head = f"def {name}_{form}({', '.join(shown)}) -> {RESULTS[result]}:"
-    if len(head) > 100:
-        head = (
-            f"def {name}_{form}(\n    "
-            + ",\n    ".join(shown)
-            + f",\n) -> {RESULTS[result]}:"
-        )
+    head = wrap(f"def {name}_{form}(", shown, f") -> {RESULTS[result]}:")
     what = "exact ratio" if form == "ratio" else "whole-number"
-    return (
-        f"{head}\n"
-        f'    """Call `{name}` with {what} inputs."""\n'
-        f"    return _k.call(\n"
-        f'        "{name}", "{form}", "{layout}", ({args}{tail}), "{result}"\n'
-        f"    )  # type: ignore[no-any-return]\n"
+    call = wrap(
+        "    return _k.call(",
+        [f'"{name}"', f'"{form}"', f'"{layout}"', f"({args}{tail})", f'"{result}"'],
+        ")",
     )
+    return f'{head}\n    """Call `{name}` with {what} inputs."""\n{call}\n'
+
+
+def wrap(open_: str, items: list[str], close: str) -> str:
+    """Return the text in the layout of `ruff format` (88 columns)."""
+    one = open_ + ", ".join(items) + close
+    if len(one) <= 88:
+        return one
+    indent = " " * (len(open_) - len(open_.lstrip()))
+    inner = indent + "    " + ", ".join(items)
+    if len(inner) <= 88 or len(items) == 1:
+        return f"{open_}\n{inner}\n{indent}{close}"
+    lines = "".join(f"{indent}    {item},\n" for item in items)
+    return f"{open_}\n{lines}{indent}{close}"
 
 
 def build() -> str:
