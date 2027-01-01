@@ -4,4 +4,4 @@ authors = ["Caleb Bell"]
 title = "ht.hx export index"
 year = 2016
 url = "https://github.com/CalebBell/ht"
-checked = "Supplied offline snapshot, docs/sources/sverif/ht-hx.py; MIT licence checked 2026-12-31; export names only"
+checked = "Supplied offline snapshot, docs/sources/sverif/ht-hx.py.txt; MIT licence checked 2026-12-31; export names only"

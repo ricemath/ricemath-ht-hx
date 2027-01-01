@@ -29,20 +29,20 @@ Fix row HX-SVERIF-FIX-R2-2 (2026-12-07): the fresh-point file now has 1076 data 
 Fix row HX-SVERIF-FIX-R2-1 (2026-12-07): the generator now writes the columns `route_x`, `route_s` and `oracle_120` and 5 more crossflow unmixed rows (NTU 1e4 to 1e6): 806 data rows. The header names `mpmath 1.3.0 numpy 2.3.5 scipy 1.16.3`. A second run of `python3 -I tools/sverif/fresh_points.py --out target/fresh_points_rerun.tsv` gives a file that `cmp` finds identical to the committed TSV. `cargo test --offline --locked -j 2 --test sverif`: 25 passed, 0 failed, 0 ignored. No check showed a wrong crate value, so there is no new C/D/F finding and no new ignored test. Merge with dev-001 (fix row HX-SVERIF-FIX-R2-2 rows plus the 5 rows of D2.4): 1081 data rows; the regenerated TSV keeps the three route columns, and a second run is identical to it under `cmp`.
 
 ## Statements
-A grouped SKIPPED result applies to every id in that group; partial checks in its evidence do not establish the full statement.
+The statement table describes the current audit. Earlier recheck sections retain historical results; the final recheck below determines the current grade. Partial checks do not establish a full statement.
 
 | ids | result | evidence |
 |---|---|---|
 | D1.1 | yes | Row HX-SVERIF-FIX-R2-5. `cargo public-api` is not available, so `d1_1_scope_functions_are_root_reexports` (tests/sverif.rs) reads src/lib.rs: the 22 scope functions are `pub fn` and in a root `pub use`. |
 | D1.2, D1.3 | yes | `d1_types_dependencies_and_version`: `pub use` of Arrangement, Rating, Error, Float; the 7 variants are built; Rating fields duty, t_hot_out, t_cold_out are read; `#[non_exhaustive]` on Arrangement and Error; InvalidInput, NoValue, NoConvergence; `Sealed` and the 10 constants in src/float.rs. The external-impl compile-fail check of D1.3 is not run (no compile-fail harness); the seal is checked by text only. |
-| D1.4, D1.5, D1.6, D1.7 | yes | `d1_4_spec_signatures_equal_public_fns`: 37 spec names equal the 37 `pub fn` of src/, and each of the 37 spec signatures equals the source signature (white space, trailing commas and `crate::` ignored). D1.5 to D1.7 functions exist on their module path (shell_tube, flow, lmtd, correction, rating, crossflow_unmixed, crossflow_mixed). They are not re-exported at the root: see the D6.1 gap. |
-| D1.8 | no | Export index supplied and MIT licence registered. `remaining_source_audit_is_current` checks `docs/sverif/source-audit.md`: every exported callable is classified; mechanical geometry and standalone conversion APIs fall outside the release goal. Those explicit scope gaps cannot be made implemented without extending that goal. |
+| D1.4, D1.5, D1.6, D1.7 | yes | `d1_4_spec_signatures_equal_public_fns` passes: 51 current spec names and signatures match 51 source functions. The original verification/binding-point audit covers 37 functions; this is not fresh numerical validation of every newer API. |
+| D1.8 | no | Export index supplied and MIT licence registered; its text archive is checked by `upstream_reference_archive_rejects_modified_evidence`. `remaining_source_audit_is_current` checks `docs/sverif/source-audit.md`: every exported callable is classified; mechanical geometry and standalone conversion APIs fall outside the release goal. Those explicit scope gaps cannot be made implemented without extending that goal. Reconfirmed after the lint repair; see the independent confirmation below. |
 | D1.9 | yes | Fix row HX-SVERIF-FIX-R3-5: README.md ("What you can compute") says that plate correlations are absent from release 0.1 and that a plate exchanger in counterflow uses `counterflow_effectiveness` and `counterflow_ntu`, in parallel flow `parallel_flow_effectiveness` and `parallel_flow_ntu` (`d1_9_readme_says_plate_correlations_are_absent`). Finding F11 closed for D1.9. |
 | D1.10 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no `todo!(` or `unimplemented!(` in src, capi/src, wasm/src. Module docs contain no "stub" (grep). |
-| D1.12 | yes | `d1_types_dependencies_and_version`: `[dependencies]` is `libm = "0.2"` only, no dev-dependencies, `publish = false`. |
-| D1.13 | yes | Same test: `#![forbid(unsafe_code)]` and `#![cfg_attr(not(feature = "std"), no_std)]` in src/lib.rs. The no-default-features build is run by the gate. |
+| D1.12 | no | F12: TOML inspection finds libm and num_core (the latter allowed by the 2026-12-25 exception), no dev-dependencies, and no package.publish field in version 0.1.2. The original publish=false clause is false; the passing test explicitly omits that clause. No publication action was performed or inferred. Reconfirmed after the lint repair; see the independent confirmation below. |
+| D1.13 | yes | `d1_types_dependencies_and_version` checks the current conditional unsafe ban: forbidden without simd, denied with simd except for the authorized module. The no-default-features build is rechecked separately. This applies AGENTS.md’s current SIMD exception rather than asserting an unconditional ban. |
 | D1.14 | yes | Same test: `VERSION` has the doc line and equals `CARGO_PKG_VERSION`. |
-| D1.11 | yes | `python3 -I tools/check_specs.py`: 16 specs, 37 functions, 37 implemented, all consistent. |
+| D1.11 | yes | `python3 -I tools/check_specs.py`: 20 specs, 51 functions, 51 implemented, all consistent. |
 | D2.1, D2.2, D2.6, D2.8, D2.10, D2.11, D2.12, D2.14, D2.15, D2.16, D2.18, D2.22 | yes | `fresh_points_cover_every_function`, `fresh_points_replay`, `fresh_points_replay_f32` and `fresh_points_effectiveness_dispatch_is_bit_equal` pass with the required counts (20 per function for D2.1, D2.2, D2.6; 10 Cr values for D2.8; 20 points with R near 1 and R > 1 for D2.11; 4 per N in {1, 2, 3} for D2.12; 10 per function for D2.14 and D2.18; 5 per output and arrangement for 7 arrangements for D2.16; 801 rows in f32 for D2.22). D2.10: counterflow_lmtd and parallel_flow_lmtd rows take the temperatures in the order of the statement and match the oracle. |
 | D2.3 | yes | Fix row HX-SVERIF-FIX-R2-1: column `route_s` (the 1-2 shell matrix exponential `shell1_eff_s`, N shells as one linear system `shell_eff_s`, and for the NTU a Newton root of that system). `fresh_points_route_s_shells` passes: shell_tube_effectiveness and shell_tube_ntu agree with route S within the route O bound for N = 1, 2, 3, 5, 8, 4 rows for each N and function. Route O passes for the same rows. |
 | D2.4, D2.5, D2.21 | yes | Fix row HX-SVERIF-FIX-R2-1: column `route_x` (numpy float64 textbook forms `np_eff`, `scipy.special.gammainc` for crossflow unmixed, `scipy.optimize.brentq` for crossflow_unmixed_ntu). `fresh_points_route_x` passes within 1e-6 relative of scale (scale = abs(oracle) plus the root condition for an NTU row): 7 forward effectiveness functions with 20 or more rows each, shell_tube_effectiveness with 20, crossflow_unmixed_ntu with 20 brentq rows. D2.4: 5 new crossflow unmixed rows with NTU from 1e4 to 1e6 (1e6 included) pass route O and route X. Route X itself cancels at Cr = 1 - 5e-10 for 4 rows (counterflow at NTU 3.3e-9 gives 0; shell_tube N = 2, 5, 8): the test skips only a row with Cr within 1e-9 of 1 where route X departs from route O, and allows at most 4 such rows; route O checks the crate at those rows. |
@@ -112,9 +112,9 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D5.4 | yes | Focused gate part 25: C argument audit, 570 nonfinite checks over all real arguments of the original 37 functions, both precisions. Field, status and unset numeric-detail mask agree. |
 | D5.5 | yes | Focused gate part 25: handwritten C fixture replay, 3107 f64 and 3017 f32 rows at the unchanged row k eps scale bound. |
 | D5.6 | yes | Recheck 2: capi/src/lib.rs lines 231 to 236 build the `rm_hx_version` string from `ricemath_ht_hx::VERSION`; the unit test at capi/src/lib.rs lines 1029 and 1030 calls `rm_hx_version` and asserts that its bytes equal `ricemath_ht_hx::VERSION` (run by the gate); `d1_types_dependencies_and_version` asserts `VERSION == CARGO_PKG_VERSION`, and Cargo.toml line 3 is `version = "0.1.0"`. |
-| D5.7 | yes | Row HX-SVERIF-FIX-R3-6: wasm/tests/replay.mjs asserts `m.exports.rm_hx_wasm_function_count() === 37` and `m.functionNames.length === 37`, and checks that the module has no imports; the gate runs it (`node wasm/tests/replay.mjs`: `wasm replay: 10082 fixture rows with equal bits`). The number of exports is not asserted. |
+| D5.7 | yes | Current wasm replay checks a function_count and table length of 50, plus an empty module-import list. Original 37-function cross-surface comparisons remain separately bounded to that audit scope. |
 | D5.8 | yes | Row HX-SVERIF-FIX-R3-6: inventory line `wasm`: no untested function and no untested error variant. replay.mjs calls each of the 11 functions that the fixtures do not hold through its member and through `call` (equal bits, finite result, f64 and f32), and asserts that no replayed row gives NULL_POINTER or PANIC. |
-| D5.9 | yes | Row HX-SVERIF-FIX-R3-6: reread: wasm/tests/replay.mjs compares each fixture row with tolerance 0 (equal result bits, equal status, equal detail field) in f64 and f32 and fails on any difference; 10082 rows pass in the gate. |
+| D5.9 | yes | `node wasm/tests/replay.mjs` uses the current native emitter table and compares exact bits, status and detail field in both precisions. See final recheck for the current row count. |
 | D5.10 | yes | Go pure exposes 37/37 spec functions (inventory line `go`). The `F32` twin per function is not counted separately. |
 | D5.11 | yes | go/errors.go lines 7 to 9 define ErrInvalidInput, ErrNoValue and ErrNoConvergence with `errors.New` (3 distinct values); the Go tests name all 4 exposed variants (inventory line `go`). |
 | D5.12 | yes | `d5_12_d5_17_replay_bounds` checks the exact Go route O replay expressions against the fixture row bound; existing fixture replay remains active. |
@@ -138,14 +138,14 @@ A grouped SKIPPED result applies to every id in that group; partial checks in it
 | D6.10 | yes | Each of the 16 specs has a `citations` entry with a source (`grep "  - source:" spec/*.yaml`); numpy and scipy are cited in the specs that use route X. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: files match tests/fixtures/MANIFEST. |
 | D7.2 | yes | `remaining_source_audit_is_current` checks the first ten assertions per top-level Rust test file in docs/sverif/source-audit.md, separating fixture, property and metadata checks; the sampled numerical expectations use independent fixture values or route P identities. |
-| D7.3 | no | The original statement is overbroad as written: property asymptotic remainders and input perturbations are not C9 rounding multipliers. Oracle bounds remain unchanged; tests/flow.rs::small_ntu_limit now states the analytic NTU-squared remainder and passes. The full tolerance-expression inventory is retained for independent review. |
+| D7.3 | no | The original statement is overbroad as written: property asymptotic remainders and input perturbations are not C9 rounding multipliers. Oracle bounds remain unchanged; tests/flow.rs::small_ntu_limit now states the analytic NTU-squared remainder and passes. The full tolerance-expression inventory is retained for independent review. Reconfirmed after the lint repair; see the independent confirmation below. |
 | D7.4 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no ignore attribute without a reason in tests/*.rs. |
 | D7.5 | yes | D7.9 scratch run: every changed function is called by a test file that fails; `d3_1_*` and the per-module test files hold the error-path tests. Not graded for each of the 37 functions. |
 | D7.6 | yes | `d7_6_forward_grids_and_argument_errors` and `remaining_c10_grids_are_present` pass: both precisions, all forward grids and argument errors, 810 inverse-grid checks per precision, near-limit exclusion reasons, LMTD ratios, every correction R/P fraction, and rating fields. |
 | D7.7 | yes | Recheck 3: the header line `# rows not written` gives `inverse rows within 1024 eps of the largest effectiveness: 25` in values.tsv and `73` in values_f32.tsv, as the statement says; `d3_7_d3_8_inverse_limits_every_arrangement` checks the inverses at those limits with new points and passes. |
-| D7.8 | yes | Recheck 3: docs/mutants holds 3 summaries. 1-solve.md: cargo-mutants 27.1.0, 114 tested, 109 caught, 2 missed, both listed as equivalent (src/solve.rs, crate-private, not a scope function). 2-crossflow-mixed.md: 41 not caught before, 39 killed, 2 equivalent; both survivors are in the scope function `crossflow_both_mixed_effectiveness` (src/crossflow_mixed.rs:198, `<` to `<=` and `<` to `==` at the NTU 1/8 switch, same bits on both branches). 4-correction.md: 1 not caught, 1 killed, 0 equivalent. The survivors in a scope function are the 2 crossflow_both_mixed_effectiveness mutants named here. The summaries cover src/solve.rs, src/crossflow_mixed.rs and src/correction.rs only. |
+| D7.8 | yes | Re-read docs/mutants/1-solve.md, 2-crossflow-mixed.md and the latest 10-crossflow-unmixed-crossflow-mixed.md. The latter retains six open mutations and four timeout mutations; the final recheck lists the scope-function survivors explicitly. No new mutation sweep or equivalence proof is claimed. |
 | D7.9 | yes | Scratch copy: `git archive -o target/sverif-scratch/base.tar HEAD`, extracted under target/sverif-scratch (ignored; the base is not changed). Bodies replaced by a constant after the input checks in 5 functions: counterflow_effectiveness (`value(T::ZERO)`), parallel_flow_lmtd (`value(T::ZERO)`), p_and_r (`Ok([T::ZERO, T::ONE])`), mean_temperature_difference (`value(T::ZERO)`), series_parallel_effectiveness (`value(unit_effectiveness)`). Command: `cargo test --offline -j 2 --no-fail-fast --manifest-path target/sverif-scratch/Cargo.toml -p ricemath-ht-hx --tests`. Output (summary lines): lib 2 failed; correction_any 2 failed; crossflow_unmixed 2 failed; doc_examples 3 failed; flow 5 failed; flow_inverse 1 failed; flow_profiles 1 failed; lmtd 2 failed (replay_f64, replay_f32); mean_difference 3 failed; rating 3 failed; series_units 2 failed (0 passed); sizing 1 failed; sverif 5 failed. Each of the 5 functions makes at least one test of its own file fail. |
-| D7.10 | yes | `tools/gate.sh` exits 0, last line `GATE GREEN` (see Gate result). |
+| D7.10 | SKIPPED | Full gate reserved for factory merge tests by the current session rules. Earlier gate results below apply only to their named historical bases; no current GATE GREEN is claimed. |
 
 Gate result: `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (Rust, C, Go, wasm, Excel XLL and the other steps). This run used the default TMPDIR and XDG_CACHE_HOME, because the environment-prefixed form of the command was not permitted in this session. The Wine failure of the first check did not occur again. Row HX-SVERIF-FIX-R2-4: `bash tools/gate.sh` ends with `GATE GREEN` with the new test `d5_binding_inventory_matches_report` (tests/sverif.rs now 23 tests, all pass); src/ and the binding folders are unchanged against the base.
 
@@ -172,7 +172,9 @@ D5-inventory excel-xll: exposed 37/37; not exposed: []; untested functions: []; 
 
 Summary of uncovered items: wasm 11 functions and 2 error variants; Go cgo 15 functions not exposed and 3 error variants untested; Python 5 error variants not named (checked through the status table); MATLAB 2 error variants; Excel add-in 4 functions; Excel XLL 2 error variants (its harness compares error results with `equal_result`, excel-xll/tests/harness.c lines 67 to 74, without the variant names). C, Go pure and Perl have no uncovered function and no uncovered error variant.
 
-## Findings
+## Historical findings
+
+The final recheck section gives the current disposition of every finding.
 F1, grade B, still open: the audit is not complete. Closed part: D2.1, D2.2, D2.6, D2.8, D2.10, D2.11, D2.12, D2.14, D2.15, D2.16, D2.18, D2.22 and D7.10 are now yes (evidence in the table). Fix row HX-SVERIF-FIX-R2-1 closed D2.3, D2.4, D2.5, D2.7, D2.9 and D2.21 (route S, route X and 120 digits). Fix row HX-SVERIF-FIX-R2-2 closed D2.13, D2.17, D2.19 and D2.20. The D3 and D4 part of F1 is closed by the clause audit of row HX-SVERIF-FIX-R2-3 (one row per statement above); it opened findings F2 to F10. Open part: the D5 statements still SKIPPED (the binding inventory is done by row HX-SVERIF-FIX-R2-4: D5.1, D5.2, D5.10, D5.11, D5.20 yes; D5.8 and D5.13 no, see "D5 binding inventory"), the documentation review (D6) and the mutation checks (D7). In the open part, no check showed a wrong value; this is an audit limitation, not a code fault, so there is no ignored failing test for it. The follow-up rows are in docs/sverif/followups.md.
 
 Row HX-SVERIF-FIX-R2-5 (scope, documentation, test meaning): D1.1 to D1.7, D1.10, D1.12 to D1.14, D6.3, D6.5, D6.7, D6.9, D6.10, D7.4, D7.5 and D7.9 are now yes, checked by five new tests in tests/sverif.rs (`cargo test --offline --locked -j 2 --test sverif`: 27 passed, 0 failed) and by a scratch-body run. Documentation gaps found (grade C for the docs, no code fault): (1) PLAN.md lines 34 and 35 say release 0.1 has no both-mixed inverse, but spec/both_mixed_inverse.yaml, `crossflow_both_mixed_peak` and `crossflow_both_mixed_ntu` exist (D6.7; PLAN.md is not edited by this row); (2) no function doc states its f32 rule (D6.2); (3) function docs carry no citation with a `read` value, only module docs name the source (D6.4); (4) src/lib.rs says every public function is re-exported at the root, but 15 functions of D1.5 to D1.7 are only on their module path (D6.1). Still open in this group: D1.8, D1.9, D6.6, D6.8, D7.2, D7.3, D7.6, D7.7, D7.8.
@@ -256,3 +258,247 @@ agree on 7500 call records. The source/grid audit tests pass in the focused Rust
 run (80 sverif and 12 flow tests, no ignored tests). The repair matrix in followups.md
 records D1.8's release-scope boundary and the mathematical reason the original
 D7.3 blanket wording cannot be affirmed. No new grade or full-gate result is assigned.
+## Final independent recheck (HX-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
+
+Date: 2027-01-01. Reviewed base: 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613.
+This recheck evaluates the supplied repaired checkout relative to the named base,
+including inherited repair commits. Its results do not claim that the unmodified
+base passed these checks. It changes no library code, fixture, formula, tolerance,
+task plan or definition of done.
+Evidence from earlier rechecks remains historical, including their gate results.
+The current full gate is reserved for the factory; D7.10 is therefore SKIPPED.
+The broad original statement set is not silently narrowed to obtain a higher grade.
+
+Two statement limits remain open under F1, grade B:
+
+- D1.8: no. The supplied MIT export index is available, but the original claim
+  that every upstream callable is implemented or named in the PLAN.md Later list
+  is false. Mechanical geometry and standalone conversions remain explicit
+  scope gaps in docs/sverif/source-audit.md. Classification is evidence of the
+  gaps, not evidence that those APIs exist. Extending the library is outside
+  this verification task. No prohibited source is needed to establish this limit.
+- D7.3: no. A finite-NTU asymptotic remainder and a property input perturbation
+  are not rounding-error multipliers. The unchanged blanket statement cannot
+  describe all such tests as bounded by a fixture's C9 multiplier. The source
+  inventory remains evidence to inspect, not a mathematical proof for every
+  tolerance. The small-NTU test uses an analytic remainder; oracle replay
+  bounds remain checked independently. This is a statement limit, not grounds
+  to widen a numerical bound or amend the definition of done in this task.
+
+F12, grade C, open (D1.12): the current release manifest no longer has the
+publish=false field required by the historical statement. The dependency exception
+is authorized by AGENTS.md; it does not establish the publication clause. The
+passing d1_types_dependencies_and_version test checks the two dependencies and
+absence of dev-dependencies, and explicitly states that the release has no root
+publish guard. This is a mismatch between the original statement and the current
+release configuration, not evidence that an unauthorized publication occurred.
+Only an owner-scoped task can reconcile that statement with the release policy;
+this recheck does not amend the definition of done or restore a manifest field.
+
+Recheck commands and observed results:
+
+- `python3 -I -c 'import mpmath, numpy, scipy'`: succeeds; versions 1.3.0,
+  2.3.5 and 1.16.3. The fallback interpreter is not needed.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
+  Initially 80 verification and 12 flow tests passed, zero failures or ignored tests.
+  The new `final_recheck_grade_tracks_open_findings` test additionally checks
+  all 12 finding dispositions, follow-up entries for open findings, and the
+  terminal verdict computed from the lowest open grade. The final rerun passes
+  all 81 verification tests and 12 flow tests, with zero ignored tests.
+  `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+  and `cargo fmt --all -- --check` also exit 0.
+  The verification suite includes NoConvergence from a public call, the source
+  and grid audits, replay-bound checks, and every F2–F11 regression named below.
+- Focused gate part `tools/gate.d/25-sverif.sh`: exit 0; 570 C nonfinite
+  argument checks, 3107 f64 and 3017 f32 independent C fixture rows pass.
+  The separately compiled C smoke test reports 572 checks and exits 0.
+- Focused gate part `tools/gate.d/26-sverif-open-findings.sh`: exit 0 with
+  the gate's declared Perl environment; wasm and Perl each report 7500 exact
+  calls, Go cgo passes, and the C/Python comparator reports 7500 records.
+  Native and wasm release artifacts were rebuilt from the current source.
+  The initial invocation lacked the gate's Perl module search environment and
+  failed loading FFI::Platypus; the configured rerun passed without code changes.
+- `GOMAXPROCS=2 GOPROXY=off nice -n 10 go test -C go -tags ricemath_capi
+  -run '^TestSverifFreshPoints$' -count=1 ./cgo`: pass. Both precisions, 100
+  fresh points for each of 37 functions; cgo and pure Go meet route O bounds.
+  Direct-C bit equality is checked separately by the cross-surface driver.
+- `node wasm/tests/replay.mjs
+  target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm
+  target/python/fixture_results.tsv`: 11596 fixture rows with equal bits.
+- With the native library, emitted fixture results and Python import path set
+  as in the gate, `python3 -m pytest -q -p no:cacheprovider
+  python/tests/test_sverif.py python/tests/test_replay.py`: 24 passed.
+  The named-class tests inject panic/fallback statuses; they do not claim those
+  statuses arise from a normal numerical input.
+- `nice -n 10 python3 -I tools/sverif/binding_points.py --out
+  target/sverif-recheck/binding-points.jsonl` followed by `cmp` with
+  tests/sverif/generated/binding_points.jsonl: both exit 0. The independent
+  route O generator reproduces every committed binding sample byte for byte.
+- `python3 -I tools/sverif/audit_sources.py --check`: exit 0. The supplied
+  export index and licence were inspected separately: DBundle_min is one
+  concrete missing mechanical API, and calc_Cmin is a missing standalone
+  converter. Neither is named in PLAN.md's Later list. No upstream bodies
+  were used to implement any formula.
+- `python3 -I tools/sverif/check_grids.py`: exit 0, 810 inverse targets per
+  precision; 28 f64 and 86 f32 near-limit exclusions are justified by the
+  checker. The current source audit and unchanged fixture MANIFEST also pass.
+- `python3 -I tools/check_specs.py`: 20 specs, 51 functions, 51 implemented,
+  all consistent. `python3 -I tools/check_fixtures.py`: five files match.
+- `nice -n 10 cargo build --offline --locked -j 2 --no-default-features`:
+  exit 0. `sh tools/lint.sh --all`: exit 0, including Excel XLL.
+- The `mw-test` wrapper was attempted for Rust and Python selections but used
+  cargo for both; it rejected pytest arguments. The direct language commands
+  above are the successful fallback. No whole-gate command was run.
+
+D7.8 survivor inventory: the latest supplied summary is
+`docs/mutants/10-crossflow-unmixed-crossflow-mixed.md`, not the three-file
+inventory described in the old table. Its six open mutations are the both-mixed
+effectiveness and peak branch comparisons (`<` to `<=` at 1/8), two unmixed
+series window conjunctions (`&&` to `||`), and the unmixed lower-tail comparison
+(`m < lo_y` to `<=` or `==`). The four timeout mutations affect integer-loop
+termination in unmixed window/series code. Passing boundary samples do not
+prove equivalence of these survivors; no new mutation sweep was run. D7.8 asks
+that survivors be listed, which this inventory satisfies; it does not establish
+that all survivors are equivalent or that mutation coverage is complete.
+
+## Source archive post-check recheck
+
+The supplied upstream file is reference material, not an executable project module.
+It is now stored at `docs/sources/sverif/ht-hx.py.txt`, with its MIT notice and
+all supplied bytes unchanged. Its SHA-256 is
+`ec3d6a9d296328b2754efe250a3019d3ccba03efc04bf613e730a52720d7ca5c`.
+The audit reader verifies this digest before parsing export names, and never
+imports the snapshot or its optional dependencies. The provenance and work
+entries point to the archive. No lint configuration, exception or numerical
+check was changed; the upstream functions are not rewritten to satisfy project
+lint rules. The source audit output is unchanged.
+
+`upstream_reference_archive_rejects_modified_evidence` exercises the valid
+archive and checks that altered bytes raise an error. This adds an integrity
+check to the existing scope audit. The original 81 verification tests and 12
+flow tests passed again before adding this regression. Current F1 and F12
+limits remain as stated above; archiving the source does not close either one.
+
+Post-check commands and observed results (2027-01-01):
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
+  82 verification tests and 12 flow tests pass, with no failures or ignored tests;
+  the new integrity regression passes. The suite finishes in under one minute.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+  and `cargo fmt --all -- --check`: exit 0 after removing unnecessary raw-string
+  delimiters from the new test.
+- `ruff check tools/sverif/audit_sources.py`,
+  `ruff format --check tools/sverif/audit_sources.py`, and
+  `pyright tools/sverif/audit_sources.py`: exit 0; pyright reports zero errors
+  and warnings. `sh tools/lint.sh --all`: exit 0 for all supported languages.
+- Focused parts `tools/gate.d/25-sverif.sh` and
+  `tools/gate.d/26-sverif-open-findings.sh`: exit 0, with 570 nonfinite C
+  checks, 3107 f64 plus 3017 f32 C fixture rows, and 7500 exact cross-surface
+  calls. Both native and wasm release builds exit 0 before these checks.
+- `python3 -I tools/sverif/audit_sources.py --check`,
+  `python3 -I tools/parts.py --check`, and
+  `python3 -I tools/bibliography.py --check`: exit 0. The checked audit is
+  unchanged by the archive move.
+- `python3 -I tools/check_specs.py`: 20 specs and 51 implemented functions,
+  all consistent. `python3 -I tools/check_fixtures.py`: five files match.
+  `cargo build --offline --locked -j 2 --no-default-features`: exit 0.
+- The configured Python binding checks again pass all 24 tests in
+  `python/tests/test_sverif.py` and `python/tests/test_replay.py`.
+  `node wasm/tests/replay.mjs` again reports 11596 equal-bit fixture rows;
+  `go test -C go -tags ricemath_capi -run '^TestSverifFreshPoints$'
+  -count=1 ./cgo` passes with the gate's offline environment.
+- `python3 -I tools/sverif/binding_points.py --out
+  target/sverif-recheck/binding-points.jsonl` and `cmp` with the committed
+  binding-point file both succeed. A subsequent attempt to compare the archive
+  with `git show 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613:docs/sources/sverif/ht-hx.py`
+  fails because that file was supplied in inherited repairs after the named
+  base. The archive digest above was captured from the supplied checkout before
+  the move; no byte-equality claim against the unmodified base is made.
+- Direct TOML inspection again finds version 0.1.2, libm and num_core,
+  no dev-dependencies, and no package.publish field: F12 remains open.
+- `mw-test tests/sverif.rs tests/flow.rs` fails before running tests because
+  the wrapper passes `--collect-only` to cargo. The successful direct Rust
+  invocation above is the fallback; the wrapper failure is not a test pass.
+
+The full gate remains reserved for factory merge tests. No current full-gate
+success is inferred from the focused checks.
+
+## Lint repair and independent confirmation
+
+Date: 2027-01-01. Reviewed base: 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613.
+The inherited post-check claim that Ruff passed was not reproduced by the
+project lint configuration: the archive digest error used a literal exception
+message (TRY003 and EM101), which also made the baseline-pair check fail.
+The message is now assigned before raising the same ValueError. The error
+class, message, digest check and generated audit output are unchanged. No lint
+exception, configuration, numerical code or tolerance is changed.
+
+Commands rerun after that repair:
+
+- `ruff check --config tools/lint/ruff-baseline.toml tools tests`: all checks
+  passed. `python3 -I tools/lint/check_lints.py`: lint standard v1 is OK,
+  with the existing two baseline exceptions unchanged.
+- `nice -n 10 sh tools/lint.sh --all`: exit 0 for all supported
+  languages, including Excel XLL.
+- `ruff format --check tools/sverif/audit_sources.py` and
+  `pyright tools/sverif/audit_sources.py`: exit 0; zero typing errors or warnings.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
+  82 verification and 12 flow tests passed, zero failures or ignored tests.
+  Verification took 2.12 seconds and flow took 0.11 seconds. This includes
+  all F2–F11 regressions, the open-grade consistency test and rejection of
+  modified upstream evidence.
+- `cargo fmt --all --check`, workspace Clippy over all targets, and Clippy
+  with `--features simd --all-targets` all exit 0; both Clippy runs use
+  `--offline --locked -j 2 -- -D warnings`.
+- Focused gate parts `tools/gate.d/25-sverif.sh` and
+  `tools/gate.d/26-sverif-open-findings.sh` exit 0 with the declared offline
+  Go and Perl environments: 570 nonfinite C checks, 3107 f64 and 3017 f32 C
+  fixture rows, and 7500 exact calls across C/Python, wasm, Perl and Go cgo.
+- The configured Python binding command for `python/tests/test_sverif.py`
+  and `python/tests/test_replay.py` passes all 24 tests in 2.10 seconds.
+- `python3 -I tools/sverif/audit_sources.py --check` and
+  `python3 -I tools/sverif/check_grids.py` exit 0: the generated source
+  audit is unchanged; each precision checks 810 inverse targets, with 28
+  f64 and 86 f32 near-limit exclusions documented by the checker.
+- `python3 -I tools/check_fixtures.py`: five files match the MANIFEST.
+  `python3 -I tools/check_specs.py`: 20 specs, 51 implemented functions,
+  all consistent. Parts and bibliography checks both pass.
+- `python3 -I -c 'import mpmath, numpy, scipy'` succeeds with versions
+  1.3.0, 2.3.5 and 1.16.3; the fallback interpreter is unnecessary.
+- Direct TOML inspection again reports version 0.1.2, libm and num_core,
+  no dev-dependencies and package.publish absent. The source audit still
+  identifies DBundle_min and calc_Cmin as release-scope gaps. The passing
+  `tests/flow.rs::small_ntu_limit` checks a finite-NTU analytic remainder,
+  so a C9 rounding-only bound cannot establish the blanket D7.3 statement.
+  D1.8 and D7.3 therefore remain no (F1, B); D1.12 remains no (F12, C).
+- `mw-test tests/sverif.rs tests/flow.rs` again fails before running tests
+  because it passes the unsupported `--collect-only` option to Cargo.
+  The direct Rust invocation above is the successful fallback.
+
+The full gate remains reserved for factory merge tests. D7.10 is SKIPPED;
+no GATE GREEN result is claimed for this confirmation.
+
+## Current finding dispositions
+
+The grade column retains each finding's grade even when closed. Only open rows
+contribute to the verdict. All named Rust regressions below ran in this recheck.
+
+| Finding | Grade | Status | Recheck evidence |
+|---|---|---|---|
+| F1 | B | open | D1.8 scope gaps and D7.3 blanket tolerance limit remain; the repaired clauses pass source/grid audits, C replay, Python checks, Go fresh points and five-surface comparisons as recorded above. |
+| F2 | C | closed | `f2_series_unit_effectiveness_argument_name` passes. |
+| F3 | D | closed | `f3_crossflow_unmixed_effectiveness_at_most_one` passes. |
+| F4 | C | closed | `f4_correction_factor_at_max_p` passes. |
+| F5 | C | closed | `f5_rate_crossflow_unmixed_huge_ua` passes. |
+| F6 | C | closed | `f6_subnormal_cr_equals_cr_zero` passes. |
+| F7 | C | closed | `f7_cmin_mixed_limit_is_one_as_stated` passes against the corrected limit. |
+| F8 | C | closed | `f8_crossflow_unmixed_four_eps` passes. |
+| F9 | C | closed | `f9_lmtd_identity_and_second_law_strict` passes against the corrected conditioning bound. |
+| F10 | C | closed | `f10_shell_one_above_crossflow_unmixed` passes against the corrected ordering. |
+| F11 | C | closed | `d1_9_readme_says_plate_correlations_are_absent`, `d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation` and `d6_1_d6_7_root_and_both_mixed_sentences_match_code` pass. |
+| F12 | C | open | TOML inspection: version 0.1.2, dependencies libm/num_core, zero dev-dependencies, package.publish absent; original publish=false claim is false. The passing Rust type/dependency test explicitly excludes that guard. |
+
+The lowest open grade is C (F12); F1 remains B. Factory gate execution is a
+pending validation, not evidence that the current head passes the full gate.
+
+SVERIF: C 2027-01-01 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613
