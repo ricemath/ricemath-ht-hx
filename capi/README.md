@@ -25,7 +25,8 @@ such an integer is rejected too.
 The index excludes ratio and integer forms of `mean_temperature_difference`
 and `ua_from_temperatures`: their core forms need arrangement-dependent
 calculation that the index does not provide. The existing f32 forms remain.
-Functions outside the present C binding have no C number forms. List inputs
-are not added by these forms. Pair outputs use two caller-owned output slots;
+`p_and_r_batch` has no C forms: its list inputs and per-item results are outside
+the present C binding. `batch_kernel` has no number forms because it selects a
+computing method and takes no real number. List inputs are not added by these forms. Pair outputs use two caller-owned output slots;
 ratings and peaks use the same output structures as the plain functions.
 No library allocation is needed.

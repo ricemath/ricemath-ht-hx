@@ -1163,6 +1163,22 @@ mod number_form_tests {
 
     #[test]
     fn exact_output_must_fit_both_c_fields() {
+        assert!(
+            RmRatio {
+                num: i64::MIN,
+                den: -1
+            }
+            .fraction("ntu", false)
+            .is_ok()
+        );
+        assert!(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            }
+            .fraction("ntu", false)
+            .is_err()
+        );
         assert_eq!(
             RmRatio::from_fraction(Fraction::new(2, 4).unwrap()),
             Ok(RmRatio { num: 1, den: 2 })

@@ -280,6 +280,15 @@ def main() -> int:
     failed = False
     if "--check" in sys.argv:
         header = (ROOT / "capi/include/ricemath_hx.h").read_text()
+        bound = {row["function"] for row, _, _ in inputs()}
+        page = (ROOT / "docs/c-api.md").read_text()
+        rows = csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+        )
+        for row in rows:
+            if row["function"] not in bound and f"`{row['function']}`" not in page:
+                print(f"no C form or documented reason: {row['function']}")
+                failed = True
         for row, _, _ in inputs():
             forms = ["_f32"] if row["f32"] != "-" else []
             if row["ratio"] != "-":
