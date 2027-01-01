@@ -122,3 +122,7 @@ zero in place of correct values is rejected by the C oracle comparison; adding
 a PUBLIC name without a stub is rejected by the Python signature audit.
 These negative controls establish sensitivity to the errors the new checks
 are intended to detect. Fixtures and numerical library code are unchanged.
+
+`sh tools/lint.sh --all` completed with exit 0 after the C reader's explicit
+file-open failure check was added. Ruff, generated-adapter freshness, fixture
+MANIFEST verification and `git diff --check` also pass.
