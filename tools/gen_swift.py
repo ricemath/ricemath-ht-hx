@@ -89,6 +89,8 @@ class Proto:
     @property
     def kind(self) -> str:
         """Return plain, measured or propagate."""
+        if self.name.endswith(("_ratio", "_i64")):
+            return "number_form"
         if self.name.endswith(("_propagate", "_propagate_f32")):
             return "propagate"
         return "measured" if self.name.endswith("_u") else "plain"
@@ -317,7 +319,7 @@ def page_region(protos: list[Proto], root: Path) -> str:
     """Return the text between the two markers of the page."""
     docs = reference(root)
     by_norm = {normal(key): value for key, value in docs.items()}
-    bases = sorted({p.base for p in protos if p.kind != "propagate" and p.name not in HELPERS})
+    bases = sorted({p.base for p in protos if p.kind not in ("propagate", "number_form") and p.name not in HELPERS})
     rows = ["| Function | Inputs (with units) | Result (with unit) |", "| --- | --- | --- |"]
     sections = []
     for base in bases:
@@ -337,8 +339,9 @@ def page_region(protos: list[Proto], root: Path) -> str:
 
 def left_out_text(protos: list[Proto]) -> str:
     """Return the list of header functions that the package does not wrap."""
-    names = sorted(p.name for p in protos if p.kind == "propagate")
-    return "".join(f"{name}\t{PROPAGATE_REASON}\n" for name in names)
+    return "".join(
+        f"{p.name}\t{PROPAGATE_REASON if p.kind == 'propagate' else 'the forms of this language come with its own task'}\n"
+        for p in sorted(protos, key=lambda p: p.name) if p.kind in ("propagate", "number_form"))
 
 
 def outputs(root: Path) -> dict[str, str]:

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADERS = ("capi/include/ricemath_hx.h", "capi/include/ricemath_ht_hx_uncertain.h")
 OUT = ROOT / "python/pyo3/src/keep.rs"
 SOURCES = (
+    ("capi/src/number_forms.rs", "number_forms::"),
     ("capi/src/uncertain.rs", "uncertain::"),
     ("capi/src/uncertain_measured.rs", "uncertain_measured::"),
     ("capi/src/lib.rs", ""),

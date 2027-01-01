@@ -62,6 +62,12 @@ fn counterflow_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_counterflow_effectiveness_f32(3.0, 1.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -125,6 +131,12 @@ fn parallel_flow_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_parallel_flow_effectiveness_f32(2.0, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -169,6 +181,12 @@ fn phase_change_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_phase_change_effectiveness_f32(2.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -229,6 +247,9 @@ fn counterflow_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_counterflow_ntu_f32(0.75, 1.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -289,6 +310,12 @@ fn parallel_flow_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_parallel_flow_ntu_f32(0.5, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -333,6 +360,9 @@ fn phase_change_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_phase_change_ntu_f32(0.5, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -401,6 +431,12 @@ fn log_mean_temperature_difference_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_log_mean_temperature_difference_f32(60.0, 60.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -472,6 +508,12 @@ fn counterflow_lmtd_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_counterflow_lmtd_f32(100.0, 80.0, 20.0, 40.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -543,6 +585,12 @@ fn parallel_flow_lmtd_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_parallel_flow_lmtd_f32(100.0, 80.0, 20.0, 40.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -606,6 +654,12 @@ fn crossflow_unmixed_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_unmixed_effectiveness_f32(2.0, 0.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -674,6 +728,12 @@ fn crossflow_cmax_mixed_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_cmax_mixed_effectiveness_f32(2.0, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -742,6 +802,12 @@ fn crossflow_cmin_mixed_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_cmin_mixed_effectiveness_f32(2.0, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -810,6 +876,12 @@ fn crossflow_both_mixed_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_both_mixed_effectiveness_f32(2.0, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -873,6 +945,12 @@ fn crossflow_cmax_mixed_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_cmax_mixed_ntu_f32(0.5, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -936,6 +1014,12 @@ fn crossflow_cmin_mixed_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_cmin_mixed_ntu_f32(0.5, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -996,6 +1080,12 @@ fn crossflow_unmixed_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_unmixed_ntu_f32(0.4, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1063,6 +1153,12 @@ fn shell_tube_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_tube_effectiveness_f32(2.0, 0.5, 2, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1127,6 +1223,12 @@ fn shell_tube_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_tube_ntu_f32(0.5, 0.5, 2, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1194,6 +1296,12 @@ fn shell_tube_correction_factor_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_tube_correction_factor_f32(0.5, 1.0, 1, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1239,6 +1347,9 @@ fn shell_tube_max_p_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_tube_max_p_f32(1.0, 1, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1307,6 +1418,12 @@ fn effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_effectiveness_f32(0, 1, 1.0, 1.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1402,6 +1519,24 @@ fn rate_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = RmHxRating {
+            duty: 0.0_f32,
+            t_hot_out: 0.0_f32,
+            t_cold_out: 0.0_f32,
+        };
+        assert_eq!(
+            rm_hx_rate_f32(0, 1, 100.0, 20.0, 2.0, 2.0, 2.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single.duty) - plain.duty).abs() <= 2e-5 * plain.duty.abs().max(1.0));
+        assert!(
+            (f64::from(single.t_hot_out) - plain.t_hot_out).abs()
+                <= 2e-5 * plain.t_hot_out.abs().max(1.0)
+        );
+        assert!(
+            (f64::from(single.t_cold_out) - plain.t_cold_out).abs()
+                <= 2e-5 * plain.t_cold_out.abs().max(1.0)
+        );
     }
 }
 
@@ -1470,6 +1605,12 @@ fn crossflow_both_mixed_correction_factor_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_both_mixed_correction_factor_f32(0.3, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1530,6 +1671,9 @@ fn shell_f_p_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_f_p_f32(1.0, 1.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1590,6 +1734,9 @@ fn shell_f_ntu1_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_f_ntu1_f32(0.5, 1.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1635,6 +1782,12 @@ fn shell_f_correction_factor_forms() {
             )
         );
         assert_eq!(integer, ratio);
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_f_correction_factor_f32(0.5, 1.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1695,6 +1848,9 @@ fn shell_j_p_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_j_p_f32(1.0, 0.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1755,6 +1911,9 @@ fn shell_j_ntu1_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_j_ntu1_f32(0.4, 0.5, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1818,6 +1977,12 @@ fn shell_j_correction_factor_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_j_correction_factor_f32(0.4, 1.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1878,6 +2043,9 @@ fn shell_x_p_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_x_p_f32(1.0, 0.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -1938,6 +2106,9 @@ fn shell_x_ntu1_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_x_ntu1_f32(0.4, 0.5, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2001,6 +2172,12 @@ fn shell_x_correction_factor_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_x_correction_factor_f32(0.4, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2061,6 +2238,9 @@ fn shell_j2_p_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_j2_p_f32(1.0, 0.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2121,6 +2301,9 @@ fn shell_j2_ntu1_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_shell_j2_ntu1_f32(0.4, 0.5, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2184,6 +2367,12 @@ fn shell_j2_correction_factor_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_shell_j2_correction_factor_f32(0.3, 1.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2262,6 +2451,13 @@ fn p_and_r_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = [0.0_f32; 2];
+        assert_eq!(
+            rm_hx_p_and_r_f32(20.0, 40.0, 100.0, 80.0, single.as_mut_ptr(), detail),
+            0
+        );
+        assert!((f64::from(single[0]) - plain[0]).abs() <= 2e-5 * plain[0].abs().max(1.0));
+        assert!((f64::from(single[1]) - plain[1]).abs() <= 2e-5 * plain[1].abs().max(1.0));
     }
 }
 
@@ -2275,6 +2471,21 @@ fn mean_temperature_difference_forms() {
             rm_hx_mean_temperature_difference(0, 1, 100.0, 80.0, 20.0, 40.0, &mut plain, detail),
             0
         );
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_mean_temperature_difference_f32(
+                0,
+                1,
+                100.0,
+                80.0,
+                20.0,
+                40.0,
+                &mut single,
+                detail
+            ),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2288,6 +2499,22 @@ fn ua_from_temperatures_forms() {
             rm_hx_ua_from_temperatures(0, 1, 100.0, 80.0, 20.0, 40.0, 120.0, &mut plain, detail),
             0
         );
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_ua_from_temperatures_f32(
+                0,
+                1,
+                100.0,
+                80.0,
+                20.0,
+                40.0,
+                120.0,
+                &mut single,
+                detail
+            ),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2361,6 +2588,12 @@ fn series_counterflow_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_series_counterflow_effectiveness_f32(0.25, 0.5, 1, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2434,6 +2667,12 @@ fn series_counterflow_unit_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_series_counterflow_unit_effectiveness_f32(0.25, 0.5, 1, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2507,6 +2746,12 @@ fn series_parallel_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_series_parallel_effectiveness_f32(0.25, 0.5, 1, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2580,6 +2825,12 @@ fn series_parallel_unit_effectiveness_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_series_parallel_unit_effectiveness_f32(0.25, 0.5, 1, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2686,6 +2937,22 @@ fn counterflow_temperatures_at_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = [0.0_f32; 2];
+        assert_eq!(
+            rm_hx_counterflow_temperatures_at_f32(
+                100.0,
+                20.0,
+                1.0,
+                1.0,
+                3.0,
+                0.0,
+                single.as_mut_ptr(),
+                detail
+            ),
+            0
+        );
+        assert!((f64::from(single[0]) - plain[0]).abs() <= 2e-5 * plain[0].abs().max(1.0));
+        assert!((f64::from(single[1]) - plain[1]).abs() <= 2e-5 * plain[1].abs().max(1.0));
     }
 }
 
@@ -2792,6 +3059,22 @@ fn parallel_flow_temperatures_at_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = [0.0_f32; 2];
+        assert_eq!(
+            rm_hx_parallel_flow_temperatures_at_f32(
+                100.0,
+                20.0,
+                1.0,
+                1.0,
+                0.0,
+                1.0,
+                single.as_mut_ptr(),
+                detail
+            ),
+            0
+        );
+        assert!((f64::from(single[0]) - plain[0]).abs() <= 2e-5 * plain[0].abs().max(1.0));
+        assert!((f64::from(single[1]) - plain[1]).abs() <= 2e-5 * plain[1].abs().max(1.0));
     }
 }
 
@@ -2860,6 +3143,9 @@ fn ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(rm_hx_ntu_f32(0, 1, 0.5, 1.0, &mut single, detail), 0);
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -2953,6 +3239,12 @@ fn size_ua_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_size_ua_f32(0, 1, 80.0, 20.0, 100.0, 100.0, 3000.0, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -3006,6 +3298,19 @@ fn crossflow_both_mixed_peak_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = RmHxPeak {
+            ntu: 0.0_f32,
+            effectiveness: 0.0_f32,
+        };
+        assert_eq!(
+            rm_hx_crossflow_both_mixed_peak_f32(0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single.ntu) - plain.ntu).abs() <= 2e-5 * plain.ntu.abs().max(1.0));
+        assert!(
+            (f64::from(single.effectiveness) - plain.effectiveness).abs()
+                <= 2e-5 * plain.effectiveness.abs().max(1.0)
+        );
     }
 }
 
@@ -3069,6 +3374,12 @@ fn crossflow_both_mixed_ntu_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_both_mixed_ntu_f32(0.4, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -3137,6 +3448,12 @@ fn crossflow_unmixed_effectiveness_approx_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_crossflow_unmixed_effectiveness_approx_f32(2.0, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }
 
@@ -3208,5 +3525,11 @@ fn correction_factor_forms() {
         if status == 0 {
             assert_eq!(integer, ratio);
         }
+        let mut single = 0.0_f32;
+        assert_eq!(
+            rm_hx_correction_factor_f32(1, 1, 0.25, 0.5, &mut single, detail),
+            0
+        );
+        assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
     }
 }

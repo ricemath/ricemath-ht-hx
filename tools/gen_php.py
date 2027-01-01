@@ -395,8 +395,15 @@ def build(root: Path) -> dict[str, str]:
     """Return the text of every generated file, by path."""
     model = parse_headers(root)
     sections = read_sections(root)
+    omitted = [f.name for f in model.funcs if f.name.endswith(("_ratio", "_i64"))]
+    full = model
+    model = Model(model.structs, tuple(f for f in model.funcs if f.name not in omitted))
     files = {
-        "php/src/declarations.h": declarations(model),
+        "php/not-in-this-package.tsv":
+            "rm_hx_error_kind\tthe package turns the status of a call into an ErrorKind\n"
+            "rm_hx_error_kind_name\tthe package turns the status of a call into an ErrorKind\n" +
+            "".join(n + "\tthe forms of this language come with its own task\n" for n in omitted),
+        "php/src/declarations.h": declarations(full),
         "php/src/Hthx.php": hthx_class(model),
     }
     files.update(result_files(model))

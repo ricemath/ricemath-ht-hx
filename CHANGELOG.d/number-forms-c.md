@@ -1,0 +1,1 @@
+- Added generated C integer and ratio forms from the number-form index, with checked integer conversion and exact ratio outputs.

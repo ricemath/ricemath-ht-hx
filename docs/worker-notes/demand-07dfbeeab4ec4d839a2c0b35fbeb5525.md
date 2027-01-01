@@ -3,3 +3,4 @@ I will preserve the plain ABI, fixtures, and exact integer checks.
 I will run focused generator, C binding, and language compatibility checks; the full gate is reserved for the factory.
 The existing ABI has 50 f32 forms; 47 indexed ratio forms are rounded, one is exact, and two are excluded by the index. Added a coverage test first; implementing concrete generated exports next.
 Generated exports now compile after correcting the peak result shape to the core's two-element array. Checking indexed examples and denominator/integer boundaries, then updating header consumers.
+Added Number types documentation, generation gate check, and explicit deferred-language reasons. Running generator compatibility checks and lint while the generated ABI tests build.
