@@ -45,7 +45,7 @@ def adapter(name: str, params: str) -> tuple[str, str]:
         pair = name == "p_and_r" or name.endswith("_temperatures_at")
         output = "out[2]" if pair else "out"
         lines.extend(
-            ["    if (single) {" if single else "    } else {", f"        {out_type} {output};"]
+            ["    if (single) {" if single else "    }\n    {", f"        {out_type} {output};"]
         )
         args = []
         for kind, field in inputs:

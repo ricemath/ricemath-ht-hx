@@ -112,3 +112,13 @@ those tests has an ignore attribute to remove.
 
 Full-gate evidence is deferred to the factory by the session instruction that
 forbids running the whole gate here. This attempt does not claim `GATE GREEN`.
+
+Focused final checks: `cargo test --offline --locked -j 2 --test sverif`:
+78 passed, 0 failed, 0 ignored (1.80 s); `cargo clippy --offline --locked
+-j 2 --test sverif -- -D warnings`: exit 0. Python verification and native
+replay: 24 passed (1.40 s). The focused `25-sverif.sh` gate step and the C
+address/undefined-behavior sanitizer replay pass. A temporary adapter returning
+zero in place of correct values is rejected by the C oracle comparison; adding
+a PUBLIC name without a stub is rejected by the Python signature audit.
+These negative controls establish sensitivity to the errors the new checks
+are intended to detect. Fixtures and numerical library code are unchanged.

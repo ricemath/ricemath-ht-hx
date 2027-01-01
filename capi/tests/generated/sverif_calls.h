@@ -16,7 +16,8 @@ static int32_t audit_crossflow_cmax_mixed_effectiveness(int single, const double
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_cmax_mixed_effectiveness(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -38,7 +39,8 @@ static int32_t audit_crossflow_cmin_mixed_effectiveness(int single, const double
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_cmin_mixed_effectiveness(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -60,7 +62,8 @@ static int32_t audit_crossflow_both_mixed_effectiveness(int single, const double
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_both_mixed_effectiveness(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -82,7 +85,8 @@ static int32_t audit_crossflow_cmax_mixed_ntu(int single, const double *a, int32
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_cmax_mixed_ntu(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -104,7 +108,8 @@ static int32_t audit_crossflow_cmin_mixed_ntu(int single, const double *a, int32
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_cmin_mixed_ntu(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -126,7 +131,8 @@ static int32_t audit_crossflow_unmixed_effectiveness(int single, const double *a
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_unmixed_effectiveness(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -148,7 +154,8 @@ static int32_t audit_crossflow_unmixed_ntu(int single, const double *a, int32_t 
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_unmixed_ntu(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -170,7 +177,8 @@ static int32_t audit_counterflow_ntu(int single, const double *a, int32_t arrang
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_counterflow_ntu(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -192,7 +200,8 @@ static int32_t audit_parallel_flow_ntu(int single, const double *a, int32_t arra
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_parallel_flow_ntu(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -214,7 +223,8 @@ static int32_t audit_phase_change_ntu(int single, const double *a, int32_t arran
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_phase_change_ntu(a[0], &out, detail);
             if (code == RM_HX_OK) {
@@ -236,7 +246,8 @@ static int32_t audit_shell_tube_correction_factor(int single, const double *a, i
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_shell_tube_correction_factor(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -258,7 +269,8 @@ static int32_t audit_shell_tube_max_p(int single, const double *a, int32_t arran
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_shell_tube_max_p(a[0], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -280,7 +292,8 @@ static int32_t audit_log_mean_temperature_difference(int single, const double *a
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_log_mean_temperature_difference(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -302,7 +315,8 @@ static int32_t audit_counterflow_lmtd(int single, const double *a, int32_t arran
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_counterflow_lmtd(a[0], a[1], a[2], a[3], &out, detail);
             if (code == RM_HX_OK) {
@@ -324,7 +338,8 @@ static int32_t audit_parallel_flow_lmtd(int single, const double *a, int32_t arr
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_parallel_flow_lmtd(a[0], a[1], a[2], a[3], &out, detail);
             if (code == RM_HX_OK) {
@@ -347,7 +362,8 @@ static int32_t audit_p_and_r(int single, const double *a, int32_t arrangement,
                 result[1] = (double)out[1];
             }
             return code;
-    } else {
+    }
+    {
         double out[2];
             code = rm_hx_p_and_r(a[0], a[1], a[2], a[3], out, detail);
             if (code == RM_HX_OK) {
@@ -370,7 +386,8 @@ static int32_t audit_mean_temperature_difference(int single, const double *a, in
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_mean_temperature_difference(arrangement, count, a[0], a[1], a[2], a[3], &out, detail);
             if (code == RM_HX_OK) {
@@ -392,7 +409,8 @@ static int32_t audit_ua_from_temperatures(int single, const double *a, int32_t a
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_ua_from_temperatures(arrangement, count, a[0], a[1], a[2], a[3], a[4], &out, detail);
             if (code == RM_HX_OK) {
@@ -414,7 +432,8 @@ static int32_t audit_shell_tube_effectiveness(int single, const double *a, int32
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_shell_tube_effectiveness(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -436,7 +455,8 @@ static int32_t audit_shell_tube_ntu(int single, const double *a, int32_t arrange
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_shell_tube_ntu(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -458,7 +478,8 @@ static int32_t audit_series_counterflow_effectiveness(int single, const double *
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_series_counterflow_effectiveness(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -480,7 +501,8 @@ static int32_t audit_series_counterflow_unit_effectiveness(int single, const dou
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_series_counterflow_unit_effectiveness(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -502,7 +524,8 @@ static int32_t audit_series_parallel_effectiveness(int single, const double *a, 
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_series_parallel_effectiveness(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -524,7 +547,8 @@ static int32_t audit_series_parallel_unit_effectiveness(int single, const double
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_series_parallel_unit_effectiveness(a[0], a[1], count, &out, detail);
             if (code == RM_HX_OK) {
@@ -546,7 +570,8 @@ static int32_t audit_counterflow_effectiveness(int single, const double *a, int3
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_counterflow_effectiveness(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -568,7 +593,8 @@ static int32_t audit_parallel_flow_effectiveness(int single, const double *a, in
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_parallel_flow_effectiveness(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -590,7 +616,8 @@ static int32_t audit_phase_change_effectiveness(int single, const double *a, int
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_phase_change_effectiveness(a[0], &out, detail);
             if (code == RM_HX_OK) {
@@ -613,7 +640,8 @@ static int32_t audit_counterflow_temperatures_at(int single, const double *a, in
                 result[1] = (double)out[1];
             }
             return code;
-    } else {
+    }
+    {
         double out[2];
             code = rm_hx_counterflow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
             if (code == RM_HX_OK) {
@@ -637,7 +665,8 @@ static int32_t audit_parallel_flow_temperatures_at(int single, const double *a, 
                 result[1] = (double)out[1];
             }
             return code;
-    } else {
+    }
+    {
         double out[2];
             code = rm_hx_parallel_flow_temperatures_at(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
             if (code == RM_HX_OK) {
@@ -660,7 +689,8 @@ static int32_t audit_effectiveness(int single, const double *a, int32_t arrangem
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_effectiveness(arrangement, count, a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -684,7 +714,8 @@ static int32_t audit_rate(int single, const double *a, int32_t arrangement,
                 result[2] = (double)out.t_cold_out;
             }
             return code;
-    } else {
+    }
+    {
         rm_hx_rating out;
             code = rm_hx_rate(arrangement, count, a[0], a[1], a[2], a[3], a[4], &out, detail);
             if (code == RM_HX_OK) {
@@ -708,7 +739,8 @@ static int32_t audit_ntu(int single, const double *a, int32_t arrangement,
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_ntu(arrangement, count, a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -730,7 +762,8 @@ static int32_t audit_size_ua(int single, const double *a, int32_t arrangement,
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_size_ua(arrangement, count, a[0], a[1], a[2], a[3], a[4], &out, detail);
             if (code == RM_HX_OK) {
@@ -753,7 +786,8 @@ static int32_t audit_crossflow_both_mixed_peak(int single, const double *a, int3
                 result[1] = (double)out.effectiveness;
             }
             return code;
-    } else {
+    }
+    {
         rm_hx_peak out;
             code = rm_hx_crossflow_both_mixed_peak(a[0], &out, detail);
             if (code == RM_HX_OK) {
@@ -776,7 +810,8 @@ static int32_t audit_crossflow_both_mixed_ntu(int single, const double *a, int32
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_both_mixed_ntu(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -798,7 +833,8 @@ static int32_t audit_crossflow_unmixed_effectiveness_approx(int single, const do
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_crossflow_unmixed_effectiveness_approx(a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
@@ -820,7 +856,8 @@ static int32_t audit_correction_factor(int single, const double *a, int32_t arra
                 result[0] = (double)out;
             }
             return code;
-    } else {
+    }
+    {
         double out;
             code = rm_hx_correction_factor(arrangement, count, a[0], a[1], &out, detail);
             if (code == RM_HX_OK) {
