@@ -1,0 +1,1 @@
+- Gate: the language gates stop with MISSING TOOL; the new check tools/gate.d/64-language-gate-tools.sh is added (POSIX sh) and verified alone under dash and bash.
