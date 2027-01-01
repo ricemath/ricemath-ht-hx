@@ -1,0 +1,1 @@
+- Add 100 independent oracle points per original function, exact C/wasm/Go cgo/Python/Perl comparisons, full C10 grid checks, and reproducible source/guide/assertion/tolerance audits. Expand the grouped wasm names and explain the small-NTU analytic remainder; numerical library results are unchanged.

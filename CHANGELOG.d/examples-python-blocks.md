@@ -1,0 +1,1 @@
+- Run every Python worked example in the page test and compare its printed result.
