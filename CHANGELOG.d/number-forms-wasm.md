@@ -1,0 +1,1 @@
+- JavaScript package: add the f32 form (`nameF32`, `Math.fround` on each real input) and the ratio form (`nameRatio`, `bigint` or `{ num, den }` inputs, exact results as `{ num, den }`) for each function with those forms in `docs/number-forms.tsv`, written by `tools/gen_wasm_number_forms.py`. Results of the present functions are unchanged.
