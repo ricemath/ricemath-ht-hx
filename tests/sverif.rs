@@ -2828,3 +2828,12 @@ fn d6_1_d6_7_root_and_both_mixed_sentences_match_code() {
     assert!(std::path::Path::new("spec/both_mixed_inverse.yaml").exists());
     assert!(crossflow_both_mixed_ntu(0.5_f64, 0.5).is_ok());
 }
+
+/// D3.24: a subnormal-scale target needs more than the finite refinement budget.
+#[test]
+fn d3_24_no_convergence_from_public_call() {
+    assert!(matches!(
+        crossflow_unmixed_ntu(f64::MIN_POSITIVE, 0.5),
+        Err(Error::NoConvergence { .. })
+    ));
+}
