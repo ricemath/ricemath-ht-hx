@@ -12,3 +12,5 @@ Added explicit page reasons for the two indexed functions outside the C binding,
 Workspace Clippy passes with warnings denied, as do formatting and repository lint policy. Java coverage passes. mw-test cannot select this Rust package and sends unsupported --collect-only to cargo; direct cargo focused tests passed instead.
 Java, Kotlin, Swift and PHP coverage tests pass; all 13 languages pass the shared coverage check, including the built-library export comparison. The C and XLL lint fixes are being verified before the final required lint run.
 The required language lint found two C test functions over the complexity limit. Split the new C caller test into three checks and extracted the XLL header filter; rerunning those two lint steps.
+Final review: 48 ratio exports and 48 i64 exports, with the 50 existing f32 exports preserved. C fixtures, API pins, documentation examples, and generated-file checks pass; waiting only for the all-language lint and no_std build to finish.
+Final focused ABI tests and generators are current. Checking the no_std C static library and waiting for the final all-language lint; no full project gate was invoked.
