@@ -8,8 +8,8 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet eslint g++ gcc go gofumpt goimports golangci-lint java javac javadoc jar maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prettier prove python3 R Rscript ruff rustup staticcheck tsc'.split(' ');
-const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm eslint g++ gcc gfortran gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild gprls java javac javadoc jar kotlinc maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy php pkg-config podchecker prettier prove python3 R Rscript ruff rustup staticcheck swift swiftc tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
   const dir = mkdtempSync(join(tmpdir(), 'hx-gate-'));
@@ -17,16 +17,18 @@ function sandbox(run) {
 }
 
 function runGate(dir, missing = '', extraEnv = {}) {
+  const absent = missing.split(' ');
   const bin = join(dir, 'bin');
   mkdirSync(bin);
   symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
-  for (const tool of tools.filter((name) => name !== missing)) {
+  for (const tool of tools.filter((name) => !absent.includes(name))) {
     let body = 'exit 0';
     if (tool === 'cargo') body = 'case "$*" in "fmt --version"|"clippy --version") [ "$FAIL_COMPONENT" != "${1}" ]; exit $?;; esac\necho "unexpected cargo invocation" >&2\nexit 73';
     if (tool === 'rustup') body = 'if [ "$FAIL_RUSTUP" = 1 ]; then exit 9; fi\nprintf "%s\\n" "$TARGETS"';
     if (tool === 'perl') body = 'case "$*" in *"$MISSING_MODULE"*) [ -z "$MISSING_MODULE" ] || exit 9;; esac';
     if (tool === 'node') body = '[ "$MISSING_MODULE" != "${@: -1}" ]';
     if (tool === 'python3') body = '[ "$MISSING_MODULE" != pytest ]';
+    if (tool === 'Rscript') body = '[ "$MISSING_MODULE" != testthat ]';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
     chmodSync(join(bin, tool), 0o755);
   }
@@ -39,19 +41,25 @@ function runGate(dir, missing = '', extraEnv = {}) {
 function failure(result, message) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => sandbox((dir) => {
-    failure(runGate(dir, tool), `required tool ${tool} is not installed`);
+    failure(runGate(dir, tool), `MISSING TOOL: ${tool}\n`);
   }));
 }
+// Given a PATH without two tools, when the gate starts, then one run names both.
+test('all missing tools are named at one time', () => sandbox((dir) => {
+  const result = runGate(dir, 'gprbuild swift');
+  failure(result, 'MISSING TOOL: gprbuild\n');
+  assert.ok(result.stderr.includes('MISSING TOOL: swift\n'), result.stderr);
+}));
 for (const target of targets) {
   test(`missing target ${target}`, () => sandbox((dir) => {
     failure(runGate(dir, '', { TARGETS: targets.filter((name) => name !== target).join('\n') }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `MISSING TOOL: Rust target ${target} (rustup target add ${target})`);
   }));
 }
 test('rustup failure', () => sandbox((dir) => {
@@ -60,22 +68,43 @@ test('rustup failure', () => sandbox((dir) => {
 for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
   test(`missing module ${module}`, () => sandbox((dir) => {
     failure(runGate(dir, '', { MISSING_MODULE: module }),
-      `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
+      `MISSING TOOL: ${module === 'pytest' ? 'Python' : 'Perl'} module ${module}`);
   }));
 }
+
+// Given an absent R package, when startup checks run, then it is named before builds.
+test('missing R package testthat', () => sandbox((dir) => {
+  failure(runGate(dir, '', { MISSING_MODULE: 'testthat' }), 'MISSING TOOL: R package testthat');
+}));
+
+// Given gnatcheck in its dedicated folder, when startup checks run, then it is found.
+test('gnatcheck dedicated folder is searched before checking tools', () => sandbox((dir) => {
+  const bin = join(dir, '.local/opt/gnatcheck/gate-bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'gnatcheck'), '#!/bin/bash\nexit 0\n');
+  chmodSync(join(bin, 'gnatcheck'), 0o755);
+  const result = runGate(dir, 'gnatcheck swift');
+  failure(result, 'MISSING TOOL: swift\n');
+  assert.ok(!result.stderr.includes('MISSING TOOL: gnatcheck'), result.stderr);
+}));
+
+// Given review scoping and a missing program, when the gate starts, then preflight fails first.
+test('review scoping cannot bypass startup prerequisites', () => sandbox((dir) => {
+  failure(runGate(dir, 'python3 swift', { SKYBUILD_REVIEW_BASE: 'unused' }), 'MISSING TOOL: python3\n');
+}));
 
 // Given a missing Excel module, when the gate starts, then it fails before builds.
 for (const module of ['typescript', 'typescript-eslint', '@types/node']) {
   test(`missing Node module ${module}`, () => sandbox((dir) => {
     failure(runGate(dir, '', { MISSING_MODULE: module }),
-      `required Node module ${module} is missing`);
+      `MISSING TOOL: Node module ${module}`);
   }));
 }
 
 for (const [command, component] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   test(`missing Rust component ${component}`, () => sandbox((dir) => {
     failure(runGate(dir, '', { FAIL_COMPONENT: command }),
-      `required Rust component ${component} is not installed`);
+      `MISSING TOOL: Rust component ${component}`);
   }));
 }
 test('all prerequisites present reaches build checks', () => sandbox((dir) => {
@@ -104,14 +133,11 @@ for (const [name, line, status] of [
   }));
 }
 
-test('only repository-file guards may skip checks', () => {
-  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips.map((line) => line.match(/SKIPPED: ([^"]+)/)?.[1]).sort(),
-    ['gnatprove', 'no C files']);
-  assert.match(gate, /required tool gprbuild must be installed for the Ada library build/);
-  assert.match(gate, /required tool gprbuild must be installed for the Ada AUnit tests/);
-  assert.match(gate, /required tool gprbuild must be installed for the Ada example/);
-  assert.doesNotMatch(gate, /^\s*(?:have(?:_go)?\(\)|(?:if|elif) .*\bhave(?:_go)?\b|if .*command -v (?!gpr|gnat)|if .*rustup target)/m);
+test('no line of the gate scripts says SKIPPED for a missing tool', () => {
+  for (const file of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /SKIPPED/, file);
+  }
+  assert.doesNotMatch(gate, /^\s*(?:have(?:_go)?\(\)|(?:if|elif) .*\bhave(?:_go)?\b|if .*command -v (?!gpr|gnat|node|rustup|perl|Rscript|python3|cargo)|if .*rustup target)/m);
 });
 
 // Given the gate job, when a workflow is read, then it runs in the shared gate image by digest.
@@ -375,4 +401,9 @@ test('nuget.yml fetches locked dependencies before every offline Cargo job and p
   assert.match(packageJob, /dtolnay\/rust-toolchain@[0-9a-f]{40}[\s\S]*?toolchain: 1\.100\.1/);
   assert.throws(() => checkOfflineCargoFetch('      - run: cargo build --offline --locked'),
     /cargo fetch --locked must precede/);
+});
+
+// Given the merged gate, when prerequisites are inspected, then no removed helper is called.
+test('all step prerequisites use the startup check', () => {
+  assert.doesNotMatch(gate, /^require_(?:tool|target) /m);
 });
