@@ -77,20 +77,20 @@ fn counterflow_is_continuous_at_cr_one() {
 
 /// Route P: for a small NTU every arrangement gives eps = NTU - (1 + Cr) NTU^2 / 2 + ...
 /// for parallel flow and NTU - (1 - Cr) ... for counterflow: both start as NTU.
+/// Route P: for 0 <= Cr <= 1 the counterflow and parallel-flow closed forms
+/// satisfy 0 <= NTU - effectiveness <= NTU^2. The bound includes the analytic
+/// finite-NTU remainder as well as the 16-epsilon forward rounding allowance.
 #[test]
 fn small_ntu_limit() {
     for c in CRS {
         let n = 1e-9;
-        assert!(common::close(
+        let bound = n * n + 16.0 * f64::EPSILON * n;
+        for value in [
             counterflow_effectiveness(n, c).unwrap(),
-            n,
-            4e-9 / f64::EPSILON
-        ));
-        assert!(common::close(
             parallel_flow_effectiveness(n, c).unwrap(),
-            n,
-            4e-9 / f64::EPSILON
-        ));
+        ] {
+            assert!((value - n).abs() <= bound, "n={n} c={c}: {value}");
+        }
     }
 }
 
