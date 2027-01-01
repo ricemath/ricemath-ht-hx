@@ -66,7 +66,7 @@ def _is_f32(value: object) -> bool:
 
 
 @cache
-def _prototype(c_name: str, layout: str, out: str) -> Any:  # noqa: ANN401
+def _prototype(c_name: str, layout: str, out: str) -> Any:
     function = getattr(load(), c_name)
     kinds = {"x": RatioC if c_name.endswith("_ratio") else ctypes.c_int64, **_ARGUMENT}
     order = layout
@@ -81,7 +81,7 @@ def _prototype(c_name: str, layout: str, out: str) -> Any:  # noqa: ANN401
     return function, last
 
 
-def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> Any:  # noqa: ANN401
+def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> Any:
     """Call the plain, f32, ratio or integer form by the types of the real arguments."""
     _reject_bool(args)
     reals = [a for a, k in zip(args, layout, strict=True) if k == "x"]
@@ -113,7 +113,7 @@ def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> 
     return _result(slot, out)
 
 
-def _result(slot: Any, out: str) -> Any:  # noqa: ANN401
+def _result(slot: Any, out: str) -> Any:
     if out == "q":
         return Fraction(slot.num, slot.den)
     if out == "R":

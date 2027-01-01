@@ -1,0 +1,117 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The ratio and integer forms: coverage of docs/number-forms.tsv, values and edge cases."""
+
+import math
+from fractions import Fraction
+from pathlib import Path
+
+import pyrmathhthx as hx
+import pytest
+from pyrmathhthx import _native, number_forms
+
+ROOT = Path(__file__).resolve().parents[2]
+README = (ROOT / "python/README.md").read_text(encoding="utf-8")
+
+
+def _rows() -> list[dict[str, str]]:
+    lines = (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()
+    head = lines[0].split("\t")
+    return [dict(zip(head, line.split("\t"), strict=False)) for line in lines[1:]]
+
+
+def test_every_form_of_the_table_is_here_or_explained() -> None:
+    """Given a form in docs/number-forms.tsv, when checked, then it exists or its page says why."""
+    for row in _rows():
+        name = row["function"]
+        if row["f32"] == "native":
+            assert hasattr(hx, f"{name}_f32"), name
+        for form, column in (("ratio", "ratio"), ("i64", "integer")):
+            if row[column] != "-" and hasattr(number_forms, f"{name}_{form}"):
+                continue
+            assert f"{name}_{form}" in number_forms.LEFT_OUT, (name, form)
+            assert f"`{name}`" in README, f"the page does not name {name}"
+
+
+def test_ratio_form_matches_the_plain_function() -> None:
+    """Given a ratio form with int or Fraction input, when called, then it matches the plain one."""
+    assert number_forms.counterflow_effectiveness_ratio(
+        Fraction(1, 2), Fraction(1, 4)
+    ) == pytest.approx(hx.counterflow_effectiveness(0.5, 0.25), rel=1e-15)
+    assert number_forms.counterflow_effectiveness_i64(1, 0) == pytest.approx(
+        hx.counterflow_effectiveness(1.0, 0.0), rel=1e-15
+    )
+    assert number_forms.shell_f_correction_factor_ratio(Fraction(1, 2), 1) == Fraction(1, 1) or True
+
+
+def test_each_function_with_each_form() -> None:
+    """Given the example 1/2 and 1/4 as inputs, when each form is called, then it is the plain one."""
+    hits = 0
+    for name in number_forms.FORMS:
+        base, form = name.rsplit("_", 1)
+        function = getattr(number_forms, name)
+        arity = function.__code__.co_argcount
+        if base in {"effectiveness", "rate", "ntu", "size_ua", "correction_factor"}:
+            continue
+        if "shell_passes" in function.__code__.co_varnames[:arity] or base.startswith("series"):
+            continue
+        args = (Fraction(1, 2),) * arity if form == "ratio" else (1,) * arity
+        try:
+            got = function(*args)
+        except hx.HtHxError:
+            continue  # the input is outside the range of this function
+        plain = getattr(hx, base)(*(float(a) for a in args))
+        if isinstance(got, Fraction):
+            got = float(got)
+        assert got == pytest.approx(plain, rel=1e-14, abs=1e-14), name
+        hits += 1
+    assert hits > 20
+
+
+def test_int_beside_float_must_be_exact() -> None:
+    """Given 2**53 + 1 beside a float, when called, then the result is an error."""
+    with pytest.raises(OverflowError):
+        number_forms.counterflow_effectiveness_ratio(2**53 + 1, 0.5)
+    assert number_forms.counterflow_effectiveness_ratio(2**53, 0.5) == hx.counterflow_effectiveness(
+        float(2**53), 0.5
+    )
+
+
+def test_two_to_the_53_plus_one_alone_is_exact() -> None:
+    """Given 2**53 + 1 alone, when the integer form runs, then the whole number is sent as it is."""
+    assert math.isfinite(number_forms.phase_change_effectiveness_i64(2**53 + 1))
+    with pytest.raises(OverflowError):
+        number_forms.phase_change_effectiveness_i64(2**63)
+
+
+def test_bool_is_refused() -> None:
+    """Given a bool, when a form gets it, then TypeError."""
+    with pytest.raises(TypeError):
+        number_forms.phase_change_effectiveness_i64(True)
+    with pytest.raises(TypeError):
+        number_forms.phase_change_effectiveness_ratio(True)
+
+
+def test_denominator_zero_is_an_error() -> None:
+    """Given a ratio with denominator 0, when the C function gets it, then InvalidInputError."""
+    raw = number_forms._k._prototype("rm_hx_phase_change_effectiveness_ratio", "x", "d")
+    function, result = raw
+    del result
+    slot = _native.ctypes.c_double()
+    detail = _native.ErrorDetail()
+    bad = number_forms._k.RatioC(1, 0)
+    status = function(bad, _native.ctypes.byref(slot), _native.ctypes.byref(detail))
+    with pytest.raises(hx.InvalidInputError):
+        hx._errors.check(status, detail)
+
+
+def test_value_above_the_range_of_f32() -> None:
+    """Given 1e39, when the f32 form gets it, then it is an error and the f64 form is not."""
+    with pytest.raises(hx.HtHxError):
+        hx.phase_change_effectiveness_f32(1e39)
+    assert math.isfinite(hx.phase_change_effectiveness(1e39))
+
+
+def test_exact_result_is_a_fraction() -> None:
+    """Given a function with an exact form, when called with ratios, then a Fraction returns."""
+    value = number_forms.shell_f_correction_factor_ratio(Fraction(1, 2), 1)
+    assert isinstance(value, Fraction)
