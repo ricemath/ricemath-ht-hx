@@ -3014,3 +3014,37 @@ fn final_recheck_grade_tracks_open_findings() {
         format!("SVERIF: {lowest} 2027-01-01 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613")
     );
 }
+
+/// A supplied reference stays inert and byte-identical; altered evidence is rejected.
+#[test]
+fn upstream_reference_archive_rejects_modified_evidence() {
+    let output = std::process::Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args([
+            "-I",
+            "-c",
+            r#"
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+
+audit = runpy.run_path('tools/sverif/audit_sources.py')
+assert not Path('docs/sources/sverif/ht-hx.py').exists()
+assert 'DBundle_min' in audit['upstream_names']()
+with patch.object(Path, 'read_bytes', return_value=b'__all__ = []'):
+    try:
+        audit['upstream_names']()
+    except ValueError as error:
+        assert 'differs from the supplied evidence' in str(error)
+    else:
+        raise AssertionError('modified upstream evidence was accepted')
+"#,
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
