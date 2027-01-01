@@ -100,12 +100,13 @@ fn the_gate_runs_the_coverage_check() {
         "{line}"
     );
     assert!(line.contains("|| fail"), "a failure stops the gate: {line}");
-    assert!(gate
-        .trim_end()
-        .lines()
-        .last()
-        .unwrap()
-        .contains("GATE GREEN"));
+    assert!(
+        gate.trim_end()
+            .lines()
+            .last()
+            .unwrap()
+            .contains("GATE GREEN")
+    );
 }
 
 // Scenario 'The gate requires gprbuild for Ada checks'.
