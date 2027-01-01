@@ -43,6 +43,12 @@ __declspec(dllexport) int __stdcall MdCallBack12(int fn, int count, XLOPER12 **a
     if (fn == xlfRegister && count >= 10 && registered < 128) { return register_check(count, args, out); }
     return xlretFailed;
 }
+/* The forms of this language come with its own task. */
+static int plain_export(const char *line, char *name) {
+    return sscanf(line, "int32_t rm_hx_%127[a-z0-9_](", name) == 1 &&
+        strstr(line, "_f32(") == NULL && strcmp(name, "error_kind") != 0 &&
+        strstr(line, "_ratio(") == NULL && strstr(line, "_i64(") == NULL;
+}
 static int coverage(const char *path, const char *header_suffix, const char *symbol_suffix) {
     FILE *file = fopen(path, "r");
     char line[1024];
@@ -52,9 +58,7 @@ static int coverage(const char *path, const char *header_suffix, const char *sym
         char name[128]; char symbol[128];
         int i; int found = 0;
         size_t length;
-        if (sscanf(line, "int32_t rm_hx_%127[a-z0-9_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        /* The forms of this language come with its own task. */
-        if (strstr(line, "_ratio(") != NULL || strstr(line, "_i64(") != NULL) { continue; }
+        if (!plain_export(line, name)) { continue; }
         length = strlen(name);
         if (header_suffix[0] != '\0') {
             const size_t suffix = strlen(header_suffix);
