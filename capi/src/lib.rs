@@ -4,6 +4,7 @@
 //! The last argument of each fallible function is an optional caller-owned detail struct, written once per call.
 //! Names and version point to static nul-terminated strings.
 #![cfg_attr(not(feature = "std"), no_std)]
+pub mod number_forms;
 pub mod uncertain;
 pub mod uncertain_measured;
 use core::ffi::c_char;
@@ -44,6 +45,37 @@ pub const RM_HX_ARRANGEMENT_CROSSFLOW_CMAX_MIXED: i32 = 4;
 pub const RM_HX_ARRANGEMENT_CROSSFLOW_CMIN_MIXED: i32 = 5;
 /// Arrangement code: crossflow both mixed.
 pub const RM_HX_ARRANGEMENT_CROSSFLOW_BOTH_MIXED: i32 = 6;
+/// Exact C input or output ratio, normalized by the core on use.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Nonzero denominator.
+    pub den: i64,
+}
+impl RmRatio {
+    fn fraction(self, name: &'static str, exact: bool) -> Result<ricemath_ht_hx::Fraction, Error> {
+        let invalid = || Error::InvalidInput {
+            name,
+            reason: "denominator must be nonzero; integers must fit f64 without rounding",
+        };
+        let value = ricemath_ht_hx::Fraction::new(self.num.into(), self.den.into()).ok_or_else(invalid)?;
+        if !exact && value.denom() == 1 {
+            use ricemath_ht_hx::ExactNumber;
+            let integer = i64::try_from(value.numer()).map_err(|_| invalid())?;
+            integer.to_f64().ok_or_else(invalid)?;
+        }
+        Ok(value)
+    }
+    fn from_fraction(value: ricemath_ht_hx::Fraction) -> Result<Self, Error> {
+        let overflow = || Error::NoValue { reason: "exact result does not fit rm_ratio" };
+        Ok(Self {
+            num: i64::try_from(value.numer()).map_err(|_| overflow())?,
+            den: i64::try_from(value.denom()).map_err(|_| overflow())?,
+        })
+    }
+}
 /// C layout of the core rating, in the same units as its inputs.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
