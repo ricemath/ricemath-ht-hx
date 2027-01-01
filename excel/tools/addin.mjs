@@ -144,7 +144,8 @@ function build(destination) {
     mkdirSync(dirname(join(out, target)), { recursive: true });
     cpSync(join(root, source), join(out, target));
   };
-  for (const file of ["ht-hx.js", "ht-hx.d.ts"]) copy(`wasm/js/${file}`, `wasm/js/${file}`);
+  for (const file of ["ht-hx.js", "ht-hx.d.ts", "number-forms.js", "number-forms.d.ts"])
+    copy(`wasm/js/${file}`, `wasm/js/${file}`);
   copy("excel/package.json", "package.json");
   for (const file of ["src/functions.html", "generated/functions.json", "manifest.xml"])
     copy(`excel/${file}`, `excel/${file}`);

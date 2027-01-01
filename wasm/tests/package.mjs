@@ -47,7 +47,7 @@ test('package.json is publishable and its version is the crate version', () => {
   const crate = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^version\s*=\s*"([^"]+)"/m)?.[1];
   assert.equal(pkg.version, crate);
   assert.deepEqual([...pkg.files].sort(),
-    ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'ht-hx.d.ts', 'ht-hx.js', 'ht-hx.wasm']);
+    ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'ht-hx.d.ts', 'ht-hx.js', 'ht-hx.wasm', 'number-forms.d.ts', 'number-forms.js']);
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
   assert.equal(pkg.repository.directory, 'wasm/js');
   assert.equal(pkg.engines.node, '>=22');

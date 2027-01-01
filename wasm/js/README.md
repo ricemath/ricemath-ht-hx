@@ -1751,6 +1751,25 @@ A fault inside the module traps as a `WebAssembly.RuntimeError`. It is not an `H
 - The members of `f32` round each input to single precision (f32, 32-bit) before the call. They widen each f32 result to a `number`. The result has about 7 decimal digits.
 - Whole-number arguments (arrangement, shell passes, units) must be whole numbers in the range 0 to 4,294,967,295 (u32).
 - A call has a limit of 16,777,216 argument values.
+- The member `nameF32` (for example `counterflowEffectivenessF32`) takes numbers. It rounds each real input with `Math.fround`, calls the f32 module code, and gives a single-precision number.
+- The member `nameRatio` takes for each real input a `bigint` or `{ num, den }` with `bigint` parts, also mixed. Whole-number arguments stay plain numbers. A result that is exact is `{ num, den }`; each other result is a `number`. A `bigint` outside the range of a 64-bit integer, a denominator of 0, and an integer that `f64` cannot hold (above 2^53 and not a multiple of a power of 2) throw an `HtHxError` with status 1 or 257 and up.
+- These forms exist for all functions except the ones below. A function that has no list or array input has both forms, unless the next line says it has not.
+- No `nameRatio`: `meanTemperatureDifference` and `uaFromTemperatures` (the core has no ratio form for them: they take an arrangement together with real inputs that the ratio generator does not carry).
+- No form at all: the batch functions (`p_and_r_batch`, `batch_kernel`). They take a list or an array, and this module carries one number list per call, so it cannot carry them without an allocation by the library.
+- There is no separate integer form: a whole real input goes to `nameRatio` as a `bigint`.
+
+```js
+console.log(m.f64.counterflowEffectivenessF32(2, 0.5));
+console.log(m.f64.counterflowEffectivenessRatio(2n, { num: 1n, den: 2n }));
+console.log(m.f64.shellFCorrectionFactorRatio({ num: 1n, den: 2n }, 1n));
+```
+
+```text
+0.7746002674102783
+0.7746003264394359
+{ num: 1n, den: 1n }
+```
+
 - TypeScript: the file `ht-hx.d.ts` types every member. The types `Peak`, `PR`, `Temperatures` and `Rating` describe the object results. `Module` and `Precision` describe the loaded module.
 
 ## Accuracy

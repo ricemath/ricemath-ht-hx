@@ -14,8 +14,17 @@ const module = await load(readFileSync(wasmPath));
 setEngine(module);
 const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 
+// The f32 and ratio forms of the wasm package (`nameF32`, `nameRatio`) have no custom function: a cell holds one
+// number type, and the forms for f32 and for exact ratios come with the own task of this language. Each such member
+// must still belong to a plain member that has a custom function.
+const FORM = /(F32|Ratio)$/;
+
 function requireBindings(bindings: typeof bound): void {
-  for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
+  const members = Object.keys(module.f64).filter((name) => name !== "call");
+  for (const member of members.filter((name) => FORM.test(name))) {
+    assert.ok(members.includes(member.replace(FORM, "")), `form without a plain member: ${member}`);
+  }
+  for (const member of members.filter((name) => !FORM.test(name))) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof bindings[name], "function", `missing custom function: ${member}`);
   }

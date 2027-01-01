@@ -23,10 +23,10 @@ const SECTIONS = ['# @ricemath/ht-hx, for JavaScript and TypeScript', '## Instal
 test('all JavaScript examples run on the built package and print the documented output', () => {
   const pkg = join(work, 'node_modules/@ricemath/ht-hx');
   mkdirSync(pkg, { recursive: true });
-  for (const f of ['package.json', 'ht-hx.js', 'ht-hx.d.ts']) copyFileSync(join(root, 'wasm/js', f), join(pkg, f));
+  for (const f of ['package.json', 'ht-hx.js', 'ht-hx.d.ts', 'number-forms.js', 'number-forms.d.ts']) copyFileSync(join(root, 'wasm/js', f), join(pkg, f));
   copyFileSync(join(root, 'target/wasm/ht-hx.wasm'), join(pkg, 'ht-hx.wasm'));
   const examples = [...readme.matchAll(/^([ ]*)```js\n((?:(?!^[ ]*```)[\s\S])*?)^\1```\n\s*```text\n((?:(?!^[ ]*```)[\s\S])*?)^\1```/gms)];
-  assert.equal(examples.length, 55, 'two Node programs, browser program, 50 function examples and two uncertain examples');
+  assert.equal(examples.length, 56, 'two Node programs, browser program, 50 function examples, two uncertain examples and one number forms example');
   const prelude = "import { load } from '@ricemath/ht-hx';\nconst m = await load();\n";
   for (const [index, match] of examples.entries()) {
     const [, indent, source, output] = match;

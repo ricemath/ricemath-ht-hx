@@ -194,8 +194,91 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     })
 }
 
+/// The functions whose ratio form gives an exact ratio (the others give a rounded `f64`).
+const EXACT_RATIO: [u32; 1] = [40];
+/// The functions that have no ratio form (see `docs/number-forms.tsv`).
+const NO_RATIO: [u32; 2] = [20, 21];
+
+/// Whole-number argument names: one `i64` in the ratio list; every other argument is two (`num`, `den`).
+fn is_whole(name: &str) -> bool {
+    matches!(name, "arrangement" | "shell_passes" | "units")
+}
+
+/// Reads one ratio argument as `f64`. An integer that `f64` cannot hold is an error, as in the C library.
+fn ratio_real(num: i64, den: i64, name: &'static str, exact: bool) -> Result<hx::Fraction, Error> {
+    let invalid = || Error::InvalidInput {
+        name,
+        reason: "denominator must be nonzero; integers must fit f64 without rounding",
+    };
+    let value = hx::Fraction::new(num.into(), den.into()).ok_or_else(invalid)?;
+    if !exact && value.denom() == 1 {
+        let size = value.numer().unsigned_abs();
+        if 128 - size.leading_zeros() > 53 + size.trailing_zeros() {
+            return Err(invalid());
+        }
+    }
+    Ok(value)
+}
+
+/// Calls the ratio form of one function. `args` holds one `i64` for each whole argument and `num`, `den`
+/// for each other argument. A rounded result goes to `out`; an exact result goes to `exact` as `num`, `den`.
+/// # Errors
+/// `BadCall` for an unknown function, a function with no ratio form or a wrong count; `Core` for an error of the core.
+pub fn call_ratio(
+    function: u32,
+    args: &[i64],
+    out: &mut Vec<f64>,
+    exact: &mut Vec<i64>,
+) -> Result<(), Fault> {
+    out.clear();
+    exact.clear();
+    let text = ARG_NAMES
+        .get(index(function))
+        .ok_or(Fault::BadCall("unknown function number"))?;
+    if NO_RATIO.contains(&function) {
+        return Err(Fault::BadCall("the function has no ratio form"));
+    }
+    let names: Vec<&'static str> = text.split_whitespace().collect();
+    let width: usize = names.iter().map(|n| if is_whole(n) { 1 } else { 2 }).sum();
+    if args.len() != width || args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let core = |e: Error| Fault::Core(fault_of(&e, &names));
+    let is_exact = EXACT_RATIO.contains(&function);
+    let mut plain = Vec::new();
+    let mut fractions = Vec::new();
+    let mut next = args.iter().copied();
+    for name in &names {
+        if is_whole(name) {
+            // A value outside u32 is not a whole-number argument of the module: the plain call refuses it.
+            plain.push(
+                next.next()
+                    .and_then(|v| u32::try_from(v).ok())
+                    .map_or(f64::NAN, f64::from),
+            );
+        } else {
+            let (num, den) = (next.next().unwrap_or(0), next.next().unwrap_or(0));
+            let value = ratio_real(num, den, name, is_exact).map_err(core)?;
+            plain.push(value.to_float::<f64>().unwrap_or(f64::NAN));
+            fractions.push(value);
+        }
+    }
+    if let (true, [p, r]) = (is_exact, fractions.as_slice()) {
+        let value = hx::shell_f_correction_factor_ratio(*p, *r).map_err(core)?;
+        let overflow = || {
+            core(Error::NoValue {
+                reason: "exact result does not fit a 64-bit ratio",
+            })
+        };
+        exact.push(i64::try_from(value.numer()).map_err(|_| overflow())?);
+        exact.push(i64::try_from(value.denom()).map_err(|_| overflow())?);
+        return Ok(());
+    }
+    call::<f64>(function, &plain, out)
+}
+
 #[rustfmt::skip]
-struct State { args: Vec<f64>, result: Vec<f64>, detail: RmHxErrorDetail }
+struct State { args: Vec<f64>, ratio_args: Vec<i64>, result: Vec<f64>, exact: Vec<i64>, detail: RmHxErrorDetail }
 
 fn blank() -> RmHxErrorDetail {
     let mut d = fault_of(&Error::NoValue { reason: "" }, &[]).detail();
@@ -204,7 +287,7 @@ fn blank() -> RmHxErrorDetail {
 }
 
 std::thread_local! {
-    static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: blank() });
+    static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), ratio_args: Vec::new(), result: Vec::new(), exact: Vec::new(), detail: blank() });
 }
 
 fn address<T>(p: *const T) -> u32 {
@@ -215,7 +298,19 @@ fn index(n: u32) -> usize {
 }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
-        let (code, detail) = match call::<T>(function, &s.args, &mut s.result) {
+        let done = call::<T>(function, &s.args, &mut s.result);
+        finish(s, done)
+    })
+}
+fn run_ratio(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let done = call_ratio(function, &s.ratio_args, &mut s.result, &mut s.exact);
+        finish(s, done)
+    })
+}
+fn finish(s: &mut State, done: Result<(), Fault>) -> i32 {
+    {
+        let (code, detail) = match done {
             Ok(()) => (0, blank()),
             Err(Fault::BadCall(reason)) => {
                 let mut d = fault_of(&Error::NoValue { reason }, &[]).detail();
@@ -226,15 +321,23 @@ fn run<T: Float>(function: u32) -> i32 {
         };
         s.detail = detail;
         code
-    })
+    }
 }
 
 /// The exports, one per line.
 #[rustfmt::skip]
 mod exports {
-    use super::{address, index, run, uncertain_call, FUNCTION_NAMES, MAX_VALUES, RM_HX_WASM_BAD_CALL, STATE};
+    use super::{address, index, run, run_ratio, uncertain_call, FUNCTION_NAMES, MAX_VALUES, RM_HX_WASM_BAD_CALL, STATE};
     /// Sets the argument list to `count` zeros and returns its address (0 above `MAX_VALUES`).
     #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_args(count: u32) -> u32 { STATE.with_borrow_mut(|s| { if index(count) > MAX_VALUES { return 0; } s.args.clear(); s.args.resize(index(count), 0.0); address(s.args.as_ptr()) }) }
+    /// Sets the ratio argument list to `count` zeros and returns its address (0 above `MAX_VALUES`).
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_args_i64(count: u32) -> u32 { STATE.with_borrow_mut(|s| { if index(count) > MAX_VALUES { return 0; } s.ratio_args.clear(); s.ratio_args.resize(index(count), 0); address(s.ratio_args.as_ptr()) }) }
+    /// Calls the ratio form of function number `function` and returns the status.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call_ratio(function: u32) -> i32 { run_ratio(function) }
+    /// Returns the address of the exact result (`num`, `den` as i64), or of nothing when the result is not exact.
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_exact_ptr() -> u32 { STATE.with_borrow(|s| address(s.exact.as_ptr())) }
+    /// Returns the number of i64 values of the exact result (0 or 2).
+    #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_exact_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.exact.len()).unwrap_or(0)) }
     /// Calls function number `function` in f64 and returns the status.
     #[unsafe(no_mangle)] pub extern "C" fn rm_hx_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     /// Calls the propagation export of function number `function` in f64 and returns the status.
@@ -375,5 +478,18 @@ mod tests {
         assert_eq!(rm_hx_wasm_result_len(), 0);
         assert_eq!((rm_hx_wasm_function_count(), rm_hx_wasm_function_name(50)), (50, 0));
         assert_eq!(FUNCTION_NAMES.len(), ARG_NAMES.len());
+    }
+
+    #[test]
+    fn ratio_call_rounds_once_refuses_big_integers_and_gives_exact_results() {
+        let (mut out, mut exact) = (Vec::new(), Vec::new());
+        call_ratio(28, &[2, 1, 1, 2], &mut out, &mut exact).unwrap();
+        assert_eq!(out[0].to_bits(), hx::counterflow_effectiveness::<f64>(2.0, 0.5).unwrap().to_bits());
+        assert!(matches!(call_ratio(28, &[(1 << 53) + 1, 1, 1, 1], &mut out, &mut exact), Err(Fault::Core(_))));
+        assert!(matches!(call_ratio(28, &[1, 0, 1, 1], &mut out, &mut exact), Err(Fault::Core(_))));
+        assert!(matches!(call_ratio(28, &[1, 1], &mut out, &mut exact), Err(Fault::BadCall(_))));
+        assert!(matches!(call_ratio(20, &[], &mut out, &mut exact), Err(Fault::BadCall(_))));
+        call_ratio(40, &[1, 2, 1, 1], &mut out, &mut exact).unwrap();
+        assert_eq!((out.len(), exact.as_slice()), (0, &[1, 1][..]));
     }
 }
