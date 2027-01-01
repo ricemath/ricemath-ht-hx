@@ -100,13 +100,12 @@ fn the_gate_runs_the_coverage_check() {
         "{line}"
     );
     assert!(line.contains("|| fail"), "a failure stops the gate: {line}");
-    assert!(
-        gate.trim_end()
-            .lines()
-            .last()
-            .unwrap()
-            .contains("GATE GREEN")
-    );
+    assert!(gate
+        .trim_end()
+        .lines()
+        .last()
+        .unwrap()
+        .contains("GATE GREEN"));
 }
 
 // Scenario 'The gate requires gprbuild for Ada checks'.
@@ -137,11 +136,10 @@ fn missing_gprbuild_fails_the_ada_gate_branch() {
         .expect("another gate step follows the Ada library build")
         + start;
     let branch = &gate[start..end];
-    let helpers = &gate[gate.find("MISSING_COUNT=0").unwrap()
-        ..gate.find("# The gnatcheck tool").unwrap()];
-    let script = format!(
-        "set -eu\nstep() {{ :; }}\n{helpers}\ncheck_tools gprbuild || exit 1\n{branch}\n"
-    );
+    let helpers =
+        &gate[gate.find("MISSING_COUNT=0").unwrap()..gate.find("# The gnatcheck tool").unwrap()];
+    let script =
+        format!("set -eu\nstep() {{ :; }}\n{helpers}\ncheck_tools gprbuild || exit 1\n{branch}\n");
     let out = Command::new("/bin/bash")
         .arg("-c")
         .arg(script)
