@@ -155,3 +155,12 @@ its result is not asserted here. The `mw-test` wrapper attempted pytest's
 `--collect-only` option on cargo, so the focused Rust tests were run directly.
 D1.8 scope gaps and D7.3's overbroad original wording have explicit reasons above,
 not invented implementations or a claim that a lexical audit proves all mathematics.
+
+Final continuation checks: `sh tools/lint.sh --all` exits 0; strict Ruff,
+Go `golangci-lint` (zero issues), Rust Clippy with warnings denied,
+bibliography, generated Go inventory, fixture MANIFEST and page checks all pass.
+The source registration formerly carried by the supplied joined PROVENANCE.md
+is retained in `PROVENANCE.d/sverif-open-findings.ht.md` and
+`docs/bibliography/works.d/sverif-open-findings.ht.toml`. The joined file is
+removed to preserve its deletion on the declared base; `tools/parts.py --write`
+recreates it when required. The supplied source and licence remain unchanged.
