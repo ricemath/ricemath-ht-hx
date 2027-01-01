@@ -2957,3 +2957,19 @@ fn remaining_source_audit_is_current() {
         assert!(audit.contains(clause), "missing audit clause {clause}");
     }
 }
+
+/// D7.6: inverse targets, asymptote exclusions, LMTD and rating grids use only oracle rows.
+#[test]
+fn remaining_c10_grids_are_present() {
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/check_grids.py"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("values_f32.tsv: C10"));
+}

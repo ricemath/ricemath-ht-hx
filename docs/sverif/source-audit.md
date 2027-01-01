@@ -265,9 +265,9 @@ sides establishes a property only; it does not provide an independent oracle. Th
 | tests/flow.rs:55 | `bounds_and_order` | `assert!( pf <= (1.0 / (1.0 + c)) * (1.0 + 4.0 * f64::EPSILON), "n={n} c={c}" )` |
 | tests/flow.rs:69 | `counterflow_is_continuous_at_cr_one` | `assert!(common::close(at_one, n / (1.0 + n), 2.0), "n={n}")` |
 | tests/flow.rs:71 | `counterflow_is_continuous_at_cr_one` | `assert!( Float::abs(near - at_one) <= 1e-8 * at_one, "n={n}: {near} {at_one}" )` |
-| tests/flow.rs:84 | `small_ntu_limit` | `assert!(common::close( counterflow_effectiveness(n, c).unwrap(), n, 4e-9 / f64::EPSILON ))` |
-| tests/flow.rs:89 | `small_ntu_limit` | `assert!(common::close( parallel_flow_effectiveness(n, c).unwrap(), n, 4e-9 / f64::EPSILON ))` |
+| tests/flow.rs:92 | `small_ntu_limit` | `assert!((value - n).abs() <= bound, "n={n} c={c}: {value}")` |
 | tests/flow.rs:119 | `f32_agrees_with_f64` | `assert!(err <= 16.0 * f64::from(f32::EPSILON) * b, "n={n} c={c}")` |
+| tests/flow.rs:128 | `ntu_is_checked_before_cr` | `assert!(matches!( counterflow_effectiveness(-1.0_f64, 2.0), Err(Error::InvalidInput { name: "ntu", .. }) ))` |
 | tests/flow_inverse.rs:21 | `replay_f64` | `assert_eq!(replay_all::<f64>(), [(131, 17), (128, 26), (17, 5)])` |
 | tests/flow_inverse.rs:26 | `replay_f32` | `assert_eq!(replay_all::<f32>(), [(123, 17), (115, 29), (15, 5)])` |
 | tests/flow_inverse.rs:40 | `forward_inverse_round_trips` | `assert!( (result - ntu).abs() <= 1e-9 * ntu, "ntu={ntu} cr={cr}: {result}" )` |
@@ -702,9 +702,9 @@ No bound or assertion is weakened by this audit. See followups.md for the remain
 | tests/flow.rs:56 | `pf <= (1.0 / (1.0 + c)) * (1.0 + 4.0 * f64::EPSILON),` |
 | tests/flow.rs:70 | `let near = counterflow_effectiveness(n, 1.0 - 1e-9).unwrap();` |
 | tests/flow.rs:72 | `Float::abs(near - at_one) <= 1e-8 * at_one,` |
-| tests/flow.rs:83 | `let n = 1e-9;` |
-| tests/flow.rs:87 | `4e-9 / f64::EPSILON` |
-| tests/flow.rs:92 | `4e-9 / f64::EPSILON` |
+| tests/flow.rs:86 | `let n = 1e-9;` |
+| tests/flow.rs:87 | `let bound = n * n + 16.0 * f64::EPSILON * n;` |
+| tests/flow.rs:92 | `assert!((value - n).abs() <= bound, "n={n} c={c}: {value}");` |
 | tests/flow.rs:119 | `assert!(err <= 16.0 * f64::from(f32::EPSILON) * b, "n={n} c={c}");` |
 | tests/flow_inverse.rs:31 | `for cr in [0.0_f64, 0.3, 0.9, 1.0 - 1e-7, 1.0] {` |
 | tests/flow_inverse.rs:32 | `for ntu in [1e-6, 0.4, 2.0, 7.0] {` |

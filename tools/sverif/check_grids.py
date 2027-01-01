@@ -68,7 +68,9 @@ def check(single: bool) -> None:
                 elif fn == "shell_tube_ntu":
                     count = int(row["variant"])
                     e = 2 / (1 + c + math.sqrt(1 + c * c))
-                    if count == 1 or c == 1:
+                    if c == 0:
+                        limit = 1.0
+                    elif count == 1 or c == 1:
                         limit = count * e / (1 + (count - 1) * e) if c == 1 else e
                     else:
                         d = 1 - c
