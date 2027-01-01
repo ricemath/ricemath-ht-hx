@@ -185,3 +185,8 @@ informations; Refurb exits 0. Ruff checks and formatting at the existing
 adding a lint exception or weakening a check. `cargo test --offline --locked
 -j 2 --test sverif` passes all 80 tests with none ignored. The full gate remains
 reserved for the factory; no new grade or full-gate result is asserted here.
+
+Focused gate parts `25-sverif.sh` and `26-sverif-open-findings.sh` also exit 0
+with the repaired scripts: 570 nonfinite C checks, 3107 f64 and 3017 f32 C
+fixture rows, and 7500 cross-surface records with exact status, field and bits
+across C, Python, wasm, Perl and Go cgo.
