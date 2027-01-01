@@ -1,0 +1,1 @@
+- Repair SVERIF audit typing for valueless annotated assignments and dataclass instances, and simplify cross-surface subprocess environment construction; numerical results and oracle bounds are unchanged.
