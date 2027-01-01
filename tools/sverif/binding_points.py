@@ -56,7 +56,7 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
         if name == "ua_from_temperatures":
             x = (*x, 41.13 + n)
     elif name in ("rate", "size_ua"):
-        variant = fp.ARRANGEMENTS[i % 7]
+        variant = fp.ARRANGEMENTS[i % (7 if name == "rate" else 6)]
         x = (181.13 + n, 23.19 + c, 2.31 + c, 3.17 + c, n)
     elif name in ("effectiveness", "ntu", "correction_factor"):
         variant = fp.ARRANGEMENTS[i % (7 if name == "effectiveness" else 6)]
