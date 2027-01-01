@@ -4,9 +4,10 @@ usage, always with `python3 -I tools/gen_wasm_number_forms.py`:
   --write   write the two files
   --check   compare the two files with the index and with the member table of wasm/js/ht-hx.js
 
-The index is docs/number-forms.tsv: a form with `-` there does not exist here. The member table is the
-TABLE of wasm/js/ht-hx.js. A function of the index that the table does not have must be a batch function
-(it takes a list or an array, which the module does not carry); any other gap is an error.
+The index is docs/number-forms.tsv: a form with `-` there does not exist here. The member table
+is the TABLE of wasm/js/ht-hx.js. A function of the index that the table does not have must be a
+batch function (it takes a list or an array, which the module does not carry); any other gap
+is an error.
 """
 
 from __future__ import annotations
@@ -66,15 +67,24 @@ def build() -> tuple[str, str]:
     ]
     js.extend(
         (
-            "// The f32 and ratio forms: member name, function name, argument names, and for a ratio its kind.\n\n",
-            "/** @type {ReadonlyArray<readonly [string, string, string]>} */\nexport const F32_FORMS = [\n",
+            (
+                "// The f32 and ratio forms: member name, function name, argument names, "
+                "and for a ratio its kind.\n\n"
+            ),
+            (
+                "/** @type {ReadonlyArray<readonly [string, string, string]>} */\n"
+                "export const F32_FORMS = [\n"
+            ),
         )
     )
     js += [f"  ['{m}F32', '{f}', '{' '.join(a)}'],\n" for m, f, a, _ in f32]
     js.extend(
         (
             "];\n\n",
-            "/** @type {ReadonlyArray<readonly [string, string, string, string]>} */\nexport const RATIO_FORMS = [\n",
+            (
+                "/** @type {ReadonlyArray<readonly [string, string, string, string]>} */\n"
+                "export const RATIO_FORMS = [\n"
+            ),
         )
     )
     js += [
@@ -89,7 +99,10 @@ def build() -> tuple[str, str]:
             "import type { Peak, PR, Rating, Temperatures } from './ht-hx.js';\n\n",
             "/** An exact ratio; the denominator is not zero. */\n",
             "export type Fraction = Readonly<{ num: bigint; den: bigint }>;\n",
-            "/** A real argument of a ratio form: an integer as a bigint, or a ratio. Each part is a 64-bit integer. */\n",
+            (
+                "/** A real argument of a ratio form: an integer as a bigint, or a ratio. "
+                "Each part is a 64-bit integer. */\n"
+            ),
             "export type Exact = bigint | Fraction;\n\n",
             "/** The f32 and ratio forms. */\nexport interface NumberForms {\n",
         )
@@ -110,7 +123,7 @@ def main() -> None:
     mode = sys.argv[1] if len(sys.argv) == 2 else ""
     if mode not in ("--write", "--check"):
         sys.exit(__doc__)
-    made = dict(zip((JS, DTS), build()))
+    made = dict(zip((JS, DTS), build(), strict=True))
     for path, text in made.items():
         if mode == "--write":
             path.write_text(text)
