@@ -42,7 +42,8 @@ def adapter(name: str, params: str) -> tuple[str, str]:
         out_type = fields[-2][0].replace("double", scalar)
         if single and out_type.startswith("rm_hx_"):
             out_type += "_f32"
-        output = "out[2]" if name == "p_and_r" else "out"
+        pair = name == "p_and_r" or name.endswith("_temperatures_at")
+        output = "out[2]" if pair else "out"
         lines.extend(["    {", f"        {out_type} {output};"])
         args = []
         for kind, field in inputs:
@@ -51,7 +52,7 @@ def adapter(name: str, params: str) -> tuple[str, str]:
                 args.append(f"({scalar})a[{index}]")
             else:
                 args.append("arrangement" if kind == "int32_t" else "count")
-        args.extend(["out" if name == "p_and_r" else "&out", "detail"])
+        args.extend(["out" if pair else "&out", "detail"])
         suffix = "_f32" if single else ""
         condition = "single" if single else "!single"
         lines.append(f"        if ({condition}) {{")
@@ -62,7 +63,7 @@ def adapter(name: str, params: str) -> tuple[str, str]:
             values = ["out.duty", "out.t_hot_out", "out.t_cold_out"]
         elif name == "crossflow_both_mixed_peak":
             values = ["out.ntu", "out.effectiveness"]
-        elif name == "p_and_r":
+        elif pair:
             values = ["out[0]", "out[1]"]
         lines.extend(
             f"                result[{i}] = (double){value};" for i, value in enumerate(values)
@@ -103,7 +104,8 @@ def main() -> None:
     text = generate()
     if args.check:
         if OUT.read_text() != text:
-            raise SystemExit("stale C audit adapters")
+            message = "stale C audit adapters"
+            raise SystemExit(message)
     else:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(text)

@@ -768,21 +768,23 @@ static int32_t audit_counterflow_temperatures_at(int single, const double *a, in
     (void)count;
     int32_t code;
     {
-        float out;
+        float out[2];
         if (single) {
-            code = rm_hx_counterflow_temperatures_at_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &out, detail);
+            code = rm_hx_counterflow_temperatures_at_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], out, detail);
             if (code == RM_HX_OK) {
-                result[0] = (double)out;
+                result[0] = (double)out[0];
+                result[1] = (double)out[1];
             }
             return code;
         }
     }
     {
-        double out;
+        double out[2];
         if (!single) {
-            code = rm_hx_counterflow_temperatures_at((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &out, detail);
+            code = rm_hx_counterflow_temperatures_at((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], out, detail);
             if (code == RM_HX_OK) {
-                result[0] = (double)out;
+                result[0] = (double)out[0];
+                result[1] = (double)out[1];
             }
             return code;
         }
@@ -796,21 +798,23 @@ static int32_t audit_parallel_flow_temperatures_at(int single, const double *a, 
     (void)count;
     int32_t code;
     {
-        float out;
+        float out[2];
         if (single) {
-            code = rm_hx_parallel_flow_temperatures_at_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &out, detail);
+            code = rm_hx_parallel_flow_temperatures_at_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], out, detail);
             if (code == RM_HX_OK) {
-                result[0] = (double)out;
+                result[0] = (double)out[0];
+                result[1] = (double)out[1];
             }
             return code;
         }
     }
     {
-        double out;
+        double out[2];
         if (!single) {
-            code = rm_hx_parallel_flow_temperatures_at((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &out, detail);
+            code = rm_hx_parallel_flow_temperatures_at((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], out, detail);
             if (code == RM_HX_OK) {
-                result[0] = (double)out;
+                result[0] = (double)out[0];
+                result[1] = (double)out[1];
             }
             return code;
         }
