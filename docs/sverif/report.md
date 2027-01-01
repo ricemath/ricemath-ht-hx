@@ -292,6 +292,86 @@ release configuration, not evidence that an unauthorized publication occurred.
 Only an owner-scoped task can reconcile that statement with the release policy;
 this recheck does not amend the definition of done or restore a manifest field.
 
+Recheck commands and observed results:
+
+- `python3 -I -c 'import mpmath, numpy, scipy'`: succeeds; versions 1.3.0,
+  2.3.5 and 1.16.3. The fallback interpreter is not needed.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
+  80 verification and 12 flow tests pass, zero failures or ignored tests.
+  The verification suite includes NoConvergence from a public call, the source
+  and grid audits, replay-bound checks, and every F2–F11 regression named below.
+- Focused gate part `tools/gate.d/25-sverif.sh`: exit 0; 570 C nonfinite
+  argument checks, 3107 f64 and 3017 f32 independent C fixture rows pass.
+  The separately compiled C smoke test reports 572 checks and exits 0.
+- Focused gate part `tools/gate.d/26-sverif-open-findings.sh`: exit 0 with
+  the gate's declared Perl environment; wasm and Perl each report 7500 exact
+  calls, Go cgo passes, and the C/Python comparator reports 7500 records.
+  Native and wasm release artifacts were rebuilt from the current source.
+  The initial invocation lacked the gate's Perl module search environment and
+  failed loading FFI::Platypus; the configured rerun passed without code changes.
+- `GOMAXPROCS=2 GOPROXY=off nice -n 10 go test -C go -tags ricemath_capi
+  -run '^TestSverifFreshPoints$' -count=1 ./cgo`: pass. Both precisions, 100
+  fresh points for each of 37 functions; cgo and pure Go meet route O bounds.
+  Direct-C bit equality is checked separately by the cross-surface driver.
+- `node wasm/tests/replay.mjs
+  target/wasm32-unknown-unknown/release/ricemath_ht_hx_wasm.wasm
+  target/python/fixture_results.tsv`: 11596 fixture rows with equal bits.
+- With the native library, emitted fixture results and Python import path set
+  as in the gate, `python3 -m pytest -q -p no:cacheprovider
+  python/tests/test_sverif.py python/tests/test_replay.py`: 24 passed.
+  The named-class tests inject panic/fallback statuses; they do not claim those
+  statuses arise from a normal numerical input.
+- `nice -n 10 python3 -I tools/sverif/binding_points.py --out
+  target/sverif-recheck/binding-points.jsonl` followed by `cmp` with
+  tests/sverif/generated/binding_points.jsonl: both exit 0. The independent
+  route O generator reproduces every committed binding sample byte for byte.
+- `python3 -I tools/sverif/audit_sources.py --check`: exit 0. The supplied
+  export index and licence were inspected separately: DBundle_min is one
+  concrete missing mechanical API, and calc_Cmin is a missing standalone
+  converter. Neither is named in PLAN.md's Later list. No upstream bodies
+  were used to implement any formula.
+- `python3 -I tools/sverif/check_grids.py`: exit 0, 810 inverse targets per
+  precision; 28 f64 and 86 f32 near-limit exclusions are justified by the
+  checker. The current source audit and unchanged fixture MANIFEST also pass.
+- `python3 -I tools/check_specs.py`: 20 specs, 51 functions, 51 implemented,
+  all consistent. `python3 -I tools/check_fixtures.py`: five files match.
+- `nice -n 10 cargo build --offline --locked -j 2 --no-default-features`:
+  exit 0. `sh tools/lint.sh --all`: exit 0, including Excel XLL.
+- The `mw-test` wrapper was attempted for Rust and Python selections but used
+  cargo for both; it rejected pytest arguments. The direct language commands
+  above are the successful fallback. No whole-gate command was run.
+
+D7.8 survivor inventory: the latest supplied summary is
+`docs/mutants/10-crossflow-unmixed-crossflow-mixed.md`, not the three-file
+inventory described in the old table. Its six open mutations are the both-mixed
+effectiveness and peak branch comparisons (`<` to `<=` at 1/8), two unmixed
+series window conjunctions (`&&` to `||`), and the unmixed lower-tail comparison
+(`m < lo_y` to `<=` or `==`). The four timeout mutations affect integer-loop
+termination in unmixed window/series code. Passing boundary samples do not
+prove equivalence of these survivors; no new mutation sweep was run. D7.8 asks
+that survivors be listed, which this inventory satisfies; it does not establish
+that all survivors are equivalent or that mutation coverage is complete.
+
+## Current finding dispositions
+
+The grade column retains each finding's grade even when closed. Only open rows
+contribute to the verdict. All named Rust regressions below ran in this recheck.
+
+| Finding | Grade | Status | Recheck evidence |
+|---|---|---|---|
+| F1 | B | open | D1.8 scope gaps and D7.3 blanket tolerance limit remain; the repaired clauses pass source/grid audits, C replay, Python checks, Go fresh points and five-surface comparisons as recorded above. |
+| F2 | C | closed | `f2_series_unit_effectiveness_argument_name` passes. |
+| F3 | D | closed | `f3_crossflow_unmixed_effectiveness_at_most_one` passes. |
+| F4 | C | closed | `f4_correction_factor_at_max_p` passes. |
+| F5 | C | closed | `f5_rate_crossflow_unmixed_huge_ua` passes. |
+| F6 | C | closed | `f6_subnormal_cr_equals_cr_zero` passes. |
+| F7 | C | closed | `f7_cmin_mixed_limit_is_one_as_stated` passes against the corrected limit. |
+| F8 | C | closed | `f8_crossflow_unmixed_four_eps` passes. |
+| F9 | C | closed | `f9_lmtd_identity_and_second_law_strict` passes against the corrected conditioning bound. |
+| F10 | C | closed | `f10_shell_one_above_crossflow_unmixed` passes against the corrected ordering. |
+| F11 | C | closed | `d1_9_readme_says_plate_correlations_are_absent`, `d6_2_d6_4_every_public_fn_doc_has_f32_rule_and_citation` and `d6_1_d6_7_root_and_both_mixed_sentences_match_code` pass. |
+| F12 | C | open | TOML inspection: version 0.1.2, dependencies libm/num_core, zero dev-dependencies, package.publish absent; original publish=false claim is false. The passing Rust type/dependency test explicitly excludes that guard. |
+
 The lowest open grade is C (F12); F1 remains B. Factory gate execution is a
 pending validation, not evidence that the current head passes the full gate.
 

@@ -2973,3 +2973,41 @@ fn remaining_c10_grids_are_present() {
     );
     assert!(String::from_utf8_lossy(&output.stdout).contains("values_f32.tsv: C10"));
 }
+
+/// The final grade must follow the open findings, with a disposition for every finding.
+#[test]
+fn final_recheck_grade_tracks_open_findings() {
+    let report = repo_file("docs/sverif/report.md");
+    let followups = repo_file("docs/sverif/followups.md");
+    let dispositions = report
+        .split_once("## Current finding dispositions\n")
+        .expect("current finding dispositions")
+        .1;
+    let mut findings = std::collections::BTreeSet::new();
+    let mut lowest = "A";
+    for row in dispositions.lines().filter(|line| line.starts_with("| F")) {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(cells.len() >= 6, "incomplete finding: {row}");
+        let (id, grade, status, evidence) = (cells[1], cells[2], cells[3], cells[4]);
+        assert!(findings.insert(id), "duplicate finding: {id}");
+        assert!(matches!(grade, "A" | "B" | "C" | "D"), "{row}");
+        assert!(!evidence.is_empty(), "missing evidence: {id}");
+        match status {
+            "open" => {
+                lowest = lowest.max(grade);
+                assert!(followups.contains(&format!("{id} remains open")), "{id}");
+            }
+            "closed" => {}
+            _ => panic!("unknown finding status: {row}"),
+        }
+    }
+    assert_eq!(findings.len(), 12);
+    for number in 1..=12 {
+        assert!(findings.contains(format!("F{number}").as_str()));
+    }
+    let last = report.lines().last().expect("report verdict");
+    assert_eq!(
+        last,
+        format!("SVERIF: {lowest} 2027-01-01 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613")
+    );
+}
