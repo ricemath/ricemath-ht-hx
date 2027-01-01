@@ -88,6 +88,11 @@ test('gnatcheck dedicated folder is searched before checking tools', () => sandb
   assert.ok(!result.stderr.includes('MISSING TOOL: gnatcheck'), result.stderr);
 }));
 
+// Given review scoping and a missing program, when the gate starts, then preflight fails first.
+test('review scoping cannot bypass startup prerequisites', () => sandbox((dir) => {
+  failure(runGate(dir, 'python3 swift', { SKYBUILD_REVIEW_BASE: 'unused' }), 'MISSING TOOL: python3\n');
+}));
+
 // Given a missing Excel module, when the gate starts, then it fails before builds.
 for (const module of ['typescript', 'typescript-eslint', '@types/node']) {
   test(`missing Node module ${module}`, () => sandbox((dir) => {
