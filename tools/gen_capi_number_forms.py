@@ -275,28 +275,31 @@ def checked_calls(text: str) -> str:
     return text
 
 
+def coverage_faults() -> bool:
+    """Check indexed forms and the documented exceptions in the C page."""
+    failed = False
+    header = (ROOT / "capi/include/ricemath_hx.h").read_text()
+    bound = {row["function"] for row, _, _ in inputs()}
+    page = (ROOT / "docs/c-api.md").read_text()
+    rows = csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+    for row in rows:
+        if row["function"] not in bound and f"`{row['function']}`" not in page:
+            print(f"no C form or documented reason: {row['function']}")
+            failed = True
+    for row, _, _ in inputs():
+        forms = ["_f32"] if row["f32"] != "-" else []
+        if row["ratio"] != "-":
+            forms += ["_ratio", "_i64"]
+        for form in forms:
+            if f" rm_hx_{row['function']}{form}(" not in header:
+                print(f"missing C form: {row['function']}{form}")
+                failed = True
+    return failed
+
+
 def main() -> int:
     """Write generated files, or reject a stale file."""
-    failed = False
-    if "--check" in sys.argv:
-        header = (ROOT / "capi/include/ricemath_hx.h").read_text()
-        bound = {row["function"] for row, _, _ in inputs()}
-        page = (ROOT / "docs/c-api.md").read_text()
-        rows = csv.DictReader(
-            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
-        )
-        for row in rows:
-            if row["function"] not in bound and f"`{row['function']}`" not in page:
-                print(f"no C form or documented reason: {row['function']}")
-                failed = True
-        for row, _, _ in inputs():
-            forms = ["_f32"] if row["f32"] != "-" else []
-            if row["ratio"] != "-":
-                forms += ["_ratio", "_i64"]
-            for form in forms:
-                if f" rm_hx_{row['function']}{form}(" not in header:
-                    print(f"missing C form: {row['function']}{form}")
-                    failed = True
+    failed = coverage_faults() if "--check" in sys.argv else False
     for name, text in outputs().items():
         path = ROOT / name
         if "--check" in sys.argv:
