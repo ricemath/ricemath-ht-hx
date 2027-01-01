@@ -113,6 +113,13 @@ public static class Program
                 continue;
             }
 
+            // The forms of this language come with its own task.
+            if ((function.EndsWith("_ratio", StringComparison.Ordinal) || function.EndsWith("_i64", StringComparison.Ordinal)) &&
+                declared.Contains(Regex.Replace(function, "_(ratio|i64)$", "")))
+            {
+                continue;
+            }
+
             bool single = function.EndsWith("_f32", StringComparison.Ordinal);
             string core = function.Substring(6, function.Length - 6 - (single ? 4 : 0));
             Check(methods.Any(m => m.Name == Pascal(core) && m.GetParameters().Any(p => p.ParameterType == typeof(float)) == single),

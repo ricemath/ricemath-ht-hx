@@ -60,7 +60,8 @@ impl RmRatio {
             name,
             reason: "denominator must be nonzero; integers must fit f64 without rounding",
         };
-        let value = ricemath_ht_hx::Fraction::new(self.num.into(), self.den.into()).ok_or_else(invalid)?;
+        let value =
+            ricemath_ht_hx::Fraction::new(self.num.into(), self.den.into()).ok_or_else(invalid)?;
         if !exact && value.denom() == 1 {
             use ricemath_ht_hx::ExactNumber;
             let integer = i64::try_from(value.numer()).map_err(|_| invalid())?;
@@ -69,7 +70,9 @@ impl RmRatio {
         Ok(value)
     }
     fn from_fraction(value: ricemath_ht_hx::Fraction) -> Result<Self, Error> {
-        let overflow = || Error::NoValue { reason: "exact result does not fit rm_ratio" };
+        let overflow = || Error::NoValue {
+            reason: "exact result does not fit rm_ratio",
+        };
         Ok(Self {
             num: i64::try_from(value.numer()).map_err(|_| overflow())?,
             den: i64::try_from(value.denom()).map_err(|_| overflow())?,

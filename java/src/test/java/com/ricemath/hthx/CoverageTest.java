@@ -30,6 +30,11 @@ public final class CoverageTest {
         while (matcher.find()) {
             count++;
             String name = matcher.group(1);
+            // Number forms of this language come with their own task.
+            if ((name.endsWith("_ratio") || name.endsWith("_i64"))
+                    && header.contains(" " + name.replaceFirst("_(ratio|i64)$", "") + "(")) {
+                continue;
+            }
             boolean single = name.endsWith("_f32");
             String base = name.substring(6, name.length() - (single ? 4 : 0));
             if (name.equals("rm_hx_version")) {

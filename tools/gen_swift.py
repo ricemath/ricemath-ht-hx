@@ -73,8 +73,12 @@ SHAPES = {
     "p_and_r": ("PAndR", ("p", "r")),
     "temperatures_at": ("Temperatures", ("tHot", "tCold")),
 }
-FLAVORS = (("", False, False), ("Float", True, False), ("Measured", False, True),
-           ("MeasuredFloat", True, True))
+FLAVORS = (
+    ("", False, False),
+    ("Float", True, False),
+    ("Measured", False, True),
+    ("MeasuredFloat", True, True),
+)
 
 
 @dataclass
@@ -154,8 +158,9 @@ def swift_params(proto: Proto) -> list[tuple[str, str, str]]:
         if ctype in kinds:
             result.append((camel(name), kinds[ctype][0], camel(name) + kinds[ctype][1]))
         elif ctype.startswith("rm_measured"):
-            result.append((camel(name), "Measured" + ("Float" if single else ""),
-                           camel(name) + ".raw"))
+            result.append(
+                (camel(name), "Measured" + ("Float" if single else ""), camel(name) + ".raw")
+            )
         elif ctype in {"double", "float"}:
             result.append((camel(name), real, camel(name)))
         else:
@@ -209,8 +214,10 @@ def out_lines(proto: Proto) -> tuple[list[str], str]:
         fields = SHAPES[shape][1]
         if measured:
             init = f"[{ctype}](repeating: {ctype}(), count: 2)"
-            parts = [f"{f}: MeasuredResult{'Float' if proto.single else ''}(out[{i}])"
-                     for i, f in enumerate(fields)]
+            parts = [
+                f"{f}: MeasuredResult{'Float' if proto.single else ''}(out[{i}])"
+                for i, f in enumerate(fields)
+            ]
         else:
             init = f"[{real}](repeating: 0, count: 2)"
             parts = [f"{f}: out[{i}]" for i, f in enumerate(fields)]
@@ -227,10 +234,12 @@ def function_text(proto: Proto) -> str:
     lines, value = out_lines(proto)
     arguments = ", ".join([arg for _, _, arg in params] + ["&out", "&detail"])
     body = [f"    {line}" for line in lines]
-    body += ["    var detail = rm_hx_error_detail()",
-             f"    let status = {proto.name}({arguments})",
-             "    try throwIfFailed(status, detail)",
-             f"    return {value}"]
+    body += [
+        "    var detail = rm_hx_error_detail()",
+        f"    let status = {proto.name}({arguments})",
+        "    try throwIfFailed(status, detail)",
+        f"    return {value}",
+    ]
     head = f"/// {proto.comment}\n" if proto.comment else ""
     signature = f"public func {camel(proto.base)}({declared}) throws -> {result_type(proto)} {{"
     return head + signature + "\n" + "\n".join(body) + "\n}\n"
@@ -260,9 +269,12 @@ def wrappers_text(protos: list[Proto], kind: str) -> str:
 def replay_text(protos: list[Proto]) -> str:
     """Return the source of the table that the replay test calls."""
     plain = {p.base: p for p in protos if p.kind == "plain" and not p.single}
-    out = [BANNER, "@testable import RiceMathHtHx\n",
-           "func replayCall(_ index: Int, single: Bool, _ a: [Double]) throws -> [String] {",
-           "    switch (index, single) {"]
+    out = [
+        BANNER,
+        "@testable import RiceMathHtHx\n",
+        "func replayCall(_ index: Int, single: Bool, _ a: [Double]) throws -> [String] {",
+        "    switch (index, single) {",
+    ]
     for index, name in enumerate(REPLAY_NAMES):
         if name not in plain:
             message = f"replay name {name} is not in the headers"
@@ -319,7 +331,13 @@ def page_region(protos: list[Proto], root: Path) -> str:
     """Return the text between the two markers of the page."""
     docs = reference(root)
     by_norm = {normal(key): value for key, value in docs.items()}
-    bases = sorted({p.base for p in protos if p.kind not in ("propagate", "number_form") and p.name not in HELPERS})
+    bases = sorted(
+        {
+            p.base
+            for p in protos
+            if p.kind not in ("propagate", "number_form") and p.name not in HELPERS
+        }
+    )
     rows = ["| Function | Inputs (with units) | Result (with unit) |", "| --- | --- | --- |"]
     sections = []
     for base in bases:
@@ -330,10 +348,22 @@ def page_region(protos: list[Proto], root: Path) -> str:
         if item["plain"]:
             sections.append(f"### `{camel(base)}`\n\n**In plain words:** {item['plain']}\n")
     known = {normal(base) for base in bases}
-    omitted = [word for key in docs for word in re.findall(r"[A-Za-z_]\w*", key)
-               if normal(word) not in known]
-    lines = [BEGIN, "", *rows, "", "Not in this language: " + ", ".join(omitted), "",
-             "\n".join(sections), END]
+    omitted = [
+        word
+        for key in docs
+        for word in re.findall(r"[A-Za-z_]\w*", key)
+        if normal(word) not in known
+    ]
+    lines = [
+        BEGIN,
+        "",
+        *rows,
+        "",
+        "Not in this language: " + ", ".join(omitted),
+        "",
+        "\n".join(sections),
+        END,
+    ]
     return "\n".join(lines)
 
 
@@ -341,7 +371,9 @@ def left_out_text(protos: list[Proto]) -> str:
     """Return the list of header functions that the package does not wrap."""
     return "".join(
         f"{p.name}\t{PROPAGATE_REASON if p.kind == 'propagate' else 'the forms of this language come with its own task'}\n"
-        for p in sorted(protos, key=lambda p: p.name) if p.kind in ("propagate", "number_form"))
+        for p in sorted(protos, key=lambda p: p.name)
+        if p.kind in ("propagate", "number_form")
+    )
 
 
 def outputs(root: Path) -> dict[str, str]:

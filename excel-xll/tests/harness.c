@@ -53,6 +53,8 @@ static int coverage(const char *path, const char *header_suffix, const char *sym
         int i; int found = 0;
         size_t length;
         if (sscanf(line, "int32_t rm_hx_%127[a-z0-9_](", name) != 1 || strstr(line, "_f32(") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        /* The forms of this language come with its own task. */
+        if (strstr(line, "_ratio(") != NULL || strstr(line, "_i64(") != NULL) { continue; }
         length = strlen(name);
         if (header_suffix[0] != '\0') {
             const size_t suffix = strlen(header_suffix);
