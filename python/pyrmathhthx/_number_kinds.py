@@ -68,7 +68,7 @@ def _is_f32(value: object) -> bool:
 @cache
 def _prototype(c_name: str, layout: str, out: str) -> Any:
     function = getattr(load(), c_name)
-    kinds = {"x": RatioC if c_name.endswith("_ratio") else ctypes.c_int64, **_ARGUMENT}
+    kinds = {"x": RatioC if c_name.endswith("_ratio") else ctypes.c_int64} | _ARGUMENT
     order = layout
     if layout.startswith("a"):
         order = "a" + layout[-1] + layout[1:-1]

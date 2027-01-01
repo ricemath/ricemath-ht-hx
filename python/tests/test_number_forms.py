@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pyrmathhthx as hx
 import pytest
-from pyrmathhthx import _native, number_forms
+from pyrmathhthx import _errors, _native, number_forms
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
@@ -106,7 +106,7 @@ def test_denominator_zero_is_an_error() -> None:
     bad = number_forms._k.RatioC(1, 0)
     status = function(bad, _native.ctypes.byref(slot), _native.ctypes.byref(detail))
     with pytest.raises(hx.InvalidInputError):
-        hx._errors.check(status, detail)
+        _errors.check(status, detail)
 
 
 def test_value_above_the_range_of_f32() -> None:

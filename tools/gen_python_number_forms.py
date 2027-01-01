@@ -134,8 +134,7 @@ def build() -> str:
                 params, result = found[name][form]
                 out += ["", function(name, form, params, result)]
                 names.append(f"{name}_{form}")
-    out.append("")
-    out.append("FORMS = (" + "".join(f'\n    "{n}",' for n in names) + "\n)")
+    out.extend(("", "FORMS = (" + "".join(f'\n    "{n}",' for n in names) + "\n)"))
     out.append(
         "LEFT_OUT = {"
         + "".join(f'\n    "{k}": "{v}",' for k, v in left_out.items())
