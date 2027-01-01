@@ -4,10 +4,13 @@ package hthxcgo
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strconv"
 	"strings"
@@ -75,7 +78,7 @@ func sverifGroups(t *testing.T) []sverifGroup {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	var groups []sverifGroup
+	groups := make([]sverifGroup, 0, len(lines)-1)
 	for _, line := range lines[1:] {
 		var group sverifGroup
 		if err := json.Unmarshal([]byte(line), &group); err != nil {
@@ -126,13 +129,12 @@ func TestSverifCrossSurface(t *testing.T) {
 		TestSverifFreshPoints(t)
 		return
 	}
-	file, err := os.Open(path)
+	data, err := fs.ReadFile(os.DirFS(filepath.Dir(path)), filepath.Base(path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
 	groups, funcs := sverifGroups(t), sverifFunctions[float64]()
-	scan := bufio.NewScanner(file)
+	scan := bufio.NewScanner(bytes.NewReader(data))
 	count := 0
 	for scan.Scan() {
 		line := scan.Text()
@@ -147,50 +149,7 @@ func TestSverifCrossSurface(t *testing.T) {
 		if len(cells) != 8 {
 			t.Fatal("bad record")
 		}
-		index, err := strconv.Atoi(cells[2])
-		if err != nil {
-			t.Fatal(err)
-		}
-		var args []float64
-		for _, hex := range strings.Split(cells[4], ",") {
-			b, err := strconv.ParseUint(hex, 16, 64)
-			if err != nil {
-				t.Fatal(err)
-			}
-			args = append(args, math.Float64frombits(b))
-		}
-		precision := 1
-		if cells[1] == "f32" {
-			precision = 2
-		}
-		got, err := sverifCall(funcs[groups[index].Name][precision], args)
-		status, field := 0, "-"
-		var invalid *hthx.InvalidInputError
-		if errors.As(err, &invalid) {
-			status, field = 1, invalid.Name
-		} else if err != nil {
-			t.Fatal(err)
-		}
-		wantStatus, err := strconv.Atoi(cells[6])
-		if err != nil {
-			t.Fatal(err)
-		}
-		if status != wantStatus%256 || field != cells[7] {
-			t.Fatal(cells[3], status, field, cells[6:])
-		}
-		if status == 0 {
-			var bits []string
-			for _, value := range got {
-				bits = append(bits, strconv.FormatUint(math.Float64bits(value), 16))
-			}
-			var want []string
-			for _, value := range strings.Split(cells[5], ",") {
-				want = append(want, strings.TrimLeft(value, "0"))
-			}
-			if strings.Join(bits, ",") != strings.Join(want, ",") {
-				t.Fatal(cells[3], bits, want)
-			}
-		}
+		sverifRecord(t, cells, groups, funcs)
 		count++
 	}
 	if err := scan.Err(); err != nil {
@@ -198,5 +157,53 @@ func TestSverifCrossSurface(t *testing.T) {
 	}
 	if count != 7500 {
 		t.Fatal("wrong call count", count)
+	}
+}
+
+func sverifRecord(t *testing.T, cells []string, groups []sverifGroup, funcs map[string][3]any) {
+	t.Helper()
+	index, err := strconv.Atoi(cells[2])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var args []float64
+	for _, hex := range strings.Split(cells[4], ",") {
+		b, err := strconv.ParseUint(hex, 16, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		args = append(args, math.Float64frombits(b))
+	}
+	precision := 1
+	if cells[1] == "f32" {
+		precision = 2
+	}
+	got, err := sverifCall(funcs[groups[index].Name][precision], args)
+	status, field := 0, "-"
+	var invalid *hthx.InvalidInputError
+	if errors.As(err, &invalid) {
+		status, field = 1, invalid.Name
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	wantStatus, err := strconv.Atoi(cells[6])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status != wantStatus%256 || field != cells[7] {
+		t.Fatal(cells[3], status, field, cells[6:])
+	}
+	if status == 0 {
+		var bits []string
+		for _, value := range got {
+			bits = append(bits, strconv.FormatUint(math.Float64bits(value), 16))
+		}
+		var want []string
+		for _, value := range strings.Split(cells[5], ",") {
+			want = append(want, strings.TrimLeft(value, "0"))
+		}
+		if strings.Join(bits, ",") != strings.Join(want, ",") {
+			t.Fatal(cells[3], bits, want)
+		}
 	}
 }
