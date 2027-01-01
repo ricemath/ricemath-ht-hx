@@ -1,12 +1,23 @@
 !> Given the C header capi/include/ricemath_hx.h, when each function of it is looked up in
 !> src/ricemath_hx.f90, then it is a public procedure there or it is in the short list of
 !> functions with another Fortran name; a missing function is named and the test fails.
+!> Number forms listed in docs/language-coverage.md wait for their own language task,
+!> and are skipped only when the plain Fortran procedure is present.
 program test_coverage
   implicit none
   character(len=4096) :: dir
   character(len=1024) :: line
   character(len=64) :: name
   integer :: ios, unit, start, stop_at, missing, checked
+
+  if (.not. is_number_form('counterflow_effectiveness_f32')) error stop 'f32 form not recognized'
+  if (.not. is_number_form('counterflow_effectiveness_ratio')) error stop 'ratio form not recognized'
+  if (.not. is_number_form('counterflow_effectiveness_i64')) error stop 'integer form not recognized'
+  if (is_number_form('missing_procedure_ratio')) error stop 'form without a plain procedure was skipped'
+  if (is_number_form('missing_procedure_i64')) error stop 'integer without a plain procedure was skipped'
+  if (is_number_form('missing_procedure_f32')) error stop 'f32 without a plain procedure was skipped'
+  if (is_number_form('counterflow_effectiveness_unknown')) error stop 'unknown form was skipped'
+  if (is_number_form('counterflow_effectiveness')) error stop 'plain procedure was skipped'
 
   call get_environment_variable('RICEMATH_HT_HX_DATA', dir, status=ios)
   if (ios /= 0) error stop 'set RICEMATH_HT_HX_DATA to the tests/data folder'
@@ -22,9 +33,7 @@ program test_coverage
     if (start == 0 .or. line(1:1) == '/' .or. index(line, '(') == 0) cycle
     stop_at = index(line, '(')
     name = line(start + 7:stop_at - 1)
-    if (len_trim(name) > 4) then
-      if (name(len_trim(name) - 3:len_trim(name)) == '_f32') cycle
-    end if
+    if (is_number_form(trim(name))) cycle
     ! Other Fortran names: error_kind and error_kind_name are the kind and kind_name
     ! members of hx_error; version is hx_version.
     if (name == 'error_kind' .or. name == 'error_kind_name' .or. name == 'version') cycle
@@ -40,6 +49,23 @@ program test_coverage
   if (missing /= 0) error stop 'a function of the C header is not in the Fortran module'
 
 contains
+
+  logical function is_number_form(wanted)
+    character(len=*), intent(in) :: wanted
+    integer :: n, suffix
+    n = len_trim(wanted)
+    suffix = 0
+    is_number_form = .false.
+    if (n > 4) then
+      if (wanted(n - 3:n) == '_f32' .or. wanted(n - 3:n) == '_i64') suffix = 4
+    end if
+    if (n > 6) then
+      if (wanted(n - 5:n) == '_ratio') suffix = 6
+    end if
+    if (suffix == 0) return
+    ! The forms of this language come with its own task. Never hide a missing plain procedure.
+    is_number_form = is_public(wanted(:n - suffix))
+  end function is_number_form
 
   logical function is_public(wanted)
     character(len=*), intent(in) :: wanted
