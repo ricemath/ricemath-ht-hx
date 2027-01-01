@@ -1,1 +1,2 @@
 - Python package: add `name_ratio` and `name_i64` in `pyrmathhthx.number_forms`, written by `tools/gen_python_number_forms.py` from `docs/number-forms.tsv`; the plain and `_f32` functions are unchanged.
+- Generate static Python number-form signatures and preserve large call signatures through shared binding helpers; keep generated output clean under strict Ruff checks and test positional, keyword and default arguments.
