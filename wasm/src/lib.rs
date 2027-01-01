@@ -240,7 +240,7 @@ pub fn call_ratio(function: u32, args: &[i64], out: &mut Vec<f64>, exact: &mut V
     for name in &names {
         if is_whole(name) {
             // An i64 above 2^53 is not a whole number argument of the module: the plain call refuses it.
-            plain.push(args[at] as f64);
+            plain.push(u32::try_from(args[at]).map_or(f64::NAN, f64::from));
             at += 1;
         } else {
             let value = ratio_real(args[at], args[at + 1], name, is_exact).map_err(core)?;
@@ -250,8 +250,7 @@ pub fn call_ratio(function: u32, args: &[i64], out: &mut Vec<f64>, exact: &mut V
         }
     }
     if is_exact {
-        let [p, r] = [fractions[0], fractions[1]];
-        let value = hx::shell_f_correction_factor_ratio(p, r).map_err(core)?;
+        let value = hx::shell_f_correction_factor_ratio(fractions[0], fractions[1]).map_err(core)?;
         let overflow = || core(Error::NoValue { reason: "exact result does not fit a 64-bit ratio" });
         exact.push(i64::try_from(value.numer()).map_err(|_| overflow())?);
         exact.push(i64::try_from(value.denom()).map_err(|_| overflow())?);
