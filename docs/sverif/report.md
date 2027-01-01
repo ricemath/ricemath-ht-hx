@@ -36,7 +36,7 @@ The statement table describes the current audit. Earlier recheck sections retain
 | D1.1 | yes | Row HX-SVERIF-FIX-R2-5. `cargo public-api` is not available, so `d1_1_scope_functions_are_root_reexports` (tests/sverif.rs) reads src/lib.rs: the 22 scope functions are `pub fn` and in a root `pub use`. |
 | D1.2, D1.3 | yes | `d1_types_dependencies_and_version`: `pub use` of Arrangement, Rating, Error, Float; the 7 variants are built; Rating fields duty, t_hot_out, t_cold_out are read; `#[non_exhaustive]` on Arrangement and Error; InvalidInput, NoValue, NoConvergence; `Sealed` and the 10 constants in src/float.rs. The external-impl compile-fail check of D1.3 is not run (no compile-fail harness); the seal is checked by text only. |
 | D1.4, D1.5, D1.6, D1.7 | yes | `d1_4_spec_signatures_equal_public_fns` passes: 51 current spec names and signatures match 51 source functions. The original verification/binding-point audit covers 37 functions; this is not fresh numerical validation of every newer API. |
-| D1.8 | no | Export index supplied and MIT licence registered. `remaining_source_audit_is_current` checks `docs/sverif/source-audit.md`: every exported callable is classified; mechanical geometry and standalone conversion APIs fall outside the release goal. Those explicit scope gaps cannot be made implemented without extending that goal. |
+| D1.8 | no | Export index supplied and MIT licence registered; its text archive is checked by `upstream_reference_archive_rejects_modified_evidence`. `remaining_source_audit_is_current` checks `docs/sverif/source-audit.md`: every exported callable is classified; mechanical geometry and standalone conversion APIs fall outside the release goal. Those explicit scope gaps cannot be made implemented without extending that goal. |
 | D1.9 | yes | Fix row HX-SVERIF-FIX-R3-5: README.md ("What you can compute") says that plate correlations are absent from release 0.1 and that a plate exchanger in counterflow uses `counterflow_effectiveness` and `counterflow_ntu`, in parallel flow `parallel_flow_effectiveness` and `parallel_flow_ntu` (`d1_9_readme_says_plate_correlations_are_absent`). Finding F11 closed for D1.9. |
 | D1.10 | yes | `d1_10_d6_9_d7_4_source_hygiene`: no `todo!(` or `unimplemented!(` in src, capi/src, wasm/src. Module docs contain no "stub" (grep). |
 | D1.12 | no | F12: TOML inspection finds libm and num_core (the latter allowed by the 2026-12-25 exception), no dev-dependencies, and no package.publish field in version 0.1.2. The original publish=false clause is false; the passing test explicitly omits that clause. No publication action was performed or inferred. |
@@ -376,6 +376,38 @@ archive and checks that altered bytes raise an error. This adds an integrity
 check to the existing scope audit. The original 81 verification tests and 12
 flow tests passed again before adding this regression. Current F1 and F12
 limits remain as stated above; archiving the source does not close either one.
+
+Post-check commands and observed results (2027-01-01):
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
+  82 verification tests and 12 flow tests pass, with no failures or ignored tests;
+  the new integrity regression passes. The suite finishes in under one minute.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+  and `cargo fmt --all -- --check`: exit 0 after removing unnecessary raw-string
+  delimiters from the new test.
+- `ruff check tools/sverif/audit_sources.py`,
+  `ruff format --check tools/sverif/audit_sources.py`, and
+  `pyright tools/sverif/audit_sources.py`: exit 0; pyright reports zero errors
+  and warnings. `sh tools/lint.sh --all`: exit 0 for all supported languages.
+- Focused parts `tools/gate.d/25-sverif.sh` and
+  `tools/gate.d/26-sverif-open-findings.sh`: exit 0, with 570 nonfinite C
+  checks, 3107 f64 plus 3017 f32 C fixture rows, and 7500 exact cross-surface
+  calls. Both native and wasm release builds exit 0 before these checks.
+- `python3 -I tools/sverif/audit_sources.py --check`,
+  `python3 -I tools/parts.py --check`, and
+  `python3 -I tools/bibliography.py --check`: exit 0. The checked audit is
+  unchanged by the archive move.
+- `python3 -I tools/check_specs.py`: 20 specs and 51 implemented functions,
+  all consistent. `python3 -I tools/check_fixtures.py`: five files match.
+  `cargo build --offline --locked -j 2 --no-default-features`: exit 0.
+- Direct TOML inspection again finds version 0.1.2, libm and num_core,
+  no dev-dependencies, and no package.publish field: F12 remains open.
+- `mw-test tests/sverif.rs tests/flow.rs` fails before running tests because
+  the wrapper passes `--collect-only` to cargo. The successful direct Rust
+  invocation above is the fallback; the wrapper failure is not a test pass.
+
+The full gate remains reserved for factory merge tests. No current full-gate
+success is inferred from the focused checks.
 
 ## Current finding dispositions
 
