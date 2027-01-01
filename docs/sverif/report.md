@@ -236,3 +236,15 @@ Gate (recheck 3): `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`
 Closed findings: F2 to F11. Open findings: F1 (grade B). The lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: B 2026-12-07 680530c4ad112875643dbb06aea4d08589a89725
+
+## Repair evidence awaiting independent recheck
+
+HX-SVERIF-FIX-OPEN-FINDINGS adds the C argument-detail and independent C fixture
+reader checks, Python stub/signature and named-status checks, a public
+NoConvergence regression, and replay-bound/forward-grid checks. See the repair
+matrix in `docs/sverif/followups.md` for commands, counts, pending clauses and
+input limits. That matrix supersedes the historical missing-harness reasons only
+for the clauses it explicitly marks repaired. It assigns no grade and makes no
+new full-gate claim. In particular, the Go/cgo replay demonstrates that pure Go
+is not bit-identical at every fixture input; binding-only cross-surface evidence
+must distinguish Go cgo from the independent Go implementation.

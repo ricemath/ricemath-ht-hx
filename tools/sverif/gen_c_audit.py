@@ -44,7 +44,9 @@ def adapter(name: str, params: str) -> tuple[str, str]:
             out_type += "_f32"
         pair = name == "p_and_r" or name.endswith("_temperatures_at")
         output = "out[2]" if pair else "out"
-        lines.extend(["    {", f"        {out_type} {output};"])
+        lines.extend(
+            ["    if (single) {" if single else "    } else {", f"        {out_type} {output};"]
+        )
         args = []
         for kind, field in inputs:
             if kind == "double":
@@ -54,8 +56,6 @@ def adapter(name: str, params: str) -> tuple[str, str]:
                 args.append("arrangement" if kind == "int32_t" else "count")
         args.extend(["out" if pair else "&out", "detail"])
         suffix = "_f32" if single else ""
-        condition = "single" if single else "!single"
-        lines.append(f"        if ({condition}) {{")
         lines.append(f"            code = rm_hx_{name}{suffix}({', '.join(args)});")
         lines.append("            if (code == RM_HX_OK) {")
         values = ["out"]
@@ -69,8 +69,8 @@ def adapter(name: str, params: str) -> tuple[str, str]:
             f"                result[{i}] = {'(double)' if single else ''}{value};"
             for i, value in enumerate(values)
         )
-        lines.extend(["            }", "            return code;", "        }", "    }"])
-    lines.extend(["    return RM_HX_UNKNOWN_ERROR;", "}"])
+        lines.extend(["            }", "            return code;"])
+    lines.extend(["    }", "}"])
     names = ", ".join(f'"{field}"' for field in real)
     row = f'    {{"{name}", {len(real)}, {{{names}}}, audit_{name}}},'
     return "\n".join(lines), row
