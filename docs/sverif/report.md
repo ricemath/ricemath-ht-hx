@@ -438,6 +438,8 @@ Commands rerun after that repair:
 - `ruff check --config tools/lint/ruff-baseline.toml tools tests`: all checks
   passed. `python3 -I tools/lint/check_lints.py`: lint standard v1 is OK,
   with the existing two baseline exceptions unchanged.
+- `nice -n 10 sh tools/lint.sh --all`: exit 0 for all supported
+  languages, including Excel XLL.
 - `ruff format --check tools/sverif/audit_sources.py` and
   `pyright tools/sverif/audit_sources.py`: exit 0; zero typing errors or warnings.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
