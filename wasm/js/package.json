@@ -14,6 +14,8 @@
   "files": [
     "ht-hx.js",
     "ht-hx.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
     "ht-hx.wasm",
     "README.md",
     "LICENSE-MIT",

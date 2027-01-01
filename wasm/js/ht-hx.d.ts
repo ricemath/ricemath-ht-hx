@@ -1,3 +1,6 @@
+import type { Exact, Fraction, NumberForms } from './number-forms.js';
+export type { Exact, Fraction };
+
 /** Status codes: the C kinds of the core and the status of a refused call. */
 export const STATUS: Readonly<{
   OK: 0;
@@ -158,7 +161,7 @@ export interface Functions {
 }
 
 /** The functions of one precision. */
-export interface Precision extends Functions {
+export interface Precision extends Functions, NumberForms {
   /** Calls a function by its name; an unknown name throws status 100 and makes no call. */
   call(name: string, args: ArrayLike<number>): number | Peak | PR | Temperatures | Rating;
 }

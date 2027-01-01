@@ -1,6 +1,8 @@
 // JavaScript wrapper of the ht-hx WebAssembly module. ES module for Node 22 and browsers.
 // It computes nothing: every number comes from the module. A function number is found by its name.
 
+import { F32_FORMS, RATIO_FORMS } from './number-forms.js';
+
 /** Status codes: the C kinds of the core and the status of a call that the module refuses. */
 export const STATUS = Object.freeze({
   OK: 0,
@@ -90,6 +92,27 @@ const TABLE = [
 ];
 
 const DECODER = new TextDecoder();
+const I64_MIN = -(2n ** 63n);
+const I64_MAX = 2n ** 63n - 1n;
+
+/**
+ * Reads one real argument of a ratio form as two 64-bit parts.
+ * @param {any} a A bigint or a `{ num, den }` with bigint parts.
+ * @param {string} input Argument name.
+ * @param {string} name Function name.
+ * @returns {[bigint, bigint]} Numerator and denominator.
+ */
+function ratioParts(a, input, name) {
+  const bad = (/** @type {string} */ reason) => new HtHxError(STATUS.INVALID_INPUT, 'invalid_input', input, reason, name);
+  const parts = typeof a === 'bigint' ? [a, 1n] : isObject(a) ? [a.num, a.den] : [];
+  if (parts.length !== 2 || typeof parts[0] !== 'bigint' || typeof parts[1] !== 'bigint') {
+    throw bad('a ratio argument must be a bigint or { num, den } with bigint parts');
+  }
+  for (const part of parts) {
+    if (part < I64_MIN || part > I64_MAX) throw bad('a bigint must be in the range of a 64-bit integer');
+  }
+  return /** @type {[bigint, bigint]} */ (parts);
+}
 
 /**
  * Makes the precision object of one call export.
@@ -124,7 +147,7 @@ function precision(x, callName, numbers, callUName) {
    * @param {ArrayLike<number>} args The arguments, in call order.
    * @returns {number[]} The result values.
    */
-  const raw = (name, args) => {
+  const raw = (name, args, callExport = callName) => {
     const number = numbers.get(name);
     if (number === undefined) {
       throw new HtHxError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name', String(name));
@@ -134,7 +157,7 @@ function precision(x, callName, numbers, callUName) {
     if (at === 0 && count > 0) throw fail(STATUS.BAD_CALL, name);
     const view = new Float64Array(memory.buffer, at, count);
     for (let i = 0; i < count; i += 1) view[i] = Number(args[i]);
-    const status = fn(callName)(number);
+    const status = fn(callExport)(number);
     if (status !== 0) throw fail(status, name);
     const out = new Float64Array(memory.buffer, fn('rm_hx_wasm_result_ptr')(), fn('rm_hx_wasm_result_len')());
     return Array.from(out);
@@ -162,6 +185,35 @@ function precision(x, callName, numbers, callUName) {
       // The plain path first: a record is looked for only when an argument is not a number.
       if (!args.some(isObject)) return api.call(name, args);
       return uncertainCall(row, args, rawU);
+    };
+  }
+  // The f32 and ratio forms come from the generated tables.
+  for (const [member, name, argText] of F32_FORMS) {
+    const names = argText.split(' ');
+    api[member] = (/** @type {number[]} */ ...args) => {
+      const rounded = args.map((a, i) => (WHOLE.has(names[i]) ? a : Math.fround(Number(a))));
+      return shape(name, raw(name, rounded, 'rm_hx_wasm_call_f32').map(Math.fround));
+    };
+  }
+  for (const [member, name, argText, kind] of RATIO_FORMS) {
+    const names = argText.split(' ');
+    api[member] = (/** @type {any[]} */ ...args) => {
+      if (args.length !== names.length) throw new HtHxError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count', name);
+      /** @type {bigint[]} */ const packed = [];
+      names.forEach((n, i) => {
+        if (WHOLE.has(n)) packed.push(BigInt(Number.isSafeInteger(args[i]) ? args[i] : -1));
+        else packed.push(...ratioParts(args[i], n, name));
+      });
+      const at = fn('rm_hx_wasm_args_i64')(packed.length);
+      if (at === 0 && packed.length > 0) throw fail(STATUS.BAD_CALL, name);
+      new BigInt64Array(memory.buffer, at, packed.length).set(packed);
+      const status = fn('rm_hx_wasm_call_ratio')(numbers.get(name));
+      if (status !== 0) throw fail(status, name);
+      if (kind === 'exact') {
+        const [num, den] = new BigInt64Array(memory.buffer, fn('rm_hx_wasm_exact_ptr')(), 2);
+        return Object.freeze({ num, den });
+      }
+      return shape(name, Array.from(new Float64Array(memory.buffer, fn('rm_hx_wasm_result_ptr')(), fn('rm_hx_wasm_result_len')())));
     };
   }
   return Object.freeze(api);
