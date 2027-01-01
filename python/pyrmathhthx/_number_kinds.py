@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from functools import cache
-from typing import Any, cast
+from typing import Any, Literal, cast, overload
 
 from pyrmathhthx import _functions
 from pyrmathhthx._errors import check
@@ -81,6 +81,32 @@ def _prototype(c_name: str, layout: str, out: str) -> tuple[Callable[..., int], 
     return function, last
 
 
+@overload
+def _call(name: str, form: str, layout: str, args: tuple[Any, ...], out: Literal["d"]) -> float: ...
+
+
+@overload
+def _call(
+    name: str, form: str, layout: str, args: tuple[Any, ...], out: Literal["q"]
+) -> Fraction: ...
+
+
+@overload
+def _call(
+    name: str, form: str, layout: str, args: tuple[Any, ...], out: Literal["R"]
+) -> _functions.Rating: ...
+
+
+@overload
+def _call(
+    name: str, form: str, layout: str, args: tuple[Any, ...], out: Literal["P", "K"]
+) -> tuple[float, float]: ...
+
+
+@overload
+def _call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> object: ...
+
+
 def _call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> object:
     """Call the plain, f32, ratio or integer form by the types of the real arguments."""
     _reject_bool(args)
@@ -110,16 +136,16 @@ def _call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) ->
 
 
 def _result(slot: object, out: str) -> object:
-    slot = cast("Any", slot)
+    native = cast("Any", slot)
     if out == "q":
-        return Fraction(slot.num, slot.den)
+        return Fraction(native.num, native.den)
     if out == "R":
-        return _functions.Rating(slot.duty, slot.t_hot_out, slot.t_cold_out)
+        return _functions.Rating(native.duty, native.t_hot_out, native.t_cold_out)
     if out == "K":
-        return (slot.ntu, slot.effectiveness)
+        return (native.ntu, native.effectiveness)
     if out == "P":
-        return (slot[0], slot[1])
-    return slot.value
+        return (native[0], native[1])
+    return native.value
 
 
 def _make(name: str, form: str, params: str, layout: str, out: str) -> Callable[..., object]:
