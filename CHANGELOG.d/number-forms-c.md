@@ -1,1 +1,2 @@
 - Added generated C integer and ratio forms from the number-form index, with checked integer conversion and exact ratio outputs.
+- Accept the deferred C ratio and integer forms in Fortran coverage only when the plain procedure exists; check unknown forms and missing plain procedures.
