@@ -2931,3 +2931,29 @@ fn d7_6_forward_grids_and_argument_errors() {
         }
     }
 }
+
+/// D1.8, D6.6, D7.2, D7.3: every scope gap and sampled source expression stays explicit.
+#[test]
+fn remaining_source_audit_is_current() {
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/audit_sources.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let audit = repo_file("docs/sverif/source-audit.md");
+    for clause in [
+        "D1.8",
+        "D6.6",
+        "D7.2",
+        "D7.3",
+        "scope gap",
+        "tests/flow.rs:",
+    ] {
+        assert!(audit.contains(clause), "missing audit clause {clause}");
+    }
+}
