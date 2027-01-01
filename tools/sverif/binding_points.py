@@ -8,10 +8,10 @@ under test is loaded. Oracle definitions are the existing routes in fresh_points
 from __future__ import annotations
 
 import argparse
-import json
 import importlib
-import sys
+import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
