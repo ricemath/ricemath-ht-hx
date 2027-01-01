@@ -64,8 +64,9 @@ def check(single: bool) -> None:
                     if count == 1 or c == 1:
                         limit = count * e / (1 + (count - 1) * e) if c == 1 else e
                     else:
-                        rho = ((1 - e * c) / (1 - e)) ** count
-                        limit = (rho - 1) / (rho - c)
+                        d = 1 - c
+                        rho_minus_one = math.expm1(count * math.log1p(e / (1 - e) * d))
+                        limit = rho_minus_one / (rho_minus_one + d)
                 else:
                     limit = 1
                 assert abs(expected - limit) <= 1024 * eps * max(1, abs(limit)), (
