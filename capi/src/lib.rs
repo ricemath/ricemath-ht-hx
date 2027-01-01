@@ -1153,3 +1153,21 @@ mod tests {
         layout!(f32, 12, 4, 8);
     }
 }
+
+#[cfg(test)]
+mod number_form_tests {
+    use super::RmRatio;
+    use ricemath_ht_hx::Fraction;
+
+    #[test]
+    fn exact_output_must_fit_both_c_fields() {
+        assert_eq!(
+            RmRatio::from_fraction(Fraction::new(2, 4).unwrap()),
+            Ok(RmRatio { num: 1, den: 2 })
+        );
+        assert!(RmRatio::from_fraction(Fraction::from_int(i128::from(i64::MAX) + 1)).is_err());
+        assert!(
+            RmRatio::from_fraction(Fraction::new(1, i128::from(i64::MAX) + 1).unwrap()).is_err()
+        );
+    }
+}

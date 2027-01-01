@@ -220,8 +220,8 @@ def outputs() -> dict[str, str]:
         "use super::{RmHxErrorDetail, RmHxPeak, RmHxRating, RmRatio, call, finish};\n"
     )
     tests = BANNER + "//! Indexed C number-form examples and boundaries.\n"
+    tests += "use c::number_forms as forms;\nuse ricemath_ht_hx_capi as c;\n"
     tests += "use ricemath_ht_hx_capi::{RmHxPeak, RmHxRating, RmRatio};\n"
-    tests += "use ricemath_ht_hx_capi as c;\nuse c::number_forms as forms;\n"
     declarations = []
     for row, params, out in inputs():
         tests += rust_test(row, params, out)
