@@ -61,7 +61,8 @@ def python_call(name: str, args: list[float], *, single: bool) -> tuple[int, str
         out = getattr(hx, name + ("_f32" if single else ""))(*values)
     except _errors.HtHxError as error:
         return error.status, error.name or "-", []
-    if dataclasses.is_dataclass(out) and not isinstance(out, type):
+    assert not isinstance(out, type), "binding must return a value, not a type"
+    if dataclasses.is_dataclass(out):
         result = list(dataclasses.astuple(out))
     elif isinstance(out, tuple):
         result = list(out)
