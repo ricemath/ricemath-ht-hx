@@ -7,8 +7,7 @@ only becomes shorter. The tool `tools/check_language_functions.py` checks both, 
 
 | language | function | reason |
 | -------- | -------- | ------ |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_i64 | JavaScript has one number type for whole inputs: a whole real input goes to the ratio form as a bigint, so there is no second integer form |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
