@@ -2495,6 +2495,42 @@ All numeric results are Python floats at both precisions.
 Functions return a `float`, a tuple of two floats, or a `Rating`.
 Rounding can put an input on a forbidden limit. Keep targets below that limit after rounding.
 
+The module `pyrmathhthx.number_forms` has two more forms of each function. Its files are written by
+`tools/gen_python_number_forms.py` from `docs/number-forms.tsv`.
+
+- `name_ratio` takes `int` and `fractions.Fraction` values and sends them to the library as exact
+  ratios. A function with an exact result returns a `Fraction`; the others return a `float`.
+- `name_i64` takes `int` values only and sends them as 64-bit integers.
+- A `float` beside an `int` or a `Fraction` sends the call to the plain function. An `int` that a
+  `float` cannot hold (more than 2**53) is then an `OverflowError`. A `bool` is a `TypeError`.
+- If all real arguments are `numpy.float32`, the `_f32` function runs. Numpy is not imported by
+  this package.
+
+```python
+from fractions import Fraction
+
+from pyrmathhthx import number_forms as nf
+
+print(nf.counterflow_effectiveness_ratio(Fraction(1, 2), Fraction(1, 4)))
+print(nf.shell_f_correction_factor_ratio(Fraction(1, 2), 1))
+print(nf.phase_change_effectiveness_i64(1))
+try:
+    nf.counterflow_effectiveness_ratio(2**53 + 1, 0.5)
+except OverflowError as error:
+    print("error:", error)
+```
+
+```text
+0.37758892644257075
+1
+0.6321205588285577
+error: 9007199254740993 cannot be held by a float
+```
+
+These functions have no `_ratio` or `_i64` form: `p_and_r_batch` (it takes lists, and the C form has
+no list input), `batch_kernel` (no real number), `ua_from_temperatures` and
+`mean_temperature_difference` (no such form in the table).
+
 ## Accuracy
 
 For equal inputs, Python results have the same bits as the underlying library results.
