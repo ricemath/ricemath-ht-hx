@@ -6,3 +6,4 @@ The regenerated diff changes exactly three Ada gate assertion entries; all 80 SV
 All 113 gate-prerequisite Node tests pass; audit --check and git diff --check pass. Ada regression tests have passed seven checks and are completing the example; language lint remains in progress.
 All focused Rust regressions finished successfully: 80 SVERIF, 8 Ada gate, 8 lint-script, and 1 gate-scope tests. The full language lint has completed wasm, C, Go, R, Java, C#, Fortran, and COBOL; waiting for the remaining languages.
 Language lint has also passed Perl, Ada, MATLAB, and Excel. No further source changes are needed; waiting for the remaining lint workers before final hand-in.
+Completed: regenerated the three stale audit assertions; all 97 focused Rust tests, all 113 Node tests, audit --check, diff --check, and sh tools/lint.sh --all pass. The full gate was not run, as required by the session instructions.
