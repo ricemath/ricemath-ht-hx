@@ -234,3 +234,47 @@ field. It requires the `END` count and coverage of all 50 functions in each prec
 then compares three named members with `call`. At most 20 row differences are printed.
 Both scripts accept a module path as their first argument; replay accepts the native
 result path as its second argument. Defaults are the paths produced by the gate.
+
+## Explicit names in the original verification scope
+
+The grouped function-number rows above expand to these names. Each also has an
+f32 call through `f32.call(name, args)`; status and argument details use the C
+mapping described under Module ABI.
+
+- `crossflow_cmax_mixed_effectiveness`
+- `crossflow_cmin_mixed_effectiveness`
+- `crossflow_both_mixed_effectiveness`
+- `crossflow_cmax_mixed_ntu`
+- `crossflow_cmin_mixed_ntu`
+- `crossflow_both_mixed_peak`
+- `crossflow_both_mixed_ntu`
+- `crossflow_unmixed_effectiveness`
+- `crossflow_unmixed_effectiveness_approx`
+- `crossflow_unmixed_ntu`
+- `counterflow_ntu`
+- `parallel_flow_ntu`
+- `phase_change_ntu`
+- `shell_tube_correction_factor`
+- `shell_tube_max_p`
+- `correction_factor`
+- `log_mean_temperature_difference`
+- `counterflow_lmtd`
+- `parallel_flow_lmtd`
+- `p_and_r`
+- `mean_temperature_difference`
+- `ua_from_temperatures`
+- `shell_tube_effectiveness`
+- `shell_tube_ntu`
+- `series_counterflow_effectiveness`
+- `series_counterflow_unit_effectiveness`
+- `series_parallel_effectiveness`
+- `series_parallel_unit_effectiveness`
+- `counterflow_effectiveness`
+- `parallel_flow_effectiveness`
+- `phase_change_effectiveness`
+- `counterflow_temperatures_at`
+- `parallel_flow_temperatures_at`
+- `effectiveness`
+- `rate`
+- `ntu`
+- `size_ua`
