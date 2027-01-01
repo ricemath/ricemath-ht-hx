@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import re
 from pathlib import Path
 
@@ -18,7 +19,13 @@ OUT = ROOT / "docs/sverif/source-audit.md"
 
 def upstream_names() -> list[str]:
     """Read only export/function names; never import upstream code or its dependencies."""
-    tree = ast.parse((ROOT / "docs/sources/sverif/ht-hx.py").read_text())
+    # The supplied source is archived as text, never imported or executed.
+    snapshot = (ROOT / "docs/sources/sverif/ht-hx.py.txt").read_bytes()
+    if hashlib.sha256(snapshot).hexdigest() != (
+        "ec3d6a9d296328b2754efe250a3019d3ccba03efc04bf613e730a52720d7ca5c"
+    ):
+        raise ValueError("upstream source snapshot differs from the supplied evidence")
+    tree = ast.parse(snapshot.decode("utf-8"))
     exports = next(
         ast.literal_eval(node.value)
         for node in tree.body

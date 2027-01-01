@@ -1,0 +1,1 @@
+- Preserve the supplied verification source snapshot as a byte-identical text archive, validate its SHA-256 before auditing export names, and recheck the grade and closed findings without changing library code.
