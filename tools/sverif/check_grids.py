@@ -36,7 +36,9 @@ def asymptote(fn: str, c: float, variant: str) -> float:
     return 1.0
 
 
-def inverse_row(fn: str, row: dict[str, str], targets: list[dict[str, str]], eps: float) -> int:
+def inverse_row(
+    fn: str, row: dict[str, str], targets: list[dict[str, str]], eps: float
+) -> int | None:
     """Return one only for a missing target justified by the 1024-epsilon cutoff."""
     n = float(row["a1"])
     c = float(row["a2"]) if row["a2"] != "-" else 0
@@ -49,7 +51,7 @@ def inverse_row(fn: str, row: dict[str, str], targets: list[dict[str, str]], eps
         ns = tuple(map(rounded, (1e-8, 0.01, 0.5, 1, 3, 10, 50)))
         cs = tuple(map(rounded, (0, 0.25, 0.5, 0.9, 1 - 2**-20, 1)))
         if n not in ns or c not in cs:
-            return 0
+            return None
     expected = rounded(float(row["o"]))
     # Forward f32 fixtures round NTU first; inverse targets use the original
     # NTU grid. The resulting target can differ by one f32 ulp.
@@ -85,7 +87,10 @@ def inverse_grids(rows: list[dict[str, str]], eps: float) -> tuple[int, int]:
                 continue
             if not 0 < float(row["a1"]) <= 50:
                 continue
-            omitted += inverse_row(fn, row, targets, eps)
+            missing = inverse_row(fn, row, targets, eps)
+            if missing is None:
+                continue
+            omitted += missing
             checked += 1
         for c in {r["a2"] for r in targets if r["error"] == "-"}:
             for boundary in (0, 1):

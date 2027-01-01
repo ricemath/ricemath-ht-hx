@@ -128,7 +128,7 @@ def main() -> None:
                 records.append(record(index, name, row["args"], single=single, at=f"{name}:{i}"))
         kinds = _native.PROTOTYPES["rm_hx_" + name].split(">")[0]
         for position, kind in enumerate(kinds):
-            if kind != "d" or len(bad) >= 50:
+            if kind != "d" or len(bad) >= 45:
                 continue
             values = rows[0]["args"].copy()
             values[position] = float("nan")
@@ -137,6 +137,18 @@ def main() -> None:
                 assert c_call(name, values, single=single)[0] % 256 == 1
                 records.append(record(index, name, values, single=single, at=f"bad:{len(bad)}"))
             bad.append((name, position))
+    for name, values in (
+        ("counterflow_ntu", [1.0, 0.5]),
+        ("phase_change_ntu", [1.0]),
+        ("parallel_flow_ntu", [0.9, 0.5]),
+        ("shell_tube_ntu", [1.0, 0.5, 1.0]),
+        ("crossflow_cmax_mixed_ntu", [1.0, 0.5]),
+    ):
+        index = next(i for i, group in enumerate(groups) if group["name"] == name)
+        for single in (False, True):
+            assert c_call(name, values, single=single)[0] % 256 == 2
+            records.append(record(index, name, values, single=single, at=f"bad:{len(bad)}"))
+        bad.append((name, -1))
     assert len(bad) == 50
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "calls.tsv"
