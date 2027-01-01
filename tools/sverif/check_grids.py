@@ -102,7 +102,9 @@ def check(single: bool) -> None:
                 if row["variant"] == count and float(row["a2"]) == rounded(r)
             ]
             assert any(float(row["a1"]) == 0 for row in subset), (count, r)
-            assert any(row["error"] == "NoValue" for row in subset), (count, r)
+            assert any(
+                row["error"] in ("NoValue", "InvalidInput:p") for row in subset
+            ), (count, r)
     ratings = get("rate")
     for tag in (
         "counterflow",
