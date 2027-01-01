@@ -62,7 +62,8 @@ NEUTRAL = (
     "AGENTS.md",
     "README.md",
 )
-# A change only in these paths runs the Rust steps; src/ and capi/ are not here and run the whole gate.
+# A change only in these paths runs the Rust steps.
+# src/ and capi/ are not here and run the whole gate.
 RUST = "rust"
 RUST_FOLDERS = ("tests/",)
 # Gate parts, gap lists and lint files: the file name says the language, or the file is not known.
@@ -80,6 +81,16 @@ def owner(name: str) -> str | None:
         return RUST
     if name.startswith(NAMED):
         return named(name)
+    found = language_of(name)
+    if found:
+        return found
+    if re.fullmatch(r"docs/.+\.md", name) and not name.startswith("docs/sources/"):
+        return ""
+    return None
+
+
+def language_of(name: str) -> str | None:
+    """Return the language whose folder or own file the name is in, else None."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -87,8 +98,6 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    if re.fullmatch(r"docs/.+\.md", name) and not name.startswith("docs/sources/"):
-        return ""
     return None
 
 
@@ -192,7 +201,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and RUST not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
