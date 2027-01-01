@@ -28,18 +28,14 @@ def bits(x: float) -> str:
     return struct.pack(">d", x).hex()
 
 
-def c_call(
-    name: str, args: list[float], *, single: bool
-) -> tuple[int, str, list[float]]:
+def c_call(name: str, args: list[float], *, single: bool) -> tuple[int, str, list[float]]:
     """Call the declared C ABI directly, without the Python public wrapper."""
     symbol = "rm_hx_" + name + ("_f32" if single else "")
     kinds, output = _native.PROTOTYPES[symbol].split(">")
     values = [int(a) if k in "iu" else a for k, a in zip(kinds, args, strict=True)]
     out = KINDS[output]()
     detail = _native.ErrorDetail()
-    status = getattr(_native.load(), symbol)(
-        *values, ctypes.byref(out), ctypes.byref(detail)
-    )
+    status = getattr(_native.load(), symbol)(*values, ctypes.byref(out), ctypes.byref(detail))
     if status:
         return status, detail.field.decode() or "-", []
     if output in "Rr":
@@ -53,9 +49,7 @@ def c_call(
     return 0, "-", result
 
 
-def python_call(
-    name: str, args: list[float], *, single: bool
-) -> tuple[int, str, list[float]]:
+def python_call(name: str, args: list[float], *, single: bool) -> tuple[int, str, list[float]]:
     """Use the public Python argument order and result types."""
     symbol = "rm_hx_" + name + ("_f32" if single else "")
     kinds = _native.PROTOTYPES[symbol].split(">")[0]
@@ -131,9 +125,7 @@ def main() -> None:
                     values, expected, row["bounds"][int(single)], strict=True
                 ):
                     assert abs(got - want) <= bound, (name, i, single, got, want, bound)
-                records.append(
-                    record(index, name, row["args"], single=single, at=f"{name}:{i}")
-                )
+                records.append(record(index, name, row["args"], single=single, at=f"{name}:{i}"))
         kinds = _native.PROTOTYPES["rm_hx_" + name].split(">")[0]
         for position, kind in enumerate(kinds):
             if kind != "d" or len(bad) >= 50:
@@ -143,9 +135,7 @@ def main() -> None:
             # Both precisions must classify the same bad real argument.
             for single in (False, True):
                 assert c_call(name, values, single=single)[0] % 256 == 1
-                records.append(
-                    record(index, name, values, single=single, at=f"bad:{len(bad)}")
-                )
+                records.append(record(index, name, values, single=single, at=f"bad:{len(bad)}"))
             bad.append((name, position))
     assert len(bad) == 50
     with tempfile.TemporaryDirectory() as folder:
@@ -163,7 +153,6 @@ def main() -> None:
                 "/usr/bin/env",
                 "node",
                 "tools/sverif/cross_surface.mjs",
-                str(args.wasm),
             ],
             cwd=ROOT,
             env=env,

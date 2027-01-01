@@ -20,9 +20,7 @@ OUT = ROOT / "tests/sverif/generated/binding_points.jsonl"
 
 def names() -> list[str]:
     """Read the original 37 function numbers used by wasm and the Perl replay."""
-    source = (
-        (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:")[1]
-    )
+    source = (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:")[1]
     return re.findall(r'c"(\w+)"', source.split("];", 1)[0])[:37]
 
 
@@ -55,12 +53,13 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
     if thermal is not None:
         return thermal
     variant = "-"
-    if name == "phase_change_effectiveness":
-        x = (n,)
-    elif name == "phase_change_ntu":
-        x = (e,)
-    elif name == "crossflow_both_mixed_peak":
-        x = (c,)
+    scalar = {
+        "phase_change_effectiveness": (n,),
+        "phase_change_ntu": (e,),
+        "crossflow_both_mixed_peak": (c,),
+    }
+    if name in scalar:
+        x = scalar[name]
     elif name == "shell_tube_max_p":
         variant, x = str(count), (c,)
     elif name in ("mean_temperature_difference", "ua_from_temperatures"):
@@ -88,9 +87,7 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
     return variant, x, c_arguments(name, variant, x, count)
 
 
-def c_arguments(
-    name: str, variant: str, x: tuple[float, ...], count: int
-) -> list[float]:
+def c_arguments(name: str, variant: str, x: tuple[float, ...], count: int) -> list[float]:
     """Map independent oracle coordinates to the declared ABI argument layout."""
     args = list(x)
     if name.startswith(("shell_tube_", "series_")):
@@ -116,9 +113,7 @@ def values(name: str, variant: str, x: tuple[float, ...]) -> list[float]:
         return [float(fn(variant, *(fp.mp.mpf(a) for a in x)))]
     variants = [variant]
     if name == "rate":
-        variants = [
-            f"{variant}/{field}" for field in ("duty", "t_hot_out", "t_cold_out")
-        ]
+        variants = [f"{variant}/{field}" for field in ("duty", "t_hot_out", "t_cold_out")]
     elif name in ("p_and_r", "crossflow_both_mixed_peak"):
         variants = ["0", "1"]
     elif name.endswith("temperatures_at"):
@@ -144,9 +139,7 @@ def generate() -> str:
         rows = []
         for i in range(100):
             variant, x, args = inputs(name, i)
-            assert all(
-                fp.key(name, variant, x, single=s) not in seen for s in (False, True)
-            )
+            assert all(fp.key(name, variant, x, single=s) not in seen for s in (False, True))
             x32 = tuple(fp.f32(a) for a in x)
             v32 = fp.single_variant(name, variant)
             o, o32 = values(name, variant, x), values(name, v32, x32)

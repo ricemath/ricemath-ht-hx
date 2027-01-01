@@ -166,7 +166,7 @@ func sverifRecord(t *testing.T, cells []string, groups []sverifGroup, funcs map[
 	if err != nil {
 		t.Fatal(err)
 	}
-	var args []float64
+	args := make([]float64, 0, strings.Count(cells[4], ",")+1)
 	for _, hex := range strings.Split(cells[4], ",") {
 		b, err := strconv.ParseUint(hex, 16, 64)
 		if err != nil {
@@ -194,11 +194,11 @@ func sverifRecord(t *testing.T, cells []string, groups []sverifGroup, funcs map[
 		t.Fatal(cells[3], status, field, cells[6:])
 	}
 	if status == 0 {
-		var bits []string
+		bits := make([]string, 0, len(got))
 		for _, value := range got {
 			bits = append(bits, strconv.FormatUint(math.Float64bits(value), 16))
 		}
-		var want []string
+		want := make([]string, 0, strings.Count(cells[5], ",")+1)
 		for _, value := range strings.Split(cells[5], ",") {
 			want = append(want, strings.TrimLeft(value, "0"))
 		}

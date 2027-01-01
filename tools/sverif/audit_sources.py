@@ -42,10 +42,7 @@ def scope(name: str) -> str:
         "temperature_effectiveness_basic",
     ):
         return "represented: flow, inverse, rating and shell correction families (D1.1-D1.7)"
-    if (
-        name.startswith(("NTU_from_P_", "temperature_effectiveness_"))
-        or name == "P_NTU_method"
-    ):
+    if name.startswith(("NTU_from_P_", "temperature_effectiveness_")) or name == "P_NTU_method":
         return (
             "Later: additional P-NTU arrangements, plates and air coolers; no promise"
             " of identical upstream signatures"
@@ -63,9 +60,7 @@ def scope(name: str) -> str:
 
 def original_names() -> list[str]:
     """Use the exact original binding inventory without importing the binding."""
-    source = (
-        (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:")[1]
-    )
+    source = (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:")[1]
     return re.findall(r'c"(\w+)"', source.split("];", 1)[0])[:37]
 
 
@@ -86,9 +81,7 @@ def assertions(text: str) -> list[tuple[int, str, str]]:
         while end < len(text) and depth:
             depth += (masked[end] == "(") - (masked[end] == ")")
             end += 1
-        functions = re.findall(
-            r"\bfn\s+(\w+)\s*(?:<[^;{}]*>)?\s*\(", text[: match.start()]
-        )
+        functions = re.findall(r"\bfn\s+(\w+)\s*(?:<[^;{}]*>)?\s*\(", text[: match.start()])
         fn = functions[-1] if functions else "module"
         expr = " ".join(text[match.start() : end].split()).replace("|", "&#124;")
         result.append((text[: match.start()].count("\n") + 1, fn, expr))
@@ -145,17 +138,10 @@ def generate() -> str:
         "docs/wasm.md",
     ):
         text = (ROOT / path).read_text()
-        tokens = {
-            re.sub(r"[^a-z0-9]", "", token.lower())
-            for token in re.findall(r"[\w]+", text)
-        }
-        missing = [
-            name for name in original_names() if name.replace("_", "") not in tokens
-        ]
+        tokens = {re.sub(r"[^a-z0-9]", "", token.lower()) for token in re.findall(r"[\w]+", text)}
+        missing = [name for name in original_names() if name.replace("_", "") not in tokens]
         lines.append(
-            f"| {path} | {37 - len(missing)} | "
-            + ", ".join(f"`{name}`" for name in missing)
-            + " |"
+            f"| {path} | {37 - len(missing)} | " + ", ".join(f"`{name}`" for name in missing) + " |"
         )
     lines += [
         "",

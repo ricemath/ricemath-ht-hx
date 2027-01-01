@@ -36,15 +36,13 @@ def asymptote(fn: str, c: float, variant: str) -> float:
     return 1.0
 
 
-def inverse_row(
-    fn: str, row: dict[str, str], targets: list[dict[str, str]], eps: float
-) -> int:
+def inverse_row(fn: str, row: dict[str, str], targets: list[dict[str, str]], eps: float) -> int:
     """Return one only for a missing target justified by the 1024-epsilon cutoff."""
     n = float(row["a1"])
     c = float(row["a2"]) if row["a2"] != "-" else 0
     single = eps == 2**-23
 
-    def rounded(x):
+    def rounded(x: float) -> float:
         return struct.unpack("f", struct.pack("f", x))[0] if single else x
 
     if fn == "crossflow_unmixed_ntu":
@@ -105,8 +103,7 @@ def remaining_grids(rows: list[dict[str, str]], eps: float) -> None:
     for a in (1e-3, 1, 50, 1e6):
         for ratio in (1, 1 + 2**-30, 1 + 1e-6, 1.001, 1.5, 2, 2.5, 10, 1e4):
             assert any(
-                float(r["a1"]) == rounded(a) and float(r["a2"]) == rounded(a * ratio)
-                for r in lmtd
+                float(r["a1"]) == rounded(a) and float(r["a2"]) == rounded(a * ratio) for r in lmtd
             ), (a, ratio)
     correction_grid(rows, eps)
     ratings = [r for r in rows if r["function"] == "rate"]
@@ -139,14 +136,11 @@ def correction_grid(rows: list[dict[str, str]], eps: float) -> None:
             ]
             assert subset, (count, r)
             for fraction in (0, 1e-6, 0.1, 0.3, 0.5, 0.7, 0.9, 0.99, 1 - 2**-16, 1.001):
-                expected = (
-                    min(limit * fraction, 1) if fraction <= 1 else limit * fraction
-                )
+                expected = min(limit * fraction, 1) if fraction <= 1 else limit * fraction
                 if eps == 2**-23:
                     expected = struct.unpack("f", struct.pack("f", expected))[0]
                 assert any(
-                    abs(float(row["a1"]) - expected) <= 8 * eps * abs(expected)
-                    for row in subset
+                    abs(float(row["a1"]) - expected) <= 8 * eps * abs(expected) for row in subset
                 ), (count, r, fraction, expected)
             assert any(row["error"] in ("NoValue", "InvalidInput:p") for row in subset)
 
@@ -156,9 +150,7 @@ def check(*, single: bool) -> None:
     path = ROOT / "tests/fixtures" / ("values_f32.tsv" if single else "values.tsv")
     with path.open() as source:
         rows = list(
-            csv.DictReader(
-                (line for line in source if not line.startswith("#")), delimiter="\t"
-            )
+            csv.DictReader((line for line in source if not line.startswith("#")), delimiter="\t")
         )
     assert len({row["function"] for row in rows}) == 22
     eps = 2 ** (-23 if single else -52)
