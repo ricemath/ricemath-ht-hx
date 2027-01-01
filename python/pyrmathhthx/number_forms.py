@@ -638,29 +638,27 @@ FORMS = (
 )
 LEFT_OUT = {
     "p_and_r_batch_ratio": (
-        "no binding in this package: the function takes a list, and the C form has no list "
-        "input"
+        "no binding in this package: the function takes a list, and the C form has no list input"
     ),
     "p_and_r_batch_i64": (
-        "no binding in this package: the function takes a list, and the C form has no list "
-        "input"
+        "no binding in this package: the function takes a list, and the C form has no list input"
     ),
     "batch_kernel_ratio": "no real number",
     "batch_kernel_i64": "no real number",
     "mean_temperature_difference_ratio": (
-        "ratio: generator imports Arrangement from the parent module, which has no such "
-        "import; integer: requires the unavailable ratio form"
+        "ratio: generator imports Arrangement from the parent module, which has no such import; "
+        "integer: requires the unavailable ratio form"
     ),
     "mean_temperature_difference_i64": (
-        "ratio: generator imports Arrangement from the parent module, which has no such "
-        "import; integer: requires the unavailable ratio form"
+        "ratio: generator imports Arrangement from the parent module, which has no such import; "
+        "integer: requires the unavailable ratio form"
     ),
     "ua_from_temperatures_ratio": (
-        "ratio: generator imports Arrangement from the parent module, which has no such "
-        "import; integer: requires the unavailable ratio form"
+        "ratio: generator imports Arrangement from the parent module, which has no such import; "
+        "integer: requires the unavailable ratio form"
     ),
     "ua_from_temperatures_i64": (
-        "ratio: generator imports Arrangement from the parent module, which has no such "
-        "import; integer: requires the unavailable ratio form"
+        "ratio: generator imports Arrangement from the parent module, which has no such import; "
+        "integer: requires the unavailable ratio form"
     ),
 }

@@ -151,7 +151,7 @@ def build() -> str:
             out.append(one)
         else:
             out.append(f"    {json.dumps(key)}: (")
-            chunks = textwrap.wrap(value, width=84)
+            chunks = textwrap.wrap(value, width=90)
             for index, chunk in enumerate(chunks):
                 out.append("        " + json.dumps(chunk + (" " if index < len(chunks) - 1 else "")))
             out.append("    ),")
