@@ -7,3 +7,4 @@ Added Number types documentation, generation gate check, and explicit deferred-l
 All 50 generated example tests and the coverage test pass. MATLAB's header parser needed an explicit skip for the new forms; the shared language coverage check now passes for all 13 checked languages.
 Clippy rejected implicit raw-pointer borrows and grouped unsafe calls in generated tests. The generator now writes explicit raw borrows and one documented unsafe block per call; checking the corrected output.
 Existing C f64/f32 fixture replay and 22 unit tests pass. The release C library builds; running the C caller test and all header-generator checks next.
+The C caller test passes, all header generators are current, PHP covers all 400 header functions, and the C documentation examples compile and match. API pins and the original Rust number-form tests pass too.

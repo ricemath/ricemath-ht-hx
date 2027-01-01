@@ -63,9 +63,11 @@ impl RmRatio {
         let value =
             ricemath_ht_hx::Fraction::new(self.num.into(), self.den.into()).ok_or_else(invalid)?;
         if !exact && value.denom() == 1 {
-            use ricemath_ht_hx::ExactNumber;
-            let integer = i64::try_from(value.numer()).map_err(|_| invalid())?;
-            integer.to_f64().ok_or_else(invalid)?;
+            let size = value.numer().unsigned_abs();
+            let bits = 128 - size.leading_zeros();
+            if bits > 53 + size.trailing_zeros() {
+                return Err(invalid());
+            }
         }
         Ok(value)
     }
