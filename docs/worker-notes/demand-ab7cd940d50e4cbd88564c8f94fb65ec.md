@@ -1,3 +1,5 @@
 I will reproduce the remaining source audit failure and inspect its generation path.
 The repair will preserve the number-form implementation and refresh only required audit outputs.
 I will run focused tests and applicable lint checks, without running the whole gate.
+The failing test invokes the source-audit generator in check mode; its report inventories current integration-test assertions and line numbers. I am reproducing the failure before regenerating that report.
+Reproduced remaining_source_audit_is_current failing with stale SVERIF source audit, then regenerated docs/sverif/source-audit.md. Only two tests/api_names.rs line references changed (75 to 83 and 86 to 94); focused Rust tests, number-form generation checks and all-language lint are now running.
