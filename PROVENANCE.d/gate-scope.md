@@ -1,0 +1,1 @@
+| tools/gate_scope.py of ricemath/ricemath-psychro, branch dev-001 (merge 0f24005d3) | rules only, as named by the owner task | same owner (ricemath); no text copied | the scope rules (folder and file owner, NEEDS, neutral pages) | gate scope for review; code written new for the languages and step titles of this library |
