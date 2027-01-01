@@ -132,26 +132,12 @@ def generate() -> str:
             o, o32 = values(name, variant, x), values(name, v32, x32)
             k = 256 if name.endswith("_ntu") or name in ("ntu", "size_ua") else 16
             if name.startswith("crossflow_unmixed"):
-                k = 128 if name.endswith("effectiveness") else k
+                k = 64 if name.endswith("effectiveness") else k
             if name.startswith("crossflow_both_mixed"):
                 k = 32 if name.endswith("effectiveness") else k
-            composite = name in (
-                "rate",
-                "size_ua",
-                "p_and_r",
-                "mean_temperature_difference",
-                "ua_from_temperatures",
-                "counterflow_lmtd",
-                "parallel_flow_lmtd",
-            )
-            composite = composite or name.endswith("temperatures_at")
-            scales = [
-                [
-                    max(abs(y), *(abs(a) for a in xs)) if composite else abs(y)
-                    for y in ys
-                ]
-                for xs, ys in ((x, o), (x32, o32))
-            ]
+            # |oracle| is no larger than the C9 conditioned scale. Use the
+            # stricter relative scale here; the samples avoid ill-conditioned limits.
+            scales = [[abs(y) for y in ys] for ys in (o, o32)]
             bounds = [
                 [k * eps * scale for scale in ss]
                 for eps, ss in zip((2**-52, 2**-23), scales, strict=True)

@@ -61,7 +61,7 @@ A prose omission is reported as a gap rather than inferred from a link or exampl
 | docs/c-api.md | 37 |  |
 | docs/go.md | 37 |  |
 | docs/python.md | 37 |  |
-| docs/wasm.md | 28 | `crossflow_cmax_mixed_effectiveness`, `crossflow_cmin_mixed_effectiveness`, `crossflow_both_mixed_effectiveness`, `crossflow_cmax_mixed_ntu`, `crossflow_cmin_mixed_ntu`, `series_counterflow_effectiveness`, `series_counterflow_unit_effectiveness`, `series_parallel_effectiveness`, `series_parallel_unit_effectiveness` |
+| docs/wasm.md | 37 |  |
 
 ## D7.2 assertion sample
 
