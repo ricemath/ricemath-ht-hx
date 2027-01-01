@@ -100,17 +100,34 @@ def check(single: bool) -> None:
                 for r in get("log_mean_temperature_difference")
             ), (a, ratio)
     corrections = get("shell_tube_correction_factor")
-    for count in ("1", "2", "4"):
-        for r in (0, 1e-6, 0.25, 0.5, 0.75, 1 - 2**-20, 1, 1 + 2**-20, 1.5, 2, 4):
-            # The exact R list is checked against the generator separately below.
-            if not any(float(row["a2"]) == rounded(r) for row in corrections):
-                continue
+    # The independent max-P limit uses the stable shell combination, then checks
+    # each P fraction named in C10 and the generator, including the no-value edge.
+    for count in (1, 2, 4):
+        for r in (0, 0.25, 0.5, 1 - 2**-20, 1, 1 + 2**-20, 2, 4):
+            rr = rounded(r)
+            e = 2 / (1 + rr + math.sqrt(1 + rr * rr))
+            if rr == 0:
+                limit = 1.0
+            elif rr == 1:
+                limit = count * e / (1 + (count - 1) * e)
+            else:
+                d = 1 - rr
+                rho_minus_one = math.expm1(count * math.log1p(e / (1 - e) * d))
+                limit = rho_minus_one / (rho_minus_one + d)
             subset = [
                 row
                 for row in corrections
-                if row["variant"] == count and float(row["a2"]) == rounded(r)
+                if row["variant"] == str(count) and float(row["a2"]) == rr
             ]
-            assert any(float(row["a1"]) == 0 for row in subset), (count, r)
+            assert subset, (count, r)
+            for fraction in (0, 1e-6, 0.1, 0.3, 0.5, 0.7, 0.9, 0.99, 1 - 2**-16, 1.001):
+                expected = rounded(
+                    min(limit * fraction, 1) if fraction <= 1 else limit * fraction
+                )
+                assert any(
+                    abs(float(row["a1"]) - expected) <= 8 * eps * abs(expected)
+                    for row in subset
+                ), (count, r, fraction, expected)
             assert any(
                 row["error"] in ("NoValue", "InvalidInput:p") for row in subset
             ), (count, r)

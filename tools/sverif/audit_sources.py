@@ -62,13 +62,20 @@ def original_names() -> list[str]:
 
 def assertions(text: str) -> list[tuple[int, str, str]]:
     """Return balanced assertion expressions and their enclosing named function."""
+    # Mask literals and comments without changing byte offsets or line numbers.
+    # Parentheses inside an assertion message must not consume the rest of a file.
+    masked = re.sub(
+        r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])\'|//[^\n]*|/\*.*?\*/',
+        lambda m: "".join("\n" if c == "\n" else " " for c in m[0]),
+        text,
+        flags=re.DOTALL,
+    )
     result = []
-    for match in re.finditer(r"\b(assert(?:_eq|_ne)?!)\s*\(", text):
+    for match in re.finditer(r"\b(assert(?:_eq|_ne)?!)\s*\(", masked):
         start = match.end()
         depth, end = 1, start
-        # Strings can contain parentheses; sample text is evidence, not executable syntax.
         while end < len(text) and depth:
-            depth += (text[end] == "(") - (text[end] == ")")
+            depth += (masked[end] == "(") - (masked[end] == ")")
             end += 1
         functions = re.findall(
             r"\bfn\s+(\w+)\s*(?:<[^;{}]*>)?\s*\(", text[: match.start()]

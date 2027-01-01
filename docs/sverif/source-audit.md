@@ -80,7 +80,7 @@ sides establishes a property only; it does not provide an independent oracle. Th
 | tests/ada_plain_ports.rs:81 | `existing_plain_calls_do_not_change` | `assert!(corr.contains("(P, R : Real; Shell_Passes : Natural) return Result;"))` |
 | tests/ada_plain_ports.rs:82 | `existing_plain_calls_do_not_change` | `assert!(corr.contains("(A : Ricemath_Ht_Hx.Arrangement; P, R : Real) return Result;"))` |
 | tests/ada_plain_ports.rs:84 | `existing_plain_calls_do_not_change` | `assert!( rating .contains("(Layout : Ricemath_Ht_Hx.Arrangement; Ntu, Cr : Real) return Types.Result;") )` |
-| tests/ada_plain_ports.rs:88 | `existing_plain_calls_do_not_change` | `assert!( rating.contains("T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Real) return Rating_Result;")` |
+| tests/ada_plain_ports.rs:88 | `existing_plain_calls_do_not_change` | `assert!( rating.contains("T_Hot_In, T_Cold_In, C_Hot, C_Cold, Ua : Real) return Rating_Result;") )` |
 | tests/ada_uncertainty_checker.rs:54 | `missing_forms_are_listed` | `assert_eq!(code, 1)` |
 | tests/ada_uncertainty_checker.rs:55 | `missing_forms_are_listed` | `assert_eq!(out, "alpha\nmid\nzeta\n")` |
 | tests/ada_uncertainty_checker.rs:65 | `missing_forms_are_listed` | `assert_eq!((code, out.as_str()), (1, "alpha\nmid\n"))` |
@@ -312,7 +312,7 @@ sides establishes a property only; it does not provide an independent oracle. Th
 | tests/hx_uncertain_abi.rs:52 | `given_release_workflow_when_read_then_it_packs_and_checks_both_headers` | `assert!(w.contains("LIB_HEADER_UNCERTAIN: ricemath_ht_hx_uncertain.h"))` |
 | tests/hx_uncertain_abi.rs:53 | `given_release_workflow_when_read_then_it_packs_and_checks_both_headers` | `assert!(w.contains("capi/include/\"$LIB_HEADER_UNCERTAIN\""))` |
 | tests/hx_uncertain_abi.rs:54 | `given_release_workflow_when_read_then_it_packs_and_checks_both_headers` | `assert!(w.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"))` |
-| tests/hx_uncertain_abi.rs:68 | `given_exports_when_header_read_then_each_propagate_function_is_declared_in_both_widths` | `assert!(h.contains(&format!("int32_t {n}(")), "{n} is not declared"); found += 1; } } assert!(found >= 100, "found {found}"); }` |
+| tests/hx_uncertain_abi.rs:68 | `given_exports_when_header_read_then_each_propagate_function_is_declared_in_both_widths` | `assert!(h.contains(&format!("int32_t {n}(")), "{n} is not declared")` |
 | tests/lint_script.rs:61 | `sandbox` | `assert!( out.status.success(), "{}", String::from_utf8_lossy(&out.stderr) )` |
 | tests/lint_script.rs:102 | `clean_branch_names_no_language` | `assert!(out.status.success(), "{out:?}")` |
 | tests/lint_script.rs:103 | `clean_branch_names_no_language` | `assert!(out.stdout.is_empty(), "{out:?}")` |
@@ -400,10 +400,6 @@ sides establishes a property only; it does not provide an independent oracle. Th
 | tests/number_forms.rs:55 | `half_u` | `assert!(tool(&root, &["--write", "a"]).0)` |
 | tests/number_forms.rs:56 | `half_u` | `assert_eq!( tool(&root, &["--check"]), ( true, "number forms: ok, 1 modules; without a list: none\n".into() ) )` |
 | tests/number_forms.rs:71 | `twice` | `assert!(!ok && message.contains("a.tsv: is old"), "{message}")` |
-| tests/number_types.rs:35 | `main` | `assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(1, 3))` |
-| tests/number_types.rs:36 | `main` | `assert_eq!(Fraction::new(1, 3).unwrap().to_fraction(), Some(Fraction::new(1, 3).unwrap()))` |
-| tests/number_types.rs:37 | `main` | `assert_eq!((1_i64 << 53).to_f64(), Some(9_007_199_254_740_992.0))` |
-| tests/number_types.rs:38 | `main` | `assert_eq!(((1_i64 << 53) + 1).to_f64(), None)` |
 | tests/number_types.rs:50 | `main` | `assert!( result.status.success(), "downstream project failed:\n{}", String::from_utf8_lossy(&result.stdout) )` |
 | tests/package_versions.rs:33 | `packages_have_the_crate_version` | `assert_eq!(version_in(&text, key), want, "{path}")` |
 | tests/packages_carry_licence_texts.rs:88 | `build_sdist_has_no_copies_while_maturin_runs_and_restores_them` | `assert!(result.status.success(), "build_sdist.sh failed: {stderr}")` |
