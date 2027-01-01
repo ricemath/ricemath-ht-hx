@@ -61,7 +61,7 @@ def python_call(name: str, args: list[float], *, single: bool) -> tuple[int, str
         out = getattr(hx, name + ("_f32" if single else ""))(*values)
     except _errors.HtHxError as error:
         return error.status, error.name or "-", []
-    if dataclasses.is_dataclass(out):
+    if dataclasses.is_dataclass(out) and not isinstance(out, type):
         result = list(dataclasses.astuple(out))
     elif isinstance(out, tuple):
         result = list(out)
@@ -153,13 +153,12 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "calls.tsv"
         path.write_text("\n".join([*records, f"END {len(records)}"]) + "\n")
-        env = dict(
-            os.environ,
-            RICEMATH_SVERIF_CALLS=str(path),
-            GOMAXPROCS="2",
-            GOPROXY="off",
-            RICEMATH_SVERIF_WASM=str(args.wasm),
-        )
+        env = os.environ | {
+            "RICEMATH_SVERIF_CALLS": str(path),
+            "GOMAXPROCS": "2",
+            "GOPROXY": "off",
+            "RICEMATH_SVERIF_WASM": str(args.wasm),
+        }
         subprocess.run(
             [
                 "/usr/bin/env",

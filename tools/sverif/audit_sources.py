@@ -23,6 +23,7 @@ def upstream_names() -> list[str]:
         ast.literal_eval(node.value)
         for node in tree.body
         if isinstance(node, ast.AnnAssign)
+        and node.value is not None
         and isinstance(node.target, ast.Name)
         and node.target.id == "__all__"
     )
