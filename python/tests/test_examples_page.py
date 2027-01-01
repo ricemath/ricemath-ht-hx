@@ -5,6 +5,7 @@ import contextlib
 import io
 import re
 import runpy
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -38,13 +39,16 @@ def test_examples_page_python_blocks_print_documented_results(tmp_path: Path) ->
 
         for block_number, code in enumerate(python_blocks, start=1):
             script = tmp_path / f"example-{index}-{block_number}.py"
-            script.write_text(code, encoding="utf-8")
+            wrapped = (
+                "try:\n"
+                + textwrap.indent(code, "    ")
+                + "\nexcept BaseException as error:\n"
+                + f"    raise RuntimeError({(heading + ': Python block ' + str(block_number) + ' failed')!r}) from error\n"
+            )
+            script.write_text(wrapped, encoding="utf-8")
             stdout = io.StringIO()
-            try:
-                with contextlib.redirect_stdout(stdout):
-                    runpy.run_path(str(script), run_name="worked_example")
-            except Exception as error:
-                pytest.fail(f"{heading}: Python block {block_number} failed: {error}")
+            with contextlib.redirect_stdout(stdout):
+                runpy.run_path(str(script), run_name="worked_example")
             assert stdout.getvalue() == expected, (
                 f"{heading}: Python block {block_number} output differs"
             )
