@@ -261,8 +261,10 @@ D7.3 blanket wording cannot be affirmed. No new grade or full-gate result is ass
 ## Final independent recheck (HX-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
 
 Date: 2027-01-01. Reviewed base: 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613.
-This recheck evaluates the repaired audit on the supplied base. It changes no
-library code, fixture, formula, tolerance, task plan or definition of done.
+This recheck evaluates the supplied repaired checkout relative to the named base,
+including inherited repair commits. Its results do not claim that the unmodified
+base passed these checks. It changes no library code, fixture, formula, tolerance,
+task plan or definition of done.
 Evidence from earlier rechecks remains historical, including their gate results.
 The current full gate is reserved for the factory; D7.10 is therefore SKIPPED.
 The broad original statement set is not silently narrowed to obtain a higher grade.
@@ -405,6 +407,13 @@ Post-check commands and observed results (2027-01-01):
   `node wasm/tests/replay.mjs` again reports 11596 equal-bit fixture rows;
   `go test -C go -tags ricemath_capi -run '^TestSverifFreshPoints$'
   -count=1 ./cgo` passes with the gate's offline environment.
+- `python3 -I tools/sverif/binding_points.py --out
+  target/sverif-recheck/binding-points.jsonl` and `cmp` with the committed
+  binding-point file both succeed. A subsequent attempt to compare the archive
+  with `git show 0f0ea707d8c3384ba9c4457e3f5dd83e3797a613:docs/sources/sverif/ht-hx.py`
+  fails because that file was supplied in inherited repairs after the named
+  base. The archive digest above was captured from the supplied checkout before
+  the move; no byte-equality claim against the unmodified base is made.
 - Direct TOML inspection again finds version 0.1.2, libm and num_core,
   no dev-dependencies, and no package.publish field: F12 remains open.
 - `mw-test tests/sverif.rs tests/flow.rs` fails before running tests because
