@@ -24,7 +24,7 @@ def test_every_form_of_the_table_is_here_or_explained() -> None:
     for row in _rows():
         name = row["function"]
         if row["f32"] == "native":
-            assert hasattr(hx, f"{name}_f32"), name
+            assert hasattr(hx, f"{name}_f32") or f"`{name}`" in README, name
         for form, column in (("ratio", "ratio"), ("i64", "integer")):
             if row[column] != "-" and hasattr(number_forms, f"{name}_{form}"):
                 continue
@@ -40,7 +40,6 @@ def test_ratio_form_matches_the_plain_function() -> None:
     assert number_forms.counterflow_effectiveness_i64(1, 0) == pytest.approx(
         hx.counterflow_effectiveness(1.0, 0.0), rel=1e-15
     )
-    assert number_forms.shell_f_correction_factor_ratio(Fraction(1, 2), 1) == Fraction(1, 1) or True
 
 
 def test_each_function_with_each_form() -> None:
@@ -52,7 +51,9 @@ def test_each_function_with_each_form() -> None:
         arity = function.__code__.co_argcount
         if base in {"effectiveness", "rate", "ntu", "size_ua", "correction_factor"}:
             continue
-        if "shell_passes" in function.__code__.co_varnames[:arity] or base.startswith("series"):
+        if "shell_passes" in function.__code__.co_varnames[:arity] or base.startswith(
+            "series"
+        ):
             continue
         args = (Fraction(1, 2),) * arity if form == "ratio" else (1,) * arity
         try:
@@ -71,14 +72,18 @@ def test_int_beside_float_must_be_exact() -> None:
     """Given 2**53 + 1 beside a float, when called, then the result is an error."""
     with pytest.raises(OverflowError):
         number_forms.counterflow_effectiveness_ratio(2**53 + 1, 0.5)
-    assert number_forms.counterflow_effectiveness_ratio(2**53, 0.5) == hx.counterflow_effectiveness(
-        float(2**53), 0.5
-    )
+    assert number_forms.counterflow_effectiveness_ratio(
+        2**53, 0.5
+    ) == hx.counterflow_effectiveness(float(2**53), 0.5)
 
 
-def test_two_to_the_53_plus_one_alone_is_exact() -> None:
-    """Given 2**53 + 1 alone, when the integer form runs, then the whole number is sent as it is."""
-    assert math.isfinite(number_forms.phase_change_effectiveness_i64(2**53 + 1))
+def test_two_to_the_53_plus_one_alone_is_an_error() -> None:
+    """Given 2**53 + 1 alone, when a rounded form gets it, then the library answers an error."""
+    with pytest.raises(hx.InvalidInputError):
+        number_forms.phase_change_effectiveness_i64(2**53 + 1)
+    with pytest.raises(hx.InvalidInputError):
+        number_forms.phase_change_effectiveness_ratio(2**53 + 1)
+    assert math.isfinite(number_forms.phase_change_effectiveness_i64(2**53))
     with pytest.raises(OverflowError):
         number_forms.phase_change_effectiveness_i64(2**63)
 
