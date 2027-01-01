@@ -400,6 +400,11 @@ Post-check commands and observed results (2027-01-01):
 - `python3 -I tools/check_specs.py`: 20 specs and 51 implemented functions,
   all consistent. `python3 -I tools/check_fixtures.py`: five files match.
   `cargo build --offline --locked -j 2 --no-default-features`: exit 0.
+- The configured Python binding checks again pass all 24 tests in
+  `python/tests/test_sverif.py` and `python/tests/test_replay.py`.
+  `node wasm/tests/replay.mjs` again reports 11596 equal-bit fixture rows;
+  `go test -C go -tags ricemath_capi -run '^TestSverifFreshPoints$'
+  -count=1 ./cgo` passes with the gate's offline environment.
 - Direct TOML inspection again finds version 0.1.2, libm and num_core,
   no dev-dependencies, and no package.publish field: F12 remains open.
 - `mw-test tests/sverif.rs tests/flow.rs` fails before running tests because
