@@ -28,3 +28,8 @@ active regression tests; their current executable results are in the report.
 The full gate (criterion 3 and statement D7.10) must run in factory merge tests.
 The session expressly forbids running it here; no current GATE GREEN is claimed.
 This pending validation does not close or lower the grade of F1.
+
+The source archive post-check preserves the supplied upstream bytes as
+`docs/sources/sverif/ht-hx.py.txt`. Its digest is checked before parsing; the
+archive is never imported. The archive change adds no open numerical finding
+and does not change the C grade or the F1/F12 closure boundaries.

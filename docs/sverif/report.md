@@ -359,6 +359,24 @@ prove equivalence of these survivors; no new mutation sweep was run. D7.8 asks
 that survivors be listed, which this inventory satisfies; it does not establish
 that all survivors are equivalent or that mutation coverage is complete.
 
+## Source archive post-check recheck
+
+The supplied upstream file is reference material, not an executable project module.
+It is now stored at `docs/sources/sverif/ht-hx.py.txt`, with its MIT notice and
+all supplied bytes unchanged. Its SHA-256 is
+`ec3d6a9d296328b2754efe250a3019d3ccba03efc04bf613e730a52720d7ca5c`.
+The audit reader verifies this digest before parsing export names, and never
+imports the snapshot or its optional dependencies. The provenance and work
+entries point to the archive. No lint configuration, exception or numerical
+check was changed; the upstream functions are not rewritten to satisfy project
+lint rules. The source audit output is unchanged.
+
+`upstream_reference_archive_rejects_modified_evidence` exercises the valid
+archive and checks that altered bytes raise an error. This adds an integrity
+check to the existing scope audit. The original 81 verification tests and 12
+flow tests passed again before adding this regression. Current F1 and F12
+limits remain as stated above; archiving the source does not close either one.
+
 ## Current finding dispositions
 
 The grade column retains each finding's grade even when closed. Only open rows
