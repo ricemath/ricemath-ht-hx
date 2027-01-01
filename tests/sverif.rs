@@ -2917,7 +2917,7 @@ fn d7_6_forward_grids_and_argument_errors() {
             if !table.rows.iter().any(|row| row[0] == case.func) {
                 continue; // Later functions have separate generated fixture families.
             }
-            for name in case.funcs {
+            for name in case.names {
                 let error = format!("InvalidInput:{name}");
                 assert!(
                     table
