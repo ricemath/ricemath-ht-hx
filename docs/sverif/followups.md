@@ -164,3 +164,24 @@ is retained in `PROVENANCE.d/sverif-open-findings.ht.md` and
 `docs/bibliography/works.d/sverif-open-findings.ht.toml`. The joined file is
 removed to preserve its deletion on the declared base; `tools/parts.py --write`
 recreates it when required. The supplied source and licence remain unchanged.
+
+## Author post-check repairs
+
+- repaired: `tools/sverif/audit_sources.py::upstream_names` excludes valueless
+  annotated assignments before `ast.literal_eval`; Pyright no longer reports
+  `reportArgumentType` for a possibly absent value.
+- repaired: `tools/sverif/cross_surface.py::python_call` rejects a dataclass type
+  before converting the returned instance with `dataclasses.astuple`; Pyright
+  no longer reports `reportArgumentType` for that conversion.
+- repaired: subprocess environment construction uses `os.environ | {...}`;
+  Refurb no longer reports FURB173. The inherited environment and binding-driver
+  overrides have the same values.
+
+Before repair, `pyright tools/sverif/audit_sources.py
+ tools/sverif/cross_surface.py` reported two errors and `refurb` on the same
+files reported FURB173. After repair, Pyright reports zero errors, warnings and
+informations; Refurb exits 0. Ruff checks and formatting at the existing
+100-column width pass. These checks detect the retained author findings without
+adding a lint exception or weakening a check. `cargo test --offline --locked
+-j 2 --test sverif` passes all 80 tests with none ignored. The full gate remains
+reserved for the factory; no new grade or full-gate result is asserted here.
