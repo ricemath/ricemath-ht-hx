@@ -1,1 +1,1 @@
-| ht.hx export index | supplied offline snapshot, docs/sources/sverif/ht-hx.py | MIT (docs/sources/sverif/ht-LICENSE.txt checked) | export names only | SVERIF D1.8 scope comparison; no formulas or implementation copied |
+| ht.hx export index | supplied offline snapshot, docs/sources/sverif/ht-hx.py.txt | MIT (docs/sources/sverif/ht-LICENSE.txt checked) | export names only | SVERIF D1.8 scope comparison; no formulas or implementation copied |

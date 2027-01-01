@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import re
 from pathlib import Path
 
@@ -18,7 +19,14 @@ OUT = ROOT / "docs/sverif/source-audit.md"
 
 def upstream_names() -> list[str]:
     """Read only export/function names; never import upstream code or its dependencies."""
-    tree = ast.parse((ROOT / "docs/sources/sverif/ht-hx.py").read_text())
+    # The supplied source is archived as text, never imported or executed.
+    snapshot = (ROOT / "docs/sources/sverif/ht-hx.py.txt").read_bytes()
+    if hashlib.sha256(snapshot).hexdigest() != (
+        "ec3d6a9d296328b2754efe250a3019d3ccba03efc04bf613e730a52720d7ca5c"
+    ):
+        message = "upstream source snapshot differs from the supplied evidence"
+        raise ValueError(message)
+    tree = ast.parse(snapshot.decode("utf-8"))
     exports = next(
         ast.literal_eval(node.value)
         for node in tree.body
@@ -43,7 +51,10 @@ def scope(name: str) -> str:
         "temperature_effectiveness_basic",
     ):
         return "represented: flow, inverse, rating and shell correction families (D1.1-D1.7)"
-    if name.startswith(("NTU_from_P_", "temperature_effectiveness_")) or name == "P_NTU_method":
+    if (
+        name.startswith(("NTU_from_P_", "temperature_effectiveness_"))
+        or name == "P_NTU_method"
+    ):
         return (
             "Later: additional P-NTU arrangements, plates and air coolers; no promise"
             " of identical upstream signatures"
@@ -61,7 +72,9 @@ def scope(name: str) -> str:
 
 def original_names() -> list[str]:
     """Use the exact original binding inventory without importing the binding."""
-    source = (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:")[1]
+    source = (
+        (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:")[1]
+    )
     return re.findall(r'c"(\w+)"', source.split("];", 1)[0])[:37]
 
 
@@ -82,7 +95,9 @@ def assertions(text: str) -> list[tuple[int, str, str]]:
         while end < len(text) and depth:
             depth += (masked[end] == "(") - (masked[end] == ")")
             end += 1
-        functions = re.findall(r"\bfn\s+(\w+)\s*(?:<[^;{}]*>)?\s*\(", text[: match.start()])
+        functions = re.findall(
+            r"\bfn\s+(\w+)\s*(?:<[^;{}]*>)?\s*\(", text[: match.start()]
+        )
         fn = functions[-1] if functions else "module"
         expr = " ".join(text[match.start() : end].split()).replace("|", "&#124;")
         result.append((text[: match.start()].count("\n") + 1, fn, expr))
@@ -139,10 +154,17 @@ def generate() -> str:
         "docs/wasm.md",
     ):
         text = (ROOT / path).read_text()
-        tokens = {re.sub(r"[^a-z0-9]", "", token.lower()) for token in re.findall(r"[\w]+", text)}
-        missing = [name for name in original_names() if name.replace("_", "") not in tokens]
+        tokens = {
+            re.sub(r"[^a-z0-9]", "", token.lower())
+            for token in re.findall(r"[\w]+", text)
+        }
+        missing = [
+            name for name in original_names() if name.replace("_", "") not in tokens
+        ]
         lines.append(
-            f"| {path} | {37 - len(missing)} | " + ", ".join(f"`{name}`" for name in missing) + " |"
+            f"| {path} | {37 - len(missing)} | "
+            + ", ".join(f"`{name}`" for name in missing)
+            + " |"
         )
     lines += [
         "",

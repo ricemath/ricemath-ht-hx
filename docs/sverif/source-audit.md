@@ -105,16 +105,16 @@ sides establishes a property only; it does not provide an independent oracle. Th
 | tests/ada_uncertainty_gate.rs:98 | `the_gate_runs_the_coverage_check` | `assert!( !line.contains("--half") && !line.contains("--plain"), "{line}" )` |
 | tests/ada_uncertainty_gate.rs:102 | `the_gate_runs_the_coverage_check` | `assert!(line.contains("&#124;&#124; fail"), "a failure stops the gate: {line}")` |
 | tests/ada_uncertainty_gate.rs:103 | `the_gate_runs_the_coverage_check` | `assert!( gate.trim_end() .lines() .last() .unwrap() .contains("GATE GREEN") )` |
-| tests/ada_uncertainty_gate.rs:117 | `the_gate_requires_gprbuild_for_ada_checks` | `assert!(gate.contains("required tool gprbuild must be installed for the Ada library build"))` |
-| tests/ada_uncertainty_gate.rs:118 | `the_gate_requires_gprbuild_for_ada_checks` | `assert!(gate.contains("required tool gprbuild must be installed for the Ada AUnit tests"))` |
-| tests/ada_uncertainty_gate.rs:119 | `the_gate_requires_gprbuild_for_ada_checks` | `assert!(gate.contains("required tool gprbuild must be installed for the Ada example"))` |
+| tests/ada_uncertainty_gate.rs:117 | `the_gate_requires_gprbuild_for_ada_checks` | `assert!(gate.contains("check_tools aarch64-linux-gnu-gcc"))` |
+| tests/ada_uncertainty_gate.rs:118 | `the_gate_requires_gprbuild_for_ada_checks` | `assert!(gate.contains("gprbuild gprls"))` |
+| tests/ada_uncertainty_gate.rs:119 | `the_gate_requires_gprbuild_for_ada_checks` | `assert!(gate.contains("MISSING TOOL: %s"))` |
 | tests/alpine_container_env.rs:97 | `every_lib_variable_used_in_an_alpine_container_is_passed_with_e` | `assert!( !used.is_empty(), "docker block at line {} uses no LIB_ variable", start + 1 )` |
 | tests/alpine_container_env.rs:103 | `every_lib_variable_used_in_an_alpine_container_is_passed_with_e` | `assert!( missing.is_empty(), "docker block at line {}: script uses {:?} but -e does not pass them", start + 1, missing )` |
 | tests/alpine_container_env.rs:113 | `every_lib_variable_used_in_an_alpine_container_is_passed_with_e` | `assert!( blocks_checked >= 1, "expected the Alpine container block, found {blocks_checked}" )` |
 | tests/alpine_container_env.rs:131 | `lib_crate_is_passed_into_the_alpine_container` | `assert!( header_has_crate, "-e LIB_CRATE is missing from the Alpine docker run" )` |
 | tests/alpine_container_env.rs:144 | `lib_vars_finds_plain_and_braced_forms` | `assert_eq!(found, expected)` |
-| tests/api_names.rs:75 | `each_function_has_a_pin_an_edge_test_and_a_place_in_the_report` | `assert!(lost.is_empty(), "{what} lacks {lost:?}")` |
-| tests/api_names.rs:86 | `a_function_that_is_absent_is_named` | `assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first))` |
+| tests/api_names.rs:83 | `each_function_has_a_pin_an_edge_test_and_a_place_in_the_report` | `assert!(lost.is_empty(), "{what} lacks {lost:?}")` |
+| tests/api_names.rs:94 | `a_function_that_is_absent_is_named` | `assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first))` |
 | tests/batch.rs:25 | `run` | `assert!(same(&out[i], &p_and_r(r[0], r[1], r[2], r[3])), "lane {i}")` |
 | tests/batch.rs:41 | `fixture_rows_f64` | `assert_ne!(rows.len(), 0)` |
 | tests/batch.rs:48 | `fixture_rows_f32` | `assert_ne!(rows.len(), 0)` |
