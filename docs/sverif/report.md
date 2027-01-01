@@ -265,6 +265,7 @@ This recheck evaluates the repaired audit on the supplied base. It changes no
 library code, fixture, formula, tolerance, task plan or definition of done.
 Evidence from earlier rechecks remains historical, including their gate results.
 The current full gate is reserved for the factory; D7.10 is therefore SKIPPED.
+The broad original statement set is not silently narrowed to obtain a higher grade.
 
 Two statement limits remain open under F1, grade B:
 
@@ -297,7 +298,13 @@ Recheck commands and observed results:
 - `python3 -I -c 'import mpmath, numpy, scipy'`: succeeds; versions 1.3.0,
   2.3.5 and 1.16.3. The fallback interpreter is not needed.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test flow`:
-  80 verification and 12 flow tests pass, zero failures or ignored tests.
+  Initially 80 verification and 12 flow tests passed, zero failures or ignored tests.
+  The new `final_recheck_grade_tracks_open_findings` test additionally checks
+  all 12 finding dispositions, follow-up entries for open findings, and the
+  terminal verdict computed from the lowest open grade. The final rerun passes
+  all 81 verification tests and 12 flow tests, with zero ignored tests.
+  `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+  and `cargo fmt --all -- --check` also exit 0.
   The verification suite includes NoConvergence from a public call, the source
   and grid audits, replay-bound checks, and every F2–F11 regression named below.
 - Focused gate part `tools/gate.d/25-sverif.sh`: exit 0; 570 C nonfinite
