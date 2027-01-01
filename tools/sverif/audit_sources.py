@@ -191,9 +191,8 @@ def generate() -> str:
             ):
                 if content.strip().startswith("//"):
                     continue
-                tolerances.append(
-                    f"| {rel}:{line} | `{content.strip().replace('`', '').replace('|', '&#124;')}` |"
-                )
+                expression = content.strip().replace("`", "").replace("|", "&#124;")
+                tolerances.append(f"| {rel}:{line} | `{expression}` |")
     lines += [
         "",
         "## D7.3 tolerance expression inventory",

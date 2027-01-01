@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Replay qw(read_results call_row);
-my ( $rows, $end ) = read_results( $ARGV[0] );
+my ( $rows, $end ) = read_results( $ENV{RICEMATH_SVERIF_CALLS} );
 for my $row ( @{$rows} ) {
     my @got  = call_row($row);
     my @want = @{$row}{qw(status field expected)};

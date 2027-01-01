@@ -152,7 +152,11 @@ def main() -> None:
         path = Path(folder) / "calls.tsv"
         path.write_text("\n".join([*records, f"END {len(records)}"]) + "\n")
         env = dict(
-            os.environ, RICEMATH_SVERIF_CALLS=str(path), GOMAXPROCS="2", GOPROXY="off"
+            os.environ,
+            RICEMATH_SVERIF_CALLS=str(path),
+            GOMAXPROCS="2",
+            GOPROXY="off",
+            RICEMATH_SVERIF_WASM=str(args.wasm),
         )
         subprocess.run(
             [
@@ -160,7 +164,6 @@ def main() -> None:
                 "node",
                 "tools/sverif/cross_surface.mjs",
                 str(args.wasm),
-                str(path),
             ],
             cwd=ROOT,
             env=env,
@@ -173,7 +176,6 @@ def main() -> None:
                 "-Iperl/lib",
                 "-Iperl/t/lib",
                 "tools/sverif/cross_surface.pl",
-                str(path),
             ],
             cwd=ROOT,
             env=env,

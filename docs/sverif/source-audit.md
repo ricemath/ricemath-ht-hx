@@ -15,40 +15,40 @@ Scope gaps remain visible: filling them would add APIs outside the release goal,
 | `DBundle_min` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `D_baffle_holes` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `D_for_Ntubes_VDI` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
-| `F_LMTD_Fakheri` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
+| `F_LMTD_Fakheri` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
 | `L_unsupported_max` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
-| `NTU_from_P_E` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `NTU_from_P_G` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `NTU_from_P_H` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `NTU_from_P_J` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `NTU_from_P_basic` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `NTU_from_P_plate` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `NTU_from_P_E` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `NTU_from_P_G` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `NTU_from_P_H` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `NTU_from_P_J` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `NTU_from_P_basic` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `NTU_from_P_plate` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
 | `NTU_from_UA` | scope gap: trivial capacity/unit conversions are not public functions in release 0.1; rating computes the ratios internally |
-| `NTU_from_effectiveness` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
+| `NTU_from_effectiveness` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
 | `Ntubes` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `Ntubes_HEDH` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `Ntubes_Perrys` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `Ntubes_Phadkeb` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `Ntubes_VDI` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
-| `P_NTU_Pc` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
-| `P_NTU_Pp` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
-| `P_NTU_method` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `P_NTU_Pc` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
+| `P_NTU_Pp` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
+| `P_NTU_method` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
 | `UA_from_NTU` | scope gap: trivial capacity/unit conversions are not public functions in release 0.1; rating computes the ratios internally |
 | `baffle_thickness` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `calc_Cmax` | scope gap: trivial capacity/unit conversions are not public functions in release 0.1; rating computes the ratios internally |
 | `calc_Cmin` | scope gap: trivial capacity/unit conversions are not public functions in release 0.1; rating computes the ratios internally |
 | `calc_Cr` | scope gap: trivial capacity/unit conversions are not public functions in release 0.1; rating computes the ratios internally |
-| `effectiveness_NTU_method` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
-| `effectiveness_from_NTU` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
+| `effectiveness_NTU_method` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
+| `effectiveness_from_NTU` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
 | `shell_clearance` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
 | `size_bundle_from_tubecount` | scope gap: mechanical tube/bundle/baffle geometry is outside the two-stream thermal model in PLAN.md; not implemented |
-| `temperature_effectiveness_TEMA_E` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `temperature_effectiveness_TEMA_G` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `temperature_effectiveness_TEMA_H` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `temperature_effectiveness_TEMA_J` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `temperature_effectiveness_air_cooler` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
-| `temperature_effectiveness_basic` | represented: flow, inverse, rating and shell correction families (D1.1–D1.7) |
-| `temperature_effectiveness_plate` | Later: additional P–NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `temperature_effectiveness_TEMA_E` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `temperature_effectiveness_TEMA_G` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `temperature_effectiveness_TEMA_H` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `temperature_effectiveness_TEMA_J` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `temperature_effectiveness_air_cooler` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
+| `temperature_effectiveness_basic` | represented: flow, inverse, rating and shell correction families (D1.1-D1.7) |
+| `temperature_effectiveness_plate` | Later: additional P-NTU arrangements, plates and air coolers; no promise of identical upstream signatures |
 
 ## D6.6 guide inventory
 

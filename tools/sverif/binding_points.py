@@ -85,6 +85,13 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
         )
         if name.startswith(("shell_tube_", "series_")):
             variant = str(count)
+    return variant, x, c_arguments(name, variant, x, count)
+
+
+def c_arguments(
+    name: str, variant: str, x: tuple[float, ...], count: int
+) -> list[float]:
+    """Map independent oracle coordinates to the declared ABI argument layout."""
     args = list(x)
     if name.startswith(("shell_tube_", "series_")):
         args.append(float(count))
@@ -99,7 +106,7 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
     ):
         code = fp.ARRANGEMENTS.index(variant)
         args = [float(code), 2.0 if code == 2 else 0.0, *args]
-    return variant, x, args
+    return args
 
 
 def values(name: str, variant: str, x: tuple[float, ...]) -> list[float]:
