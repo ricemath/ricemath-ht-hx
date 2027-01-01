@@ -60,7 +60,7 @@ def inputs(name: str, i: int) -> tuple[str, tuple[float, ...], list[float]]:
         variant = fp.ARRANGEMENTS[i % (7 if name == "effectiveness" else 6)]
         x = (n if name == "effectiveness" else e, c)
     else:
-        x = (e if name.endswith("_ntu") or name.startswith("series_") else n, c)
+        x = (e if name.endswith("_ntu") or name.startswith("series_") or name == "shell_tube_correction_factor" else n, c)
         if name.startswith(("shell_tube_", "series_")):
             variant = str(count)
     args = list(x)
