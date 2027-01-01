@@ -5,22 +5,11 @@ use super::*;
 /// The indexed `ratio` form of `counterflow_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::flow::counterflow_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::flow::counterflow_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -28,19 +17,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_effectiveness_ratio(
 /// The indexed `i64` form of `counterflow_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_effectiveness_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::flow::counterflow_effectiveness_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::flow::counterflow_effectiveness_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -48,22 +29,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_effectiveness_i64(
 /// The indexed `ratio` form of `parallel_flow_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::flow::parallel_flow_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::flow::parallel_flow_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -71,19 +41,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_effectiveness_ratio(
 /// The indexed `i64` form of `parallel_flow_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_effectiveness_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::flow::parallel_flow_effectiveness_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::flow::parallel_flow_effectiveness_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -91,18 +53,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_effectiveness_i64(
 /// The indexed `ratio` form of `phase_change_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_phase_change_effectiveness_ratio(
-    ntu: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_phase_change_effectiveness_ratio(ntu: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 1, &["ntu"], || {
-            ricemath_ht_hx::flow::phase_change_effectiveness_ratio(ntu.fraction("ntu", false)?)
-        })
-    };
+    let result = unsafe { call(out, 1, &["ntu"], || ricemath_ht_hx::flow::phase_change_effectiveness_ratio(ntu.fraction("ntu", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -110,18 +65,11 @@ pub unsafe extern "C" fn rm_hx_phase_change_effectiveness_ratio(
 /// The indexed `i64` form of `phase_change_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_phase_change_effectiveness_i64(
-    ntu: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_phase_change_effectiveness_i64(ntu: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 1, &["ntu"], || {
-            ricemath_ht_hx::flow::phase_change_effectiveness_ratio(ntu)
-        })
-    };
+    let result = unsafe { call(out, 1, &["ntu"], || ricemath_ht_hx::flow::phase_change_effectiveness_ratio(ntu)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -129,22 +77,11 @@ pub unsafe extern "C" fn rm_hx_phase_change_effectiveness_i64(
 /// The indexed `ratio` form of `counterflow_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::flow_inverse::counterflow_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::flow_inverse::counterflow_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -152,19 +89,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_ntu_ratio(
 /// The indexed `i64` form of `counterflow_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_ntu_i64(effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::flow_inverse::counterflow_ntu_ratio(effectiveness, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::flow_inverse::counterflow_ntu_ratio(effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -172,22 +101,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_ntu_i64(
 /// The indexed `ratio` form of `parallel_flow_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::flow_inverse::parallel_flow_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::flow_inverse::parallel_flow_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -195,19 +113,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_ntu_ratio(
 /// The indexed `i64` form of `parallel_flow_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_ntu_i64(effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::flow_inverse::parallel_flow_ntu_ratio(effectiveness, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::flow_inverse::parallel_flow_ntu_ratio(effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -215,20 +125,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_ntu_i64(
 /// The indexed `ratio` form of `phase_change_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_phase_change_ntu_ratio(
-    effectiveness: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_phase_change_ntu_ratio(effectiveness: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 1, &["effectiveness"], || {
-            ricemath_ht_hx::flow_inverse::phase_change_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 1, &["effectiveness"], || ricemath_ht_hx::flow_inverse::phase_change_ntu_ratio(effectiveness.fraction("effectiveness", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -236,18 +137,11 @@ pub unsafe extern "C" fn rm_hx_phase_change_ntu_ratio(
 /// The indexed `i64` form of `phase_change_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_phase_change_ntu_i64(
-    effectiveness: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_phase_change_ntu_i64(effectiveness: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 1, &["effectiveness"], || {
-            ricemath_ht_hx::flow_inverse::phase_change_ntu_ratio(effectiveness)
-        })
-    };
+    let result = unsafe { call(out, 1, &["effectiveness"], || ricemath_ht_hx::flow_inverse::phase_change_ntu_ratio(effectiveness)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -255,22 +149,11 @@ pub unsafe extern "C" fn rm_hx_phase_change_ntu_i64(
 /// The indexed `ratio` form of `log_mean_temperature_difference`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_log_mean_temperature_difference_ratio(
-    dt_a: RmRatio,
-    dt_b: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_log_mean_temperature_difference_ratio(dt_a: RmRatio, dt_b: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["dt_a", "dt_b"], || {
-            ricemath_ht_hx::lmtd::log_mean_temperature_difference_ratio(
-                dt_a.fraction("dt_a", false)?,
-                dt_b.fraction("dt_b", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["dt_a", "dt_b"], || ricemath_ht_hx::lmtd::log_mean_temperature_difference_ratio(dt_a.fraction("dt_a", false)?, dt_b.fraction("dt_b", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -278,19 +161,11 @@ pub unsafe extern "C" fn rm_hx_log_mean_temperature_difference_ratio(
 /// The indexed `i64` form of `log_mean_temperature_difference`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_log_mean_temperature_difference_i64(
-    dt_a: i64,
-    dt_b: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_log_mean_temperature_difference_i64(dt_a: i64, dt_b: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["dt_a", "dt_b"], || {
-            ricemath_ht_hx::lmtd::log_mean_temperature_difference_ratio(dt_a, dt_b)
-        })
-    };
+    let result = unsafe { call(out, 2, &["dt_a", "dt_b"], || ricemath_ht_hx::lmtd::log_mean_temperature_difference_ratio(dt_a, dt_b)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -298,31 +173,11 @@ pub unsafe extern "C" fn rm_hx_log_mean_temperature_difference_i64(
 /// The indexed `ratio` form of `counterflow_lmtd`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_lmtd_ratio(
-    t_hot_in: RmRatio,
-    t_hot_out: RmRatio,
-    t_cold_in: RmRatio,
-    t_cold_out: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_lmtd_ratio(t_hot_in: RmRatio, t_hot_out: RmRatio, t_cold_in: RmRatio, t_cold_out: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"],
-            || {
-                ricemath_ht_hx::lmtd::counterflow_lmtd_ratio(
-                    t_hot_in.fraction("t_hot_in", false)?,
-                    t_hot_out.fraction("t_hot_out", false)?,
-                    t_cold_in.fraction("t_cold_in", false)?,
-                    t_cold_out.fraction("t_cold_out", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], || ricemath_ht_hx::lmtd::counterflow_lmtd_ratio(t_hot_in.fraction("t_hot_in", false)?, t_hot_out.fraction("t_hot_out", false)?, t_cold_in.fraction("t_cold_in", false)?, t_cold_out.fraction("t_cold_out", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -330,28 +185,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_lmtd_ratio(
 /// The indexed `i64` form of `counterflow_lmtd`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_lmtd_i64(
-    t_hot_in: i64,
-    t_hot_out: i64,
-    t_cold_in: i64,
-    t_cold_out: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_lmtd_i64(t_hot_in: i64, t_hot_out: i64, t_cold_in: i64, t_cold_out: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"],
-            || {
-                ricemath_ht_hx::lmtd::counterflow_lmtd_ratio(
-                    t_hot_in, t_hot_out, t_cold_in, t_cold_out,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], || ricemath_ht_hx::lmtd::counterflow_lmtd_ratio(t_hot_in, t_hot_out, t_cold_in, t_cold_out)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -359,31 +197,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_lmtd_i64(
 /// The indexed `ratio` form of `parallel_flow_lmtd`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_lmtd_ratio(
-    t_hot_in: RmRatio,
-    t_hot_out: RmRatio,
-    t_cold_in: RmRatio,
-    t_cold_out: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_lmtd_ratio(t_hot_in: RmRatio, t_hot_out: RmRatio, t_cold_in: RmRatio, t_cold_out: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"],
-            || {
-                ricemath_ht_hx::lmtd::parallel_flow_lmtd_ratio(
-                    t_hot_in.fraction("t_hot_in", false)?,
-                    t_hot_out.fraction("t_hot_out", false)?,
-                    t_cold_in.fraction("t_cold_in", false)?,
-                    t_cold_out.fraction("t_cold_out", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], || ricemath_ht_hx::lmtd::parallel_flow_lmtd_ratio(t_hot_in.fraction("t_hot_in", false)?, t_hot_out.fraction("t_hot_out", false)?, t_cold_in.fraction("t_cold_in", false)?, t_cold_out.fraction("t_cold_out", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -391,28 +209,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_lmtd_ratio(
 /// The indexed `i64` form of `parallel_flow_lmtd`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_lmtd_i64(
-    t_hot_in: i64,
-    t_hot_out: i64,
-    t_cold_in: i64,
-    t_cold_out: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_lmtd_i64(t_hot_in: i64, t_hot_out: i64, t_cold_in: i64, t_cold_out: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"],
-            || {
-                ricemath_ht_hx::lmtd::parallel_flow_lmtd_ratio(
-                    t_hot_in, t_hot_out, t_cold_in, t_cold_out,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["t_hot_in", "t_hot_out", "t_cold_in", "t_cold_out"], || ricemath_ht_hx::lmtd::parallel_flow_lmtd_ratio(t_hot_in, t_hot_out, t_cold_in, t_cold_out)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -420,22 +221,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_lmtd_i64(
 /// The indexed `ratio` form of `crossflow_unmixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -443,19 +233,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_ratio(
 /// The indexed `i64` form of `crossflow_unmixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -463,22 +245,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_i64(
 /// The indexed `ratio` form of `crossflow_cmax_mixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -486,19 +257,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_effectiveness_ratio(
 /// The indexed `i64` form of `crossflow_cmax_mixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_effectiveness_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_effectiveness_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -506,22 +269,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_effectiveness_i64(
 /// The indexed `ratio` form of `crossflow_cmin_mixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -529,19 +281,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_effectiveness_ratio(
 /// The indexed `i64` form of `crossflow_cmin_mixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_effectiveness_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_effectiveness_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -549,22 +293,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_effectiveness_i64(
 /// The indexed `ratio` form of `crossflow_both_mixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -572,19 +305,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_effectiveness_ratio(
 /// The indexed `i64` form of `crossflow_both_mixed_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_effectiveness_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_effectiveness_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -592,22 +317,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_effectiveness_i64(
 /// The indexed `ratio` form of `crossflow_cmax_mixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -615,19 +329,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_ntu_ratio(
 /// The indexed `i64` form of `crossflow_cmax_mixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_ntu_i64(effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu_ratio(effectiveness, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmax_mixed_ntu_ratio(effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -635,22 +341,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmax_mixed_ntu_i64(
 /// The indexed `ratio` form of `crossflow_cmin_mixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -658,19 +353,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_ntu_ratio(
 /// The indexed `i64` form of `crossflow_cmin_mixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_ntu_i64(effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu_ratio(effectiveness, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_cmin_mixed_ntu_ratio(effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -678,22 +365,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_cmin_mixed_ntu_i64(
 /// The indexed `ratio` form of `crossflow_unmixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_unmixed_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_unmixed_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -701,19 +377,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_unmixed_ntu_ratio(
 /// The indexed `i64` form of `crossflow_unmixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_unmixed_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_unmixed_ntu_i64(effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu_ratio(effectiveness, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_inverse::crossflow_unmixed_ntu_ratio(effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -721,24 +389,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_unmixed_ntu_i64(
 /// The indexed `ratio` form of `shell_tube_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_effectiveness_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_effectiveness_ratio(ntu: RmRatio, cr: RmRatio, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["ntu", "cr", "shell_passes"], || {
-            ricemath_ht_hx::shell_tube::shell_tube_effectiveness_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-                shell_passes,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["ntu", "cr", "shell_passes"], || ricemath_ht_hx::shell_tube::shell_tube_effectiveness_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -746,20 +401,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_effectiveness_ratio(
 /// The indexed `i64` form of `shell_tube_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_effectiveness_i64(
-    ntu: i64,
-    cr: i64,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_effectiveness_i64(ntu: i64, cr: i64, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["ntu", "cr", "shell_passes"], || {
-            ricemath_ht_hx::shell_tube::shell_tube_effectiveness_ratio(ntu, cr, shell_passes)
-        })
-    };
+    let result = unsafe { call(out, 3, &["ntu", "cr", "shell_passes"], || ricemath_ht_hx::shell_tube::shell_tube_effectiveness_ratio(ntu, cr, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -767,24 +413,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_effectiveness_i64(
 /// The indexed `ratio` form of `shell_tube_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["effectiveness", "cr", "shell_passes"], || {
-            ricemath_ht_hx::shell_tube::shell_tube_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-                shell_passes,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["effectiveness", "cr", "shell_passes"], || ricemath_ht_hx::shell_tube::shell_tube_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -792,20 +425,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_ntu_ratio(
 /// The indexed `i64` form of `shell_tube_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_ntu_i64(effectiveness: i64, cr: i64, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["effectiveness", "cr", "shell_passes"], || {
-            ricemath_ht_hx::shell_tube::shell_tube_ntu_ratio(effectiveness, cr, shell_passes)
-        })
-    };
+    let result = unsafe { call(out, 3, &["effectiveness", "cr", "shell_passes"], || ricemath_ht_hx::shell_tube::shell_tube_ntu_ratio(effectiveness, cr, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -813,24 +437,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_ntu_i64(
 /// The indexed `ratio` form of `shell_tube_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_correction_factor_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_correction_factor_ratio(p: RmRatio, r: RmRatio, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["p", "r", "shell_passes"], || {
-            ricemath_ht_hx::correction::shell_tube_correction_factor_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-                shell_passes,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["p", "r", "shell_passes"], || ricemath_ht_hx::correction::shell_tube_correction_factor_ratio(p.fraction("p", false)?, r.fraction("r", false)?, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -838,20 +449,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_correction_factor_ratio(
 /// The indexed `i64` form of `shell_tube_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_correction_factor_i64(
-    p: i64,
-    r: i64,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_correction_factor_i64(p: i64, r: i64, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["p", "r", "shell_passes"], || {
-            ricemath_ht_hx::correction::shell_tube_correction_factor_ratio(p, r, shell_passes)
-        })
-    };
+    let result = unsafe { call(out, 3, &["p", "r", "shell_passes"], || ricemath_ht_hx::correction::shell_tube_correction_factor_ratio(p, r, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -859,22 +461,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_correction_factor_i64(
 /// The indexed `ratio` form of `shell_tube_max_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_max_p_ratio(
-    r: RmRatio,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_max_p_ratio(r: RmRatio, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["r", "shell_passes"], || {
-            ricemath_ht_hx::correction::shell_tube_max_p_ratio(
-                r.fraction("r", false)?,
-                shell_passes,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["r", "shell_passes"], || ricemath_ht_hx::correction::shell_tube_max_p_ratio(r.fraction("r", false)?, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -882,19 +473,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_max_p_ratio(
 /// The indexed `i64` form of `shell_tube_max_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_tube_max_p_i64(
-    r: i64,
-    shell_passes: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_tube_max_p_i64(r: i64, shell_passes: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["r", "shell_passes"], || {
-            ricemath_ht_hx::correction::shell_tube_max_p_ratio(r, shell_passes)
-        })
-    };
+    let result = unsafe { call(out, 2, &["r", "shell_passes"], || ricemath_ht_hx::correction::shell_tube_max_p_ratio(r, shell_passes)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -902,30 +485,11 @@ pub unsafe extern "C" fn rm_hx_shell_tube_max_p_i64(
 /// The indexed `ratio` form of `effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_effectiveness_ratio(
-    arrangement: i32,
-    shell_passes: u32,
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_effectiveness_ratio(arrangement: i32, shell_passes: u32, ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["arrangement", "shell_passes", "ntu", "cr"],
-            || {
-                ricemath_ht_hx::rating::effectiveness_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    ntu.fraction("ntu", false)?,
-                    cr.fraction("cr", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["arrangement", "shell_passes", "ntu", "cr"], || ricemath_ht_hx::rating::effectiveness_ratio(crate::arrangement(arrangement, shell_passes)?, ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -933,30 +497,11 @@ pub unsafe extern "C" fn rm_hx_effectiveness_ratio(
 /// The indexed `i64` form of `effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_effectiveness_i64(
-    arrangement: i32,
-    shell_passes: u32,
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_effectiveness_i64(arrangement: i32, shell_passes: u32, ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["arrangement", "shell_passes", "ntu", "cr"],
-            || {
-                ricemath_ht_hx::rating::effectiveness_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    ntu,
-                    cr,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["arrangement", "shell_passes", "ntu", "cr"], || ricemath_ht_hx::rating::effectiveness_ratio(crate::arrangement(arrangement, shell_passes)?, ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -964,45 +509,11 @@ pub unsafe extern "C" fn rm_hx_effectiveness_i64(
 /// The indexed `ratio` form of `rate`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_rate_ratio(
-    arrangement: i32,
-    shell_passes: u32,
-    t_hot_in: RmRatio,
-    t_cold_in: RmRatio,
-    c_hot: RmRatio,
-    c_cold: RmRatio,
-    ua: RmRatio,
-    out: *mut RmHxRating<f64>,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_rate_ratio(arrangement: i32, shell_passes: u32, t_hot_in: RmRatio, t_cold_in: RmRatio, c_hot: RmRatio, c_cold: RmRatio, ua: RmRatio, out: *mut RmHxRating<f64>, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            7,
-            &[
-                "arrangement",
-                "shell_passes",
-                "t_hot_in",
-                "t_cold_in",
-                "c_hot",
-                "c_cold",
-                "ua",
-            ],
-            || {
-                ricemath_ht_hx::rating::rate_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    t_hot_in.fraction("t_hot_in", false)?,
-                    t_cold_in.fraction("t_cold_in", false)?,
-                    c_hot.fraction("c_hot", false)?,
-                    c_cold.fraction("c_cold", false)?,
-                    ua.fraction("ua", false)?,
-                )
-                .map(Into::into)
-            },
-        )
-    };
+    let result = unsafe { call(out, 7, &["arrangement", "shell_passes", "t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"], || ricemath_ht_hx::rating::rate_ratio(crate::arrangement(arrangement, shell_passes)?, t_hot_in.fraction("t_hot_in", false)?, t_cold_in.fraction("t_cold_in", false)?, c_hot.fraction("c_hot", false)?, c_cold.fraction("c_cold", false)?, ua.fraction("ua", false)?).map(Into::into)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1010,45 +521,11 @@ pub unsafe extern "C" fn rm_hx_rate_ratio(
 /// The indexed `i64` form of `rate`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_rate_i64(
-    arrangement: i32,
-    shell_passes: u32,
-    t_hot_in: i64,
-    t_cold_in: i64,
-    c_hot: i64,
-    c_cold: i64,
-    ua: i64,
-    out: *mut RmHxRating<f64>,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_rate_i64(arrangement: i32, shell_passes: u32, t_hot_in: i64, t_cold_in: i64, c_hot: i64, c_cold: i64, ua: i64, out: *mut RmHxRating<f64>, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            7,
-            &[
-                "arrangement",
-                "shell_passes",
-                "t_hot_in",
-                "t_cold_in",
-                "c_hot",
-                "c_cold",
-                "ua",
-            ],
-            || {
-                ricemath_ht_hx::rating::rate_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    t_hot_in,
-                    t_cold_in,
-                    c_hot,
-                    c_cold,
-                    ua,
-                )
-                .map(Into::into)
-            },
-        )
-    };
+    let result = unsafe { call(out, 7, &["arrangement", "shell_passes", "t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua"], || ricemath_ht_hx::rating::rate_ratio(crate::arrangement(arrangement, shell_passes)?, t_hot_in, t_cold_in, c_hot, c_cold, ua).map(Into::into)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1056,22 +533,11 @@ pub unsafe extern "C" fn rm_hx_rate_i64(
 /// The indexed `ratio` form of `crossflow_both_mixed_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_correction_factor_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_correction_factor_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1079,21 +545,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_correction_factor_ratio(
 /// The indexed `i64` form of `crossflow_both_mixed_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_correction_factor_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_correction_factor_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor_ratio(
-                p, r,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::crossflow_both_mixed_f::crossflow_both_mixed_correction_factor_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1101,22 +557,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_correction_factor_i64(
 /// The indexed `ratio` form of `shell_f_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_f_p_ratio(
-    ntu1: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_f_p_ratio(ntu1: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_f_h::shell_f_p_ratio(
-                ntu1.fraction("ntu1", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_f_h::shell_f_p_ratio(ntu1.fraction("ntu1", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1124,19 +569,11 @@ pub unsafe extern "C" fn rm_hx_shell_f_p_ratio(
 /// The indexed `i64` form of `shell_f_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_f_p_i64(
-    ntu1: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_f_p_i64(ntu1: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_f_h::shell_f_p_ratio(ntu1, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_f_h::shell_f_p_ratio(ntu1, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1144,22 +581,11 @@ pub unsafe extern "C" fn rm_hx_shell_f_p_i64(
 /// The indexed `ratio` form of `shell_f_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_f_ntu1_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_f_ntu1_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_f_h::shell_f_ntu1_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_f_h::shell_f_ntu1_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1167,19 +593,11 @@ pub unsafe extern "C" fn rm_hx_shell_f_ntu1_ratio(
 /// The indexed `i64` form of `shell_f_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_f_ntu1_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_f_ntu1_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_f_h::shell_f_ntu1_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_f_h::shell_f_ntu1_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1187,23 +605,11 @@ pub unsafe extern "C" fn rm_hx_shell_f_ntu1_i64(
 /// The indexed `ratio` form of `shell_f_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_f_correction_factor_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut RmRatio,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_f_correction_factor_ratio(p: RmRatio, r: RmRatio, out: *mut RmRatio, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_f_h::shell_f_correction_factor_ratio(
-                p.fraction("p", true)?,
-                r.fraction("r", true)?,
-            )
-            .and_then(RmRatio::from_fraction)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_f_h::shell_f_correction_factor_ratio(p.fraction("p", true)?, r.fraction("r", true)?).and_then(RmRatio::from_fraction)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1211,20 +617,11 @@ pub unsafe extern "C" fn rm_hx_shell_f_correction_factor_ratio(
 /// The indexed `i64` form of `shell_f_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_f_correction_factor_i64(
-    p: i64,
-    r: i64,
-    out: *mut RmRatio,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_f_correction_factor_i64(p: i64, r: i64, out: *mut RmRatio, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_f_h::shell_f_correction_factor_ratio(p, r)
-                .and_then(RmRatio::from_fraction)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_f_h::shell_f_correction_factor_ratio(p, r).and_then(RmRatio::from_fraction)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1232,22 +629,11 @@ pub unsafe extern "C" fn rm_hx_shell_f_correction_factor_i64(
 /// The indexed `ratio` form of `shell_j_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j_p_ratio(
-    ntu1: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j_p_ratio(ntu1: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j_p_ratio(
-                ntu1.fraction("ntu1", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_j_x::shell_j_p_ratio(ntu1.fraction("ntu1", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1255,19 +641,11 @@ pub unsafe extern "C" fn rm_hx_shell_j_p_ratio(
 /// The indexed `i64` form of `shell_j_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j_p_i64(
-    ntu1: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j_p_i64(ntu1: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j_p_ratio(ntu1, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_j_x::shell_j_p_ratio(ntu1, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1275,22 +653,11 @@ pub unsafe extern "C" fn rm_hx_shell_j_p_i64(
 /// The indexed `ratio` form of `shell_j_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j_ntu1_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j_ntu1_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j_ntu1_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j_ntu1_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1298,19 +665,11 @@ pub unsafe extern "C" fn rm_hx_shell_j_ntu1_ratio(
 /// The indexed `i64` form of `shell_j_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j_ntu1_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j_ntu1_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j_ntu1_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j_ntu1_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1318,22 +677,11 @@ pub unsafe extern "C" fn rm_hx_shell_j_ntu1_i64(
 /// The indexed `ratio` form of `shell_j_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j_correction_factor_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j_correction_factor_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j_correction_factor_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j_correction_factor_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1341,19 +689,11 @@ pub unsafe extern "C" fn rm_hx_shell_j_correction_factor_ratio(
 /// The indexed `i64` form of `shell_j_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j_correction_factor_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j_correction_factor_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j_correction_factor_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j_correction_factor_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1361,22 +701,11 @@ pub unsafe extern "C" fn rm_hx_shell_j_correction_factor_i64(
 /// The indexed `ratio` form of `shell_x_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_x_p_ratio(
-    ntu1: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_x_p_ratio(ntu1: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_x_p_ratio(
-                ntu1.fraction("ntu1", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_j_x::shell_x_p_ratio(ntu1.fraction("ntu1", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1384,19 +713,11 @@ pub unsafe extern "C" fn rm_hx_shell_x_p_ratio(
 /// The indexed `i64` form of `shell_x_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_x_p_i64(
-    ntu1: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_x_p_i64(ntu1: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_x_p_ratio(ntu1, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_j_x::shell_x_p_ratio(ntu1, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1404,22 +725,11 @@ pub unsafe extern "C" fn rm_hx_shell_x_p_i64(
 /// The indexed `ratio` form of `shell_x_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_x_ntu1_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_x_ntu1_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_x_ntu1_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_x_ntu1_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1427,19 +737,11 @@ pub unsafe extern "C" fn rm_hx_shell_x_ntu1_ratio(
 /// The indexed `i64` form of `shell_x_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_x_ntu1_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_x_ntu1_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_x_ntu1_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_x_ntu1_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1447,22 +749,11 @@ pub unsafe extern "C" fn rm_hx_shell_x_ntu1_i64(
 /// The indexed `ratio` form of `shell_x_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_x_correction_factor_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_x_correction_factor_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_x_correction_factor_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_x_correction_factor_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1470,19 +761,11 @@ pub unsafe extern "C" fn rm_hx_shell_x_correction_factor_ratio(
 /// The indexed `i64` form of `shell_x_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_x_correction_factor_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_x_correction_factor_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_x_correction_factor_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_x_correction_factor_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1490,22 +773,11 @@ pub unsafe extern "C" fn rm_hx_shell_x_correction_factor_i64(
 /// The indexed `ratio` form of `shell_j2_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j2_p_ratio(
-    ntu1: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j2_p_ratio(ntu1: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j2_p_ratio(
-                ntu1.fraction("ntu1", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_j_x::shell_j2_p_ratio(ntu1.fraction("ntu1", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1513,19 +785,11 @@ pub unsafe extern "C" fn rm_hx_shell_j2_p_ratio(
 /// The indexed `i64` form of `shell_j2_p`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j2_p_i64(
-    ntu1: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j2_p_i64(ntu1: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu1", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j2_p_ratio(ntu1, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu1", "r"], || ricemath_ht_hx::shell_j_x::shell_j2_p_ratio(ntu1, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1533,22 +797,11 @@ pub unsafe extern "C" fn rm_hx_shell_j2_p_i64(
 /// The indexed `ratio` form of `shell_j2_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j2_ntu1_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j2_ntu1_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j2_ntu1_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j2_ntu1_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1556,19 +809,11 @@ pub unsafe extern "C" fn rm_hx_shell_j2_ntu1_ratio(
 /// The indexed `i64` form of `shell_j2_ntu1`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j2_ntu1_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j2_ntu1_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j2_ntu1_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j2_ntu1_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1576,22 +821,11 @@ pub unsafe extern "C" fn rm_hx_shell_j2_ntu1_i64(
 /// The indexed `ratio` form of `shell_j2_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j2_correction_factor_ratio(
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j2_correction_factor_ratio(p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j2_correction_factor_ratio(
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j2_correction_factor_ratio(p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1599,19 +833,11 @@ pub unsafe extern "C" fn rm_hx_shell_j2_correction_factor_ratio(
 /// The indexed `i64` form of `shell_j2_correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_shell_j2_correction_factor_i64(
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_shell_j2_correction_factor_i64(p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["p", "r"], || {
-            ricemath_ht_hx::shell_j_x::shell_j2_correction_factor_ratio(p, r)
-        })
-    };
+    let result = unsafe { call(out, 2, &["p", "r"], || ricemath_ht_hx::shell_j_x::shell_j2_correction_factor_ratio(p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1619,31 +845,11 @@ pub unsafe extern "C" fn rm_hx_shell_j2_correction_factor_i64(
 /// The indexed `ratio` form of `p_and_r`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_p_and_r_ratio(
-    t_in: RmRatio,
-    t_out: RmRatio,
-    t_other_in: RmRatio,
-    t_other_out: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_p_and_r_ratio(t_in: RmRatio, t_out: RmRatio, t_other_in: RmRatio, t_other_out: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out.cast::<[f64; 2]>(),
-            4,
-            &["t_in", "t_out", "t_other_in", "t_other_out"],
-            || {
-                ricemath_ht_hx::lmtd::p_and_r_ratio(
-                    t_in.fraction("t_in", false)?,
-                    t_out.fraction("t_out", false)?,
-                    t_other_in.fraction("t_other_in", false)?,
-                    t_other_out.fraction("t_other_out", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out.cast::<[f64; 2]>(), 4, &["t_in", "t_out", "t_other_in", "t_other_out"], || ricemath_ht_hx::lmtd::p_and_r_ratio(t_in.fraction("t_in", false)?, t_out.fraction("t_out", false)?, t_other_in.fraction("t_other_in", false)?, t_other_out.fraction("t_other_out", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1651,24 +857,11 @@ pub unsafe extern "C" fn rm_hx_p_and_r_ratio(
 /// The indexed `i64` form of `p_and_r`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_p_and_r_i64(
-    t_in: i64,
-    t_out: i64,
-    t_other_in: i64,
-    t_other_out: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_p_and_r_i64(t_in: i64, t_out: i64, t_other_in: i64, t_other_out: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out.cast::<[f64; 2]>(),
-            4,
-            &["t_in", "t_out", "t_other_in", "t_other_out"],
-            || ricemath_ht_hx::lmtd::p_and_r_ratio(t_in, t_out, t_other_in, t_other_out),
-        )
-    };
+    let result = unsafe { call(out.cast::<[f64; 2]>(), 4, &["t_in", "t_out", "t_other_in", "t_other_out"], || ricemath_ht_hx::lmtd::p_and_r_ratio(t_in, t_out, t_other_in, t_other_out)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1676,24 +869,11 @@ pub unsafe extern "C" fn rm_hx_p_and_r_i64(
 /// The indexed `ratio` form of `series_counterflow_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_counterflow_effectiveness_ratio(
-    unit_effectiveness: RmRatio,
-    cr: RmRatio,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_counterflow_effectiveness_ratio(unit_effectiveness: RmRatio, cr: RmRatio, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["unit_effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_counterflow_effectiveness_ratio(
-                unit_effectiveness.fraction("unit_effectiveness", false)?,
-                cr.fraction("cr", false)?,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["unit_effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_counterflow_effectiveness_ratio(unit_effectiveness.fraction("unit_effectiveness", false)?, cr.fraction("cr", false)?, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1701,24 +881,11 @@ pub unsafe extern "C" fn rm_hx_series_counterflow_effectiveness_ratio(
 /// The indexed `i64` form of `series_counterflow_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_counterflow_effectiveness_i64(
-    unit_effectiveness: i64,
-    cr: i64,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_counterflow_effectiveness_i64(unit_effectiveness: i64, cr: i64, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["unit_effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_counterflow_effectiveness_ratio(
-                unit_effectiveness,
-                cr,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["unit_effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_counterflow_effectiveness_ratio(unit_effectiveness, cr, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1726,24 +893,11 @@ pub unsafe extern "C" fn rm_hx_series_counterflow_effectiveness_i64(
 /// The indexed `ratio` form of `series_counterflow_unit_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_counterflow_unit_effectiveness_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_counterflow_unit_effectiveness_ratio(effectiveness: RmRatio, cr: RmRatio, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1751,24 +905,11 @@ pub unsafe extern "C" fn rm_hx_series_counterflow_unit_effectiveness_ratio(
 /// The indexed `i64` form of `series_counterflow_unit_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_counterflow_unit_effectiveness_i64(
-    effectiveness: i64,
-    cr: i64,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_counterflow_unit_effectiveness_i64(effectiveness: i64, cr: i64, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness_ratio(
-                effectiveness,
-                cr,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_counterflow_unit_effectiveness_ratio(effectiveness, cr, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1776,24 +917,11 @@ pub unsafe extern "C" fn rm_hx_series_counterflow_unit_effectiveness_i64(
 /// The indexed `ratio` form of `series_parallel_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_parallel_effectiveness_ratio(
-    unit_effectiveness: RmRatio,
-    cr: RmRatio,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_parallel_effectiveness_ratio(unit_effectiveness: RmRatio, cr: RmRatio, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["unit_effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_parallel_effectiveness_ratio(
-                unit_effectiveness.fraction("unit_effectiveness", false)?,
-                cr.fraction("cr", false)?,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["unit_effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_parallel_effectiveness_ratio(unit_effectiveness.fraction("unit_effectiveness", false)?, cr.fraction("cr", false)?, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1801,24 +929,11 @@ pub unsafe extern "C" fn rm_hx_series_parallel_effectiveness_ratio(
 /// The indexed `i64` form of `series_parallel_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_parallel_effectiveness_i64(
-    unit_effectiveness: i64,
-    cr: i64,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_parallel_effectiveness_i64(unit_effectiveness: i64, cr: i64, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["unit_effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_parallel_effectiveness_ratio(
-                unit_effectiveness,
-                cr,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["unit_effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_parallel_effectiveness_ratio(unit_effectiveness, cr, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1826,24 +941,11 @@ pub unsafe extern "C" fn rm_hx_series_parallel_effectiveness_i64(
 /// The indexed `ratio` form of `series_parallel_unit_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_parallel_unit_effectiveness_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_parallel_unit_effectiveness_ratio(effectiveness: RmRatio, cr: RmRatio, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1851,24 +953,11 @@ pub unsafe extern "C" fn rm_hx_series_parallel_unit_effectiveness_ratio(
 /// The indexed `i64` form of `series_parallel_unit_effectiveness`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_series_parallel_unit_effectiveness_i64(
-    effectiveness: i64,
-    cr: i64,
-    units: u32,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_series_parallel_unit_effectiveness_i64(effectiveness: i64, cr: i64, units: u32, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 3, &["effectiveness", "cr", "units"], || {
-            ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness_ratio(
-                effectiveness,
-                cr,
-                units,
-            )
-        })
-    };
+    let result = unsafe { call(out, 3, &["effectiveness", "cr", "units"], || ricemath_ht_hx::shell_tube::series_parallel_unit_effectiveness_ratio(effectiveness, cr, units)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1876,35 +965,11 @@ pub unsafe extern "C" fn rm_hx_series_parallel_unit_effectiveness_i64(
 /// The indexed `ratio` form of `counterflow_temperatures_at`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_temperatures_at_ratio(
-    t_hot_in: RmRatio,
-    t_cold_in: RmRatio,
-    c_hot: RmRatio,
-    c_cold: RmRatio,
-    ua: RmRatio,
-    z: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_temperatures_at_ratio(t_hot_in: RmRatio, t_cold_in: RmRatio, c_hot: RmRatio, c_cold: RmRatio, ua: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out.cast::<[f64; 2]>(),
-            6,
-            &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"],
-            || {
-                ricemath_ht_hx::flow::counterflow_temperatures_at_ratio(
-                    t_hot_in.fraction("t_hot_in", false)?,
-                    t_cold_in.fraction("t_cold_in", false)?,
-                    c_hot.fraction("c_hot", false)?,
-                    c_cold.fraction("c_cold", false)?,
-                    ua.fraction("ua", false)?,
-                    z.fraction("z", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out.cast::<[f64; 2]>(), 6, &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"], || ricemath_ht_hx::flow::counterflow_temperatures_at_ratio(t_hot_in.fraction("t_hot_in", false)?, t_cold_in.fraction("t_cold_in", false)?, c_hot.fraction("c_hot", false)?, c_cold.fraction("c_cold", false)?, ua.fraction("ua", false)?, z.fraction("z", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1912,30 +977,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_temperatures_at_ratio(
 /// The indexed `i64` form of `counterflow_temperatures_at`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_counterflow_temperatures_at_i64(
-    t_hot_in: i64,
-    t_cold_in: i64,
-    c_hot: i64,
-    c_cold: i64,
-    ua: i64,
-    z: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_counterflow_temperatures_at_i64(t_hot_in: i64, t_cold_in: i64, c_hot: i64, c_cold: i64, ua: i64, z: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out.cast::<[f64; 2]>(),
-            6,
-            &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"],
-            || {
-                ricemath_ht_hx::flow::counterflow_temperatures_at_ratio(
-                    t_hot_in, t_cold_in, c_hot, c_cold, ua, z,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out.cast::<[f64; 2]>(), 6, &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"], || ricemath_ht_hx::flow::counterflow_temperatures_at_ratio(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1943,35 +989,11 @@ pub unsafe extern "C" fn rm_hx_counterflow_temperatures_at_i64(
 /// The indexed `ratio` form of `parallel_flow_temperatures_at`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_temperatures_at_ratio(
-    t_hot_in: RmRatio,
-    t_cold_in: RmRatio,
-    c_hot: RmRatio,
-    c_cold: RmRatio,
-    ua: RmRatio,
-    z: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_temperatures_at_ratio(t_hot_in: RmRatio, t_cold_in: RmRatio, c_hot: RmRatio, c_cold: RmRatio, ua: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out.cast::<[f64; 2]>(),
-            6,
-            &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"],
-            || {
-                ricemath_ht_hx::flow::parallel_flow_temperatures_at_ratio(
-                    t_hot_in.fraction("t_hot_in", false)?,
-                    t_cold_in.fraction("t_cold_in", false)?,
-                    c_hot.fraction("c_hot", false)?,
-                    c_cold.fraction("c_cold", false)?,
-                    ua.fraction("ua", false)?,
-                    z.fraction("z", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out.cast::<[f64; 2]>(), 6, &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"], || ricemath_ht_hx::flow::parallel_flow_temperatures_at_ratio(t_hot_in.fraction("t_hot_in", false)?, t_cold_in.fraction("t_cold_in", false)?, c_hot.fraction("c_hot", false)?, c_cold.fraction("c_cold", false)?, ua.fraction("ua", false)?, z.fraction("z", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -1979,30 +1001,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_temperatures_at_ratio(
 /// The indexed `i64` form of `parallel_flow_temperatures_at`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_parallel_flow_temperatures_at_i64(
-    t_hot_in: i64,
-    t_cold_in: i64,
-    c_hot: i64,
-    c_cold: i64,
-    ua: i64,
-    z: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_parallel_flow_temperatures_at_i64(t_hot_in: i64, t_cold_in: i64, c_hot: i64, c_cold: i64, ua: i64, z: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out.cast::<[f64; 2]>(),
-            6,
-            &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"],
-            || {
-                ricemath_ht_hx::flow::parallel_flow_temperatures_at_ratio(
-                    t_hot_in, t_cold_in, c_hot, c_cold, ua, z,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out.cast::<[f64; 2]>(), 6, &["t_hot_in", "t_cold_in", "c_hot", "c_cold", "ua", "z"], || ricemath_ht_hx::flow::parallel_flow_temperatures_at_ratio(t_hot_in, t_cold_in, c_hot, c_cold, ua, z)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2010,30 +1013,11 @@ pub unsafe extern "C" fn rm_hx_parallel_flow_temperatures_at_i64(
 /// The indexed `ratio` form of `ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_ntu_ratio(
-    arrangement: i32,
-    shell_passes: u32,
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_ntu_ratio(arrangement: i32, shell_passes: u32, effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["arrangement", "shell_passes", "effectiveness", "cr"],
-            || {
-                ricemath_ht_hx::rating::ntu_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    effectiveness.fraction("effectiveness", false)?,
-                    cr.fraction("cr", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["arrangement", "shell_passes", "effectiveness", "cr"], || ricemath_ht_hx::rating::ntu_ratio(crate::arrangement(arrangement, shell_passes)?, effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2041,30 +1025,11 @@ pub unsafe extern "C" fn rm_hx_ntu_ratio(
 /// The indexed `i64` form of `ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_ntu_i64(
-    arrangement: i32,
-    shell_passes: u32,
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_ntu_i64(arrangement: i32, shell_passes: u32, effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            4,
-            &["arrangement", "shell_passes", "effectiveness", "cr"],
-            || {
-                ricemath_ht_hx::rating::ntu_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    effectiveness,
-                    cr,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 4, &["arrangement", "shell_passes", "effectiveness", "cr"], || ricemath_ht_hx::rating::ntu_ratio(crate::arrangement(arrangement, shell_passes)?, effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2072,44 +1037,11 @@ pub unsafe extern "C" fn rm_hx_ntu_i64(
 /// The indexed `ratio` form of `size_ua`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_size_ua_ratio(
-    arrangement: i32,
-    shell_passes: u32,
-    t_hot_in: RmRatio,
-    t_cold_in: RmRatio,
-    c_hot: RmRatio,
-    c_cold: RmRatio,
-    duty: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_size_ua_ratio(arrangement: i32, shell_passes: u32, t_hot_in: RmRatio, t_cold_in: RmRatio, c_hot: RmRatio, c_cold: RmRatio, duty: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            7,
-            &[
-                "arrangement",
-                "shell_passes",
-                "t_hot_in",
-                "t_cold_in",
-                "c_hot",
-                "c_cold",
-                "duty",
-            ],
-            || {
-                ricemath_ht_hx::rating::size_ua_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    t_hot_in.fraction("t_hot_in", false)?,
-                    t_cold_in.fraction("t_cold_in", false)?,
-                    c_hot.fraction("c_hot", false)?,
-                    c_cold.fraction("c_cold", false)?,
-                    duty.fraction("duty", false)?,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 7, &["arrangement", "shell_passes", "t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"], || ricemath_ht_hx::rating::size_ua_ratio(crate::arrangement(arrangement, shell_passes)?, t_hot_in.fraction("t_hot_in", false)?, t_cold_in.fraction("t_cold_in", false)?, c_hot.fraction("c_hot", false)?, c_cold.fraction("c_cold", false)?, duty.fraction("duty", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2117,44 +1049,11 @@ pub unsafe extern "C" fn rm_hx_size_ua_ratio(
 /// The indexed `i64` form of `size_ua`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_size_ua_i64(
-    arrangement: i32,
-    shell_passes: u32,
-    t_hot_in: i64,
-    t_cold_in: i64,
-    c_hot: i64,
-    c_cold: i64,
-    duty: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_size_ua_i64(arrangement: i32, shell_passes: u32, t_hot_in: i64, t_cold_in: i64, c_hot: i64, c_cold: i64, duty: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(
-            out,
-            7,
-            &[
-                "arrangement",
-                "shell_passes",
-                "t_hot_in",
-                "t_cold_in",
-                "c_hot",
-                "c_cold",
-                "duty",
-            ],
-            || {
-                ricemath_ht_hx::rating::size_ua_ratio(
-                    crate::arrangement(arrangement, shell_passes)?,
-                    t_hot_in,
-                    t_cold_in,
-                    c_hot,
-                    c_cold,
-                    duty,
-                )
-            },
-        )
-    };
+    let result = unsafe { call(out, 7, &["arrangement", "shell_passes", "t_hot_in", "t_cold_in", "c_hot", "c_cold", "duty"], || ricemath_ht_hx::rating::size_ua_ratio(crate::arrangement(arrangement, shell_passes)?, t_hot_in, t_cold_in, c_hot, c_cold, duty)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2162,21 +1061,11 @@ pub unsafe extern "C" fn rm_hx_size_ua_i64(
 /// The indexed `ratio` form of `crossflow_both_mixed_peak`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_peak_ratio(
-    cr: RmRatio,
-    out: *mut RmHxPeak<f64>,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_peak_ratio(cr: RmRatio, out: *mut RmHxPeak<f64>, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 1, &["cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak_ratio(
-                cr.fraction("cr", false)?,
-            )
-            .map(|[ntu, effectiveness]| RmHxPeak { ntu, effectiveness })
-        })
-    };
+    let result = unsafe { call(out, 1, &["cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak_ratio(cr.fraction("cr", false)?).map(|[ntu, effectiveness]| RmHxPeak { ntu, effectiveness })) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2184,19 +1073,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_peak_ratio(
 /// The indexed `i64` form of `crossflow_both_mixed_peak`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_peak_i64(
-    cr: i64,
-    out: *mut RmHxPeak<f64>,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_peak_i64(cr: i64, out: *mut RmHxPeak<f64>, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 1, &["cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak_ratio(cr)
-                .map(|[ntu, effectiveness]| RmHxPeak { ntu, effectiveness })
-        })
-    };
+    let result = unsafe { call(out, 1, &["cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_peak_ratio(cr).map(|[ntu, effectiveness]| RmHxPeak { ntu, effectiveness })) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2204,22 +1085,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_peak_i64(
 /// The indexed `ratio` form of `crossflow_both_mixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_ntu_ratio(
-    effectiveness: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_ntu_ratio(effectiveness: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu_ratio(
-                effectiveness.fraction("effectiveness", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu_ratio(effectiveness.fraction("effectiveness", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2227,19 +1097,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_ntu_ratio(
 /// The indexed `i64` form of `crossflow_both_mixed_ntu`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_ntu_i64(
-    effectiveness: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_ntu_i64(effectiveness: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["effectiveness", "cr"], || {
-            ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu_ratio(effectiveness, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["effectiveness", "cr"], || ricemath_ht_hx::crossflow_mixed::crossflow_both_mixed_ntu_ratio(effectiveness, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2247,22 +1109,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_both_mixed_ntu_i64(
 /// The indexed `ratio` form of `crossflow_unmixed_effectiveness_approx`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_approx_ratio(
-    ntu: RmRatio,
-    cr: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_approx_ratio(ntu: RmRatio, cr: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx_ratio(
-                ntu.fraction("ntu", false)?,
-                cr.fraction("cr", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx_ratio(ntu.fraction("ntu", false)?, cr.fraction("cr", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2270,19 +1121,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_approx_ratio(
 /// The indexed `i64` form of `crossflow_unmixed_effectiveness_approx`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_approx_i64(
-    ntu: i64,
-    cr: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_approx_i64(ntu: i64, cr: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 2, &["ntu", "cr"], || {
-            ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx_ratio(ntu, cr)
-        })
-    };
+    let result = unsafe { call(out, 2, &["ntu", "cr"], || ricemath_ht_hx::crossflow_unmixed::crossflow_unmixed_effectiveness_approx_ratio(ntu, cr)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2290,25 +1133,11 @@ pub unsafe extern "C" fn rm_hx_crossflow_unmixed_effectiveness_approx_i64(
 /// The indexed `ratio` form of `correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_correction_factor_ratio(
-    arrangement: i32,
-    shell_passes: u32,
-    p: RmRatio,
-    r: RmRatio,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_correction_factor_ratio(arrangement: i32, shell_passes: u32, p: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 4, &["arrangement", "shell_passes", "p", "r"], || {
-            ricemath_ht_hx::correction::correction_factor_ratio(
-                crate::arrangement(arrangement, shell_passes)?,
-                p.fraction("p", false)?,
-                r.fraction("r", false)?,
-            )
-        })
-    };
+    let result = unsafe { call(out, 4, &["arrangement", "shell_passes", "p", "r"], || ricemath_ht_hx::correction::correction_factor_ratio(crate::arrangement(arrangement, shell_passes)?, p.fraction("p", false)?, r.fraction("r", false)?)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -2316,25 +1145,11 @@ pub unsafe extern "C" fn rm_hx_correction_factor_ratio(
 /// The indexed `i64` form of `correction_factor`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_hx_correction_factor_i64(
-    arrangement: i32,
-    shell_passes: u32,
-    p: i64,
-    r: i64,
-    out: *mut f64,
-    detail: *mut RmHxErrorDetail,
-) -> i32 {
+pub unsafe extern "C" fn rm_hx_correction_factor_i64(arrangement: i32, shell_passes: u32, p: i64, r: i64, out: *mut f64, detail: *mut RmHxErrorDetail) -> i32 {
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
-    let result = unsafe {
-        call(out, 4, &["arrangement", "shell_passes", "p", "r"], || {
-            ricemath_ht_hx::correction::correction_factor_ratio(
-                crate::arrangement(arrangement, shell_passes)?,
-                p,
-                r,
-            )
-        })
-    };
+    let result = unsafe { call(out, 4, &["arrangement", "shell_passes", "p", "r"], || ricemath_ht_hx::correction::correction_factor_ratio(crate::arrangement(arrangement, shell_passes)?, p, r)) };
     // SAFETY: the caller provides a null or writable, aligned detail pointer.
     unsafe { finish(result, detail) }
 }

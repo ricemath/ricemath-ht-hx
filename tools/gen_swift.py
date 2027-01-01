@@ -22,6 +22,7 @@ BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 BANNER = "// DO NOT EDIT. Written by python3 tools/gen_swift.py from the C headers.\n"
 HELPERS = {"rm_hx_error_kind", "rm_hx_error_kind_name", "rm_hx_version", "rm_ht_hx_note_text"}
+NUMBER_REASON = "the forms of this language come with its own task"
 PROPAGATE_REASON = (
     "lower-level propagate call; the package calls the measured form, which propagates the "
     "standard deviation itself"
@@ -370,7 +371,7 @@ def page_region(protos: list[Proto], root: Path) -> str:
 def left_out_text(protos: list[Proto]) -> str:
     """Return the list of header functions that the package does not wrap."""
     return "".join(
-        f"{p.name}\t{PROPAGATE_REASON if p.kind == 'propagate' else 'the forms of this language come with its own task'}\n"
+        f"{p.name}\t{PROPAGATE_REASON if p.kind == 'propagate' else NUMBER_REASON}\n"
         for p in sorted(protos, key=lambda p: p.name)
         if p.kind in ("propagate", "number_form")
     )

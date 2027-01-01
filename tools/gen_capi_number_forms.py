@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import csv
 import re
-import subprocess
-import shutil
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -78,6 +76,7 @@ def wrapper(row: dict, params: list[tuple[str, str]], out: str, form: str) -> st
 /// The indexed `{form}` form of `{row["function"]}`.
 /// # Safety
 /// Output and detail must be null or aligned, writable and disjoint; pair outputs need two slots.
+#[rustfmt::skip]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_hx_{row["function"]}_{form}({", ".join(args)}) -> i32 {{
     // SAFETY: the caller provides writable, aligned outputs; call checks null before use.
@@ -135,7 +134,10 @@ def rust_test(row: dict, params: list[tuple[str, str]], out: str) -> str:
     if row["ratio"] != "-":
         rinit = "RmRatio { num: 0, den: 1 }" if exact else init
         body += f"        let mut ratio = {rinit};\n"
-        body += f"        assert_eq!(rm_hx_{name}_ratio({', '.join(ratios)}, {pointer('ratio')}, detail), 0);\n"
+        body += (
+            f"        assert_eq!(rm_hx_{name}_ratio({', '.join(ratios)}"
+            f", {pointer('ratio')}, detail), 0);\n"
+        )
         body += (
             "        assert_eq!(ratio, RmRatio { num: 1, den: 1 });\n"
             if exact
@@ -144,36 +146,50 @@ def rust_test(row: dict, params: list[tuple[str, str]], out: str) -> str:
         first = next(i for i, (_, k) in enumerate(params) if k == "double")
         bad = ratios.copy()
         bad[first] = "RmRatio { num: 1, den: 0 }"
-        body += f"        assert_ne!(rm_hx_{name}_ratio({', '.join(bad)}, {pointer('ratio')}, detail), 0);\n"
+        body += (
+            f"        assert_ne!(rm_hx_{name}_ratio({', '.join(bad)}"
+            f", {pointer('ratio')}, detail), 0);\n"
+        )
         if not exact:
             bad[first] = "RmRatio { num: 9_007_199_254_740_993, den: 1 }"
-            body += f"        assert_ne!(rm_hx_{name}_ratio({', '.join(bad)}, {pointer('ratio')}, detail), 0);\n"
+            body += (
+                f"        assert_ne!(rm_hx_{name}_ratio({', '.join(bad)}"
+                f", {pointer('ratio')}, detail), 0);\n"
+            )
             badints = integers.copy()
             badints[first] = "9_007_199_254_740_993"
-            body += f"        assert_ne!(rm_hx_{name}_i64({', '.join(badints)}, {pointer('ratio')}, detail), 0);\n"
+            body += (
+                f"        assert_ne!(rm_hx_{name}_i64({', '.join(badints)}"
+                f", {pointer('ratio')}, detail), 0);\n"
+            )
         body += f"        let mut integer = {rinit};\n"
-        body += f"        let status = rm_hx_{name}_i64({', '.join(integers)}, {pointer('integer')}, detail);\n"
+        body += (
+            f"        let status = rm_hx_{name}_i64({', '.join(integers)}"
+            f", {pointer('integer')}, detail);\n"
+        )
         iratios = [
             f"RmRatio {{ num: {v}, den: 1 }}" if k == "double" else v
             for v, (_, k) in zip(integers, params, strict=True)
         ]
-        body += f"        assert_eq!(status, rm_hx_{name}_ratio({', '.join(iratios)}, {pointer('ratio')}, detail));\n"
+        body += (
+            f"        assert_eq!(status, rm_hx_{name}_ratio({', '.join(iratios)}"
+            f", {pointer('ratio')}, detail));\n"
+        )
         body += (
             "        assert_eq!(integer, ratio);\n"
             if exact
             else "        if status == 0 { assert_eq!(integer, ratio); }\n"
         )
-    body += single_test(row, singles, init, pair, dtype, pointer("single"))
+    body += single_test(row, singles, init, dtype, pointer("single"))
     body += "    }\n}\n"
     return body
 
 
-def single_test(
-    row: dict, singles: list[str], init: str, pair: bool, dtype: str, pointer: str
-) -> str:
+def single_test(row: dict, singles: list[str], init: str, dtype: str, pointer: str) -> str:
     """Compare the existing f32 form with the indexed f64 example."""
     body = ""
     name = row["function"]
+    pair = name in PAIRS
     if row["f32"] != "-":
         single_init = init.replace("0.0", "0.0_f32")
         body += f"        let mut single = {single_init};\n"
@@ -190,7 +206,10 @@ def single_test(
             }[dtype]
         )
         for field in fields:
-            body += f"        assert!((f64::from(single{field}) - plain{field}).abs() <= 2e-5 * plain{field}.abs().max(1.0));\n"
+            body += (
+                f"        assert!((f64::from(single{field}) - plain{field}).abs()"
+                f" <= 2e-5 * plain{field}.abs().max(1.0));\n"
+            )
     return body
 
 
@@ -224,28 +243,27 @@ def outputs() -> dict[str, str]:
             ]
             declarations.append(f"int32_t rm_hx_{row['function']}_{form}({', '.join(args)});")
     return {
-        "capi/src/number_forms.rs": formatted(code),
-        "capi/tests/generated_number_forms.rs": formatted(tests),
+        "capi/src/number_forms.rs": code,
+        "capi/tests/generated_number_forms.rs": tests,
         "capi/include/number_forms.inc": "/* @generated by tools/gen_capi_number_forms.py */\n"
         + "\n".join(declarations)
         + "\n",
     }
 
 
-def formatted(text: str) -> str:
-    """Use the repository formatter for generated Rust."""
-    return subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
-        input=text,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
-
-
 def main() -> int:
     """Write generated files, or reject a stale file."""
     failed = False
+    if "--check" in sys.argv:
+        header = (ROOT / "capi/include/ricemath_hx.h").read_text()
+        for row, _, _ in inputs():
+            forms = ["_f32"] if row["f32"] != "-" else []
+            if row["ratio"] != "-":
+                forms += ["_ratio", "_i64"]
+            for form in forms:
+                if f" rm_hx_{row['function']}{form}(" not in header:
+                    print(f"missing C form: {row['function']}{form}")
+                    failed = True
     for name, text in outputs().items():
         path = ROOT / name
         if "--check" in sys.argv:
