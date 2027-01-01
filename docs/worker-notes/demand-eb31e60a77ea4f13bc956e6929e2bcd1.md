@@ -1,3 +1,5 @@
 I will reproduce remaining_source_audit_is_current and inspect the audit generation rules.
 I will fix the stale source audit without changing the task plan or unrelated files.
 I will run focused tests and relevant gate steps; the full gate is excluded by the session instructions.
+Reproduced the failing Rust test: the generated audit is stale after changes to Ada gate assertions. Regenerated it with its existing generator; next verify the diff and focused regressions.
+The regenerated diff changes exactly three Ada gate assertion entries; all 80 SVERIF tests now pass. Missing-tool Node tests, Ada/lint/scope Rust regressions, and the required language lint are running.
