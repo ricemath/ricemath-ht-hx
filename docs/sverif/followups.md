@@ -190,3 +190,6 @@ Focused gate parts `25-sverif.sh` and `26-sverif-open-findings.sh` also exit 0
 with the repaired scripts: 570 nonfinite C checks, 3107 f64 and 3017 f32 C
 fixture rows, and 7500 cross-surface records with exact status, field and bits
 across C, Python, wasm, Perl and Go cgo.
+
+The post-check continuation also ran `sh tools/lint.sh --all`: exit 0, including
+Excel XLL. `git diff --check` and the generated source-audit freshness check pass.
