@@ -479,4 +479,17 @@ mod tests {
         assert_eq!((rm_hx_wasm_function_count(), rm_hx_wasm_function_name(50)), (50, 0));
         assert_eq!(FUNCTION_NAMES.len(), ARG_NAMES.len());
     }
+
+    #[test]
+    fn ratio_call_rounds_once_refuses_big_integers_and_gives_exact_results() {
+        let (mut out, mut exact) = (Vec::new(), Vec::new());
+        call_ratio(28, &[2, 1, 1, 2], &mut out, &mut exact).unwrap();
+        assert_eq!(out[0].to_bits(), hx::counterflow_effectiveness::<f64>(2.0, 0.5).unwrap().to_bits());
+        assert!(matches!(call_ratio(28, &[(1 << 53) + 1, 1, 1, 1], &mut out, &mut exact), Err(Fault::Core(_))));
+        assert!(matches!(call_ratio(28, &[1, 0, 1, 1], &mut out, &mut exact), Err(Fault::Core(_))));
+        assert!(matches!(call_ratio(28, &[1, 1], &mut out, &mut exact), Err(Fault::BadCall(_))));
+        assert!(matches!(call_ratio(20, &[], &mut out, &mut exact), Err(Fault::BadCall(_))));
+        call_ratio(40, &[1, 2, 1, 1], &mut out, &mut exact).unwrap();
+        assert_eq!((out.len(), exact.as_slice()), (0, &[1, 1][..]));
+    }
 }
