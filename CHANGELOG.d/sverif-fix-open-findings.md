@@ -1,1 +1,2 @@
 - Add independent verification of Python stub signatures and explicit exception classes, including native invalid-input, no-value and null-output calls; record the remaining audit limits with their evidence.
+- Combine adjacent C audit generator appends to satisfy FURB113 without changing the generated adapters.

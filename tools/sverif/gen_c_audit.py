@@ -56,8 +56,12 @@ def adapter(name: str, params: str) -> tuple[str, str]:
                 args.append("arrangement" if kind == "int32_t" else "count")
         args.extend(["out" if pair else "&out", "detail"])
         suffix = "_f32" if single else ""
-        lines.append(f"            code = rm_hx_{name}{suffix}({', '.join(args)});")
-        lines.append("            if (code == RM_HX_OK) {")
+        lines.extend(
+            (
+                f"            code = rm_hx_{name}{suffix}({', '.join(args)});",
+                "            if (code == RM_HX_OK) {",
+            )
+        )
         values = ["out"]
         if name == "rate":
             values = ["out.duty", "out.t_hot_out", "out.t_cold_out"]
