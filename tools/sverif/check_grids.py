@@ -42,10 +42,17 @@ def check(single: bool) -> None:
                 or c not in tuple(map(rounded, (0, 0.25, 0.5, 0.9, 1 - 2**-20, 1)))
             ):
                 continue
+            # Inverse targets use the original NTU grid before rounding to f32;
+            # forward f32 fixtures round NTU first. The two target roundings can
+            # differ by one f32 ulp. The grid check accepts that adjacent target.
             expected = rounded(float(row["o"]))
             exists = any(
                 t["variant"] == row["variant"]
-                and float(t["a1"]) == expected
+                and (
+                    float(t["a1"]) == expected
+                    or single
+                    and abs(float(t["a1"]) - expected) <= 2**-23 * abs(expected)
+                )
                 and (t["a2"] == row["a2"] or fn == "phase_change_ntu")
                 for t in targets
             )
