@@ -10,3 +10,5 @@ Existing C f64/f32 fixture replay and 22 unit tests pass. The release C library 
 The C caller test passes, all header generators are current, PHP covers all 400 header functions, and the C documentation examples compile and match. API pins and the original Rust number-form tests pass too.
 Added explicit page reasons for the two indexed functions outside the C binding, and made coverage require those reasons. Running Java/Kotlin coverage against the expanded header and the full required language lint.
 Workspace Clippy passes with warnings denied, as do formatting and repository lint policy. Java coverage passes. mw-test cannot select this Rust package and sends unsupported --collect-only to cargo; direct cargo focused tests passed instead.
+Java, Kotlin, Swift and PHP coverage tests pass; all 13 languages pass the shared coverage check, including the built-library export comparison. The C and XLL lint fixes are being verified before the final required lint run.
+The required language lint found two C test functions over the complexity limit. Split the new C caller test into three checks and extracted the XLL header filter; rerunning those two lint steps.
