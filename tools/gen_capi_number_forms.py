@@ -120,7 +120,7 @@ def rust_test(row: dict, params: list[tuple[str, str]], out: str) -> str:
     ptr = ".as_mut_ptr()" if pair else ""
 
     def pointer(var: str) -> str:
-        return var + ptr if pair else "&mut " + var
+        return var + ptr if pair else "&raw mut " + var
 
     plain = f"rm_hx_{name}({', '.join(values)}, {pointer('plain')}, detail)"
     exact = row["ratio"] == "exact"
@@ -128,7 +128,6 @@ def rust_test(row: dict, params: list[tuple[str, str]], out: str) -> str:
     let detail = core::ptr::null_mut();
     let mut plain: {dtype} = {init};
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {{
         assert_eq!({plain}, 0);
 """
     if row["ratio"] != "-":
@@ -181,7 +180,7 @@ def rust_test(row: dict, params: list[tuple[str, str]], out: str) -> str:
             else "        if status == 0 { assert_eq!(integer, ratio); }\n"
         )
     body += single_test(row, singles, init, dtype, pointer("single"))
-    body += "    }\n}\n"
+    body += "}\n"
     return body
 
 
@@ -249,6 +248,7 @@ def outputs() -> dict[str, str]:
         lambda m: ("forms::" if m[0].endswith(("_ratio", "_i64")) else "c::") + m[0],
         tests,
     )
+    tests = checked_calls(tests)
     return {
         "capi/src/number_forms.rs": code,
         "capi/tests/generated_number_forms.rs": tests,
@@ -256,6 +256,23 @@ def outputs() -> dict[str, str]:
         + "\n".join(declarations)
         + "\n",
     }
+
+
+def checked_calls(text: str) -> str:
+    """Give every generated unsafe call its own block and safety comment."""
+    for match in reversed(list(re.finditer(r"(?:forms|c)::rm_hx_\w+\(", text))):
+        depth, end = 1, match.end()
+        while depth:
+            depth += (text[end] == "(") - (text[end] == ")")
+            end += 1
+        text = text[: match.start()] + "unsafe { " + text[match.start() : end] + " }" + text[end:]
+        start = text.rfind("\n", 0, match.start()) + 1
+        text = (
+            text[:start]
+            + "        // SAFETY: outputs are writable, aligned and disjoint.\n"
+            + text[start:]
+        )
+    return text
 
 
 def main() -> int:

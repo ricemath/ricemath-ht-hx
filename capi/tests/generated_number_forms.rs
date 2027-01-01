@@ -10,22 +10,28 @@ fn counterflow_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_counterflow_effectiveness(3.0, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_effectiveness(3.0, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_effectiveness_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_effectiveness_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_counterflow_effectiveness_i64(3, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_counterflow_effectiveness_i64(3, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_counterflow_effectiveness_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_counterflow_effectiveness_f32(3.0, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_effectiveness_f32(3.0, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -34,22 +40,28 @@ fn parallel_flow_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_parallel_flow_effectiveness(2.0, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_effectiveness(2.0, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_effectiveness_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_effectiveness_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_parallel_flow_effectiveness_i64(2, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_parallel_flow_effectiveness_i64(2, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_parallel_flow_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_parallel_flow_effectiveness_f32(2.0, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_effectiveness_f32(2.0, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -58,22 +70,28 @@ fn phase_change_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_phase_change_effectiveness(2.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_phase_change_effectiveness(2.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 2, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 2, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 1, den: 0 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_phase_change_effectiveness_i64(9_007_199_254_740_993, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 1, den: 0 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_phase_change_effectiveness_i64(9_007_199_254_740_993, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_phase_change_effectiveness_i64(2, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 2, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_phase_change_effectiveness_i64(2, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_phase_change_effectiveness_ratio(RmRatio { num: 2, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_phase_change_effectiveness_f32(2.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_phase_change_effectiveness_f32(2.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -82,22 +100,28 @@ fn counterflow_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_counterflow_ntu(0.75, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_ntu(0.75, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 3, den: 4 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 3, den: 4 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_ntu_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_ntu_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_counterflow_ntu_i64(0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_counterflow_ntu_i64(0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_counterflow_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_counterflow_ntu_f32(0.75, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_ntu_f32(0.75, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -106,22 +130,28 @@ fn parallel_flow_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_parallel_flow_ntu(0.5, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_ntu(0.5, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_ntu_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_ntu_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_parallel_flow_ntu_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_parallel_flow_ntu_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_parallel_flow_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_parallel_flow_ntu_f32(0.5, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_ntu_f32(0.5, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -130,22 +160,28 @@ fn phase_change_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_phase_change_ntu(0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_phase_change_ntu(0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 1, den: 0 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_phase_change_ntu_i64(9_007_199_254_740_993, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 1, den: 0 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_phase_change_ntu_i64(9_007_199_254_740_993, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_phase_change_ntu_i64(0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_phase_change_ntu_i64(0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_phase_change_ntu_ratio(RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_phase_change_ntu_f32(0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_phase_change_ntu_f32(0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -154,22 +190,28 @@ fn log_mean_temperature_difference_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_log_mean_temperature_difference(60.0, 60.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_log_mean_temperature_difference(60.0, 60.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 60, den: 1 }, RmRatio { num: 60, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 60, den: 1 }, RmRatio { num: 60, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 60, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 60, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_log_mean_temperature_difference_i64(9_007_199_254_740_993, 60, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 60, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 60, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_log_mean_temperature_difference_i64(9_007_199_254_740_993, 60, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_log_mean_temperature_difference_i64(60, 60, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 60, den: 1 }, RmRatio { num: 60, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_log_mean_temperature_difference_i64(60, 60, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_log_mean_temperature_difference_ratio(RmRatio { num: 60, den: 1 }, RmRatio { num: 60, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_log_mean_temperature_difference_f32(60.0, 60.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_log_mean_temperature_difference_f32(60.0, 60.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -178,22 +220,28 @@ fn counterflow_lmtd_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_counterflow_lmtd(100.0, 80.0, 20.0, 40.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_lmtd(100.0, 80.0, 20.0, 40.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_lmtd_i64(9_007_199_254_740_993, 80, 20, 40, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_lmtd_i64(9_007_199_254_740_993, 80, 20, 40, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_counterflow_lmtd_i64(100, 80, 20, 40, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_counterflow_lmtd_i64(100, 80, 20, 40, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_counterflow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_counterflow_lmtd_f32(100.0, 80.0, 20.0, 40.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_lmtd_f32(100.0, 80.0, 20.0, 40.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -202,22 +250,28 @@ fn parallel_flow_lmtd_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_parallel_flow_lmtd(100.0, 80.0, 20.0, 40.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_lmtd(100.0, 80.0, 20.0, 40.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_lmtd_i64(9_007_199_254_740_993, 80, 20, 40, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_lmtd_i64(9_007_199_254_740_993, 80, 20, 40, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_parallel_flow_lmtd_i64(100, 80, 20, 40, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_parallel_flow_lmtd_i64(100, 80, 20, 40, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_parallel_flow_lmtd_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_parallel_flow_lmtd_f32(100.0, 80.0, 20.0, 40.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_lmtd_f32(100.0, 80.0, 20.0, 40.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -226,22 +280,28 @@ fn crossflow_unmixed_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_unmixed_effectiveness(2.0, 0.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_unmixed_effectiveness(2.0, 0.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_effectiveness_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_unmixed_effectiveness_i64(2, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_i64(2, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_unmixed_effectiveness_f32(2.0, 0.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_unmixed_effectiveness_f32(2.0, 0.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -250,22 +310,28 @@ fn crossflow_cmax_mixed_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_cmax_mixed_effectiveness(2.0, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmax_mixed_effectiveness(2.0, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmax_mixed_effectiveness_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmax_mixed_effectiveness_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_cmax_mixed_effectiveness_i64(2, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_cmax_mixed_effectiveness_i64(2, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_cmax_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_cmax_mixed_effectiveness_f32(2.0, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmax_mixed_effectiveness_f32(2.0, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -274,22 +340,28 @@ fn crossflow_cmin_mixed_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_cmin_mixed_effectiveness(2.0, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmin_mixed_effectiveness(2.0, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmin_mixed_effectiveness_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmin_mixed_effectiveness_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_cmin_mixed_effectiveness_i64(2, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_cmin_mixed_effectiveness_i64(2, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_cmin_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_cmin_mixed_effectiveness_f32(2.0, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmin_mixed_effectiveness_f32(2.0, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -298,22 +370,28 @@ fn crossflow_both_mixed_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_both_mixed_effectiveness(2.0, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_effectiveness(2.0, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_effectiveness_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_effectiveness_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_both_mixed_effectiveness_i64(2, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_both_mixed_effectiveness_i64(2, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_both_mixed_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_both_mixed_effectiveness_f32(2.0, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_effectiveness_f32(2.0, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -322,22 +400,28 @@ fn crossflow_cmax_mixed_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_cmax_mixed_ntu(0.5, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmax_mixed_ntu(0.5, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmax_mixed_ntu_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmax_mixed_ntu_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_cmax_mixed_ntu_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_cmax_mixed_ntu_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_cmax_mixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_cmax_mixed_ntu_f32(0.5, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmax_mixed_ntu_f32(0.5, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -346,22 +430,28 @@ fn crossflow_cmin_mixed_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_cmin_mixed_ntu(0.5, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmin_mixed_ntu(0.5, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_cmin_mixed_ntu_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_cmin_mixed_ntu_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_cmin_mixed_ntu_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_cmin_mixed_ntu_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_cmin_mixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_cmin_mixed_ntu_f32(0.5, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_cmin_mixed_ntu_f32(0.5, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -370,22 +460,28 @@ fn crossflow_unmixed_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_unmixed_ntu(0.4, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_unmixed_ntu(0.4, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_ntu_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_ntu_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_unmixed_ntu_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_unmixed_ntu_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_unmixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_unmixed_ntu_f32(0.4, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_unmixed_ntu_f32(0.4, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -394,22 +490,28 @@ fn shell_tube_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_tube_effectiveness(2.0, 0.5, 2, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_effectiveness(2.0, 0.5, 2, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, 2, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, 2, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 2, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 2, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_effectiveness_i64(9_007_199_254_740_993, 0, 2, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 2, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 2, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_effectiveness_i64(9_007_199_254_740_993, 0, 2, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_tube_effectiveness_i64(2, 0, 2, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, 2, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_tube_effectiveness_i64(2, 0, 2, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_tube_effectiveness_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, 2, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_tube_effectiveness_f32(2.0, 0.5, 2, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_effectiveness_f32(2.0, 0.5, 2, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -418,22 +520,28 @@ fn shell_tube_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_tube_ntu(0.5, 0.5, 2, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_ntu(0.5, 0.5, 2, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, 2, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, 2, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 2, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 2, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_ntu_i64(9_007_199_254_740_993, 0, 2, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 2, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 2, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_ntu_i64(9_007_199_254_740_993, 0, 2, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_tube_ntu_i64(0, 0, 2, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 2, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_tube_ntu_i64(0, 0, 2, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_tube_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 2, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_tube_ntu_f32(0.5, 0.5, 2, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_ntu_f32(0.5, 0.5, 2, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -442,22 +550,28 @@ fn shell_tube_correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_tube_correction_factor(0.5, 1.0, 1, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_correction_factor(0.5, 1.0, 1, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, 1, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_correction_factor_i64(9_007_199_254_740_993, 1, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_correction_factor_i64(9_007_199_254_740_993, 1, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_tube_correction_factor_i64(0, 1, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, 1, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_tube_correction_factor_i64(0, 1, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_tube_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, 1, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_tube_correction_factor_f32(0.5, 1.0, 1, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_correction_factor_f32(0.5, 1.0, 1, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -466,22 +580,28 @@ fn shell_tube_max_p_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_tube_max_p(1.0, 1, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_max_p(1.0, 1, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 1, den: 1 }, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 1, den: 1 }, 1, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 1, den: 0 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_tube_max_p_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 1, den: 0 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_tube_max_p_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_tube_max_p_i64(1, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 1, den: 1 }, 1, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_tube_max_p_i64(1, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_tube_max_p_ratio(RmRatio { num: 1, den: 1 }, 1, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_tube_max_p_f32(1.0, 1, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_tube_max_p_f32(1.0, 1, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -490,22 +610,28 @@ fn effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_effectiveness(0, 1, 1.0, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_effectiveness(0, 1, 1.0, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_effectiveness_i64(0, 1, 9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_effectiveness_i64(0, 1, 9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_effectiveness_i64(0, 1, 1, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_effectiveness_i64(0, 1, 1, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_effectiveness_ratio(0, 1, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_effectiveness_f32(0, 1, 1.0, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_effectiveness_f32(0, 1, 1.0, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -514,24 +640,30 @@ fn rate_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: RmHxRating<f64> = RmHxRating { duty: 0.0, t_hot_out: 0.0, t_cold_out: 0.0 };
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_rate(0, 1, 100.0, 20.0, 2.0, 2.0, 2.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_rate(0, 1, 100.0, 20.0, 2.0, 2.0, 2.0, &raw mut plain, detail) }, 0);
         let mut ratio = RmHxRating { duty: 0.0, t_hot_out: 0.0, t_cold_out: 0.0 };
-        assert_eq!(forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_rate_i64(0, 1, 9_007_199_254_740_993, 20, 2, 2, 2, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_rate_i64(0, 1, 9_007_199_254_740_993, 20, 2, 2, 2, &raw mut ratio, detail) }, 0);
         let mut integer = RmHxRating { duty: 0.0, t_hot_out: 0.0, t_cold_out: 0.0 };
-        let status = forms::rm_hx_rate_i64(0, 1, 100, 20, 2, 2, 2, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_rate_i64(0, 1, 100, 20, 2, 2, 2, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_rate_ratio(0, 1, RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = RmHxRating { duty: 0.0_f32, t_hot_out: 0.0_f32, t_cold_out: 0.0_f32 };
-        assert_eq!(c::rm_hx_rate_f32(0, 1, 100.0, 20.0, 2.0, 2.0, 2.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_rate_f32(0, 1, 100.0, 20.0, 2.0, 2.0, 2.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single.duty) - plain.duty).abs() <= 2e-5 * plain.duty.abs().max(1.0));
         assert!((f64::from(single.t_hot_out) - plain.t_hot_out).abs() <= 2e-5 * plain.t_hot_out.abs().max(1.0));
         assert!((f64::from(single.t_cold_out) - plain.t_cold_out).abs() <= 2e-5 * plain.t_cold_out.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -540,22 +672,28 @@ fn crossflow_both_mixed_correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_both_mixed_correction_factor(0.3, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_correction_factor(0.3, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_correction_factor_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_correction_factor_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_both_mixed_correction_factor_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_both_mixed_correction_factor_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_both_mixed_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_both_mixed_correction_factor_f32(0.3, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_correction_factor_f32(0.3, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -564,22 +702,28 @@ fn shell_f_p_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_f_p(1.0, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_f_p(1.0, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_f_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_f_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_f_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_f_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_f_p_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_p_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_f_p_i64(1, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_f_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_f_p_i64(1, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_f_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_f_p_f32(1.0, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_f_p_f32(1.0, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -588,22 +732,28 @@ fn shell_f_ntu1_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_f_ntu1(0.5, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_f_ntu1(0.5, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_f_ntu1_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_ntu1_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_f_ntu1_i64(0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_f_ntu1_i64(0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_f_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_f_ntu1_f32(0.5, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_f_ntu1_f32(0.5, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -612,20 +762,24 @@ fn shell_f_correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_f_correction_factor(0.5, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_f_correction_factor(0.5, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = RmRatio { num: 0, den: 1 };
-        assert_eq!(forms::rm_hx_shell_f_correction_factor_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_f_correction_factor_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, RmRatio { num: 1, den: 1 });
-        assert_ne!(forms::rm_hx_shell_f_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_f_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         let mut integer = RmRatio { num: 0, den: 1 };
-        let status = forms::rm_hx_shell_f_correction_factor_i64(0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_f_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_f_correction_factor_i64(0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_f_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         assert_eq!(integer, ratio);
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_f_correction_factor_f32(0.5, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_f_correction_factor_f32(0.5, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -634,22 +788,28 @@ fn shell_j_p_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_j_p(1.0, 0.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j_p(1.0, 0.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_j_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_j_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_j_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j_p_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_p_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_j_p_i64(1, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_j_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_j_p_i64(1, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_j_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_j_p_f32(1.0, 0.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j_p_f32(1.0, 0.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -658,22 +818,28 @@ fn shell_j_ntu1_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_j_ntu1(0.4, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j_ntu1(0.4, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j_ntu1_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_ntu1_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_j_ntu1_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_j_ntu1_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_j_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_j_ntu1_f32(0.4, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j_ntu1_f32(0.4, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -682,22 +848,28 @@ fn shell_j_correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_j_correction_factor(0.4, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j_correction_factor(0.4, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j_correction_factor_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j_correction_factor_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_j_correction_factor_i64(0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_j_correction_factor_i64(0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_j_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_j_correction_factor_f32(0.4, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j_correction_factor_f32(0.4, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -706,22 +878,28 @@ fn shell_x_p_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_x_p(1.0, 0.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_x_p(1.0, 0.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_x_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_x_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_x_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_x_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_x_p_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_p_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_x_p_i64(1, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_x_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_x_p_i64(1, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_x_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_x_p_f32(1.0, 0.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_x_p_f32(1.0, 0.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -730,22 +908,28 @@ fn shell_x_ntu1_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_x_ntu1(0.4, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_x_ntu1(0.4, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_x_ntu1_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_ntu1_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_x_ntu1_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_x_ntu1_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_x_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_x_ntu1_f32(0.4, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_x_ntu1_f32(0.4, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -754,22 +938,28 @@ fn shell_x_correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_x_correction_factor(0.4, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_x_correction_factor(0.4, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_x_correction_factor_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_x_correction_factor_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_x_correction_factor_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_x_correction_factor_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_x_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_x_correction_factor_f32(0.4, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_x_correction_factor_f32(0.4, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -778,22 +968,28 @@ fn shell_j2_p_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_j2_p(1.0, 0.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j2_p(1.0, 0.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j2_p_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_p_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_j2_p_i64(1, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_j2_p_i64(1, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_j2_p_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_j2_p_f32(1.0, 0.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j2_p_f32(1.0, 0.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -802,22 +998,28 @@ fn shell_j2_ntu1_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_j2_ntu1(0.4, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j2_ntu1(0.4, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j2_ntu1_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_ntu1_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_j2_ntu1_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_j2_ntu1_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_j2_ntu1_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_j2_ntu1_f32(0.4, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j2_ntu1_f32(0.4, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -826,22 +1028,28 @@ fn shell_j2_correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_shell_j2_correction_factor(0.3, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j2_correction_factor(0.3, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_shell_j2_correction_factor_i64(9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_shell_j2_correction_factor_i64(9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_shell_j2_correction_factor_i64(0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_shell_j2_correction_factor_i64(0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_shell_j2_correction_factor_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_shell_j2_correction_factor_f32(0.3, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_shell_j2_correction_factor_f32(0.3, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -850,23 +1058,29 @@ fn p_and_r_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: [f64; 2] = [0.0; 2];
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_p_and_r(20.0, 40.0, 100.0, 80.0, plain.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_p_and_r(20.0, 40.0, 100.0, 80.0, plain.as_mut_ptr(), detail) }, 0);
         let mut ratio = [0.0; 2];
-        assert_eq!(forms::rm_hx_p_and_r_ratio(RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_p_and_r_ratio(RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_p_and_r_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail), 0);
-        assert_ne!(forms::rm_hx_p_and_r_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail), 0);
-        assert_ne!(forms::rm_hx_p_and_r_i64(9_007_199_254_740_993, 40, 100, 80, ratio.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_p_and_r_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_p_and_r_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_p_and_r_i64(9_007_199_254_740_993, 40, 100, 80, ratio.as_mut_ptr(), detail) }, 0);
         let mut integer = [0.0; 2];
-        let status = forms::rm_hx_p_and_r_i64(20, 40, 100, 80, integer.as_mut_ptr(), detail);
-        assert_eq!(status, forms::rm_hx_p_and_r_ratio(RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_p_and_r_i64(20, 40, 100, 80, integer.as_mut_ptr(), detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_p_and_r_ratio(RmRatio { num: 20, den: 1 }, RmRatio { num: 40, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 80, den: 1 }, ratio.as_mut_ptr(), detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = [0.0_f32; 2];
-        assert_eq!(c::rm_hx_p_and_r_f32(20.0, 40.0, 100.0, 80.0, single.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_p_and_r_f32(20.0, 40.0, 100.0, 80.0, single.as_mut_ptr(), detail) }, 0);
         assert!((f64::from(single[0]) - plain[0]).abs() <= 2e-5 * plain[0].abs().max(1.0));
         assert!((f64::from(single[1]) - plain[1]).abs() <= 2e-5 * plain[1].abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -875,12 +1089,12 @@ fn mean_temperature_difference_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_mean_temperature_difference(0, 1, 100.0, 80.0, 20.0, 40.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_mean_temperature_difference(0, 1, 100.0, 80.0, 20.0, 40.0, &raw mut plain, detail) }, 0);
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_mean_temperature_difference_f32(0, 1, 100.0, 80.0, 20.0, 40.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_mean_temperature_difference_f32(0, 1, 100.0, 80.0, 20.0, 40.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -889,12 +1103,12 @@ fn ua_from_temperatures_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_ua_from_temperatures(0, 1, 100.0, 80.0, 20.0, 40.0, 120.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_ua_from_temperatures(0, 1, 100.0, 80.0, 20.0, 40.0, 120.0, &raw mut plain, detail) }, 0);
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_ua_from_temperatures_f32(0, 1, 100.0, 80.0, 20.0, 40.0, 120.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_ua_from_temperatures_f32(0, 1, 100.0, 80.0, 20.0, 40.0, 120.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -903,22 +1117,28 @@ fn series_counterflow_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_series_counterflow_effectiveness(0.25, 0.5, 1, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_counterflow_effectiveness(0.25, 0.5, 1, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_counterflow_effectiveness_i64(9_007_199_254_740_993, 0, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_counterflow_effectiveness_i64(9_007_199_254_740_993, 0, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_series_counterflow_effectiveness_i64(0, 0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_series_counterflow_effectiveness_i64(0, 0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_series_counterflow_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_series_counterflow_effectiveness_f32(0.25, 0.5, 1, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_counterflow_effectiveness_f32(0.25, 0.5, 1, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -927,22 +1147,28 @@ fn series_counterflow_unit_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_series_counterflow_unit_effectiveness(0.25, 0.5, 1, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_counterflow_unit_effectiveness(0.25, 0.5, 1, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_counterflow_unit_effectiveness_i64(9_007_199_254_740_993, 0, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_counterflow_unit_effectiveness_i64(9_007_199_254_740_993, 0, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_series_counterflow_unit_effectiveness_i64(0, 0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_series_counterflow_unit_effectiveness_i64(0, 0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_series_counterflow_unit_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_series_counterflow_unit_effectiveness_f32(0.25, 0.5, 1, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_counterflow_unit_effectiveness_f32(0.25, 0.5, 1, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -951,22 +1177,28 @@ fn series_parallel_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_series_parallel_effectiveness(0.25, 0.5, 1, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_parallel_effectiveness(0.25, 0.5, 1, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_parallel_effectiveness_i64(9_007_199_254_740_993, 0, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_parallel_effectiveness_i64(9_007_199_254_740_993, 0, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_series_parallel_effectiveness_i64(0, 0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_series_parallel_effectiveness_i64(0, 0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_series_parallel_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_series_parallel_effectiveness_f32(0.25, 0.5, 1, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_parallel_effectiveness_f32(0.25, 0.5, 1, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -975,22 +1207,28 @@ fn series_parallel_unit_effectiveness_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_series_parallel_unit_effectiveness(0.25, 0.5, 1, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_parallel_unit_effectiveness(0.25, 0.5, 1, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_series_parallel_unit_effectiveness_i64(9_007_199_254_740_993, 0, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, 1, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_series_parallel_unit_effectiveness_i64(9_007_199_254_740_993, 0, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_series_parallel_unit_effectiveness_i64(0, 0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_series_parallel_unit_effectiveness_i64(0, 0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_series_parallel_unit_effectiveness_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, 1, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_series_parallel_unit_effectiveness_f32(0.25, 0.5, 1, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_series_parallel_unit_effectiveness_f32(0.25, 0.5, 1, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -999,23 +1237,29 @@ fn counterflow_temperatures_at_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: [f64; 2] = [0.0; 2];
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_counterflow_temperatures_at(100.0, 20.0, 1.0, 1.0, 3.0, 0.0, plain.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_temperatures_at(100.0, 20.0, 1.0, 1.0, 3.0, 0.0, plain.as_mut_ptr(), detail) }, 0);
         let mut ratio = [0.0; 2];
-        assert_eq!(forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail), 0);
-        assert_ne!(forms::rm_hx_counterflow_temperatures_at_i64(9_007_199_254_740_993, 20, 1, 1, 3, 0, ratio.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_counterflow_temperatures_at_i64(9_007_199_254_740_993, 20, 1, 1, 3, 0, ratio.as_mut_ptr(), detail) }, 0);
         let mut integer = [0.0; 2];
-        let status = forms::rm_hx_counterflow_temperatures_at_i64(100, 20, 1, 1, 3, 0, integer.as_mut_ptr(), detail);
-        assert_eq!(status, forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_counterflow_temperatures_at_i64(100, 20, 1, 1, 3, 0, integer.as_mut_ptr(), detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_counterflow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, ratio.as_mut_ptr(), detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = [0.0_f32; 2];
-        assert_eq!(c::rm_hx_counterflow_temperatures_at_f32(100.0, 20.0, 1.0, 1.0, 3.0, 0.0, single.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_counterflow_temperatures_at_f32(100.0, 20.0, 1.0, 1.0, 3.0, 0.0, single.as_mut_ptr(), detail) }, 0);
         assert!((f64::from(single[0]) - plain[0]).abs() <= 2e-5 * plain[0].abs().max(1.0));
         assert!((f64::from(single[1]) - plain[1]).abs() <= 2e-5 * plain[1].abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1024,23 +1268,29 @@ fn parallel_flow_temperatures_at_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: [f64; 2] = [0.0; 2];
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_parallel_flow_temperatures_at(100.0, 20.0, 1.0, 1.0, 0.0, 1.0, plain.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_temperatures_at(100.0, 20.0, 1.0, 1.0, 0.0, 1.0, plain.as_mut_ptr(), detail) }, 0);
         let mut ratio = [0.0; 2];
-        assert_eq!(forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail), 0);
-        assert_ne!(forms::rm_hx_parallel_flow_temperatures_at_i64(9_007_199_254_740_993, 20, 1, 1, 0, 1, ratio.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_parallel_flow_temperatures_at_i64(9_007_199_254_740_993, 20, 1, 1, 0, 1, ratio.as_mut_ptr(), detail) }, 0);
         let mut integer = [0.0; 2];
-        let status = forms::rm_hx_parallel_flow_temperatures_at_i64(100, 20, 1, 1, 0, 1, integer.as_mut_ptr(), detail);
-        assert_eq!(status, forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_parallel_flow_temperatures_at_i64(100, 20, 1, 1, 0, 1, integer.as_mut_ptr(), detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_parallel_flow_temperatures_at_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, ratio.as_mut_ptr(), detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = [0.0_f32; 2];
-        assert_eq!(c::rm_hx_parallel_flow_temperatures_at_f32(100.0, 20.0, 1.0, 1.0, 0.0, 1.0, single.as_mut_ptr(), detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_parallel_flow_temperatures_at_f32(100.0, 20.0, 1.0, 1.0, 0.0, 1.0, single.as_mut_ptr(), detail) }, 0);
         assert!((f64::from(single[0]) - plain[0]).abs() <= 2e-5 * plain[0].abs().max(1.0));
         assert!((f64::from(single[1]) - plain[1]).abs() <= 2e-5 * plain[1].abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1049,22 +1299,28 @@ fn ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_ntu(0, 1, 0.5, 1.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_ntu(0, 1, 0.5, 1.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_ntu_i64(0, 1, 9_007_199_254_740_993, 1, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_ntu_i64(0, 1, 9_007_199_254_740_993, 1, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_ntu_i64(0, 1, 0, 1, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_ntu_i64(0, 1, 0, 1, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_ntu_ratio(0, 1, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_ntu_f32(0, 1, 0.5, 1.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_ntu_f32(0, 1, 0.5, 1.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1073,22 +1329,28 @@ fn size_ua_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_size_ua(0, 1, 80.0, 20.0, 100.0, 100.0, 3000.0, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_size_ua(0, 1, 80.0, 20.0, 100.0, 100.0, 3000.0, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_size_ua_i64(0, 1, 9_007_199_254_740_993, 20, 100, 100, 3000, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_size_ua_i64(0, 1, 9_007_199_254_740_993, 20, 100, 100, 3000, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_size_ua_i64(0, 1, 80, 20, 100, 100, 3000, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_size_ua_i64(0, 1, 80, 20, 100, 100, 3000, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_size_ua_ratio(0, 1, RmRatio { num: 80, den: 1 }, RmRatio { num: 20, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 3000, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_size_ua_f32(0, 1, 80.0, 20.0, 100.0, 100.0, 3000.0, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_size_ua_f32(0, 1, 80.0, 20.0, 100.0, 100.0, 3000.0, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1097,23 +1359,29 @@ fn crossflow_both_mixed_peak_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: RmHxPeak<f64> = RmHxPeak { ntu: 0.0, effectiveness: 0.0 };
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_both_mixed_peak(0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_peak(0.5, &raw mut plain, detail) }, 0);
         let mut ratio = RmHxPeak { ntu: 0.0, effectiveness: 0.0 };
-        assert_eq!(forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 1, den: 0 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_peak_i64(9_007_199_254_740_993, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 1, den: 0 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_peak_i64(9_007_199_254_740_993, &raw mut ratio, detail) }, 0);
         let mut integer = RmHxPeak { ntu: 0.0, effectiveness: 0.0 };
-        let status = forms::rm_hx_crossflow_both_mixed_peak_i64(0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_both_mixed_peak_i64(0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_both_mixed_peak_ratio(RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = RmHxPeak { ntu: 0.0_f32, effectiveness: 0.0_f32 };
-        assert_eq!(c::rm_hx_crossflow_both_mixed_peak_f32(0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_peak_f32(0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single.ntu) - plain.ntu).abs() <= 2e-5 * plain.ntu.abs().max(1.0));
         assert!((f64::from(single.effectiveness) - plain.effectiveness).abs() <= 2e-5 * plain.effectiveness.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1122,22 +1390,28 @@ fn crossflow_both_mixed_ntu_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_both_mixed_ntu(0.4, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_ntu(0.4, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_both_mixed_ntu_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_both_mixed_ntu_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_both_mixed_ntu_i64(0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_both_mixed_ntu_i64(0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_both_mixed_ntu_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_both_mixed_ntu_f32(0.4, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_both_mixed_ntu_f32(0.4, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1146,22 +1420,28 @@ fn crossflow_unmixed_effectiveness_approx_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_crossflow_unmixed_effectiveness_approx(2.0, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_unmixed_effectiveness_approx(2.0, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_crossflow_unmixed_effectiveness_approx_i64(9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_approx_i64(9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_crossflow_unmixed_effectiveness_approx_i64(2, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_approx_i64(2, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_crossflow_unmixed_effectiveness_approx_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_crossflow_unmixed_effectiveness_approx_f32(2.0, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_crossflow_unmixed_effectiveness_approx_f32(2.0, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }
 
 #[rustfmt::skip]
@@ -1170,20 +1450,26 @@ fn correction_factor_forms() {
     let detail = core::ptr::null_mut();
     let mut plain: f64 = 0.0;
     // SAFETY: all outputs are aligned, writable and disjoint.
-    unsafe {
-        assert_eq!(c::rm_hx_correction_factor(1, 1, 0.25, 0.5, &mut plain, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_correction_factor(1, 1, 0.25, 0.5, &raw mut plain, detail) }, 0);
         let mut ratio = 0.0;
-        assert_eq!(forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 1, den: 4 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
         assert_eq!(ratio, plain);
-        assert_ne!(forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &mut ratio, detail), 0);
-        assert_ne!(forms::rm_hx_correction_factor_i64(1, 1, 9_007_199_254_740_993, 0, &mut ratio, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut ratio, detail) }, 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_ne!(unsafe { forms::rm_hx_correction_factor_i64(1, 1, 9_007_199_254_740_993, 0, &raw mut ratio, detail) }, 0);
         let mut integer = 0.0;
-        let status = forms::rm_hx_correction_factor_i64(1, 1, 0, 0, &mut integer, detail);
-        assert_eq!(status, forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &mut ratio, detail));
+        // SAFETY: outputs are writable, aligned and disjoint.
+        let status = unsafe { forms::rm_hx_correction_factor_i64(1, 1, 0, 0, &raw mut integer, detail) };
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(status, unsafe { forms::rm_hx_correction_factor_ratio(1, 1, RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio, detail) });
         if status == 0 { assert_eq!(integer, ratio); }
         let mut single = 0.0_f32;
-        assert_eq!(c::rm_hx_correction_factor_f32(1, 1, 0.25, 0.5, &mut single, detail), 0);
+        // SAFETY: outputs are writable, aligned and disjoint.
+        assert_eq!(unsafe { c::rm_hx_correction_factor_f32(1, 1, 0.25, 0.5, &raw mut single, detail) }, 0);
         assert!((f64::from(single) - plain).abs() <= 2e-5 * plain.abs().max(1.0));
-    }
 }

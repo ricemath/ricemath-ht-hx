@@ -5,3 +5,4 @@ The existing ABI has 50 f32 forms; 47 indexed ratio forms are rounded, one is ex
 Generated exports now compile after correcting the peak result shape to the core's two-element array. Checking indexed examples and denominator/integer boundaries, then updating header consumers.
 Added Number types documentation, generation gate check, and explicit deferred-language reasons. Running generator compatibility checks and lint while the generated ABI tests build.
 All 50 generated example tests and the coverage test pass. MATLAB's header parser needed an explicit skip for the new forms; the shared language coverage check now passes for all 13 checked languages.
+Clippy rejected implicit raw-pointer borrows and grouped unsafe calls in generated tests. The generator now writes explicit raw borrows and one documented unsafe block per call; checking the corrected output.
