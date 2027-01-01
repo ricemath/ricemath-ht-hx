@@ -81,7 +81,7 @@ def _prototype(c_name: str, layout: str, out: str) -> tuple[Callable[..., int], 
     return function, last
 
 
-def call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> object:
+def _call(name: str, form: str, layout: str, args: tuple[Any, ...], out: str) -> object:
     """Call the plain, f32, ratio or integer form by the types of the real arguments."""
     _reject_bool(args)
     reals = [a for a, k in zip(args, layout, strict=True) if k == "x"]
@@ -122,7 +122,7 @@ def _result(slot: object, out: str) -> object:
     return slot.value
 
 
-def make(name: str, form: str, params: str, layout: str, out: str) -> Callable[..., object]:
+def _make(name: str, form: str, params: str, layout: str, out: str) -> Callable[..., object]:
     """Build a large signature in the same way as the existing plain bindings."""
     hints = {
         "a": _functions.Arrangement,
@@ -150,7 +150,7 @@ def make(name: str, form: str, params: str, layout: str, out: str) -> Callable[.
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
-        return call(name, form, layout, tuple(bound.arguments.values()), out)
+        return _call(name, form, layout, tuple(bound.arguments.values()), out)
 
     for attribute, value in {
         "__name__": f"{name}_{form}",

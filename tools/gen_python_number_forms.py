@@ -2,8 +2,9 @@
 
 Input: capi/include/ricemath_hx.h (the `_ratio` and `_i64` functions), docs/number-forms.tsv (a form
 with `-` does not exist) and python/pyrmathhthx/_native.py (which results are pairs).
-Output: python/pyrmathhthx/number_forms.py. Run `python3 -I tools/gen_python_number_forms.py` to
-write it and add `--check` to fail when it differs. Only the Python standard library is used.
+Output: python/pyrmathhthx/number_forms.py and its .pyi type signatures.
+Run `python3 -I tools/gen_python_number_forms.py` to write them; add `--check` to reject drift.
+Only the Python standard library is used.
 """
 
 from __future__ import annotations
@@ -82,7 +83,7 @@ def function(name: str, form: str, params: list[tuple[str, str]], result: str) -
         labels = " ".join(label for _, label in ordered)
         return (
             wrap(
-                f"{name}_{form} = _k.make(",
+                f"{name}_{form} = _make(",
                 [json.dumps(item) for item in (name, form, labels, layout, result)],
                 ")",
             )
@@ -91,7 +92,7 @@ def function(name: str, form: str, params: list[tuple[str, str]], result: str) -
     head = wrap(f"def {name}_{form}(", shown, f") -> {RESULTS[result]}:")
     what = "exact ratio" if form == "ratio" else "whole-number"
     call = wrap(
-        "    return _k.call(",
+        "    return _call(",
         [f'"{name}"', f'"{form}"', f'"{layout}"', f"({args}{tail})", f'"{result}"'],
         ")",
     )
@@ -122,8 +123,8 @@ def build() -> str:
         "",
         "from fractions import Fraction",
         "",
-        "from pyrmathhthx import _number_kinds as _k",
         "from pyrmathhthx._functions import Arrangement",
+        "from pyrmathhthx._number_kinds import _call, _make",
         "",
         "Exact = int | Fraction | float",
         "",
