@@ -25,7 +25,7 @@ static int register_check(int count, XLOPER12 **args, XLOPER12 *out) {
         size_t i; size_t n;
         if (!text(args[1], proc, sizeof proc) || !text(args[2], type, sizeof type) || !text(args[3], excel, sizeof excel)) { return xlretFailed; }
         n = strlen(type);
-        if (n < 3 || type[0] != 'Q' || type[n - 1] != '$' || strspn(type + 1, "B") != n - 2 || GetProcAddress(library, proc) == NULL || strncmp(excel, "HX.", 3) != 0 || strncmp(proc, "xll_", 4) != 0) { ++failures; return xlretFailed; }
+        if (n < 2 || type[0] != 'Q' || type[n - 1] != '$' || strspn(type + 1, "B") != n - 2 || GetProcAddress(library, proc) == NULL || strncmp(excel, "HX.", 3) != 0 || strncmp(proc, "xll_", 4) != 0) { ++failures; return xlretFailed; }
         if ((size_t)count != n + 8) { ++failures; }
         for (i = 3; excel[i] != '\0'; ++i) { if (excel[i] >= 'A' && excel[i] <= 'Z') { excel[i] = (char)(excel[i] + 'a' - 'A'); } }
         if (strcmp(proc + 4, excel + 3) != 0) { ++failures; }
@@ -98,6 +98,25 @@ static int invalid_integer_checks(void) {
     }
     return errors;
 }
+/* Given the C version, when HX.VERSION is called repeatedly, then its counted
+ * UTF-16 text equals the complete, nonempty C string on each call. */
+static int version_check(void) {
+    XLOPER12 *(__stdcall *version_fn)(void);
+    FARPROC proc = GetProcAddress(library, "xll_version");
+    const char *expected = rm_hx_version();
+    const size_t length = strlen(expected);
+    if (proc == NULL || length == 0) { return 1; }
+    memcpy((void *)&version_fn, (const void *)&proc, sizeof version_fn);
+    for (int call = 0; call < 2; ++call) {
+        const XLOPER12 *result = version_fn();
+        if (result == NULL || result->xltype != xltypeStr || result->val.str == NULL ||
+            (size_t)result->val.str[0] != length) { return 1; }
+        for (size_t i = 0; i < length; ++i) {
+            if (result->val.str[i + 1] != (XCHAR)(unsigned char)expected[i]) { return 1; }
+        }
+    }
+    return 0;
+}
 int main(int argc, char **argv) {
     int (__stdcall *open_fn)(void); int (__stdcall *close_fn)(void);
     if (argc != 6) { fprintf(stderr, "usage: harness xll results fixtures header uncertain_header\n"); return 1; }
@@ -108,10 +127,11 @@ int main(int argc, char **argv) {
     if (open_fn == NULL || close_fn == NULL || !open_fn()) { return 1; }
     failures += coverage(argv[4], "", "");
     failures += coverage(argv[5], "_propagate", "_u");
-    failures += registered != 100;
+    failures += registered != 101;
+    failures += version_check();
     failures += docs_check(library, registered, (const char (*)[128])registered_names);
     failures += replay(library, argv[2]);
-    if (registered == 100) { failures += invalid_integer_checks(); failures += invalid_u_checks(); }
+    if (registered == 101) { failures += invalid_integer_checks(); failures += invalid_u_checks(); }
     failures += !close_fn(); failures += unregistered != registered;
     if (!FreeLibrary(library)) { ++failures; }
     printf("XLL registration: %d rows; %d failures\n", registered, failures);
