@@ -135,7 +135,10 @@ static void replay_row(char **cells, int single)
 static void replay(const char *path, int single)
 {
     FILE *file = fopen(path, "r");
-    CHECK(file != NULL);
+    if (file == NULL) {
+        (void)fprintf(stderr, "Cannot open fixture: %s\n", path);
+        exit(EXIT_FAILURE);
+    }
     char line[4096];
     size_t rows = 0;
     while (fgets(line, (int)sizeof(line), file) != NULL) {
