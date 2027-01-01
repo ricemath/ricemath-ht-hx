@@ -1,7 +1,7 @@
-[works.ht-hx-index]
+[ht-hx-index]
+kind = "code"
 authors = ["Caleb Bell"]
 title = "ht.hx export index"
 year = 2016
-kind = "software"
 url = "https://github.com/CalebBell/ht"
-license = "MIT"
+checked = "Supplied offline snapshot, docs/sources/sverif/ht-hx.py; MIT licence checked 2026-12-31; export names only"
