@@ -12,7 +12,16 @@ F1 remains open, grade B, for two statement limits:
 | D1.8 | The supplied MIT export index includes mechanical geometry and standalone conversions absent from the release API and not individually named in the PLAN.md Later list. The source audit explicitly records these scope gaps. | An owner-scoped task must reconcile the coverage statement with the intended release scope, or authorize the missing APIs. Classification alone does not close the original claim. |
 | D7.3 | The blanket comparison of every test tolerance with a C9 oracle multiplier does not apply to finite-NTU asymptotic remainders and property input perturbations. | An owner-scoped task must define the intended distinction between oracle rounding bounds and analytic property bounds, then check each applicable tolerance. Preserve existing oracle bounds. |
 
-Neither limit requires a prohibited source. No library repair or change to the
+F12 remains open, grade C (D1.12): the historical publish=false clause is
+absent from the current release 0.1.2 manifest. A direct TOML inspection confirms
+that package.publish is absent; the passing Rust test explicitly excludes the
+old publication guard. An owner-scoped task must reconcile the historical
+statement and the intended current release policy. This recheck does not infer
+whether an earlier owner authorized removal, and does not restore the field.
+The dependency on num_core is separately authorized by AGENTS.md and is not a
+finding. The lowest grade is C because F12 remains open.
+
+None of these limits requires a prohibited source. No library repair or change to the
 definition of done is authorized by this recheck. F2 through F11 have existing
 active regression tests; their current executable results are in the report.
 
