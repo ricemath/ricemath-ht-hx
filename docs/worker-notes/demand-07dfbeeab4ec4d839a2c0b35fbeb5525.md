@@ -16,3 +16,5 @@ Final review: 48 ratio exports and 48 i64 exports, with the 50 existing f32 expo
 Final focused ABI tests and generators are current. Checking the no_std C static library and waiting for the final all-language lint; no full project gate was invoked.
 The corrected C and XLL lint steps finish with no findings, and the rebuilt C caller test passes. Final all-language lint is still running; the shared index check confirms all 14 Rust modules are complete.
 The no_std static-library build passes with warnings denied. Corrected the page wording to give the index's actual reason for the two unavailable ratio forms, and reran the page and coverage checks.
+Final C caller executable, formatting, lint-policy check, and documentation examples pass. All requested implementation and test work is written; only the factory's whole-project gate is deferred by the session rules.
+Finished: final all-language lint reports every language done with no findings; focused C tests, generators, workspace Clippy, formatting, no_std build, and coverage checks pass. The full gate remains for the factory as instructed.
