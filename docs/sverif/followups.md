@@ -102,12 +102,12 @@ those tests has an ignore attribute to remove.
 | F1: D5.15 | repaired: `python/tests/test_sverif.py::test_public_functions_match_stub` parses the actual stub with the standard-library AST and checks every current PUBLIC entry, both precisions, parameter order and defaults, including every overload. Stub entries outside PUBLIC must be the separate `_u` or `_ratio` forms. No mypy dependency is needed. |
 | F1: D5.16 | repaired: `test_status_raises_named_class` checks all six explicit exception classes against ABI statuses, including the fallback UnknownError. `test_reachable_statuses_from_native_calls` reaches InvalidInputError, NoValueError and NoConvergenceError through public numerical calls and NullPointerError through the native C call. PanicError and UnknownError are tested at the mapper, not claimed as reachable from valid numerical calls; the Python wrapper always supplies a valid output pointer. |
 | F1: D5.12, D5.17 | repaired: `tests/sverif.rs::d5_12_d5_17_replay_bounds` checks the current Go route O bound and the Python exact result/status/detail comparisons. Go uses each fixture's k and scale without an extra multiplier. Python no longer uses a floating tolerance: its expected data are emitted native bits. `python/tests/test_replay.py` with native emitted results passed together with the new audit (24 tests). |
-| F1: D7.6 | partial repair: `d7_6_forward_grids_and_argument_errors` checks all C10 NTU/Cr combinations for the seven two-input forward families, all three shell counts, both precisions, and the real-argument error names of the fixture functions. The full inverse-grid omission accounting, LMTD-ratio, correction-factor and rating-case grids still need an audit; this partial check does not close that clause. |
-| F1: D5.18, D5.19 | limitation demonstrated: `GOMAXPROCS=2 go test -C go -tags ricemath_capi -run TestAgreement -v ./cgo` passes its independent bounds but reports equal bits for only 2695/2789 f64 and 2436/2689 f32 value rows. A five-surface bit-equality claim that includes pure Go would be false. No tolerance was weakened and no mismatch was hidden. A shared C/wasm/Go-cgo/Python/Perl call-table harness is still needed to test the binding-only interpretation. |
-| F1: D5.14 | pending: a 100-point-per-function oracle/cgo replay has not been written in this attempt. The existing Rust fresh-point suite and Go/cgo fixture replay are separate evidence and do not establish this count. |
-| F1: D6.6 | pending: the binding-guide function lists still need an explicit comparison with the current spec inventory. `tools/check_pages.py` passed, but that is not proof of the older guide-list clause. |
-| F1: D7.2, D7.3 | partial repair: the shared oracle replay bounds are checked above. The per-file assert sample and all property tolerances still need a semantic audit. For example `tests/flow.rs::small_ntu_limit` bounds a finite-NTU asymptotic remainder by `4e-9`, not an oracle rounding error; that number must not be presented as a C9 oracle tolerance. No check or constant was weakened. |
-| F1: D1.8 | blocked by absent input: the upstream `ht` module index is not in this offline repository. `NEEDS_INPUT.json` requests its source and licence together. The next attempt must check the licence, register provenance before reading the source, and compare the function index; no upstream formula, version, licence or completeness claim is invented here. |
+| F1: D7.6 | repaired: `d7_6_forward_grids_and_argument_errors` checks the forward NTU/Cr/shell grids and each argument error. `remaining_c10_grids_are_present` runs `tools/sverif/check_grids.py`: 810 inverse-grid evaluations per precision, with 28 f64 and 86 f32 forward-grid evaluations absent only within the documented 1024-epsilon asymptote cutoff; all LMTD ratios, correction R/P fractions and rating fields are present. These counts include repeated forward-grid targets; they are not the generator’s distinct skipped-target counts. |
+| F1: D5.18, D5.19 | repaired: `tools/sverif/cross_surface.py` drives direct C, wasm, Go cgo, Python and Perl with 3700 fresh valid inputs and 50 bad inputs (45 invalid, five NoValue), in both precisions: 7500 exact status/detail/result comparisons per surface. Pure Go is also checked independently against each route O bound by `TestSverifFreshPoints`. Pure Go is a separate implementation and remains numerically, rather than bitwise, equivalent. |
+| F1: D5.14 | repaired: `tools/sverif/binding_points.py` writes 100 distinct non-fixture inputs for each original function, with 70-digit route O values evaluated separately at rounded f32 inputs. `go/cgo::TestSverifFreshPoints` checks all result fields of pure Go and cgo against those values; the transport comparison checks cgo against direct C bits. `cmp` of two independent generations exits 0. |
+| F1: D6.6 | repaired: `remaining_source_audit_is_current` checks the generated guide inventory in `docs/sverif/source-audit.md`. README, C, Go, Python and wasm each explicitly name all 37 original functions. The wasm guide now expands its grouped names; its Module ABI section names the C error mapping. `d5_binding_inventory_matches_report` retains the computed error inventory. |
+| F1: D7.2, D7.3 | repaired with a documented statement limit: `docs/sverif/source-audit.md` samples the first ten assertions of every top-level Rust test file and inventories tolerance expressions. The sampled numerical checks use fixture results or route P identities; metadata tests compare source inventories and statuses. `d5_12_d5_17_replay_bounds` checks the unchanged C9 oracle bounds. D7.3’s blanket comparison of every property constant with a rounding multiplier is not mathematically applicable: `tests/flow.rs::small_ntu_limit` now gives the finite-NTU remainder `NTU² + 16 eps NTU` and its reason, in place of the bare relative constant. No numerical check was widened. |
+| F1: D1.8 | repaired with scope gaps recorded: the supplied MIT `ht.hx` export index is now registered before use in `PROVENANCE.d/sverif-open-findings.ht.md`. `remaining_source_audit_is_current` checks every exported callable against `docs/sverif/source-audit.md`. Mechanical geometry and standalone capacity/unit conversion APIs are absent from release 0.1; adding them would extend the thermal-model goal rather than repair it. The audit names every such gap, including the extra P-NTU arrangements. No upstream implementation or formula was ported. |
 | F2–F11 | repaired on the base: the nine `f2_` through `f10_` regressions and the F11 documentation tests run in `cargo test --offline --locked -j 2 --test sverif`; the baseline run passed all 75 tests with no ignored tests. |
 
 Full-gate evidence is deferred to the factory by the session instruction that
@@ -126,3 +126,32 @@ are intended to detect. Fixtures and numerical library code are unchanged.
 `sh tools/lint.sh --all` completed with exit 0 after the C reader's explicit
 file-open failure check was added. Ruff, generated-adapter freshness, fixture
 MANIFEST verification and `git diff --check` also pass.
+
+## Completion evidence for the retained findings
+
+The repair matrix above is current; the initial work packets and earlier run counts
+remain historical context. No new grade is assigned. No numerical library function
+needed a new repair in this continuation, and no ignored test remains to enable.
+
+- `cargo test --offline --locked -j 2 --test sverif --test flow`: 80 + 12 passed,
+  zero ignored. The grid and source-audit checks are Rust test cases in that run.
+- `go test -C go -tags ricemath_capi -count=1 ./cgo`: passed, including the fresh
+  oracle replay in both precisions. Each oracle scale is `abs(oracle)`, no larger
+  than the C9 conditioned scale. The approximation retains its specified 0.04
+  absolute model-error bound, distinct from floating-point error.
+- Focused gate parts `25-sverif.sh` and `26-sverif-open-findings.sh`: the direct C
+  replay checks 3107 f64 and 3017 f32 fixture rows and 570 nonfinite arguments;
+  the five binding drivers agree on 7500 exact call records.
+- A temporary copy with the first oracle output replaced by zero is rejected by
+  the comparison driver. Removing the explicit wasm name expansion makes the
+  guide inventory stale. No checked fixture or oracle output was hand edited.
+- Two independent runs of `tools/sverif/binding_points.py` produce identical
+  bytes under `cmp`; generation loads only the existing independent Python
+  oracle, never the compiled library. The generator is optional and is not run
+  in the gate. Replay and source/grid audits take less than one minute each.
+
+The full gate is reserved for factory merge tests by the session instruction;
+its result is not asserted here. The `mw-test` wrapper attempted pytest's
+`--collect-only` option on cargo, so the focused Rust tests were run directly.
+D1.8 scope gaps and D7.3's overbroad original wording have explicit reasons above,
+not invented implementations or a claim that a lexical audit proves all mathematics.

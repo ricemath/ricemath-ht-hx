@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import importlib
+import sys
 import re
 from pathlib import Path
 
-import fresh_points as fp
-
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/sverif"))
+fp = importlib.import_module("fresh_points")
 OUT = ROOT / "tests/sverif/generated/binding_points.jsonl"
 
 
