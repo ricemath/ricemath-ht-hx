@@ -3023,7 +3023,7 @@ fn upstream_reference_archive_rejects_modified_evidence() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 from pathlib import Path
 from unittest.mock import patch
@@ -3038,7 +3038,7 @@ with patch.object(Path, 'read_bytes', return_value=b'__all__ = []'):
         assert 'differs from the supplied evidence' in str(error)
     else:
         raise AssertionError('modified upstream evidence was accepted')
-"#,
+",
         ])
         .output()
         .unwrap();
