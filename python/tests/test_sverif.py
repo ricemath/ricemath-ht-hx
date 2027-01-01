@@ -4,6 +4,7 @@
 import ast
 import ctypes
 import inspect
+import sys
 from pathlib import Path
 
 import pyrmathhthx as hx
@@ -70,6 +71,8 @@ def test_reachable_statuses_from_native_calls() -> None:
     assert invalid.value.name == "ntu"
     with pytest.raises(_errors.NoValueError):
         hx.counterflow_ntu(1.0, 0.5)
+    with pytest.raises(_errors.NoConvergenceError):
+        hx.crossflow_unmixed_ntu(sys.float_info.min, 0.5)
     detail = _native.ErrorDetail()
     code = _native.load().rm_hx_counterflow_effectiveness(1.0, 0.5, None, ctypes.byref(detail))
     with pytest.raises(_errors.NullPointerError):

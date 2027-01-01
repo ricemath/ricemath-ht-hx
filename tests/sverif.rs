@@ -2837,3 +2837,97 @@ fn d3_24_no_convergence_from_public_call() {
         Err(Error::NoConvergence { .. })
     ));
 }
+
+/// D5.12, D5.17: replay bounds are the fixture bound or an exact native comparison.
+#[test]
+fn d5_12_d5_17_replay_bounds() {
+    let go = repo_file("go/replay_test.go");
+    for formula in [
+        "unit := float64(got), num(get(\"o\")), eps[T]()*num(get(\"scale\"))",
+        "bound := num(get(\"k\")) * unit",
+        "check(within(math.Abs(y-o), bound)",
+    ] {
+        assert!(go.contains(formula), "Go route O changed: {formula}");
+    }
+    let python = repo_file("python/tests/test_replay.py");
+    assert!(python.contains("assert expected == row.expected"));
+    assert!(python.contains("assert status == row.status"));
+    assert!(python.contains("assert field == row.field"));
+    let rust = repo_file("tests/common/mod.rs");
+    assert!(rust.contains("let bound = num(cell(r, ck)) * unit;"));
+    assert!(rust.contains("within((y - o).abs(), bound)"));
+}
+
+/// D7.6: the forward grids and every original argument's error row exist in both types.
+#[test]
+fn d7_6_forward_grids_and_argument_errors() {
+    let ntus = [
+        0.0_f64, 1e-8, 1e-4, 0.01, 0.1, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 50.0, 100.0, 1e3, 1e4,
+    ];
+    let crs = [
+        0.0_f64,
+        1e-6,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0 - 2.0_f64.powi(-12),
+        1.0 - 2.0_f64.powi(-20),
+        1.0,
+    ];
+    for file in ["values.tsv", "values_f32.tsv"] {
+        let table = common::Table::read_file(file);
+        let round = |x: f64| {
+            if file == "values_f32.tsv" {
+                f64::from(to32(x))
+            } else {
+                x
+            }
+        };
+        for function in [
+            "counterflow_effectiveness",
+            "parallel_flow_effectiveness",
+            "crossflow_unmixed_effectiveness",
+            "crossflow_cmax_mixed_effectiveness",
+            "crossflow_cmin_mixed_effectiveness",
+            "crossflow_both_mixed_effectiveness",
+            "shell_tube_effectiveness",
+        ] {
+            let variants: &[&str] = if function == "shell_tube_effectiveness" {
+                &["1", "2", "4"]
+            } else {
+                &["-"]
+            };
+            for variant in variants {
+                for n in ntus {
+                    for c in crs {
+                        assert!(
+                            table.rows.iter().any(|row| row[0] == function
+                                && row[1] == *variant
+                                && common::num(&row[2]) == round(n)
+                                && common::num(&row[3]) == round(c)
+                                && row[table.col("error")] == "-"),
+                            "{file} missing {function} {variant} {n} {c}"
+                        );
+                    }
+                }
+            }
+        }
+        for case in cases::<f64>() {
+            if !table.rows.iter().any(|row| row[0] == case.func) {
+                continue; // Later functions have separate generated fixture families.
+            }
+            for name in case.funcs {
+                let error = format!("InvalidInput:{name}");
+                assert!(
+                    table
+                        .rows
+                        .iter()
+                        .any(|row| row[0] == case.func && row[table.col("error")] == error),
+                    "{file} {} lacks {name} error row",
+                    case.func
+                );
+            }
+        }
+    }
+}
