@@ -1,0 +1,1 @@
+- Fix the source-audit exception message to satisfy the existing Ruff rules; independently confirm the verification evidence and retain grade C with the scope, tolerance and publication-policy findings open.
