@@ -5,6 +5,7 @@ The build, units, errors and examples are in [the C API page](../docs/c-api.md).
 ## Number types
 
 Plain names take `double`; `_f32` names take and return `float`.
+`rm_hx_counterflow_effectiveness(3.0, 1.0, &out, NULL)` writes `0.75`.
 For example, `rm_hx_counterflow_effectiveness_f32(3.0f, 1.0f, &out, NULL)`
 writes `0.75f`.
 
@@ -23,8 +24,8 @@ that a double cannot hold exactly, including 2^53 + 1. A ratio that reduces to
 such an integer is rejected too.
 
 The index excludes ratio and integer forms of `mean_temperature_difference`
-and `ua_from_temperatures`: their core forms need arrangement-dependent
-calculation that the index does not provide. The existing f32 forms remain.
+and `ua_from_temperatures`: their Rust ratio forms are unavailable because
+the generator cannot resolve the arrangement type. The existing f32 forms remain.
 `p_and_r_batch` has no C forms: its list inputs and per-item results are outside
 the present C binding. `batch_kernel` has no number forms because it selects a
 computing method and takes no real number. List inputs are not added by these forms. Pair outputs use two caller-owned output slots;

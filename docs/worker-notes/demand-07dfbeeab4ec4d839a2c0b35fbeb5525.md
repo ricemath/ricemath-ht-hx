@@ -15,3 +15,4 @@ The required language lint found two C test functions over the complexity limit.
 Final review: 48 ratio exports and 48 i64 exports, with the 50 existing f32 exports preserved. C fixtures, API pins, documentation examples, and generated-file checks pass; waiting only for the all-language lint and no_std build to finish.
 Final focused ABI tests and generators are current. Checking the no_std C static library and waiting for the final all-language lint; no full project gate was invoked.
 The corrected C and XLL lint steps finish with no findings, and the rebuilt C caller test passes. Final all-language lint is still running; the shared index check confirms all 14 Rust modules are complete.
+The no_std static-library build passes with warnings denied. Corrected the page wording to give the index's actual reason for the two unavailable ratio forms, and reran the page and coverage checks.
