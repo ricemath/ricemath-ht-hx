@@ -49,7 +49,7 @@ def adapter(name: str, params: str) -> tuple[str, str]:
         for kind, field in inputs:
             if kind == "double":
                 index = real.index(field)
-                args.append(f"({scalar})a[{index}]")
+                args.append(f"(float)a[{index}]" if single else f"a[{index}]")
             else:
                 args.append("arrangement" if kind == "int32_t" else "count")
         args.extend(["out" if pair else "&out", "detail"])
@@ -66,7 +66,8 @@ def adapter(name: str, params: str) -> tuple[str, str]:
         elif pair:
             values = ["out[0]", "out[1]"]
         lines.extend(
-            f"                result[{i}] = (double){value};" for i, value in enumerate(values)
+            f"                result[{i}] = {'(double)' if single else ''}{value};"
+            for i, value in enumerate(values)
         )
         lines.extend(["            }", "            return code;", "        }", "    }"])
     lines.extend(["    return RM_HX_UNKNOWN_ERROR;", "}"])

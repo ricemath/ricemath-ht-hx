@@ -8,9 +8,14 @@
 #include <string.h>
 #include "generated/sverif_calls.h"
 
-#define CHECK(condition) do { if (!(condition)) { \
-    (void)fprintf(stderr, "C audit failed at line %d: %s\n", __LINE__, #condition); \
-    exit(EXIT_FAILURE); } } while (0)
+static void check(int condition, const char *expression, int line)
+{
+    if (condition == 0) {
+        (void)fprintf(stderr, "C audit failed at line %d: %s\n", line, expression);
+        exit(EXIT_FAILURE);
+    }
+}
+#define CHECK(condition) check((condition), #condition, __LINE__)
 
 static double valid_input(const char *field)
 {
