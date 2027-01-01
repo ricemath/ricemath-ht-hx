@@ -13,7 +13,7 @@ The workflow has three jobs:
 
 - `gate` runs `tools/gate.sh` on `ubuntu-latest` and checks that its final line is
   `GATE GREEN`. It sets up Rust with clippy, rustfmt, the microcontroller and WebAssembly
-  targets, and Node.js 22. Optional tools keep the gate's own `SKIPPED` behavior.
+  targets, and Node.js 22. A missing tool stops the gate with `MISSING TOOL: name`.
 - `native` runs release workspace tests on `macos-latest` (Apple arm64),
   `windows-latest` (x86_64 MSVC), and `ubuntu-24.04-arm` (Linux aarch64). When
   `capi/tests/smoke.c` exists, each runner also builds the C static library and
