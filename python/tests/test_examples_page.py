@@ -39,11 +39,14 @@ def test_examples_page_python_blocks_print_documented_results(tmp_path: Path) ->
 
         for block_number, code in enumerate(python_blocks, start=1):
             script = tmp_path / f"example-{index}-{block_number}.py"
+            failure = repr(f"{heading}: Python block {block_number} failed")
             wrapped = (
                 "try:\n"
                 + textwrap.indent(code, "    ")
                 + "\nexcept BaseException as error:\n"
-                + f"    raise RuntimeError({(heading + ': Python block ' + str(block_number) + ' failed')!r}) from error\n"
+                + "    raise RuntimeError("
+                + failure
+                + ") from error\n"
             )
             script.write_text(wrapped, encoding="utf-8")
             stdout = io.StringIO()
